@@ -773,14 +773,18 @@ const sk: Translation = {
   SYS_FAULT_SEARCH: 'Vyhľadať kód poruchy', // draft, please review
   SYS_FAULT_SEARCH_HINT: 'Zadajte kód a doplnkový kód z displeja, napr. H08, 6A 227 alebo 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · verzia {2} · {3} záznamov', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Pre chybové kódy {0} nie sú nainštalované žiadne vysvetlenia. Nainštalujte balíček zo súboru; uloží sa v bráne a bude dostupný v každom prehliadači.', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'Nie sú nainštalované vysvetlenia pre chybové kódy {0}. Balík nainštalujte na stránke Stiahnuť/Nahrať; uloží sa v bráne a je dostupný v každom prehliadači.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Vysvetlenie nie je nainštalované', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Odstrániť', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Sťahovanie zlyhalo: {0}', // draft, please review
   SYS_FAULT_PACK_DISCLAIMER: 'Vysvetlenia pochádzajú z balíčka a sú poskytované bez záruky správnosti a úplnosti. Použitie je na vlastné riziko; riaďte sa dokumentáciou svojho produktu.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Stiahnite balíček pre svojho výrobcu a jazyk a nainštalujte ho vyššie zo súboru.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Stiahnite si balík pre svojho výrobcu a jazyk a potom ho nainštalujte na stránke Stiahnuť/Nahrať.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Zoznam balíčkov', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Nainštalovať zo súboru', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Prejsť na Stiahnuť/Nahrať', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'Balík chybových kódov nainštalovaný.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Vysvetlenia chybových kódov výrobcu: čo kód znamená, možná príčina a čo urobiť. Balík (.json) sa uloží do brány bez reštartu.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Kliknite na výber alebo sem presuňte balík chybových kódov (.json)', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'V tomto systéme nie je žiadne zariadenie {0}, preto sa balík nenainštaloval. Balík sa používa len pre zariadenia svojej značky.', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Balíčky chybových kódov', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Táto brána nemôže ukladať balíčky chybových kódov. Potrebuje novší firmware a flash aspoň 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Žiadna uložená porucha.', // draft, please review

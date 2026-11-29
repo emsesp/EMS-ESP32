@@ -773,14 +773,18 @@ const nl: Translation = {
   SYS_FAULT_SEARCH: 'Storingscode opzoeken', // draft, please review
   SYS_FAULT_SEARCH_HINT: 'Voer de code en aanvullende code van het display in, bijv. H08, 6A 227 of 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · versie {2} · {3} items', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Geen uitleg geïnstalleerd voor {0}-storingscodes. Installeer het pakket uit een bestand; het wordt op de gateway opgeslagen en is in elke browser beschikbaar.', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'Geen uitleg geïnstalleerd voor {0}-storingscodes. Installeer het pakket op de pagina Downloaden/Uploaden; het wordt op de gateway opgeslagen en is in elke browser beschikbaar.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Uitleg niet geïnstalleerd', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Verwijderen', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Downloaden mislukt: {0}', // draft, please review
   SYS_FAULT_PACK_DISCLAIMER: 'De uitleg komt uit het pakket en wordt zonder enige garantie op juistheid of volledigheid geleverd. Gebruik is op eigen risico; volg de documentatie van je product.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Download het pakket voor je fabrikant en taal en installeer het daarna hierboven vanuit het bestand.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Download het pakket voor je fabrikant en taal en installeer het daarna op de pagina Downloaden/Uploaden.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Lijst met pakketten', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Installeren vanuit een bestand', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Naar Downloaden/Uploaden', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'Storingscodepakket geïnstalleerd.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Uitleg bij de storingscodes van een fabrikant: wat een code betekent, de mogelijke oorzaak en wat te doen. Een pakket (.json) wordt zonder herstart op de gateway opgeslagen.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Klik om te selecteren of sleep een storingscodepakket (.json) hierheen', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'In dit systeem is geen {0}-apparaat, daarom is het pakket niet geïnstalleerd. Een pakket wordt alleen gebruikt voor apparaten van zijn merk.', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Storingscodepakketten', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Deze gateway kan geen storingscodepakketten opslaan. Er is nieuwere firmware en minstens 16 MB flash nodig.', // draft, please review
   SYS_FAULT_NONE: 'Geen opgeslagen storing.', // draft, please review

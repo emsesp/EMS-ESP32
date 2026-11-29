@@ -1,10 +1,12 @@
 // Fault code packs (see faults/README.md): the explanations of a manufacturer's fault codes, one file per
 // brand and language. They are stored on the gateway, so every browser sees them, also without internet.
-// A pack is installed from a file; the Web UI validates it, compresses it and uploads it to the gateway.
+// A pack is installed from a file on the Download/Upload page; the Web UI validates it, compresses it and
+// uploads it to the gateway.
 import { useEffect, useSyncExternalStore } from 'react';
 
 import {
   deleteFaultPack,
+  readCoreData,
   readFaultPack,
   readFaultPacks,
   uploadFaultPack
@@ -199,10 +201,48 @@ const gzip = async (text: string): Promise<Blob> => {
   return new Response(stream).blob();
 };
 
+// a pack file carries the header { "type": "faultpack" }, like the other files the Download/Upload page handles
+export const isFaultPackFile = (p: unknown): p is FaultPack =>
+  isObject(p) && p.type === 'faultpack' && isFaultPack(p);
+
+// true if the file is a fault code pack, so the Download/Upload page can store it instead of restoring settings
+export const isPackFile = async (file: File): Promise<boolean> => {
+  if (file.size > MAX_FILE_BYTES) return false;
+  try {
+    const data = JSON.parse(await file.text()) as unknown;
+    return isObject(data) && data.type === 'faultpack';
+  } catch {
+    return false;
+  }
+};
+
+// thrown when no device of the pack's brand is in the system: a pack of another brand is never used and
+// would only take space on the gateway
+export class NoDeviceForPackError extends Error {
+  readonly brand: string;
+  constructor(brand: string) {
+    super(`no device of the brand ${brand}`);
+    this.brand = brand;
+  }
+}
+
+// a pack is for the devices of its brand (and of the brands it names in applies.brands)
+const hasDeviceFor = async (pack: FaultPack): Promise<boolean> => {
+  const wanted = new Set(
+    [pack.brand, ...(pack.applies?.brands ?? [])].map((b) =>
+      b.trim().toLowerCase()
+    )
+  );
+  const core = await readCoreData();
+  return core.devices.some((d) => wanted.has(d.b.trim().toLowerCase()));
+};
+
 // validates a pack, compresses it and stores it on the gateway
 const uploadPack = async (data: unknown): Promise<void> => {
-  if (!isFaultPack(data)) throw new Error('not a valid fault code pack');
+  if (!isFaultPackFile(data)) throw new Error('not a valid fault code pack');
+  if (!(await hasDeviceFor(data))) throw new NoDeviceForPackError(data.brand);
   const file = await gzip(JSON.stringify(data));
+  if (!store.info) await refreshInstalled();
   const max = store.info?.max_size ?? 0;
   if (max > 0 && file.size > max) throw new Error('pack too large for the gateway');
   await uploadFaultPack(

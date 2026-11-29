@@ -773,14 +773,18 @@ const no: Translation = {
   SYS_FAULT_SEARCH: 'Slå opp feilkode', // draft, please review
   SYS_FAULT_SEARCH_HINT: 'Skriv inn koden og tilleggskoden fra displayet, f.eks. H08, 6A 227 eller 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · versjon {2} · {3} oppføringer', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Ingen forklaringer er installert for {0}-feilkoder. Installer pakken fra en fil; den lagres på gatewayen og er tilgjengelig i alle nettlesere.', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'Ingen forklaringer installert for {0}-feilkoder. Installer pakken på siden Last ned/Last opp; den lagres på gatewayen og er tilgjengelig i alle nettlesere.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Forklaring ikke installert', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Fjern', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Nedlasting mislyktes: {0}', // draft, please review
   SYS_FAULT_PACK_DISCLAIMER: 'Forklaringene kommer fra pakken og leveres uten garanti for at de er riktige eller fullstendige. Bruk skjer på eget ansvar; følg dokumentasjonen til produktet ditt.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Last ned pakken for din produsent og ditt språk, og installer den deretter fra filen ovenfor.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Last ned pakken for din produsent og ditt språk, og installer den deretter på siden Last ned/Last opp.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Liste over pakker', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Installer fra en fil', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Gå til Last ned/Last opp', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'Feilkodepakke installert.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Forklaringer til feilkodene til en produsent: hva en kode betyr, mulig årsak og hva som må gjøres. En pakke (.json) lagres på gatewayen uten omstart.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Klikk for å velge, eller slipp en feilkodepakke (.json) her', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'Dette systemet har ingen {0}-enhet, så pakken ble ikke installert. En pakke brukes bare for enheter av sitt merke.', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Feilkodepakker', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Denne gatewayen kan ikke lagre feilkodepakker. Den trenger nyere firmware og minst 16 MB flash.', // draft, please review
   SYS_FAULT_NONE: 'Ingen lagret feil.', // draft, please review

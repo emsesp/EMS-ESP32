@@ -20,7 +20,10 @@ Not to be confused with the firmware *Modules* page (licensed code modules); pac
 
 1. The user downloads the pack of the manufacturer and language from a page that lists packs (the Web UI links
    to one; anybody can publish packs on any web page or repository).
-2. In the Web UI (*Dashboard > Maintenance & faults*) the user installs the pack **from the file**.
+2. In the Web UI the user drops the file on the *Download/Upload* page. A file with `"type": "faultpack"` is stored
+   **without a restart**; the Dashboard only shows the installed packs and links to that page. A pack is only accepted
+   when the system has a device of its brand (or of a brand named in `applies.brands`), because a pack of another
+   brand is never used and would only take space on the gateway.
 3. The Web UI validates the file, compresses it and uploads it to the gateway, which stores it. The gateway
    needs no internet connection and no HTTPS client.
 4. From then on every browser reads the pack from the gateway.
@@ -42,6 +45,7 @@ https://github.com/beabel/EMS-ESP-faultcodes, which also has a script that check
 
 ```json
 {
+  "type": "faultpack",
   "format": 1,
   "brand": "buderus",
   "lang": "de",
@@ -120,10 +124,11 @@ so the Web UI does not offer installing packs there.
 
 ## 7. Web UI
 
-- *Dashboard > Maintenance & faults*: lists the installed packs (admins can remove them), installs a pack
-  from a file and links to a list of packs. When a device with a known brand reports a fault code and no pack
+- *Dashboard > Maintenance & faults*: lists the installed packs (admins can remove them) and links to the
+  *Download/Upload* page and to a list of packs. A pack is installed on the *Download/Upload* page: a JSON file with
+  `"type": "faultpack"` is stored without a restart, every other JSON file is a settings file as before. When a device with a known brand reports a fault code and no pack
   is installed, the fault card says so.
-- The Web UI validates every file before uploading it: `format`, `brand`, `lang`, `version`, size, the
+- The Web UI validates every file before uploading it: `type`, `format`, `brand`, `lang`, `version`, size, the
   structure of `classes` and `codes`.
 
 ## 8. Security

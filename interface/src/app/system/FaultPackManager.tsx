@@ -1,20 +1,34 @@
 import { useContext, useState } from 'react';
+import { Link } from 'react-router';
 
-import { Message } from 'components/ui';
+import { Icon, Message } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
-import {
-  FAULT_PACK_LIST_URL,
-  installPackFile,
-  removePack,
-  useFaultPacks
-} from './faultPacks';
+import { FAULT_PACK_LIST_URL, removePack, useFaultPacks } from './faultPacks';
 
 export const brandName = (brand: string): string =>
   brand.charAt(0).toUpperCase() + brand.slice(1);
 
-// The fault code packs that are stored on the gateway, and installing a pack from a file
+// the disclaimer, and where to get a pack; shown on the page where a pack is installed
+export const FaultPackHelp = ({ className }: { className: string }) => {
+  const { LL } = useI18nContext();
+  return (
+    <>
+      <p className={className} style={{ margin: '8px 0 0' }}>
+        {LL.SYS_FAULT_PACK_DISCLAIMER()}
+      </p>
+      <p className={className} style={{ margin: '8px 0 0' }}>
+        {LL.SYS_FAULT_PACK_HELP()}{' '}
+        <a href={FAULT_PACK_LIST_URL} target="_blank" rel="noopener noreferrer">
+          {LL.SYS_FAULT_PACK_DOWNLOAD()}
+        </a>
+      </p>
+    </>
+  );
+};
+
+// The fault code packs that are stored on the gateway. A pack is installed on the Download/Upload page.
 export const FaultPackManager = ({ missing }: { missing: readonly string[] }) => {
   const { LL, locale } = useI18nContext();
   const { me } = useContext(AuthenticatedContext);
@@ -37,7 +51,19 @@ export const FaultPackManager = ({ missing }: { missing: readonly string[] }) =>
 
   return (
     <div className="sys-fault">
-      <div className="sys-fault-head">{LL.SYS_FAULT_PACK_TITLE()}</div>
+      <div className="sys-fault-head">
+        {LL.SYS_FAULT_PACK_TITLE()}
+        {me.admin && supported && (
+          <Link
+            to="/settings/downloadUpload"
+            className="sys-sec-link"
+            aria-label={LL.SYS_FAULT_PACK_FILE()}
+            title={LL.SYS_FAULT_PACK_FILE()}
+          >
+            <Icon name="open_in_new" size="xs" />
+          </Link>
+        )}
+      </div>
 
       {missing.map((b) => (
         <p key={b}>{LL.SYS_FAULT_PACK_MISSING(brandName(b))}</p>
@@ -59,7 +85,7 @@ export const FaultPackManager = ({ missing }: { missing: readonly string[] }) =>
             p.version ?? '',
             p.entries ?? 0
           )}
-          {me.admin && (
+          {me.admin && !busy && (
             <>
               {' · '}
               <a
@@ -75,35 +101,6 @@ export const FaultPackManager = ({ missing }: { missing: readonly string[] }) =>
           )}
         </p>
       ))}
-
-      {me.admin && supported && (
-        <p style={{ margin: '12px 0 4px' }}>
-          <label className="sys-fault-lbl" htmlFor="fault-file">
-            {LL.SYS_FAULT_PACK_FILE()}
-          </label>
-          <input
-            id="fault-file"
-            type="file"
-            accept=".json,application/json"
-            disabled={busy}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = '';
-              if (file) void run(() => installPackFile(file));
-            }}
-          />
-        </p>
-      )}
-
-      <p className="sys-sub" style={{ margin: '8px 0 0' }}>
-        {LL.SYS_FAULT_PACK_DISCLAIMER()}
-      </p>
-      <p className="sys-sub" style={{ margin: '8px 0 0' }}>
-        {LL.SYS_FAULT_PACK_HELP()}{' '}
-        <a href={FAULT_PACK_LIST_URL} target="_blank" rel="noopener noreferrer">
-          {LL.SYS_FAULT_PACK_DOWNLOAD()}
-        </a>
-      </p>
 
       {error && <p>{LL.SYS_FAULT_PACK_ERROR(error)}</p>}
     </div>

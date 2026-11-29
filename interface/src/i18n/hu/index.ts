@@ -773,14 +773,18 @@ const hu: Translation = {
   SYS_FAULT_SEARCH: 'Hibakód keresése', // draft, please review
   SYS_FAULT_SEARCH_HINT: 'Add meg a kijelzőn látható kódot és kiegészítő kódot, pl. H08, 6A 227 vagy 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · verzió {2} · {3} bejegyzés', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'A(z) {0} hibakódok magyarázatai nincsenek telepítve. Telepítse a csomagot fájlból; az átjárón tárolódik, és minden böngészőben elérhető.', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'Nincs telepítve magyarázat a(z) {0} hibakódokhoz. Telepítse a csomagot a Letöltés/Feltöltés oldalon; az átjárón tárolódik, és minden böngészőben elérhető.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'A magyarázat nincs telepítve', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Eltávolítás', // draft, please review
   SYS_FAULT_PACK_ERROR: 'A letöltés sikertelen: {0}', // draft, please review
   SYS_FAULT_PACK_DISCLAIMER: 'A magyarázatok a csomagból származnak, és a helyességükre és teljességükre nincs garancia. A felhasználás saját felelősségre történik; kövesse a termék dokumentációját.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Töltse le a gyártójának és nyelvének megfelelő csomagot, majd telepítse fentről a fájlból.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Töltse le a gyártójához és nyelvéhez tartozó csomagot, majd telepítse a Letöltés/Feltöltés oldalon.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Csomagok listája', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Telepítés fájlból', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Ugrás a Letöltés/Feltöltés oldalra', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'A hibakód-csomag telepítve.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Magyarázatok egy gyártó hibakódjaihoz: mit jelent a kód, mi lehet az oka és mit kell tenni. A csomag (.json) újraindítás nélkül tárolódik az átjárón.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Kattintson a kiválasztáshoz, vagy húzzon ide egy hibakód-csomagot (.json)', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'Ebben a rendszerben nincs {0} eszköz, ezért a csomag nem települt. A csomagot csak a saját márkájú eszközökhöz használják.', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Hibakód-csomagok', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Ez az átjáró nem tud hibakód-csomagokat tárolni. Újabb firmware és legalább 16 MB flash szükséges.', // draft, please review
   SYS_FAULT_NONE: 'Nincs tárolt hiba.', // draft, please review

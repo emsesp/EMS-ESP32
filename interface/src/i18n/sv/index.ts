@@ -773,14 +773,18 @@ const sv: Translation = {
   SYS_FAULT_SEARCH: 'Slå upp felkod', // draft, please review
   SYS_FAULT_SEARCH_HINT: 'Ange koden och tilläggskoden från displayen, t.ex. H08, 6A 227 eller 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · version {2} · {3} poster', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Inga förklaringar är installerade för {0}-felkoder. Installera paketet från en fil; det sparas på gatewayen och är tillgängligt i varje webbläsare.', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'Inga förklaringar installerade för {0}-felkoder. Installera paketet på sidan Ladda ner/Ladda upp; det lagras på gatewayen och finns i alla webbläsare.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Förklaring inte installerad', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Ta bort', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Nedladdningen misslyckades: {0}', // draft, please review
   SYS_FAULT_PACK_DISCLAIMER: 'Förklaringarna kommer från paketet och lämnas utan garanti för att de är korrekta eller fullständiga. Användning sker på egen risk; följ produktens dokumentation.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Ladda ner paketet för din tillverkare och ditt språk och installera det sedan från filen ovan.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Ladda ner paketet för din tillverkare och ditt språk och installera det sedan på sidan Ladda ner/Ladda upp.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Lista över paket', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Installera från en fil', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Gå till Ladda ner/Ladda upp', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'Felkodspaket installerat.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Förklaringar till en tillverkares felkoder: vad en kod betyder, möjlig orsak och vad som ska göras. Ett paket (.json) lagras på gatewayen utan omstart.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Klicka för att välja eller släpp ett felkodspaket (.json) här', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'Det här systemet har ingen {0}-enhet, så paketet installerades inte. Ett paket används bara för enheter av sitt märke.', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Felkodspaket', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Den här gatewayen kan inte spara felkodspaket. Den behöver nyare firmware och minst 16 MB flash.', // draft, please review
   SYS_FAULT_NONE: 'Inget lagrat fel.', // draft, please review

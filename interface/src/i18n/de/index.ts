@@ -773,14 +773,18 @@ const de: Translation = {
   SYS_FAULT_SEARCH: 'Fehlercode nachschlagen', // draft, please review
   SYS_FAULT_SEARCH_HINT: 'Code und Zusatzcode vom Display eingeben, z. B. H08, 6A 227 oder 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · Version {2} · {3} Einträge', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Keine Erklärungen für {0}-Fehlercodes installiert. Das Paket aus einer Datei installieren; es wird im Gateway gespeichert und steht in jedem Browser zur Verfügung.', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'Keine Erklärungen für {0}-Fehlercodes installiert. Das Paket auf der Seite Herunterladen/Hochladen installieren; es wird im Gateway gespeichert und steht in jedem Browser zur Verfügung.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Erklärung nicht installiert', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Entfernen', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Download fehlgeschlagen: {0}', // draft, please review
   SYS_FAULT_PACK_DISCLAIMER: 'Die Erklärungen stammen aus dem Paket und werden ohne Gewähr auf Richtigkeit und Vollständigkeit bereitgestellt. Die Nutzung erfolgt auf eigene Verantwortung; beachte die Dokumentation deines Produkts.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Das Paket für deinen Hersteller und deine Sprache herunterladen und dann oben aus der Datei installieren.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Das Paket für deinen Hersteller und deine Sprache herunterladen und dann auf der Seite Herunterladen/Hochladen installieren.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Liste der Pakete', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Aus einer Datei installieren', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Zu Herunterladen/Hochladen', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'Fehlercode-Paket installiert.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Erklärungen zu den Fehlercodes eines Herstellers: was ein Code bedeutet, die mögliche Ursache und was zu tun ist. Ein Paket (.json) wird ohne Neustart im Gateway gespeichert.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Zum Auswählen klicken oder ein Fehlercode-Paket (.json) hierher ziehen', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'In diesem System gibt es kein {0}-Gerät, deshalb wurde das Paket nicht installiert. Ein Paket wird nur für Geräte seiner Marke verwendet.', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Fehlercode-Pakete', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Dieses Gateway kann keine Fehlercode-Pakete speichern. Es braucht eine neuere Firmware und mindestens 16 MB Flash.', // draft, please review
   SYS_FAULT_NONE: 'Keine gespeicherte Störung.', // draft, please review
