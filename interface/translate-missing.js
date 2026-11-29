@@ -14,6 +14,7 @@ import { execFileSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
 import { parseArgs } from 'util';
 import { transformWithOxc } from 'vite';
+
 import { applyEnglishCasing } from './english-casing.js';
 
 const { values: args } = parseArgs({
@@ -41,7 +42,8 @@ if (args.casing) {
     console.log('English casing: short labels already look OK');
     process.exit(0);
   }
-  for (const { key, from, to } of changes) console.log(`  ${key}: "${from}" → "${to}"`);
+  for (const { key, from, to } of changes)
+    console.log(`  ${key}: "${from}" → "${to}"`);
   console.log(`\n${changes.length} English label(s).`);
   if (!args.write) {
     console.log('Nothing written; add --write to update src/i18n/en/index.ts.');

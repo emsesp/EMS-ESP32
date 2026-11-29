@@ -34,7 +34,7 @@ export interface SysItem {
   typeName: string; // translated device type, e.g. Boiler
   brand: string;
   key: string; // catalog key, e.g. thermostat:hc/seltemp
-  tag: string; // z. B. hc1, dhw, '' (kein Tag)
+  tag: string; // z. B. hc1, dhw, '' (no Tag)
   label: string; // plain text from the firmware (without the tag prefix)
   dv: DeviceValue;
   ent?: DeviceEntity; // entity of the device, only known to administrators
