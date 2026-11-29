@@ -229,7 +229,6 @@ const tr: Translation = {
   ENABLE_MQTT: 'MQTT\'yi etkinleştirin', // DeepL
   BROKER: 'Broker', // DeepL
   BASE_TOPIC: 'Temel', // DeepL
-  OPTIONAL: 'isteğe bağlı', // DeepL
   MQTT_FORMAT: 'Konu/içerik biçimi', // DeepL
   MQTT_NEST_1: 'Tek bir konu altında yer alan', // DeepL
   MQTT_NEST_2: 'Tek tek konular olarak', // DeepL

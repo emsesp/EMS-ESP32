@@ -229,7 +229,6 @@ const nl: Translation = {
   ENABLE_MQTT: 'Schakel MQTT in', // DeepL
   BROKER: 'Broker',
   BASE_TOPIC: 'Basis', // DeepL
-  OPTIONAL: 'optioneel',
   MQTT_FORMAT: 'Onderwerp/payload-formaat', // DeepL
   MQTT_NEST_1: 'Gegroepeerd onder één onderwerp', // DeepL
   MQTT_NEST_2: 'Per onderwerp', // DeepL

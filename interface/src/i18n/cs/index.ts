@@ -229,7 +229,6 @@ const cs: Translation = {
   ENABLE_MQTT: 'Povolit MQTT',
   BROKER: 'Broker',
   BASE_TOPIC: 'Základ', // DeepL
-  OPTIONAL: 'volitelné',
   MQTT_FORMAT: 'Formát tématu/užitečného obsahu', // DeepL
   MQTT_NEST_1: 'Vnořeno do jediného tématu', // DeepL
   MQTT_NEST_2: 'Jako jednotlivá témata', // DeepL

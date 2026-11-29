@@ -229,7 +229,6 @@ const hu: Translation = {
   ENABLE_MQTT: 'MQTT engedélyezése',
   BROKER: 'Broker', // DeepL
   BASE_TOPIC: 'Alap', // DeepL
-  OPTIONAL: 'opcionális', // DeepL
   MQTT_FORMAT: 'Téma/adatformátum', // DeepL
   MQTT_NEST_1: 'Egyetlen témakörbe ágyazva', // DeepL
   MQTT_NEST_2: 'Egyes témák', // DeepL

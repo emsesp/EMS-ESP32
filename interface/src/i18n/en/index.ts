@@ -229,7 +229,6 @@ const en: BaseTranslation = {
   ENABLE_MQTT: 'Enable MQTT',
   BROKER: 'Broker',
   BASE_TOPIC: 'Base',
-  OPTIONAL: 'optional',
   MQTT_FORMAT: 'Topic/payload Format',
   MQTT_NEST_1: 'Nested in a single topic',
   MQTT_NEST_2: 'As Individual Topics',
