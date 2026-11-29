@@ -162,11 +162,7 @@ const MqttSettings = () => {
                   autoComplete="new-password"
                   {...form.text('password')}
                 />
-                <TextField
-                  label={`${LL.CLIENT_ID()} (${LL.OPTIONAL()})`}
-                  mono
-                  {...form.text('client_id')}
-                />
+                <TextField label={LL.CLIENT_ID()} mono {...form.text('client_id')} />
                 <TextField label={LL.BASE_TOPIC()} mono {...form.text('base')} />
                 <TextField
                   label={LL.KEEP_ALIVE()}

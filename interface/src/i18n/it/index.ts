@@ -229,7 +229,6 @@ const it: Translation = {
   ENABLE_MQTT: 'Abilita MQTT',
   BROKER: 'Broker',
   BASE_TOPIC: 'Base',
-  OPTIONAL: 'facoltativo', // DeepL
   MQTT_FORMAT: 'Formato argomento/payload', // DeepL
   MQTT_NEST_1: 'Raggruppati in un unico argomento', // DeepL
   MQTT_NEST_2: 'Come singoli argomenti', // DeepL

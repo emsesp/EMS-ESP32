@@ -229,7 +229,6 @@ const no: Translation = {
   ENABLE_MQTT: 'Aktiver MQTT',
   BROKER: 'Broker',
   BASE_TOPIC: 'Grunnlag', // DeepL
-  OPTIONAL: 'valgfritt',
   MQTT_FORMAT: 'Emne-/innholdsformat', // DeepL
   MQTT_NEST_1: 'Innebygd i ett enkelt emne', // DeepL
   MQTT_NEST_2: 'Som enkeltstående emner', // DeepL

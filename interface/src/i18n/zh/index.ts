@@ -229,7 +229,6 @@ const zh: Translation = {
   ENABLE_MQTT: "启用 MQTT",
   BROKER: "Broker",
   BASE_TOPIC: "基础主题",
-  OPTIONAL: "可选",
   MQTT_FORMAT: "主题/载荷格式",
   MQTT_NEST_1: "嵌套在单个主题中",
   MQTT_NEST_2: "作为独立主题",
