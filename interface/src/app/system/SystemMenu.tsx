@@ -242,20 +242,27 @@ const SystemMenu = memo(() => {
 
   // pages that are not lists of values: Home and the sensors
   const own = !searching && (current === 'home' || current === 'sensors');
+  const sensorCount = sensors.temps.length + sensors.analogs.length;
+  const emptyMsg = (
+    <Message level={data.error ? 'error' : 'info'}>
+      {data.error ?? LL.SYS_NO_DEVICES()}
+    </Message>
+  );
 
   let body: ReactNode;
   if (!searching && current === 'sensors') {
     body = <SensorsOverview sensors={sensors} />;
   } else if (data.loading && data.items.length === 0) {
     body = <Loader />;
-  } else if (data.items.length === 0) {
-    body = (
-      <Message level={data.error ? 'error' : 'info'}>
-        {data.error ?? LL.SYS_NO_DEVICES()}
-      </Message>
-    );
   } else if (!searching && current === 'home') {
-    body = <Home items={data.items} edits={edits} sensors={sensors} />;
+    // Home also shows sensor tiles; do not treat "no devices" as empty when sensors exist
+    if (data.items.length === 0 && sensorCount === 0) {
+      body = !sensors.data && !sensors.error ? <Loader /> : emptyMsg;
+    } else {
+      body = <Home items={data.items} edits={edits} sensors={sensors} />;
+    }
+  } else if (data.items.length === 0) {
+    body = emptyMsg;
   } else {
     body = (
       <>
@@ -386,13 +393,13 @@ const SystemMenu = memo(() => {
           {navItem('fav', favs.length)}
           {(['heating', 'plant', 'overview'] as const).map((g) => {
             const ms = menus.filter((m) => m.group === g);
-            if (!ms.length) return null;
+            // sensors live under overview and must stay reachable with no devices
+            if (!ms.length && g !== 'overview') return null;
             return (
               <div key={g}>
                 <div className="sys-nav-group">{groupTitle(g)}</div>
                 {ms.map((m) => navItem(m.id, visibleCount(m.id)))}
-                {g === 'overview' &&
-                  navItem('sensors', sensors.temps.length + sensors.analogs.length)}
+                {g === 'overview' && navItem('sensors', sensorCount)}
               </div>
             );
           })}
