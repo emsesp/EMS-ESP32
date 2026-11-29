@@ -66,6 +66,7 @@ export const createMqttSettingsValidator = (
     ...(mqttSettings.enabled && {
       host: [required(), IP_OR_HOSTNAME_VALIDATOR],
       base: [required()],
+      client_id: [required()],
       port: createNumberValidator(PORT_MIN, PORT_MAX),
       keep_alive: createNumberValidator(KEEP_ALIVE_MIN, KEEP_ALIVE_MAX),
       publish_time_heartbeat: createNumberValidator(HEARTBEAT_MIN, HEARTBEAT_MAX)
