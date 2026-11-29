@@ -7,6 +7,7 @@
 import { readFileSync } from 'fs';
 import { chromium } from 'playwright-core';
 import { parseArgs } from 'util';
+
 import { checkEnglishCasing } from './english-casing.js';
 
 const { values: args } = parseArgs({
@@ -21,7 +22,9 @@ const { values: args } = parseArgs({
 
 // Rules live in english-casing.js. Short labels use title case
 // ("Custom Entities"). Help text and firmware names are not checked.
-const casingIssues = checkEnglishCasing(readFileSync('src/i18n/en/index.ts', 'utf8'));
+const casingIssues = checkEnglishCasing(
+  readFileSync('src/i18n/en/index.ts', 'utf8')
+);
 if (casingIssues.length) {
   console.log('English casing (short labels, title case):');
   for (const { key, value, suggest, bad } of casingIssues) {

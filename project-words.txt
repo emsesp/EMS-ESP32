@@ -1432,3 +1432,8 @@ deepsleep
 nomqtt
 networkidle
 ventbalance
+baseflowtemp
+maint
+viewlevels
+autol
+alikes

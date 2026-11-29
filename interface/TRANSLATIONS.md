@@ -56,12 +56,12 @@ export DEEPL_API_KEY="your-key"
 
 Run from `interface/`:
 
-| Command                  | What it does                                                   |
-| ------------------------ | -------------------------------------------------------------- |
-| `pnpm translate --list`           | Lists what would be translated. No DeepL calls, no key needed.        |
-| `pnpm translate`                  | Translates and prints the results; files are not changed.             |
+| Command                           | What it does                                                           |
+| --------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm translate --list`           | Lists what would be translated. No DeepL calls, no key needed.         |
+| `pnpm translate`                  | Translates and prints the results; files are not changed.              |
 | `pnpm translate --write`          | Translates and updates `src/i18n/<lang>/index.ts`.                     |
-| `pnpm translate --casing`         | Lists English short labels that are not title case. No DeepL, no key. |
+| `pnpm translate --casing`         | Lists English short labels that are not title case. No DeepL, no key.  |
 | `pnpm translate --casing --write` | Rewrites those labels in `src/i18n/en/index.ts`. Other languages stay. |
 
 Options (combine with any of the above):
