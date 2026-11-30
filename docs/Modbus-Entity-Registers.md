@@ -118,7 +118,7 @@ uint8
 uint8
 | pvmaxcomp | pv compressor max power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
 uint8
-| powerreduction | power reduction | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
+| powerreduction | power reduction silent mode | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
 uint8
 | hpsetdiffpress | set differential pressure | uint8 (&gt;=150&lt;=750) | mbar | true | DEVICE_DATA | 153 | 1 | 50 |
 | hpcompon | hp compressor | boolean |   | false | DEVICE_DATA | 154 | 1 | 1 |
@@ -128,8 +128,8 @@ uint8
 | hpswitchvalve | switch valve | boolean |   | false | DEVICE_DATA | 158 | 1 | 1 |
 | hpcompspd | compressor speed | uint8 | % | false | DEVICE_DATA | 159 | 1 | 1 |
 | hptargetspd | compressor target speed | uint8 | % | false | DEVICE_DATA | 160 | 1 | 1 |
-| hpcircspd | circulation pump speed | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
-| recvalve | receiver valve VR0 | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
+| hpcircspd | heat carrier pump speed (PC0) | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
+| recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
 | hpbrineout | brine out/condenser | int16 | C | false | DEVICE_DATA | 165 | 1 | 1/10 |
@@ -295,6 +295,21 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
+| hpdefrostpossible | defrost possible | boolean |   | false | DEVICE_DATA | 302 | 1 | 1 |
+| buffertank | buffer tank installed | boolean |   | false | DEVICE_DATA | 303 | 1 | 1 |
+uint8
+| auxheateropmode | aux heater op mode | uint8 (&gt;=3&lt;=7) |   | true | DEVICE_DATA | 304 | 1 | 1 |
+| airpurgemode | venting function | enum |   | true | DEVICE_DATA | 305 | 1 | 1 |
+uint8
+| minsyspress | min system pressure | uint8 (&gt;=0&lt;=1) | bar | true | DEVICE_DATA | 306 | 1 | 1/10 |
+uint8
+| targetsyspress | target system pressure | uint8 (&gt;=1&lt;=3) | bar | true | DEVICE_DATA | 307 | 1 | 1/10 |
+uint8
+| dhw.emstoptemp | EM DHW stop temp | uint8 (&gt;=48&lt;=63) | C | true | DHW | 79 | 1 | 1 |
+uint8
+| dhw.emstarttemp | EM DHW start temp | uint8 (&gt;=32&lt;=48) | C | true | DHW | 80 | 1 | 1 |
+uint8
+| dhw.emt7stoptemp | EM T7 stop temp | uint8 (&gt;=48&lt;=63) | C | true | DHW | 81 | 1 | 1 |
 
 ### Greenstar 2000
 
@@ -3645,7 +3660,7 @@ uint8
 uint8
 | pvmaxcomp | pv compressor max power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
 uint8
-| powerreduction | power reduction | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
+| powerreduction | power reduction silent mode | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
 uint8
 | hpsetdiffpress | set differential pressure | uint8 (&gt;=150&lt;=750) | mbar | true | DEVICE_DATA | 153 | 1 | 50 |
 | hpcompon | hp compressor | boolean |   | false | DEVICE_DATA | 154 | 1 | 1 |
@@ -3655,8 +3670,8 @@ uint8
 | hpswitchvalve | switch valve | boolean |   | false | DEVICE_DATA | 158 | 1 | 1 |
 | hpcompspd | compressor speed | uint8 | % | false | DEVICE_DATA | 159 | 1 | 1 |
 | hptargetspd | compressor target speed | uint8 | % | false | DEVICE_DATA | 160 | 1 | 1 |
-| hpcircspd | circulation pump speed | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
-| recvalve | receiver valve VR0 | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
+| hpcircspd | heat carrier pump speed (PC0) | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
+| recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
 | hpbrineout | brine out/condenser | int16 | C | false | DEVICE_DATA | 165 | 1 | 1/10 |
@@ -3932,7 +3947,7 @@ uint8
 uint8
 | pvmaxcomp | pv compressor max power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
 uint8
-| powerreduction | power reduction | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
+| powerreduction | power reduction silent mode | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
 uint8
 | hpsetdiffpress | set differential pressure | uint8 (&gt;=150&lt;=750) | mbar | true | DEVICE_DATA | 153 | 1 | 50 |
 | hpcompon | hp compressor | boolean |   | false | DEVICE_DATA | 154 | 1 | 1 |
@@ -3942,8 +3957,8 @@ uint8
 | hpswitchvalve | switch valve | boolean |   | false | DEVICE_DATA | 158 | 1 | 1 |
 | hpcompspd | compressor speed | uint8 | % | false | DEVICE_DATA | 159 | 1 | 1 |
 | hptargetspd | compressor target speed | uint8 | % | false | DEVICE_DATA | 160 | 1 | 1 |
-| hpcircspd | circulation pump speed | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
-| recvalve | receiver valve VR0 | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
+| hpcircspd | heat carrier pump speed (PC0) | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
+| recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
 | hpbrineout | brine out/condenser | int16 | C | false | DEVICE_DATA | 165 | 1 | 1/10 |
@@ -5504,7 +5519,12 @@ uint8
 uint8
 | hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
 uint8
-| hc1.hpminflowtemp | HP min. flow temp. | uint8 (&gt;=0&lt;=0) | C | true | HC | 43 | 1 | 1 |
+| hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
+uint8
+| hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
+uint8
+| hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
+| hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 | hc1.control | control device | enum |   | true | HC | 44 | 1 | 1 |
 | hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
@@ -6119,7 +6139,12 @@ uint8
 uint8
 | hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
 uint8
-| hc1.hpminflowtemp | HP min. flow temp. | uint8 (&gt;=0&lt;=0) | C | true | HC | 43 | 1 | 1 |
+| hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
+uint8
+| hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
+uint8
+| hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
+| hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
 uint8
@@ -6272,7 +6297,12 @@ uint8
 uint8
 | hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
 uint8
-| hc1.hpminflowtemp | HP min. flow temp. | uint8 (&gt;=0&lt;=0) | C | true | HC | 43 | 1 | 1 |
+| hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
+uint8
+| hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
+uint8
+| hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
+| hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 | hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
 uint8
@@ -6442,7 +6472,12 @@ uint8
 uint8
 | hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
 uint8
-| hc1.hpminflowtemp | HP min. flow temp. | uint8 (&gt;=0&lt;=0) | C | true | HC | 43 | 1 | 1 |
+| hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
+uint8
+| hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
+uint8
+| hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
+| hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 | hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
 uint8
@@ -6654,7 +6689,12 @@ uint8
 uint8
 | hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
 uint8
-| hc1.hpminflowtemp | HP min. flow temp. | uint8 (&gt;=0&lt;=0) | C | true | HC | 43 | 1 | 1 |
+| hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
+uint8
+| hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
+uint8
+| hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
+| hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 | hc1.control | control device | enum |   | true | HC | 44 | 1 | 1 |
 | hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
@@ -7664,7 +7704,7 @@ uint8
 | hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
-| hc1.flow | Durchfluss | uint16 | l/h | false | HC | 5 | 1 | 1 |
+| hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
 uint8
 | hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
 uint8
@@ -7718,7 +7758,7 @@ uint8
 | hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
-| hc1.flow | Durchfluss | uint16 | l/h | false | HC | 5 | 1 | 1 |
+| hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
 uint8
 | hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
 uint8
@@ -7737,7 +7777,7 @@ uint8
 | hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
-| hc1.flow | Durchfluss | uint16 | l/h | false | HC | 5 | 1 | 1 |
+| hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
 uint8
 | hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
 uint8
@@ -7756,7 +7796,7 @@ uint8
 | hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
-| hc1.flow | Durchfluss | uint16 | l/h | false | HC | 5 | 1 | 1 |
+| hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
 uint8
 | hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
 uint8
@@ -7775,7 +7815,7 @@ uint8
 | hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
-| hc1.flow | Durchfluss | uint16 | l/h | false | HC | 5 | 1 | 1 |
+| hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
 uint8
 | hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
 uint8
@@ -7794,7 +7834,7 @@ uint8
 | hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
-| hc1.flow | Durchfluss | uint16 | l/h | false | HC | 5 | 1 | 1 |
+| hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
 uint8
 | hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
 uint8
@@ -8159,7 +8199,7 @@ uint8
 | energyfeedpv | feed in PV | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
 int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 30 | 1 | 1 |
-| airpurgemode | air purge mode | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
+| airpurgemode | venting function | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
 uint8
 | heatpumpoutput | heatpump output | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 32 | 1 | 1 |
 | coolingcircuit | cooling circuit | boolean |   | true | DEVICE_DATA | 33 | 1 | 1 |
@@ -8226,7 +8266,7 @@ uint8
 | energyfeedpv | feed in PV | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
 int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 30 | 1 | 1 |
-| airpurgemode | air purge mode | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
+| airpurgemode | venting function | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
 uint8
 | heatpumpoutput | heatpump output | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 32 | 1 | 1 |
 | coolingcircuit | cooling circuit | boolean |   | true | DEVICE_DATA | 33 | 1 | 1 |
@@ -8293,7 +8333,7 @@ uint8
 | energyfeedpv | feed in PV | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
 int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 30 | 1 | 1 |
-| airpurgemode | air purge mode | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
+| airpurgemode | venting function | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
 uint8
 | heatpumpoutput | heatpump output | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 32 | 1 | 1 |
 | coolingcircuit | cooling circuit | boolean |   | true | DEVICE_DATA | 33 | 1 | 1 |
