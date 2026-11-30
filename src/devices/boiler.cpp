@@ -32,7 +32,7 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
     // but real per-instance counts after flag-discriminated branches are
     // ~30-40 telegrams / ~120-180 values. Reserve generously to avoid realloc.
     reserve_telegram_functions(48);
-    reserve_device_values(180);
+    reserve_device_values(220);
 
     // the telegram handlers...
     // common for all boilers
@@ -68,7 +68,12 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0xE3, "UBAMonitorSlowPlus2", false, MAKE_PF_CB(process_UBAMonitorSlowPlus2));
         register_telegram_type(0xE4, "UBAMonitorFastPlus", false, MAKE_PF_CB(process_UBAMonitorFastPlus));
         register_telegram_type(0xE5, "UBAMonitorSlowPlus", false, MAKE_PF_CB(process_UBAMonitorSlowPlus));
-        register_telegram_type(0xE6, "UBAParametersPlus", true, MAKE_PF_CB(process_UBAParametersPlus), 25);
+        // CS6800 0xE6 is at least 33 bytes (air purge, system pressure). Other EMS+ boilers stay at 25. #3504
+        register_telegram_type(0xE6,
+                               "UBAParametersPlus",
+                               true,
+                               MAKE_PF_CB(process_UBAParametersPlus),
+                               model() == EMSdevice::EMS_DEVICE_FLAG_CS6800 ? 33 : 25);
         register_telegram_type(0xE9, "UBAMonitorWWPlus", false, MAKE_PF_CB(process_UBAMonitorWWPlus));
         register_telegram_type(0xEA, "UBAParameterWWPlus", true, MAKE_PF_CB(process_UBAParameterWWPlus), 28);
         register_telegram_type(0xEB, "PumpKick", true, MAKE_PF_CB(process_PumpKick), 4);
@@ -80,7 +85,8 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
     if (isHeatPump()) {
         register_telegram_type(0x494, "UBAEnergySupplied", false, MAKE_PF_CB(process_UBAEnergySupplied));
         register_telegram_type(0x495, "UBAInformation", false, MAKE_PF_CB(process_UBAInformation));
-        register_telegram_type(0x48D, "HpPower", true, MAKE_PF_CB(process_HpPower), 20);
+        // CS6800 0x48D is at least 25 bytes (defrost released at offset 20). Other heat pumps stay at 20. #3504
+        register_telegram_type(0x48D, "HpPower", true, MAKE_PF_CB(process_HpPower), model() == EMSdevice::EMS_DEVICE_FLAG_CS6800 ? 25 : 20);
         register_telegram_type(0x48F, "HpTemperatures", false, MAKE_PF_CB(process_HpTemperatures));
         register_telegram_type(0x48A, "HpPool", true, MAKE_PF_CB(process_HpPool), 2);
         register_telegram_type(0x4A2, "HpInput", true, MAKE_PF_CB(process_HpInput));
@@ -1178,6 +1184,73 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
     register_device_value(DeviceValueTAG::TAG_DHW1, &wwStarts_, DeviceValueType::UINT24, FL_(wwStarts), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DHW1, &wwWorkM_, DeviceValueType::TIME, FL_(wwWorkM), DeviceValueUOM::MINUTES);
 
+    // CS5800i/CS6800i (XCU_THH): offsets in telegrams this device already fetches. #3504
+    // Appended after every other boiler entity so existing Modbus registers stay put.
+    if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpDefrostPossible_, DeviceValueType::BOOL, FL_(hpDefrostPossible), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &bufferTank_, DeviceValueType::BOOL, FL_(bufferTank), DeviceValueUOM::NONE);
+        // raw operating mode 3..7; Bosch enum texts are not confirmed yet, so this stays a number
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                              &auxHeaterOpMode_,
+                              DeviceValueType::UINT8,
+                              FL_(auxHeaterOpMode),
+                              DeviceValueUOM::NONE,
+                              MAKE_CF_CB(set_auxHeaterOpMode),
+                              3,
+                              7);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                              &airPurgeMode_,
+                              DeviceValueType::ENUM,
+                              FL_(enum_silentMode),
+                              FL_(airPurgeMode),
+                              DeviceValueUOM::NONE,
+                              MAKE_CF_CB(set_airPurgeMode));
+        // displayed in bar (raw is bar x10). The integer limits are the closest the range check can express;
+        // the setter enforces 0.2..1.0 and 1.0..2.5.
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                              &minSysPress_,
+                              DeviceValueType::UINT8,
+                              DeviceValueNumOp::DV_NUMOP_DIV10,
+                              FL_(minSysPress),
+                              DeviceValueUOM::BAR,
+                              MAKE_CF_CB(set_minSysPress),
+                              0,
+                              1);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                              &targetSysPress_,
+                              DeviceValueType::UINT8,
+                              DeviceValueNumOp::DV_NUMOP_DIV10,
+                              FL_(targetSysPress),
+                              DeviceValueUOM::BAR,
+                              MAKE_CF_CB(set_targetSysPress),
+                              1,
+                              3);
+        register_device_value(DeviceValueTAG::TAG_DHW1,
+                              &emStopTemp_,
+                              DeviceValueType::UINT8,
+                              FL_(emStopTemp),
+                              DeviceValueUOM::DEGREES,
+                              MAKE_CF_CB(set_emStopTemp),
+                              48,
+                              63);
+        register_device_value(DeviceValueTAG::TAG_DHW1,
+                              &emStartTemp_,
+                              DeviceValueType::UINT8,
+                              FL_(emStartTemp),
+                              DeviceValueUOM::DEGREES,
+                              MAKE_CF_CB(set_emStartTemp),
+                              32,
+                              48);
+        register_device_value(DeviceValueTAG::TAG_DHW1,
+                              &emT7StopTemp_,
+                              DeviceValueType::UINT8,
+                              FL_(emT7StopTemp),
+                              DeviceValueUOM::DEGREES,
+                              MAKE_CF_CB(set_emT7StopTemp),
+                              48,
+                              63);
+    }
+
     // fetch some initial data
     EMSESP::send_read_request(0x10, device_id, 0, 11); // read last errorcode on start (only published on errors)
     EMSESP::send_read_request(0x11, device_id, 0, 11); // read last errorcode on start (only published on errors)
@@ -1354,9 +1427,20 @@ void Boiler::check_active() {
     }
 }
 
+// A reading above the factory ceiling means that ceiling is not enforced.
+// Open a percent setting to 100, or to the reading when the boiler already goes past 100.
+void Boiler::fit_power_range(uint8_t & value) {
+    if (Helpers::hasValue(value)) {
+        extend_minmax(&value, value, 100);
+    }
+}
+
 // 0x04
 //  boiler(0x08) -W-> Me(0x0B), ?(0x04), data: 13 96 09 81 00 64 64 35 05 64 5A 22 00 00 00 00 00 00 00 00 B7
 // offset 4 - nominal Power kW, could be zero, 5 - min. Burner, 6 - max. Burner
+// Offsets 5 and 6 are the modulation range in %. On a GB162 those can sit below the
+// configured power (factory max 46, burnMaxPower 65). A reading above that ceiling
+// opens the range to 100%, or to the reading if it is already higher. #3503
 void Boiler::process_UBAFactory(const std::shared_ptr<const Telegram> & telegram) {
     // check for all wanted info in telegram
     if (telegram->offset > 4 || telegram->offset + telegram->message_length < 7) {
@@ -1377,9 +1461,39 @@ void Boiler::process_UBAFactory(const std::shared_ptr<const Telegram> & telegram
 
     if (min <= max) {
         // set_minmax(&burnMinPower_, 0, max); // removed #2918
-        set_minmax(&burnMaxPower_, min, max);
-        set_minmax(&wwMaxPower_, min, max);
-        set_minmax(&selBurnPow_, 0, max);
+        uint8_t burn_min = min;
+        uint8_t burn_max = max;
+        if (Helpers::hasValue(burnMaxPower_)) {
+            if (burnMaxPower_ < burn_min) {
+                burn_min = burnMaxPower_;
+            }
+
+            if (burnMaxPower_ > burn_max) {
+                burn_max = burnMaxPower_ > 100 ? burnMaxPower_ : 100;
+            }
+        }
+
+        uint8_t ww_min = min;
+        uint8_t ww_max = max;
+        if (Helpers::hasValue(wwMaxPower_)) {
+            if (wwMaxPower_ < ww_min) {
+                ww_min = wwMaxPower_;
+            }
+
+            if (wwMaxPower_ > ww_max) {
+                ww_max = wwMaxPower_ > 100 ? wwMaxPower_ : 100;
+            }
+        }
+
+        // selected power follows the configured maximum, and can read higher while firing
+        uint8_t sel_max = burn_max;
+        if (Helpers::hasValue(selBurnPow_) && selBurnPow_ > sel_max) {
+            sel_max = selBurnPow_ > 100 ? selBurnPow_ : 100;
+        }
+
+        set_minmax(&burnMaxPower_, burn_min, burn_max);
+        set_minmax(&wwMaxPower_, ww_min, ww_max);
+        set_minmax(&selBurnPow_, 0, sel_max);
     }
 }
 
@@ -1436,6 +1550,7 @@ void Boiler::process_UBAMonitorFast(const std::shared_ptr<const Telegram> & tele
         }
 
         has_update(selBurnPow_, selBurnPow);
+        fit_power_range(selBurnPow_);
         has_update(curBurnPow_, curBurnPow);
 
         check_active(); // do a quick check to see if the hot water or heating is active
@@ -1463,12 +1578,16 @@ void Boiler::process_UBAParameters(const std::shared_ptr<const Telegram> & teleg
     has_update(telegram, heatingActivated_, 0);
     has_update(telegram, heatingTemp_, 1);
     has_update(telegram, burnMaxPower_, 2);
+    fit_power_range(burnMaxPower_);
     // has_update(telegram, burnMinPower_, 3); // removed #2918
     has_update(telegram, boilHystOff_, 4);
     has_update(telegram, boilHystOn_, 5);
     has_update(telegram, burnMinPeriod_, 6);
     //has_update(telegram, pumpType_, 7); // 0=off, 02=?
-    has_update(telegram, pumpDelay_, 8);
+    // CS6800 pump post-run is 0xE6 offset 12, not this byte. #3504
+    if (model() != EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        has_update(telegram, pumpDelay_, 8);
+    }
     has_update(telegram, pumpModMax_, 9);
     has_update(telegram, pumpModMin_, 10);
     has_update(telegram, pumpMode_, 11);
@@ -1483,6 +1602,7 @@ void Boiler::process_UBAParameters(const std::shared_ptr<const Telegram> & teleg
  */
 void Boiler::process_UBASettingsWW(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, wwMaxPower_, 10);
+    fit_power_range(wwMaxPower_);
 }
 
 // 0x33
@@ -1554,6 +1674,7 @@ void Boiler::process_UBAMonitorFastPlus(const std::shared_ptr<const Telegram> & 
     has_bitupdate(telegram, ww3wayValve_, 11, 2);
     has_update(telegram, curBurnPow_, 10);
     has_update(telegram, selBurnPow_, 9);
+    fit_power_range(selBurnPow_);
     has_update(telegram, curFlowTemp_, 7);
     has_update(telegram, flameCurr_, 19);
     uint16_t rettemp = retTemp_;
@@ -1699,6 +1820,7 @@ void Boiler::process_UBAParametersPlus(const std::shared_ptr<const Telegram> & t
     has_update(telegram, heatingActivated_, 0);
     has_update(telegram, heatingTemp_, 1);
     has_update(telegram, burnMaxPower_, 4);
+    fit_power_range(burnMaxPower_);
     has_update(telegram, burnMinPower_, 5); // removed #2918
     has_update(telegram, boilHystOff_, 8);
     has_update(telegram, boilHystOn_, 9);
@@ -1707,7 +1829,13 @@ void Boiler::process_UBAParametersPlus(const std::shared_ptr<const Telegram> & t
     has_update(telegram, emergencyTemp_, 19);
 
     // has_update(telegram, pumpType_, 11);   // guess, RC300 manual: power controlled, pressure controlled 1-4?
-    // has_update(telegram, pumpDelay_, 12);  // guess
+    // CS6800: Src.CHPumpPostPurgeTime, Src.AirPurgeMode, auto-fill pressures. #3504
+    if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        has_update(telegram, pumpDelay_, 12);      // minutes, 0..60
+        has_update(telegram, airPurgeMode_, 21);   // 0=off, 1=auto, 2=on
+        has_update(telegram, minSysPress_, 31);    // bar x10, 2..10
+        has_update(telegram, targetSysPress_, 32); // bar x10, 10..25
+    }
     has_update(telegram, pumpModMax_, 13);
     has_update(telegram, pumpModMin_, 14);
     has_update(telegram, pumpCharacter_, 15);
@@ -1862,7 +1990,11 @@ void Boiler::process_HpPower(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, hpTargetSpd_, 22);
     has_update(telegram, receiverValveVr0_, 15);
     has_update(telegram, expansionValveVr1_, 16);
+    // 0x48D/19 is CUHP.HP1.G3FanSpeed (brine/ground loop). Stays 0 on air/water units. #3505
     has_update(telegram, fanspd_, 19);
+    if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        has_bitupdate(telegram, hpDefrostPossible_, 20, 5); // CUHP.HP1.DefrostPossible, #3504
+    }
 
     // has_update(hpHeatingOn_, hpActivity_ == 1 ? 0xFF : 0);
     // has_update(hpCoolingOn_, hpActivity_ == 2 ? 0xFF : 0);
@@ -1985,6 +2117,7 @@ void Boiler::process_HpCooling(const std::shared_ptr<const Telegram> & telegram)
 // Boiler(0x08) -W-> Me(0x0B), HpHeaterConfig(0x0492), data: 03 00 00 04 00
 void Boiler::process_HpHeaterConfig(const std::shared_ptr<const Telegram> & telegram) {
     if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        has_update(telegram, auxHeaterOpMode_, 0); // raw 3..7, enum texts not confirmed, #3504
         has_enumupdate(telegram, maxHeatComp_, 2, {0, 2, 4, 5});
         has_enumupdate(telegram, maxHeatHeat_, 3, {2, 4, 5});
         has_enumupdate(telegram, maxHeatDhw_, 4, {0, 2, 4, 5});
@@ -2296,6 +2429,8 @@ void Boiler::process_UBAMaintenanceData(const std::shared_ptr<const Telegram> & 
     }
 
     // added additional type 3 (for Nefit TrendLine HRC 30/CW5)
+    // Bosch service tool lists 3 as appliance operating hours and a further type 4.
+    // Left as "manual" until confirmed on a gas boiler. #3505
     has_update(telegram, maintenanceType_, 0); // 0 = off, 1 = by operating hours, 2 = by date, 3 = manual
 
     uint8_t time = (maintenanceTime_ == EMS_VALUE_UINT16_NOTSET) ? EMS_VALUE_UINT8_NOTSET : maintenanceTime_ / 100;
@@ -2321,6 +2456,9 @@ void Boiler::process_UBAMaintenanceData(const std::shared_ptr<const Telegram> & 
 // Boiler(0x08) -> All(0x00), ?(0x0484), data: 00 00 14 28 0D 50 00 00 00 02 02 07 28 01 00 02 05 19 0A 0A 03 0D 07 00 0A
 // Boiler(0x08) -> All(0x00), ?(0x0484), data: 01 90 00 F6 28 14 64 00 00 E1 00 1E 00 1E 01 64 01 64 54 20 00 00 (offset 25)
 void Boiler::process_HpSilentMode(const std::shared_ptr<const Telegram> & telegram) {
+    if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        has_update(telegram, bufferTank_, 0); // 0/1, read only, #3504
+    }
     has_update(telegram, wwAltOpPrioHeat_, 2); // range 20-120 minutes on Buderus WSW196i
     has_update(telegram, wwAltOpPrioWw_, 3);   // range 30-120 minutes on Buderus WSW196i
     has_update(telegram, silentMode_, 10);     // enum off-auto-on
@@ -2399,6 +2537,11 @@ void Boiler::process_HpDhwSettings(const std::shared_ptr<const Telegram> & teleg
     has_update(telegram, wwComfStopTemp_, 8);
     has_update(telegram, wwEcoStopTemp_, 9);
     has_update(telegram, wwEcoPlusStopTemp_, 10);
+    if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        has_update(telegram, emT7StopTemp_, 6); // 48..63°C, 0 when the energy manager is not configured
+        has_update(telegram, emStartTemp_, 7);  // 32..48°C
+        has_update(telegram, emStopTemp_, 11);  // 48..63°C
+    }
 }
 
 // 0x49C:
@@ -3021,12 +3164,69 @@ bool Boiler::set_pump_delay(const char * value, const int8_t id) {
         return false;
     }
 
+    if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        write_command(EMS_TYPE_UBAParametersPlus, 12, v, EMS_TYPE_UBAParametersPlus); // #3504
+        return true;
+    }
+
     if (is_received(EMS_TYPE_UBAParameters)) {
         write_command(EMS_TYPE_UBAParameters, 8, v, EMS_TYPE_UBAParameters);
         return true;
     }
 
     return false;
+}
+
+// energy-manager DHW temperatures, 0x499. id is the telegram offset. #3504
+bool Boiler::set_emTemp(const char * value, const int8_t id) {
+    int min = (id == 7) ? 32 : 48;
+    int max = (id == 7) ? 48 : 63;
+    int v;
+    if (!Helpers::value2temperature(value, v, false, min, max)) {
+        return false;
+    }
+
+    write_command(0x499, id, v, 0x499);
+    return true;
+}
+
+// raw mode 3..7. Bosch texts are not confirmed, so the value is written as a number. #3504
+bool Boiler::set_auxHeaterOpMode(const char * value, const int8_t) {
+    int v;
+    if (!Helpers::value2number(value, v, 3, 7)) {
+        return false;
+    }
+
+    write_command(0x492, 0, v, 0x492);
+    return true;
+}
+
+// 0 = off, 1 = auto, 2 = on. Same texts as silent mode. #3504
+bool Boiler::set_airPurgeMode(const char * value, const int8_t) {
+    uint8_t v;
+    if (!Helpers::value2enum(value, v, FL_(enum_silentMode))) {
+        return false;
+    }
+
+    write_command(EMS_TYPE_UBAParametersPlus, 21, v, EMS_TYPE_UBAParametersPlus);
+    return true;
+}
+
+// auto-fill pressures, bar. Raw byte is bar x10. #3504
+bool Boiler::set_sysPressLimit(const char * value, const int8_t id) {
+    float v;
+    if (!Helpers::value2float(value, v)) {
+        return false;
+    }
+
+    const float min = (id == 31) ? 0.2f : 1.0f;
+    const float max = (id == 31) ? 1.0f : 2.5f;
+    if (v < min || v > max) {
+        return false;
+    }
+
+    write_command(EMS_TYPE_UBAParametersPlus, id, (uint8_t)(v * 10.0f + 0.5f), EMS_TYPE_UBAParametersPlus);
+    return true;
 }
 
 // set pump logic temperature

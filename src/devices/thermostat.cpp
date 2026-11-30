@@ -197,7 +197,7 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
         for (uint8_t i = 0; i < set2_size; i++) {
             // register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_RC300Set2));
             register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_PID), 4);
-            register_telegram_type(hp_typeids[i], "HPSet", false, MAKE_PF_CB(process_HPSet), 5);
+            register_telegram_type(hp_typeids[i], "HPSet", false, MAKE_PF_CB(process_HPSet), 6);
             register_telegram_type(hpmode_typeids[i], "HPMode", true, MAKE_PF_CB(process_HPMode), 6);
         }
 
@@ -1616,15 +1616,24 @@ void Thermostat::process_HPSet(const std::shared_ptr<const Telegram> & telegram)
         return;
     }
 
-    if (hc->control == 3 || hc->control == 6) {     // control with humidity
-        has_update(telegram, hc->hpminflowtemp, 0); // 7-35°C
+    // both cooling minimums are stored; hpminflowtemp keeps the one that matches the installed control (#3144, #3504)
+    has_update(telegram, hc->hpminflowwith, 0);    // 7-35°C, with humidity sensor
+    has_update(telegram, hc->hpminflowwithout, 1); // 7-35°C, without humidity sensor
+    if (hc->control == 3 || hc->control == 6) {    // control with humidity
+        has_update(telegram, hc->hpminflowtemp, 0);
     } else {
-        has_update(telegram, hc->hpminflowtemp, 1); // 7-35°C
+        has_update(telegram, hc->hpminflowtemp, 1);
     }
 
     // has_update(telegram, hc->roomtempoffset, 2); // 1-10K // not implemented, mentioned in #3144
     has_update(telegram, hc->roomtempdiff, 3); // 1-10K
     has_update(telegram, hc->dewoffset, 4);    // 2-10K
+
+    // 0 = off, 0xFF = on. Stored as 0/1 so it publishes as a bool.
+    uint8_t dew = EMS_VALUE_UINT8_NOTSET;
+    if (telegram->read_value(dew, 5) && (dew == 0 || dew == 0xFF)) {
+        has_update(hc->dewpointcontrol, (uint8_t)(dew ? 1 : 0));
+    }
 }
 
 // type 0x41 - data from the RC30 thermostat(0x10) - 14 bytes long
@@ -2166,6 +2175,45 @@ bool Thermostat::set_hpminflowtemp(const char * value, const int8_t id) {
     }
 
     return false;
+}
+
+bool Thermostat::set_hpminflow(const char * value, const int8_t id, const uint8_t offset) {
+    auto hc = heating_circuit(id);
+    if (hc == nullptr) {
+        return false;
+    }
+
+    int v;
+    if (!Helpers::value2temperature(value, v, false, 7, 35)) {
+        return false;
+    }
+
+    write_command(hp_typeids[hc->hc()], offset, v, hp_typeids[hc->hc()]);
+    return true;
+}
+
+bool Thermostat::set_hpminflowwith(const char * value, const int8_t id) {
+    return set_hpminflow(value, id, 0);
+}
+
+bool Thermostat::set_hpminflowwithout(const char * value, const int8_t id) {
+    return set_hpminflow(value, id, 1);
+}
+
+// 0 = off, 0xFF = on
+bool Thermostat::set_dewpointcontrol(const char * value, const int8_t id) {
+    auto hc = heating_circuit(id);
+    if (hc == nullptr) {
+        return false;
+    }
+
+    bool v;
+    if (!Helpers::value2bool(value, v)) {
+        return false;
+    }
+
+    write_command(hp_typeids[hc->hc()], 5, v ? 0xFF : 0, hp_typeids[hc->hc()]);
+    return true;
 }
 
 bool Thermostat::set_hpmode(const char * value, const int8_t id) {
@@ -5742,7 +5790,24 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
         register_device_value(tag, &hc->hpmode, DeviceValueType::ENUM, FL_(enum_hpmode), FL_(hpmode), DeviceValueUOM::NONE, MAKE_CF_CB(set_hpmode));
         register_device_value(tag, &hc->dewoffset, DeviceValueType::UINT8, FL_(dewoffset), DeviceValueUOM::K, MAKE_CF_CB(set_dewoffset), 2, 10);
         register_device_value(tag, &hc->roomtempdiff, DeviceValueType::UINT8, FL_(roomtempdiff), DeviceValueUOM::K, MAKE_CF_CB(set_roomtempdiff));
-        register_device_value(tag, &hc->hpminflowtemp, DeviceValueType::UINT8, FL_(hpminflowtemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_hpminflowtemp));
+        register_device_value(tag, &hc->hpminflowtemp, DeviceValueType::UINT8, FL_(hpminflowtemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_hpminflowtemp), 7, 35);
+        register_device_value(tag,
+                              &hc->hpminflowwith,
+                              DeviceValueType::UINT8,
+                              FL_(hpminflowwith),
+                              DeviceValueUOM::DEGREES,
+                              MAKE_CF_CB(set_hpminflowwith),
+                              7,
+                              35);
+        register_device_value(tag,
+                              &hc->hpminflowwithout,
+                              DeviceValueType::UINT8,
+                              FL_(hpminflowwithout),
+                              DeviceValueUOM::DEGREES,
+                              MAKE_CF_CB(set_hpminflowwithout),
+                              7,
+                              35);
+        register_device_value(tag, &hc->dewpointcontrol, DeviceValueType::BOOL, FL_(dewpointcontrol), DeviceValueUOM::NONE, MAKE_CF_CB(set_dewpointcontrol));
         if (model == EMSdevice::EMS_DEVICE_FLAG_BC400) {
             register_device_value(tag, &hc->control, DeviceValueType::ENUM, FL_(enum_control2), FL_(control), DeviceValueUOM::NONE, MAKE_CF_CB(set_control));
         } else if (model == EMSdevice::EMS_DEVICE_FLAG_UI800) {

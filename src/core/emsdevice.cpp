@@ -948,14 +948,52 @@ bool EMSdevice::has_command(const void * value_p) const {
     return false;
 }
 
-// set min and max
+// set min and max. Home Assistant discovery is rebuilt when the range changes.
 void EMSdevice::set_minmax(const void * value_p, int16_t min, uint32_t max) {
     for (auto & dv : devicevalues_) {
         if (dv.value_p == value_p) {
-            dv.min = min;
-            dv.max = max;
+            if (dv.min != min || dv.max != max) {
+                dv.min = min;
+                dv.max = max;
+                dv.remove_state(DeviceValueState::DV_HA_CONFIG_CREATED);
+            }
+
             return;
         }
+    }
+}
+
+// raise a register limit so it includes value. A custom limit still wins in get_min_max.
+// 0 is not a new maximum: an off/zero reading must not wipe a real ceiling.
+// ceiling, when above value, is used instead of value as the new maximum (percent entities open to 100).
+void EMSdevice::extend_minmax(const void * value_p, int32_t value, int32_t ceiling) {
+    for (auto & dv : devicevalues_) {
+        if (dv.value_p != value_p) {
+            continue;
+        }
+
+        if (dv.min == 0 && dv.max == 0) {
+            return;
+        }
+
+        int16_t  min = dv.min;
+        uint32_t max = dv.max;
+        if (value < min) {
+            min = static_cast<int16_t>(value);
+        }
+
+        if (value > 0 && static_cast<uint32_t>(value) > max) {
+            int32_t raised = ceiling > value ? ceiling : value;
+            max            = static_cast<uint32_t>(raised);
+        }
+
+        if (min != dv.min || max != dv.max) {
+            dv.min = min;
+            dv.max = max;
+            dv.remove_state(DeviceValueState::DV_HA_CONFIG_CREATED);
+        }
+
+        return;
     }
 }
 
