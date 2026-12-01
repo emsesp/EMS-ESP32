@@ -34,8 +34,8 @@ const entityOf = (i: SysItem): DeviceEntity | undefined => {
     n: i.dv.id.slice(2),
     m: maskOf(i),
     w: true,
-    mi: i.dv.m,
-    ma: i.dv.x
+    ...(i.dv.m !== undefined ? { mi: i.dv.m } : {}),
+    ...(i.dv.x !== undefined ? { ma: i.dv.x } : {})
   };
 };
 
