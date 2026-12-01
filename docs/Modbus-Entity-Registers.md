@@ -305,9 +305,9 @@ uint8
 uint8
 | targetsyspress | target system pressure | uint8 (&gt;=1&lt;=3) | bar | true | DEVICE_DATA | 307 | 1 | 1/10 |
 uint8
-| dhw.emstoptemp | EM DHW stop temp | uint8 (&gt;=48&lt;=63) | C | true | DHW | 79 | 1 | 1 |
+| dhw.emstoptemp | EM stop temp | uint8 (&gt;=48&lt;=63) | C | true | DHW | 79 | 1 | 1 |
 uint8
-| dhw.emstarttemp | EM DHW start temp | uint8 (&gt;=32&lt;=48) | C | true | DHW | 80 | 1 | 1 |
+| dhw.emstarttemp | EM start temp | uint8 (&gt;=32&lt;=48) | C | true | DHW | 80 | 1 | 1 |
 uint8
 | dhw.emt7stoptemp | EM T7 stop temp | uint8 (&gt;=48&lt;=63) | C | true | DHW | 81 | 1 | 1 |
 

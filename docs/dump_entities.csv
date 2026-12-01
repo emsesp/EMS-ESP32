@@ -233,8 +233,8 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,airpurgemode,venting function,enum [off\|auto\|on] (>=0<=0), ,true,select.boiler_venting_function,select.boiler_airpurgemode,6,0,1,305,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,minsyspress,min system pressure,uint8 (>=0<=1),bar,true,number.boiler_min_system_pressure,number.boiler_minsyspress,6,0,1/10,306,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,targetsyspress,target system pressure,uint8 (>=1<=3),bar,true,number.boiler_target_system_pressure,number.boiler_targetsyspress,6,0,1/10,307,1
-"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhw.emstoptemp,EM DHW stop temp,uint8 (>=48<=63),C,true,number.boiler_dhw_EM_DHW_stop_temp,number.boiler_dhw_emstoptemp,6,9,1,79,1
-"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhw.emstarttemp,EM DHW start temp,uint8 (>=32<=48),C,true,number.boiler_dhw_EM_DHW_start_temp,number.boiler_dhw_emstarttemp,6,9,1,80,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhw.emstoptemp,EM stop temp,uint8 (>=48<=63),C,true,number.boiler_dhw_EM_stop_temp,number.boiler_dhw_emstoptemp,6,9,1,79,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhw.emstarttemp,EM start temp,uint8 (>=32<=48),C,true,number.boiler_dhw_EM_start_temp,number.boiler_dhw_emstarttemp,6,9,1,80,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhw.emt7stoptemp,EM T7 stop temp,uint8 (>=48<=63),C,true,number.boiler_dhw_EM_T7_stop_temp,number.boiler_dhw_emt7stoptemp,6,9,1,81,1
 "Greenstar 2000",boiler,11,reset,reset,cmd [-\|maintenance\|error\|history\|message\|hp error\|burner starts\|factory] (>=0<=0), ,true,sensor.boiler_reset,sensor.boiler_reset,6,0,1,0,1
 "Greenstar 2000",boiler,11,chimneysweeper,chimney sweeper,cmd [off\|on] (>=0<=0), ,true,sensor.boiler_chimney_sweeper,sensor.boiler_chimneysweeper,6,0,1,1,1
