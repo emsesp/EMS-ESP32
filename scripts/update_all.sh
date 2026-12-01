@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Refresh JS deps, format/lint/build the web UI + mock-api, spellcheck, then
-# rebuild PlatformIO doc targets and run native tests.
+# Refresh JS deps, format/lint/typecheck/build the web UI + mock-api, spellcheck,
+# then rebuild PlatformIO doc targets and run native tests.
 #
 # Usage (from anywhere):
 #   ./scripts/update_all.sh
@@ -98,8 +98,13 @@ refresh_pkg() {
   pnpm update
   local script
   for script in "$@"; do
-    note "pnpm $script"
-    pnpm "$script"
+    if [[ "$script" == typecheck ]]; then
+      note "pnpm exec tsc --noEmit"
+      pnpm exec tsc --noEmit
+    else
+      note "pnpm $script"
+      pnpm "$script"
+    fi
   done
   cd "$ROOT"
 }
@@ -120,7 +125,8 @@ fi
 update_pnpm
 
 # Lint before builds so ESLint failures don't wait on Vite.
-refresh_pkg interface format lint build-webUI build-recovery
+# Typecheck after build-webUI so generated i18n types exist (same order as CI).
+refresh_pkg interface format lint typecheck build-webUI build-recovery
 refresh_pkg mock-api format
 
 if [[ $WEB_ONLY -eq 0 ]]; then
