@@ -136,7 +136,7 @@ Heatpump::Heatpump(uint8_t device_type, uint8_t device_id, uint8_t product_id, c
     register_device_value(
         DeviceValueTAG::TAG_DEVICE_DATA, &lowNoiseStop_, DeviceValueType::UINT8, FL_(lowNoiseStop), DeviceValueUOM::HOURS, MAKE_CF_CB(set_lowNoiseStop), 0, 23);
     register_device_value(
-        DeviceValueTAG::TAG_DHW1, &hybridDHW_, DeviceValueType::ENUM, FL_(enum_comfort2), FL_(hybridDHW), DeviceValueUOM::NONE, MAKE_CF_CB(set_hybridDHW));
+        DeviceValueTAG::TAG_DHW1, &hybridDHW_, DeviceValueType::ENUM, FL_(enum_hybridDhw), FL_(hybridDHW), DeviceValueUOM::NONE, MAKE_CF_CB(set_hybridDHW));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                           &energyPriceGas_,
                           DeviceValueType::UINT8,
@@ -418,8 +418,16 @@ bool Heatpump::set_lowNoiseStop(const char * value, const int8_t id) {
 
 bool Heatpump::set_hybridDHW(const char * value, const int8_t id) {
     uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_comfort2))) {
-        return false;
+    if (!Helpers::value2enum(value, v, FL_(enum_hybridDhw))) {
+        // names used before #3505, when this enum was eco / high comfort
+        std::string s = Helpers::toLower(value ? value : "");
+        if (s == "eco") {
+            v = 0;
+        } else if (s == "high comfort") {
+            v = 1;
+        } else {
+            return false;
+        }
     }
 
     write_command(0x998, 1, v, 0x998);

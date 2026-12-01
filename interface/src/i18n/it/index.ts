@@ -701,9 +701,9 @@ const it: Translation = {
   SYS_GROUP_PLANT: 'Impianto', // draft, please review
   SYS_GROUP_OVERVIEW: 'Panoramica', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Mostra solo in tutti i valori', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Mostra nella vista normale', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Mostra nella vista essenziale',
   SYS_LEVEL_NOW_ALL: 'Ora mostrato solo in tutti i valori', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Ora mostrato anche nella vista normale', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Ora mostrato anche nella vista essenziale',
   SYS_HC: 'Circuito di riscaldamento {0}', // draft, please review
   SYS_DHW: 'Acqua calda', // draft, please review
   SYS_AHS: 'Riscaldatore ausiliario', // draft, please review
@@ -718,11 +718,11 @@ const it: Translation = {
   SYS_SEC_ADVANCED: 'Curva di riscaldamento e installazione', // draft, please review
   SYS_SEC_MEASURE: 'Valori misurati', // draft, please review
   SYS_SEC_OTHER: 'Altri valori', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normale', // draft, please review
+  SYS_LEVEL_NORMAL: 'Essenziale',
   SYS_NO_RESULTS: 'Nessun risultato. Prova con tutti i valori o un altro termine.', // draft, please review
   SYS_SEARCH_PLACES: 'Pagine e moduli', // draft, please review
-  SYS_NOTHING_HERE: 'Nessun elemento da mostrare qui al livello Normale.', // draft, please review
-  SYS_HIDDEN: 'Valori esperti nascosti: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'Nessun elemento da mostrare qui al livello Essenziale.',
+  SYS_HIDDEN: 'Nascosti: {num}',
   SYS_SEARCH_RESULTS: 'Risultati della ricerca', // draft, please review
   SYS_CHANGED_WAS: 'modificato (prima: {0})', // draft, please review
   SYS_NO_DEVICES: 'Nessun dispositivo trovato.', // draft, please review

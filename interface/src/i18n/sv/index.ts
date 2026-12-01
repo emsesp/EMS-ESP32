@@ -701,9 +701,9 @@ const sv: Translation = {
   SYS_GROUP_PLANT: 'Anläggning', // draft, please review
   SYS_GROUP_OVERVIEW: 'Översikt', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Visa bara under alla värden', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Visa i normalvyn', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Visa i den väsentliga vyn',
   SYS_LEVEL_NOW_ALL: 'Visas nu bara under alla värden', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Visas nu även i normalvyn', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Visas nu även i den väsentliga vyn',
   SYS_HC: 'Värmekrets {0}', // draft, please review
   SYS_DHW: 'Varmvatten', // draft, please review
   SYS_AHS: 'Tillsatsvärme', // draft, please review
@@ -718,11 +718,11 @@ const sv: Translation = {
   SYS_SEC_ADVANCED: 'Värmekurva och installation', // draft, please review
   SYS_SEC_MEASURE: 'Mätvärden', // draft, please review
   SYS_SEC_OTHER: 'Övriga värden', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normal', // draft, please review
+  SYS_LEVEL_NORMAL: 'Väsentligt',
   SYS_NO_RESULTS: 'Inget hittades. Prova alla värden eller ett annat sökord.', // draft, please review
   SYS_SEARCH_PLACES: 'Sidor och moduler', // draft, please review
-  SYS_NOTHING_HERE: 'Inget att visa här på nivån Normal.', // draft, please review
-  SYS_HIDDEN: 'Dolda expertvärden: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'Inget att visa här på nivån Väsentligt.',
+  SYS_HIDDEN: 'Dolda: {num}',
   SYS_SEARCH_RESULTS: 'Sökresultat', // draft, please review
   SYS_CHANGED_WAS: 'ändrat (var: {0})', // draft, please review
   SYS_NO_DEVICES: 'Inga enheter hittades ännu.', // draft, please review

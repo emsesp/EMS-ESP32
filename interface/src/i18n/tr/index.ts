@@ -701,9 +701,9 @@ const tr: Translation = {
   SYS_GROUP_PLANT: 'Tesisat', // draft, please review
   SYS_GROUP_OVERVIEW: 'Genel bakış', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Yalnızca tüm değerlerde göster', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Normal görünümde göster', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Temel görünümde göster',
   SYS_LEVEL_NOW_ALL: 'Artık yalnızca tüm değerlerde gösteriliyor', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Artık normal görünümde de gösteriliyor', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Artık temel görünümde de gösteriliyor',
   SYS_HC: 'Isıtma devresi {0}', // draft, please review
   SYS_DHW: 'Sıcak su', // draft, please review
   SYS_AHS: 'Yardımcı ısıtıcı', // draft, please review
@@ -718,11 +718,11 @@ const tr: Translation = {
   SYS_SEC_ADVANCED: 'Isıtma eğrisi ve kurulum', // draft, please review
   SYS_SEC_MEASURE: 'Ölçülen değerler', // draft, please review
   SYS_SEC_OTHER: 'Diğer değerler', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normal', // draft, please review
+  SYS_LEVEL_NORMAL: 'Temel',
   SYS_NO_RESULTS: 'Sonuç bulunamadı. Tüm değerleri veya başka bir terimi deneyin.', // draft, please review
   SYS_SEARCH_PLACES: 'Sayfalar ve modüller', // draft, please review
-  SYS_NOTHING_HERE: 'Normal düzeyinde burada gösterilecek bir şey yok.', // draft, please review
-  SYS_HIDDEN: 'Gizli uzman değerleri: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'Temel düzeyinde burada gösterilecek bir şey yok.',
+  SYS_HIDDEN: 'Gizli: {num}',
   SYS_SEARCH_RESULTS: 'Arama sonuçları', // draft, please review
   SYS_CHANGED_WAS: 'değiştirildi (önceki: {0})', // draft, please review
   SYS_NO_DEVICES: 'Henüz cihaz bulunamadı.', // draft, please review

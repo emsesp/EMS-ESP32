@@ -1,6 +1,7 @@
-import { memo } from 'react';
+import { memo, useContext } from 'react';
 
 import { Button, Icon, Listbox, Segmented, cx } from 'components/ui';
+import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { formatValue } from '../main/deviceValue';
@@ -35,7 +36,7 @@ interface ControlProps {
 }
 
 // the control that fits the kind of value: read-only text, command button, choice,
-// number with steps, or free text
+// number with steps, or free text. Guests only see the value.
 export const ValueControl = ({
   item,
   value,
@@ -43,13 +44,14 @@ export const ValueControl = ({
   onRun,
   variant = 'row'
 }: ControlProps) => {
+  const { me } = useContext(AuthenticatedContext);
   const { LL } = useI18nContext();
   const format = useFormat();
   const { dv } = item;
   const tile = variant === 'tile';
 
-  if (!dv.c) {
-    const text = format(dv.v, dv.u);
+  if (!dv.c || !me.admin) {
+    const text = format(value ?? dv.v, dv.u);
     return <span className="sys-ro">{text === '' ? '–' : text}</span>;
   }
 
@@ -143,9 +145,9 @@ export const ValueControl = ({
 interface RowProps {
   item: SysItem;
   edits: Edits;
-  // undefined when the favorite can't be changed (no administrator)
+  // undefined in Essential view, or when the favorite can't be changed
   onFavorite?: (item: SysItem) => void;
-  // moves the value between Normal and All values; only on the pages of the menu, not on the favorites
+  // moves the value between Essential and All Values; only in All Values, not on Favorites
   onLevel?: (item: SysItem) => void;
   // where the value lives, shown in search results and favorites
   where?: string;
@@ -160,16 +162,17 @@ export const ValueRow = memo(
     return (
       <div className={cx('sys-row', changed && 'pend')}>
         <div className="sys-lab">
-          <button
-            type="button"
-            className={cx('sys-star', isFav && 'on')}
-            aria-label={LL.FAVORITES()}
-            aria-pressed={isFav}
-            disabled={!onFavorite}
-            onClick={() => onFavorite?.(item)}
-          >
-            <Icon name="star" size="sm" />
-          </button>
+          {onFavorite && (
+            <button
+              type="button"
+              className={cx('sys-star', isFav && 'on')}
+              aria-label={LL.FAVORITES()}
+              aria-pressed={isFav}
+              onClick={() => onFavorite(item)}
+            >
+              <Icon name="star" size="sm" />
+            </button>
+          )}
           {onLevel && (
             <button
               type="button"

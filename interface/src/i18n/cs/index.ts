@@ -701,9 +701,9 @@ const cs: Translation = {
   SYS_GROUP_PLANT: 'Zařízení', // draft, please review
   SYS_GROUP_OVERVIEW: 'Přehled', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Zobrazit jen ve všech hodnotách', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Zobrazit v normálním zobrazení', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Zobrazit v nezbytném zobrazení',
   SYS_LEVEL_NOW_ALL: 'Nyní se zobrazuje jen ve všech hodnotách', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Nyní se zobrazuje i v normálním zobrazení', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Nyní se zobrazuje i v nezbytném zobrazení',
   SYS_HC: 'Topný okruh {0}', // draft, please review
   SYS_DHW: 'Teplá voda', // draft, please review
   SYS_AHS: 'Přídavné topení', // draft, please review
@@ -718,11 +718,11 @@ const cs: Translation = {
   SYS_SEC_ADVANCED: 'Topná křivka a instalace', // draft, please review
   SYS_SEC_MEASURE: 'Naměřené hodnoty', // draft, please review
   SYS_SEC_OTHER: 'Další hodnoty', // draft, please review
-  SYS_LEVEL_NORMAL: 'Běžné', // draft, please review
+  SYS_LEVEL_NORMAL: 'Nezbytné',
   SYS_NO_RESULTS: 'Nic nenalezeno. Zkuste všechny hodnoty nebo jiný výraz.', // draft, please review
   SYS_SEARCH_PLACES: 'Stránky a moduly', // draft, please review
-  SYS_NOTHING_HERE: 'V úrovni Běžné se zde nic nezobrazuje.', // draft, please review
-  SYS_HIDDEN: 'Skryté expertní hodnoty: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'V úrovni Nezbytné se zde nic nezobrazuje.',
+  SYS_HIDDEN: 'Skryté: {num}',
   SYS_SEARCH_RESULTS: 'Výsledky hledání', // draft, please review
   SYS_CHANGED_WAS: 'změněno (dříve: {0})', // draft, please review
   SYS_NO_DEVICES: 'Zatím nebyla nalezena žádná zařízení.', // draft, please review

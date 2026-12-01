@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 
 import { toast } from 'components/ui';
+import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { writeCustomizationEntities } from '../../api/app';
@@ -10,6 +11,7 @@ import {
   withMask
 } from '../main/EntityMaskToggle';
 import { DeviceEntityMask } from '../main/types';
+import type { DeviceEntity } from '../main/types';
 import { isFavorite } from './model';
 import type { SysItem } from './model';
 import type { SystemData } from './useSystemData';
@@ -21,24 +23,43 @@ export interface Favorites {
   canToggle: (item: SysItem) => boolean;
 }
 
+const maskOf = (i: SysItem): number => parseInt(i.dv.id.slice(0, 2), 16);
+
+// entity list when present; otherwise the write command of the value is enough to favorite it
+const entityOf = (i: SysItem): DeviceEntity | undefined => {
+  if (i.ent) return i.ent;
+  if (!i.dv.c) return undefined;
+  return {
+    id: i.dv.c,
+    n: i.dv.id.slice(2),
+    m: maskOf(i),
+    w: true,
+    ...(i.dv.m !== undefined ? { mi: i.dv.m } : {}),
+    ...(i.dv.x !== undefined ? { ma: i.dv.x } : {})
+  };
+};
+
 // The star sets the favorite flag of the entity on the device, the same flag the
 // Devices page and the Dashboard use. Only administrators can change it.
 export const useFavorites = (data: SystemData): Favorites => {
+  const { me } = useContext(AuthenticatedContext);
   const { LL } = useI18nContext();
   const items = useMemo(() => data.items.filter(isFavorite), [data.items]);
 
-  // the current mask comes with the value; the entity list is only loaded once
-  const maskOf = (i: SysItem): number => parseInt(i.dv.id.slice(0, 2), 16);
-  const canToggle = (i: SysItem): boolean =>
-    !!i.ent && maskAllowed(i.ent, maskOf(i), DeviceEntityMask.DV_FAVORITE);
+  const canToggle = (i: SysItem): boolean => {
+    if (!me.admin) return false;
+    const ent = entityOf(i);
+    return !!ent && maskAllowed(ent, maskOf(i), DeviceEntityMask.DV_FAVORITE);
+  };
 
   const setFavorite = async (i: SysItem, on: boolean) => {
-    if (!i.ent) return;
-    const mask = withMask(i.ent, maskOf(i), DeviceEntityMask.DV_FAVORITE, on);
+    const ent = entityOf(i);
+    if (!ent) return;
+    const mask = withMask(ent, maskOf(i), DeviceEntityMask.DV_FAVORITE, on);
     try {
       await writeCustomizationEntities({
         id: i.devId,
-        entity_ids: [createMaskedEntityId({ ...i.ent, m: mask })]
+        entity_ids: [createMaskedEntityId({ ...ent, m: mask })]
       });
       // the entity list has the new mask and name now; the next star click needs it
       data.refreshEntities(i.devId);
@@ -57,5 +78,9 @@ export const useFavorites = (data: SystemData): Favorites => {
 
   const toggle = (i: SysItem) => void setFavorite(i, !isFavorite(i));
 
-  return { items, toggle, canToggle };
+  return {
+    items,
+    toggle: me.admin ? toggle : undefined,
+    canToggle
+  };
 };

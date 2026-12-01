@@ -1437,3 +1437,12 @@ maint
 viewlevels
 autol
 alikes
+coolingonly
+CUHP
+hpminflowwith
+hpminflowwithout
+dewpointcontrol
+hpminflow
+hpminflowwith
+hpminflowwithout
+favorited

@@ -701,9 +701,9 @@ const no: Translation = {
   SYS_GROUP_PLANT: 'Anlegg', // draft, please review
   SYS_GROUP_OVERVIEW: 'Oversikt', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Vis bare under alle verdier', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Vis i normalvisning', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Vis i essensiell visning',
   SYS_LEVEL_NOW_ALL: 'Vises nå bare under alle verdier', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Vises nå også i normalvisning', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Vises nå også i essensiell visning',
   SYS_HC: 'Varmekrets {0}', // draft, please review
   SYS_DHW: 'Varmtvann', // draft, please review
   SYS_AHS: 'Tilleggsvarme', // draft, please review
@@ -718,11 +718,11 @@ const no: Translation = {
   SYS_SEC_ADVANCED: 'Varmekurve og installasjon', // draft, please review
   SYS_SEC_MEASURE: 'Måleverdier', // draft, please review
   SYS_SEC_OTHER: 'Andre verdier', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normal', // draft, please review
+  SYS_LEVEL_NORMAL: 'Essensiell',
   SYS_NO_RESULTS: 'Ingen treff. Prøv alle verdier eller et annet søkeord.', // draft, please review
   SYS_SEARCH_PLACES: 'Sider og moduler', // draft, please review
-  SYS_NOTHING_HERE: 'Ingenting å vise her på nivå Normal.', // draft, please review
-  SYS_HIDDEN: 'Skjulte ekspertverdier: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'Ingenting å vise her på nivå Essensiell.',
+  SYS_HIDDEN: 'Skjult: {num}',
   SYS_SEARCH_RESULTS: 'Søkeresultater', // draft, please review
   SYS_CHANGED_WAS: 'endret (var: {0})', // draft, please review
   SYS_NO_DEVICES: 'Ingen enheter funnet ennå.', // draft, please review

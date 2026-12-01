@@ -19,10 +19,10 @@
 #ifndef WebViewLevelService_h
 #define WebViewLevelService_h
 
-// The Web UI menu shows the values of a page at two levels: Normal and All values. The Web UI has a built-in
+// The Web UI menu shows the values of a page at two levels: Essential and All Values. The Web UI has a built-in
 // default for every well known value; this service keeps what the user changed, so it is the same in every
-// browser. It is a small object {"boiler:dhw/mode": 1, ...} with the key of a value and its level (1 = Normal,
-// 2 = only in All values). The gateway only stores it and sends it back; it is not part of the customizations.
+// browser. It is a small object {"boiler:dhw/mode": 1, ...} with the key of a value and its level (1 = Essential,
+// 2 = only in All Values). The gateway only stores it and sends it back; it is not part of the customizations.
 
 #define EMSESP_VIEWLEVELS_SERVICE_PATH "/rest/viewLevels" // GET: all levels, POST: replace them (admin only)
 

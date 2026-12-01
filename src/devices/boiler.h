@@ -211,6 +211,7 @@ class Boiler : public EMSdevice {
     uint8_t  hpBrinePumpSpd_;
     uint8_t  hpCompSpd_;
     uint8_t  hpCircSpd_;
+    uint8_t  hpDefrostPossible_; // 0x48D/20 bit 5, #3504
     uint16_t hpBrineIn_;
     uint16_t hpBrineOut_;
     uint8_t  hpSwitchValve_;
@@ -285,6 +286,11 @@ class Boiler : public EMSdevice {
     uint8_t  auxMaxLimit_;
     uint8_t  auxLimitStart_;
     uint8_t  auxHeaterSource_;
+    uint8_t  auxHeaterOpMode_; // 0x492/0, raw 3..7, #3504
+    uint8_t  bufferTank_;      // 0x484/0, #3504
+    uint8_t  airPurgeMode_;    // 0xE6/21, #3504
+    uint8_t  minSysPress_;     // 0xE6/31, bar x10
+    uint8_t  targetSysPress_;  // 0xE6/32, bar x10
     uint8_t  auxHeaterOnly_;
     uint8_t  auxHeaterOff_;
     uint8_t  auxHeaterStatus_;
@@ -313,6 +319,9 @@ class Boiler : public EMSdevice {
     uint8_t wwComfStopTemp_;
     uint8_t wwEcoStopTemp_;
     uint8_t wwEcoPlusStopTemp_;
+    uint8_t emStopTemp_;   // 0x499/11, energy manager DHW stop, #3504
+    uint8_t emStartTemp_;  // 0x499/7
+    uint8_t emT7StopTemp_; // 0x499/6
 
     uint8_t  vp_cooling_;
     uint8_t  heatCable_;
@@ -366,6 +375,7 @@ class Boiler : public EMSdevice {
     uint8_t delayBoiler_;     // minutes
     uint8_t tempDiffBoiler_;  // relative temperature degrees
   */
+    void fit_power_range(uint8_t & value);
     void process_UBAFactory(const std::shared_ptr<const Telegram> & telegram);
     void process_UBAParameterWW(const std::shared_ptr<const Telegram> & telegram);
     void process_UBAMonitorFast(const std::shared_ptr<const Telegram> & telegram);
@@ -606,6 +616,26 @@ class Boiler : public EMSdevice {
 
     inline bool set_wwEcoPlusStopTemp(const char * value, const int8_t id) {
         return set_wwOffTemp(value, 10);
+    }
+
+    bool        set_emTemp(const char * value, const int8_t id);
+    inline bool set_emStopTemp(const char * value, const int8_t id) {
+        return set_emTemp(value, 11);
+    }
+    inline bool set_emStartTemp(const char * value, const int8_t id) {
+        return set_emTemp(value, 7);
+    }
+    inline bool set_emT7StopTemp(const char * value, const int8_t id) {
+        return set_emTemp(value, 6);
+    }
+    bool        set_auxHeaterOpMode(const char * value, const int8_t id);
+    bool        set_airPurgeMode(const char * value, const int8_t id);
+    bool        set_sysPressLimit(const char * value, const int8_t id);
+    inline bool set_minSysPress(const char * value, const int8_t id) {
+        return set_sysPressLimit(value, 31);
+    }
+    inline bool set_targetSysPress(const char * value, const int8_t id) {
+        return set_sysPressLimit(value, 32);
     }
 
     bool        set_vp_cooling(const char * value, const int8_t id);

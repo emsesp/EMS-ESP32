@@ -371,18 +371,19 @@ const Devices = () => {
       <td>
         <span className="dv-ename">
           <span>{highlight(grouped ? short : name, q)}</span>
-          {SHOWN_MASKS.map(
-            (o) =>
-              hasMask(dv.id, o.bit) && (
-                <Icon
-                  key={o.bit}
-                  name={o.icon}
-                  size="xs"
-                  label={o.label(LL)}
-                  className={cx('dv-mask', `b${o.bit}`)}
-                />
-              )
-          )}
+          {me.admin &&
+            SHOWN_MASKS.map(
+              (o) =>
+                hasMask(dv.id, o.bit) && (
+                  <Icon
+                    key={o.bit}
+                    name={o.icon}
+                    size="xs"
+                    label={o.label(LL)}
+                    className={cx('dv-mask', `b${o.bit}`)}
+                  />
+                )
+            )}
         </span>
       </td>
       <td className="r dv-val">
@@ -545,7 +546,7 @@ const Devices = () => {
             </tbody>
           </Table>
         )}
-        {masksShown.length > 0 && (
+        {me.admin && masksShown.length > 0 && (
           <p className="cap dv-legend">
             {masksShown.map((o) => (
               <span key={o.bit}>

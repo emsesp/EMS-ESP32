@@ -105,6 +105,9 @@ class Thermostat : public EMSdevice {
         uint8_t dewoffset;
         uint8_t roomtempdiff;
         uint8_t hpminflowtemp;
+        uint8_t hpminflowwith;    // 0x467/0, cooling min flow with humidity sensor, #3504
+        uint8_t hpminflowwithout; // 0x467/1, cooling min flow without humidity sensor
+        uint8_t dewpointcontrol;  // 0x467/5, 0=off, 0xFF=on
         uint8_t hpmode;
         uint8_t cooling;
         uint8_t coolingon;
@@ -762,6 +765,10 @@ class Thermostat : public EMSdevice {
     bool set_roomtempdiff(const char * value, const int8_t id);
     bool set_dewoffset(const char * value, const int8_t id);
     bool set_hpminflowtemp(const char * value, const int8_t id);
+    bool set_hpminflow(const char * value, const int8_t id, const uint8_t offset);
+    bool set_hpminflowwith(const char * value, const int8_t id);
+    bool set_hpminflowwithout(const char * value, const int8_t id);
+    bool set_dewpointcontrol(const char * value, const int8_t id);
     bool set_hpmode(const char * value, const int8_t id);
     bool set_cooling(const char * value, const int8_t id);
     bool set_coolondelay(const char * value, const int8_t id);

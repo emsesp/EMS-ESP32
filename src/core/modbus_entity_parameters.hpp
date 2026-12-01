@@ -213,6 +213,12 @@ const std::initializer_list<Modbus::EntityModbusInfo> Modbus::modbus_register_ma
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(eebusPowerLimit), 291, 2), // eebuspowerlimit
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(eebusLimitActive), 293, 1), // eebuslimitactive
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(errorCode), 294, 8), // errorcode
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(hpDefrostPossible), 302, 1), // hpdefrostpossible
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(bufferTank), 303, 1), // buffertank
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(auxHeaterOpMode), 304, 1), // auxheateropmode
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(airPurgeMode), 305, 1), // airpurgemode
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(minSysPress), 306, 1), // minsyspress
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DEVICE_DATA, FL_(targetSysPress), 307, 1), // targetsyspress
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(nrgWw), 0, 2), // nrg
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(meterWw), 2, 2), // meter
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(meterEHeatWw), 4, 2), // metereheat
@@ -280,6 +286,9 @@ const std::initializer_list<Modbus::EntityModbusInfo> Modbus::modbus_register_ma
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(gasMeterWw), 74, 2), // gasmeter
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(nrgWw2), 76, 2), // nrg2
     REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(wwValve), 78, 1), // dhwvalve
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(emStopTemp), 79, 1), // emstoptemp
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(emStartTemp), 80, 1), // emstarttemp
+    REGISTER_MAPPING(dt::BOILER, TAG_TYPE_DHW, FL_(emT7StopTemp), 81, 1), // emt7stoptemp
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_DEVICE_DATA, FL_(errorCode), 0, 8), // errorcode
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_DEVICE_DATA, FL_(lastCode), 8, 25), // lastcode
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_DEVICE_DATA, FL_(dateTime), 33, 13), // datetime
@@ -422,6 +431,9 @@ const std::initializer_list<Modbus::EntityModbusInfo> Modbus::modbus_register_ma
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_HC, FL_(heatup), 207, 1), // heatup
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_HC, FL_(adaptfactor), 208, 1), // adaptfactor
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_HC, FL_(gainfactor), 209, 1), // gainfactor
+    REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_HC, FL_(hpminflowwith), 210, 1), // hpminflowwith
+    REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_HC, FL_(hpminflowwithout), 211, 1), // hpminflowwithout
+    REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_HC, FL_(dewpointcontrol), 212, 1), // dewpointcontrol
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_DHW, FL_(mode), 0, 1), // mode
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_DHW, FL_(modetype), 1, 1), // modetype
     REGISTER_MAPPING(dt::THERMOSTAT, TAG_TYPE_DHW, FL_(wwSetTemp), 2, 1), // settemp

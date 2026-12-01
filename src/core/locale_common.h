@@ -349,7 +349,8 @@ MAKE_ENUM(enum_summermode, FL_(summer), FL_(auto), FL_(winter))
 MAKE_ENUM(enum_hpoperatingmode, FL_(off), FL_(auto), FL_(heating), FL_(cooling)) // RC300Summer3 0x470: off/auto/heating/cooling, #3230 #3470
 MAKE_ENUM(enum_summer, FL_(winter), FL_(summer))
 MAKE_ENUM(enum_operatingstate, FL_(heating), FL_(off), FL_(cooling))
-MAKE_ENUM(enum_hpmode, FL_(heating), FL_(cooling), FL_(heatandcool))
+MAKE_ENUM(enum_hpmode, FL_(heating), FL_(cooling), FL_(heatandcool), FL_(coolingonly)) // 0x291/5: 3 = cooling only #3505
+MAKE_ENUM(enum_hybridDhw, FL_(hp_priority), FL_(boiler_priority))                       // 0x998/1 #3505
 
 MAKE_ENUM(enum_mode, FL_(manual), FL_(auto))                        // RC100, RC300, RC310
 MAKE_ENUM(enum_mode2, FL_(off), FL_(manual), FL_(auto))             // RC20, RC30, BC400

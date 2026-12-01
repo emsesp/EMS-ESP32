@@ -701,9 +701,9 @@ const nl: Translation = {
   SYS_GROUP_PLANT: 'Installatie', // draft, please review
   SYS_GROUP_OVERVIEW: 'Overzicht', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Alleen bij alle waarden tonen', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Tonen in de normale weergave', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Tonen in de essentiële weergave',
   SYS_LEVEL_NOW_ALL: 'Wordt nu alleen bij alle waarden getoond', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Wordt nu ook in de normale weergave getoond', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Wordt nu ook in de essentiële weergave getoond',
   SYS_HC: 'Verwarmingskring {0}', // draft, please review
   SYS_DHW: 'Warm water', // draft, please review
   SYS_AHS: 'Bijverwarming', // draft, please review
@@ -718,11 +718,11 @@ const nl: Translation = {
   SYS_SEC_ADVANCED: 'Stooklijn & installatie', // draft, please review
   SYS_SEC_MEASURE: 'Meetwaarden', // draft, please review
   SYS_SEC_OTHER: 'Overige waarden', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normaal', // draft, please review
+  SYS_LEVEL_NORMAL: 'Essentieel',
   SYS_NO_RESULTS: 'Niets gevonden. Probeer alle waarden of een andere term.', // draft, please review
   SYS_SEARCH_PLACES: 'Pagina\'s en modules', // draft, please review
-  SYS_NOTHING_HERE: 'Op niveau Normaal is hier niets te tonen.', // draft, please review
-  SYS_HIDDEN: 'Verborgen expertwaarden: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'Op niveau Essentieel is hier niets te tonen.',
+  SYS_HIDDEN: 'Verborgen: {num}',
   SYS_SEARCH_RESULTS: 'Zoekresultaten', // draft, please review
   SYS_CHANGED_WAS: 'gewijzigd (was: {0})', // draft, please review
   SYS_NO_DEVICES: 'Nog geen apparaten gevonden.', // draft, please review
