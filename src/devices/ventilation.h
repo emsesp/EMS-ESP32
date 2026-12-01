@@ -51,15 +51,20 @@ class Ventilation : public EMSdevice {
     uint8_t  level1Pct_;
     uint8_t  level2Pct_;
     uint8_t  level4Pct_;
+    uint8_t  humidityControl_      = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  airQualityControl_    = EMS_VALUE_UINT8_NOTSET;
     uint8_t  bypassMinOutdoorTemp_ = EMS_VALUE_UINT8_NOTSET;
     uint8_t  bypassMaxSupplyTemp_  = EMS_VALUE_UINT8_NOTSET;
     uint16_t airflowNominal_      = EMS_VALUE_UINT16_NOTSET; // nominal airflow in m³/h (0x557)
+    uint32_t operatingTime_        = EMS_VALUE_UINT24_NOTSET;
+    uint32_t filterRemainingTime_  = EMS_VALUE_UINT24_NOTSET;
 
     // handlers: 0x0556 0x055C 0x0561 0x056B 0x0575 0x0583 0x0585 0x0586 0x0587 0x0588 0x058D 0x058E 0x058F 0x0590 0x05CF 0x05D9 0x05E3
     void process_SetMessage(const std::shared_ptr<const Telegram> & telegram);     // 0x55C
     void process_MonitorMessage(const std::shared_ptr<const Telegram> & telegram); // 0x583
     void process_ModeMessage(const std::shared_ptr<const Telegram> & telegram);    // 0x56B
     void process_BlowerMessage(const std::shared_ptr<const Telegram> & telegram);  // 0x585
+    void process_OperatingTimeMessage(const std::shared_ptr<const Telegram> & telegram); // 0x58D
     void process_VOCMessage(const std::shared_ptr<const Telegram> & telegram);     // 0x5D9
     void process_BypassMessage(const std::shared_ptr<const Telegram> & telegram);  // 0x587
     void process_BalanceMessage(const std::shared_ptr<const Telegram> & telegram); // 0x556
@@ -73,6 +78,8 @@ class Ventilation : public EMSdevice {
     bool set_bypassMaxSupplyTemp(const char * value, const int8_t id);
     bool set_filter(const char * value, const int8_t id);
     bool set_ventBalance(const char * value, const int8_t id);
+    bool set_humidityControl(const char * value, const int8_t id);
+    bool set_airQualityControl(const char * value, const int8_t id);
     bool set_level1Pct(const char * value, const int8_t id);
     bool set_level2Pct(const char * value, const int8_t id);
     bool set_level4Pct(const char * value, const int8_t id);
