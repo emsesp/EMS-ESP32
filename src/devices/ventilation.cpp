@@ -49,7 +49,7 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventInSpeed_, DeviceValueType::UINT8, FL_(ventInSpeed), DeviceValueUOM::PERCENT);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventOutSpeed_, DeviceValueType::UINT8, FL_(ventOutSpeed), DeviceValueUOM::PERCENT);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &operatingTime_, DeviceValueType::TIME, FL_(ventOperatingTime), DeviceValueUOM::MINUTES);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &filterRemainingTime_, DeviceValueType::UINT32, FL_(ventFilterRemainingTime), DeviceValueUOM::MINUTES);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &filterRemainingTime_, DeviceValueType::TIME, FL_(ventFilterRemainingTime), DeviceValueUOM::MINUTES);
     register_device_value(
         DeviceValueTAG::TAG_DEVICE_DATA, &mode_, DeviceValueType::ENUM, FL_(enum_ventMode), FL_(ventMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_ventMode));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &voc_, DeviceValueType::UINT16, FL_(airquality), DeviceValueUOM::NONE);
@@ -139,28 +139,32 @@ void Ventilation::process_AirflowMessage(const std::shared_ptr<const Telegram> &
 
 // message 0x0583
 void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, outEx_, 0);      // Fortluft
-    has_update(telegram, ventOutRpm_, 2); // Abluft rpm
-    has_update(telegram, inEx_, 7);       // Abluft
-    has_update(telegram, outFresh_, 13);  // Außenluft
-    has_update(telegram, inFresh_, 15);   // Zuluft
-    has_update(telegram, ventInRpm_, 17); // Zuluft rpm
+    has_update(telegram, outEx_, 0);       // Fortluft
+    has_update(telegram, ventOutRpm_, 2);  // Abluft rpm
+    has_update(telegram, inEx_, 7);        // Abluft
+    has_update(telegram, outFresh_, 13);   // Außenluft
+    has_update(telegram, inFresh_, 15);    // Zuluft
+    has_update(telegram, ventInRpm_, 17);  // Zuluft rpm
 }
 
 // message 0x585, 26 bytes: offsets 0/1 are exhaust/supply fan percentages
 // Observed on a Bosch 5000c identifying as MV200: 0x575 also reports these percentages at offsets 2/3.
 // Its 10-byte payload was 01 01 1E 1E 00 00 FF 80 00 02: L1/L1, 30%/30%.
 // Offsets 0/1 are exhaust/supply levels; 0x575 is not registered to preserve 0x585 compatibility.
+// Filter remaining time in minutes at offset 7, inferred from Bosch 5000c (MV200) logs. 
+// The preceding byte was always 0 in observed telegrams; it may be part of a 4-byte counter.
 void Ventilation::process_BlowerMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, ventOutSpeed_, 0);
     has_update(telegram, ventInSpeed_, 1);
     // Remaining filter time in minutes at offset 6, inferred from Bosch 5000c (MV200) logs.
-    has_update(telegram, filterRemainingTime_, 6);
+    has_update(telegram, filterRemainingTime_, 7, 3);
 }
 
-// Operating time in minutes at offset 0, inferred from Bosch 5000c (MV200) logs.
+// Operating time in minutes at offset 1, inferred from Bosch 5000c (MV200) logs.
+// The preceding byte was always 0 in observed telegrams; it may be part of a 4-byte counter.
+// We'll find out after about 31.9 years of operation. :)
 void Ventilation::process_OperatingTimeMessage(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, operatingTime_, 0);
+    has_update(telegram, operatingTime_, 1, 3);
 }
 
 // message 0x05D9, data: 03 9C FF
