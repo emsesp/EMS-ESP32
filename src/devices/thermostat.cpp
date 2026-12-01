@@ -1630,7 +1630,8 @@ void Thermostat::process_HPSet(const std::shared_ptr<const Telegram> & telegram)
     has_update(telegram, hc->dewoffset, 4);    // 2-10K
 
     // 0 = off, 0xFF = on. Stored as 0/1 so it publishes as a bool.
-    uint8_t dew = EMS_VALUE_UINT8_NOTSET;
+    // Seed must not be 0 or 0xFF: read_value() only returns true when the byte differs from the seed.
+    uint8_t dew = 0x80;
     if (telegram->read_value(dew, 5) && (dew == 0 || dew == 0xFF)) {
         has_update(hc->dewpointcontrol, (uint8_t)(dew ? 1 : 0));
     }
