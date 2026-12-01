@@ -701,9 +701,9 @@ const zh: Translation = {
   SYS_GROUP_PLANT: '设备', // draft, please review
   SYS_GROUP_OVERVIEW: '概览', // draft, please review
   SYS_LEVEL_MOVE_ALL: '仅在“全部值”中显示', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: '在“常规”视图中显示', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: '在“必要”视图中显示',
   SYS_LEVEL_NOW_ALL: '现在仅在“全部值”中显示', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: '现在也在“常规”视图中显示', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: '现在也在“必要”视图中显示',
   SYS_HC: '供暖回路 {0}', // draft, please review
   SYS_DHW: '热水', // draft, please review
   SYS_AHS: '辅助加热', // draft, please review
@@ -718,11 +718,11 @@ const zh: Translation = {
   SYS_SEC_ADVANCED: '供暖曲线与安装', // draft, please review
   SYS_SEC_MEASURE: '测量值', // draft, please review
   SYS_SEC_OTHER: '其他数值', // draft, please review
-  SYS_LEVEL_NORMAL: '常规', // draft, please review
+  SYS_LEVEL_NORMAL: '必要',
   SYS_NO_RESULTS: '未找到结果。请尝试显示所有数值或更换关键词。', // draft, please review
   SYS_SEARCH_PLACES: '页面和模块', // draft, please review
-  SYS_NOTHING_HERE: '在“常规”级别下此处没有可显示的内容。', // draft, please review
-  SYS_HIDDEN: '已隐藏的专家数值:{num}', // draft, please review
+  SYS_NOTHING_HERE: '在“必要”级别下此处没有可显示的内容。',
+  SYS_HIDDEN: '隐藏: {num}',
   SYS_SEARCH_RESULTS: '搜索结果', // draft, please review
   SYS_CHANGED_WAS: '已更改(原值:{0})', // draft, please review
   SYS_NO_DEVICES: '尚未找到设备。', // draft, please review

@@ -123,7 +123,7 @@ export const readCustomEntities = () =>
 export const writeCustomEntities = (data: Entities) =>
   alovaInstance.Post('/rest/customEntities', data);
 
-// What the user moved between Normal and All values in the Dashboard menu: the key of a value -> its level
+// What the user moved between Essential and All Values in the Dashboard menu: the key of a value -> its level
 export type ViewLevels = Record<string, 1 | 2>;
 export const readViewLevels = () =>
   alovaInstance.Get<ViewLevels>('/rest/viewLevels');

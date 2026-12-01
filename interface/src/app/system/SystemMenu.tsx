@@ -338,12 +338,13 @@ const SystemMenu = memo(() => {
                 key={i.uid}
                 item={i}
                 edits={edits}
-                {...(fav.canToggle(i) && fav.toggle
+                {...((level === 2 || current === 'fav') &&
+                fav.canToggle(i) &&
+                fav.toggle
                   ? { onFavorite: fav.toggle }
                   : {})}
                 {...(current !== 'fav' &&
-                // in All values only the values the user moved have the eye, to bring them back
-                (level === 1 || lv.changed(i)) &&
+                level === 2 &&
                 lv.toggle &&
                 lv.canToggle(i)
                   ? { onLevel: lv.toggle }

@@ -15,7 +15,7 @@ export type SectionId =
 
 export interface CatalogEntry {
   section: SectionId;
-  level: 1 | 2; // 1 = Normal, 2 = only in "All values"
+  level: 1 | 2; // 1 = Essential, 2 = only in "All Values"
   order: number;
   range?: { min: number; max: number; step: number };
 }

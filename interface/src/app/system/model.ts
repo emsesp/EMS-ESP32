@@ -141,7 +141,7 @@ export const buildItems = (
       label,
       dv,
       section,
-      // what the user added themselves is important to them, so it is always in Normal
+      // what the user added themselves is important to them, so it is always in Essential
       level: cat ? cat.level : writable && devType !== 'custom' ? 2 : 1,
       order: cat ? cat.order : 100000 + idx,
       known: !!cat,

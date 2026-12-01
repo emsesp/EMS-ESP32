@@ -701,9 +701,9 @@ const sk: Translation = {
   SYS_GROUP_PLANT: 'Zariadenie', // draft, please review
   SYS_GROUP_OVERVIEW: 'Prehľad', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Zobraziť len vo všetkých hodnotách', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Zobraziť v normálnom zobrazení', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Zobraziť v nevyhnutnom zobrazení',
   SYS_LEVEL_NOW_ALL: 'Teraz sa zobrazuje len vo všetkých hodnotách', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Teraz sa zobrazuje aj v normálnom zobrazení', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Teraz sa zobrazuje aj v nevyhnutnom zobrazení',
   SYS_HC: 'Vykurovací okruh {0}', // draft, please review
   SYS_DHW: 'Teplá voda', // draft, please review
   SYS_AHS: 'Prídavné kúrenie', // draft, please review
@@ -718,11 +718,11 @@ const sk: Translation = {
   SYS_SEC_ADVANCED: 'Vykurovacia krivka a inštalácia', // draft, please review
   SYS_SEC_MEASURE: 'Namerané hodnoty', // draft, please review
   SYS_SEC_OTHER: 'Ďalšie hodnoty', // draft, please review
-  SYS_LEVEL_NORMAL: 'Bežné', // draft, please review
+  SYS_LEVEL_NORMAL: 'Nevyhnutné',
   SYS_NO_RESULTS: 'Nič sa nenašlo. Skúste všetky hodnoty alebo iný výraz.', // draft, please review
   SYS_SEARCH_PLACES: 'Stránky a moduly', // draft, please review
-  SYS_NOTHING_HERE: 'V úrovni Bežné sa tu nič nezobrazuje.', // draft, please review
-  SYS_HIDDEN: 'Skryté expertné hodnoty: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'V úrovni Nevyhnutné sa tu nič nezobrazuje.',
+  SYS_HIDDEN: 'Skryté: {num}',
   SYS_SEARCH_RESULTS: 'Výsledky vyhľadávania', // draft, please review
   SYS_CHANGED_WAS: 'zmenené (predtým: {0})', // draft, please review
   SYS_NO_DEVICES: 'Zatiaľ sa nenašli žiadne zariadenia.', // draft, please review

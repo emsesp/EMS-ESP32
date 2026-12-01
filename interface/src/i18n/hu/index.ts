@@ -701,9 +701,9 @@ const hu: Translation = {
   SYS_GROUP_PLANT: 'Berendezés', // draft, please review
   SYS_GROUP_OVERVIEW: 'Áttekintés', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Csak az összes értéknél jelenjen meg', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Megjelenítés a normál nézetben', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Megjelenítés a lényeges nézetben',
   SYS_LEVEL_NOW_ALL: 'Mostantól csak az összes értéknél jelenik meg', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Mostantól a normál nézetben is megjelenik', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Mostantól a lényeges nézetben is megjelenik',
   SYS_HC: 'Fűtési kör {0}', // draft, please review
   SYS_DHW: 'Melegvíz', // draft, please review
   SYS_AHS: 'Kiegészítő fűtés', // draft, please review
@@ -718,11 +718,11 @@ const hu: Translation = {
   SYS_SEC_ADVANCED: 'Fűtési görbe és telepítés', // draft, please review
   SYS_SEC_MEASURE: 'Mért értékek', // draft, please review
   SYS_SEC_OTHER: 'További értékek', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normál', // draft, please review
+  SYS_LEVEL_NORMAL: 'Lényeges',
   SYS_NO_RESULTS: 'Nincs találat. Próbáld az összes értéket vagy másik kifejezést.', // draft, please review
   SYS_SEARCH_PLACES: 'Oldalak és modulok', // draft, please review
-  SYS_NOTHING_HERE: 'Normál szinten itt nincs megjeleníthető elem.', // draft, please review
-  SYS_HIDDEN: 'Elrejtett szakértői értékek: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'Lényeges szinten itt nincs megjeleníthető elem.',
+  SYS_HIDDEN: 'Elrejtve: {num}',
   SYS_SEARCH_RESULTS: 'Keresési találatok', // draft, please review
   SYS_CHANGED_WAS: 'módosítva (előtte: {0})', // draft, please review
   SYS_NO_DEVICES: 'Még nem található eszköz.', // draft, please review

@@ -701,9 +701,9 @@ const de: Translation = {
   SYS_GROUP_PLANT: 'Anlage', // draft, please review
   SYS_GROUP_OVERVIEW: 'Überblick', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Nur unter Alle Werte anzeigen', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'In der Ansicht Normal anzeigen', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'In der Ansicht Wesentlich anzeigen',
   SYS_LEVEL_NOW_ALL: 'Wird jetzt nur unter Alle Werte angezeigt', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Wird jetzt auch unter Normal angezeigt', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Wird jetzt auch unter Wesentlich angezeigt',
   SYS_HC: 'Heizkreis {0}', // draft, please review
   SYS_DHW: 'Warmwasser', // draft, please review
   SYS_AHS: 'Zusatzheizung', // draft, please review
@@ -718,11 +718,11 @@ const de: Translation = {
   SYS_SEC_ADVANCED: 'Heizkurve & Anlage', // draft, please review
   SYS_SEC_MEASURE: 'Messwerte', // draft, please review
   SYS_SEC_OTHER: 'Weitere Werte', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normal', // draft, please review
+  SYS_LEVEL_NORMAL: 'Wesentlich',
   SYS_NO_RESULTS: 'Nichts gefunden. Probiere alle Werte oder einen anderen Begriff.', // draft, please review
   SYS_SEARCH_PLACES: 'Seiten und Module', // draft, please review
-  SYS_NOTHING_HERE: 'Hier gibt es in der Stufe Normal nichts anzuzeigen.', // draft, please review
-  SYS_HIDDEN: 'Ausgeblendete Expertenwerte: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'Hier gibt es in der Stufe Wesentlich nichts anzuzeigen.',
+  SYS_HIDDEN: 'Verborgen: {num}',
   SYS_SEARCH_RESULTS: 'Suchergebnisse', // draft, please review
   SYS_CHANGED_WAS: 'geändert (vorher: {0})', // draft, please review
   SYS_NO_DEVICES: 'Noch keine Geräte gefunden.', // draft, please review

@@ -1280,7 +1280,7 @@ const EMSESP_ACTION_ENDPOINT = REST_ENDPOINT_ROOT + 'action';
 const EMSESP_UPLOAD_FILE_ENDPOINT = REST_ENDPOINT_ROOT + 'uploadFile';
 const EMSESP_VIEWLEVELS_ENDPOINT = REST_ENDPOINT_ROOT + 'viewLevels';
 
-// what the user moved between Normal and All values in the Dashboard menu, like /viewlevels.json on the gateway
+// what the user moved between Essential and All Values in the Dashboard menu, like /viewlevels.json on the gateway
 let viewLevels: Record<string, number> = {};
 
 // these are used in the API calls only
@@ -5039,10 +5039,24 @@ const dummy_deviceentities = [
   }
 ];
 
-// no data for these
-const emsesp_deviceentities_1 = dummy_deviceentities;
-const emsesp_deviceentities_3 = dummy_deviceentities;
-const emsesp_deviceentities_5 = dummy_deviceentities;
+// build entity lists from device data so every Dashboard value can be favorited in the mock
+const entitiesFromData = (dd: {
+  nodes: { id: string; v?: unknown; c?: string }[];
+}) =>
+  (dd.nodes ?? []).map((node) => {
+    const n = node.id.slice(2);
+    return {
+      v: node.v,
+      n,
+      id: node.c || n,
+      m: parseInt(node.id.slice(0, 2), 16),
+      w: !!node.c
+    };
+  });
+
+const emsesp_deviceentities_1 = entitiesFromData(emsesp_devicedata_1);
+const emsesp_deviceentities_3 = entitiesFromData(emsesp_devicedata_3);
+const emsesp_deviceentities_5 = entitiesFromData(emsesp_devicedata_5);
 // the short names are the ones of the firmware, as the Dashboard tiles look the values up by them
 const demoEntities = (list: [string, string][]) =>
   list.map(([n, id]) => ({ v: '', n, id, m: 0, w: false }));
@@ -5054,9 +5068,9 @@ const emsesp_deviceentities_6 = demoEntities([
   ['actual solar power', 'solarpower'],
   ['pump working time', 'pumpworktime']
 ]);
-const emsesp_deviceentities_8 = dummy_deviceentities;
-const emsesp_deviceentities_9 = dummy_deviceentities;
-const emsesp_deviceentities_10 = dummy_deviceentities;
+const emsesp_deviceentities_8 = entitiesFromData(emsesp_devicedata_8);
+const emsesp_deviceentities_9 = entitiesFromData(emsesp_devicedata_9);
+const emsesp_deviceentities_10 = entitiesFromData(emsesp_devicedata_10);
 const emsesp_deviceentities_11 = demoEntities([
   ['indoor fresh air', 'infresh'],
   ['outdoor exhaust air', 'outexhaust'],
@@ -6001,7 +6015,7 @@ router
   })
   .get(EMSESP_MODULES_ENDPOINT, () => emsesp_modules)
 
-  // Levels of the values (Normal or All values)
+  // Levels of the values (Essential or All Values)
   .get(EMSESP_VIEWLEVELS_ENDPOINT, () => viewLevels)
   .post(EMSESP_VIEWLEVELS_ENDPOINT, async (request: any) => {
     viewLevels = await request.json();

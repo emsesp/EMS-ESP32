@@ -700,10 +700,10 @@ const en: BaseTranslation = {
   SYS_GROUP_HEATING: 'Heating', // draft, please review
   SYS_GROUP_PLANT: 'System Parts', // draft, please review
   SYS_GROUP_OVERVIEW: 'Overview', // draft, please review
-  SYS_LEVEL_MOVE_ALL: 'Show in All values only', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Show in Normal View', // draft, please review
-  SYS_LEVEL_NOW_ALL: 'Now shown in All values only', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Now shown in Normal too', // draft, please review
+  SYS_LEVEL_MOVE_ALL: 'Show in All Values only', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Show in Essential View',
+  SYS_LEVEL_NOW_ALL: 'Now shown in All Values only',
+  SYS_LEVEL_NOW_NORMAL: 'Now shown in Essential too',
   SYS_HC: 'Heating Circuit {0}', // draft, please review
   SYS_DHW: 'Hot Water', // draft, please review
   SYS_AHS: 'Auxiliary Heater', // draft, please review
@@ -718,11 +718,11 @@ const en: BaseTranslation = {
   SYS_SEC_ADVANCED: 'Heating Curve & Installation', // draft, please review
   SYS_SEC_MEASURE: 'Measured Values', // draft, please review
   SYS_SEC_OTHER: 'Other Values', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normal', // draft, please review
+  SYS_LEVEL_NORMAL: 'Essential',
   SYS_NO_RESULTS: 'Nothing found. Try all values or another term.', // draft, please review
   SYS_SEARCH_PLACES: 'Pages and Modules', // draft, please review
-  SYS_NOTHING_HERE: 'There is nothing to show here at the Normal level.', // draft, please review
-  SYS_HIDDEN: 'Expert Values Hidden: {num}', // draft, please review
+  SYS_NOTHING_HERE: 'There is nothing to show here at the Essential level.',
+  SYS_HIDDEN: 'Hidden: {num}',
   SYS_SEARCH_RESULTS: 'Search Results', // draft, please review
   SYS_CHANGED_WAS: 'changed (was: {0})', // draft, please review
   SYS_NO_DEVICES: 'No devices found yet.', // draft, please review

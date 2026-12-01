@@ -34,7 +34,7 @@ export interface LevelItems {
   changed: (item: SysItem) => boolean;
 }
 
-// Which values are in Normal and which only in All values. The Web UI has a built-in level for every well known
+// Which values are in Essential and which only in All Values. The Web UI has a built-in level for every well known
 // value; what the user changed is kept on the gateway, so it is the same in every browser.
 export const useViewLevels = (items: readonly SysItem[]): LevelItems => {
   const { me } = useContext(AuthenticatedContext);
@@ -87,7 +87,7 @@ export const useViewLevels = (items: readonly SysItem[]): LevelItems => {
     setLevels(next);
     try {
       await writeViewLevels(next);
-      // say where the value went, as in Normal it may just vanish; the click can be undone
+      // say where the value went, as in Essential it may just vanish; the click can be undone
       toast.info(level === 2 ? LL.SYS_LEVEL_NOW_ALL() : LL.SYS_LEVEL_NOW_NORMAL(), {
         label: LL.UNDO(),
         onClick: () => void toggle(item)

@@ -701,9 +701,9 @@ const fr: Translation = {
   SYS_GROUP_PLANT: 'Installation', // draft, please review
   SYS_GROUP_OVERVIEW: 'Aperçu', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Afficher seulement dans toutes les valeurs', // draft, please review
-  SYS_LEVEL_MOVE_NORMAL: 'Afficher dans la vue normale', // draft, please review
+  SYS_LEVEL_MOVE_NORMAL: 'Afficher dans la vue essentielle',
   SYS_LEVEL_NOW_ALL: 'Affiché désormais seulement dans toutes les valeurs', // draft, please review
-  SYS_LEVEL_NOW_NORMAL: 'Affiché désormais aussi dans la vue normale', // draft, please review
+  SYS_LEVEL_NOW_NORMAL: 'Affiché désormais aussi dans la vue essentielle',
   SYS_HC: 'Circuit de chauffage {0}', // draft, please review
   SYS_DHW: 'Eau chaude', // draft, please review
   SYS_AHS: 'Chauffage d’appoint', // draft, please review
@@ -718,11 +718,11 @@ const fr: Translation = {
   SYS_SEC_ADVANCED: 'Courbe de chauffe et installation', // draft, please review
   SYS_SEC_MEASURE: 'Valeurs mesurées', // draft, please review
   SYS_SEC_OTHER: 'Autres valeurs', // draft, please review
-  SYS_LEVEL_NORMAL: 'Normal', // draft, please review
+  SYS_LEVEL_NORMAL: 'Essentiel',
   SYS_NO_RESULTS: 'Aucun résultat. Essayez toutes les valeurs ou un autre terme.', // draft, please review
   SYS_SEARCH_PLACES: 'Pages et modules', // draft, please review
-  SYS_NOTHING_HERE: 'Rien à afficher ici au niveau Normal.', // draft, please review
-  SYS_HIDDEN: 'Valeurs expert masquées : {num}', // draft, please review
+  SYS_NOTHING_HERE: 'Rien à afficher ici au niveau Essentiel.',
+  SYS_HIDDEN: 'Masqués : {num}',
   SYS_SEARCH_RESULTS: 'Résultats de la recherche', // draft, please review
   SYS_CHANGED_WAS: 'modifié (avant : {0})', // draft, please review
   SYS_NO_DEVICES: 'Aucun appareil trouvé pour l’instant.', // draft, please review

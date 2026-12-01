@@ -13,7 +13,7 @@ import { usePersistState } from 'utils';
 import './System.css';
 
 export interface SystemView {
-  level: 1 | 2; // 1 = Normal, 2 = All values
+  level: 1 | 2; // 1 = Essential, 2 = All Values
   setLevel: (level: 1 | 2) => void;
   q: string; // search term, kept in the URL (?q=) so a search can be shared
   setQ: (q: string) => void;
