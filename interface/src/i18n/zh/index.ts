@@ -736,7 +736,7 @@ const zh: Translation = {
   SYS_NO_RESULTS: '未找到结果。请尝试显示所有数值或更换关键词。', // draft, please review
   SYS_SEARCH_PLACES: '页面和模块', // draft, please review
   SYS_NOTHING_HERE: '在“必要”级别下此处没有可显示的内容。',
-  SYS_HIDDEN: '隐藏: {num}',
+  SYS_HIDDEN: '{num} 隐藏',
   SYS_SEARCH_RESULTS: '搜索结果', // draft, please review
   SYS_CHANGED_WAS: '已更改(原值:{0})', // draft, please review
   SYS_NO_DEVICES: '尚未找到设备。', // draft, please review

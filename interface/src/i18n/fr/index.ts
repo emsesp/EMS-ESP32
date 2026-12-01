@@ -736,7 +736,7 @@ const fr: Translation = {
   SYS_NO_RESULTS: 'Aucun résultat. Essayez toutes les valeurs ou un autre terme.', // draft, please review
   SYS_SEARCH_PLACES: 'Pages et modules', // draft, please review
   SYS_NOTHING_HERE: 'Rien à afficher ici au niveau Essentiel.',
-  SYS_HIDDEN: 'Masqués : {num}',
+  SYS_HIDDEN: '{num} masqués',
   SYS_SEARCH_RESULTS: 'Résultats de la recherche', // draft, please review
   SYS_CHANGED_WAS: 'modifié (avant : {0})', // draft, please review
   SYS_NO_DEVICES: 'Aucun appareil trouvé pour l’instant.', // draft, please review

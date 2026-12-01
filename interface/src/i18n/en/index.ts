@@ -736,7 +736,7 @@ const en: BaseTranslation = {
   SYS_NO_RESULTS: 'Nothing found. Try all values or another term.', // draft, please review
   SYS_SEARCH_PLACES: 'Pages and Modules', // draft, please review
   SYS_NOTHING_HERE: 'There is nothing to show here at the Essential level.',
-  SYS_HIDDEN: 'Hidden: {num}',
+  SYS_HIDDEN: '{num} hidden',
   SYS_SEARCH_RESULTS: 'Search Results', // draft, please review
   SYS_CHANGED_WAS: 'changed (was: {0})', // draft, please review
   SYS_NO_DEVICES: 'No devices found yet.', // draft, please review

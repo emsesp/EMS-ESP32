@@ -736,7 +736,7 @@ const no: Translation = {
   SYS_NO_RESULTS: 'Ingen treff. Prøv alle verdier eller et annet søkeord.', // draft, please review
   SYS_SEARCH_PLACES: 'Sider og moduler', // draft, please review
   SYS_NOTHING_HERE: 'Ingenting å vise her på nivå Essensiell.',
-  SYS_HIDDEN: 'Skjult: {num}',
+  SYS_HIDDEN: '{num} skjult',
   SYS_SEARCH_RESULTS: 'Søkeresultater', // draft, please review
   SYS_CHANGED_WAS: 'endret (var: {0})', // draft, please review
   SYS_NO_DEVICES: 'Ingen enheter funnet ennå.', // draft, please review

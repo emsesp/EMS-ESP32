@@ -736,7 +736,7 @@ const cs: Translation = {
   SYS_NO_RESULTS: 'Nic nenalezeno. Zkuste všechny hodnoty nebo jiný výraz.', // draft, please review
   SYS_SEARCH_PLACES: 'Stránky a moduly', // draft, please review
   SYS_NOTHING_HERE: 'V úrovni Nezbytné se zde nic nezobrazuje.',
-  SYS_HIDDEN: 'Skryté: {num}',
+  SYS_HIDDEN: '{num} skryté',
   SYS_SEARCH_RESULTS: 'Výsledky hledání', // draft, please review
   SYS_CHANGED_WAS: 'změněno (dříve: {0})', // draft, please review
   SYS_NO_DEVICES: 'Zatím nebyla nalezena žádná zařízení.', // draft, please review

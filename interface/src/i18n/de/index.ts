@@ -736,7 +736,7 @@ const de: Translation = {
   SYS_NO_RESULTS: 'Nichts gefunden. Probiere alle Werte oder einen anderen Begriff.', // draft, please review
   SYS_SEARCH_PLACES: 'Seiten und Module', // draft, please review
   SYS_NOTHING_HERE: 'Hier gibt es in der Stufe Wesentlich nichts anzuzeigen.',
-  SYS_HIDDEN: 'Verborgen: {num}',
+  SYS_HIDDEN: '{num} verborgen',
   SYS_SEARCH_RESULTS: 'Suchergebnisse', // draft, please review
   SYS_CHANGED_WAS: 'geändert (vorher: {0})', // draft, please review
   SYS_NO_DEVICES: 'Noch keine Geräte gefunden.', // draft, please review

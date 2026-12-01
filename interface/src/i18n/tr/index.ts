@@ -736,7 +736,7 @@ const tr: Translation = {
   SYS_NO_RESULTS: 'Sonuç bulunamadı. Tüm değerleri veya başka bir terimi deneyin.', // draft, please review
   SYS_SEARCH_PLACES: 'Sayfalar ve modüller', // draft, please review
   SYS_NOTHING_HERE: 'Temel düzeyinde burada gösterilecek bir şey yok.',
-  SYS_HIDDEN: 'Gizli: {num}',
+  SYS_HIDDEN: '{num} gizli',
   SYS_SEARCH_RESULTS: 'Arama sonuçları', // draft, please review
   SYS_CHANGED_WAS: 'değiştirildi (önceki: {0})', // draft, please review
   SYS_NO_DEVICES: 'Henüz cihaz bulunamadı.', // draft, please review

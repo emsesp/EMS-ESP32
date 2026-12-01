@@ -736,7 +736,7 @@ const nl: Translation = {
   SYS_NO_RESULTS: 'Niets gevonden. Probeer alle waarden of een andere term.', // draft, please review
   SYS_SEARCH_PLACES: 'Pagina\'s en modules', // draft, please review
   SYS_NOTHING_HERE: 'Op niveau Essentieel is hier niets te tonen.',
-  SYS_HIDDEN: 'Verborgen: {num}',
+  SYS_HIDDEN: '{num} verborgen',
   SYS_SEARCH_RESULTS: 'Zoekresultaten', // draft, please review
   SYS_CHANGED_WAS: 'gewijzigd (was: {0})', // draft, please review
   SYS_NO_DEVICES: 'Nog geen apparaten gevonden.', // draft, please review

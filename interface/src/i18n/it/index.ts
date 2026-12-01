@@ -736,7 +736,7 @@ const it: Translation = {
   SYS_NO_RESULTS: 'Nessun risultato. Prova con tutti i valori o un altro termine.', // draft, please review
   SYS_SEARCH_PLACES: 'Pagine e moduli', // draft, please review
   SYS_NOTHING_HERE: 'Nessun elemento da mostrare qui al livello Essenziale.',
-  SYS_HIDDEN: 'Nascosti: {num}',
+  SYS_HIDDEN: '{num} nascosti',
   SYS_SEARCH_RESULTS: 'Risultati della ricerca', // draft, please review
   SYS_CHANGED_WAS: 'modificato (prima: {0})', // draft, please review
   SYS_NO_DEVICES: 'Nessun dispositivo trovato.', // draft, please review
