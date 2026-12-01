@@ -343,10 +343,7 @@ const SystemMenu = memo(() => {
                 fav.toggle
                   ? { onFavorite: fav.toggle }
                   : {})}
-                {...(current !== 'fav' &&
-                level === 2 &&
-                lv.toggle &&
-                lv.canToggle(i)
+                {...(current !== 'fav' && level === 2 && lv.toggle && lv.canToggle(i)
                   ? { onLevel: lv.toggle }
                   : {})}
                 {...(searching || current === 'fav'
