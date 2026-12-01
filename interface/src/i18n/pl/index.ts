@@ -70,9 +70,10 @@ const pl: Translation = {
   TEMP_SENSORS: 'Czujniki temperatury 1-Wire®',
   WRITE_CMD_SENT: 'Wysłano polecenie', // DeepL
   EMS_BUS_WARNING: 'Rozłączono magistralę EMS. Jeśli to ostrzeżenie nadal się pojawia po kilku sekundach, sprawdź ustawienia i profil płyty.', // DeepL
-  CONNECTED: '{{połączono|połączenie|}}',
+  CONNECTED: '{{połączono|połączenie|połączono}}',
   TX_ISSUES: 'Problemy z transmisją – sprawdź tryb transmisji', // DeepL
-  DISCONNECTED: 'Brak połączenia', // DeepL
+  DISCONNECTED: '{{Brak połączenia|Brak połączenia|Brak połączenia}}',
+  EMS_BUS_STATUS: 'EMS {0}', // DeepL
   DATA_TRAFFIC: 'Ruch danych', // DeepL
   EMS_DEVICE: 'Urządzenie EMS',
   SUCCESS: 'SUKCES', // DeepL
@@ -191,6 +192,18 @@ const pl: Translation = {
   DEVELOPMENT: 'Rozwój', // DeepL
   UPTIME: 'Czas sprawności systemu', // DeepL
   LAST_RESTART: 'Ostatnie ponowne uruchomienie', // DeepL
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Zasilanie i reset', // DeepL
   FREE_MEMORY: 'Wolna pamięć', // DeepL
   BUFFER_SIZE: 'Maksymalny rozmiar bufora', // DeepL
@@ -257,8 +270,8 @@ const pl: Translation = {
   MQTT_COMMANDS_0: 'Wyłączone, tylko odczyt wartości',
   MQTT_COMMANDS_1: 'Zmiana wartości i uruchamianie komend', // DeepL
   MQTT_COMMANDS_2: 'Wszystko, w tym komendy systemowe', // DeepL
-  INACTIVE: 'nieaktywn{{y|a|}}',
-  ACTIVE: 'Aktywne', // DeepL
+  INACTIVE: 'nieaktywn{{y|a|y}}',
+  ACTIVE: '{{Aktywne|Aktywne|Aktywne}}', // DeepL
   UNKNOWN: 'Nieznane', // DeepL
   SET_TIME: '{{Ustaw Zegar|Ustawianie Zegara|}}',
   SET_TIME_TEXT: 'Wprowadź poniżej lokalną datę i godzinę, aby ustawić czas', // DeepL
@@ -482,6 +495,7 @@ const pl: Translation = {
   PARTITION_START_FAILED: 'Nie można uruchomić tego oprogramowania sprzętowego, może być uszkodzone', // DeepL
   INSTALLED_VERSIONS: 'Zainstalowane wersje',
   EMSESP_APP: 'Aplikacja EMS-ESP',
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'brak dostępnych aktualizacji',
   SWITCH_TO_DEV: 'Przejdź do gałęzi dev {0}', // DeepL
   SWITCH_TO_STABLE: 'Przejdź do stabilnej wersji {0}', // DeepL
@@ -752,6 +766,21 @@ const pl: Translation = {
   SYS_FAULT_NONE: 'Brak zapisanych usterek.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'do teraz', // draft, please review
   SYS_MAINTENANCE: 'Konserwacja', // draft, please review
+  REQUIRES_HARDWARE: 'Pole {0} jest obowiązkowe',
+  UPLOAD_FIRMWARE: 'Prześlij',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Urządzenia',
+  MAC_ADDRESS: 'Adres MAC',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: '{{Aktywne|Aktywne|Aktywne}}',
+  INACTIVE_STATUS: 'nieaktywn{{y|a|y}}',
+  CONNECTED_STATUS: 'połączono',
+  DISCONNECTED_STATUS: 'Brak połączenia',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default pl;

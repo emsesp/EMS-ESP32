@@ -25,7 +25,7 @@ const Settings = () => {
     to: 'version',
     icon: 'new_releases',
     color: '#2a7fb0',
-    title: 'EMS-ESP Firmware',
+    title: LL.EMSESP_FIRMWARE(),
     text: LL.FIRMWARE_DESC(),
     value: versions?.current?.version && (
       <>
@@ -49,7 +49,7 @@ const Settings = () => {
       ? [
           data.network_status === NetworkConnectionStatus.ETHERNET_STATUS_CONNECTED
             ? 'Ethernet'
-            : 'WiFi',
+            : 'Wi-Fi',
           data.network_ip
         ]
           .filter(Boolean)
@@ -76,7 +76,7 @@ const Settings = () => {
               color: '#5f9a5f',
               title: LL.ACCESS_POINT(0),
               text: LL.AP_DESC(),
-              value: data && (data.ap_status ? LL.ACTIVE() : LL.INACTIVE(0)),
+              value: data && (data.ap_status ? LL.ACTIVE(1) : LL.INACTIVE(2)),
               state: data && (data.ap_status ? 'ok' : 'off')
             },
             {

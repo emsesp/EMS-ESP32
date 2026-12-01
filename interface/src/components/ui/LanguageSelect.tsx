@@ -10,6 +10,7 @@ import { cx } from './cx';
 
 // language names in their own language, so they are found whatever the current language
 export const LANGUAGES: { value: Locales; label: string }[] = [
+  { value: 'bg', label: 'Български' },
   { value: 'cs', label: 'Čeština' },
   { value: 'de', label: 'Deutsch' },
   { value: 'en', label: 'English' },

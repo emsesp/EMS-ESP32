@@ -271,7 +271,8 @@ let system_status = {
     'sk',
     'cs',
     'hu',
-    'zh'
+    'zh',
+    'bg'
   ],
   // languages: ['en'], // 4MB flash boards
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024074',
@@ -502,7 +503,8 @@ function applyMockData() {
           'sk',
           'cs',
           'hu',
-          'zh'
+          'zh',
+          'bg'
         ]
       : ['en'];
 

@@ -482,7 +482,7 @@ const Gallery = () => {
           }
         />
         <Hero state="warn" icon="warning" title={LL.TX_ISSUES()} />
-        <Hero state="err" icon="error" title={LL.DISCONNECTED()} />
+        <Hero state="err" icon="error" title={LL.DISCONNECTED(0)} />
         <Hero state="off" icon="wifi_tethering_off" title={LL.INACTIVE(0)} />
         <Section
           icon="info"

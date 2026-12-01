@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 
 import { useI18nContext } from 'i18n/i18n-react';
+import { formatNumber } from 'utils';
 
 import './Meter.css';
 import ProgressBar from './ProgressBar';
@@ -14,15 +15,13 @@ export interface MeterProps {
   note?: string | undefined;
 }
 
-const nf = new Intl.NumberFormat();
-
 // a usage bar that turns orange above 85 %
 const Meter: FC<MeterProps> = ({ label, used, total, unit, note }) => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const pct = total > 0 ? (used / total) * 100 : 0;
   const text = LL.METER_USED({
-    used: nf.format(used),
-    total: nf.format(total),
+    used: formatNumber(used, locale),
+    total: formatNumber(total, locale),
     unit
   });
 

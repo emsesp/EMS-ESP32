@@ -35,7 +35,7 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { TranslationFunctions } from 'i18n/i18n-types';
 import type { SystemStatus } from 'types';
-import { prettyDateTime } from 'utils/time';
+import { formatNumber, prettyDateTime } from 'utils/time';
 import {
   CUSTOM_BUILD_URL,
   isNewerVersion,
@@ -378,7 +378,8 @@ const Version = () => {
     (!data.recovery_version ||
       isNewerVersion(onlineRecovery.version, data.recovery_version));
 
-  const channelName = (dev: boolean) => (dev ? LL.DEVELOPMENT() : LL.STABLE());
+  const channelName = (dev: boolean, inline = false) =>
+    dev ? LL.DEVELOPMENT(inline ? 1 : 0) : LL.STABLE(inline ? 1 : 0);
   const shown: Channel = channel ?? (usingDevVersion ? 'dev' : 'stable');
   const target = shown === 'dev' ? versions?.dev : versions?.stable;
   const isSwitch = (shown === 'dev') !== usingDevVersion;
@@ -434,7 +435,7 @@ const Version = () => {
         : LL.SWITCH_TO_STABLE(target.version)
       : upgradeAvailable
         ? LL.FW_VERSION_AVAILABLE({ version: target.version })
-        : LL.LATEST_VERSION(channelName(usingDevVersion));
+        : LL.LATEST_VERSION(channelName(usingDevVersion, true));
     return (
       <div className="fw-update">
         <Icon
@@ -580,10 +581,10 @@ const Version = () => {
                 on={shown === 'stable'}
                 onClick={() => setChannel('stable')}
               >
-                {LL.STABLE()}
+                {LL.STABLE(0)}
               </ToggleButton>
               <ToggleButton on={shown === 'dev'} onClick={() => setChannel('dev')}>
-                {LL.DEVELOPMENT()}
+                {LL.DEVELOPMENT(0)}
               </ToggleButton>
             </ToggleGroup>
           )
@@ -594,7 +595,7 @@ const Version = () => {
 
       {me.admin && (
         <>
-          <Section icon="upload_file" title={LL.UPLOAD()}>
+          <Section icon="upload_file" title={LL.UPLOAD_FIRMWARE()}>
             <FileUpload
               text={md5 ? LL.UPLOAD_MD5_RECEIVED() : LL.UPLOAD_FIRMWARE_TEXT()}
               accept={['.bin', '.md5']}
@@ -681,13 +682,16 @@ const Version = () => {
               {
                 label: LL.PARTITION(),
                 value: info.partition,
-                extra: info.partition === data.partition && LL.ACTIVE()
+                extra: info.partition === data.partition && LL.ACTIVE(0)
               },
               info.partition === data.partition && {
                 label: LL.PLATFORM(),
                 value: platform
               },
-              info.size > 0 && { label: LL.FW_SIZE(), value: `${info.size} KB` },
+              info.size > 0 && {
+                label: LL.FW_SIZE(),
+                value: `${formatNumber(info.size, locale)} KB`
+              },
               !!info.install_date && {
                 label: LL.FW_INSTALL_DATE(),
                 value: prettyDateTime(locale, new Date(info.install_date))
@@ -701,7 +705,9 @@ const Version = () => {
         <>
           <Dialog
             open={install !== undefined}
-            title={LL.INSTALL_FIRMWARE({ channel: channelName(!!install?.dev) })}
+            title={LL.INSTALL_FIRMWARE({
+              channel: channelName(!!install?.dev, true)
+            })}
             onClose={() => setInstall(undefined)}
             size="md"
             actions={

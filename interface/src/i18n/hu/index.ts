@@ -73,6 +73,7 @@ const hu: Translation = {
   CONNECTED: 'Csatlakoztatva', // DeepL
   TX_ISSUES: 'Adási problémák – ellenőrizze az adási módot', // DeepL
   DISCONNECTED: 'Nincs kapcsolat', // DeepL
+  EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Adatforgalom',
   EMS_DEVICE: 'EMS-eszköz', // DeepL
   SUCCESS: 'SIKER',
@@ -191,6 +192,18 @@ const hu: Translation = {
   DEVELOPMENT: 'Fejlesztés', // DeepL
   UPTIME: 'A rendszer rendelkezésre állási ideje', // DeepL
   LAST_RESTART: 'Utolsó újraindítás',
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Bekapcsolás és visszaállítás', // DeepL
   FREE_MEMORY: 'Szabad memória',
   BUFFER_SIZE: 'Maximális pufferméret', // DeepL
@@ -482,6 +495,7 @@ const hu: Translation = {
   PARTITION_START_FAILED: 'Ez a firmware nem indítható el, valószínűleg megsérült', // DeepL
   INSTALLED_VERSIONS: 'Telepített verziók',
   EMSESP_APP: 'EMS-ESP alkalmazás',
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'nincs elérhető frissítés',
   SWITCH_TO_DEV: 'Válts át a dev {0} verzióra', // DeepL
   SWITCH_TO_STABLE: 'Váltson a stabil kiadásra {0}', // DeepL
@@ -752,6 +766,21 @@ const hu: Translation = {
   SYS_FAULT_NONE: 'Nincs tárolt hiba.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'mostanáig', // draft, please review
   SYS_MAINTENANCE: 'Karbantartás', // draft, please review
+  REQUIRES_HARDWARE: 'A {0} mező kitöltése kötelező',
+  UPLOAD_FIRMWARE: 'Feltöltés',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Eszközök',
+  MAC_ADDRESS: 'MAC cím',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: 'Aktív',
+  INACTIVE_STATUS: 'Inaktív',
+  CONNECTED_STATUS: 'Csatlakoztatva',
+  DISCONNECTED_STATUS: 'Nincs kapcsolat',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default hu;

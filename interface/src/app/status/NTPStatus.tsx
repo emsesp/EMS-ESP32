@@ -10,7 +10,7 @@ import StatusPage from './StatusPage';
 import { ntpInfo } from './status';
 
 const NTPStatus = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const { data, send: loadData, error } = useRequest(NTPApi.readNTPStatus);
 
   useInterval(() => {
@@ -22,19 +22,19 @@ const NTPStatus = () => {
   }
 
   const enabled = data.status !== NTPSyncStatus.NTP_DISABLED;
-  const { state, text } = ntpInfo(data.status, LL);
+  const { state, text } = ntpInfo(data.status, LL, true);
 
   return (
     <StatusPage
       state={state}
       icon="schedule"
-      title={`NTP ${text}`}
+      title={LL.NTP_STATUS(text)}
       text={enabled ? data.server : undefined}
       settings={{ to: '/settings/ntp', label: LL.NTP_SETTINGS() }}
       rows={[
         enabled && { label: LL.NTP_SERVER(), value: data.server },
-        { label: LL.LOCAL_TIME(0), value: formatDateTime(data.local_time) },
-        { label: LL.UTC_TIME(), value: formatDateTime(data.utc_time) }
+        { label: LL.LOCAL_TIME(0), value: formatDateTime(data.local_time, locale) },
+        { label: LL.UTC_TIME(), value: formatDateTime(data.utc_time, locale) }
       ]}
     />
   );

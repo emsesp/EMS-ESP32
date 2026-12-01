@@ -29,7 +29,7 @@ const MAX_KEYS = 10;
 const MAX_LABEL = 32;
 
 const ApiKeys = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
 
   const [creating, setCreating] = useState(false);
   const [label, setLabel] = useState('');
@@ -82,7 +82,7 @@ const ApiKeys = () => {
   };
 
   const formatCreated = (created: number) =>
-    created ? formatDateTimeMinutes(new Date(created * 1000)) : LL.UNKNOWN();
+    created ? formatDateTimeMinutes(new Date(created * 1000), locale) : LL.UNKNOWN();
 
   const sort = useTableSort(data?.keys ?? [], {
     name: byText((k) => k.label),

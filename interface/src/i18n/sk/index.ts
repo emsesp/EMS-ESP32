@@ -73,6 +73,7 @@ const sk: Translation = {
   CONNECTED: 'Pripojené',
   TX_ISSUES: 'Problémy s Tx – skontrolujte režim Tx', // DeepL
   DISCONNECTED: 'Odpojené',
+  EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Dátový tok', // DeepL
   EMS_DEVICE: 'Zariadenie EMS', // DeepL
   SUCCESS: 'ÚSPECH', // DeepL
@@ -191,6 +192,18 @@ const sk: Translation = {
   DEVELOPMENT: 'Vývoj', // DeepL
   UPTIME: 'Doba prevádzky systému', // DeepL
   LAST_RESTART: 'Posledný reštart',
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Napájanie a resetovanie', // DeepL
   FREE_MEMORY: 'Voľná pamäť',
   BUFFER_SIZE: 'Maximálna veľkosť vyrovnávacej pamäte', // DeepL
@@ -482,6 +495,7 @@ const sk: Translation = {
   PARTITION_START_FAILED: 'Tento firmvér sa nedá spustiť, môže byť poškodený', // DeepL
   INSTALLED_VERSIONS: 'Inštalované verzie', // DeepL
   EMSESP_APP: 'Aplikácia EMS-ESP',
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'nie sú k dispozícii žiadne aktualizácie', // DeepL
   SWITCH_TO_DEV: 'Prepnúť na dev {0}',
   SWITCH_TO_STABLE: 'Prejsť na stabilnú verziu {0}', // DeepL
@@ -752,6 +766,21 @@ const sk: Translation = {
   SYS_FAULT_NONE: 'Žiadna uložená porucha.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'do teraz', // draft, please review
   SYS_MAINTENANCE: 'Údržba', // draft, please review
+  REQUIRES_HARDWARE: '{0} je povinné',
+  UPLOAD_FIRMWARE: 'Nahrať',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Zariadenia',
+  MAC_ADDRESS: 'Adresa MAC',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: 'Aktívne',
+  INACTIVE_STATUS: 'Neaktívne',
+  CONNECTED_STATUS: 'Pripojené',
+  DISCONNECTED_STATUS: 'Odpojené',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default sk;

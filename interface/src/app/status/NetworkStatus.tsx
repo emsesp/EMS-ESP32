@@ -87,10 +87,10 @@ const NetworkStatus = () => {
           value: data.reconnect_count
         },
         connected && {
-          label: LL.ADDRESS_OF('IP'),
+          label: LL.IP_ADDRESS(),
           value: <AddressList addresses={ipAddresses(data)} />
         },
-        connected && { label: LL.ADDRESS_OF('MAC'), value: data.mac_address },
+        connected && { label: LL.MAC_ADDRESS(), value: data.mac_address },
         connected && { label: LL.NETWORK_SUBNET(), value: data.subnet_mask },
         connected && {
           label: LL.NETWORK_GATEWAY(),

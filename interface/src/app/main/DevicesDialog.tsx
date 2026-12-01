@@ -68,7 +68,7 @@ const DevicesDialog = ({
   validator,
   progress
 }: DevicesDialogProps) => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const [editItem, setEditItem] = useState<DeviceValue>(() =>
     initialValue(selectedItem)
   );
@@ -147,7 +147,7 @@ const DevicesDialog = ({
     if (!writeable) {
       return (
         <p className="dvd-value full">
-          {formatValue(LL, selectedItem.v, selectedItem.u)}
+          {formatValue(LL, selectedItem.v, selectedItem.u, locale)}
         </p>
       );
     }

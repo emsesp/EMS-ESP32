@@ -5,10 +5,15 @@ import { Loader, Stat, StatRow } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { TranslationFunctions } from 'i18n/i18n-types';
 import { MqttDisconnectReason } from 'types';
-import { formatDateTimeMinutes, formatTimeAgo, useInterval } from 'utils';
+import {
+  formatDateTimeMinutes,
+  formatNumber,
+  formatTimeAgo,
+  useInterval
+} from 'utils';
 
 import StatusPage from './StatusPage';
-import { mqttInfo, nf } from './status';
+import { mqttInfo } from './status';
 
 const DISCONNECT_REASONS: Record<
   MqttDisconnectReason,
@@ -39,7 +44,7 @@ const MqttStatus = () => {
     return <Loader error={error?.message} onRetry={() => void loadData()} />;
   }
 
-  const { state, text } = mqttInfo(data, LL);
+  const { state, text } = mqttInfo(data, LL, true);
   const reasonText = (reason: MqttDisconnectReason) =>
     DISCONNECT_REASONS[reason]?.(LL) ?? LL.UNKNOWN();
   const disconnectAgo =
@@ -50,7 +55,7 @@ const MqttStatus = () => {
     <StatusPage
       state={state}
       icon="device_hub"
-      title={`MQTT ${text}`}
+      title={LL.MQTT_STATUS(text)}
       text={data.host && `${data.host}:${data.port}`}
       settings={{ to: '/settings/mqtt', label: LL.MQTT_SETTINGS() }}
       rows={
@@ -75,7 +80,7 @@ const MqttStatus = () => {
                 },
               data.connected_for !== undefined && {
                 label: LL.CONNECTED_SINCE(),
-                value: formatDateTimeMinutes(secondsAgo(data.connected_for))
+                value: formatDateTimeMinutes(secondsAgo(data.connected_for), locale)
               }
             ]
           : []
@@ -83,13 +88,19 @@ const MqttStatus = () => {
     >
       {data.enabled && (
         <StatRow>
-          <Stat value={nf.format(data.mqtt_queued)} label={LL.MQTT_QUEUE()} />
           <Stat
-            value={nf.format(data.mqtt_fails)}
+            value={formatNumber(data.mqtt_queued, locale)}
+            label={LL.MQTT_QUEUE()}
+          />
+          <Stat
+            value={formatNumber(data.mqtt_fails, locale)}
             label={LL.MQTT_ERRORS()}
             warn={data.mqtt_fails > 0}
           />
-          <Stat value={nf.format(data.connect_count)} label={LL.CONNECTS()} />
+          <Stat
+            value={formatNumber(data.connect_count, locale)}
+            label={LL.CONNECTS()}
+          />
         </StatRow>
       )}
     </StatusPage>

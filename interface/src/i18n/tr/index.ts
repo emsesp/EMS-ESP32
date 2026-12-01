@@ -73,6 +73,7 @@ const tr: Translation = {
   CONNECTED: 'Bağlı', // DeepL
   TX_ISSUES: 'Tx sorunları - Tx modunu kontrol edin', // DeepL
   DISCONNECTED: 'Bağlantı kesildi',
+  EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Veri Trafiği', // DeepL
   EMS_DEVICE: 'EMS cihazı', // DeepL
   SUCCESS: 'BAŞARILI',
@@ -191,6 +192,18 @@ const tr: Translation = {
   DEVELOPMENT: 'Geliştirme',
   UPTIME: 'Sistem çalışma süresi',
   LAST_RESTART: 'Son yeniden başlatma',
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Güç ve Sıfırlama', // DeepL
   FREE_MEMORY: 'Boş Bellek', // DeepL
   BUFFER_SIZE: 'Maksimum tampon boyutu', // DeepL
@@ -482,6 +495,7 @@ const tr: Translation = {
   PARTITION_START_FAILED: 'Bu donanım yazılımı başlatılamıyor, hasar görmüş olabilir', // DeepL
   INSTALLED_VERSIONS: 'Yüklü Sürümler', // DeepL
   EMSESP_APP: 'EMS-ESP Uygulaması',
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'güncelleme yok',
   SWITCH_TO_DEV: 'dev {0}\'e geçin', // DeepL
   SWITCH_TO_STABLE: '{0} numaralı kararlı sürüme geçin', // DeepL
@@ -752,6 +766,21 @@ const tr: Translation = {
   SYS_FAULT_NONE: 'Kayıtlı arıza yok.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'şimdiye kadar', // draft, please review
   SYS_MAINTENANCE: 'Bakım', // draft, please review
+  REQUIRES_HARDWARE: '{0} zorunludur',
+  UPLOAD_FIRMWARE: 'Yükle',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Cihazlar',
+  MAC_ADDRESS: 'MAC adresi',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: 'Etkin',
+  INACTIVE_STATUS: 'Etkin değil',
+  CONNECTED_STATUS: 'Bağlı',
+  DISCONNECTED_STATUS: 'Bağlantı kesildi',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default tr;

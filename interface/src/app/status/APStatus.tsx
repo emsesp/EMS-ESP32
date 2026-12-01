@@ -21,7 +21,7 @@ const APStatus = () => {
     return <Loader error={error?.message} onRetry={() => void loadData()} />;
   }
 
-  const { state, text } = apInfo(data.status, LL);
+  const { state, text } = apInfo(data.status, LL, true);
 
   return (
     <StatusPage
@@ -35,8 +35,8 @@ const APStatus = () => {
       text={data.ip_address || undefined}
       settings={{ to: '/settings/ap', label: LL.AP_SETTINGS() }}
       rows={[
-        { label: LL.ADDRESS_OF('IP'), value: data.ip_address || LL.NONE() },
-        { label: LL.ADDRESS_OF('MAC'), value: data.mac_address || LL.NONE() },
+        { label: LL.IP_ADDRESS(), value: data.ip_address || LL.NONE() },
+        { label: LL.MAC_ADDRESS(), value: data.mac_address || LL.NONE() },
         { label: LL.AP_CLIENTS(), value: data.station_num }
       ]}
     />

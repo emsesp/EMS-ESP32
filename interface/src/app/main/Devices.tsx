@@ -51,7 +51,7 @@ const SHOWN_MASKS = MASKS.filter((o) =>
 
 // circuit tags the firmware puts in front of entity names, in every language (tag_* in locale_translations.h)
 const TAGGED =
-  /^((?:hc|hk|vk|og|id|ahs|ahq|avk|aźc|hs|hq|źc|src)\d{1,2}|(?:dhw|wwk|vvk|cwu|sks|tuv|túv|ecs|hmv)\d{0,2}) (.+)$/iu;
+  /^((?:hc|hk|vk|og|id|ок|ahs|ahq|avk|aźc|hs|hq|źc|src)\d{1,2}|(?:dhw|wwk|vvk|cwu|sks|tuv|túv|ecs|hmv|бгв)\d{0,2}) (.+)$/iu;
 
 const hex = (n: number) => '0x' + n.toString(16).toUpperCase().padStart(2, '0');
 
@@ -93,7 +93,7 @@ interface Row {
 }
 
 const Devices = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const { me } = useContext(AuthenticatedContext);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -209,7 +209,7 @@ const Devices = () => {
   const shown: Row[] = sort.rows.flatMap((dv) => {
     if (onlyFav && !hasMask(dv.id, DeviceEntityMask.DV_FAVORITE)) return [];
     const name = dv.id.slice(2);
-    const value = formatValue(LL, dv.v, dv.u);
+    const value = formatValue(LL, dv.v, dv.u, locale);
     if (q && !name.toLowerCase().includes(q) && !value.toLowerCase().includes(q)) {
       return [];
     }
@@ -264,7 +264,7 @@ const Devices = () => {
             : ''
       ],
       [
-        LL.WRITEABLE(),
+        LL.WRITEABLE(0),
         (dv) =>
           dv.c && !hasMask(dv.id, DeviceEntityMask.DV_READONLY) ? 'yes' : 'no'
       ],
@@ -512,7 +512,8 @@ const Devices = () => {
             </ToggleButton>
           </ToggleGroup>
           <span className="cap dv-count">
-            {LL.SHOWING()} {shown.length}/{d.e} {LL.ENTITIES(shown.length)}
+            {LL.SHOWING(shown.length)} {shown.length}/{d.e}{' '}
+            {LL.ENTITIES(shown.length)}
           </span>
         </div>
 

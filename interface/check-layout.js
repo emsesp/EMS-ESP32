@@ -38,6 +38,7 @@ if (casingIssues.length) {
 
 const LANGS = [
   'en',
+  'bg',
   'cs',
   'de',
   'fr',

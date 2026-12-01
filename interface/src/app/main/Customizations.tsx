@@ -26,6 +26,7 @@ import {
 } from 'components/ui';
 import 'components/ui/Chip.css';
 import { useI18nContext } from 'i18n/i18n-react';
+import { formatNumber } from 'utils';
 
 import {
   readCoreData,
@@ -69,15 +70,15 @@ const resetEntity = (de: DeviceEntity): DeviceEntity => {
 
 const isCommand = (de: DeviceEntity) => !!de.n && de.n[0] === '!';
 
-const formatValue = (value: unknown) => {
-  if (typeof value === 'number') return new Intl.NumberFormat().format(value);
+const formatValue = (value: unknown, locale?: string) => {
+  if (typeof value === 'number') return formatNumber(value, locale);
   if (value === undefined || value === null) return '';
   if (typeof value === 'boolean') return value ? 'true' : 'false';
   return value as string;
 };
 
 const Customizations = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const location = useLocation();
 
   const [selectedDevice, setSelectedDevice] = useState<number>(
@@ -310,7 +311,10 @@ const Customizations = () => {
           onClick={() => setMaskFilter((f) => f ^ o.bit)}
         >
           <Icon name={o.icon} size="xs" className={`b${o.bit}`} />
-          {o.label(LL)} {count(o.bit)}
+          {o.bit === DeviceEntityMask.DV_FAVORITE
+            ? LL.FAVORITES()
+            : o.label(LL, true)}{' '}
+          {count(o.bit)}
         </button>
       ))}
       <button
@@ -422,10 +426,11 @@ const Customizations = () => {
           {isChanged && <PendingTag state="mod" />}
         </td>
         <td className="r num" data-label={LL.VALUE()}>
-          {formatValue(de.v)}
+          {formatValue(de.v, locale)}
         </td>
         <td className="r num" data-label={`${LL.MIN()} – ${LL.MAX()}`}>
-          {hasLimit && `${formatValue(de.mi)} – ${formatValue(de.ma)}`}
+          {hasLimit &&
+            `${formatValue(de.mi, locale)} – ${formatValue(de.ma, locale)}`}
         </td>
       </tr>
     );
@@ -450,8 +455,8 @@ const Customizations = () => {
             onInput={(e) => setSearch(e.currentTarget.value)}
           />
           <span className="cap">
-            {LL.SHOWING()} {filtered.length}/{entities.length}{' '}
-            {LL.ENTITIES(entities.length)}
+            {LL.SHOWING(filtered.length)} {filtered.length}/{entities.length}{' '}
+            {LL.ENTITIES(filtered.length)}
           </span>
         </div>
         {renderBulk()}

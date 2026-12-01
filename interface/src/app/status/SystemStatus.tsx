@@ -18,7 +18,7 @@ import {
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 import { NTPSyncStatus } from 'types';
-import { formatDateTime, updateAvailable, useInterval } from 'utils';
+import { formatDateTime, formatNumber, updateAvailable, useInterval } from 'utils';
 
 import './Status.css';
 import SystemConfirmDialog from './SystemConfirmDialog';
@@ -27,17 +27,17 @@ import {
   STATE_COLORS,
   busInfo,
   formatDuration,
+  formatResetReason,
   formatTemperature,
   mqttInfo,
   networkIcon,
   networkInfo,
-  nf,
   ntpInfo,
   systemInfo
 } from './status';
 
 const SystemStatus = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const { me, versions } = useContext(AuthenticatedContext);
   const [confirm, setConfirm] = useState<'restart'>();
   const [restarting, setRestarting] = useState(false);
@@ -95,7 +95,8 @@ const SystemStatus = () => {
         text={join(
           data.model || boardProfileName(data.board),
           `${LL.UPTIME()} ${formatDuration(data.uptime, LL)}`,
-          !!data.reset_reason && `${LL.LAST_RESTART()}: ${data.reset_reason}`
+          !!data.reset_reason &&
+            `${LL.LAST_RESTART()}: ${formatResetReason(data.reset_reason, LL)}`
         )}
         actions={
           me.admin && (
@@ -114,7 +115,7 @@ const SystemStatus = () => {
             to="/settings/version"
             icon="new_releases"
             color="#c5572c"
-            title="EMS-ESP Firmware"
+            title={LL.EMSESP_FIRMWARE()}
             text={join(
               versions?.current?.version && `v${versions.current.version}`,
               update && LL.UPDATE_AVAILABLE()
@@ -127,8 +128,9 @@ const SystemStatus = () => {
             color="#72caf9"
             title={LL.HARDWARE()}
             text={join(
-              `${nf.format(data.free_heap)} KB ${LL.FREE_MEMORY()}`,
-              data.temperature !== undefined && formatTemperature(data.temperature)
+              `${formatNumber(data.free_heap, locale)} KB ${LL.FREE_MEMORY(1)}`,
+              data.temperature !== undefined &&
+                formatTemperature(data.temperature, locale)
             )}
             state="ok"
           />
@@ -172,7 +174,7 @@ const SystemStatus = () => {
               ntp.text,
               data.ntp_status === NTPSyncStatus.NTP_ACTIVE &&
                 data.ntp_time &&
-                formatDateTime(data.ntp_time)
+                formatDateTime(data.ntp_time, locale)
             )}
             state={ntp.state}
           />
@@ -181,7 +183,7 @@ const SystemStatus = () => {
             icon={data.ap_status ? 'wifi_tethering' : 'wifi_tethering_off'}
             color={STATE_COLORS[data.ap_status ? 'ok' : 'off']}
             title={LL.ACCESS_POINT(0)}
-            text={data.ap_status ? LL.ACTIVE() : LL.INACTIVE(0)}
+            text={data.ap_status ? LL.ACTIVE(1) : LL.INACTIVE(2)}
             state={data.ap_status ? 'ok' : 'off'}
           />
           <Tile

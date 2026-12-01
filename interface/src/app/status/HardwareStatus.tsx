@@ -4,14 +4,14 @@ import { useRequest } from 'alova/client';
 import { boardProfileName } from 'app/main/types';
 import { KeyValueList, Loader, Meter, Section } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
-import { useInterval } from 'utils';
+import { formatNumber, useInterval } from 'utils';
 
 import './Status.css';
 import BBQKeesIcon from './bbqkees.svg';
-import { formatDuration, formatTemperature, nf } from './status';
+import { formatDuration, formatResetReason, formatTemperature } from './status';
 
 const HardwareStatus = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const { data, send: loadData, error } = useRequest(readSystemStatus);
 
   useInterval(() => {
@@ -22,7 +22,7 @@ const HardwareStatus = () => {
     return <Loader error={error?.message} onRetry={() => void loadData()} />;
   }
 
-  const maxBlock = LL.MAX_BLOCK({ num: nf.format(data.max_alloc_heap) });
+  const maxBlock = LL.MAX_BLOCK({ num: formatNumber(data.max_alloc_heap, locale) });
 
   return (
     <div className="grid2">
@@ -53,8 +53,8 @@ const HardwareStatus = () => {
               extra: `${data.cpu_cores} × ${data.cpu_freq_mhz} MHz`
             },
             data.temperature !== undefined && {
-              label: LL.TEMPERATURE(),
-              value: formatTemperature(data.temperature)
+              label: LL.TEMPERATURE(0),
+              value: formatTemperature(data.temperature, locale)
             },
             {
               label: 'SDK',
@@ -64,7 +64,7 @@ const HardwareStatus = () => {
         />
       </Section>
 
-      <Section icon="memory" title={LL.FREE_MEMORY()}>
+      <Section icon="memory" title={LL.FREE_MEMORY(0)}>
         {data.heap_size !== undefined ? (
           <Meter
             label={LL.HEAP()}
@@ -78,7 +78,7 @@ const HardwareStatus = () => {
             rows={[
               {
                 label: LL.HEAP(),
-                value: `${nf.format(data.free_heap)} KB`,
+                value: `${formatNumber(data.free_heap, locale)} KB`,
                 extra: maxBlock
               }
             ]}
@@ -95,12 +95,12 @@ const HardwareStatus = () => {
         <p className="cap st-help">{LL.MAX_BLOCK_HELP()}</p>
       </Section>
 
-      <Section icon="sd_storage" title="Flash">
+      <Section icon="sd_storage" title={LL.FLASH_MEMORY()}>
         <KeyValueList
           rows={[
             {
               label: LL.FLASH_CHIP(),
-              value: `${nf.format(data.flash_chip_size)} KB`,
+              value: `${formatNumber(data.flash_chip_size, locale)} KB`,
               extra: `${(data.flash_chip_speed / 1000000).toFixed(0)} MHz`
             }
           ]}
@@ -124,7 +124,7 @@ const HardwareStatus = () => {
           rows={[
             !!data.reset_reason && {
               label: LL.LAST_RESTART(),
-              value: data.reset_reason
+              value: formatResetReason(data.reset_reason, LL)
             },
             { label: LL.UPTIME(), value: formatDuration(data.uptime, LL) }
           ]}

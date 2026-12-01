@@ -15,7 +15,7 @@ import {
 } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
-import { useInterval } from 'utils';
+import { formatNumber, useInterval } from 'utils';
 
 import {
   readSensorData,
@@ -49,7 +49,7 @@ export const isOnOff = (as: AnalogSensor) =>
   (as.t === AnalogType.DIGITAL_OUT && as.g !== 25 && as.g !== 26);
 
 const Sensors = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const { me } = useContext(AuthenticatedContext);
   const [temp, setTemp] = useState<TemperatureSensor>();
   const [analog, setAnalog] = useState<AnalogSensor>();
@@ -145,7 +145,7 @@ const Sensors = () => {
   };
 
   const offsetText = (ts: TemperatureSensor) =>
-    `${ts.o > 0 ? '+' : ''}${ts.o} ${DeviceValueUOM_s[ts.u]}`;
+    `${ts.o > 0 ? '+' : ''}${formatNumber(ts.o, locale)} ${DeviceValueUOM_s[ts.u]}`;
 
   const empty = (cols: number) => (
     <tr>
@@ -199,7 +199,7 @@ const Sensors = () => {
                       {offsetText(ts)}
                     </td>
                     <td data-label={LL.VALUE()} className="r num">
-                      {formatValue(LL, ts.t, ts.u)}
+                      {formatValue(LL, ts.t, ts.u, locale)}
                     </td>
                   </tr>
                 ))}
@@ -274,7 +274,7 @@ const Sensors = () => {
                         ? as.v
                           ? LL.ON()
                           : LL.OFF()
-                        : formatValue(LL, as.v, as.u)}
+                        : formatValue(LL, as.v, as.u, locale)}
                     </td>
                   </tr>
                 ))}

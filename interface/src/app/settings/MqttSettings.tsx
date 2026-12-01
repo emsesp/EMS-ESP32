@@ -115,7 +115,7 @@ const MqttSettings = () => {
 
           <FormSection
             icon="dns"
-            title={LL.BROKER()}
+            title={LL.BROKER(0)}
             actions={
               data.enabled && (
                 <Button color="secondary" icon="refresh" onClick={sendResetMQTT}>
@@ -141,7 +141,7 @@ const MqttSettings = () => {
             {data.enabled && (
               <>
                 <TextField
-                  label={LL.ADDRESS_OF(LL.BROKER())}
+                  label={LL.ADDRESS_OF(LL.BROKER(1))}
                   mono
                   {...form.text('host')}
                 />
@@ -348,7 +348,7 @@ const MqttSettings = () => {
                 {seconds('publish_time_water', LL.MQTT_INT_WATER())}
                 {seconds('publish_time_sensor', LL.SENSORS())}
                 {seconds('publish_time_other', LL.DEFAULT(0))}
-                {seconds('publish_time_heartbeat', 'Heartbeat')}
+                {seconds('publish_time_heartbeat', LL.MQTT_HEARTBEAT())}
               </FormSection>
             </>
           )}

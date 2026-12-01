@@ -22,8 +22,8 @@ const shortId = (item: SysItem): string => {
 };
 
 export const useFormat = () => {
-  const { LL } = useI18nContext();
-  return (v: unknown, u?: number): string => formatValue(LL, v, u);
+  const { LL, locale } = useI18nContext();
+  return (v: unknown, u?: number): string => formatValue(LL, v, u, locale);
 };
 
 interface ControlProps {
