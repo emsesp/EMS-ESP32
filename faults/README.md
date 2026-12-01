@@ -39,7 +39,7 @@ gateway and GitHub's API, so a pack comes from a file the user picked.
 
 A pack is a plain file, so a list of packs can be any web page, a folder in a repository or a download area.
 Name the files `<brand>.<lang>.json`. The packs published together with this specification are in
-https://github.com/beabel/EMS-ESP-faultcodes, which also has a script that checks a pack against this format.
+https://github.com/emsesp/faultcodes, which also has a script that checks a pack against this format.
 
 ## 4. Pack file
 
