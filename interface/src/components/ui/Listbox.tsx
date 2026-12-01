@@ -45,17 +45,23 @@ export interface ListboxProps {
 // the list is fixed to the viewport so a scrolling dialog or section can't clip it
 const GAP = 4;
 const MARGIN = 8;
-const MAX_HEIGHT = 360;
+// tall enough for the language list (14 × ~40px) when the trigger is near the top,
+// e.g. the sign-in page; still capped so a mid-page select doesn't cover the screen
+const MAX_HEIGHT = 600;
 const MIN_BELOW = 200;
+const MIN_WIDTH = 120;
 
 const placeList = (trigger: HTMLElement): CSSProperties => {
   const r = trigger.getBoundingClientRect();
   const below = window.innerHeight - r.bottom - GAP - MARGIN;
   const above = r.top - GAP - MARGIN;
   const up = below < MIN_BELOW && above > below;
+  const width = Math.max(r.width, MIN_WIDTH);
+  // keep the menu on-screen when the trigger is on the right (sign-in language select)
+  const left = Math.min(r.left, window.innerWidth - width - MARGIN);
   return {
-    left: r.left,
-    width: r.width,
+    left: Math.max(MARGIN, left),
+    width,
     maxHeight: Math.min(MAX_HEIGHT, up ? above : below),
     ...(up ? { bottom: window.innerHeight - r.top + GAP } : { top: r.bottom + GAP })
   };

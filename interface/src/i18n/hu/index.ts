@@ -736,7 +736,7 @@ const hu: Translation = {
   SYS_NO_RESULTS: 'Nincs találat. Próbáld az összes értéket vagy másik kifejezést.', // draft, please review
   SYS_SEARCH_PLACES: 'Oldalak és modulok', // draft, please review
   SYS_NOTHING_HERE: 'Lényeges szinten itt nincs megjeleníthető elem.',
-  SYS_HIDDEN: 'Elrejtve: {num}',
+  SYS_HIDDEN: '{num} elrejtve',
   SYS_SEARCH_RESULTS: 'Keresési találatok', // draft, please review
   SYS_CHANGED_WAS: 'módosítva (előtte: {0})', // draft, please review
   SYS_NO_DEVICES: 'Még nem található eszköz.', // draft, please review

@@ -736,7 +736,7 @@ const sv: Translation = {
   SYS_NO_RESULTS: 'Inget hittades. Prova alla värden eller ett annat sökord.', // draft, please review
   SYS_SEARCH_PLACES: 'Sidor och moduler', // draft, please review
   SYS_NOTHING_HERE: 'Inget att visa här på nivån Väsentligt.',
-  SYS_HIDDEN: 'Dolda: {num}',
+  SYS_HIDDEN: '{num} dolda',
   SYS_SEARCH_RESULTS: 'Sökresultat', // draft, please review
   SYS_CHANGED_WAS: 'ändrat (var: {0})', // draft, please review
   SYS_NO_DEVICES: 'Inga enheter hittades ännu.', // draft, please review

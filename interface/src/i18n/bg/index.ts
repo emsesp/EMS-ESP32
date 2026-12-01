@@ -726,7 +726,7 @@ const bg: Translation = {
   SYS_NO_RESULTS: 'Няма намерени резултати. Опитайте „Всички стойности“ или друга дума.',
   SYS_SEARCH_PLACES: 'Страници и модули',
   SYS_NOTHING_HERE: 'Няма данни за показване в изглед „Основни“.',
-  SYS_HIDDEN: 'Скрити: {num}',
+  SYS_HIDDEN: '{num} скрити',
   SYS_SEARCH_RESULTS: 'Резултати от търсенето',
   SYS_CHANGED_WAS: 'променено (беше: {0})',
   SYS_NO_DEVICES: 'Все още няма открити устройства.',

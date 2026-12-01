@@ -736,7 +736,7 @@ const sk: Translation = {
   SYS_NO_RESULTS: 'Nič sa nenašlo. Skúste všetky hodnoty alebo iný výraz.', // draft, please review
   SYS_SEARCH_PLACES: 'Stránky a moduly', // draft, please review
   SYS_NOTHING_HERE: 'V úrovni Nevyhnutné sa tu nič nezobrazuje.',
-  SYS_HIDDEN: 'Skryté: {num}',
+  SYS_HIDDEN: '{num} skryté',
   SYS_SEARCH_RESULTS: 'Výsledky vyhľadávania', // draft, please review
   SYS_CHANGED_WAS: 'zmenené (predtým: {0})', // draft, please review
   SYS_NO_DEVICES: 'Zatiaľ sa nenašli žiadne zariadenia.', // draft, please review

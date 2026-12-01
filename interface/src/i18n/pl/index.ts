@@ -736,7 +736,7 @@ const pl: Translation = {
   SYS_NO_RESULTS: 'Nic nie znaleziono. Spróbuj wszystkich wartości lub innego terminu.', // draft, please review
   SYS_SEARCH_PLACES: 'Strony i moduły', // draft, please review
   SYS_NOTHING_HERE: 'Na poziomie Istotne nie ma tu nic do pokazania.',
-  SYS_HIDDEN: 'Ukryte: {num}',
+  SYS_HIDDEN: '{num} ukryte',
   SYS_SEARCH_RESULTS: 'Wyniki wyszukiwania', // draft, please review
   SYS_CHANGED_WAS: 'zmieniono (było: {0})', // draft, please review
   SYS_NO_DEVICES: 'Nie znaleziono jeszcze urządzeń.', // draft, please review
