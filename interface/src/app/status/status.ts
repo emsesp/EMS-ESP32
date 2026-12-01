@@ -8,6 +8,7 @@ import {
   NetworkConnectionStatus,
   SystemStatusCodes
 } from 'types';
+import { formatNumber } from 'utils';
 
 import { busConnectionStatus } from '../main/types';
 
@@ -17,8 +18,6 @@ export interface StatusInfo {
   state: StatusState;
   text: string;
 }
-
-export const nf = new Intl.NumberFormat();
 
 export const formatDuration = (seconds: number, LL: LL) => {
   const days = Math.trunc(seconds / 86400);
@@ -34,8 +33,8 @@ export const formatDuration = (seconds: number, LL: LL) => {
 };
 
 // values above 90 can only be Fahrenheit
-export const formatTemperature = (temp: number) =>
-  `${temp} °${temp > 90 ? 'F' : 'C'}`;
+export const formatTemperature = (temp: number, locale?: string) =>
+  `${formatNumber(temp, locale)} °${temp > 90 ? 'F' : 'C'}`;
 
 export const systemInfo = (status: number, LL: LL): StatusInfo => {
   if (status >= SystemStatusCodes.SYSTEM_STATUS_UPLOADING) {
@@ -66,12 +65,12 @@ export const busInfo = (
     case busConnectionStatus.BUS_STATUS_CONNECTED:
       return {
         state: 'ok',
-        text: `EMS ${LL.CONNECTED(0)} (${formatDuration(bus_uptime, LL)})`
+        text: `${LL.EMS_BUS_STATUS(LL.CONNECTED(0))} (${formatDuration(bus_uptime, LL)})`
       };
     case busConnectionStatus.BUS_STATUS_TX_ERRORS:
-      return { state: 'warn', text: `EMS ${LL.TX_ISSUES()}` };
+      return { state: 'warn', text: LL.EMS_BUS_STATUS(LL.TX_ISSUES()) };
     case busConnectionStatus.BUS_STATUS_OFFLINE:
-      return { state: 'err', text: `EMS ${LL.DISCONNECTED()}` };
+      return { state: 'err', text: LL.EMS_BUS_STATUS(LL.DISCONNECTED(0)) };
     default:
       return { state: 'warn', text: LL.UNKNOWN() };
   }
@@ -103,20 +102,30 @@ export const networkInfo = (status: NetworkConnectionStatus, LL: LL): StatusInfo
     case NetworkConnectionStatus.WIFI_STATUS_CONNECTION_LOST:
       return { state: 'err', text: LL.CONNECTION_LOST() };
     case NetworkConnectionStatus.WIFI_STATUS_DISCONNECTED:
-      return { state: 'off', text: LL.DISCONNECTED() };
+      return { state: 'off', text: LL.DISCONNECTED(1) };
     default:
       return { state: 'warn', text: LL.UNKNOWN() };
   }
 };
 
-export const ntpInfo = (status: NTPSyncStatus, LL: LL): StatusInfo => {
+export const ntpInfo = (
+  status: NTPSyncStatus,
+  LL: LL,
+  inline = false
+): StatusInfo => {
   switch (status) {
     case NTPSyncStatus.NTP_DISABLED:
-      return { state: 'off', text: LL.NOT_ENABLED() };
+      return { state: 'off', text: inline ? LL.NOT_ENABLED(1) : LL.NOT_ENABLED(0) };
     case NTPSyncStatus.NTP_INACTIVE:
-      return { state: 'err', text: LL.INACTIVE(0) };
+      return {
+        state: 'err',
+        text: inline ? LL.INACTIVE_STATUS(0) : LL.INACTIVE(0)
+      };
     case NTPSyncStatus.NTP_ACTIVE:
-      return { state: 'ok', text: LL.ACTIVE() };
+      return {
+        state: 'ok',
+        text: inline ? LL.ACTIVE_STATUS(0) : LL.ACTIVE(0)
+      };
     default:
       return { state: 'warn', text: LL.UNKNOWN() };
   }
@@ -124,24 +133,73 @@ export const ntpInfo = (status: NTPSyncStatus, LL: LL): StatusInfo => {
 
 export const mqttInfo = (
   { enabled, connected }: Pick<MqttStatusType, 'enabled' | 'connected'>,
-  LL: LL
+  LL: LL,
+  inline = false
 ): StatusInfo => {
-  if (!enabled) return { state: 'off', text: LL.NOT_ENABLED() };
+  if (!enabled) {
+    return { state: 'off', text: inline ? LL.NOT_ENABLED(1) : LL.NOT_ENABLED(0) };
+  }
   return connected
-    ? { state: 'ok', text: LL.CONNECTED(0) }
-    : { state: 'err', text: LL.DISCONNECTED() };
+    ? { state: 'ok', text: inline ? LL.CONNECTED_STATUS() : LL.CONNECTED(2) }
+    : { state: 'err', text: inline ? LL.DISCONNECTED_STATUS() : LL.DISCONNECTED(2) };
 };
 
-export const apInfo = (status: APStatusType['status'], LL: LL): StatusInfo => {
+export const apInfo = (
+  status: APStatusType['status'],
+  LL: LL,
+  inline = false
+): StatusInfo => {
   switch (status) {
     case APNetworkStatus.ACTIVE:
-      return { state: 'ok', text: LL.ACTIVE() };
+      return {
+        state: 'ok',
+        text: inline ? LL.ACTIVE_STATUS(1) : LL.ACTIVE(1)
+      };
     case APNetworkStatus.INACTIVE:
-      return { state: 'off', text: LL.INACTIVE(0) };
+      return {
+        state: 'off',
+        text: inline ? LL.INACTIVE_STATUS(2) : LL.INACTIVE(2)
+      };
     case APNetworkStatus.LINGERING:
-      return { state: 'warn', text: LL.AP_LINGERING() };
+      return {
+        state: 'warn',
+        text: inline ? LL.AP_LINGERING(1) : LL.AP_LINGERING(0)
+      };
     default:
       return { state: 'warn', text: LL.UNKNOWN() };
+  }
+};
+
+export const formatResetReason = (reason: string, LL: LL): string => {
+  switch (reason) {
+    case 'Power on':
+      return LL.RESET_REASON_POWER_ON();
+    case 'Reset pin':
+      return LL.RESET_REASON_EXT();
+    case 'Software restart':
+      return LL.RESET_REASON_SW();
+    case 'Crash':
+      return LL.RESET_REASON_CRASH();
+    case 'Interrupt watchdog':
+      return LL.RESET_REASON_INT_WDT();
+    case 'Task watchdog':
+      return LL.RESET_REASON_TASK_WDT();
+    case 'Watchdog':
+      return LL.RESET_REASON_WDT();
+    case 'Deep sleep wake-up':
+      return LL.RESET_REASON_DEEPSLEEP();
+    case 'Brownout':
+      return LL.RESET_REASON_BROWNOUT();
+    case 'SDIO reset':
+      return LL.RESET_REASON_SDIO();
+    case 'USB reset':
+      return LL.RESET_REASON_USB();
+    case 'JTAG reset':
+      return LL.RESET_REASON_JTAG();
+    case 'Unknown':
+      return LL.UNKNOWN();
+    default:
+      return reason;
   }
 };
 

@@ -77,7 +77,7 @@ export const routes: AppRoute[] = [
   { path: '/status/ap', element: APStatus, title: (LL) => LL.ACCESS_POINT(0), icon: 'wifi_tethering', parent: '/status' },
   { path: '/status/log', element: SystemLog, title: (LL) => LL.SYSTEM_LOG(), icon: 'list_alt', parent: '/status' },
   // old address of the firmware page, kept for bookmarks
-  { path: '/status/version', element: () => <Navigate replace to="/settings/version" />, title: () => 'EMS-ESP Firmware', icon: 'new_releases', parent: '/settings' },
+  { path: '/status/version', element: () => <Navigate replace to="/settings/version" />, title: (LL) => LL.EMSESP_FIRMWARE(), icon: 'new_releases', parent: '/settings' },
 
   { path: '/settings', element: Settings, title: (LL) => LL.SETTINGS(0), icon: 'settings', menu: 'system', badge: 'update' },
   { path: '/settings/application', element: ApplicationSettings, title: (LL) => LL.APPLICATION(), icon: 'settings_applications', parent: '/settings', admin: true },
@@ -119,7 +119,7 @@ export const routes: AppRoute[] = [
   { path: '/settings/modules', element: Modules, title: (LL) => LL.MODULES(), icon: 'extension', parent: '/settings', admin: true },
   { path: '/settings/downloadUpload', element: DownloadUpload, title: (LL) => LL.DOWNLOAD_UPLOAD(), icon: 'import_export', parent: '/settings', admin: true },
   { path: '/settings/downloadUpload/restore', element: HeatingRestore, title: (LL) => LL.HB_RESTORE(), icon: 'settings_backup_restore', parent: '/settings/downloadUpload', admin: true },
-  { path: '/settings/version', element: Version, title: () => 'EMS-ESP Firmware', icon: 'new_releases', parent: '/settings' },
+  { path: '/settings/version', element: Version, title: (LL) => LL.EMSESP_FIRMWARE(), icon: 'new_releases', parent: '/settings' },
 
   { path: '/help', element: Help, title: (LL) => LL.HELP(), icon: 'live_help', menu: 'system', wildcard: true },
   { path: '/user', element: UserProfile, title: (LL) => LL.USER_PROFILE(), icon: 'account_circle', menu: 'account', wildcard: true }

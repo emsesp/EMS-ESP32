@@ -61,7 +61,12 @@ const tagNorm = (tag: string): string =>
 
 const tagOfLabel = (name: string): string => {
   const first = name.split(' ')[0] ?? '';
-  return TAG_PATTERN.test(first) ? first : '';
+  if (TAG_PATTERN.test(first)) return first;
+  const hc = /^ОК(\d+)$/i.exec(first);
+  if (hc) return `hc${hc[1]}`;
+  const dhw = /^БГВ(\d*)$/i.exec(first);
+  if (dhw) return `dhw${dhw[1]}`;
+  return '';
 };
 
 export const menuOf = (devType: string, tag: string, section: SectionId): string => {
@@ -115,7 +120,7 @@ export const buildItems = (
     const slash = entityId.indexOf('/');
     if (slash > 0) {
       tag = entityId.slice(0, slash);
-    } else if (!entityId) {
+    } else if (!entityId && devType !== 'custom') {
       tag = tagOfLabel(name);
     } else if (ent?.t) {
       tag = ent.t;
@@ -127,7 +132,12 @@ export const buildItems = (
     const writable = !!dv.c;
     const section: SectionId = cat?.section ?? (writable ? 'other' : 'measure');
     // The firmware prefixes the (translated) tag, e.g. "HK1 selected room temperature"
-    const prefix = [ent?.t, tag].find((p) => p && name.startsWith(p + ' '));
+    const firstWord = name.split(' ')[0] ?? '';
+    const translatedTag =
+      tag && devType !== 'custom' && tagOfLabel(name) === tag ? firstWord : '';
+    const prefix = [ent?.t, tag, translatedTag].find(
+      (p) => p && name.startsWith(p + ' ')
+    );
     const label = prefix ? name.slice(prefix.length + 1) : name;
     const item: SysItem = {
       uid: `${device.id}:${dv.id}`,

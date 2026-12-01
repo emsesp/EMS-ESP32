@@ -32,7 +32,7 @@ export interface Sensors {
 }
 
 export const useSensors = (): Sensors => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const { data, error, send } = useRequest(readSensorData);
   useInterval(() => {
     if (!document.hidden) void send();
@@ -42,17 +42,21 @@ export const useSensors = (): Sensors => {
     const temps: SensorRow[] = (data?.ts ?? []).map((s) => ({
       key: `t${s.id}`,
       name: s.n,
-      value: formatValue(LL, s.t, s.u),
+      value: formatValue(LL, s.t, s.u, locale),
       system: s.s
     }));
     const analogs: SensorRow[] = (data?.as ?? []).map((s) => ({
       key: `a${s.id}`,
       name: s.n,
-      value: isOnOff(s) ? (s.v ? LL.ON() : LL.OFF()) : formatValue(LL, s.v, s.u),
+      value: isOnOff(s)
+        ? s.v
+          ? LL.ON()
+          : LL.OFF()
+        : formatValue(LL, s.v, s.u, locale),
       system: s.s
     }));
     return { temps, analogs };
-  }, [data, LL]);
+  }, [data, LL, locale]);
 
   return { data, error, reload: () => void send(), ...rows };
 };

@@ -363,7 +363,7 @@ const SystemLog = () => {
       )}
 
       <p className="cap log-foot">
-        {LL.SHOWING()} {shown.length}
+        {LL.SHOWING(shown.length)} {shown.length}
         {query && ` / ${entries.length}`}
       </p>
     </Section>

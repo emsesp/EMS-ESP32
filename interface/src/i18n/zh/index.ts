@@ -73,6 +73,7 @@ const zh: Translation = {
   CONNECTED: "已连接",
   TX_ISSUES: "发送异常 - 请检查发送模式",
   DISCONNECTED: "已断开",
+  EMS_BUS_STATUS: "EMS {0}",
   DATA_TRAFFIC: "数据流量",
   EMS_DEVICE: "EMS 设备",
   SUCCESS: "成功",
@@ -191,6 +192,18 @@ const zh: Translation = {
   DEVELOPMENT: "开发版",
   UPTIME: "系统运行时间",
   LAST_RESTART: "上次重启",
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: "电源与重启",
   FREE_MEMORY: "可用内存",
   BUFFER_SIZE: "最大缓冲区大小",
@@ -482,6 +495,7 @@ const zh: Translation = {
   PARTITION_START_FAILED: "无法启动此固件，它可能已损坏",
   INSTALLED_VERSIONS: "已安装版本",
   EMSESP_APP: "EMS-ESP 应用",
+  EMSESP_FIRMWARE: "EMS-ESP Firmware",
   NO_UPDATES_AVAILABLE: "没有可用更新",
   SWITCH_TO_DEV: "切换到开发版 {0}",
   SWITCH_TO_STABLE: "切换到稳定版 {0}",
@@ -752,6 +766,21 @@ const zh: Translation = {
   SYS_FAULT_NONE: '没有已存储的故障。', // draft, please review
   SYS_FAULT_UNTIL_NOW: '至今', // draft, please review
   SYS_MAINTENANCE: '维护', // draft, please review
+  REQUIRES_HARDWARE: "{0} 为必填项",
+  UPLOAD_FIRMWARE: "上传",
+  GPIO_RX: "Rx",
+  GPIO_TX: "Tx",
+  GPIO_LED: "LED",
+  NTP_STATUS: "NTP {0}",
+  FLASH_MEMORY: "Flash",
+  NUM_DEVICES: "{num} 设备",
+  MAC_ADDRESS: "MAC 地址",
+  MQTT_STATUS: "MQTT {0}",
+  ACTIVE_STATUS: "激活",
+  INACTIVE_STATUS: "未激活",
+  CONNECTED_STATUS: "已连接",
+  DISCONNECTED_STATUS: "已断开",
+  MQTT_HEARTBEAT: "Heartbeat"
 };
 
 export default zh;

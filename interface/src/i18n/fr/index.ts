@@ -73,6 +73,7 @@ const fr: Translation = {
   CONNECTED: 'Connecté',
   TX_ISSUES: 'Problèmes de transmission – vérifiez le mode de transmission', // DeepL
   DISCONNECTED: 'Déconnecté',
+  EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Trafic de données', // DeepL
   EMS_DEVICE: 'Appareil EMS', // DeepL
   SUCCESS: 'RÉUSSITE', // DeepL
@@ -191,6 +192,18 @@ const fr: Translation = {
   DEVELOPMENT: 'Développement',
   UPTIME: 'Disponibilité du système', // DeepL
   LAST_RESTART: 'Dernier redémarrage',
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Mise sous tension et réinitialisation', // DeepL
   FREE_MEMORY: 'Mémoire libre', // DeepL
   BUFFER_SIZE: 'Taille maximale de la mémoire tampon', // DeepL
@@ -482,6 +495,7 @@ const fr: Translation = {
   PARTITION_START_FAILED: 'Ce micrologiciel ne peut pas être lancé ; il est peut-être endommagé', // DeepL
   INSTALLED_VERSIONS: 'Versions installées',
   EMSESP_APP: 'Application EMS-ESP',
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'Aucune mise à jour disponible', // DeepL
   SWITCH_TO_DEV: 'Passer en mode dev {0}', // DeepL
   SWITCH_TO_STABLE: 'Passer à la version stable {0}',
@@ -752,6 +766,21 @@ const fr: Translation = {
   SYS_FAULT_NONE: 'Aucun défaut enregistré.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'jusqu’à maintenant', // draft, please review
   SYS_MAINTENANCE: 'Maintenance', // draft, please review
+  REQUIRES_HARDWARE: '{0} est obligatoire',
+  UPLOAD_FIRMWARE: 'Téléverser',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Appareils',
+  MAC_ADDRESS: 'Adresse MAC',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: 'Actif',
+  INACTIVE_STATUS: 'Inactif',
+  CONNECTED_STATUS: 'Connecté',
+  DISCONNECTED_STATUS: 'Déconnecté',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default fr;

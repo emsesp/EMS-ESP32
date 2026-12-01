@@ -24,6 +24,7 @@ const ON = new Set([
   'açık',
   'zap',
   'be',
+  'вкл.',
   'true',
   '1'
 ]);
@@ -271,8 +272,13 @@ export const BoilerTile = ({
   );
 };
 
+const formatMaintenanceLabel = (label: string, locale: string): string =>
+  locale === 'bg' && label
+    ? (label[0]?.toLocaleUpperCase(locale) ?? '') + label.slice(1)
+    : label;
+
 export const NotesTile = ({ items }: { items: readonly SysItem[] }) => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const f = (key: string) => findItem(items, key);
   const maintenance = ['boiler:maintenance', 'boiler:maintenancetime'].map((k) =>
     f(k)
@@ -290,7 +296,11 @@ export const NotesTile = ({ items }: { items: readonly SysItem[] }) => {
         <Kv label={LL.SYS_FAULT_SERVICE()} item={f('boiler:servicecode')} />
         <Kv label={LL.SYS_MAINT_MSG()} item={f('boiler:maintenancemessage')} />
         {maintenance.map((i) => (
-          <Kv key={i?.uid} label={i?.label ?? ''} item={i} />
+          <Kv
+            key={i?.uid}
+            label={formatMaintenanceLabel(i?.label ?? '', locale)}
+            item={i}
+          />
         ))}
         <Kv label={LL.SYS_NEXT_MAINT()} item={f('boiler:maintenancedate')} />
       </div>

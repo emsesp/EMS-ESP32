@@ -26,6 +26,7 @@ const DocumentLanguage = () => {
 };
 
 const ALL_LOCALES = [
+  'bg',
   'cs',
   'de',
   'en',

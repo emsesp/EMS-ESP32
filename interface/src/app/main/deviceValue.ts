@@ -1,12 +1,7 @@
 import type { TranslationFunctions } from 'i18n/i18n-types';
+import { formatNumber } from 'utils';
 
 import { DeviceValueUOM, DeviceValueUOM_s } from './types';
-
-// Cache NumberFormat instances for better performance
-const numberFormatter = new Intl.NumberFormat();
-const numberFormatterWithDecimal = new Intl.NumberFormat(undefined, {
-  minimumFractionDigits: 1
-});
 
 const formatDurationMin = (LL: TranslationFunctions, duration_min: number) => {
   const totalMs = duration_min * 60000;
@@ -31,7 +26,8 @@ const formatDurationMin = (LL: TranslationFunctions, duration_min: number) => {
 export function formatValue(
   LL: TranslationFunctions,
   value?: unknown,
-  uom?: DeviceValueUOM
+  uom?: DeviceValueUOM,
+  locale?: string
 ) {
   // Handle non-numeric values or missing data
   if (typeof value !== 'number' || uom === undefined || value === undefined) {
@@ -56,12 +52,12 @@ export function formatValue(
     case DeviceValueUOM.SECONDS:
       return LL.NUM_SECONDS({ num: value });
     case DeviceValueUOM.NONE:
-      return numberFormatter.format(value);
+      return formatNumber(value, locale);
     case DeviceValueUOM.DEGREES:
     case DeviceValueUOM.DEGREES_R:
     case DeviceValueUOM.FAHRENHEIT:
-      return numberFormatterWithDecimal.format(value) + ' ' + DeviceValueUOM_s[uom];
+      return formatNumber(value, locale, 1) + ' ' + DeviceValueUOM_s[uom];
     default:
-      return numberFormatter.format(value) + ' ' + DeviceValueUOM_s[uom];
+      return formatNumber(value, locale) + ' ' + DeviceValueUOM_s[uom];
   }
 }

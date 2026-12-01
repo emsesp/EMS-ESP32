@@ -104,12 +104,12 @@ const SchedulerDialog = ({
 
             {type === ScheduleFlag.SCHEDULE_DAY && (
               <div className={cx('field', 'full', daysError && 'invalid')}>
-                <span className="seg-label">{LL.SCHEDULE(0)}</span>
+                <span className="seg-label">{LL.SCHEDULE(1)}</span>
                 <div className="row wrap sch-days-edit">
                   <span
                     className="row sch-pills"
                     role="group"
-                    aria-label={LL.SCHEDULE(0)}
+                    aria-label={LL.SCHEDULE(1)}
                   >
                     {DAY_FLAGS.map((flag, i) => (
                       <button
@@ -203,7 +203,7 @@ const SchedulerDialog = ({
               {...f.select('cmd_name')}
             />
             <TextField label={LL.NAME(0)} mono {...f.text('name')} />
-            <Switch label={LL.ACTIVE()} {...f.check('active')} />
+            <Switch label={LL.ACTIVE(0)} {...f.check('active')} />
           </>
         );
       }}

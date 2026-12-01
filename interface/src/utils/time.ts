@@ -2,6 +2,47 @@
 const MAX_CACHE_SIZE = 50;
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 const rtfCache = new Map<string, Intl.RelativeTimeFormat>();
+const nfCache = new Map<string, Intl.NumberFormat>();
+
+const isBgLocale = (locale?: string): boolean =>
+  !!locale && locale.toLowerCase().startsWith('bg');
+
+/**
+ * Format a number for human-readable display using the active WebUI locale.
+ * Preserves grouping for 4+ digit numbers in Bulgarian (e.g. "2 048", "17 677,18").
+ */
+export function formatNumber(
+  value: number,
+  locale?: string,
+  minimumFractionDigits?: number
+): string {
+  const isBg = isBgLocale(locale);
+  const key = `${locale ?? ''}|${minimumFractionDigits ?? ''}`;
+  let formatter = nfCache.get(key);
+  if (!formatter) {
+    if (nfCache.size >= MAX_CACHE_SIZE) {
+      const firstKey = nfCache.keys().next().value;
+      if (firstKey) {
+        nfCache.delete(firstKey);
+      }
+    }
+    const options: Omit<Intl.NumberFormatOptions, 'useGrouping'> & {
+      useGrouping?: boolean | 'always' | 'auto' | 'min2';
+    } = {};
+    if (minimumFractionDigits !== undefined) {
+      options.minimumFractionDigits = minimumFractionDigits;
+    }
+    if (isBg) {
+      options.useGrouping = 'always';
+    }
+    formatter = new Intl.NumberFormat(
+      locale || undefined,
+      options as Intl.NumberFormatOptions
+    );
+    nfCache.set(key, formatter);
+  }
+  return formatter.format(value);
+}
 
 // Pre-computed constants
 const MS_TO_MINUTES = 60000; // 60 * 1000
@@ -28,21 +69,38 @@ function getNavigatorLanguages(): readonly string[] {
   return cachedLanguages;
 }
 
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+const formatBgDate = (date: Date, mode: 'date' | 'minutes' | 'seconds'): string => {
+  const d = `${pad2(date.getDate())}.${pad2(date.getMonth() + 1)}.${date.getFullYear()}`;
+  if (mode === 'date') {
+    return d;
+  }
+  const hm = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  return mode === 'minutes'
+    ? `${d}, ${hm}`
+    : `${d}, ${hm}:${pad2(date.getSeconds())}`;
+};
+
 /**
  * Create a fast cache key from DateTimeFormat options
  */
-function createFormatterKey(options: Intl.DateTimeFormatOptions): string {
+function createFormatterKey(
+  options: Intl.DateTimeFormatOptions,
+  locale?: string
+): string {
   // Build key from most common properties for better performance than JSON.stringify
-  return `${options.day}-${options.month}-${options.year}-${options.hour}-${options.minute}-${options.second}-${options.hour12}`;
+  return `${locale ?? ''}|${options.day}-${options.month}-${options.year}-${options.hour}-${options.minute}-${options.second}-${options.hour12}`;
 }
 
 /**
  * Get or create a cached DateTimeFormat instance with LRU-like cache management
  */
 function getDateTimeFormatter(
-  options: Intl.DateTimeFormatOptions
+  options: Intl.DateTimeFormatOptions,
+  locale?: string
 ): Intl.DateTimeFormat {
-  const key = createFormatterKey(options);
+  const key = createFormatterKey(options, locale);
 
   if (formatterCache.has(key)) {
     // Move to end for LRU behavior
@@ -60,7 +118,10 @@ function getDateTimeFormatter(
     }
   }
 
-  const formatter = new Intl.DateTimeFormat(getNavigatorLanguages(), options);
+  const formatter = new Intl.DateTimeFormat(
+    locale || getNavigatorLanguages(),
+    options
+  );
   formatterCache.set(key, formatter);
   return formatter;
 }
@@ -115,7 +176,7 @@ export function formatTimeAgo(locale: string, date: Date): string {
 /**
  * Format a date-time string to locale-specific format
  */
-export const formatDateTime = (dateTime: string): string => {
+export const formatDateTime = (dateTime: string, locale?: string): string => {
   if (!dateTime || typeof dateTime !== 'string') {
     return 'Invalid date';
   }
@@ -129,15 +190,22 @@ export const formatDateTime = (dateTime: string): string => {
       return 'Invalid date';
     }
 
-    const formatter = getDateTimeFormatter({
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      second: 'numeric',
-      hour12: false
-    });
+    if (isBgLocale(locale)) {
+      return formatBgDate(date, 'seconds');
+    }
+
+    const formatter = getDateTimeFormatter(
+      {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hour12: false
+      },
+      locale
+    );
 
     return formatter.format(date);
   } catch (error) {
@@ -149,15 +217,20 @@ export const formatDateTime = (dateTime: string): string => {
 /**
  * Format a date to minutes, e.g. "13 Nov 2026, 18:02"
  */
-export const formatDateTimeMinutes = (date: Date): string =>
-  getDateTimeFormatter({
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: false
-  }).format(date);
+export const formatDateTimeMinutes = (date: Date, locale?: string): string =>
+  isBgLocale(locale)
+    ? formatBgDate(date, 'minutes')
+    : getDateTimeFormatter(
+        {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: 'numeric',
+          hour12: false
+        },
+        locale
+      ).format(date);
 
 /**
  * Convert a Date object to local date-time string (ISO format without timezone)
@@ -187,13 +260,16 @@ export const prettyDateTime = (locale: string, date: Date): string => {
     locale = 'en';
   }
 
-  const shortFormatter = getDateTimeFormatter({
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
-
-  const shortDate = shortFormatter.format(date);
+  const shortDate = isBgLocale(locale)
+    ? formatBgDate(date, 'date')
+    : getDateTimeFormatter(
+        {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        },
+        locale
+      ).format(date);
   const relativeTime = formatTimeAgo(locale, date);
 
   return `${shortDate} (${relativeTime})`;

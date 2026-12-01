@@ -36,7 +36,7 @@ const parseLocal = (status: NTPStatusType) => ({
 
 // ticks every second between polls, so it lives apart from the form
 const NTPClock = ({ canSetTime }: { canSetTime: boolean }) => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const [clock, setClock] = useState<{ base: number; at: number }>();
   const [now, setNow] = useState(() => Date.now());
   const [setting, setSetting] = useState(false);
@@ -75,7 +75,8 @@ const NTPClock = ({ canSetTime }: { canSetTime: boolean }) => {
 
   const time = clock
     ? formatDateTime(
-        formatLocalDateTime(new Date(clock.base + Math.max(now - clock.at, 0)))
+        formatLocalDateTime(new Date(clock.base + Math.max(now - clock.at, 0))),
+        locale
       )
     : '…';
 
@@ -86,7 +87,7 @@ const NTPClock = ({ canSetTime }: { canSetTime: boolean }) => {
         <div className="ntp-time">{time}</div>
         <div className="cap">
           {LL.NTP_TIME_ON_DEVICE()}
-          {status && ` · NTP ${ntpInfo(status.status, LL).text}`}
+          {status && ` · ${LL.NTP_STATUS(ntpInfo(status.status, LL, true).text)}`}
         </div>
       </div>
       {canSetTime && (

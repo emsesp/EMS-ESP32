@@ -20,7 +20,7 @@ const SensorsTemperatureDialog = ({
   onClose,
   onSave
 }: SensorsTemperatureDialogProps) => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   // ±5 °C, the same span in °F when the system shows Fahrenheit
   const maxOffset = item.u === DeviceValueUOM.FAHRENHEIT ? 9 : 5;
 
@@ -36,7 +36,7 @@ const SensorsTemperatureDialog = ({
         <>
           <p className="cap full">
             {LL.SENSOR_ID()} <span className="mono lb">{item.id}</span>
-            {item.t !== undefined && ` · ${formatValue(LL, item.t, item.u)}`}
+            {item.t !== undefined && ` · ${formatValue(LL, item.t, item.u, locale)}`}
           </p>
           <TextField label={LL.NAME(0)} fullWidth {...f.text('n')} />
           <TextField

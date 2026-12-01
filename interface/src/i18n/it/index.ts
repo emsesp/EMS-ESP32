@@ -73,6 +73,7 @@ const it: Translation = {
   CONNECTED: 'Connesso',
   TX_ISSUES: 'Problemi di trasmissione - controlla la modalità di trasmissione', // DeepL
   DISCONNECTED: 'Disconnesso',
+  EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Traffico dati',
   EMS_DEVICE: 'Dispositivo EMS', // DeepL
   SUCCESS: 'SUCCESSO',
@@ -191,6 +192,18 @@ const it: Translation = {
   DEVELOPMENT: 'Sviluppo',
   UPTIME: 'Tempo di funzionamento del sistema', // DeepL
   LAST_RESTART: 'Ultimo riavvio',
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Accensione e Reset', // DeepL
   FREE_MEMORY: 'Memoria libera', // DeepL
   BUFFER_SIZE: 'Dimensione massima del buffer', // DeepL
@@ -482,6 +495,7 @@ const it: Translation = {
   PARTITION_START_FAILED: 'Questo firmware non può essere avviato, potrebbe essere danneggiato',
   INSTALLED_VERSIONS: 'Versioni installate',
   EMSESP_APP: 'App EMS-ESP',
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'nessun aggiornamento disponibile',
   SWITCH_TO_DEV: 'Passa al ramo dev {0}', // DeepL
   SWITCH_TO_STABLE: 'Passa alla versione stabile {0}', // DeepL
@@ -752,6 +766,21 @@ const it: Translation = {
   SYS_FAULT_NONE: 'Nessun guasto memorizzato.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'fino ad ora', // draft, please review
   SYS_MAINTENANCE: 'Manutenzione', // draft, please review
+  REQUIRES_HARDWARE: '{0} è obbligatorio',
+  UPLOAD_FIRMWARE: 'Carica',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Dispositivi',
+  MAC_ADDRESS: 'Indirizzo MAC',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: 'Attivo',
+  INACTIVE_STATUS: 'Inattivo',
+  CONNECTED_STATUS: 'Connesso',
+  DISCONNECTED_STATUS: 'Disconnesso',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default it;

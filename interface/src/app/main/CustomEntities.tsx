@@ -24,7 +24,7 @@ import {
 } from 'components/ui';
 import type { IconName } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
-import { usePendingList } from 'utils';
+import { formatNumber, usePendingList } from 'utils';
 
 import './CustomEntities.css';
 import EntityDialog from './EntityDialog';
@@ -93,11 +93,11 @@ const fromForm = (v: EntityItem): EntityItem => ({
   factor: isBool(v) ? parseHex(v.factor) : Number(v.factor)
 });
 
-const formatValue = (value: unknown, uom: number) => {
+const formatValue = (value: unknown, uom: number, locale?: string) => {
   if (value === undefined) return '';
   const unit = uom === 0 ? '' : ` ${DeviceValueUOM_s[uom]}`;
   return typeof value === 'number'
-    ? new Intl.NumberFormat().format(value) + unit
+    ? formatNumber(value, locale) + unit
     : `${value as string}${unit}`;
 };
 
@@ -109,7 +109,7 @@ interface Editing {
 }
 
 const CustomEntities = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
   const [storage, setStorage] = useState(-1);
   const [editing, setEditing] = useState<Editing>();
 
@@ -262,7 +262,7 @@ const CustomEntities = () => {
                           name="edit"
                           size="xs"
                           className="lb"
-                          label={LL.WRITEABLE()}
+                          label={LL.WRITEABLE(0)}
                         />
                       )}
                       <PendingTag state={state} />
@@ -288,7 +288,7 @@ const CustomEntities = () => {
                       )}
                     </td>
                     <td data-label={LL.VALUE()} className="r num ce-val">
-                      {formatValue(item.value, item.uom)}
+                      {formatValue(item.value, item.uom, locale)}
                     </td>
                     <td className="act">
                       {state === 'del' && (
@@ -407,7 +407,7 @@ const CustomEntities = () => {
                     {v.value_type === DeviceValueType.BOOL && (
                       <TextField label={LL.BITMASK()} mono {...f.text('factor')} />
                     )}
-                    <Switch label={LL.WRITEABLE()} {...f.check('writeable')} />
+                    <Switch label={LL.WRITEABLE(1)} {...f.check('writeable')} />
                   </>
                 ) : (
                   <>

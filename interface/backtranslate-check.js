@@ -41,9 +41,11 @@ const CORE_LANGS = [
   'sk',
   'cs',
   'hu',
-  'zh'
+  'zh',
+  'bg'
 ];
 const WEBUI_LANGS = [
+  'bg',
   'cs',
   'de',
   'fr',

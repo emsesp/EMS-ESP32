@@ -56,6 +56,7 @@ if (args.casing) {
 }
 
 const LANGS = [
+  'bg',
   'cs',
   'de',
   'fr',

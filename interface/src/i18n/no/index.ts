@@ -73,6 +73,7 @@ const no: Translation = {
   CONNECTED: 'Tilkoblet',
   TX_ISSUES: 'Tx-problemer – sjekk Tx-modus', // DeepL
   DISCONNECTED: 'Frakoblet',
+  EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Datatrafikk', // DeepL
   EMS_DEVICE: 'EMS-enhet', // DeepL
   SUCCESS: 'SUCCESS', // DeepL
@@ -191,6 +192,18 @@ const no: Translation = {
   DEVELOPMENT: 'Utvikling',
   UPTIME: 'Systemets oppetid', // DeepL
   LAST_RESTART: 'Siste omstart',
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Strøm og tilbakestilling', // DeepL
   FREE_MEMORY: 'Ledig minne', // DeepL
   BUFFER_SIZE: 'Maksimal bufferstørrelse', // DeepL
@@ -482,6 +495,7 @@ const no: Translation = {
   PARTITION_START_FAILED: 'Denne fastvaren kan ikke startes, den kan være skadet',
   INSTALLED_VERSIONS: 'Installerte versjoner',
   EMSESP_APP: 'EMS-ESP-appen', // DeepL
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'ingen oppdateringer tilgjengelig',
   SWITCH_TO_DEV: 'Bytt til dev {0}',
   SWITCH_TO_STABLE: 'Bytt til stabil versjon {0}',
@@ -752,6 +766,21 @@ const no: Translation = {
   SYS_FAULT_NONE: 'Ingen lagret feil.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'til nå', // draft, please review
   SYS_MAINTENANCE: 'Vedlikehold', // draft, please review
+  REQUIRES_HARDWARE: '{0} er obligatorisk',
+  UPLOAD_FIRMWARE: 'Last opp',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Enheter',
+  MAC_ADDRESS: 'MAC-adresse',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: 'Aktiv',
+  INACTIVE_STATUS: 'Inaktiv',
+  CONNECTED_STATUS: 'Tilkoblet',
+  DISCONNECTED_STATUS: 'Frakoblet',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default no;

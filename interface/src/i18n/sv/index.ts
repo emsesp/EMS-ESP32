@@ -73,6 +73,7 @@ const sv: Translation = {
   CONNECTED: 'Ansluten',
   TX_ISSUES: 'Sändningsproblem – kontrollera sändningsläget', // DeepL
   DISCONNECTED: 'Frånkopplad', // DeepL
+  EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Datatrafik',
   EMS_DEVICE: 'EMS-enhet', // DeepL
   SUCCESS: 'FRAMGÅNG', // DeepL
@@ -191,6 +192,18 @@ const sv: Translation = {
   DEVELOPMENT: 'Utveckling',
   UPTIME: 'Systemets drifttid', // DeepL
   LAST_RESTART: 'Senaste omstart',
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Ström och återställning', // DeepL
   FREE_MEMORY: 'Ledigt minne',
   BUFFER_SIZE: 'Maximal buffertstorlek', // DeepL
@@ -482,6 +495,7 @@ const sv: Translation = {
   PARTITION_START_FAILED: 'Denna firmware kan inte startas, den kan vara skadad', // DeepL
   INSTALLED_VERSIONS: 'Installerade versioner',
   EMSESP_APP: 'EMS-ESP-appen', // DeepL
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'inga uppdateringar tillgängliga',
   SWITCH_TO_DEV: 'Byt till dev {0}',
   SWITCH_TO_STABLE: 'Byt till den stabila versionen {0}', // DeepL
@@ -752,6 +766,21 @@ const sv: Translation = {
   SYS_FAULT_NONE: 'Inget lagrat fel.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'tills nu', // draft, please review
   SYS_MAINTENANCE: 'Underhåll', // draft, please review
+  REQUIRES_HARDWARE: '{0} är obligatoriskt',
+  UPLOAD_FIRMWARE: 'Ladda upp',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Enheter',
+  MAC_ADDRESS: 'MAC-adress',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: 'Aktiv',
+  INACTIVE_STATUS: 'Inaktiv',
+  CONNECTED_STATUS: 'Ansluten',
+  DISCONNECTED_STATUS: 'Frånkopplad',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default sv;

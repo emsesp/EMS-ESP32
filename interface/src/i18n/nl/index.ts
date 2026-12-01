@@ -73,6 +73,7 @@ const nl: Translation = {
   CONNECTED: 'Verbonden',
   TX_ISSUES: 'Problemen met verzenden – controleer de verzendmodus', // DeepL
   DISCONNECTED: 'Geen verbinding', // DeepL
+  EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Dataverkeer',
   EMS_DEVICE: 'EMS-apparaat', // DeepL
   SUCCESS: 'GESLAAGD', // DeepL
@@ -191,6 +192,18 @@ const nl: Translation = {
   DEVELOPMENT: 'Ontwikkeling', // DeepL
   UPTIME: 'Systeemup-time', // DeepL
   LAST_RESTART: 'Laatste herstart',
+  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_EXT: 'Reset pin',
+  RESET_REASON_SW: 'Software restart',
+  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_INT_WDT: 'Interrupt watchdog',
+  RESET_REASON_TASK_WDT: 'Task watchdog',
+  RESET_REASON_WDT: 'Watchdog',
+  RESET_REASON_DEEPSLEEP: 'Deep sleep wake-up',
+  RESET_REASON_BROWNOUT: 'Brownout',
+  RESET_REASON_SDIO: 'SDIO reset',
+  RESET_REASON_USB: 'USB reset',
+  RESET_REASON_JTAG: 'JTAG reset',
   POWER_AND_RESET: 'Aan/uit en Reset', // DeepL
   FREE_MEMORY: 'Vrij geheugen',
   BUFFER_SIZE: 'Maximale buffergrootte', // DeepL
@@ -482,6 +495,7 @@ const nl: Translation = {
   PARTITION_START_FAILED: 'Deze firmware kan niet worden gestart; mogelijk is deze beschadigd', // DeepL
   INSTALLED_VERSIONS: 'Geïnstalleerde versies',
   EMSESP_APP: 'EMS-ESP-app', // DeepL
+  EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'geen updates beschikbaar',
   SWITCH_TO_DEV: 'Schakel over naar dev {0}', // DeepL
   SWITCH_TO_STABLE: 'Schakel over naar de stabiele versie {0}', // DeepL
@@ -752,6 +766,21 @@ const nl: Translation = {
   SYS_FAULT_NONE: 'Geen opgeslagen storing.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'tot nu', // draft, please review
   SYS_MAINTENANCE: 'Onderhoud', // draft, please review
+  REQUIRES_HARDWARE: '{0} is verplicht',
+  UPLOAD_FIRMWARE: 'Uploaden',
+  GPIO_RX: 'Rx',
+  GPIO_TX: 'Tx',
+  GPIO_LED: 'LED',
+  NTP_STATUS: 'NTP {0}',
+  FLASH_MEMORY: 'Flash',
+  NUM_DEVICES: '{num} Apparaten',
+  MAC_ADDRESS: 'MAC-adres',
+  MQTT_STATUS: 'MQTT {0}',
+  ACTIVE_STATUS: 'Actief',
+  INACTIVE_STATUS: 'Inactief',
+  CONNECTED_STATUS: 'Verbonden',
+  DISCONNECTED_STATUS: 'Geen verbinding',
+  MQTT_HEARTBEAT: 'Heartbeat'
 };
 
 export default nl;

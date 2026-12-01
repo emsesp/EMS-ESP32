@@ -40,6 +40,7 @@ import FormPage, { useFormPage } from './FormPage';
 const GPIO_MAX = 48;
 
 const ENTITY_LANGUAGES: Record<string, string> = {
+  bg: 'Български',
   cs: 'Česky',
   de: 'Deutsch',
   en: 'English',
@@ -256,7 +257,7 @@ const ApplicationSettings = () => {
   const groups = (data: Settings): Group[] => {
     if (!hardware) return [];
     const custom = data.board_profile === 'CUSTOM';
-    const noPsram = hardware.psram ? undefined : LL.IS_REQUIRED('PSRAM');
+    const noPsram = hardware.psram ? undefined : LL.REQUIRES_HARDWARE('PSRAM');
     const gpio = { min: 0, max: GPIO_MAX };
     const port = {
       min: VALIDATION_LIMITS.PORT_MIN,
@@ -284,8 +285,8 @@ const ApplicationSettings = () => {
     const pins: [string, ReactNode][] = [
       ['Rx', data.rx_gpio],
       ['Tx', data.tx_gpio],
-      [LL.BUTTON(), data.pbutton_gpio],
-      [LL.TEMPERATURE(), data.dallas_gpio || '–'],
+      [LL.BUTTON(0), data.pbutton_gpio],
+      [LL.TEMPERATURE(0), data.dallas_gpio || '–'],
       ['LED', data.led_gpio || '–'],
       ['PHY', PHY_NAMES[data.phy_type - 1] ?? '–']
     ];
@@ -412,16 +413,16 @@ const ApplicationSettings = () => {
               </div>
             )
           },
-          custom && num('rx_gpio', LL.GPIO_OF('Rx'), gpio),
-          custom && num('tx_gpio', LL.GPIO_OF('Tx'), gpio),
-          custom && num('pbutton_gpio', LL.GPIO_OF(LL.BUTTON()), gpio),
+          custom && num('rx_gpio', LL.GPIO_OF(LL.GPIO_RX()), gpio),
+          custom && num('tx_gpio', LL.GPIO_OF(LL.GPIO_TX()), gpio),
+          custom && num('pbutton_gpio', LL.GPIO_OF(LL.BUTTON(1)), gpio),
           custom &&
-            num('dallas_gpio', LL.GPIO_OF(LL.TEMPERATURE()), {
+            num('dallas_gpio', LL.GPIO_OF(LL.TEMPERATURE(1)), {
               ...gpio,
               help: LL.ZERO_DISABLES()
             }),
           custom &&
-            num('led_gpio', LL.GPIO_OF('LED'), {
+            num('led_gpio', LL.GPIO_OF(LL.GPIO_LED()), {
               ...gpio,
               help: LL.ZERO_DISABLES()
             }),

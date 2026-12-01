@@ -126,7 +126,7 @@ const CustomizationsDialog = ({
                 },
                 { label: LL.DEFAULT_NAME(), value: entity.n },
                 {
-                  label: LL.WRITEABLE(),
+                  label: LL.WRITEABLE(0),
                   value: (
                     <Icon
                       name={entity.w ? 'check' : 'close'}

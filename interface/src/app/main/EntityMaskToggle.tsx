@@ -8,7 +8,7 @@ import type { DeviceEntity } from './types';
 export interface MaskOption {
   bit: DeviceEntityMask;
   icon: IconName;
-  label: (LL: TranslationFunctions) => string;
+  label: (LL: TranslationFunctions, plural?: boolean) => string;
   help: (LL: TranslationFunctions) => string;
 }
 
@@ -34,13 +34,13 @@ export const MASKS: MaskOption[] = [
   {
     bit: DeviceEntityMask.DV_WEB_EXCLUDE,
     icon: 'visibility_off',
-    label: (LL) => LL.MASK_HIDDEN(),
+    label: (LL, plural) => LL.MASK_HIDDEN(plural ? 1 : 0),
     help: (LL) => LL.CUSTOMIZATIONS_HELP_5()
   },
   {
     bit: DeviceEntityMask.DV_DELETED,
     icon: 'delete_forever',
-    label: (LL) => LL.MASK_REMOVED(),
+    label: (LL, plural) => LL.MASK_REMOVED(plural ? 1 : 0),
     help: (LL) => LL.CUSTOMIZATIONS_HELP_6()
   }
 ];
