@@ -390,6 +390,7 @@ const pl: Translation = {
   PAUSE: 'Pauza', // DeepL
   RESUME: 'Wznowienie', // DeepL
   LOG_PAUSED: 'Wstrzymane, nowe wiersze wstrzymane: {num}', // DeepL
+  CLEAR: 'Wyczyść',
   FILTER_LINES: 'Wiersze filtru', // DeepL
   SCHEDULER: 'Harmonogram',
   SCHEDULER_HELP_1: 'Zautomatyzuj komendy, dodając poniżej zaplanowane zdarzenia w Harmonogramie', // DeepL

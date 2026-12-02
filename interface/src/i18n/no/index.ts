@@ -390,6 +390,7 @@ const no: Translation = {
   PAUSE: 'Pause',
   RESUME: 'CV', // DeepL
   LOG_PAUSED: 'Pauset, nye linjer holdt tilbake: {num}', // DeepL
+  CLEAR: 'Tøm',
   FILTER_LINES: 'Filterlinjer', // DeepL
   SCHEDULER: 'Planlegger',
   SCHEDULER_HELP_1: 'Automatiser kommandoer ved å legge til planlagte hendelser nedenfor', // DeepL

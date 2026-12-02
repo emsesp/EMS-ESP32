@@ -390,6 +390,7 @@ const hu: Translation = {
   PAUSE: 'Szünet',
   RESUME: 'Önéletrajz', // DeepL
   LOG_PAUSED: 'Szüneteltetve, új sorok visszatartva: {num}', // DeepL
+  CLEAR: 'Törlés',
   FILTER_LINES: 'Szűrősorok', // DeepL
   SCHEDULER: 'Ütemező',
   SCHEDULER_HELP_1: 'Parancsokat automatizálhatja az alábbiakban megadott ütemezett események hozzáadásával', // DeepL

@@ -390,6 +390,7 @@ const cs: Translation = {
   PAUSE: 'Pauza', // DeepL
   RESUME: 'Životopis', // DeepL
   LOG_PAUSED: 'Pozastaveno, nové řádky zadrženy: {num}', // DeepL
+  CLEAR: 'Vymazat',
   FILTER_LINES: 'Řádky filtru', // DeepL
   SCHEDULER: 'Plánovač',
   SCHEDULER_HELP_1: 'Automatizujte příkazy přidáním naplánovaných událostí níže',

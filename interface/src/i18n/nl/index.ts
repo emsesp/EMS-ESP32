@@ -390,6 +390,7 @@ const nl: Translation = {
   PAUSE: 'Pauze',
   RESUME: 'CV', // DeepL
   LOG_PAUSED: 'Gepauzeerd, nieuwe regels achtergehouden: {num}', // DeepL
+  CLEAR: 'Wissen',
   FILTER_LINES: 'Filterregels', // DeepL
   SCHEDULER: 'Scheduler',
   SCHEDULER_HELP_1: 'Automatiseer commando\'s door hieronder geplande gebeurtenissen toe te voegen', // DeepL

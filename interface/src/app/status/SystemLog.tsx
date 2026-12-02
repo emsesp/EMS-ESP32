@@ -203,6 +203,12 @@ const SystemLog = () => {
       pausedAt === undefined ? (entries[entries.length - 1]?.i ?? 0) : undefined
     );
 
+  const onClear = () => {
+    setEntries([]);
+    setBlocks([]);
+    setPausedAt(undefined);
+  };
+
   const onDownload = () => {
     const text = entries
       .map((e) => `${e.t} ${levelLabel(e.l)} ${e.i}: [${e.n}] ${e.m}`)
@@ -314,6 +320,14 @@ const SystemLog = () => {
             {pausedAt !== undefined ? LL.RESUME() : LL.PAUSE()}
           </ToggleButton>
         </ToggleGroup>
+        <Button
+          icon="delete_sweep"
+          size="sm"
+          disabled={entries.length === 0 && blocks.length === 0}
+          onClick={onClear}
+        >
+          {LL.CLEAR()}
+        </Button>
         <Button icon="download" size="sm" onClick={onDownload}>
           {LL.DOWNLOAD()}
         </Button>
@@ -361,11 +375,6 @@ const SystemLog = () => {
           />
         </div>
       )}
-
-      <p className="cap log-foot">
-        {LL.SHOWING(shown.length)} {shown.length}
-        {query && ` / ${entries.length}`}
-      </p>
     </Section>
   );
 };

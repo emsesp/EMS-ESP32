@@ -390,6 +390,7 @@ const it: Translation = {
   PAUSE: 'Pausa',
   RESUME: 'Curriculum', // DeepL
   LOG_PAUSED: 'In pausa, nuove righe trattenute: {num}', // DeepL
+  CLEAR: 'Cancella',
   FILTER_LINES: 'Filtra le righe', // DeepL
   SCHEDULER: 'Programma eventi',
   SCHEDULER_HELP_1: 'Automatizza i comandi aggiungendo qui sotto gli eventi programmati', // DeepL
