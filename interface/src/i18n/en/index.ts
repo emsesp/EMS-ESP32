@@ -763,9 +763,38 @@ const en: BaseTranslation = {
   SYS_FAULT_CTRL: 'Last Controller Fault', // draft, please review
   SYS_FAULT_SERVICE: 'Service Code', // draft, please review
   SYS_FAULT_ADD: 'Additional Code {0}', // draft, please review
+  SYS_FAULT_CAUSE: 'Possible Cause', // draft, please review
+  SYS_FAULT_FIX: 'Remedy', // draft, please review
+  SYS_FAULT_CLASS: 'Fault Class', // draft, please review
+  SYS_FAULT_UNKNOWN: 'Not in the Database', // draft, please review
+  SYS_FAULT_SCOPE: 'Only for: {0}', // draft, please review
+  SYS_FAULT_MACHINE: 'Machine translated, not reviewed.', // draft, please review
+  SYS_FAULT_FALLBACK: 'Not translated yet: this is the text of the original language.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'No explanation available for this device.', // draft, please review
+  SYS_FAULT_SEARCH: 'Look up a fault code', // draft, please review
+  SYS_FAULT_SEARCH_HINT: 'Enter the code and additional code from the display, e.g. H08, 6A 227 or 1018.', // draft, please review
+  SYS_FAULT_SOURCE: '{0} · {1} · version {2} · {3} entries', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'No explanations installed for {0} fault codes. Install the pack on the Download/Upload page; it is stored on the gateway and available in every browser.', // draft, please review
+  SYS_FAULT_PACK_SHORT: 'Explanation Not Installed', // draft, please review
+  SYS_FAULT_PACK_REMOVE: 'Remove', // draft, please review
+  SYS_FAULT_PACK_ERROR: 'Download Failed: {0}', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER: 'The explanations come from the pack and are provided without any guarantee that they are correct or complete. Use them at your own risk and follow the documentation of your product.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Download the pack for your manufacturer and language, then install it on the Download/Upload page.', // draft, please review
+  SYS_FAULT_PACK_DOWNLOAD: 'List of Packs', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Go to Download/Upload', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'Fault code pack installed.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Explanations for the fault codes of a manufacturer: what a code means, the possible cause and what to do. A pack (.json) is stored on the gateway without a restart.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Click to select, or drop a fault code pack (.json) here', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'This system has no {0} device, so the pack was not installed. A pack is only used for devices of its brand.', // draft, please review
+  SYS_FAULT_PACK_TITLE: 'Fault Code Packs', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED: 'This gateway can\'t store fault code packs. It needs a newer firmware and a flash of at least 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'No stored fault.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'until now', // draft, please review
+  SYS_SEV_INFO: 'Operating Message', // draft, please review
+  SYS_SEV_SERVICE: 'Service / Maintenance', // draft, please review
+  SYS_SEV_WARN: 'Fault (Limited Operation)', // draft, please review
+  SYS_SEV_ERROR: 'Serious Fault', // draft, please review
+  SYS_SEV_UNKNOWN: 'Unknown', // draft, please review
   SYS_MAINTENANCE: 'Maintenance', // draft, please review
   REQUIRES_HARDWARE: '{0} Is Required',
   UPLOAD_FIRMWARE: 'Upload',

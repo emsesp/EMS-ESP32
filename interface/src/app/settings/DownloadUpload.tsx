@@ -8,6 +8,12 @@ import { readPasswordConfirmed } from 'api/security';
 
 import { useRequest } from 'alova/client';
 import type { APIcall } from 'app/main/types';
+import { FaultPackHelp, brandName } from 'app/system/FaultPackManager';
+import {
+  NoDeviceForPackError,
+  installPackFile,
+  isPackFile
+} from 'app/system/faultPacks';
 import SystemMonitor from 'app/status/SystemMonitor';
 import BlockNavigation from 'components/routing/BlockNavigation';
 import {
@@ -88,15 +94,37 @@ const DownloadUpload = () => {
     }
   };
 
-  const upload = async (file: File) => {
-    // asked before sending, otherwise the whole file is sent first
+  // asked before sending, otherwise the whole file is sent first
+  const confirmPassword = async () => {
     const confirmed = await readPasswordConfirmed()
       .then((state) => state.confirmed || askPassword())
       .catch(() => false);
-    if (!confirmed) {
-      toast.warning(passwordCancelledMessage());
+    if (!confirmed) toast.warning(passwordCancelledMessage());
+    return confirmed;
+  };
+
+  // a fault code pack is stored on the gateway, without a restart
+  const uploadPack = async (file: File) => {
+    if (!(await confirmPassword())) return;
+    try {
+      await installPackFile(file);
+      toast.success(LL.SYS_FAULT_PACK_INSTALLED());
+    } catch (error) {
+      toast.error(
+        error instanceof NoDeviceForPackError
+          ? LL.SYS_FAULT_PACK_NO_DEVICE(brandName(error.brand))
+          : (error as Error).message
+      );
+    }
+  };
+
+  const upload = async (file: File) => {
+    // a pack that was dropped here is not a settings file
+    if (await isPackFile(file)) {
+      await uploadPack(file);
       return;
     }
+    if (!(await confirmPassword())) return;
     try {
       await sendUpload(file);
       toast.success(LL.UPLOAD_SUCCESSFUL());
@@ -146,6 +174,21 @@ const DownloadUpload = () => {
             onCancel={cancelUpload}
           />
         </div>
+      </Section>
+
+      <Section
+        desc={LL.SYS_FAULT_PACK_UPLOAD_HINT()}
+        title={LL.SYS_FAULT_PACK_TITLE()}
+        icon="menu_book"
+      >
+        <div className="du-upload">
+          <FileUpload
+            text={LL.SYS_FAULT_PACK_UPLOAD_TEXT()}
+            accept={['.json']}
+            onUpload={(file) => void uploadPack(file)}
+          />
+        </div>
+        <FaultPackHelp className="du-hint" />
       </Section>
 
       <Section desc={LL.HB_TEXT()} title={LL.HB_TITLE()} icon="thermostat">

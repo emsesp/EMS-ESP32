@@ -762,10 +762,39 @@ const pl: Translation = {
   SYS_FAULT_LAST: 'Ostatnia usterka / komunikat', // draft, please review
   SYS_FAULT_CTRL: 'Ostatni błąd regulatora', // draft, please review
   SYS_FAULT_SERVICE: 'Kod serwisowy', // draft, please review
+  SYS_FAULT_CAUSE: 'Możliwa przyczyna', // draft, please review
+  SYS_FAULT_FIX: 'Środek zaradczy', // draft, please review
+  SYS_FAULT_CLASS: 'Klasa błędu', // draft, please review
   SYS_FAULT_ADD: 'Kod dodatkowy {0}', // draft, please review
+  SYS_FAULT_UNKNOWN: 'Brak w bazie danych', // draft, please review
+  SYS_FAULT_SCOPE: 'Tylko dla: {0}', // draft, please review
+  SYS_FAULT_MACHINE: 'Tłumaczenie maszynowe, niesprawdzone.', // draft, please review
+  SYS_FAULT_FALLBACK: 'Jeszcze nieprzetłumaczone: to tekst w języku oryginału.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'Brak objaśnienia dla tego urządzenia.', // draft, please review
+  SYS_FAULT_SEARCH: 'Wyszukaj kod błędu', // draft, please review
+  SYS_FAULT_SEARCH_HINT: 'Wpisz kod i kod dodatkowy z wyświetlacza, np. H08, 6A 227 lub 1018.', // draft, please review
+  SYS_FAULT_SOURCE: '{0} · {1} · wersja {2} · {3} wpisów', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'Brak zainstalowanych wyjaśnień dla kodów błędów {0}. Zainstaluj pakiet na stronie Pobierz/Prześlij; jest zapisywany w bramce i dostępny w każdej przeglądarce.', // draft, please review
+  SYS_FAULT_PACK_SHORT: 'Objaśnienie nie jest zainstalowane', // draft, please review
+  SYS_FAULT_PACK_REMOVE: 'Usuń', // draft, please review
+  SYS_FAULT_PACK_ERROR: 'Pobieranie nie powiodło się: {0}', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER: 'Objaśnienia pochodzą z pakietu i są udostępniane bez gwarancji poprawności i kompletności. Korzystasz z nich na własne ryzyko; stosuj się do dokumentacji produktu.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Pobierz pakiet dla swojego producenta i języka, a następnie zainstaluj go na stronie Pobierz/Prześlij.', // draft, please review
+  SYS_FAULT_PACK_DOWNLOAD: 'Lista pakietów', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Przejdź do Pobierz/Prześlij', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'Pakiet kodów błędów zainstalowany.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Wyjaśnienia kodów błędów producenta: co oznacza kod, możliwa przyczyna i co zrobić. Pakiet (.json) jest zapisywany w bramce bez restartu.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Kliknij, aby wybrać, lub upuść tutaj pakiet kodów błędów (.json)', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'W tym systemie nie ma urządzenia {0}, więc pakiet nie został zainstalowany. Pakiet jest używany tylko dla urządzeń swojej marki.', // draft, please review
+  SYS_FAULT_PACK_TITLE: 'Pakiety kodów błędów', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED: 'Ta bramka nie może zapisywać pakietów kodów błędów. Wymaga nowszego firmware i pamięci flash co najmniej 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Brak zapisanych usterek.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'do teraz', // draft, please review
+  SYS_SEV_INFO: 'Komunikat roboczy', // draft, please review
+  SYS_SEV_SERVICE: 'Serwis / konserwacja', // draft, please review
+  SYS_SEV_WARN: 'Usterka (praca ograniczona)', // draft, please review
+  SYS_SEV_ERROR: 'Poważna usterka', // draft, please review
+  SYS_SEV_UNKNOWN: 'Nieznane', // draft, please review
   SYS_MAINTENANCE: 'Konserwacja', // draft, please review
   REQUIRES_HARDWARE: 'Pole {0} jest obowiązkowe',
   UPLOAD_FIRMWARE: 'Prześlij',

@@ -107,3 +107,9 @@
     display: none;
   }
 }
+
+/* help text, like the help of the sections in the rest of the web UI */
+.du-hint {
+  font-size: 12px;
+  color: var(--warning);
+}

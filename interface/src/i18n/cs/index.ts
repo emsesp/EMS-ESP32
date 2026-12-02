@@ -762,10 +762,39 @@ const cs: Translation = {
   SYS_FAULT_LAST: 'Poslední porucha / hlášení', // draft, please review
   SYS_FAULT_CTRL: 'Poslední porucha regulátoru', // draft, please review
   SYS_FAULT_SERVICE: 'Servisní kód', // draft, please review
+  SYS_FAULT_CAUSE: 'Možná příčina', // draft, please review
+  SYS_FAULT_FIX: 'Opatření', // draft, please review
+  SYS_FAULT_CLASS: 'Třída poruchy', // draft, please review
   SYS_FAULT_ADD: 'Doplňkový kód {0}', // draft, please review
+  SYS_FAULT_UNKNOWN: 'Není v databázi', // draft, please review
+  SYS_FAULT_SCOPE: 'Pouze pro: {0}', // draft, please review
+  SYS_FAULT_MACHINE: 'Strojově přeloženo, neověřeno.', // draft, please review
+  SYS_FAULT_FALLBACK: 'Zatím nepřeloženo: toto je text v původním jazyce.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'Pro toto zařízení není k dispozici vysvětlení.', // draft, please review
+  SYS_FAULT_SEARCH: 'Vyhledat kód poruchy', // draft, please review
+  SYS_FAULT_SEARCH_HINT: 'Zadejte kód a doplňkový kód z displeje, např. H08, 6A 227 nebo 1018.', // draft, please review
+  SYS_FAULT_SOURCE: '{0} · {1} · verze {2} · {3} záznamů', // draft, please review
+  SYS_FAULT_PACK_MISSING: 'Nejsou nainstalována vysvětlení pro chybové kódy {0}. Balíček nainstalujte na stránce Stáhnout/Nahrát; uloží se v bráně a je dostupný v každém prohlížeči.', // draft, please review
+  SYS_FAULT_PACK_SHORT: 'Vysvětlení není nainstalováno', // draft, please review
+  SYS_FAULT_PACK_REMOVE: 'Odebrat', // draft, please review
+  SYS_FAULT_PACK_ERROR: 'Stažení se nezdařilo: {0}', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER: 'Vysvětlení pocházejí z balíčku a jsou poskytována bez záruky správnosti a úplnosti. Použití je na vlastní nebezpečí; řiďte se dokumentací svého produktu.', // draft, please review
+  SYS_FAULT_PACK_HELP: 'Stáhněte si balíček pro svého výrobce a jazyk a poté jej nainstalujte na stránce Stáhnout/Nahrát.', // draft, please review
+  SYS_FAULT_PACK_DOWNLOAD: 'Seznam balíčků', // draft, please review
+  SYS_FAULT_PACK_FILE: 'Přejít na Stáhnout/Nahrát', // draft, please review
+  SYS_FAULT_PACK_INSTALLED: 'Balíček chybových kódů nainstalován.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT: 'Vysvětlení chybových kódů výrobce: co kód znamená, možná příčina a co udělat. Balíček (.json) se uloží do brány bez restartu.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT: 'Klikněte pro výběr nebo sem přetáhněte balíček chybových kódů (.json)', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE: 'V tomto systému není žádné zařízení {0}, proto se balíček nenainstaloval. Balíček se používá jen pro zařízení své značky.', // draft, please review
+  SYS_FAULT_PACK_TITLE: 'Balíčky chybových kódů', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED: 'Tato brána nemůže ukládat balíčky chybových kódů. Potřebuje novější firmware a flash alespoň 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Žádná uložená porucha.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'do nynějška', // draft, please review
+  SYS_SEV_INFO: 'Provozní hlášení', // draft, please review
+  SYS_SEV_SERVICE: 'Servis / údržba', // draft, please review
+  SYS_SEV_WARN: 'Porucha (omezený provoz)', // draft, please review
+  SYS_SEV_ERROR: 'Závažná porucha', // draft, please review
+  SYS_SEV_UNKNOWN: 'Neznámé', // draft, please review
   SYS_MAINTENANCE: 'Údržba', // draft, please review
   REQUIRES_HARDWARE: 'Pole {0} je povinné',
   UPLOAD_FIRMWARE: 'Nahrát',
