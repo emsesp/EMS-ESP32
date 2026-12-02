@@ -229,9 +229,7 @@ export class NoDeviceForPackError extends Error {
 // a pack is for the devices of its brand (and of the brands it names in applies.brands)
 const hasDeviceFor = async (pack: FaultPack): Promise<boolean> => {
   const wanted = new Set(
-    [pack.brand, ...(pack.applies?.brands ?? [])].map((b) =>
-      b.trim().toLowerCase()
-    )
+    [pack.brand, ...(pack.applies?.brands ?? [])].map((b) => b.trim().toLowerCase())
   );
   const core = await readCoreData();
   return core.devices.some((d) => wanted.has(d.b.trim().toLowerCase()));

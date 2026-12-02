@@ -124,9 +124,11 @@ fi
 
 update_pnpm
 
-# Lint before builds so ESLint failures don't wait on Vite.
-# Typecheck after build-webUI so generated i18n types exist (same order as CI).
-refresh_pkg interface format lint typecheck build-webUI build-recovery
+# Generate i18n types before lint. ESLint's type-aware rules treat a missing
+# translation key as the TypeScript `error` type. Lint still runs before the
+# Vite build, so a lint failure does not wait on it. CI builds first
+# (webui_check.yml), which generates the same types.
+refresh_pkg interface format typesafe-i18n lint typecheck build-webUI build-recovery
 refresh_pkg mock-api format
 
 if [[ $WEB_ONLY -eq 0 ]]; then

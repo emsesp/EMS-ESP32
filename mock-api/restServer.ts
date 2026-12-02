@@ -6075,7 +6075,11 @@ router
     const brand = url.searchParams.get('brand') ?? '';
     const lang = url.searchParams.get('lang') ?? '';
     const version = url.searchParams.get('version') ?? '';
-    if (!faultName.test(brand) || !faultName.test(lang) || !faultVersion.test(version)) {
+    if (
+      !faultName.test(brand) ||
+      !faultName.test(lang) ||
+      !faultVersion.test(version)
+    ) {
       return status(400);
     }
     const formData = await request.formData();
@@ -6097,7 +6101,9 @@ router
       entries: Number(url.searchParams.get('entries')) || 0,
       data
     });
-    console.log(`Fault code pack ${brand} (${lang}) installed, ${data.length} bytes`);
+    console.log(
+      `Fault code pack ${brand} (${lang}) installed, ${data.length} bytes`
+    );
     return status(200);
   })
   .post(EMSESP_FAULTPACK_DELETE_ENDPOINT, async (request: any) => {

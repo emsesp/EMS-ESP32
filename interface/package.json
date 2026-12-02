@@ -51,7 +51,7 @@
     "eslint-config-prettier": "^10.1.9",
     "etag": "^1.8.1",
     "mime-types": "^3.0.2",
-    "playwright-core": "^1.65.1",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.10.1",
     "rollup-plugin-visualizer": "^7.3.0",
     "terser": "^5.51.4",
