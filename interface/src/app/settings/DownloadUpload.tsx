@@ -8,13 +8,13 @@ import { readPasswordConfirmed } from 'api/security';
 
 import { useRequest } from 'alova/client';
 import type { APIcall } from 'app/main/types';
+import SystemMonitor from 'app/status/SystemMonitor';
 import { FaultPackHelp, brandName } from 'app/system/FaultPackManager';
 import {
   NoDeviceForPackError,
   installPackFile,
   isPackFile
 } from 'app/system/faultPacks';
-import SystemMonitor from 'app/status/SystemMonitor';
 import BlockNavigation from 'components/routing/BlockNavigation';
 import {
   Button,
