@@ -390,6 +390,7 @@ const en: BaseTranslation = {
   PAUSE: 'Pause',
   RESUME: 'Resume',
   LOG_PAUSED: 'Paused, new lines held back: {num}',
+  CLEAR: 'Clear',
   FILTER_LINES: 'Filter Lines',
   SCHEDULER: 'Scheduler',
   SCHEDULER_HELP_1: 'Automate commands by adding scheduled events below',

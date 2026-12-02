@@ -390,6 +390,7 @@ const sk: Translation = {
   PAUSE: 'Pauza', // DeepL
   RESUME: 'Zhrnutie', // DeepL
   LOG_PAUSED: 'Pozastavené, nové riadky zadržané: {num}', // DeepL
+  CLEAR: 'Vymazať',
   FILTER_LINES: 'Filtračné riadky', // DeepL
   SCHEDULER: 'Plánovač',
   SCHEDULER_HELP_1: 'Automatizujte príkazy pridaním naplánovaných udalostí nižšie',

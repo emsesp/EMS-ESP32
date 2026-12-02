@@ -140,41 +140,37 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
     });
 #endif
 
-    commands->add_command(ShellContext::MAIN, CommandFlags::USER, {F_(su)}, [=](Shell & shell, const std::vector<std::string> & arguments) {
+    // serial console only (LOCAL); telnet and the web log console hide it from help and get "Command not found"
+    commands->add_command(ShellContext::MAIN, CommandFlags::LOCAL, {F_(su)}, [=](Shell & shell, const std::vector<std::string> & arguments) {
         if (shell.has_flags(CommandFlags::ADMIN)) {
             return;
+        }
 #if defined(EMSESP_DEBUG)
-        } else if (shell.has_flags(CommandFlags::LOCAL)) {
-            shell.logger().log(LogLevel::NOTICE, LogFacility::AUTH, F("Admin session opened on console %s"), to_shell(shell).console_name().c_str());
-            shell.add_flags(CommandFlags::ADMIN);
-#endif
-        } else if (!shell.has_flags(CommandFlags::LOCAL)) {
-            // telnet users log in with their web user, admins get admin rights from that
-            shell.logger().log(LogLevel::NOTICE, LogFacility::AUTH, F("Admin login refused on console %s"), to_shell(shell).console_name().c_str());
-            shell.println("su: only on the serial console, log in to telnet as an admin user instead");
-        } else {
-            // the serial console asks for a Web UI admin user, the same login as telnet
-            shell.enter_text("Username: ", [](Shell & shell, bool completed, const std::string & username) {
+        shell.logger().log(LogLevel::NOTICE, LogFacility::AUTH, F("Admin session opened on console %s"), to_shell(shell).console_name().c_str());
+        shell.add_flags(CommandFlags::ADMIN);
+#else
+        // asks for a Web UI admin user, the same login as telnet
+        shell.enter_text("Username: ", [](Shell & shell, bool completed, const std::string & username) {
+            if (!completed) {
+                return;
+            }
+            shell.enter_password(F_(password_prompt), [username](Shell & shell, bool completed, const std::string & password) {
                 if (!completed) {
                     return;
                 }
-                shell.enter_password(F_(password_prompt), [username](Shell & shell, bool completed, const std::string & password) {
-                    if (!completed) {
-                        return;
-                    }
-                    auto &                         self   = static_cast<EMSESPShell &>(shell);
-                    const EMSESPShell::LoginResult result = self.login(username, password);
-                    if (result == EMSESPShell::LoginResult::LOCKED) {
-                        shell.println("su: too many failed attempts, try again later");
-                    } else if (result == EMSESPShell::LoginResult::FAILED) {
-                        shell.delay_until(uuid::get_uptime_ms() + INVALID_PASSWORD_DELAY_MS,
-                                          [](Shell & shell) { shell.println("su: incorrect username or password"); });
-                    } else if (!shell.has_flags(CommandFlags::ADMIN)) {
-                        shell.println("su: this user is not an admin");
-                    }
-                });
+                auto &                         self   = static_cast<EMSESPShell &>(shell);
+                const EMSESPShell::LoginResult result = self.login(username, password);
+                if (result == EMSESPShell::LoginResult::LOCKED) {
+                    shell.println("su: too many failed attempts, try again later");
+                } else if (result == EMSESPShell::LoginResult::FAILED) {
+                    shell.delay_until(uuid::get_uptime_ms() + INVALID_PASSWORD_DELAY_MS,
+                                      [](Shell & shell) { shell.println("su: incorrect username or password"); });
+                } else if (!shell.has_flags(CommandFlags::ADMIN)) {
+                    shell.println("su: this user is not an admin");
+                }
             });
-        }
+        });
+#endif
     });
 
     commands->add_command(ShellContext::MAIN,

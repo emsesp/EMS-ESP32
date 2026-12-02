@@ -390,6 +390,7 @@ const zh: Translation = {
   PAUSE: "暂停",
   RESUME: "继续",
   LOG_PAUSED: "已暂停，新的日志行已暂存：{num}",
+  CLEAR: "清除",
   FILTER_LINES: "过滤日志行",
   SCHEDULER: "计划任务",
   SCHEDULER_HELP_1: "通过添加定时事件来自动执行命令",

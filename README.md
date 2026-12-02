@@ -110,10 +110,6 @@ This program is licensed under GPL-3.0-or-later
 | ![Web Devices](media/web_devices.png)  | ![Web MQTT](media/web_mqtt.png)   |
 | ![Web Edit](media/web_edit.png)     | ![Web Log](media/web_log.png)    |
 
-### Telnet Console
-
-![Console](media/console0.png)
-
 ### Home Assistant
 
-![Home Assistant](media/ha_lovelace.png)
+![Home Assistant](media/ha.png)

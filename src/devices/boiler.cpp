@@ -1429,9 +1429,18 @@ void Boiler::check_active() {
 
 // A reading above the factory ceiling means that ceiling is not enforced.
 // Open a percent setting to 100, or to the reading when the boiler already goes past 100.
+// burnMaxPower and selBurnPow share that ceiling: raising one raises the other, even when
+// the other entity has no reading yet (otherwise HA keeps max 46 for selburnpow). #3503
 void Boiler::fit_power_range(uint8_t & value) {
-    if (Helpers::hasValue(value)) {
-        extend_minmax(&value, value, 100);
+    if (!Helpers::hasValue(value)) {
+        return;
+    }
+
+    extend_minmax(&value, value, 100);
+
+    if (&value == &burnMaxPower_ || &value == &selBurnPow_) {
+        extend_minmax(&burnMaxPower_, value, 100);
+        extend_minmax(&selBurnPow_, value, 100);
     }
 }
 
@@ -1494,6 +1503,11 @@ void Boiler::process_UBAFactory(const std::shared_ptr<const Telegram> & telegram
         set_minmax(&burnMaxPower_, burn_min, burn_max);
         set_minmax(&wwMaxPower_, ww_min, ww_max);
         set_minmax(&selBurnPow_, 0, sel_max);
+
+        // A late 0x04 must not clamp a range already opened by a power reading
+        fit_power_range(burnMaxPower_);
+        fit_power_range(selBurnPow_);
+        fit_power_range(wwMaxPower_);
     }
 }
 

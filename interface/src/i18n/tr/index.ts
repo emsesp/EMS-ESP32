@@ -390,6 +390,7 @@ const tr: Translation = {
   PAUSE: 'Duraklat',
   RESUME: 'Özet', // DeepL
   LOG_PAUSED: 'Duraklatıldı, yeni satırlar ertelendi: {num}', // DeepL
+  CLEAR: 'Temizle',
   FILTER_LINES: 'Satırları filtrele',
   SCHEDULER: 'Zamanlayıcı',
   SCHEDULER_HELP_1: 'Aşağıya zamanlanmış olaylar ekleyerek komutları otomatikleştirin', // DeepL

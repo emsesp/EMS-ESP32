@@ -390,6 +390,7 @@ const de: Translation = {
   PAUSE: 'Pause',
   RESUME: 'Zusammenfassung', // DeepL
   LOG_PAUSED: 'Angehalten, Zeilenumbrüche zurückgehalten: {num}', // DeepL
+  CLEAR: 'Löschen',
   FILTER_LINES: 'Filterzeilen', // DeepL
   SCHEDULER: 'Planer',
   SCHEDULER_HELP_1: 'Automatisieren Sie Befehle, indem Sie unten geplante Ereignisse hinzufügen', // DeepL

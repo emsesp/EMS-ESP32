@@ -93,9 +93,6 @@
   padding: 6px 10px;
   font-size: 12px;
 }
-.log-foot {
-  margin: 8px 0 0;
-}
 
 @media (max-width: 599px) {
   .log-page {
