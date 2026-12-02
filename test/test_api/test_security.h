@@ -445,7 +445,7 @@ void security_test_log_stream_needs_login() {
     TEST_ASSERT_TRUE(guest);
 }
 
-// a network console (telnet) has user rights until su
+// a network console (telnet) has user rights until an admin logs in
 void security_test_console_read_needs_admin() {
     auto network_shell = std::make_shared<EMSESPConsole>(application, stream, false);
     output_buffer[0]   = '\0';
@@ -453,22 +453,22 @@ void security_test_console_read_needs_admin() {
     TEST_ASSERT_NOT_NULL(strstr(output_buffer, "Command not found"));
 }
 
-// telnet users log in with a web user, su is only for the serial console
+// su is registered for LOCAL (serial) only, so telnet does not list or run it
 void security_test_console_su_network_refused() {
     auto network_shell = std::make_shared<EMSESPConsole>(application, stream, false);
     output_buffer[0]   = '\0';
     network_shell->invoke_command("su");
-    TEST_ASSERT_NOT_NULL(strstr(output_buffer, "su: only on the serial console"));
+    TEST_ASSERT_NOT_NULL(strstr(output_buffer, "Command not found"));
     TEST_ASSERT_FALSE(network_shell->has_flags(CommandFlags::ADMIN));
 }
 
-// the serial console asks for the Super User password, it does not grant admin on su alone
+// the serial console asks for a Web UI admin login, it does not grant admin on su alone
 void security_test_serial_su_needs_password() {
     auto serial_shell = std::make_shared<EMSESPConsole>(application, stream, true);
     output_buffer[0]  = '\0';
     serial_shell->invoke_command("su");
     TEST_ASSERT_FALSE(serial_shell->has_flags(CommandFlags::ADMIN));
-    TEST_ASSERT_NULL(strstr(output_buffer, "su: only on the serial console"));
+    TEST_ASSERT_NULL(strstr(output_buffer, "Command not found"));
 }
 
 // the Web UI console is only for admins
