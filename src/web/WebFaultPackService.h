@@ -50,7 +50,9 @@ class WebFaultPackService {
     static bool validVersion(const char * version);
 
   private:
+#ifndef EMSESP_STANDALONE
     SecurityManager * _securityManager;
+#endif
 
     void list(AsyncWebServerRequest * request);
     void send(AsyncWebServerRequest * request);

@@ -57,17 +57,34 @@ bool WebFaultPackService::validVersion(const char * version) {
     return true;
 }
 
+#ifndef EMSESP_STANDALONE
+
 // the file names are always built from the validated brand and language, never taken from a request
+static String packPath(const char * brand, const char * lang, const char * ext) {
+    String path(EMSESP_FAULTPACK_DIR);
+    path += "/";
+    path += brand;
+    path += ".";
+    path += lang;
+    path += ext;
+    return path;
+}
+
 static String packFile(const char * brand, const char * lang) {
-    return String(EMSESP_FAULTPACK_DIR) + "/" + brand + "." + lang + ".json";
+    return packPath(brand, lang, ".json");
 }
 
 static String packMeta(const char * brand, const char * lang) {
-    return String(EMSESP_FAULTPACK_DIR) + "/" + brand + "." + lang + ".meta";
+    return packPath(brand, lang, ".meta");
 }
 
+#endif
+
 WebFaultPackService::WebFaultPackService(AsyncWebServer * server, SecurityManager * securityManager)
-    : _securityManager(securityManager) {
+#ifndef EMSESP_STANDALONE
+    : _securityManager(securityManager)
+#endif
+{
     // everybody who is signed in may read the packs, so guests see the explanations too
     securityManager->addEndpoint(server, EMSESP_FAULTPACKS_SERVICE_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
         list(request);
@@ -100,9 +117,9 @@ WebFaultPackService::WebFaultPackService(AsyncWebServer * server, SecurityManage
 void WebFaultPackService::list(AsyncWebServerRequest * request) {
     auto *     response = new PsramAsyncJsonResponse(false);
     JsonObject root     = response->getRoot();
-    JsonArray  packs    = root["packs"].to<JsonArray>();
 
 #ifndef EMSESP_STANDALONE
+    JsonArray packs = root["packs"].to<JsonArray>();
     File dir = LittleFS.open(EMSESP_FAULTPACK_DIR);
     if (dir && dir.isDirectory()) {
         for (File file = dir.openNextFile(); file; file = dir.openNextFile()) {
@@ -143,6 +160,7 @@ void WebFaultPackService::list(AsyncWebServerRequest * request) {
     const size_t all  = LittleFS.totalBytes();
     root["fs_free"]   = all > used ? static_cast<uint32_t>(all - used) : 0;
 #else
+    root["packs"].to<JsonArray>();
     root["fs_free"] = 0;
 #endif
     root["max_size"] = static_cast<uint32_t>(MAX_PACK_SIZE);
@@ -212,7 +230,10 @@ static size_t countPacks(const String & replace, size_t & replaceSize) {
         name        = name.substring(name.lastIndexOf('/') + 1);
         if (name.endsWith(".json")) {
             count++;
-            if (String(EMSESP_FAULTPACK_DIR) + "/" + name == replace) {
+            String path(EMSESP_FAULTPACK_DIR);
+            path += "/";
+            path += name.c_str();
+            if (path == replace) {
                 replaceSize = file.size();
             }
         }
