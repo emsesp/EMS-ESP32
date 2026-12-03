@@ -151,7 +151,7 @@ void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> &
 // Observed on a Bosch 5000c identifying as MV200: 0x575 also reports these percentages at offsets 2/3.
 // Its 10-byte payload was 01 01 1E 1E 00 00 FF 80 00 02: L1/L1, 30%/30%.
 // Offsets 0/1 are exhaust/supply levels; 0x575 is not registered to preserve 0x585 compatibility.
-// Filter remaining time in minutes at offset 7, inferred from Bosch 5000c (MV200) logs. 
+// Filter remaining time in minutes at offset 7, inferred from Bosch 5000c (MV200) logs.
 // The preceding byte was always 0 in observed telegrams; it may be part of a 4-byte counter.
 void Ventilation::process_BlowerMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, ventOutSpeed_, 0);
