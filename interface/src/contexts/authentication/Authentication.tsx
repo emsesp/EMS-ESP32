@@ -12,7 +12,7 @@ import { toast } from 'components/toast';
 import { Loader } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { Me, VersionsResponse } from 'types';
-import { useIdleLogout, type RequiredChildrenProps } from 'utils';
+import { type RequiredChildrenProps, useIdleLogout } from 'utils';
 
 import { AuthenticationContext } from './context';
 
