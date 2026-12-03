@@ -17,6 +17,7 @@ const zh: Translation = {
   EMS_BUS_SETTINGS: "EMS 总线设置",
   HELP: "帮助",
   LOGGED_IN: "已登录为 {name}",
+  IDLE_LOGOUT: "因长时间无操作已退出登录",
   PLEASE_SIGNIN: "请登录以继续",
   UPLOAD_SUCCESSFUL: "上传成功",
   DOWNLOAD_SUCCESSFUL: "下载成功",

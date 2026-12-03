@@ -17,6 +17,7 @@ const de: Translation = {
   EMS_BUS_SETTINGS: 'EMS-Bus-Einstellungen',
   HELP: 'Hilfe',
   LOGGED_IN: 'Angemeldet als {name}', // DeepL
+  IDLE_LOGOUT: 'Wegen Inaktivität abgemeldet', // DeepL
   PLEASE_SIGNIN: 'Bitte melden Sie sich an, um fortzufahren', // DeepL
   UPLOAD_SUCCESSFUL: 'Upload erfolgreich', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Erfolgreicher Download', // DeepL

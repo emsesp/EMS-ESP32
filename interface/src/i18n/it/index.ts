@@ -17,6 +17,7 @@ const it: Translation = {
   EMS_BUS_SETTINGS: 'Impostazioni bus EMS',
   HELP: 'Aiuto',
   LOGGED_IN: 'Hai effettuato l\'accesso come {name}', // DeepL
+  IDLE_LOGOUT: 'Disconnesso per inattività', // DeepL
   PLEASE_SIGNIN: 'Accedi per continuare', // DeepL
   UPLOAD_SUCCESSFUL: 'Caricamento completato con successo', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Scarica con successo', // DeepL

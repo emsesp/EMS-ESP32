@@ -35,6 +35,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Added
 
+- Web UI signs out after 1 hour with no mouse, keyboard or scroll activity
 - Bulgarian translation (bg) for the Web UI and device entities
 - CS5800i/CS6800i (XCU_THH) and UI800: values from telegrams that were already fetched. Boiler: `hpdefrostpossible` (read only), `buffertank` (read only), `auxheateropmode` (raw mode 3–7, Bosch texts not confirmed yet), `airpurgemode` (off/auto/on), `minsyspress` and `targetsyspress` (bar), `emstoptemp` / `emstarttemp` / `emt7stoptemp`. `pumpdelay` is read and written from telegram 0xE6 on this heat pump. Thermostat heating circuit: `hpminflowwith` and `hpminflowwithout` (the two cooling minimum flow temperatures, 7–35 °C) and `dewpointcontrol`. `hpminflowtemp` still follows the installed control and now refuses values outside 7–35 °C [#3504](https://github.com/emsesp/EMS-ESP32/issues/3504)
 - Home Assistant MQTT Update entity for EMS-ESP firmware (notify-only): with MQTT discovery it shows when a newer version is available, using the existing automatic firmware check. There is no Install button yet; update from the EMS-ESP WebUI. Publishes retained `ems-esp/firmware` with `installed_version` / `latest_version`

@@ -17,6 +17,7 @@ const sk: Translation = {
   EMS_BUS_SETTINGS: 'Nastavenia zbernice EMS',
   HELP: 'Pomoc',
   LOGGED_IN: 'Prihlásený ako {name}',
+  IDLE_LOGOUT: 'Odhlásený z dôvodu nečinnosti', // DeepL
   PLEASE_SIGNIN: 'Prihláste sa, prosím, aby ste mohli pokračovať', // DeepL
   UPLOAD_SUCCESSFUL: 'Nahratie bolo úspešné', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Stiahnuť úspešné', // DeepL

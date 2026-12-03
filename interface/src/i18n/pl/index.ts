@@ -17,6 +17,7 @@ const pl: Translation = {
   EMS_BUS_SETTINGS: 'Ustawienia magistrali EMS',
   HELP: 'Pomoc',
   LOGGED_IN: 'Zalogowano się jako {name}', // DeepL
+  IDLE_LOGOUT: 'Wylogowano z powodu braku aktywności', // DeepL
   PLEASE_SIGNIN: 'Zaloguj się, aby kontynuować', // DeepL
   UPLOAD_SUCCESSFUL: 'Przesłanie zakończone sukcesem', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Pobierz udane', // DeepL
