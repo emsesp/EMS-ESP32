@@ -28,6 +28,7 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
     register_telegram_type(0x56B, "VentilationMode", true, MAKE_PF_CB(process_ModeMessage), 1);
     register_telegram_type(0x589, "VentilationAutoLevel", true, MAKE_PF_CB(process_AutoLevelMessage), 2);
     register_telegram_type(0x585, "Blowerspeed", false, MAKE_PF_CB(process_BlowerMessage));
+    register_telegram_type(0x58D, "VentilationOperatingTime", false, MAKE_PF_CB(process_OperatingTimeMessage));
     register_telegram_type(0x583, "VentilationMonitor", false, MAKE_PF_CB(process_MonitorMessage));
     register_telegram_type(0x5D9, "Airquality", false, MAKE_PF_CB(process_VOCMessage));
     register_telegram_type(0x587, "Bypass", false, MAKE_PF_CB(process_BypassMessage));
@@ -47,10 +48,14 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &inEx_, DeviceValueType::INT16, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(inEx), DeviceValueUOM::DEGREES);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventInSpeed_, DeviceValueType::UINT8, FL_(ventInSpeed), DeviceValueUOM::PERCENT);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventOutSpeed_, DeviceValueType::UINT8, FL_(ventOutSpeed), DeviceValueUOM::PERCENT);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &operatingTime_, DeviceValueType::TIME, FL_(ventOperatingTime), DeviceValueUOM::MINUTES);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &filterRemainingTime_, DeviceValueType::TIME, FL_(ventFilterRemainingTime), DeviceValueUOM::MINUTES);
     register_device_value(
         DeviceValueTAG::TAG_DEVICE_DATA, &mode_, DeviceValueType::ENUM, FL_(enum_ventMode), FL_(ventMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_ventMode));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &voc_, DeviceValueType::UINT16, FL_(airquality), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humidity_, DeviceValueType::UINT8, FL_(airHumidity), DeviceValueUOM::PERCENT);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humidityControl_, DeviceValueType::ENUM, FL_(enum_ventHumidityControl), FL_(ventHumidityControl), DeviceValueUOM::NONE, MAKE_CF_CB(set_humidityControl));
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &airQualityControl_, DeviceValueType::ENUM, FL_(enum_ventAirQualityControl), FL_(ventAirQualityControl), DeviceValueUOM::NONE, MAKE_CF_CB(set_airQualityControl));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &bypass_, DeviceValueType::BOOL, FL_(airbypass), DeviceValueUOM::NONE, MAKE_CF_CB(set_bypass));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventOutRpm_, DeviceValueType::UINT16, FL_(ventOutRpm), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventInRpm_, DeviceValueType::UINT16, FL_(ventInRpm), DeviceValueUOM::NONE);
@@ -134,21 +139,32 @@ void Ventilation::process_AirflowMessage(const std::shared_ptr<const Telegram> &
 
 // message 0x0583
 void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, outEx_, 0);      // Fortluft
-    has_update(telegram, ventOutRpm_, 2); // Abluft rpm
-    has_update(telegram, inEx_, 7);       // Abluft
-    has_update(telegram, outFresh_, 13);  // Außenluft
-    has_update(telegram, inFresh_, 15);   // Zuluft
-    has_update(telegram, ventInRpm_, 17); // Zuluft rpm
+    has_update(telegram, outEx_, 0);       // Fortluft
+    has_update(telegram, ventOutRpm_, 2);  // Abluft rpm
+    has_update(telegram, inEx_, 7);        // Abluft
+    has_update(telegram, outFresh_, 13);   // Außenluft
+    has_update(telegram, inFresh_, 15);    // Zuluft
+    has_update(telegram, ventInRpm_, 17);  // Zuluft rpm
 }
 
 // message 0x585, 26 bytes: offsets 0/1 are exhaust/supply fan percentages
 // Observed on a Bosch 5000c identifying as MV200: 0x575 also reports these percentages at offsets 2/3.
 // Its 10-byte payload was 01 01 1E 1E 00 00 FF 80 00 02: L1/L1, 30%/30%.
 // Offsets 0/1 are exhaust/supply levels; 0x575 is not registered to preserve 0x585 compatibility.
+// Filter remaining time in minutes at offset 7, inferred from Bosch 5000c (MV200) logs.
+// The preceding byte was always 0 in observed telegrams; it may be part of a 4-byte counter.
 void Ventilation::process_BlowerMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, ventOutSpeed_, 0);
     has_update(telegram, ventInSpeed_, 1);
+    // Remaining filter time in minutes at offset 6, inferred from Bosch 5000c (MV200) logs.
+    has_update(telegram, filterRemainingTime_, 7, 3);
+}
+
+// Operating time in minutes at offset 1, inferred from Bosch 5000c (MV200) logs.
+// The preceding byte was always 0 in observed telegrams; it may be part of a 4-byte counter.
+// We'll find out after about 31.9 years of operation. :)
+void Ventilation::process_OperatingTimeMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, operatingTime_, 1, 3);
 }
 
 // message 0x05D9, data: 03 9C FF
@@ -200,8 +216,10 @@ void Ventilation::process_BalanceMessage(const std::shared_ptr<const Telegram> &
     has_update(telegram, ventBalance_, 8);
 }
 
-// message 0x0561 — level percentages (L3 is fixed at 100 %)
+// message 0x0561 — control settings and level percentages (L3 is fixed at 100 %)
 void Ventilation::process_LevelMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_enumupdate(telegram, humidityControl_, 3);
+    has_enumupdate(telegram, airQualityControl_, 10);
     has_update(telegram, level4Pct_, 13);
     has_update(telegram, level1Pct_, 14);
     has_update(telegram, level2Pct_, 15);
@@ -254,6 +272,26 @@ bool Ventilation::set_ventBalance(const char * value, const int8_t id) {
     }
 
     write_command(0x556, 8, v, 0x556);
+    return true;
+}
+
+bool Ventilation::set_humidityControl(const char * value, const int8_t id) {
+    uint8_t v;
+    if (!Helpers::value2enum(value, v, FL_(enum_ventHumidityControl))) {
+        return false;
+    }
+
+    write_command(0x561, 3, v, 0x561);
+    return true;
+}
+
+bool Ventilation::set_airQualityControl(const char * value, const int8_t id) {
+    uint8_t v;
+    if (!Helpers::value2enum(value, v, FL_(enum_ventAirQualityControl))) {
+        return false;
+    }
+
+    write_command(0x561, 10, v, 0x561);
     return true;
 }
 
