@@ -701,3 +701,4 @@ const std::initializer_list<Modbus::EntityModbusInfo> Modbus::modbus_register_ma
 } // namespace emsesp
 
 // clang-format on
+

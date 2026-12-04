@@ -5526,7 +5526,8 @@ uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 | hc1.control | control device | enum |   | true | HC | 44 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
 uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
@@ -5694,7 +5695,8 @@ int8
 int8
 | hc1.vacreducetemp | vacations off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 96 | 1 | 1 |
 | hc1.vacreducemode | vacations reduce mode | enum |   | true | HC | 97 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.switchtime1 | own1 program switchtime | string |   | true | HC | 98 | 8 | 1 |
@@ -5945,7 +5947,8 @@ int8
 int8
 | hc1.vacreducetemp | vacations off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 96 | 1 | 1 |
 | hc1.vacreducemode | vacations reduce mode | enum |   | true | HC | 97 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.switchtime1 | own1 program switchtime | string |   | true | HC | 98 | 8 | 1 |
@@ -6306,7 +6309,8 @@ uint8
 uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
 uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
@@ -6484,7 +6488,8 @@ uint8
 uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
 uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
@@ -6705,7 +6710,8 @@ uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 | hc1.control | control device | enum |   | true | HC | 44 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
 uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
@@ -6885,7 +6891,8 @@ int8
 int8
 | hc1.vacreducetemp | vacations off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 96 | 1 | 1 |
 | hc1.vacreducemode | vacations reduce mode | enum |   | true | HC | 97 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.switchtime1 | own1 program switchtime | string |   | true | HC | 98 | 8 | 1 |
@@ -6974,7 +6981,8 @@ int8
 int8
 | hc1.vacreducetemp | vacations off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 96 | 1 | 1 |
 | hc1.vacreducemode | vacations reduce mode | enum |   | true | HC | 97 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.switchtime1 | own1 program switchtime | string |   | true | HC | 98 | 8 | 1 |
@@ -7039,7 +7047,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7104,7 +7113,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7169,7 +7179,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7226,7 +7237,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7283,7 +7295,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7348,7 +7361,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7413,7 +7427,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7470,7 +7485,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7534,7 +7550,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7590,7 +7607,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7647,7 +7665,8 @@ uint8
 int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-| hc1.remotetemp | room temperature from remote | cmd | C | true | HC | 45 | 1 | 1/10 |
+int16
+| hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
