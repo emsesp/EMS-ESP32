@@ -375,7 +375,10 @@ class Boiler : public EMSdevice {
     uint8_t delayBoiler_;     // minutes
     uint8_t tempDiffBoiler_;  // relative temperature degrees
   */
+    // Open burner % limits when a reading sits above the UBAFactory ceiling (#3503).
+    // burnMaxPower and selBurnPow share that ceiling so HA never keeps max 46 on one of them.
     void fit_power_range(uint8_t & value);
+    void sync_burner_power_limits();
     void process_UBAFactory(const std::shared_ptr<const Telegram> & telegram);
     void process_UBAParameterWW(const std::shared_ptr<const Telegram> & telegram);
     void process_UBAMonitorFast(const std::shared_ptr<const Telegram> & telegram);

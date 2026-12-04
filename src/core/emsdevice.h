@@ -397,6 +397,8 @@ class EMSdevice {
     bool         has_command(const void * value_p) const;
     void         set_minmax(const void * value_p, int16_t min, uint32_t max);
     void         extend_minmax(const void * value_p, int32_t value, int32_t ceiling = 0);
+    // Copy the higher register max from either entity onto both (min of each is kept).
+    void         harmonize_max(const void * value_a, const void * value_b);
     void         publish_value(void * value_p) const;
     void         publish_all_values();
     void         mqtt_ha_entity_config_create();
