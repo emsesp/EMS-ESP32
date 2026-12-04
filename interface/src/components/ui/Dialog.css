@@ -24,10 +24,17 @@ html:has(.dialog[open]) {
   overflow: hidden;
 }
 
+/* the box takes the dialog's height from the flex column. Inheriting max-height: calc(100% - 32px)
+   instead makes iOS WebKit resolve the percentage to 0, so only the dialog border showed */
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
 .dialog-box {
   display: flex;
   flex-direction: column;
-  max-height: inherit;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .dialog h2 {
   margin: 0;
