@@ -373,9 +373,14 @@ const Energy = () => {
                 }
               />
               <Listbox
+                className="field-provider"
                 label={LL.PRICE_PROVIDER()}
-                options={[{ value: 'energy_charts', label: 'energy_charts' }]}
-                value={settings.provider}
+                options={[{ value: 'energy-charts', label: 'energy-charts' }]}
+                value={
+                  settings.provider === 'energy_charts'
+                    ? 'energy-charts'
+                    : settings.provider
+                }
                 onChange={(provider) => patchSettings({ provider })}
               />
             </div>

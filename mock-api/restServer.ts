@@ -4998,7 +4998,7 @@ let emsesp_price_settings = {
   region: 'NL',
   vat_percent: 25,
   markup: 0,
-  provider: 'energy_charts',
+  provider: 'energy-charts',
   shadow: false,
   currency: 'EUR'
 };
@@ -5013,7 +5013,7 @@ let emsesp_price = {
   status: 'disabled',
   region: 'NL',
   currency: 'EUR',
-  provider: 'energy_charts',
+  provider: 'energy-charts',
   shadow: false,
   date: '2026-03-04',
   unit: 'per_kWh',

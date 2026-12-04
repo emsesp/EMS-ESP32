@@ -7,6 +7,9 @@
   width: 100%;
   min-width: 0;
 }
+.price-fields > .field-provider {
+  min-width: 11.5rem;
+}
 .price-provider-meta {
   margin: 8px 0 0;
   overflow-wrap: anywhere;

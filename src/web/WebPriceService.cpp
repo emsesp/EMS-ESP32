@@ -111,7 +111,10 @@ StateUpdateResult WebPriceSettings::update(JsonObject root, WebPriceSettings & s
     strlcpy(settings.region, root["region"] | "NL", sizeof(settings.region));
     settings.vat_percent = root["vat_percent"] | 0.0f;
     settings.markup      = root["markup"] | 0.0f;
-    strlcpy(settings.provider, root["provider"] | "energy_charts", sizeof(settings.provider));
+    strlcpy(settings.provider, root["provider"] | "energy-charts", sizeof(settings.provider));
+    if (!strcmp(settings.provider, "energy_charts")) {
+        strlcpy(settings.provider, "energy-charts", sizeof(settings.provider)); // rename from older builds
+    }
     settings.shadow = root["shadow"] | false;
     strlcpy(settings.currency, root["currency"] | "EUR", sizeof(settings.currency));
     return StateUpdateResult::CHANGED;
@@ -807,7 +810,7 @@ void WebPriceService::fill_price_json_(JsonObject out) const {
     out["status"]        = status_string();
     out["region"]        = settings_ ? (const char *)settings_->region : "";
     out["currency"]      = settings_ ? (const char *)settings_->currency : "EUR";
-    out["provider"]      = settings_ ? (const char *)settings_->provider : "energy_charts";
+    out["provider"]      = settings_ ? (const char *)settings_->provider : "energy-charts";
     out["shadow"]        = settings_ ? settings_->shadow : false;
     out["date"]          = (const char *)cache_.date;
     out["unit"]          = "per_kWh";

@@ -81,7 +81,7 @@ class WebPriceSettings {
     char  region[16]   = "NL";
     float vat_percent  = 0;
     float markup       = 0;
-    char  provider[24] = "energy_charts";
+    char  provider[24] = "energy-charts";
     bool  shadow       = false;
     char  currency[8]  = "EUR";
 

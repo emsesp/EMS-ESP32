@@ -479,6 +479,7 @@ const cs: Translation = {
   PROFILE_GUEST: 'Hosté mohou tento profil spustit', // DeepL
   PROFILE_NONE: 'Nebyly nalezeny žádné profily', // DeepL
   PROFILE_STEPS: 'Kroky', // DeepL
+  PROFILE_STEP_N: 'Krok {num}', // DeepL
   ADD_PROFILE: 'Přidat profil', // DeepL
   EDIT_PROFILE: 'Upravit profil', // DeepL
   ADD_STEP: 'Přidat krok', // DeepL
@@ -515,35 +516,35 @@ const cs: Translation = {
   WEBHOOK: 'Webhook', // DeepL
   WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
   WEBHOOK_URL: 'Webhook URL', // DeepL
-  ENABLE_WEBHOOK: 'Enable webhook', // DeepL
+  ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
   SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
-  ENABLE_SPOT_PRICE: 'Enable spot price', // DeepL
+  ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
   PRICE_REGION: 'Region', // DeepL
   PRICE_VAT: 'VAT %', // DeepL
   PRICE_MARKUP: 'Markup (per kWh)', // DeepL
   PRICE_PROVIDER: 'Provider', // DeepL
   PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
   PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
-  PRICE_SHADOW: 'Shadow mode (log only)', // DeepL
+  PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
   PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
   PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
-  PRICE_FETCH_NOW: 'Fetch now', // DeepL
+  PRICE_FETCH_NOW: 'Fetch Now', // DeepL
   PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
   PRICE_CURRENT: 'Current', // DeepL
   PRICE_AVERAGE: 'Average', // DeepL
   PRICE_RANK: 'Rank', // DeepL
   PRICE_MIN: 'Min', // DeepL
   PRICE_MAX: 'Max', // DeepL
-  PRICE_LAST_FETCH: 'Last fetch', // DeepL
-  PRICE_UNDER: 'Price under', // DeepL
-  PRICE_OVER: 'Price over', // DeepL
-  PCT_OVER_AVG: '% over day average', // DeepL
-  PCT_UNDER_AVG: '% under day average', // DeepL
-  AMONG_LOWEST_N: 'Among lowest N hours', // DeepL
-  AMONG_HIGHEST_N: 'Among highest N hours', // DeepL
+  PRICE_LAST_FETCH: 'Last Fetch', // DeepL
+  PRICE_UNDER: 'Price Under', // DeepL
+  PRICE_OVER: 'Price Over', // DeepL
+  PCT_OVER_AVG: '% Over Day Average', // DeepL
+  PCT_UNDER_AVG: '% Under Day Average', // DeepL
+  AMONG_LOWEST_N: 'Among Lowest N Hours', // DeepL
+  AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
   SCENARIOS: 'Scenarios', // DeepL
   SCENARIO: 'Scenario', // DeepL
   SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
@@ -551,7 +552,7 @@ const cs: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview today', // DeepL
+  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL

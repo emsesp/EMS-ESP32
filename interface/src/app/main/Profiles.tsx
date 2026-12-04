@@ -239,9 +239,9 @@ const Profiles = () => {
                 {steps.map((step, index) => (
                   <div key={index} className="field full">
                     <span className="seg-label">
-                      {LL.PROFILE_STEPS()} {index + 1}
+                      {LL.PROFILE_STEP_N({ num: index + 1 })}
                     </span>
-                    <div className="row wrap">
+                    <div className="row wrap end">
                       <TextField
                         label={LL.COMMAND(0)}
                         name={`step_cmd_${index}`}
@@ -289,14 +289,16 @@ const Profiles = () => {
                     </div>
                   </div>
                 ))}
-                <Button
-                  size="sm"
-                  icon="add"
-                  disabled={steps.length >= MAX_STEPS}
-                  onClick={() => setSteps([...steps, emptyStep()])}
-                >
-                  {LL.ADD_STEP()}
-                </Button>
+                <div className="full">
+                  <Button
+                    size="sm"
+                    icon="add"
+                    disabled={steps.length >= MAX_STEPS}
+                    onClick={() => setSteps([...steps, emptyStep()])}
+                  >
+                    {LL.ADD(0)}
+                  </Button>
+                </div>
               </>
             );
           }}

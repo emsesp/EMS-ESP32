@@ -53,6 +53,9 @@ a {
   align-items: center;
   gap: 8px;
 }
+.row.end {
+  align-items: flex-end;
+}
 .wrap {
   flex-wrap: wrap;
 }
