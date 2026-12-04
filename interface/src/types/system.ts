@@ -77,6 +77,7 @@ export interface SystemStatus {
   developer_mode: boolean;
   disable_reset: boolean;
   languages: string[]; // supported entity languages, depends on the build
+  feature_price?: boolean; // false when built with NO_EMSESP_FEATURE_PRICE
   temperature?: number;
 }
 

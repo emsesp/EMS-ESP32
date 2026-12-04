@@ -2,14 +2,14 @@
 
 How the web UI text is translated, how to add or change a string, and the two helper scripts: `pnpm translate` drafts translations with DeepL, and `pnpm check-layout` finds text that doesn't fit and English labels that break title case.
 
-The firmware has its own translations (entity names in `src/core/locale_translations.h`). They are not covered here — use the Entity Translation Editor linked below.
+The firmware has its own translations (entity names in `src/core/locale_translations.h`). They are not covered here - use the Entity Translation Editor linked below.
 
 ## Editing in the browser
 
 For day-to-day translation work you do not need this repo's scripts. Two web apps on the docs site edit the files and write them back so you can commit to GitHub:
 
-- **[WebUI Translation Editor](https://docs.emsesp.org/webui-translation-editor)** — the strings in `interface/src/i18n/<lang>/index.ts` (this document). Loads the `i18n` folder, shows all languages side by side, flags empty values.
-- **[Entity Translation Editor](https://docs.emsesp.org/entity-translation-editor)** — firmware entity names in `src/core/locale_translations.h` (MQTT, API, console). Table of every entity, highlights missing translations.
+- **[WebUI Translation Editor](https://docs.emsesp.org/webui-translation-editor)** - the strings in `interface/src/i18n/<lang>/index.ts` (this document). Loads the `i18n` folder, shows all languages side by side, flags empty values.
+- **[Entity Translation Editor](https://docs.emsesp.org/entity-translation-editor)** - firmware entity names in `src/core/locale_translations.h` (MQTT, API, console). Table of every entity, highlights missing translations.
 
 Overview and how to add a whole new language: [Adding Languages](https://docs.emsesp.org/Adding-Languages).
 
@@ -36,7 +36,7 @@ Overview and how to add a whole new language: [Adding Languages](https://docs.em
 
 Keep labels short. A menu item has about 130 px; long labels wrap to a second line and are cut off with "…" after that.
 
-**English casing (title case):** short UI labels in `en` (about 2–4 words, no `.!?`) capitalize each main word. Small words stay lowercase (`and`, `of`, `the`, `in`, …). Acronyms (`MQTT`, `API`, `IP`, `Wi-Fi`, …) and proper nouns (`Home Assistant`, `Fahrenheit`, …) stay as written. Examples: `Custom Entities`, `File System`, `Free Memory`, `Sign in` — not `Custom entities` or `Free memory`.
+**English casing (title case):** short UI labels in `en` (about 2–4 words, no `.!?`) capitalize each main word. Small words stay lowercase (`and`, `of`, `the`, `in`, …). Acronyms (`MQTT`, `API`, `IP`, `Wi-Fi`, …) and proper nouns (`Home Assistant`, `Fahrenheit`, …) stay as written. Examples: `Custom Entities`, `File System`, `Free Memory`, `Sign in` - not `Custom entities` or `Free memory`.
 
 `pnpm check-layout` enforces this on `src/i18n/en/index.ts`. Each alternative of a `{{a|b|c}}` plural is checked on its own. It does **not** check other languages, firmware names in `src/core/locale_translations.h`, help/paragraph text, hard-coded strings outside the i18n files, or whether related labels use the same wording (only capitalization).
 
@@ -144,8 +144,8 @@ The whole English UI is about 16,000 characters, so translating everything into 
 
 `check-layout.js` does two things:
 
-1. **English casing** — scans `src/i18n/en/index.ts`, including each `{{a|b|c}}` alternative, for short labels that break title case (for example `Custom entities` → suggested `Custom Entities`). Runs first; does not need the mock server or Chromium. Other languages, firmware names, and long help strings are skipped.
-2. **Layout** — opens every page, plus the "add" dialogs, in every language (including Polish case forms and Swedish plurals as the UI actually renders them) at desktop (1280 px), tablet (1000 px) and phone (390 px) width, and lists text that is cut off, truncated or pushed off screen. Prints progress per language/width; a full run takes several minutes. It does not walk unused plural indexes in the translation files.
+1. **English casing** - scans `src/i18n/en/index.ts`, including each `{{a|b|c}}` alternative, for short labels that break title case (for example `Custom entities` → suggested `Custom Entities`). Runs first; does not need the mock server or Chromium. Other languages, firmware names, and long help strings are skipped.
+2. **Layout** - opens every page, plus the "add" dialogs, in every language (including Polish case forms and Swedish plurals as the UI actually renders them) at desktop (1280 px), tablet (1000 px) and phone (390 px) width, and lists text that is cut off, truncated or pushed off screen. Prints progress per language/width; a full run takes several minutes. It does not walk unused plural indexes in the translation files.
 
 ```sh
 pnpm standalone                  # in another terminal: mock API + dev server
@@ -156,7 +156,7 @@ pnpm check-layout --lang nl,de --width 390 --route /status/log,/settings
 
 It exits with an error if either casing or layout problems are found. Layout issues are listed by page, width, element and language. Device names that are shortened on purpose are ignored.
 
-It needs Chromium for `playwright-core`; install it once with `pnpm exec playwright-core install chromium` (not `playwright install` — this project depends on `playwright-core`).
+It needs Chromium for `playwright-core`; install it once with `pnpm exec playwright-core install chromium` (not `playwright install` - this project depends on `playwright-core`).
 
 Layout only finds text that doesn't fit, not wrapping that looks awkward, so look at the page too. Not covered: edit and confirm dialogs, dropdown option lists, notifications and the recovery app.
 

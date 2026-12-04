@@ -6,7 +6,7 @@
 #   ./scripts/upload_curl.sh -i 10.10.10.175 -f build/firmware/EMS-ESP-….bin
 #   ./scripts/upload_curl.sh -i ems-esp.local -f firmware.bin -u admin -p admin
 #
-# Prefer a numeric IP over .local — mDNS (especially under WSL2) can stall on IPv6.
+# Prefer a numeric IP over .local - mDNS (especially under WSL2) can stall on IPv6.
 #
 # Requires: curl, and either md5sum or openssl. python3 is used only to parse the
 # sign-in JSON and (when needed) resolve a hostname to IPv4.
@@ -75,7 +75,7 @@ HOST="${HOST%%/*}"
 # Drop :port for resolve (device always serves HTTP on 80 for this flow)
 HOST_NO_PORT="${HOST%%:*}"
 if [[ "$HOST" == \[* ]]; then
-    # literal IPv6 — leave as-is
+    # literal IPv6 - leave as-is
     HOST_IP="$HOST"
 else
     HOST_IP="$(python3 - "$HOST_NO_PORT" <<'PY'
@@ -122,7 +122,7 @@ TOKEN="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"]
 }
 green "Authentication successful"
 
-# MD5 of the firmware — upload as a .md5 file first (same as the WebUI / upload_cli.py).
+# MD5 of the firmware - upload as a .md5 file first (same as the WebUI / upload_cli.py).
 if command -v md5sum >/dev/null; then
     MD5="$(md5sum "$FILE_PATH" | awk '{print $1}')"
 elif command -v openssl >/dev/null; then
@@ -187,7 +187,7 @@ else
     green "Upload successful. Rebooting device."
 fi
 
-# Device may drop the connection as it reboots — ignore curl failures here.
+# Device may drop the connection as it reboots - ignore curl failures here.
 curl -sS -m 10 \
     "${COMMON_HDR[@]}" "${AUTH_HDR[@]}" \
     -H "Content-Type: application/json" \

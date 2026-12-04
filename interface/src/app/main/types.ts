@@ -365,13 +365,16 @@ export enum DeviceEntityMask {
   DV_DELETED = 128
 }
 
+export type ScheduleTarget = 'command' | 'profile';
+
 export interface ScheduleItem {
   id: number; // unique index for table
   active: boolean;
   deleted?: boolean;
   flags: number;
   time: string; // also used for Condition and On Change
-  cmd_name: string; // references a named Command
+  cmd_name: string; // references a named Command or Profile
+  target?: ScheduleTarget; // omitted / 'command' = Command; 'profile' = Profile
   name: string;
 }
 
@@ -390,6 +393,134 @@ export interface CommandItem {
 
 export interface Commands {
   readonly commands: readonly CommandItem[];
+}
+
+export interface ProfileStep {
+  cmd: string;
+  value: string;
+}
+
+export interface ProfileItem {
+  id: number;
+  name: string;
+  guest: boolean;
+  steps: ProfileStep[];
+  deleted?: boolean;
+}
+
+export interface Profiles {
+  readonly profiles: readonly ProfileItem[];
+}
+
+export type AlertOp = '<' | '<=' | '>' | '>=' | '==' | '!=';
+export type AlertNotifyOn = 'both' | 'triggered' | 'restored';
+
+export interface AlertChannels {
+  email: boolean;
+  mqtt_message: boolean;
+  webhook: boolean;
+}
+
+export interface AlertItem {
+  id: number;
+  name: string;
+  active: boolean;
+  entity: string;
+  op: AlertOp;
+  threshold: string;
+  hysteresis: string;
+  cooldown_min: number;
+  notify_on: AlertNotifyOn;
+  channels: AlertChannels;
+  message_trig: string;
+  message_rest: string;
+  // runtime (from GET, not edited)
+  state?: string;
+  last_value?: string;
+  last_notify?: number;
+  deleted?: boolean;
+}
+
+export interface Alerts {
+  readonly alerts: readonly AlertItem[];
+  webhook_url: string;
+  webhook_enabled: boolean;
+}
+
+export type PriceStatus = 'ok' | 'stale' | 'error' | 'disabled';
+
+export interface PriceSettings {
+  enabled: boolean;
+  region: string;
+  vat_percent: number;
+  markup: number;
+  provider: string;
+  shadow: boolean;
+  currency: string;
+}
+
+export interface PriceStatusPayload {
+  enabled: boolean;
+  status: PriceStatus;
+  region: string;
+  currency: string;
+  provider: string;
+  shadow: boolean;
+  date: string;
+  unit: string;
+  fetched_at: number;
+  last_scenario: string;
+  last_profile: string;
+  current?: number | string | null;
+  average?: number | string | null;
+  min?: number | string | null;
+  max?: number | string | null;
+  rank?: number | null;
+  next?: number | string | null;
+  hours?: (number | string)[];
+}
+
+export type ScenarioDays = 'always' | 'weekdays' | 'weekend';
+export type ScenarioOnMatch = 'stop' | 'continue';
+
+export interface ScenarioCondition {
+  entity: string;
+  op: string;
+  value: string;
+}
+
+export interface ScenarioItem {
+  id: number;
+  name: string;
+  active: boolean;
+  priority: number;
+  on_match: ScenarioOnMatch;
+  days: ScenarioDays;
+  hours: number[];
+  price_under: string | null;
+  price_over: string | null;
+  pct_over_avg: string | null;
+  pct_under_avg: string | null;
+  among_lowest_n: string | null;
+  among_highest_n: string | null;
+  conditions: ScenarioCondition[];
+  profile: string;
+}
+
+export interface Scenarios {
+  readonly scenarios: readonly ScenarioItem[];
+}
+
+export interface PricePreviewHour {
+  hour: number;
+  price: number | string;
+  scenario: string | null;
+  profile: string | null;
+}
+
+export interface PricePreview {
+  date: string;
+  hours: PricePreviewHour[];
 }
 
 export interface ModuleItem {
@@ -467,6 +598,7 @@ export const enum DeviceType {
   VENTILATION,
   WATER,
   POOL,
+  PROFILE,
   UNKNOWN
 }
 

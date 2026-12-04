@@ -43,7 +43,8 @@ class ScheduleItem {
     uint8_t     flags;       // bit flags, see SCHEDULEFLAG_* defines
     uint16_t    elapsed_min; // total mins from 00:00
     stringPSRAM time;        // HH:MM
-    stringPSRAM cmd_name;    // references a named command from WebCommandService
+    stringPSRAM cmd_name;         // references a named Command or Profile
+    bool        is_profile = false; // true = Profile, false = Command
     char        name[20];
     uint8_t     retry_cnt;
 };

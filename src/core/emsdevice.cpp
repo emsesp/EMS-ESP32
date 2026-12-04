@@ -152,6 +152,10 @@ const char * EMSdevice::device_type_2_device_name(const uint8_t device_type) {
         return F_(custom);
     case DeviceType::COMMAND:
         return F_(commands);
+    case DeviceType::PROFILE:
+        return F_(profiles);
+    case DeviceType::PRICE:
+        return F_(price);
     case DeviceType::BOILER:
         return F_(boiler);
     case DeviceType::THERMOSTAT:
@@ -326,6 +330,14 @@ uint8_t EMSdevice::device_name_2_device_type(const char * topic) {
 
     if (!strcmp(lowtopic, F_(commands))) {
         return DeviceType::COMMAND;
+    }
+
+    if (!strcmp(lowtopic, F_(profiles))) {
+        return DeviceType::PROFILE;
+    }
+
+    if (!strcmp(lowtopic, F_(price))) {
+        return DeviceType::PRICE;
     }
 
     if (!strcmp(lowtopic, F_(system))) {

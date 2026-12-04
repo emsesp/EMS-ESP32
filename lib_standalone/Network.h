@@ -78,7 +78,7 @@ typedef enum {
 } wifi_auth_mode_t;
 
 typedef struct {
-    uint32_t status;  /**< status of scanning APs: 0 — success, 1 - failure */
+    uint32_t status;  /**< status of scanning APs: 0 - success, 1 - failure */
     uint8_t  number;  /**< number of scan results */
     uint8_t  scan_id; /**< scan sequence number, used for block scan */
 } wifi_event_sta_scan_done_t;
@@ -201,7 +201,5 @@ class ETHClass {
         return false;
     }
 };
-
-
 
 #endif

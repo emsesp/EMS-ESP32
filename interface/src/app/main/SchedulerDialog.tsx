@@ -25,7 +25,12 @@ import {
   weekdayNames
 } from './schedule';
 import { ScheduleFlag } from './types';
-import type { CommandItem, ScheduleItem } from './types';
+import type {
+  CommandItem,
+  ProfileItem,
+  ScheduleItem,
+  ScheduleTarget
+} from './types';
 import { schedulerItemValidation } from './validators';
 
 interface SchedulerDialogProps {
@@ -34,6 +39,7 @@ interface SchedulerDialogProps {
   // the list without deleted rows, for the duplicate name check
   items: ScheduleItem[];
   commands: CommandItem[];
+  profiles: ProfileItem[];
   onClose: () => void;
   onSave: (item: ScheduleItem) => void;
   onRemove?: (() => void) | undefined;
@@ -46,6 +52,7 @@ const SchedulerDialog = ({
   item,
   items,
   commands,
+  profiles,
   onClose,
   onSave,
   onRemove
@@ -56,6 +63,11 @@ const SchedulerDialog = ({
   const commandOptions = commands.map((c) => ({
     value: c.name,
     label: `${c.name} (${c.cmd}${c.value ? ` = ${c.value}` : ''})`
+  }));
+
+  const profileOptions = profiles.map((p) => ({
+    value: p.name,
+    label: `${p.name} (${p.steps.length})`
   }));
 
   return (
@@ -72,14 +84,29 @@ const SchedulerDialog = ({
       size="md"
     >
       {(f) => {
-        const { flags, time, cmd_name } = f.values;
+        const { flags, time, cmd_name, target } = f.values;
         const type = scheduleType(flags);
         const daysError = f.errors?.flags?.[0]?.message;
         const toggleDay = (flag: number) => f.set({ flags: flags ^ flag });
-        const options =
-          cmd_name && !commands.some((c) => c.name === cmd_name)
+        const isProfile = target === 'profile';
+        const options = isProfile
+          ? cmd_name && !profiles.some((p) => p.name === cmd_name)
+            ? [...profileOptions, { value: cmd_name, label: cmd_name }]
+            : profileOptions
+          : cmd_name && !commands.some((c) => c.name === cmd_name)
             ? [...commandOptions, { value: cmd_name, label: cmd_name }]
             : commandOptions;
+
+        const setTarget = (next: ScheduleTarget) => {
+          if ((next === 'profile') === isProfile) return;
+          f.set({
+            target: next,
+            cmd_name:
+              next === 'profile'
+                ? (profiles[0]?.name ?? '')
+                : (commands[0]?.name ?? '')
+          });
+        };
 
         return (
           <>
@@ -183,7 +210,18 @@ const SchedulerDialog = ({
               />
             )}
 
-            {commands.length === 0 && (
+            <Segmented
+              label={LL.TARGET()}
+              fullWidth
+              options={[
+                { value: 'command', label: LL.COMMAND(0) },
+                { value: 'profile', label: LL.PROFILE() }
+              ]}
+              value={isProfile ? 'profile' : 'command'}
+              onChange={(v) => setTarget(v as ScheduleTarget)}
+            />
+
+            {!isProfile && commands.length === 0 && (
               <Message
                 level="warning"
                 className="full"
@@ -196,8 +234,21 @@ const SchedulerDialog = ({
                 {LL.SCHEDULER_NO_COMMANDS()}
               </Message>
             )}
+            {isProfile && profiles.length === 0 && (
+              <Message
+                level="warning"
+                className="full"
+                actions={
+                  <ButtonLink to="/profiles" size="sm" icon="list_alt">
+                    {LL.PROFILES()}
+                  </ButtonLink>
+                }
+              >
+                {LL.SCHEDULER_NO_PROFILES()}
+              </Message>
+            )}
             <Listbox
-              label={LL.COMMAND(0)}
+              label={isProfile ? LL.PROFILE() : LL.COMMAND(0)}
               fullWidth
               options={options}
               {...f.select('cmd_name')}

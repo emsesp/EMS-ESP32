@@ -18,7 +18,12 @@ import {
 import { useI18nContext } from 'i18n/i18n-react';
 import { type PendingRow, usePendingList } from 'utils';
 
-import { readCommands, readSchedule, writeSchedule } from '../../api/app';
+import {
+  readCommands,
+  readProfiles,
+  readSchedule,
+  writeSchedule
+} from '../../api/app';
 import ListPage, { PendingTag, pendingClass } from './ListPage';
 import './Scheduler.css';
 import SchedulerDialog from './SchedulerDialog';
@@ -30,7 +35,7 @@ import {
   weekdayNames
 } from './schedule';
 import { ScheduleFlag } from './types';
-import type { CommandItem, ScheduleItem } from './types';
+import type { CommandItem, ProfileItem, ScheduleItem } from './types';
 
 const POLL_MS = 30000;
 
@@ -56,14 +61,17 @@ const Scheduler = () => {
     read: readSchedule,
     write: (items) =>
       writeSchedule({
-        schedule: items.map(({ id, active, flags, time, cmd_name, name }) => ({
-          id,
-          active,
-          flags,
-          time,
-          cmd_name,
-          name
-        }))
+        schedule: items.map(
+          ({ id, active, flags, time, cmd_name, target, name }) => ({
+            id,
+            active,
+            flags,
+            time,
+            cmd_name,
+            ...(target === 'profile' ? { target } : {}),
+            name
+          })
+        )
       }),
     pollMs: POLL_MS,
     savedText: LL.SCHEDULE_UPDATED()
@@ -71,6 +79,10 @@ const Scheduler = () => {
 
   const { data: commands } = useRequest(readCommands, {
     initialData: [] as CommandItem[]
+  });
+
+  const { data: profiles } = useRequest(readProfiles, {
+    initialData: [] as ProfileItem[]
   });
 
   const rows = [...list.rows].sort((a, b) => a.item.flags - b.item.flags);
@@ -140,6 +152,27 @@ const Scheduler = () => {
   };
 
   const command = (si: ScheduleItem) => {
+    if (si.target === 'profile') {
+      const p = profiles.find((x) => x.name === si.cmd_name);
+      if (!p) {
+        return (
+          <Tag kind="err" icon="link_off">
+            {si.cmd_name || '-'}
+          </Tag>
+        );
+      }
+      return (
+        <div>
+          <div>
+            {p.name} <span className="muted">({LL.PROFILE()})</span>
+          </div>
+          <div className="mono muted sch-cmd">
+            {LL.PROFILE_STEPS()}: {p.steps.length}
+          </div>
+        </div>
+      );
+    }
+
     const c = commands.find((x) => x.name === si.cmd_name);
     if (!c) {
       return (
@@ -249,6 +282,7 @@ const Scheduler = () => {
           item={editing.item}
           items={list.items}
           commands={commands}
+          profiles={profiles}
           onClose={() => setEditing(undefined)}
           onSave={save}
           onRemove={

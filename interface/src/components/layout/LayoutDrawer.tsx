@@ -1,6 +1,9 @@
 import { memo, useContext } from 'react';
 import { Link } from 'react-router';
 
+import { readSystemStatus } from 'api/system';
+
+import { useRequest } from 'alova/client';
 import { type AppRoute, type MenuGroup, menuRoutes } from 'app/routes';
 import { Icon, IconButton, cx } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
@@ -16,6 +19,7 @@ interface LayoutDrawerProps {
 const LayoutDrawerComponent = ({ active }: LayoutDrawerProps) => {
   const { LL } = useI18nContext();
   const { me, versions, systemName, signOut } = useContext(AuthenticatedContext);
+  const { data: status } = useRequest(readSystemStatus);
 
   const item = (route: AppRoute) => {
     const label = route.menu === 'account' ? me.username : route.title(LL);
@@ -52,7 +56,10 @@ const LayoutDrawerComponent = ({ active }: LayoutDrawerProps) => {
     );
   };
 
-  const group = (name: MenuGroup) => menuRoutes(name).map(item);
+  const group = (name: MenuGroup) =>
+    menuRoutes(name)
+      .filter((r) => r.path !== '/energy' || status?.feature_price !== false)
+      .map(item);
 
   const section = (title: string, name: MenuGroup) => (
     <li className="nav-group">

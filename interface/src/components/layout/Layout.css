@@ -251,13 +251,20 @@
 .main > .msg {
   margin: 16px 16px 0;
 }
+/* fixed overlay so Discard/Save does not reflow sections when it appears */
 .savebar-slot {
-  position: sticky;
+  position: fixed;
+  left: var(--drawer-w);
+  right: 0;
   bottom: 0;
-  z-index: 5;
+  z-index: 1050;
+  pointer-events: none;
 }
 .savebar-slot:empty {
   display: none;
+}
+.savebar-slot > .savebar {
+  pointer-events: auto;
 }
 
 .scrim {
@@ -326,6 +333,9 @@
   .main {
     margin-left: 64px;
   }
+  .savebar-slot {
+    left: 64px;
+  }
 }
 
 @media (max-width: 899px) {
@@ -337,6 +347,9 @@
   }
   .main {
     margin-left: 0;
+  }
+  .savebar-slot {
+    left: 0;
   }
 }
 

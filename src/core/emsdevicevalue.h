@@ -173,13 +173,13 @@ class DeviceValue {
     };
 
     // Layout chosen for compact packing AND cache locality on 32-bit ESP32.
-    // pointers — 5 × 4 bytes, all naturally aligned
+    // pointers - 5 × 4 bytes, all naturally aligned
     void *                value_p;        // pointer to variable of any type
     const char * const    short_name;     // used in MQTT and API
     const char * const *  fullname;       // used in Web and Console, is translated
     const char * const ** options;        // options as a flash char array
     const char * const *  options_single; // options are not translated
-    // single-byte fields packed together — hot fields, share cache line 0 with the pointers above
+    // single-byte fields packed together - hot fields, share cache line 0 with the pointers above
     uint8_t device_type;      // EMSdevice::DeviceType
     int8_t  tag;              // DeviceValueTAG::*
     uint8_t type;             // DeviceValueType::*

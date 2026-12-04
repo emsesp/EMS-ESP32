@@ -25,6 +25,7 @@ const deviceIconLookup: Record<DeviceType, IconName | null> = {
   [DeviceType.UNKNOWN]: 'sensors',
   [DeviceType.SYSTEM]: null,
   [DeviceType.COMMAND]: 'playlist_add',
+  [DeviceType.PROFILE]: 'list_alt',
   [DeviceType.SCHEDULER]: 'more_time',
   [DeviceType.GENERIC]: 'sensors',
   [DeviceType.VENTILATION]: 'mode_fan'

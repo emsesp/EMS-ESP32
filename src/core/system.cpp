@@ -263,7 +263,7 @@ bool System::command_sendmail(const char * value, const int8_t) {
         ssl_client->setInsecure();
         ssl_client->setBufferSizes(HttpClient::TLS_RX_BUFFER_SIZE, HttpClient::TLS_TX_BUFFER_SIZE);
         ssl_client->setTimeout(HttpClient::TLS_READ_TIMEOUT_S);
-        // enableSSL is baked in at setClient() — true only for implicit SSL (port 465)
+        // enableSSL is baked in at setClient() - true only for implicit SSL (port 465)
         ssl_client->setClient(basic_client, implicit_ssl);
         if (start_tls) {
             sendmail_ssl_client = ssl_client;
@@ -1258,7 +1258,7 @@ void System::heartbeat_json(JsonObject output) {
     output["freemem"]   = getHeapMem();
     output["max_alloc"] = getMaxAllocMem();
     // All-time low watermark of free internal heap (KB). Unlike freemem
-    // (sampled now), this captures the worst transient dip since boot —
+    // (sampled now), this captures the worst transient dip since boot -
     // the actual metric to watch when measuring the effect of transient
     // allocation optimisations (e.g. JsonDocument on PSRAM).
     output["min_free"] = getMinFreeMem();
@@ -1432,7 +1432,7 @@ void System::show_system(uuid::console::Shell & shell) {
 #ifndef EMSESP_STANDALONE
     // Largest contiguous free block of *internal* SRAM. Network stack
     // (LwIP/mbedTLS/AsyncTCP) and JSON output allocations need this to be
-    // healthy — total free heap can look fine while this collapses due to
+    // healthy - total free heap can look fine while this collapses due to
     // fragmentation. Compare before and after a big API call or MQTT publish.
     shell.printfln(" Internal heap free/largest block: %u KB / %u KB",
                    heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024,
@@ -1741,6 +1741,24 @@ bool System::check_restore() {
                     if (section_type == "commands") {
                         saveSettings(EMSESP_COMMANDS_FILE, section);
                     }
+
+                    if (section_type == "profiles") {
+                        saveSettings(EMSESP_PROFILES_FILE, section);
+                    }
+
+                    if (section_type == "alerts") {
+                        saveSettings(EMSESP_ALERTS_FILE, section);
+                    }
+
+#ifndef NO_EMSESP_FEATURE_PRICE
+                    if (section_type == "price") {
+                        saveSettings(EMSESP_PRICE_SETTINGS_FILE, section);
+                    }
+
+                    if (section_type == "scenarios") {
+                        saveSettings(EMSESP_SCENARIOS_FILE, section);
+                    }
+#endif
 
                     if (section_type == "schedule") {
                         saveSettings(EMSESP_SCHEDULER_FILE, section);
@@ -2188,6 +2206,12 @@ static const std::pair<const char *, const char *> SECTION_MAP[] = {
     {SECURITY_SETTINGS_FILE, "Security"},
     {EMSESP_SETTINGS_FILE, "Settings"},
     {EMSESP_COMMANDS_FILE, "Commands"},
+    {EMSESP_PROFILES_FILE, "Profiles"},
+    {EMSESP_ALERTS_FILE, "Alerts"},
+#ifndef NO_EMSESP_FEATURE_PRICE
+    {EMSESP_PRICE_SETTINGS_FILE, "Price"},
+    {EMSESP_SCENARIOS_FILE, "Scenarios"},
+#endif
     {EMSESP_SCHEDULER_FILE, "Schedule"},
     {EMSESP_CUSTOMIZATION_FILE, "Customizations"},
     {EMSESP_CUSTOMENTITY_FILE, "Entities"},
@@ -2270,6 +2294,16 @@ void System::exportSystemBackup(JsonObject output, const bool include_secrets) {
 
     node = nodes.add<JsonObject>();
     exportSettings("commands", EMSESP_COMMANDS_FILE, node, include_secrets);
+    node = nodes.add<JsonObject>();
+    exportSettings("profiles", EMSESP_PROFILES_FILE, node, include_secrets);
+    node = nodes.add<JsonObject>();
+    exportSettings("alerts", EMSESP_ALERTS_FILE, node, include_secrets);
+#ifndef NO_EMSESP_FEATURE_PRICE
+    node = nodes.add<JsonObject>();
+    exportSettings("price", EMSESP_PRICE_SETTINGS_FILE, node, include_secrets);
+    node = nodes.add<JsonObject>();
+    exportSettings("scenarios", EMSESP_SCENARIOS_FILE, node, include_secrets);
+#endif
     node = nodes.add<JsonObject>();
     exportSettings("schedule", EMSESP_SCHEDULER_FILE, node, include_secrets);
     node = nodes.add<JsonObject>();
@@ -3337,6 +3371,13 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
         obj["type"]     = F_(commands);
         obj["name"]     = F_(commands);
         obj["entities"] = EMSESP::webCommandService.count_entities();
+    }
+
+    if (EMSESP::webProfileService.count_entities()) {
+        JsonObject obj  = devices.add<JsonObject>();
+        obj["type"]     = F_(profiles);
+        obj["name"]     = F_(profiles);
+        obj["entities"] = EMSESP::webProfileService.count_entities();
     }
 
     if (EMSESP::webCustomEntityService.count_entities()) {

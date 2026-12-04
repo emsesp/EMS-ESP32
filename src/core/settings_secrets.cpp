@@ -32,6 +32,7 @@ static constexpr SecretField SECRET_FIELDS[] = {
     {"MQTT", "password"},
     {"Security", "jwt_secret"},
     {"Settings", "email_pass"},
+    {"Alerts", "webhook_url"},
 };
 
 // secrets inside arrays: the array, the field that identifies an entry, and the secret field

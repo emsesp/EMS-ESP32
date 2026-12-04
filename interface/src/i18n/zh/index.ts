@@ -415,7 +415,7 @@ const zh: Translation = {
   TLS_CHECK_FINGERPRINT: "证书指纹（SHA-1）",
   TLS_CHECK_NONE: "不验证",
   TLS_NOT_CHECKED: "连接已加密，但未验证 Broker，因此网络中的其他设备可能冒充它",
-  TLS_CA_NEEDS_TIME: "证书日期检查需要正确的设备时间 — 启用 NTP，或手动设置时间", // DeepL
+  TLS_CA_NEEDS_TIME: "证书日期检查需要正确的设备时间 - 启用 NTP，或手动设置时间", // DeepL
   ON: "开",
   OFF: "关",
   POLARITY: "极性",
@@ -471,6 +471,98 @@ const zh: Translation = {
   COMMANDS: "命令",
   COMMANDS_HELP_1: "在下方定义可复用的命名命令。可以从控制台、API/MQTT 执行，或由计划任务引用",
   COMMAND_EXECUTED: "命令执行成功",
+  PROFILES: "配置",
+  PROFILE: "配置",
+  PROFILES_HELP_1: "在下方定义命名的设置组合。调度器可一次应用整个配置；每一步都是带值的命令",
+  PROFILES_UPDATED: "配置已更新",
+  PROFILE_EXECUTED: "配置已执行",
+  PROFILE_GUEST: "访客可运行此配置",
+  PROFILE_NONE: "未找到配置",
+  PROFILE_STEPS: "步骤",
+  ADD_PROFILE: "添加配置",
+  EDIT_PROFILE: "编辑配置",
+  ADD_STEP: "添加步骤",
+  MOVE_UP: "上移",
+  MOVE_DOWN: "下移",
+  TARGET: "目标",
+  SCHEDULER_NO_PROFILES: "请先在配置页面添加配置",
+  ALERTS: "Alerts",
+  ALERTS_HELP_1: "Notify when a value crosses a threshold. Use email, MQTT message or a webhook",
+  ALERTS_UPDATED: "Alerts Updated",
+  ALERT_NONE: "No Alerts Found",
+  ADD_ALERT: "Add Alert",
+  EDIT_ALERT: "Edit Alert",
+  ALERT_STATE: "State",
+  ALERT_CHANNELS: "Channels",
+  ALERT_OK: "OK",
+  ALERT_TRIGGERED: "Triggered",
+  ALERT_RESTORED: "Restored",
+  ALERT_BOTH: "Both",
+  ALERT_ENTITY: "Entity",
+  ALERT_TEST_SENT: "Test notification sent",
+  THRESHOLD: "Threshold",
+  HYSTERESIS: "Hysteresis",
+  COOLDOWN_MIN: "Cooldown (minutes)",
+  NOTIFY_ON: "Notify On",
+  ALERT_EMAIL_DISABLED: "请先在应用设置中启用电子邮件", // DeepL
+  ALERT_MQTT_DISABLED: "请先在 MQTT 设置中启用 MQTT", // DeepL
+  ALERT_WEBHOOK_DISABLED: "请先启用上方的 webhook", // DeepL
+  CHANNEL_EMAIL: "Email",
+  CHANNEL_MQTT: "MQTT message",
+  CHANNEL_WEBHOOK: "Webhook",
+  MESSAGE_TRIG: "Triggered message (optional)",
+  MESSAGE_REST: "Restored message (optional)",
+  WEBHOOK: "Webhook",
+  WEBHOOK_HELP: "Shared URL used by alerts that enable the webhook channel",
+  WEBHOOK_URL: "Webhook URL",
+  ENABLE_WEBHOOK: "Enable webhook",
+
+  SPOT_PRICE: "Spot Price", // DeepL
+  SPOT_PRICE_HELP: "Fetch day-ahead electricity prices and apply a Profile when a scenario matches", // DeepL
+  SPOT_PRICE_DISCLAIMER: "You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged", // DeepL
+  ENABLE_SPOT_PRICE: "Enable spot price", // DeepL
+  PRICE_REGION: "Region", // DeepL
+  PRICE_VAT: "VAT %", // DeepL
+  PRICE_MARKUP: "Markup (per kWh)", // DeepL
+  PRICE_PROVIDER: "Provider", // DeepL
+  PRICE_PROVIDER_URL: "URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD", // DeepL
+  PRICE_PROVIDER_FORMAT: "Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)", // DeepL
+  PRICE_SHADOW: "Shadow mode (log only)", // DeepL
+  PRICE_SHADOW_HELP: "Log the winning scenario without applying a Profile", // DeepL
+  PRICE_SETTINGS_UPDATED: "Price Settings Updated", // DeepL
+  PRICE_FETCH_NOW: "Fetch now", // DeepL
+  PRICE_FETCH_QUEUED: "Price fetch queued", // DeepL
+  PRICE_CURRENT: "Current", // DeepL
+  PRICE_AVERAGE: "Average", // DeepL
+  PRICE_RANK: "Rank", // DeepL
+  PRICE_MIN: "Min", // DeepL
+  PRICE_MAX: "Max", // DeepL
+  PRICE_LAST_FETCH: "Last fetch", // DeepL
+  PRICE_UNDER: "Price under", // DeepL
+  PRICE_OVER: "Price over", // DeepL
+  PCT_OVER_AVG: "% over day average", // DeepL
+  PCT_UNDER_AVG: "% under day average", // DeepL
+  AMONG_LOWEST_N: "Among lowest N hours", // DeepL
+  AMONG_HIGHEST_N: "Among highest N hours", // DeepL
+  SCENARIOS: "Scenarios", // DeepL
+  SCENARIO: "Scenario", // DeepL
+  SCENARIOS_HELP: "Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation", // DeepL
+  SCENARIOS_UPDATED: "Scenarios Updated", // DeepL
+  SCENARIO_NONE: "No Scenarios Found", // DeepL
+  ADD_SCENARIO: "Add Scenario", // DeepL
+  EDIT_SCENARIO: "Edit Scenario", // DeepL
+  SCENARIO_PREVIEW: "Preview today", // DeepL
+  SCENARIO_PREVIEW_TITLE: "Preview - {date}", // DeepL
+  SCENARIO_RUN_OK: "Scenario evaluated", // DeepL
+  SCENARIO_DAYS: "Days", // DeepL
+  SCENARIO_DAYS_ALWAYS: "Always", // DeepL
+  SCENARIO_DAYS_WEEKDAYS: "Weekdays", // DeepL
+  SCENARIO_DAYS_WEEKEND: "Weekend", // DeepL
+  CONDITIONS: "Conditions", // DeepL
+  ADD_CONDITION: "Add Condition", // DeepL
+  HOUR: "Hour", // DeepL
+  PRICE: "Price", // DeepL
+  TEST: "Test",
   RUN: "运行",
   INTERNET_CONNECTION_CHECK: "正在在线检查可用版本",
   UPLOAD_BACKUP_TEXT: "点击选择，或将备份文件（.json）拖放到此处",

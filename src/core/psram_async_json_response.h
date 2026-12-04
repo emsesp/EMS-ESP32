@@ -98,7 +98,7 @@ class PsramAsyncJsonResponse : public ::AsyncJsonResponse {
 };
 
 #if !defined(EMSESP_STANDALONE) && defined(ASYNC_MSG_PACK_SUPPORT) && ASYNC_MSG_PACK_SUPPORT == 1
-// MessagePack equivalent — same routing trick but serialises with MsgPack.
+// MessagePack equivalent - same routing trick but serialises with MsgPack.
 class PsramAsyncMessagePackResponse : public ::AsyncMessagePackResponse {
   public:
     explicit PsramAsyncMessagePackResponse(bool isArray = false)

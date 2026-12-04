@@ -1194,7 +1194,7 @@ void Thermostat::process_JunkersDisp(const std::shared_ptr<const Telegram> & tel
 
 // type 0x02A5 - data from Worcester CRF200 / Comfort+2RF
 // Comfort+2RF (product 246): https://github.com/emsesp/EMS-ESP32/discussions/3473
-//   00 B2 21 18 FF FF 18 00 00 00 01 ...  — roomTemp*10, selTemp*2 at 3 and 6, mode at 10 (0=off, 1=auto, 4=manual)
+//   00 B2 21 18 FF FF 18 00 00 00 01 ...  - roomTemp*10, selTemp*2 at 3 and 6, mode at 10 (0=off, 1=auto, 4=manual)
 void Thermostat::process_CRFMonitor(const std::shared_ptr<const Telegram> & telegram) {
     auto hc = heating_circuit(telegram);
     if (hc == nullptr) {
@@ -1426,7 +1426,7 @@ uint8_t Thermostat::switch_day(uint8_t selected) const {
     }
 
     time_t    now = time(nullptr);
-    struct tm t {};
+    struct tm t{};
     if (now > 1700000000 && localtime_r(&now, &t) != nullptr) {
         return (t.tm_wday + 6) % 7;
     }
@@ -1469,9 +1469,9 @@ bool Thermostat::render_switchday(char * out, size_t len, const uint8_t * raw, u
     const char * sday = FL_(enum_dayOfWeek)[day][0];
     char         full[96];
     char         compact[64];
-    size_t       nf   = snprintf(full, sizeof(full), "%s", sday);
-    size_t       nc   = snprintf(compact, sizeof(compact), "%s", sday);
-    bool         any  = false;
+    size_t       nf     = snprintf(full, sizeof(full), "%s", sday);
+    size_t       nc     = snprintf(compact, sizeof(compact), "%s", sday);
+    bool         any    = false;
     const char * abbr[] = {"o", "e", "+", "c"};
 
     for (uint8_t i = 0; i < 6; i++) {
@@ -4789,7 +4789,7 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
             write = true;
         }
     } else if (value[0] != '\0') {
-        char        buf[64];
+        char         buf[64];
         const char * tok[4] = {nullptr, nullptr, nullptr, nullptr};
         strlcpy(buf, value, sizeof(buf));
         uint8_t ntok = 0;
@@ -4823,11 +4823,11 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
     }
 
     if (write) {
-        uint8_t data[2]  = {clear ? static_cast<uint8_t>(0x03) : mode, clear ? static_cast<uint8_t>(0xFF) : tim};
-        uint8_t offset   = static_cast<uint8_t>((day * 12) + (no * 2));
-        raw[offset]      = data[0];
-        raw[offset + 1]  = data[1];
-        day_sel          = day;
+        uint8_t data[2] = {clear ? static_cast<uint8_t>(0x03) : mode, clear ? static_cast<uint8_t>(0xFF) : tim};
+        uint8_t offset  = static_cast<uint8_t>((day * 12) + (no * 2));
+        raw[offset]     = data[0];
+        raw[offset + 1] = data[1];
+        day_sel         = day;
         write_command(type_id, offset, data, 2, type_id);
     } else if (value[0] != '\0') {
         day_sel = day;
@@ -6215,22 +6215,9 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
         register_device_value(tag, &hc->dewoffset, DeviceValueType::UINT8, FL_(dewoffset), DeviceValueUOM::K, MAKE_CF_CB(set_dewoffset), 2, 10);
         register_device_value(tag, &hc->roomtempdiff, DeviceValueType::UINT8, FL_(roomtempdiff), DeviceValueUOM::K, MAKE_CF_CB(set_roomtempdiff));
         register_device_value(tag, &hc->hpminflowtemp, DeviceValueType::UINT8, FL_(hpminflowtemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_hpminflowtemp), 7, 35);
-        register_device_value(tag,
-                              &hc->hpminflowwith,
-                              DeviceValueType::UINT8,
-                              FL_(hpminflowwith),
-                              DeviceValueUOM::DEGREES,
-                              MAKE_CF_CB(set_hpminflowwith),
-                              7,
-                              35);
-        register_device_value(tag,
-                              &hc->hpminflowwithout,
-                              DeviceValueType::UINT8,
-                              FL_(hpminflowwithout),
-                              DeviceValueUOM::DEGREES,
-                              MAKE_CF_CB(set_hpminflowwithout),
-                              7,
-                              35);
+        register_device_value(tag, &hc->hpminflowwith, DeviceValueType::UINT8, FL_(hpminflowwith), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_hpminflowwith), 7, 35);
+        register_device_value(
+            tag, &hc->hpminflowwithout, DeviceValueType::UINT8, FL_(hpminflowwithout), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_hpminflowwithout), 7, 35);
         register_device_value(tag, &hc->dewpointcontrol, DeviceValueType::BOOL, FL_(dewpointcontrol), DeviceValueUOM::NONE, MAKE_CF_CB(set_dewpointcontrol));
         if (model == EMSdevice::EMS_DEVICE_FLAG_BC400) {
             register_device_value(tag, &hc->control, DeviceValueType::ENUM, FL_(enum_control2), FL_(control), DeviceValueUOM::NONE, MAKE_CF_CB(set_control));
@@ -6271,13 +6258,8 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
                               MAKE_CF_CB(set_switchProgMode));
         if (isRC300()) {
             // one day of the weekly program. Send the day name to show another day. #3520
-            register_device_value(tag,
-                                  &hc->switchtime1,
-                                  DeviceValueType::STRING,
-                                  FL_(tpl_switchtime_rc300),
-                                  FL_(switchtime),
-                                  DeviceValueUOM::NONE,
-                                  MAKE_CF_CB(set_switchtime1));
+            register_device_value(
+                tag, &hc->switchtime1, DeviceValueType::STRING, FL_(tpl_switchtime_rc300), FL_(switchtime), DeviceValueUOM::NONE, MAKE_CF_CB(set_switchtime1));
         }
 
         register_device_value(tag,

@@ -8,15 +8,15 @@
   --paper: #1e1e1e;
   --paper-2: #262626;
   --drawer: #1b1b1b;
-  --dialog: #383838;
-  --dialog-border: #565656;
+  --dialog: #2c2c2c;
+  --dialog-border: #4a4a4a;
   --border: rgb(65, 65, 65);
   --divider: rgba(255, 255, 255, 0.12);
   --text: #fff;
   --text-2: rgba(255, 255, 255, 0.7);
   --text-3: #9e9e9e;
   --primary: #90caf9;
-  /* Blue 300 — readable on dark surfaces; primary stays lighter (Blue 200) */
+  /* Blue 300 - readable on dark surfaces; primary stays lighter (Blue 200) */
   --secondary: #64b5f6;
   --info: #607d8b;
   --success: #66bb6a;
