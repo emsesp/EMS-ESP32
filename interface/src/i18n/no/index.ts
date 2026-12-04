@@ -18,6 +18,7 @@ const no: Translation = {
   HELP: 'Hjelp',
   LOGGED_IN: 'Logg inn som {name}', // DeepL
   IDLE_LOGOUT: 'Logget ut på grunn av inaktivitet', // DeepL
+  IDLE_TIMEOUT: 'Logg ut ved inaktivitet', // DeepL
   PLEASE_SIGNIN: 'Logg inn for å fortsette', // DeepL
   UPLOAD_SUCCESSFUL: 'Opplastingen lyktes', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Last ned vellykket', // DeepL

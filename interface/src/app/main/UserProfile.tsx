@@ -1,15 +1,39 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { Link } from 'react-router';
 
-import { Button, Icon, LanguageGrid, LinkList, Section, Tag } from 'components/ui';
+import {
+  Button,
+  Icon,
+  LanguageGrid,
+  LinkList,
+  Listbox,
+  Section,
+  Tag
+} from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
+import {
+  IDLE_LOGOUT_OPTIONS,
+  getIdleLogoutMinutes,
+  setIdleLogoutMinutes
+} from 'utils';
 
 import './UserProfile.css';
 
 const UserProfile = () => {
   const { LL } = useI18nContext();
   const { me, signOut } = useContext(AuthenticatedContext);
+  const [idleMinutes, setIdleMinutes] = useState(getIdleLogoutMinutes);
+
+  const idleOptions = IDLE_LOGOUT_OPTIONS.map((m) => ({
+    value: String(m),
+    label:
+      m === 0
+        ? LL.OFF()
+        : m < 60
+          ? LL.NUM_MINUTES({ num: m })
+          : LL.NUM_HOURS({ num: m / 60 })
+  }));
 
   return (
     <>
@@ -50,6 +74,26 @@ const UserProfile = () => {
             <Link to="/settings/application">{LL.APPLICATION()}</Link>
           </p>
         )}
+      </Section>
+
+      <Section
+        title={LL.IDLE_TIMEOUT()}
+        icon="timer"
+        desc={LL.LANGUAGE_BROWSER_ONLY()}
+      >
+        <Listbox
+          label={LL.IDLE_TIMEOUT()}
+          hideLabel
+          name="idle_logout"
+          fullWidth
+          options={idleOptions}
+          value={String(idleMinutes)}
+          onChange={(v) => {
+            const minutes = Number(v);
+            setIdleLogoutMinutes(minutes);
+            setIdleMinutes(minutes);
+          }}
+        />
       </Section>
 
       {me.admin && (

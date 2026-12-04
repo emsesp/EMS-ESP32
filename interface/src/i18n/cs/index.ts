@@ -18,6 +18,7 @@ const cs: Translation = {
   HELP: 'Nápověda',
   LOGGED_IN: 'Přihlášen jako {name}',
   IDLE_LOGOUT: 'Odhlášeno z důvodu nečinnosti', // DeepL
+  IDLE_TIMEOUT: 'Odhlásit při nečinnosti', // DeepL
   PLEASE_SIGNIN: 'Přihlaste se, prosím, abyste mohli pokračovat', // DeepL
   UPLOAD_SUCCESSFUL: 'Nahrání proběhlo úspěšně', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Stáhnout úspěšně', // DeepL

@@ -18,6 +18,7 @@ const nl: Translation = {
   HELP: 'Help',
   LOGGED_IN: 'Ingelogd als {name}',
   IDLE_LOGOUT: 'Uitgelogd wegens inactiviteit', // DeepL
+  IDLE_TIMEOUT: 'Afmelden bij inactiviteit', // DeepL
   PLEASE_SIGNIN: 'Log in om verder te gaan',
   UPLOAD_SUCCESSFUL: 'Uploaden gelukt', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Download succesvol', // DeepL

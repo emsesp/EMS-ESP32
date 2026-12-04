@@ -18,6 +18,7 @@ const tr: Translation = {
   HELP: 'Yardım',
   LOGGED_IN: '{name} olarak oturum açıldı', // DeepL
   IDLE_LOGOUT: 'Hareketsizlik nedeniyle oturum kapatıldı', // DeepL
+  IDLE_TIMEOUT: 'Hareketsizlikte oturumu kapat', // DeepL
   PLEASE_SIGNIN: 'Devam etmek için lütfen oturum açın', // DeepL
   UPLOAD_SUCCESSFUL: 'Yükleme başarıyla tamamlandı', // DeepL
   DOWNLOAD_SUCCESSFUL: 'İndirme işlemi başarılı', // DeepL

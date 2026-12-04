@@ -18,6 +18,7 @@ const en: BaseTranslation = {
   HELP: 'Help',
   LOGGED_IN: 'Logged in as {name}',
   IDLE_LOGOUT: 'Signed out due to inactivity',
+  IDLE_TIMEOUT: 'Sign out when idle',
   PLEASE_SIGNIN: 'Please sign in to continue',
   UPLOAD_SUCCESSFUL: 'Upload Successful',
   DOWNLOAD_SUCCESSFUL: 'Download Successful',
