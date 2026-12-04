@@ -2650,7 +2650,7 @@ std::string EMSdevice::name() {
 int EMSdevice::get_modbus_value(uint8_t tag, const std::string & shortname, std::vector<uint16_t> & result) {
     // find device value by shortname
     const auto & it = std::find_if(devicevalues_.begin(), devicevalues_.end(), [&](const DeviceValue & x) { return x.tag == tag && x.short_name == shortname; });
-    if (it == devicevalues_.end() && (it->short_name != shortname || it->tag != tag)) {
+    if (it == devicevalues_.end()) { // this device has no such value
         return -1;
     }
 
@@ -2737,7 +2737,7 @@ int EMSdevice::modbus_value_to_json(uint8_t tag, const std::string & shortname, 
 
     // find device value by shortname
     const auto & it = std::find_if(devicevalues_.begin(), devicevalues_.end(), [&](const DeviceValue & x) { return x.tag == tag && x.short_name == shortname; });
-    if (it == devicevalues_.end() && (it->short_name != shortname || it->tag != tag)) {
+    if (it == devicevalues_.end()) { // this device has no such value
         return -1;
     }
 
