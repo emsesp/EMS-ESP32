@@ -535,6 +535,47 @@ void create_tests() {
     capture(); // always end with this, this will create the run_test() function
 }
 
+// UI800/CS6800i weekly switch program: mode then time, 15-minute steps, decoded from the offset. #3520
+void switchprog_test() {
+    add_device(0x11, 253);                  // UI800
+    uart_telegram("11 00 FF 00 01 A5 00 00 00 2A"); // hc1 monitor, selTemp 21°C
+    // Mon 06:00 comfort, 18:00 eco. Tue 08:00 comfort, 16:00 eco. The other days are received but unused,
+    // so the value is published whichever day the host clock says it is.
+    uart_telegram("11 00 FF 00 01 C3 03 18 01 48 03 FF 03 FF 03 FF 03 FF 03 20 01 40 03 FF 03 FF 03 FF 03 FF");
+    uart_telegram("11 00 FF 18 01 C3 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF"); // Wed
+    uart_telegram("11 00 FF 24 01 C3 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF"); // Thu
+    uart_telegram("11 00 FF 30 01 C3 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF"); // Fri
+    uart_telegram("11 00 FF 3C 01 C3 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF"); // Sat
+    uart_telegram("11 00 FF 48 01 C3 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF"); // Sun
+    uart_telegram("11 00 FF 00 01 FF 03 16 00 20 01 3E 00 4E 03 FF 03 FF"); // dhw Monday
+    uart_telegram("11 00 FF 0C 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
+    uart_telegram("11 00 FF 18 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
+    uart_telegram("11 00 FF 24 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
+    uart_telegram("11 00 FF 30 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
+    uart_telegram("11 00 FF 3C 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
+    uart_telegram("11 00 FF 48 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
+    EMSESP::rxservice_.loop();
+
+    char monday[] = "{\"value\":\"mo\"}";
+    call_url("/api/thermostat/hc1/switchtime", monday);
+    const char * hc = call_url("/api/thermostat/hc1/switchtime");
+    TEST_ASSERT_NOT_NULL(strstr(hc, "mo 06:00 comfort, 18:00 eco"));
+
+    char tuesday[] = "{\"value\":\"tu\"}";
+    call_url("/api/thermostat/hc1/switchtime", tuesday);
+    hc = call_url("/api/thermostat/hc1/switchtime");
+    TEST_ASSERT_NOT_NULL(strstr(hc, "tu 08:00 comfort, 16:00 eco"));
+
+    char change[] = "{\"value\":\"mo 1 19:00 eco\"}";
+    call_url("/api/thermostat/hc1/switchtime", change);
+    hc = call_url("/api/thermostat/hc1/switchtime");
+    TEST_ASSERT_NOT_NULL(strstr(hc, "mo 06:00 comfort, 19:00 eco"));
+
+    call_url("/api/thermostat/dhw/switchtime", monday);
+    const char * dhw = call_url("/api/thermostat/dhw/switchtime");
+    TEST_ASSERT_NOT_NULL(strstr(dhw, "mo 05:30 comfort, 08:00 off, 15:30 eco, 19:30 off"));
+}
+
 // a polled device that stays silent is reported offline, and is back online with its next telegram
 // moves the clock forward, so must run last
 void device_status_test() {
@@ -660,7 +701,8 @@ int main() {
     run_console_tests();      // execute some console tests
     run_shuntingYard_tests(); // execute the shuntingYard tests
     run_firmware_signature_tests();
-    run_security_tests();     // execute the permission tests, last as they change settings
+    RUN_TEST(switchprog_test); // before the security tests, which change authentication
+    run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
 
