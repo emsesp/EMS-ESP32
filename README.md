@@ -48,17 +48,17 @@ It requires a small circuit to interface with the EMS bus which can be purchased
 - Compatible with EMS, EMS+, EMS2, EMS Plus, Logamatic EMS, Junkers 2-wire, Heatronic 3 and 4
 - Supports over 120 EMS devices, including thermostats, boilers, heat pumps, mixing units, solar modules, connect modules, ventilation units and switches
 - Add your own temperature and analog sensors on the ESP32's GPIO pins
-- A responsive, multi-user web interface for desktop, tablet and phone to monitor live data and change settings
-- Native integration with Home Assistant (MQTT Discovery), Domoticz, openHAB, Modbus and a REST API
+- A redesigned multi-user Web UI with a Dashboard for everyday control: essential vs all values, favorites, search and fault-code explanations
+- Native integration with Home Assistant (MQTT Discovery, including a firmware-update notification), Domoticz, openHAB, Modbus and a REST API
 - Reports EMS devices that go offline, so integrations can mark their entities as unavailable
 - Localized in 14 languages, and any device or sensor can be renamed
 - Simulates remote room thermostats
-- Add your own custom EMS entities, Commands and user-built modules
-- A Scheduler to run tasks on a timer or when values change, and Notifications to alert you to important events
-- Back up and restore your heating settings, such as set temperatures, heating curves and switch times
-- Secure by design: hashed passwords, API keys with read or read-and-write access, MQTT over TLS and limits on writes to the boiler
-- Signed firmware updates from the Web UI with automatic rollback, plus a Recovery mode for when things go wrong
-- A console over Serial/USB, Telnet or the Web UI for advanced operations and detailed monitoring
+- Profiles to run a set of writes in one go, custom EMS entities, Commands and user-built modules
+- A Scheduler for timed or value-based tasks, Alerts with thresholds (email, MQTT or webhook), and optional Spot Price automation from day-ahead energy prices
+- Back up and restore heating settings (set temperatures, heating curves, switch times) and system settings
+- Secure by design: hashed passwords, API keys with read or read-and-write access, write limits to protect the boiler, MQTT over TLS and signed official firmware
+- Signed firmware updates from the Web UI with automatic rollback, crash-dump download, and a Recovery mode for when things go wrong
+- A console over Serial/USB, Telnet or the Web UI System Log for advanced operations and detailed monitoring
 
 ## 🚀&nbsp; **Installing**
 
