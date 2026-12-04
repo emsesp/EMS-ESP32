@@ -32,6 +32,8 @@ A full list of breaking changes can be found in this [discussion](https://github
 20. **Values outside their range are refused.** A write with a number below the entity's minimum or above its maximum (including a custom min/max set in Customizations) is now refused with `out of range` instead of being sent to the boiler or thermostat. Check automations that write values. In read-only mode, raw write telegrams (`send` commands) are no longer sent either; only raw read requests are. Turning read-only mode off asks for your password.
 21. **Repeated and frequent writes are limited.** Writing the same value to the same entity again within a minute is skipped (the caller still gets OK), and more than 10 writes a minute to one entity, or 120 to all entities together, log a warning. Automations that write on every update keep working but send less to the boiler. This write protection is set in Application Settings next to read-only mode: the number of writes a minute, and whether writes over the limit are refused (HTTP 429, an MQTT error response or Modbus "server device busy"). Turning write protection off asks for your password.
 22. **MQTT no longer runs system commands by default, and ignores retained commands.** A new MQTT setting, "Commands received over MQTT", chooses between "Off, only read values", "Change values and run Commands" (the default) and "Everything, also system commands". Home Assistant only changes values, so it keeps working. Automations that publish to `system/...` topics, for example `system/restart`, `system/send` or `system/mqtt/enabled`, get "system commands over MQTT are turned off" until "Everything" is chosen, which asks for your password. A factory reset (`system/format`) and erasing the crash dump (`system/coredump`) are never accepted over MQTT. Commands published with the retain flag are ignored with a warning in the log, because the broker would send them again on every reconnect; publish them without retain.
+23. **Remote timeout is now in minutes**, not hours. If you had "Disable remote on missing room temperature" on, set the timeout again (default suggestion is 5 minutes). The feature stays off unless you turn it on.
+24. **`thermostat/hc*/remotetemp` is a normal number entity** with state feedback (was a write-only command). When remote emulation is off it shows `-1`. Automations that treated a missing/`null` value as "off" should use `-1` instead.
 
 ## Added
 
@@ -114,6 +116,8 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- `thermostat/hc*/remotetemp` is a stateful temperature number (Home Assistant gets state and command topics); `-1` turns remote room-temperature emulation off
+- remote timeout (Application Settings) is measured in minutes; default when enabled is 5 minutes
 - Recovery no longer starts the firmware after an upload; use Start on that partition when you are ready. Buttons are disabled while an upload is running
 - remove unused ccache from CI and PlatformIO (the wrap never reached the compilers)
 - Web UI i18n: typesafe-i18n `baseLocale` is English again (was Polish so call sites could pass case indexes for PL). A few English strings use dummy `{{…}}` plurals for that; the build no longer rewrites generated `i18n-util.ts` from `pl` to `en` [#695](https://github.com/emsesp/EMS-ESP32/issues/695)

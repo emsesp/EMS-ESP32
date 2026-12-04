@@ -28,9 +28,13 @@ class Thermostat : public EMSdevice {
     Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_id, const char * version, const char * name, uint8_t flags, uint8_t brand);
     class HeatingCircuit {
       public:
+        // -1.0 °C stored as *10: keeps the HA number entity active while remote emulation is off
+        static constexpr int16_t REMOTETEMP_OFF = -10;
+
         HeatingCircuit(const uint8_t hc_num, const uint8_t model)
             : hc_num_(hc_num)
-            , model_(model) {
+            , model_(model)
+            , remotetemp(REMOTETEMP_OFF) {
             memset(switchraw_, 0xFE, sizeof(switchraw_)); // 0xFE = byte not received yet; 0xFF time = unused point
         }
 
@@ -38,7 +42,7 @@ class Thermostat : public EMSdevice {
 
         int16_t  selTemp;
         int16_t  roomTemp;
-        int16_t  remotetemp; // for readback
+        int16_t  remotetemp; // *10 °C, REMOTETEMP_OFF when remote emulation is off
         uint8_t  remotehum;  // for readback
         uint8_t  tempautotemp;
         int8_t   cooltemp;

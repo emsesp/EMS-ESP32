@@ -127,7 +127,7 @@ let settings = {
   syslog_host: '192.168.1.8',
   syslog_port: 514,
   boiler_heatingoff: false,
-  remote_timeout: 24,
+  remote_timeout: 5,
   remote_timeout_en: false,
   shower_timer: true,
   shower_alert: false,

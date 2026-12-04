@@ -2693,7 +2693,7 @@ bool Thermostat::set_brightness(const char * value, const int8_t id) {
 }
 
 // thermostat/hc<x>/remotetemp
-// value of -1 to turn off
+// value of -1 (or out of 0..100) to turn off; HA number stays stateful at -1.0
 bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
     float f;
     if (!Helpers::value2temperature(value, f)) {
@@ -2705,29 +2705,32 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
         return false;
     }
 
+    int16_t bus_temp;
     if (f > 100 || f < 0) {
-        hc->remotetemp = EMS_VALUE_INT16_NOTSET;
+        hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
+        bus_temp       = EMS_VALUE_INT16_NOTSET;
     } else {
         hc->remotetemp = (int16_t)(f * 10);
+        bus_temp       = hc->remotetemp;
     }
 
     if (model() == EMSdevice::EMS_DEVICE_FLAG_JUNKERS && !has_flags(EMSdevice::EMS_DEVICE_FLAG_JUNKERS_OLD)) {
-        Roomctrl::set_remotetemp(Roomctrl::FB10, hc->hc(), hc->remotetemp); // FB10
+        Roomctrl::set_remotetemp(Roomctrl::FB10, hc->hc(), bus_temp); // FB10
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC35 || model() == EMSdevice::EMS_DEVICE_FLAG_RC30_N) {
-        Roomctrl::set_remotetemp(Roomctrl::RC20, hc->hc(), hc->remotetemp); // RC20
+        Roomctrl::set_remotetemp(Roomctrl::RC20, hc->hc(), bus_temp); // RC20
     } else if (isRC300() || model() == EMSdevice::EMS_DEVICE_FLAG_RC100) {
         if (hc->control == 1 || hc->control == 0) {
-            Roomctrl::set_remotetemp(Roomctrl::RC200, hc->hc(), hc->remotetemp);  // RC200
-        } else if (hc->control == 3) {                                            // RC100H(3)
-            Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), hc->remotetemp); // RC100H
-        } else if (hc->control == 2) {                                            // RC100(2)
-            Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), hc->remotetemp);  // RC100
+            Roomctrl::set_remotetemp(Roomctrl::RC200, hc->hc(), bus_temp);  // RC200
+        } else if (hc->control == 3) {                                      // RC100H(3)
+            Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), bus_temp); // RC100H
+        } else if (hc->control == 2) {                                      // RC100(2)
+            Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), bus_temp);  // RC100
         } else if (hc->control == 5) {
-            Roomctrl::set_remotetemp(Roomctrl::RC120RF, hc->hc(), hc->remotetemp);
+            Roomctrl::set_remotetemp(Roomctrl::RC120RF, hc->hc(), bus_temp);
         } else if (hc->control == 6) {
-            Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), hc->remotetemp);
+            Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), bus_temp);
         } else {
-            hc->remotetemp = EMS_VALUE_INT16_NOTSET;
+            hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
             Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET); // unknown remote set, switch off
             return false;
         }
@@ -2950,7 +2953,7 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
         if (Helpers::value2enum(value, ctrl, FL_(enum_control2))) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
-            if (hc->remotetemp != EMS_VALUE_INT16_NOTSET && ctrl > 0) {
+            if (hc->remotetemp >= 0 && ctrl > 0) {
                 if (ctrl == 2) {
                     Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), hc->remotetemp);
                 } else if (ctrl == 3) {
@@ -2960,8 +2963,8 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
                 } else if (ctrl == 6) {
                     Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), hc->remotetemp);
                 } else {
-                    hc->remotetemp = EMS_VALUE_INT16_NOTSET;
-                    Roomctrl::set_remotetemp(0, hc->hc(), hc->remotetemp);
+                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
+                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
                 }
             }
 
@@ -2971,12 +2974,12 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
         if (Helpers::value2enum(value, ctrl, FL_(enum_control3))) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
-            if (hc->remotetemp != EMS_VALUE_INT16_NOTSET && ctrl > 0) {
+            if (hc->remotetemp >= 0 && ctrl > 0) {
                 if (ctrl == 6) {
                     Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), hc->remotetemp);
                 } else {
-                    hc->remotetemp = EMS_VALUE_INT16_NOTSET;
-                    Roomctrl::set_remotetemp(0, hc->hc(), hc->remotetemp);
+                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
+                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
                 }
             }
 
@@ -2989,7 +2992,7 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
         if (Helpers::value2enum(value, ctrl, FL_(enum_control1))) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
-            if (hc->remotetemp != EMS_VALUE_INT16_NOTSET && ctrl > 0) {
+            if (hc->remotetemp >= 0 && ctrl > 0) {
                 if (ctrl == 1) {
                     Roomctrl::set_remotetemp(Roomctrl::RC200, hc->hc(), hc->remotetemp);
                 } else if (ctrl == 2) {
@@ -2997,8 +3000,8 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
                 } else if (ctrl == 3) {
                     Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), hc->remotetemp);
                 } else {
-                    hc->remotetemp = EMS_VALUE_INT16_NOTSET;
-                    Roomctrl::set_remotetemp(0, hc->hc(), hc->remotetemp);
+                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
+                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
                 }
 
                 // Roomctrl::set_remotetemp(ctrl == 1 ? Roomctrl::RC200 : ctrl == 3 ? Roomctrl::RC100H : Roomctrl::RC100, hc->hc(), hc->remotetemp);
@@ -6231,13 +6234,14 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
         if (device_id() == 0x10 || (model != EMSdevice::EMS_DEVICE_FLAG_RC100 && model != EMSdevice::EMS_DEVICE_FLAG_CR120)) {
             register_device_value(tag,
                                   &hc->remotetemp,
-                                  DeviceValueType::CMD,
+                                  DeviceValueType::INT16,
                                   DeviceValueNumOp::DV_NUMOP_DIV10,
                                   FL_(remotetemp),
                                   DeviceValueUOM::DEGREES,
                                   MAKE_CF_CB(set_remotetemp),
                                   -1,
                                   101);
+            hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF; // registration resets to NOTSET; keep HA number stateful
             register_device_value(tag, &hc->remotehum, DeviceValueType::CMD, FL_(remotehum), DeviceValueUOM::PERCENT, MAKE_CF_CB(set_remotehum), -1, 101);
         }
 
@@ -6500,13 +6504,14 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
             tag, &hc->vacreducemode, DeviceValueType::ENUM, FL_(enum_reducemode), FL_(vacreducemode), DeviceValueUOM::NONE, MAKE_CF_CB(set_vacreducemode));
         register_device_value(tag,
                               &hc->remotetemp,
-                              DeviceValueType::CMD,
+                              DeviceValueType::INT16,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(remotetemp),
                               DeviceValueUOM::DEGREES,
                               MAKE_CF_CB(set_remotetemp),
                               -1,
                               101);
+        hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF; // registration resets to NOTSET; keep HA number stateful
         register_device_value(tag, &hc->wwprio, DeviceValueType::BOOL, FL_(wwprio), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwprio));
         register_device_value(tag,
                               &hc->switchonoptimization,
@@ -6551,13 +6556,14 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
         register_device_value(tag, &hc->program, DeviceValueType::ENUM, FL_(enum_progMode4), FL_(program), DeviceValueUOM::NONE, MAKE_CF_CB(set_program));
         register_device_value(tag,
                               &hc->remotetemp,
-                              DeviceValueType::CMD,
+                              DeviceValueType::INT16,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(remotetemp),
                               DeviceValueUOM::DEGREES,
                               MAKE_CF_CB(set_remotetemp),
                               -1,
                               101);
+        hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF; // registration resets to NOTSET; keep HA number stateful
         register_device_value(tag, &hc->targetflowtemp, DeviceValueType::UINT8, FL_(targetflowtemp), DeviceValueUOM::DEGREES);
         register_device_value(tag, &hc->holidaymode, DeviceValueType::ENUM, FL_(enum_mode4), FL_(holidaymode), DeviceValueUOM::NONE, MAKE_CF_CB(set_holidaymode));
         register_device_value(tag,
