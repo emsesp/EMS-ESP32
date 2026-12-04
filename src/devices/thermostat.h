@@ -31,6 +31,7 @@ class Thermostat : public EMSdevice {
         HeatingCircuit(const uint8_t hc_num, const uint8_t model)
             : hc_num_(hc_num)
             , model_(model) {
+            memset(switchraw_, 0xFE, sizeof(switchraw_)); // 0xFE = byte not received yet; 0xFF time = unused point
         }
 
         ~HeatingCircuit() = default;
@@ -84,10 +85,14 @@ class Thermostat : public EMSdevice {
         uint8_t vacationmode;
         uint8_t wwprio;
         uint8_t fastHeatup;
-        char    holiday[22];
-        char    vacation[22];
-        char    switchtime1[16];
-        char    switchtime2[16];
+        char     holiday[22];
+        char     vacation[22];
+        char     switchtime1[64]; // one day of the RC300/UI800 program, or one RC35 point
+        char     switchtime2[16];
+        uint8_t  switchraw_[84]; // 7 days * 6 points * (mode, time). Time 0xFE until that byte arrives
+        uint8_t  switchday_       = 7; // 0-6 pinned day, 7 = today (Monday if the clock is not set)
+        uint16_t switch_type_     = 0; // telegram of the program currently fetched
+        bool     switch_absolute_ = false;
         uint8_t climate;
         uint8_t switchonoptimization;
         uint8_t statusbyte = EMS_VALUE_UINT8_NOTSET; // from RC300monitor, #3471
@@ -195,6 +200,8 @@ class Thermostat : public EMSdevice {
       public:
         DhwCircuit(const uint8_t offset)
             : dhw_num_(offset) {
+            memset(wwSwitchRaw_, 0xFE, sizeof(wwSwitchRaw_));
+            memset(wwCircRaw_, 0xFE, sizeof(wwCircRaw_));
         }
 
         ~DhwCircuit() = default;
@@ -214,8 +221,12 @@ class Thermostat : public EMSdevice {
         uint8_t wwOneTimeKey_;
         uint8_t wwProgMode_;
         uint8_t wwCircProg_;
-        char    wwSwitchTime_[20];
-        char    wwCircSwitchTime_[20];
+        char    wwSwitchTime_[64];
+        char    wwCircSwitchTime_[64];
+        uint8_t wwSwitchRaw_[84];
+        uint8_t wwCircRaw_[84];
+        uint8_t wwSwitchDay_     = 7; // 0-6 pinned day, 7 = today
+        uint8_t wwCircSwitchDay_ = 7;
         uint8_t wwDailyHeating_;
         uint8_t wwDailyHeatTime_;
         uint8_t wwWhenModeOff_;
@@ -479,6 +490,8 @@ class Thermostat : public EMSdevice {
     void process_CR11Monitor(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Monitor(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Set(const std::shared_ptr<const Telegram> & telegram);
+    void process_RC300Timer(const std::shared_ptr<const Telegram> & telegram);
+    void process_RC300wwTimer(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Set2(const std::shared_ptr<const Telegram> & telegram);
 
     void process_RC300Summer(const std::shared_ptr<const Telegram> & telegram);
@@ -522,6 +535,16 @@ class Thermostat : public EMSdevice {
     bool set_temperature_value(const char * value, const int8_t id, const uint8_t mode, bool relative = false);
     bool set_temperature(const float temperature, const uint8_t mode, const int8_t id);
     bool set_switchtime(const char * value, const uint16_t type_id, char * out, size_t len);
+    bool set_rc300_switchtime(const char * value, uint8_t * raw, char * text, size_t text_len, uint8_t & day_sel, bool absolute, uint16_t type_id);
+    void select_switchprog(const std::shared_ptr<HeatingCircuit> & hc);
+    uint16_t switchprog_typeid(uint8_t hc, uint8_t program, uint8_t mode) const;
+    bool     switchprog_hc(uint16_t type_id, uint8_t & hc_num, bool & absolute) const;
+    uint8_t  switch_day(uint8_t selected) const;
+    bool     store_switchraw(uint8_t * raw, const std::shared_ptr<const Telegram> & telegram) const;
+    bool     render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute) const;
+    bool     parse_switch_day(const char * s, uint8_t & day) const;
+    bool     parse_switch_time(const char * s, uint8_t & tim) const;
+    bool     parse_switch_mode(const char * s, bool absolute, uint8_t & mode, bool & clear) const;
 
     // set functions - these use the id/hc
     bool        set_mode(const char * value, const int8_t id);

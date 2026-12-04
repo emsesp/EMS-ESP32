@@ -214,6 +214,52 @@ bool Test::test(const std::string & cmd, int8_t id1, int8_t id2) {
         return true;
     }
 
+    // Buderus GB162 (#3503): factory max 46%, configured burner power 65%
+    if (cmd == "3503") {
+        EMSESP::logger().notice("Testing #3503 GB162 burner power limits...");
+        add_device(0x08, 115); // Buderus GB162 / UBA3.5
+
+        auto dump_limits = [](const char * label) {
+            for (const auto & emsdevice : EMSESP::emsdevices) {
+                if (!emsdevice || emsdevice->device_type() != EMSdevice::DeviceType::BOILER) {
+                    continue;
+                }
+                // /entities includes min/max even when the value is still unknown
+                JsonDocument doc;
+                JsonObject   json = doc.to<JsonObject>();
+                Command::call(emsdevice->device_type(), "entities", nullptr, true, -1, json);
+                for (JsonPair kv : json) {
+                    const char * id = kv.key().c_str();
+                    if (strcmp(id, "burnmaxpower") && strcmp(id, "selburnpow")) {
+                        continue;
+                    }
+                    JsonObject obj = kv.value().as<JsonObject>();
+                    int        ma  = obj["max"] | -1;
+                    Serial.printf("3503 %s %s max=%d\n", label, id, ma);
+                    if (strcmp(label, "after_factory") && ma >= 0 && ma < 65) {
+                        Serial.printf("3503 FAIL: %s %s max %d is below 65\n", label, id, ma);
+                    }
+                }
+            }
+        };
+
+        // UBAFactory 0x04 — offsets 4/5/6 = 25 kW, min 21%, max 46%
+        uart_telegram({0x08, 0x00, 0x04, 0x00, 0x04, 0xE2, 0x02, 0x40, 0x19, 0x15, 0x2E, 0x00, 0x00, 0x69, 0x6D,
+                       0x29, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x00, 0x19, 0x00});
+        dump_limits("after_factory");
+
+        // UBAParameters 0x16 — offset 2 = burnmaxpower 65% (selburnpow still unknown)
+        uart_telegram({0x08, 0x00, 0x16, 0x00, 0xFF, 0x5A, 0x41, 0x00, 0x06, 0xFA, 0x0A, 0x01, 0x05, 0x46, 0x1E, 0x01});
+        dump_limits("after_burnmax");
+
+        // UBAMonitorFast 0x18 — offset 3 = selburnpow 65%
+        uart_telegram({0x08, 0x00, 0x18, 0x00, 0x2A, 0x01, 0x89, 0x41, 0x00, 0x01, 0x01, 0x20, 0x60, 0x80, 0x00,
+                       0x02, 0x54, 0x01, 0x82, 0x00, 0x00, 0x0E, 0x30, 0x59, 0x00, 0xCC, 0x00, 0x00, 0x00});
+        dump_limits("after_selburn");
+
+        return true;
+    }
+
     if (cmd == "thermostat") {
         EMSESP::logger().notice("Adding thermostat...");
 
@@ -744,6 +790,11 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
         shell.invoke_command("exit");
         shell.invoke_command("call system settings");
         ok = true;
+    }
+
+    if (command == "3503") {
+        shell.printfln("Testing #3503 GB162 burner power limits...");
+        ok = test("3503");
     }
 
     if (command == "boiler") {

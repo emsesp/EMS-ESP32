@@ -12,7 +12,7 @@ import { toast } from 'components/toast';
 import { Loader } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { Me, VersionsResponse } from 'types';
-import type { RequiredChildrenProps } from 'utils';
+import { type RequiredChildrenProps, useIdleLogout } from 'utils';
 
 import { AuthenticationContext } from './context';
 
@@ -60,16 +60,26 @@ const Authentication: FC<RequiredChildrenProps> = ({ children }) => {
     }
   };
 
-  const signOut = (doRedirect: boolean) => {
-    AuthenticationApi.clearAccessToken();
-    clearTokenCache();
-    setMe(undefined);
-    setVersions(undefined);
-    setSystemName(undefined);
-    if (doRedirect) {
-      void navigate('/', { replace: true });
-    }
-  };
+  const signOut = useCallback(
+    (doRedirect: boolean) => {
+      AuthenticationApi.clearAccessToken();
+      clearTokenCache();
+      setMe(undefined);
+      setVersions(undefined);
+      setSystemName(undefined);
+      if (doRedirect) {
+        void navigate('/', { replace: true });
+      }
+    },
+    [navigate]
+  );
+
+  const onIdleLogout = useCallback(() => {
+    toast.info(LL.IDLE_LOGOUT());
+    signOut(true);
+  }, [LL, signOut]);
+
+  useIdleLogout(!!me, onIdleLogout);
 
   const refresh = useCallback(async () => {
     const accessToken = AuthenticationApi.getStorage().getItem(ACCESS_TOKEN);

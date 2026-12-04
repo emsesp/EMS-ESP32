@@ -5544,6 +5544,7 @@ uint8
 uint8
 | hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
+| hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
 int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
 int8
@@ -5573,6 +5574,8 @@ uint8
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
 uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
+| dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
+| dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
 
 ### CR11
 
@@ -6321,6 +6324,7 @@ uint8
 uint8
 | hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
+| hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
 int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
 int8
@@ -6350,6 +6354,8 @@ uint8
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
 uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
+| dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
+| dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
 
 ### RC100, CR10, Moduline 1000/1010
 
@@ -6496,6 +6502,7 @@ uint8
 uint8
 | hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
+| hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
 int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
 int8
@@ -6525,6 +6532,8 @@ uint8
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
 uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
+| dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
+| dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
 
 ### Comfort RF
 
@@ -6714,6 +6723,7 @@ uint8
 uint8
 | hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
+| hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
 int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
 int8
@@ -6743,6 +6753,8 @@ uint8
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
 uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
+| dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
+| dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
 
 ### ES72, RC20
 
@@ -8507,9 +8519,13 @@ uint8
 | inexhaust | indoor exhaust air | int16 | C | false | DEVICE_DATA | 3 | 1 | 1/10 |
 | ventinspeed | in blower speed | uint8 | % | false | DEVICE_DATA | 4 | 1 | 1 |
 | ventoutspeed | out blower speed | uint8 | % | false | DEVICE_DATA | 5 | 1 | 1 |
+| operatingtime | operating time | time | minutes | false | DEVICE_DATA | 21 | 2 | 1 |
+| filterremainingtime | filter remaining time | time | minutes | false | DEVICE_DATA | 23 | 2 | 1 |
 | ventmode | ventilation mode | enum |   | true | DEVICE_DATA | 6 | 1 | 1 |
 | airquality | air quality (voc) | uint16 |   | false | DEVICE_DATA | 7 | 1 | 1 |
 | airhumidity | relative air humidity | uint8 | % | false | DEVICE_DATA | 8 | 1 | 1 |
+| humiditycontrol | humidity control | enum |   | true | DEVICE_DATA | 25 | 1 | 1 |
+| airqualitycontrol | air quality control | enum |   | true | DEVICE_DATA | 26 | 1 | 1 |
 | bypass | bypass | boolean |   | true | DEVICE_DATA | 9 | 1 | 1 |
 | ventoutrpm | exhaust fan speed | uint16 |   | false | DEVICE_DATA | 10 | 1 | 1 |
 | ventinrpm | supply fan speed | uint16 |   | false | DEVICE_DATA | 11 | 1 | 1 |

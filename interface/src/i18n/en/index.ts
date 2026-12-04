@@ -17,6 +17,7 @@ const en: BaseTranslation = {
   EMS_BUS_SETTINGS: 'EMS Bus Settings',
   HELP: 'Help',
   LOGGED_IN: 'Logged in as {name}',
+  IDLE_LOGOUT: 'Signed out due to inactivity',
   PLEASE_SIGNIN: 'Please sign in to continue',
   UPLOAD_SUCCESSFUL: 'Upload Successful',
   DOWNLOAD_SUCCESSFUL: 'Download Successful',

@@ -17,6 +17,7 @@ const hu: Translation = {
   EMS_BUS_SETTINGS: 'EMS busz beállításai',
   HELP: 'Súgó',
   LOGGED_IN: 'Bejelentkezett: {name}', // DeepL
+  IDLE_LOGOUT: 'Kijelentkeztetve inaktivitás miatt', // DeepL
   PLEASE_SIGNIN: 'Kérjük, jelentkezzen be a folytatáshoz', // DeepL
   UPLOAD_SUCCESSFUL: 'A feltöltés sikeresen megtörtént', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Sikeres letöltés',

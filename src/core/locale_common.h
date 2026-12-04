@@ -235,6 +235,7 @@ MAKE_NOTRANSLATION(L4, "L4")
 MAKE_NOTRANSLATION(tpl_datetime, "NTP | dd.mm.yyyy-hh:mm:ss-day(0-6)-dst(0/1)")
 MAKE_NOTRANSLATION(tpl_switchtime, "<nn> [ not_set | day hh:mm on|off ]")
 MAKE_NOTRANSLATION(tpl_switchtime1, "<nn> [ not_set | day hh:mm Tn ]")
+MAKE_NOTRANSLATION(tpl_switchtime_rc300, "<day|0-6> | <day> <0-5> <hh:mm> <off|eco|eco+|comfort|on|°C> | <day> <0-5> not_set")
 MAKE_NOTRANSLATION(tpl_holidays, "dd.mm.yyyy-dd.mm.yyyy")
 MAKE_NOTRANSLATION(tpl_date, "dd.mm.yyyy")
 MAKE_NOTRANSLATION(tpl_input, "<inv>[<evu1><evu2><evu3><comp><aux><cool><heat><dhw><pv>]")
@@ -385,6 +386,7 @@ MAKE_ENUM(enum_control2, FL_(off), FL_(dash), FL_(rc100), FL_(rc100h), FL_(dash)
 MAKE_ENUM(enum_control3, FL_(off), FL_(dash), FL_(cr10), FL_(cr10h), FL_(dash), FL_(cr20rf), FL_(rt800), FL_(single)) // UI800
 
 MAKE_ENUM(enum_switchmode, FL_(off), FL_(eco), FL_(comfort), FL_(heat))
+MAKE_ENUM(enum_switchlevel, FL_(off), FL_(eco), FL_(ecoplus), FL_(comfort)) // UI800/RC300 switch point, raw 0-3. 0xFF is on
 MAKE_ENUM(enum_switchProgMode, FL_(level), FL_(absolute))
 
 MAKE_ENUM(enum_dayOfWeek, FL_(day_mo), FL_(day_tu), FL_(day_we), FL_(day_th), FL_(day_fr), FL_(day_sa), FL_(day_su), FL_(all))

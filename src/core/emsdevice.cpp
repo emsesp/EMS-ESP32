@@ -997,6 +997,39 @@ void EMSdevice::extend_minmax(const void * value_p, int32_t value, int32_t ceili
     }
 }
 
+// Give both entities the higher of their register maxima. Used when two related
+// percent settings must stay in sync (e.g. burnmaxpower / selburnpow). #3503
+void EMSdevice::harmonize_max(const void * value_a, const void * value_b) {
+    DeviceValue * dva = nullptr;
+    DeviceValue * dvb = nullptr;
+    for (auto & dv : devicevalues_) {
+        if (dv.value_p == value_a) {
+            dva = &dv;
+        } else if (dv.value_p == value_b) {
+            dvb = &dv;
+        }
+    }
+
+    if (!dva || !dvb) {
+        return;
+    }
+
+    // Entities with no register limits (0/0) use type defaults; leave them alone
+    if ((dva->min == 0 && dva->max == 0) || (dvb->min == 0 && dvb->max == 0)) {
+        return;
+    }
+
+    uint32_t peak = dva->max > dvb->max ? dva->max : dvb->max;
+    if (dva->max != peak) {
+        dva->max = peak;
+        dva->remove_state(DeviceValueState::DV_HA_CONFIG_CREATED);
+    }
+    if (dvb->max != peak) {
+        dvb->max = peak;
+        dvb->remove_state(DeviceValueState::DV_HA_CONFIG_CREATED);
+    }
+}
+
 // publish a single value on change
 void EMSdevice::publish_value(void * value_p) const {
     // if (!Mqtt::publish_single() || value_p == nullptr) {
@@ -2418,7 +2451,10 @@ bool EMSdevice::generate_values(JsonObject output, const int8_t tag_filter, cons
                             dv.min = v;
                             dv.remove_state(DeviceValueState::DV_HA_CONFIG_CREATED);
                         } else if (v > 0 && (uint32_t)v > eff_max && !max_custom) {
-                            dv.max = v;
+                            // Percent settings open to 100 when a reading exceeds the register max
+                            // (same rule as Boiler::fit_power_range), not only to the reading.
+                            int32_t raised = (dv.uom == DeviceValueUOM::PERCENT && v <= 100) ? 100 : v;
+                            dv.max         = static_cast<uint32_t>(raised);
                             dv.remove_state(DeviceValueState::DV_HA_CONFIG_CREATED);
                         }
                     }

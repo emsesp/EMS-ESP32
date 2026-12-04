@@ -17,6 +17,7 @@ const tr: Translation = {
   EMS_BUS_SETTINGS: 'EMS Hattı Ayarları',
   HELP: 'Yardım',
   LOGGED_IN: '{name} olarak oturum açıldı', // DeepL
+  IDLE_LOGOUT: 'Hareketsizlik nedeniyle oturum kapatıldı', // DeepL
   PLEASE_SIGNIN: 'Devam etmek için lütfen oturum açın', // DeepL
   UPLOAD_SUCCESSFUL: 'Yükleme başarıyla tamamlandı', // DeepL
   DOWNLOAD_SUCCESSFUL: 'İndirme işlemi başarılı', // DeepL

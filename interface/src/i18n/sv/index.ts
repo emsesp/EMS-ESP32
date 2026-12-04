@@ -17,6 +17,7 @@ const sv: Translation = {
   EMS_BUS_SETTINGS: 'EMS-bussinställningar',
   HELP: 'Hjälp',
   LOGGED_IN: 'Inloggad som {name}',
+  IDLE_LOGOUT: 'Utloggad på grund av inaktivitet', // DeepL
   PLEASE_SIGNIN: 'Logga in för att fortsätta', // DeepL
   UPLOAD_SUCCESSFUL: 'Uppladdningen lyckades', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Ladda ner framgångsrikt', // DeepL

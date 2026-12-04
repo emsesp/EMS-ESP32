@@ -1428,9 +1428,7 @@ void Boiler::check_active() {
 }
 
 // A reading above the factory ceiling means that ceiling is not enforced.
-// Open a percent setting to 100, or to the reading when the boiler already goes past 100.
-// burnMaxPower and selBurnPow share that ceiling: raising one raises the other, even when
-// the other entity has no reading yet (otherwise HA keeps max 46 for selburnpow). #3503
+// Open a percent setting to 100, or to the reading when the boiler already goes past 100. #3503
 void Boiler::fit_power_range(uint8_t & value) {
     if (!Helpers::hasValue(value)) {
         return;
@@ -1438,10 +1436,24 @@ void Boiler::fit_power_range(uint8_t & value) {
 
     extend_minmax(&value, value, 100);
 
+    // burnMaxPower and selBurnPow share the ceiling: either reading opens both.
     if (&value == &burnMaxPower_ || &value == &selBurnPow_) {
-        extend_minmax(&burnMaxPower_, value, 100);
-        extend_minmax(&selBurnPow_, value, 100);
+        sync_burner_power_limits();
     }
+}
+
+// Keep burnMaxPower and selBurnPow on the same ceiling.
+// Raise either from a reading above the factory max, then copy the higher
+// register max onto the other so they cannot diverge (GB162: burnmaxpower
+// already 21–100 while selburnpow stayed at 0–46 with value 65). #3503
+void Boiler::sync_burner_power_limits() {
+    if (Helpers::hasValue(burnMaxPower_)) {
+        extend_minmax(&burnMaxPower_, burnMaxPower_, 100);
+    }
+    if (Helpers::hasValue(selBurnPow_)) {
+        extend_minmax(&selBurnPow_, selBurnPow_, 100);
+    }
+    harmonize_max(&burnMaxPower_, &selBurnPow_);
 }
 
 // 0x04
@@ -1504,9 +1516,8 @@ void Boiler::process_UBAFactory(const std::shared_ptr<const Telegram> & telegram
         set_minmax(&wwMaxPower_, ww_min, ww_max);
         set_minmax(&selBurnPow_, 0, sel_max);
 
-        // A late 0x04 must not clamp a range already opened by a power reading
-        fit_power_range(burnMaxPower_);
-        fit_power_range(selBurnPow_);
+        // Equalise burn/sel if a prior reading already opened one of them past the factory max
+        sync_burner_power_limits();
         fit_power_range(wwMaxPower_);
     }
 }

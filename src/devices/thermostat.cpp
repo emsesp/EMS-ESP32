@@ -18,6 +18,8 @@
 
 #include "thermostat.h"
 
+#include <ctime>
+
 namespace emsesp {
 
 REGISTER_FACTORY(Thermostat, EMSdevice::DeviceType::THERMOSTAT);
@@ -29,8 +31,8 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
     // pre-size containers; max in-code counts are ~78 telegrams / ~332 values
     // but real per-instance counts after flag-discriminated branches are
     // ~40-60 telegrams / ~150-220 values. Reserve generously to avoid realloc.
-    reserve_telegram_functions(64);
-    reserve_device_values(220);
+    reserve_telegram_functions(96);
+    reserve_device_values(256);
 
     // RF remote sensor seen at 0x40, maybe this is also for different hc with id 0x40 - 0x47? emsesp.cpp maps only 0x40
     if (device_id >= 0x40 && device_id <= 0x47) {
@@ -233,6 +235,19 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
         }
         register_telegram_type(0x614, "RCauxHeaterMode", true, MAKE_PF_CB(process_auxHeaterMode));
         register_telegram_type(0x67B, "RC300Pool", true, MAKE_PF_CB(process_RC300Pool), 2);
+
+        // weekly switch program, 84 bytes: 7 days * 6 points * (mode, time). #3520 #1594
+        // program A/B and level/absolute pick which telegram is fetched; the others are only decoded if they match
+        if (isRC300()) {
+            for (uint8_t i = 0; i < 4; i++) {
+                register_telegram_type(0x02C3 + i, "RC300Timer", false, MAKE_PF_CB(process_RC300Timer), 84);
+                register_telegram_type(0x0449 + i, "RC300TimerB", false, MAKE_PF_CB(process_RC300Timer), 84);
+                register_telegram_type(0x0683 + i, "RC300TimerAbs", false, MAKE_PF_CB(process_RC300Timer), 84);
+                register_telegram_type(0x068D + i, "RC300TimerBAbs", false, MAKE_PF_CB(process_RC300Timer), 84);
+            }
+            register_telegram_type(0x02FF, "RC300WWTimer", true, MAKE_PF_CB(process_RC300wwTimer), 84);
+            register_telegram_type(0x0309, "RC300CircTimer", true, MAKE_PF_CB(process_RC300wwTimer), 84);
+        }
 
         // read first three error-history records on start (only published on errors) - #3475
         EMSESP::send_read_request(0xC0, device_id, 0, 20);
@@ -459,6 +474,10 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
     // otherwise create a new object and add it
     for (const auto & heating_circuit : heating_circuits_) {
         if (heating_circuit->hc_num() == hc_num) {
+            // a circuit can exist before its program is chosen (the test build creates hc1 up front)
+            if (isRC300() && heating_circuit->switch_type_ == 0) {
+                select_switchprog(heating_circuit);
+            }
             return heating_circuit;
         }
     }
@@ -526,6 +545,10 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
 
     if (hp_typeids.size()) {
         toggle_fetch(hp_typeids[hc_num - 1], toggle_);
+    }
+
+    if (isRC300()) {
+        select_switchprog(new_hc);
     }
 
     return new_hc; // return back point to new HC object
@@ -1324,6 +1347,223 @@ void Thermostat::process_RC300Set(const std::shared_ptr<const Telegram> & telegr
     has_update(telegram, hc->boost, 23);
     has_update(telegram, hc->boosttime, 24);
     has_update(telegram, hc->cooling, 28);
+
+    // program (offset 11) and switchprogmode (offset 19) choose the switch-program telegram
+    select_switchprog(hc);
+}
+
+// program A level 0x02C3, program B level 0x0449, absolute temps 0x0683 / 0x068D, one id per hc. #1594
+uint16_t Thermostat::switchprog_typeid(uint8_t hc, uint8_t program, uint8_t mode) const {
+    if (hc > 3) {
+        return 0;
+    }
+
+    if (program > 1) {
+        program = 0;
+    }
+
+    if (mode > 1) {
+        mode = 0;
+    }
+
+    if (program == 0) {
+        return (mode ? 0x0683 : 0x02C3) + hc;
+    }
+
+    return (mode ? 0x068D : 0x0449) + hc;
+}
+
+// hc_num is 1-based. absolute is the temperature program (switchprogmode), not the level program
+bool Thermostat::switchprog_hc(uint16_t type_id, uint8_t & hc_num, bool & absolute) const {
+    uint16_t base = 0;
+    absolute      = false;
+    if (type_id >= 0x02C3 && type_id <= 0x02C6) {
+        base = 0x02C3;
+    } else if (type_id >= 0x0449 && type_id <= 0x044C) {
+        base = 0x0449;
+    } else if (type_id >= 0x0683 && type_id <= 0x0686) {
+        base     = 0x0683;
+        absolute = true;
+    } else if (type_id >= 0x068D && type_id <= 0x0690) {
+        base     = 0x068D;
+        absolute = true;
+    } else {
+        return false;
+    }
+
+    hc_num = static_cast<uint8_t>(type_id - base) + 1;
+    return true;
+}
+
+// fetch only the program that is selected. A change drops the previous days
+void Thermostat::select_switchprog(const std::shared_ptr<HeatingCircuit> & hc) {
+    if (hc == nullptr || hc->hc() > 3) {
+        return;
+    }
+
+    uint8_t  program = Helpers::hasValue(hc->program) ? hc->program : 0;
+    uint8_t  mode    = Helpers::hasValue(hc->switchProgMode) ? hc->switchProgMode : 0;
+    uint16_t type_id = switchprog_typeid(hc->hc(), program, mode);
+    if (type_id == 0 || type_id == hc->switch_type_) {
+        return;
+    }
+
+    if (hc->switch_type_) {
+        toggle_fetch(hc->switch_type_, false);
+    }
+
+    memset(hc->switchraw_, 0xFE, sizeof(hc->switchraw_));
+    hc->switch_absolute_ = (mode == 1);
+    hc->switch_type_     = type_id;
+    has_update(hc->switchtime1, "", sizeof(hc->switchtime1));
+    toggle_fetch(type_id, true);
+}
+
+// 0-6 stays, 7 follows the clock (Monday = 0). Monday until the clock is set
+uint8_t Thermostat::switch_day(uint8_t selected) const {
+    if (selected < 7) {
+        return selected;
+    }
+
+    time_t    now = time(nullptr);
+    struct tm t {};
+    if (now > 1700000000 && localtime_r(&now, &t) != nullptr) {
+        return (t.tm_wday + 6) % 7;
+    }
+
+    return 0;
+}
+
+bool Thermostat::store_switchraw(uint8_t * raw, const std::shared_ptr<const Telegram> & telegram) const {
+    if (telegram->offset >= 84 || telegram->message_length == 0) {
+        return false;
+    }
+
+    uint8_t len = telegram->message_length;
+    if (telegram->offset + len > 84) {
+        len = 84 - telegram->offset;
+    }
+
+    memcpy(raw + telegram->offset, telegram->message_data, len);
+    return true;
+}
+
+// one day, short enough for the 55-character value shown in the API, Web UI and MQTT
+bool Thermostat::render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute) const {
+    if (out == nullptr || len < 12 || day > 6) {
+        return false;
+    }
+
+    const uint8_t * p        = raw + (day * 12);
+    bool            received = false;
+    for (uint8_t i = 0; i < 6; i++) {
+        if (p[(i * 2) + 1] != 0xFE) {
+            received = true;
+        }
+    }
+
+    if (!received) {
+        return false;
+    }
+
+    const char * sday = FL_(enum_dayOfWeek)[day][0];
+    char         full[96];
+    char         compact[64];
+    size_t       nf   = snprintf(full, sizeof(full), "%s", sday);
+    size_t       nc   = snprintf(compact, sizeof(compact), "%s", sday);
+    bool         any  = false;
+    const char * abbr[] = {"o", "e", "+", "c"};
+
+    for (uint8_t i = 0; i < 6; i++) {
+        uint8_t mode = p[i * 2];
+        uint8_t tim  = p[(i * 2) + 1];
+        if (tim == 0xFE || tim == 0xFF || tim > 0x60) {
+            continue;
+        }
+
+        char mode_full[12];
+        char mode_short[8];
+        if (absolute) {
+            snprintf(mode_full, sizeof(mode_full), "%d.%d", mode / 2, (mode & 1) ? 5 : 0);
+            strlcpy(mode_short, mode_full, sizeof(mode_short));
+        } else if (mode == 0xFF) {
+            strlcpy(mode_full, FL_(on)[0], sizeof(mode_full));
+            strlcpy(mode_short, "n", sizeof(mode_short));
+        } else if (mode <= 3) {
+            strlcpy(mode_full, FL_(enum_switchlevel)[mode][0], sizeof(mode_full));
+            strlcpy(mode_short, abbr[mode], sizeof(mode_short));
+        } else {
+            snprintf(mode_full, sizeof(mode_full), "%02X", mode);
+            strlcpy(mode_short, mode_full, sizeof(mode_short));
+        }
+
+        if (nf + 20 < sizeof(full)) {
+            nf += snprintf(full + nf, sizeof(full) - nf, "%s%02d:%02d %s", any ? ", " : " ", tim / 4, (tim % 4) * 15, mode_full);
+        }
+
+        if (nc + 12 < sizeof(compact)) {
+            nc += snprintf(compact + nc, sizeof(compact) - nc, " %02d:%02d%s", tim / 4, (tim % 4) * 15, mode_short);
+        }
+
+        any = true;
+    }
+
+    if (!any) {
+        snprintf(out, len, "%s not_set", sday);
+        return true;
+    }
+
+    const char * chosen = (strlen(full) < 55) ? full : compact;
+    strlcpy(out, chosen, len);
+    return out[0] != '\0';
+}
+
+// UI800/CS6800i (and the same RC300 ids): each point is [mode or temperature][time].
+// time is 15-minute steps, 0x00 = 00:00 .. 0x60 = 24:00, 0xFF = point not used.
+// The read arrives in blocks, so only the offset says where a byte belongs. #3520
+void Thermostat::process_RC300Timer(const std::shared_ptr<const Telegram> & telegram) {
+    uint8_t hc_num   = 0;
+    bool    absolute = false;
+    if (!switchprog_hc(telegram->type_id, hc_num, absolute)) {
+        return;
+    }
+
+    auto hc = heating_circuit(hc_num);
+    if (hc == nullptr || telegram->type_id != hc->switch_type_) {
+        return;
+    }
+
+    if (!store_switchraw(hc->switchraw_, telegram)) {
+        return;
+    }
+
+    hc->switch_absolute_ = absolute;
+    char text[sizeof(hc->switchtime1)];
+    if (render_switchday(text, sizeof(text), hc->switchraw_, switch_day(hc->switchday_), absolute)) {
+        has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
+    }
+}
+
+// 0x02FF hot water, 0x0309 circulation. Same 84-byte layout, levels only
+void Thermostat::process_RC300wwTimer(const std::shared_ptr<const Telegram> & telegram) {
+    auto dhw = dhw_circuit(0, true);
+    if (dhw == nullptr) {
+        return;
+    }
+
+    const bool circ = telegram->type_id == 0x0309;
+    uint8_t *  raw  = circ ? dhw->wwCircRaw_ : dhw->wwSwitchRaw_;
+    char *     text = circ ? dhw->wwCircSwitchTime_ : dhw->wwSwitchTime_;
+    size_t     len  = circ ? sizeof(dhw->wwCircSwitchTime_) : sizeof(dhw->wwSwitchTime_);
+    uint8_t    day  = switch_day(circ ? dhw->wwCircSwitchDay_ : dhw->wwSwitchDay_);
+    if (!store_switchraw(raw, telegram)) {
+        return;
+    }
+
+    char shown[64];
+    if (render_switchday(shown, sizeof(shown), raw, day, false)) {
+        has_update(text, shown, len);
+    }
 }
 
 // types 0x2AF ff
@@ -4434,11 +4674,186 @@ bool Thermostat::set_switchtime(const char * value, const uint16_t type_id, char
     return true;
 }
 
+bool Thermostat::parse_switch_day(const char * s, uint8_t & day) const {
+    if (s == nullptr || s[0] == '\0') {
+        return false;
+    }
+
+    if (s[1] == '\0' && s[0] >= '0' && s[0] <= '6') {
+        day = s[0] - '0';
+        return true;
+    }
+
+    return Helpers::value2enum(s, day, FL_(enum_dayOfWeek)) && day < 7;
+}
+
+bool Thermostat::parse_switch_time(const char * s, uint8_t & tim) const {
+    if (s == nullptr || strlen(s) != 5 || s[2] != ':') {
+        return false;
+    }
+
+    if (s[0] < '0' || s[0] > '9' || s[1] < '0' || s[1] > '9' || s[3] < '0' || s[3] > '9' || s[4] < '0' || s[4] > '9') {
+        return false;
+    }
+
+    int hours   = ((s[0] - '0') * 10) + (s[1] - '0');
+    int minutes = ((s[3] - '0') * 10) + (s[4] - '0');
+    if (hours > 24 || minutes > 59 || (minutes % 15) != 0 || (hours == 24 && minutes != 0)) {
+        return false;
+    }
+
+    tim = static_cast<uint8_t>((hours * 4) + (minutes / 15));
+    return tim <= 0x60;
+}
+
+bool Thermostat::parse_switch_mode(const char * s, bool absolute, uint8_t & mode, bool & clear) const {
+    clear = false;
+    if (s == nullptr || s[0] == '\0') {
+        return false;
+    }
+
+    if (strncmp(s, "not_set", 7) == 0) {
+        clear = true;
+        return true;
+    }
+
+    if (absolute) {
+        float temp = 0;
+        if (!Helpers::value2float(s, temp)) {
+            return false;
+        }
+
+        int raw = static_cast<int>((temp * 2.0f) + (temp >= 0 ? 0.5f : -0.5f));
+        if (raw < 0 || raw > 60) { // 0 .. 30°C, same range as the manual setpoint
+            return false;
+        }
+
+        mode = static_cast<uint8_t>(raw);
+        return true;
+    }
+
+    if (Helpers::value2enum(s, mode, FL_(enum_switchlevel))) {
+        return true;
+    }
+
+    std::string lower = Helpers::toLower(s);
+    if (lower == "on" || lower == Helpers::toLower(Helpers::translated_word(FL_(on)))) {
+        mode = 0xFF;
+        return true;
+    }
+
+    return false;
+}
+
+// show one day, or write one point, of an RC300/UI800 switch program
+bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * text, size_t text_len, uint8_t & day_sel, bool absolute, uint16_t type_id) {
+    if (value == nullptr || raw == nullptr || text == nullptr) {
+        return false;
+    }
+
+    uint8_t day   = 0;
+    uint8_t no    = 0;
+    uint8_t mode  = 0;
+    uint8_t tim   = 0;
+    bool    clear = false;
+    bool    write = false;
+
+    if (value[0] == '{') {
+        JsonDocument         doc;
+        DeserializationError error = deserializeJson(doc, value);
+        if (error || !doc["day"].is<const char *>()) {
+            return false;
+        }
+
+        if (!parse_switch_day(doc["day"], day)) {
+            return false;
+        }
+
+        if (doc["no"].is<int>()) {
+            int n = doc["no"];
+            if (n < 0 || n > 5 || !doc["mode"].is<const char *>()) {
+                return false;
+            }
+
+            no = static_cast<uint8_t>(n);
+            if (!parse_switch_mode(doc["mode"], absolute, mode, clear)) {
+                return false;
+            }
+
+            if (!clear) {
+                if (!doc["time"].is<const char *>() || !parse_switch_time(doc["time"], tim)) {
+                    return false;
+                }
+            }
+
+            write = true;
+        }
+    } else if (value[0] != '\0') {
+        char        buf[64];
+        const char * tok[4] = {nullptr, nullptr, nullptr, nullptr};
+        strlcpy(buf, value, sizeof(buf));
+        uint8_t ntok = 0;
+        for (char * p = strtok(buf, " "); p != nullptr && ntok < 4; p = strtok(nullptr, " ")) {
+            tok[ntok++] = p;
+        }
+
+        if (ntok == 0 || !parse_switch_day(tok[0], day)) {
+            return false;
+        }
+
+        if (ntok == 1) {
+            write = false;
+        } else if (ntok == 3 && tok[1][0] >= '0' && tok[1][0] <= '5' && tok[1][1] == '\0') {
+            no = tok[1][0] - '0';
+            if (!parse_switch_mode(tok[2], absolute, mode, clear) || !clear) {
+                return false; // "mo 0 not_set"
+            }
+
+            write = true;
+        } else if (ntok == 4 && tok[1][0] >= '0' && tok[1][0] <= '5' && tok[1][1] == '\0') {
+            no = tok[1][0] - '0';
+            if (!parse_switch_time(tok[2], tim) || !parse_switch_mode(tok[3], absolute, mode, clear) || clear) {
+                return false;
+            }
+
+            write = true;
+        } else {
+            return false;
+        }
+    }
+
+    if (write) {
+        uint8_t data[2]  = {clear ? static_cast<uint8_t>(0x03) : mode, clear ? static_cast<uint8_t>(0xFF) : tim};
+        uint8_t offset   = static_cast<uint8_t>((day * 12) + (no * 2));
+        raw[offset]      = data[0];
+        raw[offset + 1]  = data[1];
+        day_sel          = day;
+        write_command(type_id, offset, data, 2, type_id);
+    } else if (value[0] != '\0') {
+        day_sel = day;
+    }
+
+    char shown[64];
+    if (render_switchday(shown, sizeof(shown), raw, switch_day(day_sel), absolute)) {
+        has_update(text, shown, text_len);
+    }
+
+    return true;
+}
+
 // set switchtime for own1 program
 bool Thermostat::set_switchtime1(const char * value, const int8_t id) {
     auto hc = heating_circuit(id);
     if (hc == nullptr) {
         return false;
+    }
+
+    if (isRC300()) {
+        if (hc->switch_type_ == 0) {
+            return false;
+        }
+
+        return set_rc300_switchtime(value, hc->switchraw_, hc->switchtime1, sizeof(hc->switchtime1), hc->switchday_, hc->switch_absolute_, hc->switch_type_);
     }
 
     char out[sizeof(hc->switchtime1)] = {'\0'};
@@ -4481,6 +4896,10 @@ bool Thermostat::set_wwCircSwitchTime(const char * value, const int8_t id) {
         return false;
     }
 
+    if (isRC300()) {
+        return set_rc300_switchtime(value, dhw->wwCircRaw_, dhw->wwCircSwitchTime_, sizeof(dhw->wwCircSwitchTime_), dhw->wwCircSwitchDay_, false, 0x0309);
+    }
+
     char out[sizeof(dhw->wwCircSwitchTime_)] = {'\0'};
 
     if (set_switchtime(value, 0x39, out, sizeof(out))) {
@@ -4499,6 +4918,10 @@ bool Thermostat::set_wwSwitchTime(const char * value, const int8_t id) {
     auto dhw = dhw_circuit(id2dhw(id));
     if (dhw == nullptr) {
         return false;
+    }
+
+    if (isRC300()) {
+        return set_rc300_switchtime(value, dhw->wwSwitchRaw_, dhw->wwSwitchTime_, sizeof(dhw->wwSwitchTime_), dhw->wwSwitchDay_, false, 0x02FF);
     }
 
     char out[sizeof(dhw->wwSwitchTime_)] = {'\0'};
@@ -5846,6 +6269,16 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
                               FL_(switchProgMode),
                               DeviceValueUOM::NONE,
                               MAKE_CF_CB(set_switchProgMode));
+        if (isRC300()) {
+            // one day of the weekly program. Send the day name to show another day. #3520
+            register_device_value(tag,
+                                  &hc->switchtime1,
+                                  DeviceValueType::STRING,
+                                  FL_(tpl_switchtime_rc300),
+                                  FL_(switchtime),
+                                  DeviceValueUOM::NONE,
+                                  MAKE_CF_CB(set_switchtime1));
+        }
 
         register_device_value(tag,
                               &hc->redThreshold,
@@ -6285,6 +6718,22 @@ void Thermostat::register_device_values_dhw(std::shared_ptr<Thermostat::DhwCircu
                               MAKE_CF_CB(set_wwDailyHeatTime),
                               0,
                               1431);
+        if (isRC300()) {
+            register_device_value(tag,
+                                  &dhw->wwSwitchTime_,
+                                  DeviceValueType::STRING,
+                                  FL_(tpl_switchtime_rc300),
+                                  FL_(switchtime),
+                                  DeviceValueUOM::NONE,
+                                  MAKE_CF_CB(set_wwSwitchTime));
+            register_device_value(tag,
+                                  &dhw->wwCircSwitchTime_,
+                                  DeviceValueType::STRING,
+                                  FL_(tpl_switchtime_rc300),
+                                  FL_(wwcircswitchtime),
+                                  DeviceValueUOM::NONE,
+                                  MAKE_CF_CB(set_wwCircSwitchTime));
+        }
         break;
     case EMSdevice::EMS_DEVICE_FLAG_RC10:
         register_device_value(tag, &dhw->wwMode_, DeviceValueType::ENUM, FL_(enum_wwMode3), FL_(wwMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwmode));

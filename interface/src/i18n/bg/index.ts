@@ -17,6 +17,7 @@ const bg: Translation = {
   EMS_BUS_SETTINGS: 'Настройки на EMS шината',
   HELP: 'Помощ',
   LOGGED_IN: 'Влезли сте като {name}',
+  IDLE_LOGOUT: 'Излезли сте поради липса на активност', // DeepL
   PLEASE_SIGNIN: 'Моля, влезте, за да продължите',
   UPLOAD_SUCCESSFUL: 'Качването е успешно',
   DOWNLOAD_SUCCESSFUL: 'Изтеглянето е успешно',

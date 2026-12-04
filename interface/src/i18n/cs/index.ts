@@ -17,6 +17,7 @@ const cs: Translation = {
   EMS_BUS_SETTINGS: 'Nastavení sběrnice EMS',
   HELP: 'Nápověda',
   LOGGED_IN: 'Přihlášen jako {name}',
+  IDLE_LOGOUT: 'Odhlášeno z důvodu nečinnosti', // DeepL
   PLEASE_SIGNIN: 'Přihlaste se, prosím, abyste mohli pokračovat', // DeepL
   UPLOAD_SUCCESSFUL: 'Nahrání proběhlo úspěšně', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Stáhnout úspěšně', // DeepL
