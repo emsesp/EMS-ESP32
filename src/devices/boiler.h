@@ -268,7 +268,7 @@ class Boiler : public EMSdevice {
     struct {
         uint8_t state;
         // must start empty: 0x0486 is fetched in fragments with holes, and unread
-        // digits keep the previous char — uninitialized heap can look like '1' (#3476)
+        // digits keep the previous char - uninitialized heap can look like '1' (#3476)
         char option[16] = {};
     } hpInput[4];
 

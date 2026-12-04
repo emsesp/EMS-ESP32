@@ -4,10 +4,14 @@ import type { InternalRuleItem } from 'validators/schema';
 import { IP_OR_HOSTNAME_VALIDATOR, required } from 'validators/shared';
 
 import type {
+  AlertItem,
   AnalogSensor,
   CommandItem,
   DeviceValue,
   EntityItem,
+  ProfileItem,
+  ProfileStep,
+  ScenarioItem,
   ScheduleItem,
   Settings,
   TemperatureSensor
@@ -265,6 +269,80 @@ export const commandItemValidation = (
         })
       }
     ]
+  });
+
+export const uniqueProfileNameValidator = (
+  profiles: ProfileItem[],
+  originalName?: string
+) => createUniqueNameValidator(profiles, originalName);
+
+export const profileItemValidation = (
+  profiles: ProfileItem[],
+  originalName?: string
+) =>
+  new Schema({
+    name: [
+      required(),
+      namePattern(1),
+      uniqueProfileNameValidator(profiles, originalName)
+    ],
+    steps: [
+      {
+        validator(
+          _rule: InternalRuleItem,
+          steps: ProfileStep[],
+          callback: (error?: string) => void
+        ) {
+          if (!steps?.length) {
+            callback(vLL().V_REQUIRED());
+            return;
+          }
+          if (steps.length > 8) {
+            callback(vLL().V_CHARS({ min: 1, max: 8 }));
+            return;
+          }
+          if (steps.some((s) => !s.cmd?.trim())) {
+            callback(vLL().V_REQUIRED());
+            return;
+          }
+          callback();
+        }
+      }
+    ]
+  });
+
+export const uniqueAlertNameValidator = (
+  alerts: AlertItem[],
+  originalName?: string
+) => createUniqueNameValidator(alerts, originalName);
+
+export const alertItemValidation = (alerts: AlertItem[], originalName?: string) =>
+  new Schema({
+    name: [
+      required(),
+      namePattern(1),
+      uniqueAlertNameValidator(alerts, originalName)
+    ],
+    entity: [required()],
+    threshold: [required()]
+  });
+
+export const uniqueScenarioNameValidator = (
+  scenarios: ScenarioItem[],
+  originalName?: string
+) => createUniqueNameValidator(scenarios, originalName);
+
+export const scenarioItemValidation = (
+  scenarios: ScenarioItem[],
+  originalName?: string
+) =>
+  new Schema({
+    name: [
+      required(),
+      namePattern(1),
+      uniqueScenarioNameValidator(scenarios, originalName)
+    ],
+    profile: [required()]
   });
 
 export const uniqueCustomNameValidator = (

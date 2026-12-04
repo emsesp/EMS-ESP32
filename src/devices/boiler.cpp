@@ -69,11 +69,7 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0xE4, "UBAMonitorFastPlus", false, MAKE_PF_CB(process_UBAMonitorFastPlus));
         register_telegram_type(0xE5, "UBAMonitorSlowPlus", false, MAKE_PF_CB(process_UBAMonitorSlowPlus));
         // CS6800 0xE6 is at least 33 bytes (air purge, system pressure). Other EMS+ boilers stay at 25. #3504
-        register_telegram_type(0xE6,
-                               "UBAParametersPlus",
-                               true,
-                               MAKE_PF_CB(process_UBAParametersPlus),
-                               model() == EMSdevice::EMS_DEVICE_FLAG_CS6800 ? 33 : 25);
+        register_telegram_type(0xE6, "UBAParametersPlus", true, MAKE_PF_CB(process_UBAParametersPlus), model() == EMSdevice::EMS_DEVICE_FLAG_CS6800 ? 33 : 25);
         register_telegram_type(0xE9, "UBAMonitorWWPlus", false, MAKE_PF_CB(process_UBAMonitorWWPlus));
         register_telegram_type(0xEA, "UBAParameterWWPlus", true, MAKE_PF_CB(process_UBAParameterWWPlus), 28);
         register_telegram_type(0xEB, "PumpKick", true, MAKE_PF_CB(process_PumpKick), 4);
@@ -1225,30 +1221,12 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
                               MAKE_CF_CB(set_targetSysPress),
                               1,
                               3);
-        register_device_value(DeviceValueTAG::TAG_DHW1,
-                              &emStopTemp_,
-                              DeviceValueType::UINT8,
-                              FL_(emStopTemp),
-                              DeviceValueUOM::DEGREES,
-                              MAKE_CF_CB(set_emStopTemp),
-                              48,
-                              63);
-        register_device_value(DeviceValueTAG::TAG_DHW1,
-                              &emStartTemp_,
-                              DeviceValueType::UINT8,
-                              FL_(emStartTemp),
-                              DeviceValueUOM::DEGREES,
-                              MAKE_CF_CB(set_emStartTemp),
-                              32,
-                              48);
-        register_device_value(DeviceValueTAG::TAG_DHW1,
-                              &emT7StopTemp_,
-                              DeviceValueType::UINT8,
-                              FL_(emT7StopTemp),
-                              DeviceValueUOM::DEGREES,
-                              MAKE_CF_CB(set_emT7StopTemp),
-                              48,
-                              63);
+        register_device_value(
+            DeviceValueTAG::TAG_DHW1, &emStopTemp_, DeviceValueType::UINT8, FL_(emStopTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_emStopTemp), 48, 63);
+        register_device_value(
+            DeviceValueTAG::TAG_DHW1, &emStartTemp_, DeviceValueType::UINT8, FL_(emStartTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_emStartTemp), 32, 48);
+        register_device_value(
+            DeviceValueTAG::TAG_DHW1, &emT7StopTemp_, DeviceValueType::UINT8, FL_(emT7StopTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_emT7StopTemp), 48, 63);
     }
 
     // fetch some initial data
@@ -2077,7 +2055,7 @@ void Boiler::process_HpInConfig(const std::shared_ptr<const Telegram> & telegram
     // Only treat a prior digit as known if it is literally '0'/'1'; anything else
     // (empty / garbage) must not become a sticky '1' (#3476, see also #2585).
     // read_value() is true only when the value *changes*, so seed with NOTSET to detect
-    // presence — otherwise all-zero inputs never publish.
+    // presence - otherwise all-zero inputs never publish.
     uint8_t index[] = {0, 3, 6, 9, 12, 15, 18, 21, 24, 39, 36, 30, 27};
     for (uint8_t i = 0; i < 3; i++) {
         bool any = false;

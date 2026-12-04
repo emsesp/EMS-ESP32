@@ -4,6 +4,8 @@ import type {
   APIcall,
   Action,
   Activity,
+  AlertItem,
+  Alerts,
   CommandItem,
   Commands,
   CoreData,
@@ -14,6 +16,12 @@ import type {
   EntityItem,
   ModuleItem,
   Modules,
+  PricePreview,
+  PriceSettings,
+  PriceStatusPayload,
+  ProfileItem,
+  Profiles,
+  Scenarios,
   Schedule,
   ScheduleItem,
   SensorData,
@@ -101,6 +109,44 @@ export const readCommands = () =>
   });
 export const writeCommands = (data: Commands) =>
   alovaInstance.Post('/rest/commands', data);
+
+// Profiles
+export const readProfiles = () =>
+  alovaInstance.Get<ProfileItem[]>('/rest/profiles', {
+    transform(data) {
+      return [...(data as Profiles).profiles];
+    }
+  });
+export const writeProfiles = (data: Profiles) =>
+  alovaInstance.Post('/rest/profiles', data);
+
+// Alerts
+export const readAlerts = () => alovaInstance.Get<Alerts>('/rest/alerts');
+export const readAlertItems = () =>
+  alovaInstance.Get<AlertItem[]>('/rest/alerts', {
+    transform(data) {
+      return [...(data as Alerts).alerts];
+    }
+  });
+export const writeAlerts = (data: Alerts) =>
+  alovaInstance.Post('/rest/alerts', data);
+export const testAlert = (data: { name?: string; channel?: string }) =>
+  alovaInstance.Post('/rest/alerts/test', data);
+
+// Spot price / scenarios
+export const readPriceSettings = () =>
+  alovaInstance.Get<PriceSettings>('/rest/priceSettings');
+export const writePriceSettings = (data: PriceSettings) =>
+  alovaInstance.Post('/rest/priceSettings', data);
+export const readScenarios = () => alovaInstance.Get<Scenarios>('/rest/scenarios');
+export const writeScenarios = (data: Scenarios) =>
+  alovaInstance.Post('/rest/scenarios', data);
+export const readPrice = () => alovaInstance.Get<PriceStatusPayload>('/rest/price');
+export const fetchPrice = () => alovaInstance.Post('/rest/price/fetch');
+export const previewScenarios = () =>
+  alovaInstance.Post<PricePreview>('/rest/scenarios/preview');
+export const runScenarios = (data: { force?: boolean } = {}) =>
+  alovaInstance.Post('/rest/scenarios/run', data);
 
 // Modules
 export const readModules = () =>

@@ -36,7 +36,7 @@ class WebStatusService {
 
     // schedule a refresh of the versions.json cache. Defers the fetch by
     // VERSIONS_INITIAL_FETCH_DELAY_MS so the network stack (DHCP, default netif, DNS server)
-    // has time to settle after the link first comes up — otherwise hostByName() can fail
+    // has time to settle after the link first comes up - otherwise hostByName() can fail
     // immediately on boot with a noisy "DNS Failed ... error '-54'".
     void schedule_versions_refresh();
 

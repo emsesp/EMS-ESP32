@@ -1,0 +1,957 @@
+/*
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP
+ * Copyright 2020-2026  emsesp.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "emsesp.h"
+#include "WebPriceService.h"
+
+#ifndef NO_EMSESP_FEATURE_PRICE
+
+#include "shuntingYard.h"
+#include "emsesp_http_client.h"
+
+#include <cmath>
+#include <ctime>
+
+namespace emsesp {
+
+// day-ahead prices; attribution: energy-charts.info / Fraunhofer ISE
+static constexpr char     PRICE_API_HOST[]     = "https://api.energy-charts.info";
+static constexpr uint32_t PRICE_FETCH_INTERVAL = 3600000; // 1 h
+static constexpr uint32_t PRICE_BOOT_DELAY_MS  = 60000;
+
+WebPriceService::WebPriceService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
+    : _httpEndpoint(WebPriceSettings::read, WebPriceSettings::update, this, server, EMSESP_PRICE_SETTINGS_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
+    , _fsPersistence(WebPriceSettings::read, WebPriceSettings::update, this, fs, EMSESP_PRICE_SETTINGS_FILE)
+    , _securityManager(securityManager)
+    , _fs(fs) {
+    securityManager->addEndpoint(
+        server,
+        EMSESP_SCENARIOS_PATH,
+        AuthenticationPredicates::IS_ADMIN,
+        [this](AsyncWebServerRequest * request, JsonVariant json) { handleScenarios(request, json); },
+        HTTP_ANY);
+
+    securityManager->addEndpoint(server, EMSESP_PRICE_PATH, AuthenticationPredicates::IS_ADMIN, [this](AsyncWebServerRequest * request) {
+        handlePriceGet(request);
+    });
+
+    securityManager->addEndpoint(
+        server,
+        EMSESP_PRICE_FETCH_PATH,
+        AuthenticationPredicates::IS_ADMIN,
+        [this](AsyncWebServerRequest * request, JsonVariant json) { handleFetch(request, json); },
+        HTTP_POST);
+
+    securityManager->addEndpoint(
+        server,
+        EMSESP_SCENARIOS_PREVIEW_PATH,
+        AuthenticationPredicates::IS_ADMIN,
+        [this](AsyncWebServerRequest * request, JsonVariant json) { handlePreview(request, json); },
+        HTTP_POST);
+
+    securityManager->addEndpoint(
+        server,
+        EMSESP_SCENARIOS_RUN_PATH,
+        AuthenticationPredicates::IS_ADMIN,
+        [this](AsyncWebServerRequest * request, JsonVariant json) { handleRun(request, json); },
+        HTTP_POST);
+}
+
+void WebPriceService::begin() {
+    _fsPersistence.readFromFS();
+
+    EMSESP::webPriceService.read([&](WebPriceSettings & s) { settings_ = &s; });
+
+    load_scenarios_();
+    load_cache_();
+
+    EMSESP::logger().info("Starting Spot price service");
+    char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
+    snprintf(topic, sizeof(topic), "%s/#", F_(price));
+    Mqtt::subscribe(EMSdevice::DeviceType::PRICE, topic, nullptr);
+
+    next_auto_fetch_ms_ = uuid::get_uptime() + PRICE_BOOT_DELAY_MS;
+}
+
+static const char * fmt_float_(char * buf, size_t len, float v, int decimals) {
+    snprintf(buf, len, "%.*f", decimals, static_cast<double>(v));
+    return buf;
+}
+
+void WebPriceSettings::read(WebPriceSettings & settings, JsonObject root) {
+    char buf[24];
+    root["enabled"]     = settings.enabled;
+    root["region"]      = (const char *)settings.region;
+    root["vat_percent"] = serialized(fmt_float_(buf, sizeof(buf), settings.vat_percent, 2));
+    root["markup"]      = serialized(fmt_float_(buf, sizeof(buf), settings.markup, 4));
+    root["provider"]    = (const char *)settings.provider;
+    root["shadow"]      = settings.shadow;
+    root["currency"]    = (const char *)settings.currency;
+}
+
+StateUpdateResult WebPriceSettings::update(JsonObject root, WebPriceSettings & settings) {
+    settings.enabled     = root["enabled"] | false;
+    strlcpy(settings.region, root["region"] | "NL", sizeof(settings.region));
+    settings.vat_percent = root["vat_percent"] | 0.0f;
+    settings.markup      = root["markup"] | 0.0f;
+    strlcpy(settings.provider, root["provider"] | "energy_charts", sizeof(settings.provider));
+    settings.shadow = root["shadow"] | false;
+    strlcpy(settings.currency, root["currency"] | "EUR", sizeof(settings.currency));
+    return StateUpdateResult::CHANGED;
+}
+
+ScenarioDays WebPriceService::parse_days_(const char * s) {
+    if (s && !strcmp(s, "weekdays")) {
+        return ScenarioDays::Weekdays;
+    }
+    if (s && !strcmp(s, "weekend")) {
+        return ScenarioDays::Weekend;
+    }
+    return ScenarioDays::Always;
+}
+
+const char * WebPriceService::days_to_string_(ScenarioDays d) {
+    switch (d) {
+    case ScenarioDays::Weekdays:
+        return "weekdays";
+    case ScenarioDays::Weekend:
+        return "weekend";
+    case ScenarioDays::Always:
+    default:
+        return "always";
+    }
+}
+
+ScenarioOnMatch WebPriceService::parse_on_match_(const char * s) {
+    if (s && !strcmp(s, "continue")) {
+        return ScenarioOnMatch::Continue;
+    }
+    return ScenarioOnMatch::Stop;
+}
+
+const char * WebPriceService::on_match_to_string_(ScenarioOnMatch m) {
+    return m == ScenarioOnMatch::Continue ? "continue" : "stop";
+}
+
+void WebPriceService::scenarios_to_json_(JsonObject root) const {
+    JsonArray items   = root["scenarios"].to<JsonArray>();
+    uint8_t   counter = 1;
+    for (const ScenarioItem & sc : scenarioItems_) {
+        JsonObject obj = items.add<JsonObject>();
+        obj["id"]      = counter++;
+        obj["name"]    = (const char *)sc.name;
+        obj["active"]  = sc.active;
+        obj["priority"] = sc.priority;
+        obj["on_match"] = on_match_to_string_(sc.on_match);
+        obj["days"]     = days_to_string_(sc.days);
+
+        JsonArray hours = obj["hours"].to<JsonArray>();
+        if (!sc.hours_all) {
+            for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+                if (sc.hours[h]) {
+                    hours.add(h);
+                }
+            }
+        }
+
+        auto put_opt = [&](const char * key, const stringPSRAM & val) {
+            if (val.empty()) {
+                obj[key] = nullptr;
+            } else {
+                obj[key] = val.c_str();
+            }
+        };
+        put_opt("price_under", sc.price_under);
+        put_opt("price_over", sc.price_over);
+        put_opt("pct_over_avg", sc.pct_over_avg);
+        put_opt("pct_under_avg", sc.pct_under_avg);
+        put_opt("among_lowest_n", sc.among_lowest_n);
+        put_opt("among_highest_n", sc.among_highest_n);
+
+        JsonArray conds = obj["conditions"].to<JsonArray>();
+        for (const ScenarioCondition & c : sc.conditions) {
+            JsonObject co = conds.add<JsonObject>();
+            co["entity"]  = c.entity;
+            co["op"]      = c.op;
+            co["value"]   = c.value;
+        }
+        obj["profile"] = (const char *)sc.profile;
+    }
+}
+
+bool WebPriceService::scenarios_from_json_(JsonObject root) {
+    scenarioItems_.clear();
+    auto items = root["scenarios"].as<JsonArray>();
+    if (items.isNull()) {
+        return true;
+    }
+
+    for (const JsonObject item : items) {
+        if (scenarioItems_.size() >= MAX_SCENARIOS) {
+            break;
+        }
+
+        ScenarioItem sc;
+        strlcpy(sc.name, item["name"] | "", sizeof(sc.name));
+        if (sc.name[0] == '\0') {
+            continue;
+        }
+
+        sc.active   = item["active"] | true;
+        sc.priority = item["priority"] | 0;
+        sc.on_match = parse_on_match_(item["on_match"] | "stop");
+        sc.days     = parse_days_(item["days"] | "always");
+
+        sc.hours_all = true;
+        for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+            sc.hours[h] = false;
+        }
+        auto hours = item["hours"].as<JsonArray>();
+        if (!hours.isNull() && hours.size() > 0) {
+            sc.hours_all = false;
+            for (JsonVariantConst h : hours) {
+                int hv = h.as<int>();
+                if (hv >= 0 && hv < PRICE_HOURS) {
+                    sc.hours[hv] = true;
+                }
+            }
+        }
+
+        auto take_opt_any = [](JsonVariantConst v) -> stringPSRAM {
+            if (v.isNull()) {
+                return {};
+            }
+            if (v.is<const char *>()) {
+                return v.as<const char *>();
+            }
+            if (v.is<float>() || v.is<int>() || v.is<double>()) {
+                char buf[24];
+                snprintf(buf, sizeof(buf), "%g", v.as<float>());
+                return buf;
+            }
+            return {};
+        };
+
+        sc.price_under     = take_opt_any(item["price_under"]);
+        sc.price_over      = take_opt_any(item["price_over"]);
+        sc.pct_over_avg    = take_opt_any(item["pct_over_avg"]);
+        sc.pct_under_avg   = take_opt_any(item["pct_under_avg"]);
+        sc.among_lowest_n  = take_opt_any(item["among_lowest_n"]);
+        sc.among_highest_n = take_opt_any(item["among_highest_n"]);
+
+        auto conds = item["conditions"].as<JsonArray>();
+        for (const JsonObject c : conds) {
+            if (sc.conditions.size() >= MAX_SCENARIO_CONDITIONS) {
+                break;
+            }
+            ScenarioCondition cond;
+            cond.entity = c["entity"] | "";
+            cond.op     = c["op"] | ">=";
+            cond.value  = c["value"] | "";
+            if (!cond.entity.empty()) {
+                sc.conditions.push_back(cond);
+            }
+        }
+
+        strlcpy(sc.profile, item["profile"] | "", sizeof(sc.profile));
+        scenarioItems_.push_back(sc);
+    }
+
+    // keep priority order
+    scenarioItems_.sort([](const ScenarioItem & a, const ScenarioItem & b) { return a.priority < b.priority; });
+    return true;
+}
+
+void WebPriceService::load_scenarios_() {
+#ifndef EMSESP_STANDALONE
+    if (!_fs) {
+        return;
+    }
+    File f = _fs->open(EMSESP_SCENARIOS_FILE, "r");
+    if (!f) {
+        return;
+    }
+    JsonDocument doc(PSRAM_DOC);
+    if (deserializeJson(doc, f)) {
+        f.close();
+        return;
+    }
+    f.close();
+    scenarios_from_json_(doc.as<JsonObject>());
+#endif
+}
+
+void WebPriceService::save_scenarios_() {
+#ifndef EMSESP_STANDALONE
+    if (!_fs) {
+        return;
+    }
+    JsonDocument doc(PSRAM_DOC);
+    JsonObject   root = doc.to<JsonObject>();
+    scenarios_to_json_(root);
+    File f = _fs->open(EMSESP_SCENARIOS_FILE, "w");
+    if (!f) {
+        return;
+    }
+    serializeJson(doc, f);
+    f.close();
+#endif
+}
+
+void WebPriceService::load_cache_() {
+#ifndef EMSESP_STANDALONE
+    if (!_fs) {
+        return;
+    }
+    File f = _fs->open(EMSESP_PRICE_CACHE_FILE, "r");
+    if (!f) {
+        return;
+    }
+    JsonDocument doc;
+    if (deserializeJson(doc, f)) {
+        f.close();
+        return;
+    }
+    f.close();
+
+    strlcpy(cache_.date, doc["date"] | "", sizeof(cache_.date));
+    strlcpy(cache_.unit, doc["unit"] | "EUR/MWh", sizeof(cache_.unit));
+    cache_.fetched_at = doc["fetched_at"] | 0;
+    auto hours        = doc["hours"].as<JsonArray>();
+    uint8_t i         = 0;
+    for (JsonVariantConst v : hours) {
+        if (i >= PRICE_HOURS) {
+            break;
+        }
+        cache_.hours_mwh[i++] = v.as<float>();
+    }
+    cache_.valid = (i == PRICE_HOURS && cache_.date[0] != '\0');
+#endif
+}
+
+void WebPriceService::save_cache_() {
+#ifndef EMSESP_STANDALONE
+    if (!_fs || !cache_.valid) {
+        return;
+    }
+    JsonDocument doc;
+    doc["date"]       = (const char *)cache_.date;
+    doc["unit"]       = (const char *)cache_.unit;
+    doc["fetched_at"] = cache_.fetched_at;
+    JsonArray hours = doc["hours"].to<JsonArray>();
+    char      buf[24];
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        hours.add(serialized(fmt_float_(buf, sizeof(buf), cache_.hours_mwh[h], 3)));
+    }
+    File f = _fs->open(EMSESP_PRICE_CACHE_FILE, "w");
+    if (!f) {
+        return;
+    }
+    serializeJson(doc, f);
+    f.close();
+#endif
+}
+
+void WebPriceService::today_local_(char * buf, size_t len, struct tm * out_tm) {
+    time_t now = time(nullptr);
+    struct tm tm_buf;
+#ifdef EMSESP_STANDALONE
+    gmtime_r(&now, &tm_buf);
+#else
+    localtime_r(&now, &tm_buf);
+#endif
+    if (out_tm) {
+        *out_tm = tm_buf;
+    }
+    strftime(buf, len, "%Y-%m-%d", &tm_buf);
+}
+
+float WebPriceService::display_price(uint8_t hour) const {
+    if (!cache_.valid || hour >= PRICE_HOURS || !settings_) {
+        return NAN;
+    }
+    float kwh = cache_.hours_mwh[hour] / 1000.0f;
+    return kwh * (1.0f + settings_->vat_percent / 100.0f) + settings_->markup;
+}
+
+float WebPriceService::average_display() const {
+    if (!cache_.valid) {
+        return NAN;
+    }
+    float sum = 0;
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        sum += display_price(h);
+    }
+    return sum / PRICE_HOURS;
+}
+
+float WebPriceService::min_display() const {
+    float m = NAN;
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        float p = display_price(h);
+        if (std::isnan(m) || p < m) {
+            m = p;
+        }
+    }
+    return m;
+}
+
+float WebPriceService::max_display() const {
+    float m = NAN;
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        float p = display_price(h);
+        if (std::isnan(m) || p > m) {
+            m = p;
+        }
+    }
+    return m;
+}
+
+uint8_t WebPriceService::rank_of_hour(uint8_t hour) const {
+    if (!cache_.valid || hour >= PRICE_HOURS) {
+        return 0;
+    }
+    float mine = display_price(hour);
+    uint8_t rank = 1;
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        if (h == hour) {
+            continue;
+        }
+        float p = display_price(h);
+        if (p < mine || (p == mine && h < hour)) {
+            rank++;
+        }
+    }
+    return rank;
+}
+
+PriceStatus WebPriceService::status() const {
+    if (!settings_ || !settings_->enabled) {
+        return PriceStatus::Disabled;
+    }
+    if (!cache_.valid) {
+        return last_status_ == PriceStatus::Error ? PriceStatus::Error : PriceStatus::Stale;
+    }
+    char today[12];
+    today_local_(today, sizeof(today), nullptr);
+    if (strcmp(cache_.date, today) != 0) {
+        return PriceStatus::Stale;
+    }
+    return PriceStatus::Ok;
+}
+
+const char * WebPriceService::status_string() const {
+    switch (status()) {
+    case PriceStatus::Ok:
+        return "ok";
+    case PriceStatus::Stale:
+        return "stale";
+    case PriceStatus::Error:
+        return "error";
+    case PriceStatus::Disabled:
+    default:
+        return "disabled";
+    }
+}
+
+bool WebPriceService::parse_optional_float_(const stringPSRAM & s, float & out) {
+    if (s.empty()) {
+        return false;
+    }
+    char * end = nullptr;
+    out        = strtof(s.c_str(), &end);
+    return end != s.c_str();
+}
+
+bool WebPriceService::parse_optional_int_(const stringPSRAM & s, int & out) {
+    if (s.empty()) {
+        return false;
+    }
+    char * end = nullptr;
+    long   v   = strtol(s.c_str(), &end, 10);
+    if (end == s.c_str()) {
+        return false;
+    }
+    out = static_cast<int>(v);
+    return true;
+}
+
+bool WebPriceService::day_ok_(ScenarioDays days, int wday) const {
+    // wday: 0=Sun .. 6=Sat
+    const bool weekend = (wday == 0 || wday == 6);
+    switch (days) {
+    case ScenarioDays::Weekdays:
+        return !weekend;
+    case ScenarioDays::Weekend:
+        return weekend;
+    case ScenarioDays::Always:
+    default:
+        return true;
+    }
+}
+
+bool WebPriceService::hour_ok_(const ScenarioItem & sc, uint8_t hour) const {
+    if (sc.hours_all) {
+        return true;
+    }
+    return hour < PRICE_HOURS && sc.hours[hour];
+}
+
+std::string WebPriceService::resolve_entity_(const char * entity) const {
+    if (!entity || !entity[0]) {
+        return {};
+    }
+    std::string expr = entity;
+    commands(expr, false);
+    if (Helpers::toLower(expr) == Helpers::toLower(entity)) {
+        std::string computed = compute(entity);
+        if (!computed.empty()) {
+            return computed;
+        }
+        return {};
+    }
+    return expr;
+}
+
+bool WebPriceService::conditions_ok_(const ScenarioItem & sc) const {
+    for (const ScenarioCondition & c : sc.conditions) {
+        std::string val = resolve_entity_(c.entity.c_str());
+        if (val.empty()) {
+            return false;
+        }
+        char * endv = nullptr;
+        char * endt = nullptr;
+        float  fv   = strtof(val.c_str(), &endv);
+        float  tv   = strtof(c.value.c_str(), &endt);
+        bool   vn   = endv && endv != val.c_str();
+        bool   tn   = endt && endt != c.value.c_str();
+        AlertOp op  = WebAlertService::parse_op(c.op.c_str());
+        if (vn && tn) {
+            switch (op) {
+            case AlertOp::LT:
+                if (!(fv < tv))
+                    return false;
+                break;
+            case AlertOp::LE:
+                if (!(fv <= tv))
+                    return false;
+                break;
+            case AlertOp::GT:
+                if (!(fv > tv))
+                    return false;
+                break;
+            case AlertOp::GE:
+                if (!(fv >= tv))
+                    return false;
+                break;
+            case AlertOp::EQ:
+                if (fabsf(fv - tv) > 0.01f)
+                    return false;
+                break;
+            case AlertOp::NE:
+                if (fabsf(fv - tv) <= 0.01f)
+                    return false;
+                break;
+            }
+        } else {
+            auto lv = Helpers::toLower(val.c_str());
+            auto lt = Helpers::toLower(c.value.c_str());
+            if (op == AlertOp::EQ) {
+                if (lv != lt)
+                    return false;
+            } else if (op == AlertOp::NE) {
+                if (lv == lt)
+                    return false;
+            } else {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool WebPriceService::match_scenario_(const ScenarioItem & sc, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank) const {
+    float f;
+    int   n;
+    if (parse_optional_float_(sc.price_under, f) && !(price_kwh < f)) {
+        return false;
+    }
+    if (parse_optional_float_(sc.price_over, f) && !(price_kwh > f)) {
+        return false;
+    }
+    if (parse_optional_float_(sc.pct_over_avg, f) && !(price_kwh > avg_kwh * (1.0f + f / 100.0f))) {
+        return false;
+    }
+    if (parse_optional_float_(sc.pct_under_avg, f) && !(price_kwh < avg_kwh * (1.0f - f / 100.0f))) {
+        return false;
+    }
+    if (parse_optional_int_(sc.among_lowest_n, n) && !(rank >= 1 && rank <= static_cast<uint8_t>(n))) {
+        return false;
+    }
+    if (parse_optional_int_(sc.among_highest_n, n) && !(rank >= (PRICE_HOURS - n + 1))) {
+        return false;
+    }
+    return conditions_ok_(sc);
+}
+
+const ScenarioItem * WebPriceService::pick_winner_(uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const {
+    const ScenarioItem * winner = nullptr;
+    for (const ScenarioItem & sc : scenarioItems_) {
+        if (!sc.active) {
+            continue;
+        }
+        if (!day_ok_(sc.days, wday) || !hour_ok_(sc, hour)) {
+            continue;
+        }
+        if (!match_scenario_(sc, hour, price_kwh, avg_kwh, rank)) {
+            continue;
+        }
+        winner = &sc;
+        if (sc.on_match == ScenarioOnMatch::Stop) {
+            break;
+        }
+    }
+    return winner;
+}
+
+bool WebPriceService::request_fetch() {
+    fetch_pending_ = true;
+    return true;
+}
+
+bool WebPriceService::fetch_() {
+    if (!settings_ || !settings_->enabled) {
+        return false;
+    }
+
+#ifdef EMSESP_STANDALONE
+    // deterministic fixture for native builds
+    char today[12];
+    today_local_(today, sizeof(today), nullptr);
+    strlcpy(cache_.date, today, sizeof(cache_.date));
+    strlcpy(cache_.unit, "EUR/MWh", sizeof(cache_.unit));
+    cache_.fetched_at = static_cast<uint32_t>(time(nullptr));
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        cache_.hours_mwh[h] = 20.0f + static_cast<float>((h * 7) % 40);
+    }
+    cache_.valid   = true;
+    last_status_   = PriceStatus::Ok;
+    save_cache_();
+    return true;
+#else
+    char today[12];
+    today_local_(today, sizeof(today), nullptr);
+
+    char url[160];
+    snprintf(url, sizeof(url), "%s/price?bzn=%s&start=%s&end=%s", PRICE_API_HOST, settings_->region, today, today);
+
+    std::string  result;
+    JsonDocument hdr;
+    auto         http_code = HttpClient::request(url, "GET", "", hdr.as<JsonObjectConst>(), result);
+    if (http_code != 200) {
+        EMSESP::logger().warning("Spot price fetch failed (HTTP %d)", http_code);
+        last_status_ = PriceStatus::Error;
+        return false;
+    }
+
+    JsonDocument doc(PSRAM_DOC);
+    if (deserializeJson(doc, result)) {
+        EMSESP::logger().warning("Spot price fetch: JSON parse error");
+        last_status_ = PriceStatus::Error;
+        return false;
+    }
+
+    JsonArrayConst prices = doc["price"].as<JsonArrayConst>();
+    JsonArrayConst times  = doc["unix_seconds"].as<JsonArrayConst>();
+    if (prices.isNull() || prices.size() == 0) {
+        EMSESP::logger().warning("Spot price fetch: empty price array");
+        last_status_ = PriceStatus::Error;
+        return false;
+    }
+
+    // fold to 24 hourly averages (supports 15-min markets)
+    float   sums[PRICE_HOURS]   = {};
+    uint8_t counts[PRICE_HOURS] = {};
+    size_t  n                   = prices.size();
+    for (size_t i = 0; i < n; i++) {
+        int hour = -1;
+        if (!times.isNull() && i < times.size()) {
+            time_t ts = times[i].as<long>();
+            struct tm tm_buf;
+            localtime_r(&ts, &tm_buf);
+            hour = tm_buf.tm_hour;
+        } else {
+            // evenly spaced across the day
+            hour = static_cast<int>((i * PRICE_HOURS) / n);
+        }
+        if (hour < 0 || hour >= PRICE_HOURS) {
+            continue;
+        }
+        sums[hour] += prices[i].as<float>();
+        counts[hour]++;
+    }
+
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        if (counts[h] == 0) {
+            EMSESP::logger().warning("Spot price fetch: missing hour %u", h);
+            last_status_ = PriceStatus::Error;
+            return false;
+        }
+        cache_.hours_mwh[h] = sums[h] / counts[h];
+    }
+
+    strlcpy(cache_.date, today, sizeof(cache_.date));
+    const char * unit = doc["unit"] | "EUR/MWh";
+    strlcpy(cache_.unit, unit, sizeof(cache_.unit));
+    cache_.fetched_at = static_cast<uint32_t>(time(nullptr));
+    cache_.valid      = true;
+    last_status_      = PriceStatus::Ok;
+    save_cache_();
+    EMSESP::logger().info("Spot price: fetched %s (%s)", cache_.date, settings_->region);
+    return true;
+#endif
+}
+
+bool WebPriceService::evaluate_now(bool force_apply) {
+    if (!settings_ || !settings_->enabled) {
+        return false;
+    }
+    if (status() != PriceStatus::Ok) {
+        return false;
+    }
+
+    struct tm tm_now;
+    char      today[12];
+    today_local_(today, sizeof(today), &tm_now);
+    uint8_t hour = static_cast<uint8_t>(tm_now.tm_hour);
+    float   price = display_price(hour);
+    float   avg   = average_display();
+    uint8_t rank  = rank_of_hour(hour);
+
+    const ScenarioItem * winner = pick_winner_(hour, price, avg, rank, tm_now.tm_wday);
+    if (!winner) {
+        return false;
+    }
+
+    bool same = (strcmp(last_scenario_, winner->name) == 0 && strcmp(last_profile_, winner->profile) == 0);
+    strlcpy(last_scenario_, winner->name, sizeof(last_scenario_));
+    strlcpy(last_profile_, winner->profile, sizeof(last_profile_));
+    last_eval_hour_ = static_cast<int8_t>(hour);
+
+    if (same && !force_apply) {
+        return true;
+    }
+
+    bool apply = force_apply || !settings_->shadow;
+    if (settings_->shadow && !force_apply) {
+        EMSESP::logger().info("Spot price shadow: hour %u → scenario '%s' profile '%s'", hour, winner->name, winner->profile);
+        return true;
+    }
+
+    if (apply && winner->profile[0]) {
+        EMSESP::logger().info("Spot price: hour %u → scenario '%s' applying profile '%s'", hour, winner->name, winner->profile);
+        return EMSESP::webProfileService.dispatchProfile(winner->profile);
+    }
+    return true;
+}
+
+void WebPriceService::preview(JsonObject out) const {
+    char today[12];
+    struct tm tm_now;
+    today_local_(today, sizeof(today), &tm_now);
+    out["date"] = (const char *)(cache_.valid ? cache_.date : today);
+
+    JsonArray hours = out["hours"].to<JsonArray>();
+    if (!cache_.valid) {
+        return;
+    }
+
+    float avg = average_display();
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        float                price  = display_price(h);
+        uint8_t              rank   = rank_of_hour(h);
+        const ScenarioItem * winner = pick_winner_(h, price, avg, rank, tm_now.tm_wday);
+        JsonObject           row    = hours.add<JsonObject>();
+        char buf[24];
+        row["hour"]  = h;
+        row["price"] = serialized(fmt_float_(buf, sizeof(buf), price, 4));
+        if (winner) {
+            row["scenario"] = (const char *)winner->name;
+            row["profile"]  = (const char *)winner->profile;
+        } else {
+            row["scenario"] = nullptr;
+            row["profile"]  = nullptr;
+        }
+    }
+}
+
+void WebPriceService::fill_price_json_(JsonObject out) const {
+    out["enabled"] = settings_ ? settings_->enabled : false;
+    out["status"]  = status_string();
+    out["region"]  = settings_ ? (const char *)settings_->region : "";
+    out["currency"] = settings_ ? (const char *)settings_->currency : "EUR";
+    out["provider"] = settings_ ? (const char *)settings_->provider : "energy_charts";
+    out["shadow"]   = settings_ ? settings_->shadow : false;
+    out["date"]     = (const char *)cache_.date;
+    out["unit"]     = "per_kWh";
+    out["fetched_at"] = cache_.fetched_at;
+    out["last_scenario"] = (const char *)last_scenario_;
+    out["last_profile"]  = (const char *)last_profile_;
+
+    if (cache_.valid) {
+        struct tm tm_now;
+        char      today[12];
+        char      buf[24];
+        today_local_(today, sizeof(today), &tm_now);
+        uint8_t hour   = static_cast<uint8_t>(tm_now.tm_hour);
+        out["current"] = serialized(fmt_float_(buf, sizeof(buf), display_price(hour), 4));
+        out["average"] = serialized(fmt_float_(buf, sizeof(buf), average_display(), 4));
+        out["min"]     = serialized(fmt_float_(buf, sizeof(buf), min_display(), 4));
+        out["max"]     = serialized(fmt_float_(buf, sizeof(buf), max_display(), 4));
+        out["rank"]    = rank_of_hour(hour);
+        if (hour + 1 < PRICE_HOURS) {
+            out["next"] = serialized(fmt_float_(buf, sizeof(buf), display_price(hour + 1), 4));
+        } else {
+            out["next"] = nullptr;
+        }
+        JsonArray hours = out["hours"].to<JsonArray>();
+        for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+            hours.add(serialized(fmt_float_(buf, sizeof(buf), display_price(h), 4)));
+        }
+    }
+}
+
+void WebPriceService::loop() {
+    if (!settings_) {
+        return;
+    }
+
+    uint32_t now = uuid::get_uptime();
+
+    if (settings_->enabled && (fetch_pending_ || (next_auto_fetch_ms_ && now >= next_auto_fetch_ms_))) {
+        fetch_pending_ = false;
+        bool ok        = fetch_();
+        next_auto_fetch_ms_ = now + (ok ? PRICE_FETCH_INTERVAL : PRICE_FETCH_INTERVAL / 4);
+        if (ok) {
+            evaluate_now(false);
+            publish();
+        }
+    }
+
+    if (!settings_->enabled || status() != PriceStatus::Ok) {
+        return;
+    }
+
+    struct tm tm_now;
+    char      today[12];
+    today_local_(today, sizeof(today), &tm_now);
+    if (tm_now.tm_hour != last_eval_hour_) {
+        evaluate_now(false);
+        publish();
+    }
+}
+
+void WebPriceService::publish(const bool force) {
+    if (!Mqtt::enabled()) {
+        return;
+    }
+    if (force && !EMSESP::mqtt_.get_publish_onchange(EMSdevice::DeviceType::SYSTEM)) {
+        return;
+    }
+
+    JsonDocument doc(PSRAM_DOC);
+    JsonObject   output = doc.to<JsonObject>();
+    fill_price_json_(output);
+    output.remove("hours");
+
+    char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
+    snprintf(topic, sizeof(topic), "%s_data", F_(price));
+    Mqtt::queue_publish(topic, output);
+}
+
+bool WebPriceService::get_value_info(JsonObject output, const char * cmd) {
+    if (!strlen(cmd) || !strcmp(cmd, F_(values))) {
+        fill_price_json_(output);
+        output.remove("hours");
+        return true;
+    }
+    if (!strcmp(cmd, F_(info)) || !strcmp(cmd, F_(entities))) {
+        fill_price_json_(output);
+        return true;
+    }
+    // single field
+    JsonDocument tmp(PSRAM_DOC);
+    JsonObject   all = tmp.to<JsonObject>();
+    fill_price_json_(all);
+    if (all[cmd].is<JsonVariantConst>()) {
+        output["value"] = all[cmd];
+        return true;
+    }
+    return false;
+}
+
+void WebPriceService::handleScenarios(AsyncWebServerRequest * request, JsonVariant json) {
+    if (request->method() == HTTP_POST) {
+        if (!json.is<JsonObject>()) {
+            request->send(400);
+            return;
+        }
+        scenarios_from_json_(json.as<JsonObject>());
+        save_scenarios_();
+    }
+
+    auto *     response = new PsramAsyncJsonResponse(false);
+    JsonObject root     = response->getRoot();
+    scenarios_to_json_(root);
+    response->setLength();
+    request->send(response);
+}
+
+void WebPriceService::handlePriceGet(AsyncWebServerRequest * request) {
+    auto *     response = new PsramAsyncJsonResponse(false);
+    JsonObject root     = response->getRoot();
+    fill_price_json_(root);
+    response->setLength();
+    request->send(response);
+}
+
+void WebPriceService::handleFetch(AsyncWebServerRequest * request, JsonVariant) {
+    request_fetch();
+    request->send(200);
+}
+
+void WebPriceService::handlePreview(AsyncWebServerRequest * request, JsonVariant) {
+    auto *     response = new PsramAsyncJsonResponse(false);
+    JsonObject root     = response->getRoot();
+    preview(root);
+    response->setLength();
+    request->send(response);
+}
+
+void WebPriceService::handleRun(AsyncWebServerRequest * request, JsonVariant json) {
+    bool force = false;
+    if (json.is<JsonObject>()) {
+        force = json.as<JsonObjectConst>()["force"] | false;
+    }
+    bool ok = evaluate_now(force);
+    request->send(ok ? 200 : 409);
+}
+
+} // namespace emsesp
+
+#endif // !NO_EMSESP_FEATURE_PRICE

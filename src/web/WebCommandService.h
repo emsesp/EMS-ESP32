@@ -56,9 +56,12 @@ class CommandItem {
 // a single unit of work handed to the command worker task
 class CommandJob {
   public:
-    std::string name;
-    std::string value;
-    bool        has_value;
+    enum class Kind : uint8_t { Command, Profile, Webhook };
+
+    Kind        kind = Kind::Command;
+    std::string name;  // command/profile name, or webhook URL
+    std::string value; // command value, or webhook JSON body
+    bool        has_value = false;
 };
 
 class WebCommands {
@@ -79,9 +82,11 @@ class WebCommandService : public StatefulService<WebCommands> {
     void get_value_json(JsonObject output, const CommandItem & commandItem);
 
     bool executeCommand(const char * name, const char * value = nullptr);
-    bool executeCommand(const char * name, const std::string & cmd, const std::string & value);
+    bool executeCommand(const char * name, const std::string & cmd, const std::string & value, const char * kind = "command");
 
     bool queueCommand(const char * name, const char * value = nullptr);
+    bool queueProfile(const char * name);
+    bool queueWebhook(const char * url, const char * body); // returns false if no worker (caller should run inline)
     bool dispatchCommand(const char * name, const char * value = nullptr);
 
     static bool isUrlCommand(const std::string & command);   // true if the command definition is a HTTP/URL command

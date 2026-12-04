@@ -415,7 +415,7 @@ const cs: Translation = {
   TLS_CHECK_FINGERPRINT: 'Otisk certifikátu (SHA-1)',
   TLS_CHECK_NONE: 'Nic, nezaškrtnuto', // DeepL
   TLS_NOT_CHECKED: 'Připojení je šifrované, ale zprostředkovatel není ověřován, takže se za něj může vydávat jiné zařízení v síti', // DeepL
-  TLS_CA_NEEDS_TIME: 'Kontrola data certifikátu vyžaduje správný čas zařízení — zapněte NTP, nebo nastavte čas ručně', // DeepL
+  TLS_CA_NEEDS_TIME: 'Kontrola data certifikátu vyžaduje správný čas zařízení - zapněte NTP, nebo nastavte čas ručně', // DeepL
   ON: 'Na', // DeepL
   OFF: 'Vypnuto',
   POLARITY: 'Polarita',
@@ -471,6 +471,98 @@ const cs: Translation = {
   COMMANDS: 'Příkazy',
   COMMANDS_HELP_1: 'Níže definujte opakovaně použitelné pojmenované příkazy. Ty lze spouštět z konzole, přes API/MQTT nebo na ně odkazovat v Plánovači.', // DeepL
   COMMAND_EXECUTED: 'Příkaz proveden', // DeepL
+  PROFILES: 'Profily', // DeepL
+  PROFILE: 'Profil', // DeepL
+  PROFILES_HELP_1: 'Níže definujte pojmenované sady nastavení. Plánovač může profil použít najednou; každý krok je příkaz s hodnotou', // DeepL
+  PROFILES_UPDATED: 'Profily aktualizovány', // DeepL
+  PROFILE_EXECUTED: 'Profil proveden', // DeepL
+  PROFILE_GUEST: 'Hosté mohou tento profil spustit', // DeepL
+  PROFILE_NONE: 'Nebyly nalezeny žádné profily', // DeepL
+  PROFILE_STEPS: 'Kroky', // DeepL
+  ADD_PROFILE: 'Přidat profil', // DeepL
+  EDIT_PROFILE: 'Upravit profil', // DeepL
+  ADD_STEP: 'Přidat krok', // DeepL
+  MOVE_UP: 'Posunout nahoru', // DeepL
+  MOVE_DOWN: 'Posunout dolů', // DeepL
+  TARGET: 'Cíl', // DeepL
+  SCHEDULER_NO_PROFILES: 'Nejprve přidejte profil na stránce Profily', // DeepL
+  ALERTS: 'Alerts', // DeepL
+  ALERTS_HELP_1: 'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
+  ALERTS_UPDATED: 'Alerts Updated', // DeepL
+  ALERT_NONE: 'No Alerts Found', // DeepL
+  ADD_ALERT: 'Add Alert', // DeepL
+  EDIT_ALERT: 'Edit Alert', // DeepL
+  ALERT_STATE: 'State', // DeepL
+  ALERT_CHANNELS: 'Channels', // DeepL
+  ALERT_OK: 'OK', // DeepL
+  ALERT_TRIGGERED: 'Triggered', // DeepL
+  ALERT_RESTORED: 'Restored', // DeepL
+  ALERT_BOTH: 'Both', // DeepL
+  ALERT_ENTITY: 'Entity', // DeepL
+  ALERT_TEST_SENT: 'Test notification sent', // DeepL
+  THRESHOLD: 'Threshold', // DeepL
+  HYSTERESIS: 'Hysteresis', // DeepL
+  COOLDOWN_MIN: 'Cooldown (minutes)', // DeepL
+  NOTIFY_ON: 'Notify On', // DeepL
+  ALERT_EMAIL_DISABLED: 'Nejprve povolte e-mail v Nastavení aplikace', // DeepL
+  ALERT_MQTT_DISABLED: 'Nejprve povolte MQTT v Nastavení MQTT', // DeepL
+  ALERT_WEBHOOK_DISABLED: 'Nejprve povolte webhook výše', // DeepL
+  CHANNEL_EMAIL: 'Email', // DeepL
+  CHANNEL_MQTT: 'MQTT message', // DeepL
+  CHANNEL_WEBHOOK: 'Webhook', // DeepL
+  MESSAGE_TRIG: 'Triggered message (optional)', // DeepL
+  MESSAGE_REST: 'Restored message (optional)', // DeepL
+  WEBHOOK: 'Webhook', // DeepL
+  WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
+  WEBHOOK_URL: 'Webhook URL', // DeepL
+  ENABLE_WEBHOOK: 'Enable webhook', // DeepL
+
+  SPOT_PRICE: 'Spot Price', // DeepL
+  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
+  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
+  ENABLE_SPOT_PRICE: 'Enable spot price', // DeepL
+  PRICE_REGION: 'Region', // DeepL
+  PRICE_VAT: 'VAT %', // DeepL
+  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
+  PRICE_PROVIDER: 'Provider', // DeepL
+  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
+  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
+  PRICE_SHADOW: 'Shadow mode (log only)', // DeepL
+  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
+  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
+  PRICE_FETCH_NOW: 'Fetch now', // DeepL
+  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
+  PRICE_CURRENT: 'Current', // DeepL
+  PRICE_AVERAGE: 'Average', // DeepL
+  PRICE_RANK: 'Rank', // DeepL
+  PRICE_MIN: 'Min', // DeepL
+  PRICE_MAX: 'Max', // DeepL
+  PRICE_LAST_FETCH: 'Last fetch', // DeepL
+  PRICE_UNDER: 'Price under', // DeepL
+  PRICE_OVER: 'Price over', // DeepL
+  PCT_OVER_AVG: '% over day average', // DeepL
+  PCT_UNDER_AVG: '% under day average', // DeepL
+  AMONG_LOWEST_N: 'Among lowest N hours', // DeepL
+  AMONG_HIGHEST_N: 'Among highest N hours', // DeepL
+  SCENARIOS: 'Scenarios', // DeepL
+  SCENARIO: 'Scenario', // DeepL
+  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
+  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
+  SCENARIO_NONE: 'No Scenarios Found', // DeepL
+  ADD_SCENARIO: 'Add Scenario', // DeepL
+  EDIT_SCENARIO: 'Edit Scenario', // DeepL
+  SCENARIO_PREVIEW: 'Preview today', // DeepL
+  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
+  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
+  SCENARIO_DAYS: 'Days', // DeepL
+  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
+  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
+  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
+  CONDITIONS: 'Conditions', // DeepL
+  ADD_CONDITION: 'Add Condition', // DeepL
+  HOUR: 'Hour', // DeepL
+  PRICE: 'Price', // DeepL
+  TEST: 'Test', // DeepL
   RUN: 'Spustit', // DeepL
   INTERNET_CONNECTION_CHECK: 'Kontrola dostupných verzí online', // DeepL
   UPLOAD_BACKUP_TEXT: 'Kliknutím vyberte nebo sem přetáhněte záložní soubor (.json)', // DeepL

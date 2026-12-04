@@ -5,7 +5,7 @@
 #
 # Usage (from anywhere):
 #   ./scripts/update_all.sh
-#   sh ./scripts/update_all.sh               # also fine — re-execs under bash
+#   sh ./scripts/update_all.sh               # also fine - re-execs under bash
 #   CLEAN=1 ./scripts/update_all.sh          # wipe node_modules + pio clean
 #   ./scripts/update_all.sh --web-only       # skip PlatformIO
 #   ./scripts/update_all.sh --skip-pio       # same as --web-only
@@ -92,7 +92,7 @@ refresh_pkg() {
   step 36 "Refreshing $dir"
   cd "$ROOT/$dir"
   if [[ "${CLEAN:-0}" == 1 ]]; then
-    note "CLEAN=1 — removing node_modules"
+    note "CLEAN=1 - removing node_modules"
     rm -rf node_modules
   fi
   pnpm update
@@ -134,7 +134,7 @@ refresh_pkg mock-api format
 if [[ $WEB_ONLY -eq 0 ]]; then
   step 33 "PlatformIO doc builds"
   if [[ "${CLEAN:-0}" == 1 ]]; then
-    note "CLEAN=1 — cleaning build_modbus / build_standalone"
+    note "CLEAN=1 - cleaning build_modbus / build_standalone"
     "${PIO[@]}" run -e build_modbus -t clean
     "${PIO[@]}" run -e build_standalone -t clean
   fi

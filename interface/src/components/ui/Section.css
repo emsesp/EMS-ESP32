@@ -11,6 +11,11 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+/* title + action buttons: a bit more vertical room when the buttons wrap */
+.sec-head:has(.sec-actions) {
+  row-gap: 12px;
+  padding-bottom: 4px;
+}
 .sec-actions {
   display: flex;
   align-items: center;
@@ -42,6 +47,9 @@
 }
 .sec-head + .sec-desc {
   margin-top: 4px;
+}
+.sec-head:has(.sec-actions) + .sec-desc {
+  margin-top: 12px;
 }
 .sec-desc:last-child {
   margin-bottom: 0;

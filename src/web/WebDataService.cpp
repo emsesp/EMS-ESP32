@@ -255,6 +255,9 @@ void WebDataService::write_device_value(AsyncWebServerRequest * request, JsonVar
         case EMSdevice::DeviceTypeUniqueID::COMMAND_UID:
             device_type = EMSdevice::DeviceType::COMMAND;
             break;
+        case EMSdevice::DeviceTypeUniqueID::PROFILE_UID:
+            device_type = EMSdevice::DeviceType::PROFILE;
+            break;
         case EMSdevice::DeviceTypeUniqueID::TEMPERATURESENSOR_UID:
             device_type = EMSdevice::DeviceType::TEMPERATURESENSOR;
             break;
@@ -541,6 +544,26 @@ void WebDataService::dashboard_data(AsyncWebServerRequest * request) {
                 JsonObject dv = node["dv"].to<JsonObject>();
                 dv["id"]      = std::string("00") + ci.name;
                 dv["c"]       = ci.name;
+            }
+        });
+    }
+
+    // show profiles (executable from dashboard)
+    if (EMSESP::webProfileService.count_entities()) {
+        JsonObject obj  = nodes.add<JsonObject>();
+        obj["id"]       = EMSdevice::DeviceTypeUniqueID::PROFILE_UID;
+        obj["t"]        = EMSdevice::DeviceType::PROFILE;
+        JsonArray nodes = obj["nodes"].to<JsonArray>();
+        uint8_t   count = 0;
+
+        EMSESP::webProfileService.read([&](const WebProfiles & webProfiles) {
+            for (const ProfileItem & pi : webProfiles.profileItems) {
+                JsonObject node = nodes.add<JsonObject>();
+                node["id"]      = (EMSdevice::DeviceTypeUniqueID::PROFILE_UID * 100) + count++;
+
+                JsonObject dv = node["dv"].to<JsonObject>();
+                dv["id"]      = std::string("00") + pi.name;
+                dv["c"]       = pi.name;
             }
         });
     }

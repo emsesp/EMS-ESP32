@@ -14,7 +14,7 @@
 # and
 #  extra_scripts = scripts/upload.py
 #
-# Prefer a numeric IP over .local — mDNS (especially under WSL2) adds latency
+# Prefer a numeric IP over .local - mDNS (especially under WSL2) adds latency
 # and can stall on IPv6 before falling back to IPv4.
 
 import hashlib
@@ -305,7 +305,7 @@ def on_upload(source, target, env):
                 if response.status_code != 200:
                     print_fail(f"Restart failed (code {response.status_code})")
             except requests.RequestException:
-                # Device often drops the connection as it reboots — that's OK.
+                # Device often drops the connection as it reboots - that's OK.
                 pass
 
         print()

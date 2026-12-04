@@ -415,7 +415,7 @@ const de: Translation = {
   TLS_CHECK_FINGERPRINT: 'Zertifikats-Fingerabdruck (SHA-1)', // DeepL
   TLS_CHECK_NONE: 'Keine Angabe, nicht angekreuzt', // DeepL
   TLS_NOT_CHECKED: 'Die Verbindung ist verschlüsselt, der Broker wird jedoch nicht überprüft, sodass sich ein anderes Gerät im Netzwerk als dieser ausgeben könnte', // DeepL
-  TLS_CA_NEEDS_TIME: 'Zertifikatsdatum-Prüfungen benötigen eine korrekte Gerätezeit — NTP aktivieren oder die Zeit manuell einstellen', // DeepL
+  TLS_CA_NEEDS_TIME: 'Zertifikatsdatum-Prüfungen benötigen eine korrekte Gerätezeit - NTP aktivieren oder die Zeit manuell einstellen', // DeepL
   ON: 'Auf', // DeepL
   OFF: 'Aus',
   POLARITY: 'Polarität',
@@ -471,6 +471,98 @@ const de: Translation = {
   COMMANDS: 'Befehle',
   COMMANDS_HELP_1: 'Definieren Sie im Folgenden wiederverwendbare, benannte Befehle. Diese können über die Konsole, die API/MQTT ausgeführt oder vom Planer aufgerufen werden.', // DeepL
   COMMAND_EXECUTED: 'Befehl ausgeführt', // DeepL
+  PROFILES: 'Profile',
+  PROFILE: 'Profil',
+  PROFILES_HELP_1: 'Definieren Sie unten benannte Einstellungsbündel. Der Zeitplaner kann ein Profil auf einmal anwenden; jeder Schritt ist ein Befehl mit einem Wert', // DeepL
+  PROFILES_UPDATED: 'Profile aktualisiert', // DeepL
+  PROFILE_EXECUTED: 'Profil ausgeführt', // DeepL
+  PROFILE_GUEST: 'Gäste dürfen dieses Profil ausführen', // DeepL
+  PROFILE_NONE: 'Keine Profile gefunden', // DeepL
+  PROFILE_STEPS: 'Schritte', // DeepL
+  ADD_PROFILE: 'Profil hinzufügen', // DeepL
+  EDIT_PROFILE: 'Profil bearbeiten', // DeepL
+  ADD_STEP: 'Schritt hinzufügen', // DeepL
+  MOVE_UP: 'Nach oben', // DeepL
+  MOVE_DOWN: 'Nach unten', // DeepL
+  TARGET: 'Ziel', // DeepL
+  SCHEDULER_NO_PROFILES: 'Fügen Sie zuerst ein Profil auf der Seite „Profile“ hinzu', // DeepL
+  ALERTS: 'Alarme', // DeepL
+  ALERTS_HELP_1: 'Benachrichtigen, wenn ein Wert einen Schwellenwert überschreitet. Per E-Mail, MQTT-Nachricht oder Webhook', // DeepL
+  ALERTS_UPDATED: 'Alarme aktualisiert', // DeepL
+  ALERT_NONE: 'Keine Alarme gefunden', // DeepL
+  ADD_ALERT: 'Alarm hinzufügen', // DeepL
+  EDIT_ALERT: 'Alarm bearbeiten', // DeepL
+  ALERT_STATE: 'Status', // DeepL
+  ALERT_CHANNELS: 'Kanäle', // DeepL
+  ALERT_OK: 'OK',
+  ALERT_TRIGGERED: 'Ausgelöst', // DeepL
+  ALERT_RESTORED: 'Wiederhergestellt', // DeepL
+  ALERT_BOTH: 'Beides', // DeepL
+  ALERT_ENTITY: 'Entität', // DeepL
+  ALERT_TEST_SENT: 'Testbenachrichtigung gesendet', // DeepL
+  THRESHOLD: 'Schwellenwert', // DeepL
+  HYSTERESIS: 'Hysterese', // DeepL
+  COOLDOWN_MIN: 'Abklingzeit (Minuten)', // DeepL
+  NOTIFY_ON: 'Benachrichtigen bei', // DeepL
+  ALERT_EMAIL_DISABLED: 'Zuerst E-Mail in den Anwendungseinstellungen aktivieren', // DeepL
+  ALERT_MQTT_DISABLED: 'Zuerst MQTT in den MQTT-Einstellungen aktivieren', // DeepL
+  ALERT_WEBHOOK_DISABLED: 'Zuerst den Webhook oben aktivieren', // DeepL
+  CHANNEL_EMAIL: 'E-Mail',
+  CHANNEL_MQTT: 'MQTT-Nachricht', // DeepL
+  CHANNEL_WEBHOOK: 'Webhook',
+  MESSAGE_TRIG: 'Nachricht bei Auslösung (optional)', // DeepL
+  MESSAGE_REST: 'Nachricht bei Wiederherstellung (optional)', // DeepL
+  WEBHOOK: 'Webhook',
+  WEBHOOK_HELP: 'Gemeinsame URL für Alarme mit aktiviertem Webhook-Kanal', // DeepL
+  WEBHOOK_URL: 'Webhook-URL',
+  ENABLE_WEBHOOK: 'Webhook aktivieren', // DeepL
+
+  SPOT_PRICE: 'Spot Price', // DeepL
+  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
+  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
+  ENABLE_SPOT_PRICE: 'Enable spot price', // DeepL
+  PRICE_REGION: 'Region', // DeepL
+  PRICE_VAT: 'VAT %', // DeepL
+  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
+  PRICE_PROVIDER: 'Provider', // DeepL
+  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
+  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
+  PRICE_SHADOW: 'Shadow mode (log only)', // DeepL
+  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
+  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
+  PRICE_FETCH_NOW: 'Fetch now', // DeepL
+  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
+  PRICE_CURRENT: 'Current', // DeepL
+  PRICE_AVERAGE: 'Average', // DeepL
+  PRICE_RANK: 'Rank', // DeepL
+  PRICE_MIN: 'Min', // DeepL
+  PRICE_MAX: 'Max', // DeepL
+  PRICE_LAST_FETCH: 'Last fetch', // DeepL
+  PRICE_UNDER: 'Price under', // DeepL
+  PRICE_OVER: 'Price over', // DeepL
+  PCT_OVER_AVG: '% over day average', // DeepL
+  PCT_UNDER_AVG: '% under day average', // DeepL
+  AMONG_LOWEST_N: 'Among lowest N hours', // DeepL
+  AMONG_HIGHEST_N: 'Among highest N hours', // DeepL
+  SCENARIOS: 'Scenarios', // DeepL
+  SCENARIO: 'Scenario', // DeepL
+  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
+  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
+  SCENARIO_NONE: 'No Scenarios Found', // DeepL
+  ADD_SCENARIO: 'Add Scenario', // DeepL
+  EDIT_SCENARIO: 'Edit Scenario', // DeepL
+  SCENARIO_PREVIEW: 'Preview today', // DeepL
+  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
+  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
+  SCENARIO_DAYS: 'Days', // DeepL
+  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
+  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
+  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
+  CONDITIONS: 'Conditions', // DeepL
+  ADD_CONDITION: 'Add Condition', // DeepL
+  HOUR: 'Hour', // DeepL
+  PRICE: 'Price', // DeepL
+  TEST: 'Test',
   RUN: 'Ausführen', // DeepL
   INTERNET_CONNECTION_CHECK: 'Online nach verfügbaren Versionen suchen', // DeepL
   UPLOAD_BACKUP_TEXT: 'Klicken Sie hier, um eine Sicherungsdatei (.json) auszuwählen, oder ziehen Sie sie hierher', // DeepL

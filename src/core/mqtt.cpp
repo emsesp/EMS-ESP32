@@ -583,7 +583,7 @@ void Mqtt::on_connect() {
     EMSESP::temperaturesensor_.publish_values(true);
 }
 
-// Home Assistant MQTT Update discovery (notify-only — no command_topic / Install action)
+// Home Assistant MQTT Update discovery (notify-only - no command_topic / Install action)
 // e.g. homeassistant/update/ems-esp/firmware/config
 bool Mqtt::publish_ha_firmware_update_config() {
     if (!ha_enabled_ || discovery_type() != discoveryType::HOMEASSISTANT) {

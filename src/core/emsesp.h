@@ -54,6 +54,11 @@
 #include "../web/WebViewLevelService.h"
 #include "../web/WebSchedulerService.h"
 #include "../web/WebCommandService.h"
+#include "../web/WebProfileService.h"
+#include "../web/WebAlertService.h"
+#ifndef NO_EMSESP_FEATURE_PRICE
+#include "../web/WebPriceService.h"
+#endif
 #include "../web/WebAPIService.h"
 #include "../web/WebLogService.h"
 #include "../web/WebConsoleService.h"
@@ -296,6 +301,11 @@ class EMSESP {
     static WebViewLevelService     webViewLevelService;
     static WebSchedulerService     webSchedulerService;
     static WebCommandService       webCommandService;
+    static WebProfileService       webProfileService;
+    static WebAlertService         webAlertService;
+#ifndef NO_EMSESP_FEATURE_PRICE
+    static WebPriceService         webPriceService;
+#endif
     static WebCustomEntityService  webCustomEntityService;
     static WebModulesService       webModulesService;
 

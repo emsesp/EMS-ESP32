@@ -127,7 +127,7 @@ void Network::begin() {
                     LOG_WARNING("WiFi disconnected (reason: %s)", disconnectReason(last_disconnect_reason_));
                 } else if (phase_ == NetPhase::AP) {
                     // SoftAP fallback is up and we're periodically retrying STA (slow router after
-                    // power restore) — don't flood the log with WARNING on every failed attempt
+                    // power restore) - don't flood the log with WARNING on every failed attempt
                     LOG_DEBUG("WiFi STA retry while AP active failed (reason: %s)", disconnectReason(last_disconnect_reason_));
                 } else {
                     LOG_WARNING("WiFi initial connect attempt failed (reason: %s)", disconnectReason(last_disconnect_reason_));
@@ -422,7 +422,7 @@ bool Network::ethClockConflictsPsram() const {
 
 // pick the first phase that has the hardware/config to even be attempted on this device.
 // boards without an Ethernet PHY skip straight to WIFI; without a configured SSID, straight to AP
-// (unless AP provision mode is Never — then stay on WIFI and keep waiting)
+// (unless AP provision mode is Never - then stay on WIFI and keep waiting)
 NetPhase Network::initialPhase() const {
 #if CONFIG_IDF_TARGET_ESP32
     if (phy_type_ != PHY_type::PHY_TYPE_NONE && !ethClockConflictsPsram()) {
@@ -753,7 +753,7 @@ void Network::stopWiFiRadio() {
 void Network::startWIFI() {
 #ifndef EMSESP_STANDALONE
     // WIFI phase: normal STA connect. AP phase with a configured SSID: keep retrying STA while
-    // SoftAP is up so a late-booting router (e.g. after a power outage) can still be joined —
+    // SoftAP is up so a late-booting router (e.g. after a power outage) can still be joined -
     // findNetworks() stops SoftAP once STA gets an IP. ETHERNET phase keeps WiFi quiet.
     const bool ap_fallback_retry = (phase_ == NetPhase::AP && !ssid_.isEmpty());
     if (phase_ != NetPhase::WIFI && !ap_fallback_retry) {
@@ -761,7 +761,7 @@ void Network::startWIFI() {
     }
 
     // the radio was powered down while Ethernet was up, so bring it back before trying to associate.
-    // Don't call this during SoftAP fallback — startWiFiRadio() forces WIFI_STA and would kill the AP.
+    // Don't call this during SoftAP fallback - startWiFiRadio() forces WIFI_STA and would kill the AP.
     if (wifi_radio_off_ && !ap_fallback_retry) {
         startWiFiRadio();
     }
@@ -779,7 +779,7 @@ void Network::startWIFI() {
         return;
     }
 
-    // SoftAP is serving the captive portal — keep it and enable STA alongside
+    // SoftAP is serving the captive portal - keep it and enable STA alongside
     if (ap_fallback_retry && (WiFi.getMode() & WIFI_AP)) {
         WiFi.mode(WIFI_AP_STA);
     }
@@ -985,7 +985,7 @@ void Network::findNetworks() {
         }
 
         const NetIface candidate = iface_from_desc(desc);
-        // AP is disabled in settings — don't treat SoftAP as a usable network
+        // AP is disabled in settings - don't treat SoftAP as a usable network
         if (candidate == NetIface::AP && ap_provisionMode_ == AP_MODE_NEVER) {
             continue;
         }
@@ -1077,7 +1077,7 @@ void Network::findNetworks() {
 
         // give up on this interface and try the next one. ETHERNET -> WIFI (or straight to AP if no SSID configured); WIFI -> AP.
         // Once in AP phase with a configured SSID, startWIFI() keeps retrying STA (WIFI_AP_STA) so a late router can still be joined.
-        // AP_MODE_NEVER: never promote to the AP phase — keep waiting on the current interface.
+        // AP_MODE_NEVER: never promote to the AP phase - keep waiting on the current interface.
         if (connect_retry_ >= MAX_NETWORK_RECONNECTION_ATTEMPTS && phase_ != NetPhase::AP) {
             if (phase_ == NetPhase::ETHERNET) {
                 if (ssid_.isEmpty()) {
