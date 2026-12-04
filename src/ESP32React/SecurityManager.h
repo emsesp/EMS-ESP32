@@ -90,18 +90,22 @@ class SecurityManager {
     virtual bool confirmPassword(AsyncWebServerRequest * request, const String & password) = 0;
 
     // Json endpoints - default POST. Registered with the shared dispatcher.
+    // exact: match only this path (not /path/child). Use for parents that have sub-routes
+    // like /rest/scenarios vs /rest/scenarios/preview; default keeps /api-style prefix match.
     void addEndpoint(AsyncWebServer *             server,
                      const String &               path,
                      AuthenticationPredicate      predicate,
                      ArJsonRequestHandlerFunction function,
-                     WebRequestMethodComposite    method = HTTP_POST);
+                     WebRequestMethodComposite    method = HTTP_POST,
+                     bool                         exact  = false);
 
     // non-Json endpoints - default GET. Registered with the shared dispatcher.
     void addEndpoint(AsyncWebServer *          server,
                      const String &            path,
                      AuthenticationPredicate   predicate,
                      ArRequestHandlerFunction  function,
-                     WebRequestMethodComposite method = HTTP_GET);
+                     WebRequestMethodComposite method = HTTP_GET,
+                     bool                      exact  = false);
 
     // after the last addEndpoint, frees the capacity the route list grew beyond what it needs
     void compactRoutes() {

@@ -39,24 +39,7 @@ WebPriceService::WebPriceService(AsyncWebServer * server, FS * fs, SecurityManag
     , _fsPersistence(WebPriceSettings::read, WebPriceSettings::update, this, fs, EMSESP_PRICE_SETTINGS_FILE)
     , _securityManager(securityManager)
     , _fs(fs) {
-    securityManager->addEndpoint(
-        server,
-        EMSESP_SCENARIOS_PATH,
-        AuthenticationPredicates::IS_ADMIN,
-        [this](AsyncWebServerRequest * request, JsonVariant json) { handleScenarios(request, json); },
-        HTTP_ANY);
-
-    securityManager->addEndpoint(server, EMSESP_PRICE_PATH, AuthenticationPredicates::IS_ADMIN, [this](AsyncWebServerRequest * request) {
-        handlePriceGet(request);
-    });
-
-    securityManager->addEndpoint(
-        server,
-        EMSESP_PRICE_FETCH_PATH,
-        AuthenticationPredicates::IS_ADMIN,
-        [this](AsyncWebServerRequest * request, JsonVariant json) { handleFetch(request, json); },
-        HTTP_POST);
-
+    // register leaf paths before /rest/scenarios (prefix match would steal preview/run otherwise)
     securityManager->addEndpoint(
         server,
         EMSESP_SCENARIOS_PREVIEW_PATH,
@@ -69,6 +52,25 @@ WebPriceService::WebPriceService(AsyncWebServer * server, FS * fs, SecurityManag
         EMSESP_SCENARIOS_RUN_PATH,
         AuthenticationPredicates::IS_ADMIN,
         [this](AsyncWebServerRequest * request, JsonVariant json) { handleRun(request, json); },
+        HTTP_POST);
+
+    securityManager->addEndpoint(
+        server,
+        EMSESP_SCENARIOS_PATH,
+        AuthenticationPredicates::IS_ADMIN,
+        [this](AsyncWebServerRequest * request, JsonVariant json) { handleScenarios(request, json); },
+        HTTP_ANY,
+        true); // exact: do not match /rest/scenarios/preview|/run
+
+    securityManager->addEndpoint(server, EMSESP_PRICE_PATH, AuthenticationPredicates::IS_ADMIN, [this](AsyncWebServerRequest * request) {
+        handlePriceGet(request);
+    });
+
+    securityManager->addEndpoint(
+        server,
+        EMSESP_PRICE_FETCH_PATH,
+        AuthenticationPredicates::IS_ADMIN,
+        [this](AsyncWebServerRequest * request, JsonVariant json) { handleFetch(request, json); },
         HTTP_POST);
 }
 

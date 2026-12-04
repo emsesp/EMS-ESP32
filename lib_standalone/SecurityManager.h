@@ -81,11 +81,14 @@ class SecurityManager {
     }
 
     // Json endpoints - default POST. Registered with the shared dispatcher.
+    // exact is accepted for API parity with the firmware SecurityManager (standalone already matches exact paths).
     void addEndpoint(AsyncWebServer *             server,
                      const String &               path,
                      AuthenticationPredicate      predicate,
                      ArJsonRequestHandlerFunction function,
-                     WebRequestMethodComposite    method = HTTP_POST) {
+                     WebRequestMethodComposite    method = HTTP_POST,
+                     bool                         exact  = false) {
+        (void)exact;
         routes().push_back({path, method, predicate, nullptr, function});
     }
 
@@ -94,7 +97,9 @@ class SecurityManager {
                      const String &            path,
                      AuthenticationPredicate   predicate,
                      ArRequestHandlerFunction  function,
-                     WebRequestMethodComposite method = HTTP_GET) {
+                     WebRequestMethodComposite method = HTTP_GET,
+                     bool                      exact  = false) {
+        (void)exact;
         routes().push_back({path, method, predicate, function, nullptr});
     }
 
