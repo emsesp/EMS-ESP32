@@ -22,7 +22,7 @@
 #define WebAlertService_h
 
 #define EMSESP_ALERTS_FILE "/config/emsespAlerts.json"
-#define EMSESP_ALERTS_SERVICE_PATH "/rest/alerts"      // GET and POST
+#define EMSESP_ALERTS_SERVICE_PATH "/rest/alerts"   // GET and POST
 #define EMSESP_ALERTS_TEST_PATH "/rest/alerts/test" // POST
 
 #define MAX_ALERTS 16
@@ -47,9 +47,9 @@ class AlertItem {
     char          name[20];
     bool          active = true;
     stringPSRAM   entity;
-    AlertOp       op           = AlertOp::LT;
-    stringPSRAM   threshold;   // may be an expression
-    stringPSRAM   hysteresis;  // default "0"
+    AlertOp       op = AlertOp::LT;
+    stringPSRAM   threshold;  // may be an expression
+    stringPSRAM   hysteresis; // default "0"
     uint16_t      cooldown_min = 0;
     AlertNotifyOn notify_on    = AlertNotifyOn::Both;
     AlertChannels channels;
@@ -110,10 +110,10 @@ class WebAlertService : public StatefulService<WebAlerts> {
     FSPersistence<WebAlerts> _fsPersistence;
     SecurityManager *        _securityManager;
 
-    bool                                                  ha_configdone_ = false;
-    std::list<AlertItem, AllocatorPSRAM<AlertItem>> *     alertItems_       = nullptr;
-    stringPSRAM *                                         webhook_url_      = nullptr;
-    bool *                                                webhook_enabled_  = nullptr;
+    bool                                              ha_configdone_   = false;
+    std::list<AlertItem, AllocatorPSRAM<AlertItem>> * alertItems_      = nullptr;
+    stringPSRAM *                                     webhook_url_     = nullptr;
+    bool *                                            webhook_enabled_ = nullptr;
 
     std::list<AlertItem *, AllocatorPSRAM<AlertItem *>> pending_; // onChange queue
 };

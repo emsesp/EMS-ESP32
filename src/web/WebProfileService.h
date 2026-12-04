@@ -37,8 +37,8 @@ class ProfileStep {
 
 class ProfileItem {
   public:
-    char                                          name[20];
-    bool                                          guest = false;
+    char                                                name[20];
+    bool                                                guest = false;
     std::list<ProfileStep, AllocatorPSRAM<ProfileStep>> steps;
 };
 

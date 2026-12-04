@@ -45,9 +45,9 @@ void WebAlertService::begin() {
     _fsPersistence.readFromFS();
 
     EMSESP::webAlertService.read([&](WebAlerts & webAlerts) {
-        alertItems_       = &webAlerts.alertItems;
-        webhook_url_      = &webAlerts.webhook_url;
-        webhook_enabled_  = &webAlerts.webhook_enabled;
+        alertItems_      = &webAlerts.alertItems;
+        webhook_url_     = &webAlerts.webhook_url;
+        webhook_enabled_ = &webAlerts.webhook_enabled;
     });
 
     EMSESP::logger().info("Starting Alerts service");
@@ -303,7 +303,7 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
 
     // offload blocking HTTP to the command worker when available
     if (!EMSESP::webCommandService.queueWebhook(webhook_url_->c_str(), payload.c_str())) {
-        std::string result;
+        std::string  result;
         JsonDocument headers;
         HttpClient::request(webhook_url_->c_str(), "POST", payload, headers.as<JsonObjectConst>(), result);
     }
@@ -353,10 +353,10 @@ void WebAlertService::evaluate_(AlertItem & alert, bool force_test) {
         }
     }
 
-    float value_f = 0;
+    float value_f  = 0;
     float thresh_f = 0;
-    float hyst_f  = 0;
-    bool  numeric = Helpers::value2float(value_s.c_str(), value_f) && Helpers::value2float(thresh_s.c_str(), thresh_f);
+    float hyst_f   = 0;
+    bool  numeric  = Helpers::value2float(value_s.c_str(), value_f) && Helpers::value2float(thresh_s.c_str(), thresh_f);
     Helpers::value2float(alert.hysteresis.c_str(), hyst_f);
     if (hyst_f < 0) {
         hyst_f = 0;
@@ -572,8 +572,8 @@ bool WebAlertService::testChannel(const char * channel) {
     if (!strcmp(channel, "webhook")) {
         AlertItem dummy;
         strlcpy(dummy.name, "test", sizeof(dummy.name));
-        dummy.entity    = "test";
-        dummy.threshold = "0";
+        dummy.entity           = "test";
+        dummy.threshold        = "0";
         dummy.channels.webhook = true;
         send_webhook_(dummy, true, "0");
         return true;

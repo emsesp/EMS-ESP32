@@ -34,8 +34,13 @@ Controller::Controller(uint8_t device_type, uint8_t device_id, uint8_t product_i
     // system, so sync its clock from NTP like it's done for thermostats (see Thermostat::process_RCTime)
     if (product_id == 233) {
         register_telegram_type(0x06, "RCTime", false, MAKE_PF_CB(process_CV200DateTime));
-        register_device_value(
-            DeviceValueTAG::TAG_DEVICE_DATA, &dateTime_, DeviceValueType::STRING, FL_(tpl_datetime), FL_(dateTime), DeviceValueUOM::NONE, MAKE_CF_CB(set_datetime));
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                              &dateTime_,
+                              DeviceValueType::STRING,
+                              FL_(tpl_datetime),
+                              FL_(dateTime),
+                              DeviceValueUOM::NONE,
+                              MAKE_CF_CB(set_datetime));
     }
 }
 

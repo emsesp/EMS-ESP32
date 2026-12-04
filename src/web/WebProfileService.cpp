@@ -45,10 +45,10 @@ void WebProfiles::read(WebProfiles & webProfiles, JsonObject root) {
     JsonArray items   = root["profiles"].to<JsonArray>();
     uint8_t   counter = 1;
     for (const ProfileItem & pi : webProfiles.profileItems) {
-        JsonObject obj = items.add<JsonObject>();
-        obj["id"]      = counter++;
-        obj["name"]    = (const char *)pi.name;
-        obj["guest"]   = pi.guest;
+        JsonObject obj  = items.add<JsonObject>();
+        obj["id"]       = counter++;
+        obj["name"]     = (const char *)pi.name;
+        obj["guest"]    = pi.guest;
         JsonArray steps = obj["steps"].to<JsonArray>();
         for (const ProfileStep & step : pi.steps) {
             JsonObject s = steps.add<JsonObject>();
@@ -68,7 +68,7 @@ StateUpdateResult WebProfiles::update(JsonObject root, WebProfiles & webProfiles
             break;
         }
 
-        auto pi  = ProfileItem();
+        auto pi = ProfileItem();
         strlcpy(pi.name, item["name"] | "", sizeof(pi.name));
         if (pi.name[0] == '\0') {
             continue;
@@ -273,9 +273,7 @@ void WebProfileService::load_test_data() {
             Command::add(
                 EMSdevice::DeviceType::PROFILE,
                 item.name,
-                [name = std::string(item.name)](const char *, const int8_t, JsonObject) {
-                    return EMSESP::webProfileService.dispatchProfile(name.c_str());
-                },
+                [name = std::string(item.name)](const char *, const int8_t, JsonObject) { return EMSESP::webProfileService.dispatchProfile(name.c_str()); },
                 FL_(profile_cmd),
                 CommandFlag::ADMIN_ONLY | (item.guest ? CommandFlag::GUEST : CommandFlag::CMD_FLAG_DEFAULT));
         }

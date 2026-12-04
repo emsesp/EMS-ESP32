@@ -24,10 +24,10 @@
 // the (gzip compressed) file and sends it back as is; it never parses it or keeps it in RAM.
 // See faults/README.md for the format.
 
-#define EMSESP_FAULTPACKS_SERVICE_PATH "/rest/faultPacks"          // GET: the installed packs and the free space
-#define EMSESP_FAULTPACK_SERVICE_PATH "/rest/faultPack"            // GET: one pack file
-#define EMSESP_FAULTPACK_UPLOAD_PATH "/rest/uploadFaultPack"       // POST: install a pack (multipart, admin only)
-#define EMSESP_FAULTPACK_DELETE_PATH "/rest/deleteFaultPack"       // POST: remove a pack (admin only)
+#define EMSESP_FAULTPACKS_SERVICE_PATH "/rest/faultPacks"    // GET: the installed packs and the free space
+#define EMSESP_FAULTPACK_SERVICE_PATH "/rest/faultPack"      // GET: one pack file
+#define EMSESP_FAULTPACK_UPLOAD_PATH "/rest/uploadFaultPack" // POST: install a pack (multipart, admin only)
+#define EMSESP_FAULTPACK_DELETE_PATH "/rest/deleteFaultPack" // POST: remove a pack (admin only)
 
 #define EMSESP_FAULTPACK_DIR "/faults"
 

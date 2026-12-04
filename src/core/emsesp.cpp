@@ -76,18 +76,18 @@ WebCommandService       EMSESP::webCommandService       = WebCommandService(&web
 WebProfileService       EMSESP::webProfileService       = WebProfileService(&webServer, fsRef, EMSESP::esp32React.getSecurityManager());
 WebAlertService         EMSESP::webAlertService         = WebAlertService(&webServer, fsRef, EMSESP::esp32React.getSecurityManager());
 #ifndef NO_EMSESP_FEATURE_PRICE
-WebPriceService         EMSESP::webPriceService         = WebPriceService(&webServer, fsRef, EMSESP::esp32React.getSecurityManager());
+WebPriceService EMSESP::webPriceService = WebPriceService(&webServer, fsRef, EMSESP::esp32React.getSecurityManager());
 #endif
-WebCustomEntityService  EMSESP::webCustomEntityService  = WebCustomEntityService(&webServer, fsRef, EMSESP::esp32React.getSecurityManager());
-WebModulesService       EMSESP::webModulesService       = WebModulesService(&webServer, fsRef, EMSESP::esp32React.getSecurityManager());
+WebCustomEntityService EMSESP::webCustomEntityService = WebCustomEntityService(&webServer, fsRef, EMSESP::esp32React.getSecurityManager());
+WebModulesService      EMSESP::webModulesService      = WebModulesService(&webServer, fsRef, EMSESP::esp32React.getSecurityManager());
 
-WebActivityService EMSESP::webActivityService = WebActivityService(&webServer, EMSESP::esp32React.getSecurityManager());
-WebStatusService   EMSESP::webStatusService   = WebStatusService(&webServer, EMSESP::esp32React.getSecurityManager());
+WebActivityService  EMSESP::webActivityService  = WebActivityService(&webServer, EMSESP::esp32React.getSecurityManager());
+WebStatusService    EMSESP::webStatusService    = WebStatusService(&webServer, EMSESP::esp32React.getSecurityManager());
 WebFaultPackService EMSESP::webFaultPackService = WebFaultPackService(&webServer, EMSESP::esp32React.getSecurityManager());
-WebDataService     EMSESP::webDataService     = WebDataService(&webServer, EMSESP::esp32React.getSecurityManager());
-WebAPIService      EMSESP::webAPIService      = WebAPIService(&webServer, EMSESP::esp32React.getSecurityManager());
-WebLogService      EMSESP::webLogService      = WebLogService(&webServer, EMSESP::esp32React.getSecurityManager());
-WebConsoleService  EMSESP::webConsoleService  = WebConsoleService(&webServer, EMSESP::esp32React.getSecurityManager());
+WebDataService      EMSESP::webDataService      = WebDataService(&webServer, EMSESP::esp32React.getSecurityManager());
+WebAPIService       EMSESP::webAPIService       = WebAPIService(&webServer, EMSESP::esp32React.getSecurityManager());
+WebLogService       EMSESP::webLogService       = WebLogService(&webServer, EMSESP::esp32React.getSecurityManager());
+WebConsoleService   EMSESP::webConsoleService   = WebConsoleService(&webServer, EMSESP::esp32React.getSecurityManager());
 
 using DeviceFlags = EMSdevice;
 using DeviceType  = EMSdevice::DeviceType;
@@ -2120,10 +2120,10 @@ void EMSESP::start() {
     webProfileService.begin();       // load the user profiles
     webAlertService.begin();         // load threshold alerts
 #ifndef NO_EMSESP_FEATURE_PRICE
-    webPriceService.begin();         // load spot-price settings/scenarios
+    webPriceService.begin(); // load spot-price settings/scenarios
 #endif
-    webCustomEntityService.begin();  // load the custom telegram reads
-    webSchedulerService.begin();     // load the scheduler events
+    webCustomEntityService.begin(); // load the custom telegram reads
+    webSchedulerService.begin();    // load the scheduler events
 
     // check for any changes to the settings. skipped if it's a fresh factory install
     if (!factory_settings) {
@@ -2223,19 +2223,19 @@ void EMSESP::loop() {
     // if (EMSESP::system_.systemStatus() == SYSTEM_STATUS::SYSTEM_STATUS_NORMAL || EMSESP::system_.systemStatus() == SYSTEM_STATUS::SYSTEM_STATUS_INVALID_GPIO) {
     if (EMSESP::system_.systemStatus() != SYSTEM_STATUS::SYSTEM_STATUS_PENDING_UPLOAD
         && EMSESP::system_.systemStatus() != SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING) {
-        esp32React.loop();            // MQTT and NTP
-        webStatusService.loop();      // periodic refresh of cached versions.json
-        rxservice_.loop();            // process any incoming Rx telegrams
-        shower_.loop();               // check for shower on/off
-        temperaturesensor_.loop();    // read sensor temperatures
-        analogsensor_.loop();         // read analog sensor values
-        publish_all_loop();           // with HA messages in parts to avoid flooding the MQTT queue
-        mqtt_.loop();                 // sends out anything in the MQTT queue
-        webModulesService.loop();     // loop through the external library modules
-        webSchedulerService.loop();   // scheduler timing logic; command execution is offloaded to WebCommandService's worker task
-        webAlertService.loop();       // threshold alerts (onChange queue + periodic sweep)
+        esp32React.loop();          // MQTT and NTP
+        webStatusService.loop();    // periodic refresh of cached versions.json
+        rxservice_.loop();          // process any incoming Rx telegrams
+        shower_.loop();             // check for shower on/off
+        temperaturesensor_.loop();  // read sensor temperatures
+        analogsensor_.loop();       // read analog sensor values
+        publish_all_loop();         // with HA messages in parts to avoid flooding the MQTT queue
+        mqtt_.loop();               // sends out anything in the MQTT queue
+        webModulesService.loop();   // loop through the external library modules
+        webSchedulerService.loop(); // scheduler timing logic; command execution is offloaded to WebCommandService's worker task
+        webAlertService.loop();     // threshold alerts (onChange queue + periodic sweep)
 #ifndef NO_EMSESP_FEATURE_PRICE
-        webPriceService.loop();       // spot-price fetch + scenario evaluation
+        webPriceService.loop(); // spot-price fetch + scenario evaluation
 #endif
         scheduled_fetch_values();     // force a query on the EMS devices to fetch latest data at a set interval (1 min)
         check_device_status();        // publish EMS devices going offline or coming back

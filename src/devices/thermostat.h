@@ -36,68 +36,68 @@ class Thermostat : public EMSdevice {
 
         ~HeatingCircuit() = default;
 
-        int16_t selTemp;
-        int16_t roomTemp;
-        int16_t remotetemp; // for readback
-        uint8_t remotehum;  // for readback
-        uint8_t tempautotemp;
-        int8_t  cooltemp;
-        uint8_t mode;
-        uint8_t mode_new;
-        uint8_t modetype;
-        uint8_t summermode;
-        uint8_t holidaymode;
-        uint8_t daytemp;
-        uint8_t daylowtemp;
-        uint8_t daymidtemp;
-        uint8_t nighttemp;
-        uint8_t holidaytemp;
-        uint8_t heatingtype; // type of heating: 1 radiator, 2 convectors, 3 floor, 4 room supply
-        uint8_t targetflowtemp;
-        uint8_t summertemp;
-        int8_t  nofrosttemp; // signed -20°C to +10°C
-        uint8_t designtemp;  // heating curve design temp at MinExtTemp
-        int8_t  offsettemp;  // heating curve offset temp at roomtemp signed!
-        uint8_t manualtemp;
-        uint8_t summersetmode;
-        uint8_t hpoperatingmode;
-        uint8_t hpoperatingstate;
-        uint8_t roominfluence;
-        uint8_t roominfl_factor;
-        uint8_t adaptfactor; // FR100/FR120 Anpassungsfaktor I, byte * 5 = %
-        uint8_t gainfactor;  // FR100/FR120 Verstärkungsfaktor V, byte * 5 = %
-        int16_t curroominfl;
-        uint8_t flowtempoffset;
-        uint8_t minflowtemp;
-        uint8_t baseflowtemp;
-        uint8_t maxflowtemp;
-        uint8_t reducemode;
-        uint8_t nofrostmode;
-        uint8_t program;
-        uint8_t controlmode;
-        uint8_t control;
-        uint8_t pause;
-        uint8_t party;
-        int8_t  noreducetemp; // signed -20°C to +10°C
-        int8_t  reducetemp;
-        int8_t  vacreducetemp;
-        uint8_t vacreducemode;
-        uint8_t vacationmode;
-        uint8_t wwprio;
-        uint8_t fastHeatup;
+        int16_t  selTemp;
+        int16_t  roomTemp;
+        int16_t  remotetemp; // for readback
+        uint8_t  remotehum;  // for readback
+        uint8_t  tempautotemp;
+        int8_t   cooltemp;
+        uint8_t  mode;
+        uint8_t  mode_new;
+        uint8_t  modetype;
+        uint8_t  summermode;
+        uint8_t  holidaymode;
+        uint8_t  daytemp;
+        uint8_t  daylowtemp;
+        uint8_t  daymidtemp;
+        uint8_t  nighttemp;
+        uint8_t  holidaytemp;
+        uint8_t  heatingtype; // type of heating: 1 radiator, 2 convectors, 3 floor, 4 room supply
+        uint8_t  targetflowtemp;
+        uint8_t  summertemp;
+        int8_t   nofrosttemp; // signed -20°C to +10°C
+        uint8_t  designtemp;  // heating curve design temp at MinExtTemp
+        int8_t   offsettemp;  // heating curve offset temp at roomtemp signed!
+        uint8_t  manualtemp;
+        uint8_t  summersetmode;
+        uint8_t  hpoperatingmode;
+        uint8_t  hpoperatingstate;
+        uint8_t  roominfluence;
+        uint8_t  roominfl_factor;
+        uint8_t  adaptfactor; // FR100/FR120 Anpassungsfaktor I, byte * 5 = %
+        uint8_t  gainfactor;  // FR100/FR120 Verstärkungsfaktor V, byte * 5 = %
+        int16_t  curroominfl;
+        uint8_t  flowtempoffset;
+        uint8_t  minflowtemp;
+        uint8_t  baseflowtemp;
+        uint8_t  maxflowtemp;
+        uint8_t  reducemode;
+        uint8_t  nofrostmode;
+        uint8_t  program;
+        uint8_t  controlmode;
+        uint8_t  control;
+        uint8_t  pause;
+        uint8_t  party;
+        int8_t   noreducetemp; // signed -20°C to +10°C
+        int8_t   reducetemp;
+        int8_t   vacreducetemp;
+        uint8_t  vacreducemode;
+        uint8_t  vacationmode;
+        uint8_t  wwprio;
+        uint8_t  fastHeatup;
         char     holiday[22];
         char     vacation[22];
         char     switchtime1[64]; // one day of the RC300/UI800 program, or one RC35 point
         char     switchtime2[16];
-        uint8_t  switchraw_[84]; // 7 days * 6 points * (mode, time). Time 0xFE until that byte arrives
+        uint8_t  switchraw_[84];       // 7 days * 6 points * (mode, time). Time 0xFE until that byte arrives
         uint8_t  switchday_       = 7; // 0-6 pinned day, 7 = today (Monday if the clock is not set)
         uint16_t switch_type_     = 0; // telegram of the program currently fetched
         bool     switch_absolute_ = false;
-        uint8_t climate;
-        uint8_t switchonoptimization;
-        uint8_t statusbyte = EMS_VALUE_UINT8_NOTSET; // from RC300monitor, #3471
-        uint8_t switchProgMode;
-        int8_t  redThreshold;
+        uint8_t  climate;
+        uint8_t  switchonoptimization;
+        uint8_t  statusbyte = EMS_VALUE_UINT8_NOTSET; // from RC300monitor, #3471
+        uint8_t  switchProgMode;
+        int8_t   redThreshold;
         // BC400
         int8_t  comfortPointTemp;   // -5-15° C - in BC400
         uint8_t comfortPointOffset; // 0-10° K - in BC400
@@ -532,11 +532,11 @@ class Thermostat : public EMSdevice {
     // internal helper functions
     bool set_mode_n(const uint8_t mode, const int8_t id);
 
-    bool set_temperature_value(const char * value, const int8_t id, const uint8_t mode, bool relative = false);
-    bool set_temperature(const float temperature, const uint8_t mode, const int8_t id);
-    bool set_switchtime(const char * value, const uint16_t type_id, char * out, size_t len);
-    bool set_rc300_switchtime(const char * value, uint8_t * raw, char * text, size_t text_len, uint8_t & day_sel, bool absolute, uint16_t type_id);
-    void select_switchprog(const std::shared_ptr<HeatingCircuit> & hc);
+    bool     set_temperature_value(const char * value, const int8_t id, const uint8_t mode, bool relative = false);
+    bool     set_temperature(const float temperature, const uint8_t mode, const int8_t id);
+    bool     set_switchtime(const char * value, const uint16_t type_id, char * out, size_t len);
+    bool     set_rc300_switchtime(const char * value, uint8_t * raw, char * text, size_t text_len, uint8_t & day_sel, bool absolute, uint16_t type_id);
+    void     select_switchprog(const std::shared_ptr<HeatingCircuit> & hc);
     uint16_t switchprog_typeid(uint8_t hc, uint8_t program, uint8_t mode) const;
     bool     switchprog_hc(uint16_t type_id, uint8_t & hc_num, bool & absolute) const;
     uint8_t  switch_day(uint8_t selected) const;

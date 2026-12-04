@@ -390,13 +390,13 @@ class EMSdevice {
 
     void read_command(const uint16_t type_id, uint8_t offset = 0, uint8_t length = 0) const;
 
-    bool         is_readable(const void * value_p) const;
-    bool         is_readonly(const std::string & cmd, const int8_t id) const;
-    bool         value_in_range(const std::string & cmd, const int8_t id, const char * value, int16_t & min, uint32_t & max);
-    int16_t      value_type(const std::string & cmd, const int8_t id) const;
-    bool         has_command(const void * value_p) const;
-    void         set_minmax(const void * value_p, int16_t min, uint32_t max);
-    void         extend_minmax(const void * value_p, int32_t value, int32_t ceiling = 0);
+    bool    is_readable(const void * value_p) const;
+    bool    is_readonly(const std::string & cmd, const int8_t id) const;
+    bool    value_in_range(const std::string & cmd, const int8_t id, const char * value, int16_t & min, uint32_t & max);
+    int16_t value_type(const std::string & cmd, const int8_t id) const;
+    bool    has_command(const void * value_p) const;
+    void    set_minmax(const void * value_p, int16_t min, uint32_t max);
+    void    extend_minmax(const void * value_p, int32_t value, int32_t ceiling = 0);
     // Copy the higher register max from either entity onto both (min of each is kept).
     void         harmonize_max(const void * value_a, const void * value_b);
     void         publish_value(void * value_p) const;

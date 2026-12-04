@@ -105,7 +105,7 @@ void WebPriceSettings::read(WebPriceSettings & settings, JsonObject root) {
 }
 
 StateUpdateResult WebPriceSettings::update(JsonObject root, WebPriceSettings & settings) {
-    settings.enabled     = root["enabled"] | false;
+    settings.enabled = root["enabled"] | false;
     strlcpy(settings.region, root["region"] | "NL", sizeof(settings.region));
     settings.vat_percent = root["vat_percent"] | 0.0f;
     settings.markup      = root["markup"] | 0.0f;
@@ -152,10 +152,10 @@ void WebPriceService::scenarios_to_json_(JsonObject root) const {
     JsonArray items   = root["scenarios"].to<JsonArray>();
     uint8_t   counter = 1;
     for (const ScenarioItem & sc : scenarioItems_) {
-        JsonObject obj = items.add<JsonObject>();
-        obj["id"]      = counter++;
-        obj["name"]    = (const char *)sc.name;
-        obj["active"]  = sc.active;
+        JsonObject obj  = items.add<JsonObject>();
+        obj["id"]       = counter++;
+        obj["name"]     = (const char *)sc.name;
+        obj["active"]   = sc.active;
         obj["priority"] = sc.priority;
         obj["on_match"] = on_match_to_string_(sc.on_match);
         obj["days"]     = days_to_string_(sc.days);
@@ -332,7 +332,7 @@ void WebPriceService::load_cache_() {
     strlcpy(cache_.date, doc["date"] | "", sizeof(cache_.date));
     strlcpy(cache_.unit, doc["unit"] | "EUR/MWh", sizeof(cache_.unit));
     cache_.fetched_at = doc["fetched_at"] | 0;
-    auto hours        = doc["hours"].as<JsonArray>();
+    auto    hours     = doc["hours"].as<JsonArray>();
     uint8_t i         = 0;
     for (JsonVariantConst v : hours) {
         if (i >= PRICE_HOURS) {
@@ -353,7 +353,7 @@ void WebPriceService::save_cache_() {
     doc["date"]       = (const char *)cache_.date;
     doc["unit"]       = (const char *)cache_.unit;
     doc["fetched_at"] = cache_.fetched_at;
-    JsonArray hours = doc["hours"].to<JsonArray>();
+    JsonArray hours   = doc["hours"].to<JsonArray>();
     char      buf[24];
     for (uint8_t h = 0; h < PRICE_HOURS; h++) {
         hours.add(serialized(fmt_float_(buf, sizeof(buf), cache_.hours_mwh[h], 3)));
@@ -368,7 +368,7 @@ void WebPriceService::save_cache_() {
 }
 
 void WebPriceService::today_local_(char * buf, size_t len, struct tm * out_tm) {
-    time_t now = time(nullptr);
+    time_t    now = time(nullptr);
     struct tm tm_buf;
 #ifdef EMSESP_STANDALONE
     gmtime_r(&now, &tm_buf);
@@ -426,7 +426,7 @@ uint8_t WebPriceService::rank_of_hour(uint8_t hour) const {
     if (!cache_.valid || hour >= PRICE_HOURS) {
         return 0;
     }
-    float mine = display_price(hour);
+    float   mine = display_price(hour);
     uint8_t rank = 1;
     for (uint8_t h = 0; h < PRICE_HOURS; h++) {
         if (h == hour) {
@@ -534,13 +534,13 @@ bool WebPriceService::conditions_ok_(const ScenarioItem & sc) const {
         if (val.empty()) {
             return false;
         }
-        char * endv = nullptr;
-        char * endt = nullptr;
-        float  fv   = strtof(val.c_str(), &endv);
-        float  tv   = strtof(c.value.c_str(), &endt);
-        bool   vn   = endv && endv != val.c_str();
-        bool   tn   = endt && endt != c.value.c_str();
-        AlertOp op  = WebAlertService::parse_op(c.op.c_str());
+        char *  endv = nullptr;
+        char *  endt = nullptr;
+        float   fv   = strtof(val.c_str(), &endv);
+        float   tv   = strtof(c.value.c_str(), &endt);
+        bool    vn   = endv && endv != val.c_str();
+        bool    tn   = endt && endt != c.value.c_str();
+        AlertOp op   = WebAlertService::parse_op(c.op.c_str());
         if (vn && tn) {
             switch (op) {
             case AlertOp::LT:
@@ -649,8 +649,8 @@ bool WebPriceService::fetch_() {
     for (uint8_t h = 0; h < PRICE_HOURS; h++) {
         cache_.hours_mwh[h] = 20.0f + static_cast<float>((h * 7) % 40);
     }
-    cache_.valid   = true;
-    last_status_   = PriceStatus::Ok;
+    cache_.valid = true;
+    last_status_ = PriceStatus::Ok;
     save_cache_();
     return true;
 #else
@@ -691,7 +691,7 @@ bool WebPriceService::fetch_() {
     for (size_t i = 0; i < n; i++) {
         int hour = -1;
         if (!times.isNull() && i < times.size()) {
-            time_t ts = times[i].as<long>();
+            time_t    ts = times[i].as<long>();
             struct tm tm_buf;
             localtime_r(&ts, &tm_buf);
             hour = tm_buf.tm_hour;
@@ -738,7 +738,7 @@ bool WebPriceService::evaluate_now(bool force_apply) {
     struct tm tm_now;
     char      today[12];
     today_local_(today, sizeof(today), &tm_now);
-    uint8_t hour = static_cast<uint8_t>(tm_now.tm_hour);
+    uint8_t hour  = static_cast<uint8_t>(tm_now.tm_hour);
     float   price = display_price(hour);
     float   avg   = average_display();
     uint8_t rank  = rank_of_hour(hour);
@@ -771,7 +771,7 @@ bool WebPriceService::evaluate_now(bool force_apply) {
 }
 
 void WebPriceService::preview(JsonObject out) const {
-    char today[12];
+    char      today[12];
     struct tm tm_now;
     today_local_(today, sizeof(today), &tm_now);
     out["date"] = (const char *)(cache_.valid ? cache_.date : today);
@@ -787,7 +787,7 @@ void WebPriceService::preview(JsonObject out) const {
         uint8_t              rank   = rank_of_hour(h);
         const ScenarioItem * winner = pick_winner_(h, price, avg, rank, tm_now.tm_wday);
         JsonObject           row    = hours.add<JsonObject>();
-        char buf[24];
+        char                 buf[24];
         row["hour"]  = h;
         row["price"] = serialized(fmt_float_(buf, sizeof(buf), price, 4));
         if (winner) {
@@ -801,15 +801,15 @@ void WebPriceService::preview(JsonObject out) const {
 }
 
 void WebPriceService::fill_price_json_(JsonObject out) const {
-    out["enabled"] = settings_ ? settings_->enabled : false;
-    out["status"]  = status_string();
-    out["region"]  = settings_ ? (const char *)settings_->region : "";
-    out["currency"] = settings_ ? (const char *)settings_->currency : "EUR";
-    out["provider"] = settings_ ? (const char *)settings_->provider : "energy_charts";
-    out["shadow"]   = settings_ ? settings_->shadow : false;
-    out["date"]     = (const char *)cache_.date;
-    out["unit"]     = "per_kWh";
-    out["fetched_at"] = cache_.fetched_at;
+    out["enabled"]       = settings_ ? settings_->enabled : false;
+    out["status"]        = status_string();
+    out["region"]        = settings_ ? (const char *)settings_->region : "";
+    out["currency"]      = settings_ ? (const char *)settings_->currency : "EUR";
+    out["provider"]      = settings_ ? (const char *)settings_->provider : "energy_charts";
+    out["shadow"]        = settings_ ? settings_->shadow : false;
+    out["date"]          = (const char *)cache_.date;
+    out["unit"]          = "per_kWh";
+    out["fetched_at"]    = cache_.fetched_at;
     out["last_scenario"] = (const char *)last_scenario_;
     out["last_profile"]  = (const char *)last_profile_;
 
@@ -844,8 +844,8 @@ void WebPriceService::loop() {
     uint32_t now = uuid::get_uptime();
 
     if (settings_->enabled && (fetch_pending_ || (next_auto_fetch_ms_ && now >= next_auto_fetch_ms_))) {
-        fetch_pending_ = false;
-        bool ok        = fetch_();
+        fetch_pending_      = false;
+        bool ok             = fetch_();
         next_auto_fetch_ms_ = now + (ok ? PRICE_FETCH_INTERVAL : PRICE_FETCH_INTERVAL / 4);
         if (ok) {
             evaluate_now(false);

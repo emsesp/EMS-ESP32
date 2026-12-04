@@ -304,10 +304,10 @@ class EMSESP {
     static WebProfileService       webProfileService;
     static WebAlertService         webAlertService;
 #ifndef NO_EMSESP_FEATURE_PRICE
-    static WebPriceService         webPriceService;
+    static WebPriceService webPriceService;
 #endif
-    static WebCustomEntityService  webCustomEntityService;
-    static WebModulesService       webModulesService;
+    static WebCustomEntityService webCustomEntityService;
+    static WebModulesService      webModulesService;
 
   private:
     static std::string device_tostring(const uint8_t device_id);

@@ -82,10 +82,10 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
     for (const JsonObject schedule : scheduleItems) {
         // create each schedule item, overwriting any previous settings
         // ignore the id (as this is only used in the web for table rendering)
-        auto si     = ScheduleItem();
-        si.active   = schedule["active"];
-        si.flags    = schedule["flags"];
-        si.time     = schedule["time"].as<std::string>();
+        auto si       = ScheduleItem();
+        si.active     = schedule["active"];
+        si.flags      = schedule["flags"];
+        si.time       = schedule["time"].as<std::string>();
         si.cmd_name   = schedule["cmd_name"].as<std::string>();
         si.is_profile = !strcmp(schedule["target"] | "", "profile");
         strlcpy(si.name, schedule["name"].as<const char *>(), sizeof(si.name));

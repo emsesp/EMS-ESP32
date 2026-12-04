@@ -120,7 +120,7 @@ void WebFaultPackService::list(AsyncWebServerRequest * request) {
 
 #ifndef EMSESP_STANDALONE
     JsonArray packs = root["packs"].to<JsonArray>();
-    File dir = LittleFS.open(EMSESP_FAULTPACK_DIR);
+    File      dir   = LittleFS.open(EMSESP_FAULTPACK_DIR);
     if (dir && dir.isDirectory()) {
         for (File file = dir.openNextFile(); file; file = dir.openNextFile()) {
             String name = file.name();
@@ -282,16 +282,16 @@ void WebFaultPackService::handleUpload(AsyncWebServerRequest * request, const St
 
         LittleFS.mkdir(EMSESP_FAULTPACK_DIR);
 
-        size_t replaceSize = 0;
-        const size_t count = countPacks(packFile(brand->value().c_str(), lang->value().c_str()), replaceSize);
+        size_t       replaceSize = 0;
+        const size_t count       = countPacks(packFile(brand->value().c_str(), lang->value().c_str()), replaceSize);
         if (count >= MAX_PACKS && replaceSize == 0) {
             EMSESP::logger().err("Too many fault code packs");
             uploadError(request, 507);
             return;
         }
 
-        const size_t used = LittleFS.usedBytes();
-        const size_t all  = LittleFS.totalBytes();
+        const size_t used      = LittleFS.usedBytes();
+        const size_t all       = LittleFS.totalBytes();
         const size_t freeBytes = (all > used ? all - used : 0) + replaceSize;
         if (freeBytes < size + MIN_FREE_AFTER) {
             EMSESP::logger().err("Not enough space for the fault code pack (%u KB free)", static_cast<unsigned>(freeBytes / 1024));

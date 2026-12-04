@@ -56,11 +56,11 @@ class ScenarioCondition {
 class ScenarioItem {
   public:
     char            name[20];
-    bool            active   = true;
-    uint8_t         priority = 0;
-    ScenarioOnMatch on_match = ScenarioOnMatch::Stop;
-    ScenarioDays    days     = ScenarioDays::Always;
-    bool            hours_all = true;
+    bool            active             = true;
+    uint8_t         priority           = 0;
+    ScenarioOnMatch on_match           = ScenarioOnMatch::Stop;
+    ScenarioDays    days               = ScenarioDays::Always;
+    bool            hours_all          = true;
     bool            hours[PRICE_HOURS] = {};
 
     // empty string = criterion disabled
@@ -72,7 +72,7 @@ class ScenarioItem {
     stringPSRAM among_highest_n;
 
     std::list<ScenarioCondition, AllocatorPSRAM<ScenarioCondition>> conditions;
-    char profile[20] = {};
+    char                                                            profile[20] = {};
 };
 
 class WebPriceSettings {
@@ -91,11 +91,11 @@ class WebPriceSettings {
 
 class PriceDay {
   public:
-    char     date[12]                     = {}; // YYYY-MM-DD local
-    char     unit[16]                     = "EUR/MWh";
-    uint32_t fetched_at                   = 0;
-    float    hours_mwh[PRICE_HOURS]       = {};
-    bool     valid                        = false;
+    char     date[12]               = {}; // YYYY-MM-DD local
+    char     unit[16]               = "EUR/MWh";
+    uint32_t fetched_at             = 0;
+    float    hours_mwh[PRICE_HOURS] = {};
+    bool     valid                  = false;
 };
 
 class WebPriceService : public StatefulService<WebPriceSettings> {
@@ -137,37 +137,37 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     void load_cache_();
     void save_cache_();
 
-    bool        fetch_();
-    void        fill_price_json_(JsonObject out) const;
-    bool        match_scenario_(const ScenarioItem & sc, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank) const;
-    bool        conditions_ok_(const ScenarioItem & sc) const;
-    std::string resolve_entity_(const char * entity) const;
-    bool        day_ok_(ScenarioDays days, int wday) const;
-    bool        hour_ok_(const ScenarioItem & sc, uint8_t hour) const;
+    bool                 fetch_();
+    void                 fill_price_json_(JsonObject out) const;
+    bool                 match_scenario_(const ScenarioItem & sc, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank) const;
+    bool                 conditions_ok_(const ScenarioItem & sc) const;
+    std::string          resolve_entity_(const char * entity) const;
+    bool                 day_ok_(ScenarioDays days, int wday) const;
+    bool                 hour_ok_(const ScenarioItem & sc, uint8_t hour) const;
     const ScenarioItem * pick_winner_(uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const;
 
-    static bool parse_optional_float_(const stringPSRAM & s, float & out);
-    static bool parse_optional_int_(const stringPSRAM & s, int & out);
-    static ScenarioDays parse_days_(const char * s);
-    static const char * days_to_string_(ScenarioDays d);
+    static bool            parse_optional_float_(const stringPSRAM & s, float & out);
+    static bool            parse_optional_int_(const stringPSRAM & s, int & out);
+    static ScenarioDays    parse_days_(const char * s);
+    static const char *    days_to_string_(ScenarioDays d);
     static ScenarioOnMatch parse_on_match_(const char * s);
-    static const char * on_match_to_string_(ScenarioOnMatch m);
-    static void         today_local_(char * buf, size_t len, struct tm * out_tm);
+    static const char *    on_match_to_string_(ScenarioOnMatch m);
+    static void            today_local_(char * buf, size_t len, struct tm * out_tm);
 
     HttpEndpoint<WebPriceSettings>  _httpEndpoint;
     FSPersistence<WebPriceSettings> _fsPersistence;
     SecurityManager *               _securityManager;
     FS *                            _fs;
 
-    WebPriceSettings *                                              settings_ = nullptr;
-    std::list<ScenarioItem, AllocatorPSRAM<ScenarioItem>>           scenarioItems_;
+    WebPriceSettings *                                    settings_ = nullptr;
+    std::list<ScenarioItem, AllocatorPSRAM<ScenarioItem>> scenarioItems_;
 
     PriceDay    cache_;
-    PriceStatus last_status_     = PriceStatus::Disabled;
-    char        last_scenario_[20] = {};
-    char        last_profile_[20]  = {};
-    int8_t      last_eval_hour_    = -1;
-    bool        fetch_pending_     = false;
+    PriceStatus last_status_        = PriceStatus::Disabled;
+    char        last_scenario_[20]  = {};
+    char        last_profile_[20]   = {};
+    int8_t      last_eval_hour_     = -1;
+    bool        fetch_pending_      = false;
     uint32_t    next_auto_fetch_ms_ = 0;
 };
 

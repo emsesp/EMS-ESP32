@@ -310,15 +310,15 @@ StateUpdateResult MqttSettings::update(JsonObject root, MqttSettings & settings)
     MqttSettings newSettings;
     bool         changed = false;
 
-    newSettings.enableTLS    = root["enableTLS"];
-    newSettings.rootCA       = root["rootCA"] | "";
-    newSettings.enabled      = root["enabled"] | FACTORY_MQTT_ENABLED;
-    newSettings.host         = root["host"] | FACTORY_MQTT_HOST;
-    newSettings.port         = static_cast<uint16_t>(root["port"] | FACTORY_MQTT_PORT);
-    newSettings.base         = root["base"] | FACTORY_MQTT_BASE;
-    newSettings.username     = root["username"] | FACTORY_MQTT_USERNAME;
-    newSettings.password     = root["password"] | FACTORY_MQTT_PASSWORD;
-    newSettings.clientId = root["client_id"] | "";
+    newSettings.enableTLS = root["enableTLS"];
+    newSettings.rootCA    = root["rootCA"] | "";
+    newSettings.enabled   = root["enabled"] | FACTORY_MQTT_ENABLED;
+    newSettings.host      = root["host"] | FACTORY_MQTT_HOST;
+    newSettings.port      = static_cast<uint16_t>(root["port"] | FACTORY_MQTT_PORT);
+    newSettings.base      = root["base"] | FACTORY_MQTT_BASE;
+    newSettings.username  = root["username"] | FACTORY_MQTT_USERNAME;
+    newSettings.password  = root["password"] | FACTORY_MQTT_PASSWORD;
+    newSettings.clientId  = root["client_id"] | "";
     if (newSettings.clientId.isEmpty()) {
         newSettings.clientId = generateClientId();
     }
