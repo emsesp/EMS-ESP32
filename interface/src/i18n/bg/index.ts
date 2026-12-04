@@ -18,6 +18,7 @@ const bg: Translation = {
   HELP: 'Помощ',
   LOGGED_IN: 'Влезли сте като {name}',
   IDLE_LOGOUT: 'Излезли сте поради липса на активност', // DeepL
+  IDLE_TIMEOUT: 'Изход при неактивност', // DeepL
   PLEASE_SIGNIN: 'Моля, влезте, за да продължите',
   UPLOAD_SUCCESSFUL: 'Качването е успешно',
   DOWNLOAD_SUCCESSFUL: 'Изтеглянето е успешно',

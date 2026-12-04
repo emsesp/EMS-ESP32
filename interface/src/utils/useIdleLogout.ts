@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-const IDLE_MS = 60 * 60 * 1000; // 1 hour with no user input
+import { getIdleLogoutMinutes } from './idleLogout';
+
 const CHECK_MS = 15_000;
 const ACTIVITY_THROTTLE_MS = 1_000;
 
@@ -13,8 +14,9 @@ const ACTIVITY_EVENTS = [
 ] as const;
 
 /**
- * Signs the user out after IDLE_MS with no pointer/keyboard/scroll activity.
- * Uses wall-clock checks so a throttled background tab still logs out once it wakes.
+ * Signs the user out after the configured idle period (User Profile) with no
+ * pointer/keyboard/scroll activity. 0 minutes disables it. Uses wall-clock
+ * checks so a throttled background tab still logs out once it wakes.
  */
 export const useIdleLogout = (enabled: boolean, onIdle: () => void) => {
   const lastActivityRef = useRef(Date.now());
@@ -45,7 +47,11 @@ export const useIdleLogout = (enabled: boolean, onIdle: () => void) => {
     let idle = false;
 
     const checkIdle = () => {
-      if (idle || Date.now() - lastActivityRef.current < IDLE_MS) {
+      const minutes = getIdleLogoutMinutes();
+      if (minutes === 0 || idle) {
+        return;
+      }
+      if (Date.now() - lastActivityRef.current < minutes * 60_000) {
         return;
       }
       idle = true;

@@ -18,6 +18,7 @@ const de: Translation = {
   HELP: 'Hilfe',
   LOGGED_IN: 'Angemeldet als {name}', // DeepL
   IDLE_LOGOUT: 'Wegen Inaktivität abgemeldet', // DeepL
+  IDLE_TIMEOUT: 'Bei Inaktivität abmelden', // DeepL
   PLEASE_SIGNIN: 'Bitte melden Sie sich an, um fortzufahren', // DeepL
   UPLOAD_SUCCESSFUL: 'Upload erfolgreich', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Erfolgreicher Download', // DeepL

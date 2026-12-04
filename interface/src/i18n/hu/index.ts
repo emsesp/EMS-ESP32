@@ -18,6 +18,7 @@ const hu: Translation = {
   HELP: 'Súgó',
   LOGGED_IN: 'Bejelentkezett: {name}', // DeepL
   IDLE_LOGOUT: 'Kijelentkeztetve inaktivitás miatt', // DeepL
+  IDLE_TIMEOUT: 'Kijelentkezés inaktivitás esetén', // DeepL
   PLEASE_SIGNIN: 'Kérjük, jelentkezzen be a folytatáshoz', // DeepL
   UPLOAD_SUCCESSFUL: 'A feltöltés sikeresen megtörtént', // DeepL
   DOWNLOAD_SUCCESSFUL: 'Sikeres letöltés',
