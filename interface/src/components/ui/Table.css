@@ -18,7 +18,8 @@
 }
 .tbl td {
   padding: 4px 8px;
-  height: 36px;
+  /* 40px fits the 32px icon-btn in .act; keeps rows even when that button is hidden (e.g. Modified) */
+  height: 40px;
 }
 .tbl tbody tr {
   background: var(--row);

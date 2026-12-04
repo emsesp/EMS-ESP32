@@ -131,7 +131,7 @@ std::string Telegram::to_string_message() const {
 }
 
 // checks if we have an Rx telegram that needs processing
-// pop under lock, process outside — process_telegram may log/MQTT/enqueue Tx
+// pop under lock, process outside - process_telegram may log/MQTT/enqueue Tx
 void RxService::loop() {
     for (;;) {
         std::shared_ptr<const Telegram> telegram;
@@ -347,7 +347,7 @@ bool TxService::tx_queue_empty() const {
 
 // Process the next telegram on the Tx queue
 // This is sent when we receive a poll request
-// dequeue under lock, UART transmit outside — never hold the mutex across EMSuart::transmit
+// dequeue under lock, UART transmit outside - never hold the mutex across EMSuart::transmit
 void TxService::send() {
     // don't process if we don't have a connection to the EMS bus
     if (!bus_connected()) {
@@ -772,7 +772,7 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
                   telegram_last_->to_string().c_str());
 
         if (operation == Telegram::Operation::TX_READ) {
-            // add_empty takes the Rx mutex — never hold the Tx mutex here
+            // add_empty takes the Rx mutex - never hold the Tx mutex here
             EMSESP::rxservice_.add_empty(telegram_last_->dest, telegram_last_->src, telegram_last_->type_id, telegram_last_->offset);
         }
 

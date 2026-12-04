@@ -127,7 +127,7 @@ let settings = {
   syslog_host: '192.168.1.8',
   syslog_port: 514,
   boiler_heatingoff: false,
-  remote_timeout: 24,
+  remote_timeout: 5,
   remote_timeout_en: false,
   shower_timer: true,
   shower_alert: false,
@@ -275,6 +275,7 @@ let system_status = {
     'bg'
   ],
   // languages: ['en'], // 4MB flash boards
+  feature_price: true, // false when built with NO_EMSESP_FEATURE_PRICE
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024074',
   board: 'E32V2_2', // from eFuse
   board_profile: settings.board_profile, // active settings profile
@@ -507,6 +508,8 @@ function applyMockData() {
           'bg'
         ]
       : ['en'];
+  // match firmware: NO_EMSESP_FEATURE_PRICE on most 4MB boards (not s2_4M_P)
+  system_status.feature_price = layout.flash > 4096 || v.psram;
 
   const psram_size = system_status.esp_platform === 'ESP32' ? 4096 : 8189;
   system_status.psram = v.psram;
@@ -602,10 +605,12 @@ const enum DeviceType {
   VENTILATION,
   WATER,
   POOL,
+  PROFILE,
   UNKNOWN
 }
 
 const enum DeviceTypeUniqueID {
+  PROFILE_UID = 94,
   COMMAND_UID = 95,
   SCHEDULER_UID = 96,
   ANALOGSENSOR_UID = 97,
@@ -712,6 +717,14 @@ function export_data(type: string) {
       return emsesp_schedule;
     case 'commands':
       return emsesp_commands;
+    case 'profiles':
+      return emsesp_profiles;
+    case 'alerts':
+      return emsesp_alerts;
+    case 'price':
+      return emsesp_price_settings;
+    case 'scenarios':
+      return emsesp_scenarios;
     case 'modules':
       return emsesp_modules;
     case 'allvalues':
@@ -752,6 +765,11 @@ function custom_support() {
 // run a command
 function executeCommand(name: string) {
   console.log('executing command', name);
+  return status(200);
+}
+
+function executeProfile(name: string) {
+  console.log('executing profile', name);
   return status(200);
 }
 
@@ -1276,6 +1294,15 @@ const EMSESP_RESET_CUSTOMIZATIONS_ENDPOINT =
 
 const EMSESP_SCHEDULE_ENDPOINT = REST_ENDPOINT_ROOT + 'schedule';
 const EMSESP_COMMANDS_ENDPOINT = REST_ENDPOINT_ROOT + 'commands';
+const EMSESP_PROFILES_ENDPOINT = REST_ENDPOINT_ROOT + 'profiles';
+const EMSESP_ALERTS_ENDPOINT = REST_ENDPOINT_ROOT + 'alerts';
+const EMSESP_ALERTS_TEST_ENDPOINT = REST_ENDPOINT_ROOT + 'alerts/test';
+const EMSESP_PRICE_SETTINGS_ENDPOINT = REST_ENDPOINT_ROOT + 'priceSettings';
+const EMSESP_SCENARIOS_ENDPOINT = REST_ENDPOINT_ROOT + 'scenarios';
+const EMSESP_PRICE_ENDPOINT = REST_ENDPOINT_ROOT + 'price';
+const EMSESP_PRICE_FETCH_ENDPOINT = REST_ENDPOINT_ROOT + 'price/fetch';
+const EMSESP_SCENARIOS_PREVIEW_ENDPOINT = REST_ENDPOINT_ROOT + 'scenarios/preview';
+const EMSESP_SCENARIOS_RUN_ENDPOINT = REST_ENDPOINT_ROOT + 'scenarios/run';
 const EMSESP_CUSTOMENTITIES_ENDPOINT = REST_ENDPOINT_ROOT + 'customEntities';
 const EMSESP_MODULES_ENDPOINT = REST_ENDPOINT_ROOT + 'modules';
 const EMSESP_ACTION_ENDPOINT = REST_ENDPOINT_ROOT + 'action';
@@ -4901,6 +4928,163 @@ let emsesp_customentities = {
   ]
 };
 
+// PROFILES
+let emsesp_profiles = {
+  profiles: [
+    {
+      id: 1,
+      name: 'eco_high_price',
+      guest: false,
+      steps: [
+        { cmd: 'thermostat/hc1/seltemp', value: '19.5' },
+        { cmd: 'boiler/heatingactivated', value: 'off' }
+      ]
+    },
+    {
+      id: 2,
+      name: 'baseline',
+      guest: false,
+      steps: [
+        { cmd: 'thermostat/hc1/seltemp', value: '21' },
+        { cmd: 'boiler/heatingactivated', value: 'on' }
+      ]
+    }
+  ]
+};
+
+// ALERTS
+let emsesp_alerts = {
+  alerts: [
+    {
+      id: 1,
+      name: 'indoor_low',
+      active: true,
+      entity: 'thermostat/hc1/currtemp',
+      op: '<',
+      threshold: '15',
+      hysteresis: '1',
+      cooldown_min: 30,
+      notify_on: 'both',
+      channels: { email: true, mqtt_message: true, webhook: false },
+      message_trig: '',
+      message_rest: '',
+      state: 'ok',
+      last_value: '20.5'
+    },
+    {
+      id: 2,
+      name: 'outdoor_frost',
+      active: true,
+      entity: 'boiler/outdoortemp',
+      op: '<',
+      threshold: '-5',
+      hysteresis: '1',
+      cooldown_min: 60,
+      notify_on: 'triggered',
+      channels: { email: true, mqtt_message: false, webhook: false },
+      message_trig: '',
+      message_rest: '',
+      state: 'ok',
+      last_value: '3.2'
+    }
+  ],
+  webhook_url: '',
+  webhook_enabled: false
+};
+
+// SPOT PRICE
+let emsesp_price_settings = {
+  enabled: false,
+  region: 'NL',
+  vat_percent: 25,
+  markup: 0,
+  provider: 'energy-charts',
+  shadow: false,
+  currency: 'EUR'
+};
+
+const mock_price_hours = [
+  0.18, 0.16, 0.15, 0.14, 0.13, 0.15, 0.22, 0.35, 0.42, 0.4, 0.38, 0.36, 0.34, 0.33,
+  0.32, 0.31, 0.35, 0.45, 0.55, 0.5, 0.4, 0.3, 0.25, 0.2
+];
+
+let emsesp_price = {
+  enabled: false,
+  status: 'disabled',
+  region: 'NL',
+  currency: 'EUR',
+  provider: 'energy-charts',
+  shadow: false,
+  date: '2026-03-04',
+  unit: 'per_kWh',
+  fetched_at: 1735689600,
+  last_scenario: '',
+  last_profile: '',
+  current: 0.42,
+  average: 0.31,
+  min: 0.13,
+  max: 0.55,
+  rank: 19,
+  next: 0.4,
+  hours: mock_price_hours
+};
+
+let emsesp_scenarios = {
+  scenarios: [
+    {
+      id: 1,
+      name: 'cheap',
+      active: true,
+      priority: 0,
+      on_match: 'stop',
+      days: 'always',
+      hours: [],
+      price_under: '0.20',
+      price_over: null,
+      pct_over_avg: null,
+      pct_under_avg: null,
+      among_lowest_n: null,
+      among_highest_n: null,
+      conditions: [{ entity: 'thermostat/hc1/currtemp', op: '>=', value: '18' }],
+      profile: 'baseline'
+    },
+    {
+      id: 2,
+      name: 'expensive',
+      active: true,
+      priority: 1,
+      on_match: 'stop',
+      days: 'always',
+      hours: [],
+      price_under: null,
+      price_over: null,
+      pct_over_avg: '40',
+      pct_under_avg: null,
+      among_lowest_n: null,
+      among_highest_n: null,
+      conditions: [{ entity: 'boiler/outdoortemp', op: '>', value: '-20' }],
+      profile: 'eco_high_price'
+    },
+    {
+      id: 3,
+      name: 'baseline',
+      active: true,
+      priority: 99,
+      on_match: 'stop',
+      days: 'always',
+      hours: [],
+      price_under: null,
+      price_over: null,
+      pct_over_avg: null,
+      pct_under_avg: null,
+      among_lowest_n: null,
+      among_highest_n: null,
+      conditions: [],
+      profile: 'baseline'
+    }
+  ]
+};
+
 // COMMANDS
 let emsesp_commands = {
   commands: [
@@ -5377,6 +5561,9 @@ const DEMO_IGNORED_SAVES = new Set([
   EMSESP_RESET_CUSTOMIZATIONS_ENDPOINT,
   EMSESP_WRITE_DEVICENAME_ENDPOINT,
   EMSESP_COMMANDS_ENDPOINT,
+  EMSESP_PROFILES_ENDPOINT,
+  EMSESP_ALERTS_ENDPOINT,
+  EMSESP_ALERTS_TEST_ENDPOINT,
   EMSESP_SCHEDULE_ENDPOINT,
   EMSESP_MODULES_ENDPOINT,
   EMSESP_CUSTOMENTITIES_ENDPOINT,
@@ -5906,6 +6093,26 @@ router
         };
         dashboard_nodes.push(dashboard_object);
       }
+
+      // add profiles (executable from dashboard)
+      const namedProfiles = emsesp_profiles.profiles.filter(
+        (item: any) => item.name
+      );
+      if (namedProfiles.length > 0) {
+        const profile_data = namedProfiles.map((item: any, index: number) => ({
+          id: DeviceTypeUniqueID.PROFILE_UID * 100 + index,
+          dv: {
+            id: '00' + item.name,
+            c: item.name
+          }
+        }));
+        dashboard_object = {
+          id: DeviceTypeUniqueID.PROFILE_UID,
+          t: DeviceType.PROFILE,
+          nodes: profile_data
+        };
+        dashboard_nodes.push(dashboard_object);
+      }
     } else {
       // for testing only
       // add the custom entity data
@@ -6004,6 +6211,82 @@ router
     return status(200);
   })
   .get(EMSESP_COMMANDS_ENDPOINT, () => emsesp_commands)
+  .post(EMSESP_PROFILES_ENDPOINT, async (request: any) => {
+    const content = await request.json();
+    emsesp_profiles = content;
+    console.log('profiles saved', emsesp_profiles);
+    return status(200);
+  })
+  .get(EMSESP_PROFILES_ENDPOINT, () => emsesp_profiles)
+  .post(EMSESP_ALERTS_ENDPOINT, async (request: any) => {
+    const content = await request.json();
+    emsesp_alerts = content;
+    console.log('alerts saved', emsesp_alerts);
+    return status(200);
+  })
+  .get(EMSESP_ALERTS_ENDPOINT, () => emsesp_alerts)
+  .post(EMSESP_ALERTS_TEST_ENDPOINT, async (request: any) => {
+    const content = await request.json();
+    console.log('alert test', content);
+    return status(200);
+  })
+  .post(EMSESP_PRICE_SETTINGS_ENDPOINT, async (request: any) => {
+    const content = await request.json();
+    emsesp_price_settings = content;
+    emsesp_price = {
+      ...emsesp_price,
+      enabled: !!content.enabled,
+      region: content.region,
+      currency: content.currency,
+      provider: content.provider,
+      shadow: !!content.shadow,
+      status: content.enabled ? 'ok' : 'disabled'
+    };
+    console.log('price settings saved', emsesp_price_settings);
+    return status(200);
+  })
+  .get(EMSESP_PRICE_SETTINGS_ENDPOINT, () => emsesp_price_settings)
+  .post(EMSESP_SCENARIOS_ENDPOINT, async (request: any) => {
+    const content = await request.json();
+    emsesp_scenarios = content;
+    console.log('scenarios saved', emsesp_scenarios);
+    return status(200);
+  })
+  .get(EMSESP_SCENARIOS_ENDPOINT, () => emsesp_scenarios)
+  .get(EMSESP_PRICE_ENDPOINT, () => ({
+    ...emsesp_price,
+    enabled: emsesp_price_settings.enabled,
+    status: emsesp_price_settings.enabled ? emsesp_price.status || 'ok' : 'disabled'
+  }))
+  .post(EMSESP_PRICE_FETCH_ENDPOINT, async () => {
+    emsesp_price = {
+      ...emsesp_price,
+      status: emsesp_price_settings.enabled ? 'ok' : 'disabled',
+      fetched_at: Math.floor(Date.now() / 1000)
+    };
+    console.log('price fetch');
+    return status(200);
+  })
+  .post(EMSESP_SCENARIOS_PREVIEW_ENDPOINT, async () => {
+    const hours = mock_price_hours.map((price, hour) => {
+      let scenario = 'baseline';
+      let profile = 'baseline';
+      if (price < 0.2) {
+        scenario = 'cheap';
+        profile = 'baseline';
+      } else if (price > 0.31 * 1.4) {
+        scenario = 'expensive';
+        profile = 'eco_high_price';
+      }
+      return { hour, price, scenario, profile };
+    });
+    return { date: emsesp_price.date, hours };
+  })
+  .post(EMSESP_SCENARIOS_RUN_ENDPOINT, async (request: any) => {
+    const content = await request.json().catch(() => ({}));
+    console.log('scenarios run', content);
+    return status(200);
+  })
 
   // Scheduler
   .post(EMSESP_SCHEDULE_ENDPOINT, async (request: any) => {
@@ -6468,6 +6751,8 @@ router
       } else if (action === 'executeCommand') {
         // execute command
         return executeCommand(content.param);
+      } else if (action === 'executeProfile') {
+        return executeProfile(content.param);
       }
     }
     return status(404); // cmd not found

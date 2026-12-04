@@ -70,7 +70,7 @@
 #endif
 
 #ifndef EMSESP_DEFAULT_REMOTE_TIMEOUT
-#define EMSESP_DEFAULT_REMOTE_TIMEOUT 24
+#define EMSESP_DEFAULT_REMOTE_TIMEOUT 5 // minutes (when remote_timeout_en is on)
 #endif
 
 #ifndef EMSESP_DEFAULT_REMOTE_TIMEOUT_EN

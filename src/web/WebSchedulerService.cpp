@@ -57,7 +57,10 @@ void WebScheduler::read(WebScheduler & webScheduler, JsonObject root) {
         si["active"]   = scheduleItem.active;
         si["time"]     = scheduleItem.time;
         si["cmd_name"] = scheduleItem.cmd_name;
-        si["name"]     = (const char *)scheduleItem.name;
+        if (scheduleItem.is_profile) {
+            si["target"] = "profile";
+        }
+        si["name"] = (const char *)scheduleItem.name;
     }
 }
 
@@ -79,11 +82,12 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
     for (const JsonObject schedule : scheduleItems) {
         // create each schedule item, overwriting any previous settings
         // ignore the id (as this is only used in the web for table rendering)
-        auto si     = ScheduleItem();
-        si.active   = schedule["active"];
-        si.flags    = schedule["flags"];
-        si.time     = schedule["time"].as<std::string>();
-        si.cmd_name = schedule["cmd_name"].as<std::string>();
+        auto si       = ScheduleItem();
+        si.active     = schedule["active"];
+        si.flags      = schedule["flags"];
+        si.time       = schedule["time"].as<std::string>();
+        si.cmd_name   = schedule["cmd_name"].as<std::string>();
+        si.is_profile = !strcmp(schedule["target"] | "", "profile");
         strlcpy(si.name, schedule["name"].as<const char *>(), sizeof(si.name));
 
         // calculated elapsed minutes
@@ -223,7 +227,10 @@ void WebSchedulerService::get_value_json(JsonObject output, const ScheduleItem &
         output["time"] = scheduleItem.time;
     }
 
-    output["cmd_name"]  = scheduleItem.cmd_name;
+    output["cmd_name"] = scheduleItem.cmd_name;
+    if (scheduleItem.is_profile) {
+        output["target"] = "profile";
+    }
     output["readable"]  = true;
     output["writeable"] = true;
     output["visible"]   = true;
@@ -334,12 +341,15 @@ uint8_t WebSchedulerService::count_entities() {
     return static_cast<uint8_t>(scheduleItems_ ? scheduleItems_->size() : 0);
 }
 
-// execute the command associated with a schedule item
-// looks up the named command in WebCommandService and runs it
+// execute the command or profile associated with a schedule item
 bool WebSchedulerService::runScheduleCommand(const ScheduleItem & si) {
     if (si.cmd_name.empty()) {
         EMSESP::logger().warning("Schedule '%s': no command assigned", si.name);
         return false;
+    }
+
+    if (si.is_profile) {
+        return EMSESP::webProfileService.dispatchProfile(si.cmd_name.c_str());
     }
 
     return EMSESP::webCommandService.dispatchCommand(si.cmd_name.c_str());
@@ -354,6 +364,9 @@ bool WebSchedulerService::onChange(const char * cmd) {
             changeTriggered = true;
         }
     }
+
+    // alerts watch the same entity paths
+    EMSESP::webAlertService.onChange(cmd);
 
     return changeTriggered;
 }

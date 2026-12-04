@@ -1,0 +1,450 @@
+import { useCallback, useState } from 'react';
+
+import * as MqttApi from 'api/mqtt';
+import {
+  readAlertItems,
+  readAlerts,
+  readSettings,
+  testAlert,
+  writeAlerts
+} from 'api/app';
+
+import { useRequest } from 'alova/client';
+import {
+  Button,
+  IconButton,
+  Listbox,
+  Section,
+  Segmented,
+  SortHeader,
+  Switch,
+  Table,
+  Tag,
+  TextField,
+  byNumber,
+  byText,
+  cx,
+  rowAction,
+  toast,
+  useTableSort
+} from 'components/ui';
+import { useI18nContext } from 'i18n/i18n-react';
+import { usePendingList } from 'utils';
+import type { PendingState } from 'utils';
+
+import EntityDialog from './EntityDialog';
+import ListPage, { PendingTag, pendingClass } from './ListPage';
+import type { AlertItem, AlertNotifyOn, AlertOp } from './types';
+import { alertItemValidation } from './validators';
+
+const MIN_ID = -100;
+const MAX_ID = 100;
+
+const OP_OPTIONS: { value: AlertOp; label: string }[] = [
+  { value: '<', label: '<' },
+  { value: '<=', label: '<=' },
+  { value: '>', label: '>' },
+  { value: '>=', label: '>=' },
+  { value: '==', label: '==' },
+  { value: '!=', label: '!=' }
+];
+
+const newId = (items: AlertItem[]) => {
+  let id: number;
+  do {
+    id = Math.floor(Math.random() * (MAX_ID - MIN_ID) + MIN_ID);
+  } while (items.some((a) => a.id === id));
+  return id;
+};
+
+const emptyAlert = (id: number, channels: AlertItem['channels']): AlertItem => ({
+  id,
+  name: '',
+  active: true,
+  entity: '',
+  op: '<',
+  threshold: '',
+  hysteresis: '0',
+  cooldown_min: 0,
+  notify_on: 'both',
+  channels,
+  message_trig: '',
+  message_rest: ''
+});
+
+interface Editing {
+  key?: string;
+  state?: PendingState;
+  item: AlertItem;
+}
+
+const AlertsPage = () => {
+  const { LL } = useI18nContext();
+  const [editing, setEditing] = useState<Editing>();
+  const [webhookUrl, setWebhookUrl] = useState('');
+  const [webhookEnabled, setWebhookEnabled] = useState(false);
+  const [savedWebhookUrl, setSavedWebhookUrl] = useState('');
+  const [savedWebhookEnabled, setSavedWebhookEnabled] = useState(false);
+  const webhookDirty =
+    webhookUrl !== savedWebhookUrl || webhookEnabled !== savedWebhookEnabled;
+
+  const toPayload = useCallback(
+    (items: AlertItem[]) => ({
+      alerts: items.map(
+        ({
+          id,
+          name,
+          active,
+          entity,
+          op,
+          threshold,
+          hysteresis,
+          cooldown_min,
+          notify_on,
+          channels,
+          message_trig,
+          message_rest
+        }) => ({
+          id,
+          name,
+          active,
+          entity,
+          op,
+          threshold,
+          hysteresis,
+          cooldown_min,
+          notify_on,
+          channels,
+          message_trig,
+          message_rest
+        })
+      ),
+      webhook_url: webhookUrl,
+      webhook_enabled: webhookEnabled
+    }),
+    [webhookUrl, webhookEnabled]
+  );
+
+  useRequest(readAlerts, { force: true }).onSuccess(({ data }) => {
+    const url = data.webhook_url ?? '';
+    const enabled = !!data.webhook_enabled;
+    setWebhookUrl(url);
+    setWebhookEnabled(enabled);
+    setSavedWebhookUrl(url);
+    setSavedWebhookEnabled(enabled);
+  });
+
+  const { data: settings } = useRequest(readSettings, { force: true });
+  const { data: mqttSettings } = useRequest(MqttApi.readMqttSettings, {
+    force: true
+  });
+  const emailReady = !!settings?.email_enabled;
+  const mqttReady = !!mqttSettings?.enabled;
+
+  const list = usePendingList<AlertItem>({
+    read: readAlertItems,
+    write: (items) => writeAlerts(toPayload(items)),
+    pollMs: 30000,
+    savedText: LL.ALERTS_UPDATED()
+  });
+
+  const { send: runTest } = useRequest(
+    (body: { name?: string; channel?: string }) => testAlert(body),
+    { immediate: false }
+  )
+    .onSuccess(() => toast.success(LL.ALERT_TEST_SENT()))
+    .onError((e) => toast.error(String(e.error?.message || e.error)));
+
+  const { send: saveWebhook } = useRequest(
+    () => writeAlerts(toPayload(list.items)),
+    { immediate: false }
+  )
+    .onSuccess(() => {
+      setSavedWebhookUrl(webhookUrl);
+      setSavedWebhookEnabled(webhookEnabled);
+      toast.success(LL.ALERTS_UPDATED());
+    })
+    .onError((e) => toast.error(String(e.error?.message || e.error)));
+
+  const add = () =>
+    setEditing({
+      item: emptyAlert(newId(list.items), {
+        email: emailReady,
+        mqtt_message: mqttReady,
+        webhook: false
+      })
+    });
+
+  const save = (item: AlertItem) => {
+    if (editing?.key) list.update(editing.key, item);
+    else list.add(item);
+    setEditing(undefined);
+  };
+
+  const rows = list.rows;
+  const sort = useTableSort(rows, {
+    name: byText((r) => r.item.name),
+    condition: byText((r) => `${r.item.entity} ${r.item.op} ${r.item.threshold}`),
+    state: byText((r) => r.item.state ?? 'ok'),
+    active: byNumber((r) => r.item.active)
+  });
+
+  const channelsLabel = (a: AlertItem) => {
+    const parts: string[] = [];
+    if (a.channels.email) parts.push(LL.CHANNEL_EMAIL());
+    if (a.channels.mqtt_message) parts.push(LL.CHANNEL_MQTT());
+    if (a.channels.webhook) parts.push(LL.CHANNEL_WEBHOOK());
+    return parts.join(', ') || '-';
+  };
+
+  return (
+    <ListPage list={list}>
+      <Section
+        desc={`${LL.ALERTS_HELP_1()}.`}
+        actions={
+          <Button icon="add" onClick={add}>
+            {LL.ADD(0)}
+          </Button>
+        }
+      >
+        <div className="tbl-wrap">
+          <Table stack>
+            <thead>
+              <tr>
+                <SortHeader {...sort.header('name')}>{LL.NAME(0)}</SortHeader>
+                <SortHeader {...sort.header('condition')}>
+                  {LL.CONDITION()}
+                </SortHeader>
+                <SortHeader {...sort.header('state')}>{LL.ALERT_STATE()}</SortHeader>
+                <th>{LL.ALERT_CHANNELS()}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {sort.rows.map(({ key, item, state }) => (
+                <tr
+                  key={key}
+                  {...(state !== 'del' &&
+                    rowAction(
+                      () => setEditing({ key, state, item }),
+                      `${LL.EDIT()} ${item.name}`
+                    ))}
+                  className={cx(
+                    state !== 'del' && 'click',
+                    pendingClass(state),
+                    !item.active && state !== 'del' && 'dim'
+                  )}
+                >
+                  <td>
+                    {item.name}
+                    <PendingTag state={state} />
+                  </td>
+                  <td data-label={LL.CONDITION()} className="mono">
+                    {item.entity} {item.op} {item.threshold}
+                  </td>
+                  <td data-label={LL.ALERT_STATE()}>
+                    {item.state === 'triggered' ? (
+                      <Tag kind="err">{LL.ALERT_TRIGGERED()}</Tag>
+                    ) : (
+                      <Tag kind="ok">{LL.ALERT_OK()}</Tag>
+                    )}
+                  </td>
+                  <td data-label={LL.ALERT_CHANNELS()}>{channelsLabel(item)}</td>
+                  <td className="act">
+                    {state === 'del' ? (
+                      <Button
+                        size="sm"
+                        color="neutral"
+                        icon="undo"
+                        onClick={() => list.undo(key)}
+                      >
+                        {LL.UNDO()}
+                      </Button>
+                    ) : (
+                      !state && (
+                        <IconButton
+                          icon="play_arrow"
+                          label={`${LL.TEST()} ${item.name}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void runTest({ name: item.name });
+                          }}
+                        />
+                      )
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="tbl-empty">
+                    {LL.ALERT_NONE()}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </Table>
+        </div>
+      </Section>
+
+      <Section
+        title={LL.WEBHOOK()}
+        desc={`${LL.WEBHOOK_HELP()}.`}
+        actions={
+          <Button
+            icon="save"
+            disabled={!webhookDirty}
+            onClick={() => void saveWebhook()}
+          >
+            {LL.UPDATE()}
+          </Button>
+        }
+      >
+        <div className="form">
+          <Switch
+            label={LL.ENABLE_WEBHOOK()}
+            checked={webhookEnabled}
+            onChange={setWebhookEnabled}
+          />
+          <TextField
+            label={LL.WEBHOOK_URL()}
+            name="webhook_url"
+            mono
+            fullWidth
+            value={webhookUrl}
+            disabled={!webhookEnabled}
+            onChange={(e) => setWebhookUrl(e.target.value)}
+          />
+        </div>
+      </Section>
+
+      {editing && (
+        <EntityDialog
+          title={editing.key ? LL.EDIT_ALERT() : LL.ADD_ALERT()}
+          item={editing.item}
+          creating={!editing.key}
+          validator={() =>
+            alertItemValidation(
+              list.items,
+              editing.key ? editing.item.name : undefined
+            )
+          }
+          onClose={() => setEditing(undefined)}
+          onSave={save}
+          onRemove={
+            editing.key
+              ? () => {
+                  list.remove(editing.key!);
+                  setEditing(undefined);
+                }
+              : undefined
+          }
+          extraActions={(v) =>
+            editing.key &&
+            !editing.state &&
+            JSON.stringify(v) === JSON.stringify(editing.item) && (
+              <Button
+                icon="play_arrow"
+                onClick={() => void runTest({ name: v.name })}
+              >
+                {LL.TEST()}
+              </Button>
+            )
+          }
+          size="md"
+        >
+          {(f) => (
+            <>
+              <TextField label={LL.NAME(0)} mono fullWidth {...f.text('name')} />
+              <Switch label={LL.ACTIVE(0)} {...f.check('active')} />
+              <TextField
+                label={LL.ALERT_ENTITY()}
+                mono
+                fullWidth
+                placeholder="thermostat/hc1/currtemp"
+                {...f.text('entity')}
+              />
+              <Listbox
+                label={LL.CONDITION()}
+                options={OP_OPTIONS}
+                {...f.select('op')}
+              />
+              <TextField
+                label={LL.THRESHOLD()}
+                mono
+                fullWidth
+                {...f.text('threshold')}
+              />
+              <TextField
+                label={LL.HYSTERESIS()}
+                mono
+                fullWidth
+                {...f.text('hysteresis')}
+              />
+              <TextField
+                label={LL.COOLDOWN_MIN()}
+                type="number"
+                name="cooldown_min"
+                fullWidth
+                value={String(f.values.cooldown_min ?? 0)}
+                onChange={(e) =>
+                  f.set({ cooldown_min: Number(e.target.value) || 0 })
+                }
+              />
+              <Segmented
+                label={LL.NOTIFY_ON()}
+                fullWidth
+                options={[
+                  { value: 'both', label: LL.ALERT_BOTH() },
+                  { value: 'triggered', label: LL.ALERT_TRIGGERED() },
+                  { value: 'restored', label: LL.ALERT_RESTORED() }
+                ]}
+                value={f.values.notify_on}
+                onChange={(v) => f.set({ notify_on: v as AlertNotifyOn })}
+              />
+              <Switch
+                label={LL.CHANNEL_EMAIL()}
+                checked={f.values.channels.email}
+                disabled={!emailReady}
+                helperText={emailReady ? undefined : LL.ALERT_EMAIL_DISABLED()}
+                onChange={(email) =>
+                  f.set({ channels: { ...f.values.channels, email } })
+                }
+              />
+              <Switch
+                label={LL.CHANNEL_MQTT()}
+                checked={f.values.channels.mqtt_message}
+                disabled={!mqttReady}
+                helperText={mqttReady ? undefined : LL.ALERT_MQTT_DISABLED()}
+                onChange={(mqtt_message) =>
+                  f.set({ channels: { ...f.values.channels, mqtt_message } })
+                }
+              />
+              <Switch
+                label={LL.CHANNEL_WEBHOOK()}
+                checked={f.values.channels.webhook}
+                disabled={!webhookEnabled}
+                helperText={webhookEnabled ? undefined : LL.ALERT_WEBHOOK_DISABLED()}
+                onChange={(webhook) =>
+                  f.set({ channels: { ...f.values.channels, webhook } })
+                }
+              />
+              <TextField
+                label={LL.MESSAGE_TRIG()}
+                fullWidth
+                {...f.text('message_trig')}
+              />
+              <TextField
+                label={LL.MESSAGE_REST()}
+                fullWidth
+                {...f.text('message_rest')}
+              />
+            </>
+          )}
+        </EntityDialog>
+      )}
+    </ListPage>
+  );
+};
+
+export default AlertsPage;

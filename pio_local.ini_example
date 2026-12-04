@@ -128,7 +128,7 @@ custom_sdkconfig =
   'CONFIG_TINYUSB_DESC_CDC_STRING="EMS-ESP CDC Device"'
 
   # Moderate buffer trims only. Avoid SPIRAM_TRY_ALLOCATE_WIFI_LWIP,
-  # SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY, and mDNS-from-SPIRAM on ESP32 —
+  # SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY, and mDNS-from-SPIRAM on ESP32 -
   # those caused boot loops on Ethernet boards.
 
   'CONFIG_ESP_WIFI_ESPNOW_MAX_ENCRYPT_NUM=0'

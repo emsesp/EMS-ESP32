@@ -35,7 +35,7 @@ class Roomctrl {
         return (hc < 4 && remotetemp_[hc] != EMS_VALUE_INT16_NOTSET);
     }
 
-    static void set_timeout(uint8_t t);
+    static void set_timeout(uint8_t t); // t in minutes; 0 disables
 
   private:
     static constexpr uint32_t SEND_INTERVAL = 15000; // 15 sec

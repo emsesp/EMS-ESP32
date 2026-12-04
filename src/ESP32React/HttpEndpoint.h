@@ -35,9 +35,14 @@ class HttpEndpoint {
         , _stateUpdater(stateUpdater)
         , _statefulService(statefulService)
         , _securityManager(securityManager) {
-        // Create handler for both GET and POST endpoints
+        // exact match so parents with sub-routes (e.g. /rest/alerts/test) are not swallowed
         securityManager->addEndpoint(
-            server, servicePath, authenticationPredicate, [this](AsyncWebServerRequest * request, JsonVariant json) { handleRequest(request, json); }, HTTP_ANY); // ALL methods
+            server,
+            servicePath,
+            authenticationPredicate,
+            [this](AsyncWebServerRequest * request, JsonVariant json) { handleRequest(request, json); },
+            HTTP_ANY,
+            true);
     }
 
     // a change for which the user must have entered their password again in the last few minutes

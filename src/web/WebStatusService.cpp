@@ -220,6 +220,12 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
 
     System::supported_languages(root["languages"].to<JsonArray>()); // supported entity languages, depends on the build
 
+#ifndef NO_EMSESP_FEATURE_PRICE
+    root["feature_price"] = true;
+#else
+    root["feature_price"] = false;
+#endif
+
 #ifndef EMSESP_STANDALONE
 
     // Also used in SystemMonitor.tsx
@@ -265,7 +271,7 @@ void WebStatusService::action(AsyncWebServerRequest * request, JsonVariant json)
     std::string action = json["action"];
 
     // admin only, unless explicitly allowed for all logged-in users
-    bool user_action = (action == "getVersions") || (action == "getCustomSupport") || (action == "executeCommand");
+    bool user_action = (action == "getVersions") || (action == "getCustomSupport") || (action == "executeCommand") || (action == "executeProfile");
     if (!user_action && !is_admin) {
         EMSESP::logger().warning("Action '%s' not allowed", action.c_str());
         request->send(403);
@@ -315,6 +321,14 @@ void WebStatusService::action(AsyncWebServerRequest * request, JsonVariant json)
             return;
         }
         ok = EMSESP::webCommandService.dispatchCommand(param.c_str()); // command worker task (ok = dispatched); fast internal commands run inline (ok = real result)
+    } else if (action == "executeProfile") {
+        if (!is_admin && !EMSESP::webProfileService.guest_allowed(param.c_str())) {
+            EMSESP::logger().warning("Profile '%s' not allowed for this user", param.c_str());
+            request->send(403);
+            delete response;
+            return;
+        }
+        ok = EMSESP::webProfileService.dispatchProfile(param.c_str());
     }
 
 #if defined(EMSESP_STANDALONE) && !defined(EMSESP_UNITY)
@@ -494,7 +508,7 @@ void WebStatusService::schedule_versions_refresh() {
     versions_failures_ = 0; // a fresh link is a fresh chance, so start again from the short retry delay
     uint32_t next      = uuid::get_uptime() + VERSIONS_INITIAL_FETCH_DELAY_MS;
     if (next == 0) {
-        next = 1; // 0 is the "idle" sentinel — never let the wrap land there
+        next = 1; // 0 is the "idle" sentinel - never let the wrap land there
     }
 
     versions_next_fetch_ms_ = next;
@@ -549,7 +563,7 @@ void WebStatusService::loop() {
 #endif
 }
 
-// runs on the main loop task — never call this from an AsyncWebServer handler
+// runs on the main loop task - never call this from an AsyncWebServer handler
 bool WebStatusService::refresh_versions_cache() {
 #ifdef EMSESP_STANDALONE
     return false;

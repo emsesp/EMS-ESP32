@@ -54,8 +54,20 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
         DeviceValueTAG::TAG_DEVICE_DATA, &mode_, DeviceValueType::ENUM, FL_(enum_ventMode), FL_(ventMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_ventMode));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &voc_, DeviceValueType::UINT16, FL_(airquality), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humidity_, DeviceValueType::UINT8, FL_(airHumidity), DeviceValueUOM::PERCENT);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humidityControl_, DeviceValueType::ENUM, FL_(enum_ventHumidityControl), FL_(ventHumidityControl), DeviceValueUOM::NONE, MAKE_CF_CB(set_humidityControl));
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &airQualityControl_, DeviceValueType::ENUM, FL_(enum_ventAirQualityControl), FL_(ventAirQualityControl), DeviceValueUOM::NONE, MAKE_CF_CB(set_airQualityControl));
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &humidityControl_,
+                          DeviceValueType::ENUM,
+                          FL_(enum_ventHumidityControl),
+                          FL_(ventHumidityControl),
+                          DeviceValueUOM::NONE,
+                          MAKE_CF_CB(set_humidityControl));
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &airQualityControl_,
+                          DeviceValueType::ENUM,
+                          FL_(enum_ventAirQualityControl),
+                          FL_(ventAirQualityControl),
+                          DeviceValueUOM::NONE,
+                          MAKE_CF_CB(set_airQualityControl));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &bypass_, DeviceValueType::BOOL, FL_(airbypass), DeviceValueUOM::NONE, MAKE_CF_CB(set_bypass));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventOutRpm_, DeviceValueType::UINT16, FL_(ventOutRpm), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventInRpm_, DeviceValueType::UINT16, FL_(ventInRpm), DeviceValueUOM::NONE);
@@ -71,38 +83,14 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
                           DeviceValueNumOp::DV_NUMOP_DIV10,
                           FL_(ventInVoltage),
                           DeviceValueUOM::VOLTS);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
-                          &ventBalance_,
-                          DeviceValueType::UINT8,
-                          FL_(ventBalance),
-                          DeviceValueUOM::PERCENT,
-                          MAKE_CF_CB(set_ventBalance),
-                          90,
-                          110);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
-                          &level1Pct_,
-                          DeviceValueType::UINT8,
-                          FL_(level1Pct),
-                          DeviceValueUOM::PERCENT,
-                          MAKE_CF_CB(set_level1Pct),
-                          0,
-                          150);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
-                          &level2Pct_,
-                          DeviceValueType::UINT8,
-                          FL_(level2Pct),
-                          DeviceValueUOM::PERCENT,
-                          MAKE_CF_CB(set_level2Pct),
-                          0,
-                          150);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
-                          &level4Pct_,
-                          DeviceValueType::UINT8,
-                          FL_(level4Pct),
-                          DeviceValueUOM::PERCENT,
-                          MAKE_CF_CB(set_level4Pct),
-                          0,
-                          150);
+    register_device_value(
+        DeviceValueTAG::TAG_DEVICE_DATA, &ventBalance_, DeviceValueType::UINT8, FL_(ventBalance), DeviceValueUOM::PERCENT, MAKE_CF_CB(set_ventBalance), 90, 110);
+    register_device_value(
+        DeviceValueTAG::TAG_DEVICE_DATA, &level1Pct_, DeviceValueType::UINT8, FL_(level1Pct), DeviceValueUOM::PERCENT, MAKE_CF_CB(set_level1Pct), 0, 150);
+    register_device_value(
+        DeviceValueTAG::TAG_DEVICE_DATA, &level2Pct_, DeviceValueType::UINT8, FL_(level2Pct), DeviceValueUOM::PERCENT, MAKE_CF_CB(set_level2Pct), 0, 150);
+    register_device_value(
+        DeviceValueTAG::TAG_DEVICE_DATA, &level4Pct_, DeviceValueType::UINT8, FL_(level4Pct), DeviceValueUOM::PERCENT, MAKE_CF_CB(set_level4Pct), 0, 150);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                           &bypassMinOutdoorTemp_,
                           DeviceValueType::UINT8,
@@ -120,8 +108,14 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
                           21,
                           30);
     // min/max limits taken from the device's ValueConfig (0xF9) responses
-    register_device_value(
-        DeviceValueTAG::TAG_DEVICE_DATA, &airflowNominal_, DeviceValueType::UINT16, FL_(airflowNom), DeviceValueUOM::NONE, MAKE_CF_CB(set_airflowNominal), 75, 450);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &airflowNominal_,
+                          DeviceValueType::UINT16,
+                          FL_(airflowNom),
+                          DeviceValueUOM::NONE,
+                          MAKE_CF_CB(set_airflowNominal),
+                          75,
+                          450);
 }
 
 // message 0x55C (04 5C on the bus), data: 08 01 11 17
@@ -139,12 +133,12 @@ void Ventilation::process_AirflowMessage(const std::shared_ptr<const Telegram> &
 
 // message 0x0583
 void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, outEx_, 0);       // Fortluft
-    has_update(telegram, ventOutRpm_, 2);  // Abluft rpm
-    has_update(telegram, inEx_, 7);        // Abluft
-    has_update(telegram, outFresh_, 13);   // Außenluft
-    has_update(telegram, inFresh_, 15);    // Zuluft
-    has_update(telegram, ventInRpm_, 17);  // Zuluft rpm
+    has_update(telegram, outEx_, 0);      // Fortluft
+    has_update(telegram, ventOutRpm_, 2); // Abluft rpm
+    has_update(telegram, inEx_, 7);       // Abluft
+    has_update(telegram, outFresh_, 13);  // Außenluft
+    has_update(telegram, inFresh_, 15);   // Zuluft
+    has_update(telegram, ventInRpm_, 17); // Zuluft rpm
 }
 
 // message 0x585, 26 bytes: offsets 0/1 are exhaust/supply fan percentages
@@ -195,7 +189,7 @@ void Ventilation::update_mode() {
     }
 
     uint8_t m;
-    if (rawMode_ == 0) { // auto
+    if (rawMode_ == 0) {                                            // auto
         m = (autoLevel_ <= 5) ? (VENTMODE_AUTOL0 + autoLevel_) : 0; // plain auto until the level is known
     } else {
         m = rawMode_;
@@ -211,12 +205,12 @@ void Ventilation::process_BypassMessage(const std::shared_ptr<const Telegram> & 
     has_update(telegram, ventInVoltage_, 4);
 }
 
-// message 0x0556 — volume flow balance (do not write offset 7: forces L3)
+// message 0x0556 - volume flow balance (do not write offset 7: forces L3)
 void Ventilation::process_BalanceMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, ventBalance_, 8);
 }
 
-// message 0x0561 — control settings and level percentages (L3 is fixed at 100 %)
+// message 0x0561 - control settings and level percentages (L3 is fixed at 100 %)
 void Ventilation::process_LevelMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_enumupdate(telegram, humidityControl_, 3);
     has_enumupdate(telegram, airQualityControl_, 10);
@@ -325,7 +319,6 @@ bool Ventilation::set_level4Pct(const char * value, const int8_t id) {
     return true;
 }
 
-
 // sets the minimum outdoor temperature for bypass at offset 2 of 0x55C
 bool Ventilation::set_bypassMinOutdoorTemp(const char * value, const int8_t id) {
     int v;
@@ -359,6 +352,5 @@ bool Ventilation::set_airflowNominal(const char * value, const int8_t id) {
     write_command(0x557, 1, data, 2, 0x557);
     return true;
 }
-
 
 } // namespace emsesp

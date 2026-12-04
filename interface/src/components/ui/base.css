@@ -7,6 +7,7 @@
 
 html {
   color-scheme: dark;
+  scrollbar-gutter: stable;
 }
 html,
 body {
@@ -51,6 +52,9 @@ a {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.row.end {
+  align-items: flex-end;
 }
 .wrap {
   flex-wrap: wrap;

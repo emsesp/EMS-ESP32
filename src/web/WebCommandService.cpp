@@ -74,6 +74,7 @@ bool WebCommandService::queueCommand(const char * name, const char * value) {
             return false;
         }
 
+        job->kind      = CommandJob::Kind::Command;
         job->name      = name ? name : "";
         job->has_value = (value != nullptr);
         job->value     = value ? value : "";
@@ -88,6 +89,53 @@ bool WebCommandService::queueCommand(const char * name, const char * value) {
 #endif
     // no worker task available (no PSRAM or standalone build) - run synchronously
     return executeCommand(name, value);
+}
+
+bool WebCommandService::queueProfile(const char * name) {
+#ifndef EMSESP_STANDALONE
+    if (commandQueue_ != nullptr) {
+        CommandJob * job = new CommandJob();
+        if (job == nullptr) {
+            return false;
+        }
+
+        job->kind      = CommandJob::Kind::Profile;
+        job->name      = name ? name : "";
+        job->has_value = false;
+        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+            EMSESP::logger().warning("Command queue full, dropping profile '%s'", job->name.c_str());
+            delete job;
+            return false;
+        }
+
+        return true;
+    }
+#endif
+    return EMSESP::webProfileService.executeProfile(name);
+}
+
+bool WebCommandService::queueWebhook(const char * url, const char * body) {
+#ifndef EMSESP_STANDALONE
+    if (commandQueue_ != nullptr) {
+        CommandJob * job = new CommandJob();
+        if (job == nullptr) {
+            return false;
+        }
+
+        job->kind      = CommandJob::Kind::Webhook;
+        job->name      = url ? url : "";
+        job->value     = body ? body : "";
+        job->has_value = true;
+        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+            EMSESP::logger().warning("Command queue full, dropping webhook");
+            delete job;
+            return false;
+        }
+
+        return true;
+    }
+#endif
+    return false; // no worker - caller runs HttpClient inline
 }
 
 // true if the command definition is a HTTP/URL command (JSON with a http(s):// url),
@@ -170,12 +218,23 @@ bool WebCommandService::dispatchCommand(const char * name, const char * value) {
 }
 
 #ifndef EMSESP_STANDALONE
-// worker task: blocks on the queue and executes each command in turn, off the main loop
+// worker task: blocks on the queue and executes each command/profile in turn, off the main loop
 void WebCommandService::command_task(void * pvParameters) {
     CommandJob * job = nullptr;
     while (1) {
         if (xQueueReceive(commandQueue_, &job, portMAX_DELAY) == pdPASS && job != nullptr) {
-            EMSESP::webCommandService.executeCommand(job->name.c_str(), job->has_value ? job->value.c_str() : nullptr);
+            if (job->kind == CommandJob::Kind::Profile) {
+                EMSESP::webProfileService.executeProfile(job->name.c_str());
+            } else if (job->kind == CommandJob::Kind::Webhook) {
+                std::string  result;
+                JsonDocument headers;
+                int          code = HttpClient::request(job->name, "POST", job->value, headers.as<JsonObjectConst>(), result);
+                if (code < 200 || code >= 300) {
+                    EMSESP::logger().warning("Alert webhook failed with http code %d", code);
+                }
+            } else {
+                EMSESP::webCommandService.executeCommand(job->name.c_str(), job->has_value ? job->value.c_str() : nullptr);
+            }
             delete job;
             job = nullptr;
         }
@@ -243,7 +302,7 @@ bool WebCommandService::guest_allowed(const char * name) {
     return ci != nullptr && ci->guest;
 }
 
-// execute a named command — looks up by name and runs it
+// execute a named command - looks up by name and runs it
 bool WebCommandService::executeCommand(const char * name, const char * value) {
     const CommandItem * ci = find(name);
     if (!ci) {
@@ -258,10 +317,12 @@ bool WebCommandService::executeCommand(const char * name, const char * value) {
 
 // execute a command with explicit cmd and value strings
 // handles both HTTP URLs (JSON format) and internal API commands
-bool WebCommandService::executeCommand(const char * name, const std::string & command, const std::string & data) {
+// kind is the log label ("command" or "profile")
+bool WebCommandService::executeCommand(const char * name, const std::string & command, const std::string & data, const char * kind) {
     Command::CallerRights admin(true); // the command and its value were saved by an admin
     Command::CallerAccess all(Command::Access::ALL, nullptr);
-    std::string           source = std::string("command '") + name + "'";
+    const char *          kind_s = (kind && kind[0]) ? kind : "command";
+    std::string           source = std::string(kind_s) + " '" + name + "'";
     if (Command::caller_source()) {
         source += std::string(", ") + Command::caller_source();
     }

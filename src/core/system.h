@@ -344,7 +344,7 @@ class System {
 
     // All-time low watermark of free internal heap (KB).
     // Unlike getHeapMem() (sampled now), this captures the *lowest* free heap
-    // has ever been since boot — i.e. the worst transient dip during MQTT
+    // has ever been since boot - i.e. the worst transient dip during MQTT
     // publishes, HA discovery, /api/system calls, TLS handshakes, etc.
     // This is the number that actually reflects optimisations targeting
     // transient JSON / buffer peaks (e.g. Phase C PSRAM JsonDocuments).

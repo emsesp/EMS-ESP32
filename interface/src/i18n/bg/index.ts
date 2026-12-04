@@ -72,7 +72,7 @@ const bg: Translation = {
   WRITE_CMD_SENT: 'Командата за запис е изпратена',
   EMS_BUS_WARNING: 'EMS шината не е свързана. Ако това предупреждение не изчезне след няколко секунди, проверете настройките и профила на изделието',
   CONNECTED: '{{Свързан|Свързано|Свързан}}',
-  TX_ISSUES: 'Проблеми с Tx — проверете Tx режима',
+  TX_ISSUES: 'Проблеми с Tx - проверете Tx режима',
   DISCONNECTED: '{{Не е свързан|Не е свързана|Не е свързан}}',
   EMS_BUS_STATUS: '{0}',
   DATA_TRAFFIC: 'EMS трафик',
@@ -209,7 +209,7 @@ const bg: Translation = {
   MANAGE_USERS: 'Потребители',
   USER_WARNING: 'Трябва да има поне един конфигуриран администратор',
   ADD: 'Добави',
-  TELNET_ENABLED: 'Telnet конзолата е активна. Telnet не е криптиран — изключете я от настройките на приложението, ако не я използвате.',
+  TELNET_ENABLED: 'Telnet конзолата е активна. Telnet не е криптиран - изключете я от настройките на приложението, ако не я използвате.',
   TOO_MANY_LOGINS: 'Твърде много неуспешни опити за вход, опитайте след няколко минути',
   PASSWORD_KEEP: 'Оставете празно, за да запазите текущата парола',
   SETUP_TITLE: 'Задайте свои пароли',
@@ -405,7 +405,7 @@ const bg: Translation = {
   TLS_CHECK_FINGERPRINT: 'Отпечатък на сертификата (SHA-1)',
   TLS_CHECK_NONE: 'Без проверка',
   TLS_NOT_CHECKED: 'Връзката е криптирана, но брокерът не се проверява, така че друго устройство в мрежата може да се представи за него',
-  TLS_CA_NEEDS_TIME: 'Проверката на валидността на сертификата изисква точен часовник — активирайте NTP или задайте часа ръчно',
+  TLS_CA_NEEDS_TIME: 'Проверката на валидността на сертификата изисква точен часовник - активирайте NTP или задайте часа ръчно',
   ON: 'Вкл.',
   OFF: 'Изкл.',
   POLARITY: 'Полярност',
@@ -461,6 +461,99 @@ const bg: Translation = {
   COMMANDS: 'Команди',
   COMMANDS_HELP_1: 'Дефинирайте вашите команди по-долу. Командите могат да се изпълняват от конзолата, чрез API/MQTT или по график',
   COMMAND_EXECUTED: 'Командата е изпълнена',
+  PROFILES: 'Профили',
+  PROFILE: 'Профил',
+  PROFILES_HELP_1: 'Дефинирайте именувани пакети от настройки по-долу. Планировчикът може да приложи профил наведнъж; всяка стъпка е команда със стойност',
+  PROFILES_UPDATED: 'Профилите са обновени',
+  PROFILE_EXECUTED: 'Профилът е изпълнен',
+  PROFILE_GUEST: 'Гостите могат да стартират този профил',
+  PROFILE_NONE: 'Няма намерени профили',
+  PROFILE_STEPS: 'Стъпки',
+  PROFILE_STEP_N: 'Стъпка {num}',
+  ADD_PROFILE: 'Добави профил',
+  EDIT_PROFILE: 'Редактирай профил',
+  ADD_STEP: 'Добави стъпка',
+  MOVE_UP: 'Нагоре',
+  MOVE_DOWN: 'Надолу',
+  TARGET: 'Цел',
+  SCHEDULER_NO_PROFILES: 'Първо добавете профил в раздел „Профили“.',
+  ALERTS: 'Alerts', // DeepL
+  ALERTS_HELP_1: 'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
+  ALERTS_UPDATED: 'Alerts Updated', // DeepL
+  ALERT_NONE: 'No Alerts Found', // DeepL
+  ADD_ALERT: 'Add Alert', // DeepL
+  EDIT_ALERT: 'Edit Alert', // DeepL
+  ALERT_STATE: 'State', // DeepL
+  ALERT_CHANNELS: 'Channels', // DeepL
+  ALERT_OK: 'OK', // DeepL
+  ALERT_TRIGGERED: 'Triggered', // DeepL
+  ALERT_RESTORED: 'Restored', // DeepL
+  ALERT_BOTH: 'Both', // DeepL
+  ALERT_ENTITY: 'Entity', // DeepL
+  ALERT_TEST_SENT: 'Test notification sent', // DeepL
+  THRESHOLD: 'Threshold', // DeepL
+  HYSTERESIS: 'Hysteresis', // DeepL
+  COOLDOWN_MIN: 'Cooldown (minutes)', // DeepL
+  NOTIFY_ON: 'Notify On', // DeepL
+  ALERT_EMAIL_DISABLED: 'Enable email in Application Settings first', // DeepL
+  ALERT_MQTT_DISABLED: 'Enable MQTT in MQTT Settings first', // DeepL
+  ALERT_WEBHOOK_DISABLED: 'Enable the webhook above first', // DeepL
+  CHANNEL_EMAIL: 'Email', // DeepL
+  CHANNEL_MQTT: 'MQTT message', // DeepL
+  CHANNEL_WEBHOOK: 'Webhook', // DeepL
+  MESSAGE_TRIG: 'Triggered message (optional)', // DeepL
+  MESSAGE_REST: 'Restored message (optional)', // DeepL
+  WEBHOOK: 'Webhook', // DeepL
+  WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
+  WEBHOOK_URL: 'Webhook URL', // DeepL
+  ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
+
+  SPOT_PRICE: 'Spot Price', // DeepL
+  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
+  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
+  ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
+  PRICE_REGION: 'Region', // DeepL
+  PRICE_VAT: 'VAT %', // DeepL
+  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
+  PRICE_PROVIDER: 'Provider', // DeepL
+  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
+  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
+  PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
+  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
+  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
+  PRICE_FETCH_NOW: 'Fetch Now', // DeepL
+  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
+  PRICE_CURRENT: 'Current', // DeepL
+  PRICE_AVERAGE: 'Average', // DeepL
+  PRICE_RANK: 'Rank', // DeepL
+  PRICE_MIN: 'Min', // DeepL
+  PRICE_MAX: 'Max', // DeepL
+  PRICE_LAST_FETCH: 'Last Fetch', // DeepL
+  PRICE_UNDER: 'Price Under', // DeepL
+  PRICE_OVER: 'Price Over', // DeepL
+  PCT_OVER_AVG: '% Over Day Average', // DeepL
+  PCT_UNDER_AVG: '% Under Day Average', // DeepL
+  AMONG_LOWEST_N: 'Among Lowest N Hours', // DeepL
+  AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
+  SCENARIOS: 'Scenarios', // DeepL
+  SCENARIO: 'Scenario', // DeepL
+  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
+  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
+  SCENARIO_NONE: 'No Scenarios Found', // DeepL
+  ADD_SCENARIO: 'Add Scenario', // DeepL
+  EDIT_SCENARIO: 'Edit Scenario', // DeepL
+  SCENARIO_PREVIEW: 'Preview Today', // DeepL
+  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
+  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
+  SCENARIO_DAYS: 'Days', // DeepL
+  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
+  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
+  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
+  CONDITIONS: 'Conditions', // DeepL
+  ADD_CONDITION: 'Add Condition', // DeepL
+  HOUR: 'Hour', // DeepL
+  PRICE: 'Price', // DeepL
+  TEST: 'Test', // DeepL
   RUN: 'Изпълни',
   INTERNET_CONNECTION_CHECK: 'Онлайн проверка за налични версии',
   UPLOAD_BACKUP_TEXT: 'Изберете или плъзнете архивен файл (.json) тук',
@@ -477,14 +570,14 @@ const bg: Translation = {
   PASSWORD_CONFIRM_TEXT: 'За ваша сигурност въведете паролата си преди тази промяна. Няма да бъдете питани отново през следващите 5 минути.',
   PASSWORD_CONFIRM_BUTTON: 'Потвърди',
   PASSWORD_WRONG: 'Грешна парола',
-  PASSWORD_NOT_CONFIRMED: 'Отменено — не беше въведена парола',
+  PASSWORD_NOT_CONFIRMED: 'Отменено - не беше въведена парола',
   RECOVERY_APP: 'Приложение за възстановяване',
   RECOVERY_NOT_INSTALLED: 'Не е инсталирано',
   RECOVERY_INSTALLED: 'Приложението за възстановяване е инсталирано',
   RESTART_INTO_RECOVERY: 'Рестартиране в приложението за възстановяване',
   RECOVERY_NOT_FOUND: 'Приложението за възстановяване не е намерено онлайн',
-  RECOVERY_START_FAILED: 'Приложението за възстановяване не може да се стартира — може да е остаряло или повредено. Първо инсталирайте най-новата версия',
-  PARTITION_START_FAILED: 'Този фърмуер не може да се стартира — може да е повреден',
+  RECOVERY_START_FAILED: 'Приложението за възстановяване не може да се стартира - може да е остаряло или повредено. Първо инсталирайте най-новата версия',
+  PARTITION_START_FAILED: 'Този фърмуер не може да се стартира - може да е повреден',
   INSTALLED_VERSIONS: 'Инсталирани версии',
   EMSESP_APP: 'Приложение EMS-ESP',
   EMSESP_FIRMWARE: 'EMS-ESP фърмуер',
@@ -496,7 +589,7 @@ const bg: Translation = {
   CHANGED_SETTINGS: '{num} {{променена настройка|променени настройки}}',
   SAVED_RESTART: 'Запазено. Рестартирайте EMS-ESP, за да се приложат новите настройки.',
   RESTART_NOW: 'Рестартирай сега',
-  COPY_FAILED: 'Неуспешно копиране — маркирайте текста и го копирайте ръчно',
+  COPY_FAILED: 'Неуспешно копиране - маркирайте текста и го копирайте ръчно',
   DOCUMENTATION: 'Документация',
   COMMUNITY_CHAT: 'Чат',
   REPORT_ISSUE: 'Грешки и предложения',
@@ -554,8 +647,8 @@ const bg: Translation = {
   NTP_THERMOSTAT_CLOCK: 'Часовник на термостата',
   NTP_THERMOSTAT_SYNC: 'Синхронизиране на часовника на термостата',
   NTP_THERMOSTAT_SYNC_HELP: 'задава датата и часа на EMS термостата',
-  NTP_THERMOSTAT_SYNC_1: 'Вкл. — часова зона на EMS-ESP',
-  NTP_THERMOSTAT_SYNC_2: 'Вкл. — собствена часова зона',
+  NTP_THERMOSTAT_SYNC_1: 'Вкл. - часова зона на EMS-ESP',
+  NTP_THERMOSTAT_SYNC_2: 'Вкл. - собствена часова зона',
   NTP_THERMOSTAT_TZ: 'Часова зона на термостата',
   MQTT_PREVIEW: 'Какво се публикува',
   MQTT_PREVIEW_CMD: 'приема се като команда',
@@ -602,7 +695,7 @@ const bg: Translation = {
   FW_SIZE: 'Размер',
   FW_INSTALL_DATE: 'Инсталиран на',
   FW_UPLOAD_FAILED: 'Неуспешно качване: грешен тип файл или фърмуер за друго изделие',
-  FILE_TYPE_INVALID: 'Този тип файл не се поддържа — изберете {types} файл',
+  FILE_TYPE_INVALID: 'Този тип файл не се поддържа - изберете {types} файл',
   WHO_CAN_RUN: 'Права за изпълнение',
   CMD_NONE: 'Няма намерени команди',
   CMD_NONE_MATCH: 'Няма команди, отговарящи на търсенето',

@@ -342,7 +342,7 @@ const ApplicationSettings = () => {
           sw('remote_timeout_en', LL.REMOTE_TIMEOUT_EN()),
           data.remote_timeout_en &&
             num('remote_timeout', LL.REMOTE_TIMEOUT(), {
-              unit: LL.HOURS(),
+              unit: LL.MINUTES(),
               min: VALIDATION_LIMITS.REMOTE_TIMEOUT_MIN,
               max: VALIDATION_LIMITS.REMOTE_TIMEOUT_MAX
             }),

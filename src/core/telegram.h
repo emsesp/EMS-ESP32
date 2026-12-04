@@ -170,7 +170,7 @@ class EMSbus {
         return (ems_mask_ == EMS_MASK_HT3);
     }
 
-    // True once UBAMonitorFastPlus (0xE4) was received — used by Tx mode Auto for EMS+ pacing
+    // True once UBAMonitorFastPlus (0xE4) was received - used by Tx mode Auto for EMS+ pacing
     static bool is_ems2() {
         return isEMS2_;
     }
@@ -331,7 +331,7 @@ class RxService : public EMSbus {
         }
     };
 
-    // copy under lock — UART task and loop() both mutate the queue
+    // copy under lock - UART task and loop() both mutate the queue
     std::deque<QueuedRxTelegram, AllocatorPSRAM<QueuedRxTelegram>> queue() const;
 
   private:
@@ -469,7 +469,7 @@ class TxService : public EMSbus {
         }
     };
 
-    // copy under lock — UART task and the main loop / API both mutate the queue
+    // copy under lock - UART task and the main loop / API both mutate the queue
     std::deque<QueuedTxTelegram, AllocatorPSRAM<QueuedTxTelegram>> queue() const;
 
     bool tx_queue_empty() const;

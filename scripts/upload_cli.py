@@ -10,7 +10,7 @@
 # Run using for example:
 #  python3 upload_cli.py -i 10.10.10.175 -f ../build/firmware/EMS-ESP-3_7_0-dev_34-ESP32S3-16MB+.bin
 #
-# Prefer a numeric IP over .local — mDNS (especially under WSL2) adds latency
+# Prefer a numeric IP over .local - mDNS (especially under WSL2) adds latency
 # and can stall on IPv6 before falling back to IPv4.
 
 import argparse

@@ -246,7 +246,7 @@ class EMSdevice {
     // like has_enumupdate(t, v, idx, {0,5,1,2,4}) avoid the per-call
     // heap allocation of a temporary std::vector<uint8_t>. The backing
     // array of an initializer_list of integral constants is placed in
-    // static storage or on the stack — never on the heap.
+    // static storage or on the stack - never on the heap.
     void has_enumupdate(const std::shared_ptr<const Telegram> & telegram, uint8_t & value, const uint8_t index, std::initializer_list<uint8_t> maskIn) {
         uint8_t val = value < maskIn.size() ? *(maskIn.begin() + value) : EMS_VALUE_UINT8_NOTSET;
         if (telegram->read_value(val, index)) {
@@ -390,13 +390,13 @@ class EMSdevice {
 
     void read_command(const uint16_t type_id, uint8_t offset = 0, uint8_t length = 0) const;
 
-    bool         is_readable(const void * value_p) const;
-    bool         is_readonly(const std::string & cmd, const int8_t id) const;
-    bool         value_in_range(const std::string & cmd, const int8_t id, const char * value, int16_t & min, uint32_t & max);
-    int16_t      value_type(const std::string & cmd, const int8_t id) const;
-    bool         has_command(const void * value_p) const;
-    void         set_minmax(const void * value_p, int16_t min, uint32_t max);
-    void         extend_minmax(const void * value_p, int32_t value, int32_t ceiling = 0);
+    bool    is_readable(const void * value_p) const;
+    bool    is_readonly(const std::string & cmd, const int8_t id) const;
+    bool    value_in_range(const std::string & cmd, const int8_t id, const char * value, int16_t & min, uint32_t & max);
+    int16_t value_type(const std::string & cmd, const int8_t id) const;
+    bool    has_command(const void * value_p) const;
+    void    set_minmax(const void * value_p, int16_t min, uint32_t max);
+    void    extend_minmax(const void * value_p, int32_t value, int32_t ceiling = 0);
     // Copy the higher register max from either entity onto both (min of each is kept).
     void         harmonize_max(const void * value_a, const void * value_b);
     void         publish_value(void * value_p) const;
@@ -432,6 +432,8 @@ class EMSdevice {
     // Unique Identifiers for each Device type, used in Dashboard table
     // 100 and above is reserved for DeviceType
     enum DeviceTypeUniqueID : uint8_t {
+        PRICE_UID             = 93,
+        PROFILE_UID           = 94,
         COMMAND_UID           = 95,
         SCHEDULER_UID         = 96,
         ANALOGSENSOR_UID      = 97,
@@ -462,6 +464,8 @@ class EMSdevice {
         VENTILATION,
         WATER,
         POOL,
+        PROFILE, // named multi-write profiles (after EMS devices so their enum values stay stable)
+        PRICE,   // spot-price feed + scenarios (virtual)
         UNKNOWN
     };
 

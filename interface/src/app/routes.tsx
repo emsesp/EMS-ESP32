@@ -1,12 +1,15 @@
 import type { ComponentType, ReactNode } from 'react';
 import { Navigate, Route } from 'react-router';
 
+import Alerts from 'app/main/Alerts';
 import Commands from 'app/main/Commands';
 import CustomEntities from 'app/main/CustomEntities';
 import Customizations from 'app/main/Customizations';
 import Devices from 'app/main/Devices';
+import Energy from 'app/main/Energy';
 import Help from 'app/main/Help';
 import Modules from 'app/main/Modules';
+import Profiles from 'app/main/Profiles';
 import Scheduler from 'app/main/Scheduler';
 import Sensors from 'app/main/Sensors';
 import UserProfile from 'app/main/UserProfile';
@@ -65,6 +68,9 @@ export const routes: AppRoute[] = [
   { path: '/sensors', element: Sensors, title: (LL) => LL.SENSORS(), icon: 'sensors', menu: 'modules', wildcard: true },
   { path: '/customizations', element: Customizations, title: (LL) => LL.CUSTOMIZATIONS(), icon: 'construction', menu: 'modules', admin: true },
   { path: '/commands', element: Commands, title: (LL) => LL.COMMANDS(), icon: 'playlist_play', menu: 'modules', admin: true },
+  { path: '/profiles', element: Profiles, title: (LL) => LL.PROFILES(), icon: 'list_alt', menu: 'modules', admin: true },
+  { path: '/alerts', element: Alerts, title: (LL) => LL.ALERTS(), icon: 'notification_important', menu: 'modules', admin: true },
+  { path: '/energy', element: Energy, title: (LL) => LL.SPOT_PRICE(), icon: 'solar_power', menu: 'modules', admin: true },
   { path: '/scheduler', element: Scheduler, title: (LL) => LL.SCHEDULER(), icon: 'more_time', menu: 'modules', admin: true },
   { path: '/customentities', element: CustomEntities, title: (LL) => LL.CUSTOM_ENTITIES(0), icon: 'playlist_add', menu: 'modules', admin: true },
 

@@ -1,0 +1,178 @@
+/*
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP
+ * Copyright 2020-2026  emsesp.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include <esp32-psram.h>
+
+#ifndef WebPriceService_h
+#define WebPriceService_h
+
+#define EMSESP_PRICE_SETTINGS_FILE "/config/emsespPrice.json"
+#define EMSESP_SCENARIOS_FILE "/config/emsespScenarios.json"
+#define EMSESP_PRICE_CACHE_FILE "/config/emsespPriceCache.json"
+
+#define EMSESP_PRICE_SETTINGS_PATH "/rest/priceSettings"
+#define EMSESP_SCENARIOS_PATH "/rest/scenarios"
+#define EMSESP_PRICE_PATH "/rest/price"
+#define EMSESP_PRICE_FETCH_PATH "/rest/price/fetch"
+#define EMSESP_SCENARIOS_PREVIEW_PATH "/rest/scenarios/preview"
+#define EMSESP_SCENARIOS_RUN_PATH "/rest/scenarios/run"
+
+#ifndef NO_EMSESP_FEATURE_PRICE
+
+#define MAX_SCENARIOS 10
+#define MAX_SCENARIO_CONDITIONS 4
+#define PRICE_HOURS 24
+
+namespace emsesp {
+
+enum class PriceStatus : uint8_t { Disabled = 0, Ok, Stale, Error };
+
+enum class ScenarioDays : uint8_t { Always = 0, Weekdays, Weekend };
+
+enum class ScenarioOnMatch : uint8_t { Stop = 0, Continue };
+
+class ScenarioCondition {
+  public:
+    stringPSRAM entity;
+    stringPSRAM op;
+    stringPSRAM value;
+};
+
+class ScenarioItem {
+  public:
+    char            name[20];
+    bool            active             = true;
+    uint8_t         priority           = 0;
+    ScenarioOnMatch on_match           = ScenarioOnMatch::Stop;
+    ScenarioDays    days               = ScenarioDays::Always;
+    bool            hours_all          = true;
+    bool            hours[PRICE_HOURS] = {};
+
+    // empty string = criterion disabled
+    stringPSRAM price_under;
+    stringPSRAM price_over;
+    stringPSRAM pct_over_avg;
+    stringPSRAM pct_under_avg;
+    stringPSRAM among_lowest_n;
+    stringPSRAM among_highest_n;
+
+    std::list<ScenarioCondition, AllocatorPSRAM<ScenarioCondition>> conditions;
+    char                                                            profile[20] = {};
+};
+
+class WebPriceSettings {
+  public:
+    bool  enabled      = false;
+    char  region[16]   = "NL";
+    float vat_percent  = 0;
+    float markup       = 0;
+    char  provider[24] = "energy-charts";
+    bool  shadow       = false;
+    char  currency[8]  = "EUR";
+
+    static void              read(WebPriceSettings & settings, JsonObject root);
+    static StateUpdateResult update(JsonObject root, WebPriceSettings & settings);
+};
+
+class PriceDay {
+  public:
+    char     date[12]               = {}; // YYYY-MM-DD local
+    char     unit[16]               = "EUR/MWh";
+    uint32_t fetched_at             = 0;
+    float    hours_mwh[PRICE_HOURS] = {};
+    bool     valid                  = false;
+};
+
+class WebPriceService : public StatefulService<WebPriceSettings> {
+  public:
+    WebPriceService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager);
+
+    void begin();
+    void loop();
+    void publish(const bool force = false);
+    bool get_value_info(JsonObject output, const char * cmd);
+
+    float        display_price(uint8_t hour) const;
+    float        average_display() const;
+    float        min_display() const;
+    float        max_display() const;
+    uint8_t      rank_of_hour(uint8_t hour) const; // 1 = cheapest
+    PriceStatus  status() const;
+    const char * status_string() const;
+
+    bool request_fetch();
+    bool evaluate_now(bool force_apply);
+    void preview(JsonObject out) const;
+
+    const PriceDay & cache() const {
+        return cache_;
+    }
+
+  private:
+    void handleScenarios(AsyncWebServerRequest * request, JsonVariant json);
+    void handlePriceGet(AsyncWebServerRequest * request);
+    void handleFetch(AsyncWebServerRequest * request, JsonVariant json);
+    void handlePreview(AsyncWebServerRequest * request, JsonVariant json);
+    void handleRun(AsyncWebServerRequest * request, JsonVariant json);
+
+    void scenarios_to_json_(JsonObject root) const;
+    bool scenarios_from_json_(JsonObject root);
+    void load_scenarios_();
+    void save_scenarios_();
+    void load_cache_();
+    void save_cache_();
+
+    bool                 fetch_();
+    void                 fill_price_json_(JsonObject out) const;
+    bool                 match_scenario_(const ScenarioItem & sc, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank) const;
+    bool                 conditions_ok_(const ScenarioItem & sc) const;
+    std::string          resolve_entity_(const char * entity) const;
+    bool                 day_ok_(ScenarioDays days, int wday) const;
+    bool                 hour_ok_(const ScenarioItem & sc, uint8_t hour) const;
+    const ScenarioItem * pick_winner_(uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const;
+
+    static bool            parse_optional_float_(const stringPSRAM & s, float & out);
+    static bool            parse_optional_int_(const stringPSRAM & s, int & out);
+    static ScenarioDays    parse_days_(const char * s);
+    static const char *    days_to_string_(ScenarioDays d);
+    static ScenarioOnMatch parse_on_match_(const char * s);
+    static const char *    on_match_to_string_(ScenarioOnMatch m);
+    static void            today_local_(char * buf, size_t len, struct tm * out_tm);
+
+    HttpEndpoint<WebPriceSettings>  _httpEndpoint;
+    FSPersistence<WebPriceSettings> _fsPersistence;
+    SecurityManager *               _securityManager;
+    FS *                            _fs;
+
+    WebPriceSettings *                                    settings_ = nullptr;
+    std::list<ScenarioItem, AllocatorPSRAM<ScenarioItem>> scenarioItems_;
+
+    PriceDay    cache_;
+    PriceStatus last_status_        = PriceStatus::Disabled;
+    char        last_scenario_[20]  = {};
+    char        last_profile_[20]   = {};
+    int8_t      last_eval_hour_     = -1;
+    bool        fetch_pending_      = false;
+    uint32_t    next_auto_fetch_ms_ = 0;
+};
+
+} // namespace emsesp
+
+#endif // !NO_EMSESP_FEATURE_PRICE
+
+#endif

@@ -4,20 +4,24 @@ void SecurityManager::addEndpoint(AsyncWebServer *             server,
                                   const String &               path,
                                   AuthenticationPredicate      predicate,
                                   ArJsonRequestHandlerFunction function,
-                                  WebRequestMethodComposite    method) {
+                                  WebRequestMethodComposite    method,
+                                  bool                         exact) {
     ensureRestDispatcher(server);
     const bool requiresAuth = !isPublicPredicate(predicate);
-    _restRoutes.push_back({AsyncURIMatcher(path), method, std::move(predicate), {}, std::move(function), true, requiresAuth});
+    auto       uri          = exact ? AsyncURIMatcher::exact(path) : AsyncURIMatcher(path);
+    _restRoutes.push_back({std::move(uri), method, std::move(predicate), {}, std::move(function), true, requiresAuth});
 }
 
 void SecurityManager::addEndpoint(AsyncWebServer *          server,
                                   const String &            path,
                                   AuthenticationPredicate   predicate,
                                   ArRequestHandlerFunction  function,
-                                  WebRequestMethodComposite method) {
+                                  WebRequestMethodComposite method,
+                                  bool                      exact) {
     ensureRestDispatcher(server);
     const bool requiresAuth = !isPublicPredicate(predicate);
-    _restRoutes.push_back({AsyncURIMatcher(path), method, std::move(predicate), std::move(function), {}, false, requiresAuth});
+    auto       uri          = exact ? AsyncURIMatcher::exact(path) : AsyncURIMatcher(path);
+    _restRoutes.push_back({std::move(uri), method, std::move(predicate), std::move(function), {}, false, requiresAuth});
 }
 
 // Detects routes registered with AuthenticationPredicates::NONE_REQUIRED so we can
