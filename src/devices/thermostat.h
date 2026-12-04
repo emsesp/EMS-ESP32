@@ -32,9 +32,9 @@ class Thermostat : public EMSdevice {
         static constexpr int16_t REMOTETEMP_OFF = -10;
 
         HeatingCircuit(const uint8_t hc_num, const uint8_t model)
-            : hc_num_(hc_num)
-            , model_(model)
-            , remotetemp(REMOTETEMP_OFF) {
+            : remotetemp(REMOTETEMP_OFF)
+            , hc_num_(hc_num)
+            , model_(model) {
             memset(switchraw_, 0xFE, sizeof(switchraw_)); // 0xFE = byte not received yet; 0xFF time = unused point
         }
 
