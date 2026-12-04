@@ -1450,3 +1450,12 @@ favorited
 FAULTPACK
 nopack
 FAULTPACKS
+switchlevel
+Equalise
+switchprog
+switchraw
+switchlevel
+ntok
+switchday
+burnmax
+selburn
