@@ -881,6 +881,9 @@ const hu: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Magyarázatok egy gyártó hibakódjaihoz: mit jelent a kód, mi lehet az oka és mit kell tenni. A csomag (.json) újraindítás nélkül tárolódik az átjárón.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Kattintson a kiválasztáshoz, vagy húzzon ide egy hibakód-csomagot (.json)', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'Ebben a rendszerben nincs {0} eszköz, ezért a csomag nem települt. A csomagot csak a saját márkájú eszközökhöz használják.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'A csomag nem települt: a márka nélküli eszközök (például {0}) nem tudják használni. Állítsa be a márkát az Egyedi beállításoknál (válassza ki az eszközt, majd Átnevezés), és telepítse újra a csomagot.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'Ez az eszköz nem jelez márkát, ezért a hibakódjai nem magyarázhatók. Állítsa be a márkát az Egyedi beállításoknál: válassza ki az eszközt, majd Átnevezés.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Egyedi beállítások megnyitása', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Hibakód-csomagok', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Ez az átjáró nem tud hibakód-csomagokat tárolni. Újabb firmware és legalább 16 MB flash szükséges.', // draft, please review
   SYS_FAULT_NONE: 'Nincs tárolt hiba.', // draft, please review

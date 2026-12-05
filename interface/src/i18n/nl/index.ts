@@ -881,6 +881,9 @@ const nl: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Uitleg bij de storingscodes van een fabrikant: wat een code betekent, de mogelijke oorzaak en wat te doen. Een pakket (.json) wordt zonder herstart op de gateway opgeslagen.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Klik om te selecteren of sleep een storingscodepakket (.json) hierheen', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'In dit systeem is geen {0}-apparaat, daarom is het pakket niet geïnstalleerd. Een pakket wordt alleen gebruikt voor apparaten van zijn merk.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'Het pakket is niet geïnstalleerd: apparaten zonder merk (bijvoorbeeld {0}) kunnen het niet gebruiken. Stel het merk in bij Aanpassingen (kies het apparaat, dan Hernoemen) en installeer het pakket opnieuw.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'Dit apparaat meldt geen merk, daarom kunnen de foutcodes niet worden uitgelegd. Stel het merk in bij Aanpassingen: kies het apparaat, dan Hernoemen.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Aanpassingen openen', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Storingscodepakketten', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Deze gateway kan geen storingscodepakketten opslaan. Er is nieuwere firmware en minstens 16 MB flash nodig.', // draft, please review
   SYS_FAULT_NONE: 'Geen opgeslagen storing.', // draft, please review

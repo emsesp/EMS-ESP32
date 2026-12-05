@@ -881,6 +881,9 @@ const pl: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Wyjaśnienia kodów błędów producenta: co oznacza kod, możliwa przyczyna i co zrobić. Pakiet (.json) jest zapisywany w bramce bez restartu.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Kliknij, aby wybrać, lub upuść tutaj pakiet kodów błędów (.json)', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'W tym systemie nie ma urządzenia {0}, więc pakiet nie został zainstalowany. Pakiet jest używany tylko dla urządzeń swojej marki.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'Pakiet nie został zainstalowany: urządzenia bez marki (na przykład {0}) nie mogą go używać. Ustaw markę w sekcji Personalizacja (wybierz urządzenie, potem Zmień nazwę) i zainstaluj pakiet ponownie.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'To urządzenie nie zgłasza marki, więc jego kodów błędów nie można objaśnić. Ustaw markę w sekcji Personalizacja: wybierz urządzenie, potem Zmień nazwę.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Otwórz Personalizację', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Pakiety kodów błędów', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Ta bramka nie może zapisywać pakietów kodów błędów. Wymaga nowszego firmware i pamięci flash co najmniej 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Brak zapisanych usterek.', // draft, please review

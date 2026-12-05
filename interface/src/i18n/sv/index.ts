@@ -881,6 +881,9 @@ const sv: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Förklaringar till en tillverkares felkoder: vad en kod betyder, möjlig orsak och vad som ska göras. Ett paket (.json) lagras på gatewayen utan omstart.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Klicka för att välja eller släpp ett felkodspaket (.json) här', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'Det här systemet har ingen {0}-enhet, så paketet installerades inte. Ett paket används bara för enheter av sitt märke.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'Paketet installerades inte: enheter utan märke (till exempel {0}) kan inte använda det. Ange märket under Anpassningar (välj enheten, sedan Byt namn) och installera paketet igen.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'Den här enheten anger inget märke, så dess felkoder kan inte förklaras. Ange märket under Anpassningar: välj enheten, sedan Byt namn.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Öppna Anpassningar', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Felkodspaket', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Den här gatewayen kan inte spara felkodspaket. Den behöver nyare firmware och minst 16 MB flash.', // draft, please review
   SYS_FAULT_NONE: 'Inget lagrat fel.', // draft, please review

@@ -881,6 +881,9 @@ const no: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Forklaringer til feilkodene til en produsent: hva en kode betyr, mulig årsak og hva som må gjøres. En pakke (.json) lagres på gatewayen uten omstart.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Klikk for å velge, eller slipp en feilkodepakke (.json) her', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'Dette systemet har ingen {0}-enhet, så pakken ble ikke installert. En pakke brukes bare for enheter av sitt merke.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'Pakken ble ikke installert: enheter uten merke (for eksempel {0}) kan ikke bruke den. Angi merket under Tilpasninger (velg enheten, deretter Gi nytt navn) og installer pakken på nytt.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'Denne enheten oppgir ikke noe merke, så feilkodene kan ikke forklares. Angi merket under Tilpasninger: velg enheten, deretter Gi nytt navn.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Åpne Tilpasninger', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Feilkodepakker', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Denne gatewayen kan ikke lagre feilkodepakker. Den trenger nyere firmware og minst 16 MB flash.', // draft, please review
   SYS_FAULT_NONE: 'Ingen lagret feil.', // draft, please review
