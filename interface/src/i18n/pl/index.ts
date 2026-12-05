@@ -801,7 +801,9 @@ const pl: Translation = {
   SYS_HOME: 'Dom', // draft, please review
   SYS_HOME_HELP: 'Szybki przegląd — przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Przeciągnij, aby zmienić kolejność', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Przeciągnij tytuł karty na stronie głównej pulpitu, aby zmienić kolejność. Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Edytuj układ', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Gotowe', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Na stronie głównej pulpitu wybierz Edytuj układ i użyj strzałek, aby zmienić kolejność (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Resetuj kolejność kart', // draft, please review
   SYS_SENSORS_HELP: 'Czujniki podłączone do bramy. Aby je zmienić, otwórz Czujniki w menu głównym.', // draft, please review
   SYS_MENU: 'Menu systemowe', // draft, please review
@@ -841,12 +843,17 @@ const pl: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Dziś', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'Historia buduje się po pierwszej północy, gdy zegar jest ustawiony.', // draft, please review
+  SYS_ENERGY_COP_WEEK: 'COP z 7 dni {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'COP za okres {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa ciepła', // draft, please review
   SYS_HP_MODE_HEAT: 'Grzeje na żądanie', // draft, please review
   SYS_HP_MODE_IDLE: 'Czuwanie', // draft, please review
   SYS_HP_ACTIVE: 'Aktywna', // draft, please review
   SYS_HP_OFF: 'Wył.', // draft, please review
   SYS_HP_DEFROST: 'Odszranianie', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Program czasowy', // draft, please review
   SYS_SCHEDULE_LOAD: 'Dotknij, aby załadować', // draft, please review
   SYS_SCHEDULE_HINT: 'Dotknij dnia, aby zobaczyć lub zmienić czasy przełączeń.', // draft, please review
@@ -891,7 +898,7 @@ const pl: Translation = {
   SYS_AWAY_FROM: 'Od', // draft, please review
   SYS_AWAY_TO: 'Do', // draft, please review
   SYS_AWAY_CLEAR: 'Wyczyść', // draft, please review
-  SYS_AWAY_HINT: 'Zapisywane do termostatu jako dd.mm.rrrr-dd.mm.rrrr.', // draft, please review
+  SYS_AWAY_HINT: 'Wybierz datę początkową i końcową. Termostat zapisze je jako okres urlopu.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Data końcowa musi wypadać w dniu początkowym lub później.', // draft, please review
   SYS_VACATION: 'Urlop', // draft, please review
   SYS_VACATION_N: 'Urlop {0}', // draft, please review

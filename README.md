@@ -104,6 +104,10 @@ This program is licensed under GPL-3.0-or-later
 
 ### Web Interface
 
+![Web Dashboard](media/web_dashboard.png)
+
+![Web Home](media/web_home.png)
+
 |                                    |                                  |
 | ---------------------------------- | -------------------------------- |
 | ![Web Settings](media/web_settings.png) | ![Web Status](media/web_status.png) |

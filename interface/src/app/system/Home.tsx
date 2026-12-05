@@ -6,8 +6,9 @@ import {
   useState
 } from 'react';
 
-import { cx } from 'components/ui';
+import { Button, IconButton, cx } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
+import { useI18nContext } from 'i18n/i18n-react';
 import { usePersistState } from 'utils';
 
 import { AwayCard, hasAway } from './AwayCard';
@@ -76,8 +77,8 @@ const mergeOrder = (saved: string[], available: string[]): string[] => {
   return out;
 };
 
-// Home, the first page of the Dashboard: the most important things as tiles, easy to operate. The favorites
-// have their own page in the menu. Card order is kept per user in this browser; drag a card title to reorder.
+// Home, the first page of the Dashboard: the most important things as tiles, easy to operate.
+// Card order is kept per user in this browser. Phones use "Edit layout" + up/down; desktop can also drag.
 const Home = ({
   items,
   edits,
@@ -91,26 +92,31 @@ const Home = ({
   favs?: readonly SysItem[];
   onReload?: (() => Promise<void>) | undefined;
 }) => {
+  const { LL } = useI18nContext();
   const { me } = useContext(AuthenticatedContext);
   const [order, setOrder] = usePersistState<string[]>(
     [],
     `dashboard-order:${me.username}`
   );
+  const [editing, setEditing] = useState(false);
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
 
-  const dragOf = (id: string): TileDrag => ({
-    id,
-    onDragStart: (e: DragEvent) => {
-      e.dataTransfer.setData('text/plain', id);
-      e.dataTransfer.effectAllowed = 'move';
-      setDragging(id);
-    },
-    onDragEnd: () => {
-      setDragging(null);
-      setOver(null);
-    }
-  });
+  const dragOf = (id: string): TileDrag | undefined => {
+    if (editing) return undefined; // buttons handle reorder in edit mode
+    return {
+      id,
+      onDragStart: (e: DragEvent) => {
+        e.dataTransfer.setData('text/plain', id);
+        e.dataTransfer.effectAllowed = 'move';
+        setDragging(id);
+      },
+      onDragEnd: () => {
+        setDragging(null);
+        setOver(null);
+      }
+    };
+  };
 
   const pin = (list: SysItem[]): ReactNode =>
     list.length > 0 ? <PinnedFavs items={list} /> : undefined;
@@ -123,7 +129,9 @@ const Home = ({
     if (boilerVisible(items)) ids.push('boiler');
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
-    if (hasSchedule(items)) ids.push('schedule');
+    for (const tag of heatingCircuits(items)) {
+      if (hasSchedule(items, tag)) ids.push(`schedule:${tag}`);
+    }
     for (const menu of summaryMenus()) {
       if (summaryVisible(menu, items)) ids.push(menu);
     }
@@ -148,6 +156,17 @@ const Home = ({
     setOrder(next);
   };
 
+  const moveBy = (id: string, delta: -1 | 1) => {
+    const base = mergeOrder(order, visibleIds);
+    const from = base.indexOf(id);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= base.length) return;
+    const next = [...base];
+    next.splice(from, 1);
+    next.splice(to, 0, id);
+    setOrder(next);
+  };
+
   const renderCard = (id: string): ReactNode => {
     const drag = dragOf(id);
     if (/^hc\d$/.test(id)) {
@@ -159,6 +178,7 @@ const Home = ({
           to={`/dashboard/${id}`}
           pinned={pin(favsFor(favs, (i) => i.tag === id, HC_EXCLUDE))}
           drag={drag}
+          onReload={onReload}
         />
       );
     }
@@ -217,17 +237,6 @@ const Home = ({
             drag={drag}
           />
         );
-      case 'schedule': {
-        const hc0 = heatingCircuits(items)[0] ?? 'hc1';
-        return (
-          <ScheduleCard
-            items={items}
-            to={`/dashboard/${hc0}`}
-            onReload={onReload}
-            drag={drag}
-          />
-        );
-      }
       case 'sensors-temps':
         return (
           <SensorsTile
@@ -256,7 +265,20 @@ const Home = ({
             drag={drag}
           />
         );
-      default:
+      default: {
+        const sched = /^schedule:(hc\d)$/.exec(id);
+        if (sched) {
+          const tag = sched[1]!;
+          return (
+            <ScheduleCard
+              items={items}
+              tag={tag}
+              to={`/dashboard/${tag}`}
+              onReload={onReload}
+              drag={drag}
+            />
+          );
+        }
         if (summaryMenus().includes(id)) {
           return (
             <SummaryTile
@@ -270,14 +292,33 @@ const Home = ({
           );
         }
         return null;
+      }
     }
   };
 
   return (
     <>
       <HomeHeader items={items} />
-      <div className="sys-tiles">
-        {orderedIds.map((id) => {
+      <div className="sys-layout-bar">
+        <Button
+          size="sm"
+          color={editing ? 'primary' : 'neutral'}
+          onClick={() => {
+            setEditing((e) => !e);
+            setDragging(null);
+            setOver(null);
+          }}
+        >
+          {editing ? LL.SYS_DASHBOARD_DONE_LAYOUT() : LL.SYS_DASHBOARD_EDIT_LAYOUT()}
+        </Button>
+        {editing && order.length > 0 && (
+          <Button size="sm" color="neutral" onClick={() => setOrder([])}>
+            {LL.SYS_DASHBOARD_ORDER_RESET()}
+          </Button>
+        )}
+      </div>
+      <div className={cx('sys-tiles', editing && 'sys-tiles-editing')}>
+        {orderedIds.map((id, index) => {
           const node = renderCard(id);
           if (!node) return null;
           return (
@@ -285,23 +326,53 @@ const Home = ({
               key={id}
               className={cx(
                 'sys-card',
+                editing && 'sys-card-editing',
                 dragging === id && 'dragging',
                 over === id && dragging && dragging !== id && 'drag-over'
               )}
-              onDragOver={(e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                if (over !== id) setOver(id);
-              }}
-              onDragLeave={() => setOver((o) => (o === id ? null : o))}
-              onDrop={(e) => {
-                e.preventDefault();
-                const from = e.dataTransfer.getData('text/plain') || dragging;
-                if (from) move(from, id);
-                setDragging(null);
-                setOver(null);
-              }}
+              onDragOver={
+                editing
+                  ? undefined
+                  : (e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (over !== id) setOver(id);
+                    }
+              }
+              onDragLeave={
+                editing ? undefined : () => setOver((o) => (o === id ? null : o))
+              }
+              onDrop={
+                editing
+                  ? undefined
+                  : (e) => {
+                      e.preventDefault();
+                      const from = e.dataTransfer.getData('text/plain') || dragging;
+                      if (from) move(from, id);
+                      setDragging(null);
+                      setOver(null);
+                    }
+              }
             >
+              {editing && (
+                <div className="sys-card-reorder">
+                  <IconButton
+                    icon="arrow_upward"
+                    label={LL.MOVE_UP()}
+                    plain
+                    disabled={index === 0}
+                    onClick={() => moveBy(id, -1)}
+                  />
+                  <IconButton
+                    icon="arrow_upward"
+                    label={LL.MOVE_DOWN()}
+                    plain
+                    className="sys-card-reorder-down"
+                    disabled={index === orderedIds.length - 1}
+                    onClick={() => moveBy(id, 1)}
+                  />
+                </div>
+              )}
               {node}
             </div>
           );

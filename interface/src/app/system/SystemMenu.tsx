@@ -233,7 +233,12 @@ const SystemMenu = memo(() => {
   if (heatingCircuits(data.items).includes(current)) {
     tiles = (
       <>
-        <HcTile tag={current} items={data.items} edits={edits} />
+        <HcTile
+          tag={current}
+          items={data.items}
+          edits={edits}
+          onReload={data.reload}
+        />
         {hasSchedule(data.items, current) && (
           <ScheduleCard items={data.items} tag={current} onReload={data.reload} />
         )}

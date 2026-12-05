@@ -32,7 +32,7 @@ class EnergyHistory {
     static constexpr uint16_t     N_DAYS     = 366;
     static constexpr uint16_t     N_MONTHS   = 60;
     static constexpr uint32_t     FILE_MAGIC = 0x48534D45; // 'EMSH'
-    static constexpr uint16_t     FILE_VER   = 1;
+    static constexpr uint16_t     FILE_VER   = 2; // v2: Sample includes ymd
     static constexpr const char * FILE_PATH  = "/energy_history.bin";
 
     // counter slots (fixed order for the file format)
@@ -52,13 +52,14 @@ class EnergyHistory {
     };
 
     static void start(); // call once after LittleFS is mounted
-    static void loop();  // check for local midnight (needs NTP)
+    static void loop();  // check for local midnight (needs a plausible clock)
 
     // force a snapshot now (admin / test). value "reset" wipes the file.
     static bool command(const char * value, const int8_t id, JsonObject output);
 
-    // fill output with period = "day" | "month" | "year" (default day)
-    static bool toJson(JsonObject output, const char * period);
+    // fill output with period = "day" | "month" | "year" (default day).
+    // max_points caps how many completed bars are returned (0 = all); UI typically asks for 14.
+    static bool toJson(JsonObject output, const char * period, uint16_t max_points = 0);
 
     struct Header {
         uint32_t magic;
@@ -74,7 +75,11 @@ class EnergyHistory {
         uint32_t reserved;
     };
 
-    using Sample = uint32_t[N_COUNTERS]; // centi-kWh
+    // one ring entry: calendar date + cumulative counters (centi-kWh)
+    struct Sample {
+        uint32_t ymd; // YYYYMMDD of the completed day (0 if unset / baseline-only)
+        uint32_t c[N_COUNTERS];
+    };
 
   private:
     static Header   header_;
@@ -89,14 +94,17 @@ class EnergyHistory {
     static bool     read_day(uint16_t index, Sample & s);
     static bool     write_month(uint16_t index, const Sample & s);
     static bool     read_month(uint16_t index, Sample & s);
-    static bool     read_counters(Sample & out);
+    static bool     read_counters(Sample & out, const Sample * fallback = nullptr);
+    static bool     clock_ok(); // true when local time looks set (year >= 2020)
     static uint32_t ymd_today();
+    static uint32_t ymd_yesterday();
     static uint32_t ym_today();
     static void     take_snapshot(bool from_midnight);
     static void     append_day(const Sample & end_of_day);
     static void     maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day);
     static double   centi_to_kwh(uint32_t c);
     static uint32_t delta_centi(uint32_t newer, uint32_t older);
+    static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index);
 };
 
 } // namespace emsesp

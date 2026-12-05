@@ -801,7 +801,9 @@ const fr: Translation = {
   SYS_HOME: 'Accueil', // draft, please review
   SYS_HOME_HELP: 'Un aperçu rapide — glissez les titres des cartes pour les réorganiser. Tout le reste est dans le menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Glisser pour réordonner', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Glissez le titre d’une carte sur l’accueil du tableau de bord pour changer l’ordre. Les favoris apparaissent aussi dans leur carte. Conservé uniquement dans ce navigateur.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Modifier la disposition', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Terminé', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Sur l’accueil du tableau de bord, touchez Modifier la disposition et utilisez les flèches pour réordonner (ou glissez un titre sur ordinateur). Les favoris apparaissent aussi dans leur carte. Conservé uniquement dans ce navigateur.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Réinitialiser l’ordre des cartes', // draft, please review
   SYS_SENSORS_HELP: 'Les capteurs raccordés à la passerelle. Pour les modifier, ouvrez Capteurs dans le menu principal.', // draft, please review
   SYS_MENU: 'Menu Système', // draft, please review
@@ -841,12 +843,17 @@ const fr: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Année', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: "Aujourd'hui", // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: "L'historique se constitue après le premier minuit une fois l'horloge réglée.", // draft, please review
+  SYS_ENERGY_COP_WEEK: 'COP sur 7 jours {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'COP de la période {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompe à chaleur', // draft, please review
   SYS_HP_MODE_HEAT: 'Chauffe à la demande', // draft, please review
   SYS_HP_MODE_IDLE: 'Veille', // draft, please review
   SYS_HP_ACTIVE: 'Actif', // draft, please review
   SYS_HP_OFF: 'Arrêt', // draft, please review
   SYS_HP_DEFROST: 'Dégivrage', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Éco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Éco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Confort', // draft, please review
   SYS_SCHEDULE: 'Programme horaire', // draft, please review
   SYS_SCHEDULE_LOAD: 'Toucher pour charger', // draft, please review
   SYS_SCHEDULE_HINT: 'Touchez un jour pour voir ou modifier les horaires.', // draft, please review
@@ -891,7 +898,7 @@ const fr: Translation = {
   SYS_AWAY_FROM: 'Du', // draft, please review
   SYS_AWAY_TO: 'Au', // draft, please review
   SYS_AWAY_CLEAR: 'Effacer', // draft, please review
-  SYS_AWAY_HINT: 'Écrit au thermostat au format jj.mm.aaaa-jj.mm.aaaa.', // draft, please review
+  SYS_AWAY_HINT: 'Choisissez une date de début et de fin. Le thermostat les enregistre comme période de vacances.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'La date de fin doit être le jour de début ou après.', // draft, please review
   SYS_VACATION: 'Vacances', // draft, please review
   SYS_VACATION_N: 'Vacances {0}', // draft, please review

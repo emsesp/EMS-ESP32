@@ -3,6 +3,7 @@ import { type ReactNode, useMemo, useState } from 'react';
 import {
   type EnergyHistory,
   type EnergyHistoryPeriod,
+  type EnergyHistoryPoint,
   readEnergyHistory
 } from 'api/app';
 
@@ -16,10 +17,13 @@ import type { SysItem } from './model';
 
 // Heat-pump energy breakdown (MyBuderus-style donut): compressor, booster, environment
 // and solar kWh, with COP in the centre. Values are the lifetime counters from the boiler.
-// Below the donut: local day/month history bars from /rest/energyHistory.
+// Below the donut: local day/month/year history bars from /rest/energyHistory.
 
 type Tab = 'total' | 'heating' | 'dhw';
 type HistPeriod = 'day' | 'month' | 'year';
+
+/** Whole-kWh counters make daily CoP noisy — hide below this electricity use. */
+const MIN_COP_KWH = 3;
 
 const KEYS: Record<Tab, { compressor: string; booster: string; supplied: string }> =
   {
@@ -78,14 +82,45 @@ const fmtCop = (n: number, locale: string): string =>
 
 const valAt = (v: number[] | undefined, idx: number): number =>
   idx >= 0 && v && typeof v[idx] === 'number' && Number.isFinite(v[idx])
-    ? (v[idx])
+    ? v[idx]
     : 0;
+
+const reliableCop = (elec: number, heat: number): number | undefined =>
+  elec >= MIN_COP_KWH ? heat / elec : undefined;
+
+/** Format a YYYYMMDD from the history API for the chart axis. */
+const fmtYmd = (ymd: number, period: HistPeriod, locale: string): string => {
+  const y = Math.floor(ymd / 10000);
+  const m = Math.floor((ymd % 10000) / 100);
+  const day = ymd % 100;
+  if (y < 2000 || m < 1 || m > 12) return String(ymd);
+  const date = new Date(y, m - 1, day >= 1 ? day : 1);
+  if (period === 'year') {
+    return date.toLocaleDateString(locale, { year: 'numeric' });
+  }
+  if (period === 'month') {
+    return date.toLocaleDateString(locale, { month: 'short', year: '2-digit' });
+  }
+  return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+};
 
 interface Slice {
   id: keyof typeof COLORS;
   label: string;
   value: number;
   color: string;
+}
+
+interface HistBar {
+  key: string;
+  label: string;
+  compr: number;
+  boost: number;
+  env: number;
+  solar: number;
+  elec: number;
+  heat: number;
+  cop?: number | undefined;
 }
 
 // true when the system reports at least one of the counters the donut needs
@@ -152,42 +187,136 @@ const Donut = ({
   );
 };
 
+const pointToBar = (
+  pt: EnergyHistoryPoint,
+  idx: number,
+  slots: (typeof HIST_SLOTS)[Tab],
+  period: HistPeriod,
+  locale: string,
+  todayLabel: string
+): HistBar => {
+  const compr = valAt(pt.v, slots.compressor);
+  const boost = valAt(pt.v, slots.booster);
+  const supp = valAt(pt.v, slots.supplied);
+  const solar = slots.solar >= 0 ? valAt(pt.v, slots.solar) : 0;
+  const env = Math.max(0, supp - compr - boost);
+  const elec = compr + boost;
+  const heat = elec + env;
+  const label =
+    pt.t === 'today'
+      ? todayLabel
+      : typeof pt.d === 'number'
+        ? fmtYmd(pt.d, period, locale)
+        : String(pt.i ?? idx + 1);
+  return {
+    key: pt.t === 'today' ? 'today' : String(pt.d ?? pt.i ?? idx),
+    label,
+    compr,
+    boost,
+    env,
+    solar,
+    elec,
+    heat,
+    cop: reliableCop(elec, heat)
+  };
+};
+
+/** Sum month points into one bar per calendar year. */
+const yearBarsFromMonths = (
+  points: EnergyHistoryPoint[],
+  slots: (typeof HIST_SLOTS)[Tab]
+): HistBar[] => {
+  type Acc = {
+    y: number;
+    compr: number;
+    boost: number;
+    env: number;
+    solar: number;
+  };
+  const byYear = new Map<number, Acc>();
+  for (const pt of points) {
+    if (pt.t === 'today' || typeof pt.d !== 'number') continue;
+    const y = Math.floor(pt.d / 10000);
+    if (y < 2000) continue;
+    const compr = valAt(pt.v, slots.compressor);
+    const boost = valAt(pt.v, slots.booster);
+    const supp = valAt(pt.v, slots.supplied);
+    const solar = slots.solar >= 0 ? valAt(pt.v, slots.solar) : 0;
+    const env = Math.max(0, supp - compr - boost);
+    const acc = byYear.get(y) ?? { y, compr: 0, boost: 0, env: 0, solar: 0 };
+    acc.compr += compr;
+    acc.boost += boost;
+    acc.env += env;
+    acc.solar += solar;
+    byYear.set(y, acc);
+  }
+  return [...byYear.values()]
+    .sort((a, b) => a.y - b.y)
+    .map((a) => {
+      const elec = a.compr + a.boost;
+      const heat = elec + a.env;
+      return {
+        key: String(a.y),
+        label: String(a.y),
+        compr: a.compr,
+        boost: a.boost,
+        env: a.env,
+        solar: a.solar,
+        elec,
+        heat,
+        cop: reliableCop(elec, heat)
+      };
+    });
+};
+
 const HistoryChart = ({
   data,
   tab,
   period,
   locale,
-  todayLabel
+  todayLabel,
+  weekCopLabel
 }: {
   data: EnergyHistory | undefined;
   tab: Tab;
   period: HistPeriod;
   locale: string;
   todayLabel: string;
+  weekCopLabel: (cop: string) => string;
 }) => {
   const slots = HIST_SLOTS[tab];
   const points = data?.points ?? [];
-  // day view: last 14 bars; month/year: all available
-  const shown = period === 'day' && points.length > 14 ? points.slice(-14) : points;
 
-  const bars = shown.map((pt, idx) => {
-    const compr = valAt(pt.v, slots.compressor);
-    const boost = valAt(pt.v, slots.booster);
-    const supp = valAt(pt.v, slots.supplied);
-    const solar = slots.solar >= 0 ? valAt(pt.v, slots.solar) : 0;
-    const env = Math.max(0, supp - compr - boost);
-    const elec = compr + boost;
-    return {
-      key: pt.t === 'today' ? 'today' : String(pt.i ?? idx),
-      label: pt.t === 'today' ? todayLabel : String(pt.i ?? idx + 1),
-      compr,
-      boost,
-      env,
-      solar,
-      elec,
-      cop: pt.cop
-    };
-  });
+  const bars: HistBar[] = useMemo(() => {
+    if (period === 'year') {
+      return yearBarsFromMonths(points, slots);
+    }
+    const mapped = points.map((pt, idx) =>
+      pointToBar(pt, idx, slots, period, locale, todayLabel)
+    );
+    // day view already limited by API n=; keep a soft cap
+    if (period === 'day' && mapped.length > 15) {
+      return mapped.slice(-15);
+    }
+    return mapped;
+  }, [points, slots, period, locale, todayLabel]);
+
+  // rolling CoP over completed days (exclude "today") when viewing days
+  const periodCop = useMemo(() => {
+    const completed = bars.filter((b) => b.key !== 'today');
+    if (period === 'day') {
+      const week = completed.slice(-7);
+      const elec = week.reduce((s, b) => s + b.elec, 0);
+      const heat = week.reduce((s, b) => s + b.heat, 0);
+      return reliableCop(elec, heat);
+    }
+    if (period === 'month' && completed.length > 0) {
+      const elec = completed.reduce((s, b) => s + b.elec, 0);
+      const heat = completed.reduce((s, b) => s + b.heat, 0);
+      return reliableCop(elec, heat);
+    }
+    return undefined;
+  }, [bars, period]);
 
   const max = Math.max(1, ...bars.map((b) => b.elec + b.env + b.solar));
   const h = 88;
@@ -195,6 +324,7 @@ const HistoryChart = ({
   const n = Math.max(1, bars.length);
   const barW = Math.max(4, Math.min(18, (280 - gap * (n - 1)) / n));
   const width = n * barW + (n - 1) * gap;
+  const showCops = bars.some((b) => b.cop !== undefined);
 
   return (
     <div className="sys-energy-hist-chart" role="img" aria-hidden>
@@ -243,7 +373,7 @@ const HistoryChart = ({
           </span>
         ))}
       </div>
-      {bars.some((b) => b.cop !== undefined) && (
+      {showCops && (
         <div className="sys-energy-hist-cops">
           {bars.map((b) => (
             <span
@@ -254,6 +384,16 @@ const HistoryChart = ({
             </span>
           ))}
         </div>
+      )}
+      {periodCop !== undefined && period === 'day' && (
+        <p className="sys-energy-hist-summary">
+          {weekCopLabel(fmtCop(periodCop, locale))}
+        </p>
+      )}
+      {periodCop !== undefined && period === 'month' && (
+        <p className="sys-energy-hist-summary">
+          {weekCopLabel(fmtCop(periodCop, locale))}
+        </p>
       )}
     </div>
   );
@@ -275,7 +415,11 @@ export const EnergyCard = ({
   const [histPeriod, setHistPeriod] = useState<HistPeriod>('day');
 
   const { data: history, send: loadHistory } = useRequest(
-    (period: EnergyHistoryPeriod = 'day') => readEnergyHistory(period),
+    (period: EnergyHistoryPeriod = 'day') => {
+      // year view is aggregated from months in the browser
+      if (period === 'year') return readEnergyHistory('month', 60);
+      return readEnergyHistory(period, period === 'day' ? 14 : 24);
+    },
     {
       immediate: true,
       force: true
@@ -415,7 +559,7 @@ export const EnergyCard = ({
             onChange={(v) => {
               const p = v as HistPeriod;
               setHistPeriod(p);
-              void loadHistory(p);
+              void loadHistory(p === 'year' ? 'year' : p);
             }}
           />
         </div>
@@ -426,6 +570,11 @@ export const EnergyCard = ({
             period={histPeriod}
             locale={locale}
             todayLabel={LL.SYS_ENERGY_HISTORY_TODAY()}
+            weekCopLabel={(c) =>
+              histPeriod === 'day'
+                ? LL.SYS_ENERGY_COP_WEEK(c)
+                : LL.SYS_ENERGY_COP_RANGE(c)
+            }
           />
         ) : (
           <p className="sys-energy-hist-empty">{LL.SYS_ENERGY_HISTORY_EMPTY()}</p>

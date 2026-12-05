@@ -801,7 +801,9 @@ const sk: Translation = {
   SYS_HOME: 'Domov', // draft, please review
   SYS_HOME_HELP: 'Rýchly prehľad — ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Presuňte na zmenu poradia', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Presunutím názvu karty na domovskej stránke Dashboardu zmeníte poradie. Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Upraviť rozloženie', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Na domovskej stránke Dashboardu ťuknite na Upraviť rozloženie a použite šípky na zmenu poradia (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Obnoviť poradie kariet', // draft, please review
   SYS_SENSORS_HELP: 'Senzory pripojené k bráne. Ak ich chcete zmeniť, otvorte Senzory v hlavnej ponuke.', // draft, please review
   SYS_MENU: 'Systémová ponuka', // draft, please review
@@ -841,12 +843,17 @@ const sk: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Dnes', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'História sa buduje po prvej polnoci, keď sú hodiny nastavené.', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7-dňové COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'COP obdobia {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
   SYS_HP_MODE_HEAT: 'Kúri podľa potreby', // draft, please review
   SYS_HP_MODE_IDLE: 'Pohotovosť', // draft, please review
   SYS_HP_ACTIVE: 'Aktívne', // draft, please review
   SYS_HP_OFF: 'Vyp', // draft, please review
   SYS_HP_DEFROST: 'Odmrazovanie', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Časový program', // draft, please review
   SYS_SCHEDULE_LOAD: 'Ťuknutím načítať', // draft, please review
   SYS_SCHEDULE_HINT: 'Ťuknite na deň na zobrazenie alebo úpravu časov.', // draft, please review
@@ -891,7 +898,7 @@ const sk: Translation = {
   SYS_AWAY_FROM: 'Od', // draft, please review
   SYS_AWAY_TO: 'Do', // draft, please review
   SYS_AWAY_CLEAR: 'Vymazať', // draft, please review
-  SYS_AWAY_HINT: 'Zapisuje sa do termostatu ako dd.mm.rrrr-dd.mm.rrrr.', // draft, please review
+  SYS_AWAY_HINT: 'Vyberte dátum začiatku a konca. Termostat ich uloží ako obdobie dovolenky.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Dátum konca musí byť v deň začiatku alebo neskôr.', // draft, please review
   SYS_VACATION: 'Dovolenka', // draft, please review
   SYS_VACATION_N: 'Dovolenka {0}', // draft, please review

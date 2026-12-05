@@ -78,11 +78,18 @@ export const parseSwitchDay = (raw: unknown): SwitchDay | null => {
   const rest = s.slice(dayTok.length).trim();
   if (!rest) return { day, points: [], empty: true };
 
-  // full: "06:00 comfort, 08:00 eco" or compact: "06:00c 08:00e"
+  // full: "06:00 comfort, 08:00 eco" or compact: "06:00c 08:00e" / absolute "06:00=21.5"
   const points: SwitchPoint[] = [];
   const tokens = rest.split(/,\s*|\s+/).filter(Boolean);
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i]!;
+    const absCompact = /^(\d{1,2}:\d{2})=(\d+(?:\.\d)?)$/.exec(tok);
+    if (absCompact) {
+      const minutes = minutesOf(absCompact[1]!);
+      if (minutes === undefined) continue;
+      points.push({ minutes, time: formatTime(minutes), mode: absCompact[2]! });
+      continue;
+    }
     const compact = /^(\d{1,2}:\d{2})([oe+cn])$/i.exec(tok);
     if (compact) {
       const minutes = minutesOf(compact[1]!);
@@ -151,6 +158,26 @@ export const modeColor = (mode: string): string => {
   return 'var(--primary)';
 };
 
+/** Translate a switch-program mode for display (keep absolute temps as-is). */
+export const modeLabel = (
+  mode: string,
+  t: {
+    OFF: () => string;
+    ON: () => string;
+    SYS_SCHED_MODE_ECO: () => string;
+    SYS_SCHED_MODE_ECOPLUS: () => string;
+    SYS_SCHED_MODE_COMFORT: () => string;
+  }
+): string => {
+  const m = mode.toLowerCase();
+  if (m === 'off' || m === 'nofrost') return t.OFF();
+  if (m === 'on' || m === 'heat') return t.ON();
+  if (m === 'eco') return t.SYS_SCHED_MODE_ECO();
+  if (m === 'eco+' || m === 'ecoplus') return t.SYS_SCHED_MODE_ECOPLUS();
+  if (m === 'comfort') return t.SYS_SCHED_MODE_COMFORT();
+  return mode;
+};
+
 export const writePointCmd = (
   day: DayCode,
   index: number,
@@ -172,4 +199,25 @@ export const findSwitchItem = (
     if (item && str(item.dv.v).trim()) return item;
   }
   return undefined;
+};
+
+/** RC35 shows one point as "00 mo 05:50 on"; RC300 shows a day list starting with the day code. */
+export const isRc300Switchtime = (raw: unknown): boolean => {
+  const s = str(raw).trim();
+  if (!s) return false;
+  if (/^\d{2}\s+[a-z]{2}\s+/i.test(s)) return false;
+  return DAY_SET.has(s.slice(0, 2).toLowerCase());
+};
+
+/** RC300 family device names (UI800, BC400, …) — used when the value is empty or for override. */
+const RC300_NAME =
+  /rc300|rc310|rc311|ui800|bc400|cr120|hmc310|r3000|regoplunge|nexus/i;
+
+export const isRc300Thermostat = (items: readonly SysItem[]): boolean => {
+  const t = items.find((i) => i.devType === 'thermostat');
+  if (t && RC300_NAME.test(t.devName)) return true;
+  // any circuit already exposing an RC300-shaped switchtime string
+  return items.some(
+    (i) => i.key.startsWith('thermostat:hc/switchtime') && isRc300Switchtime(i.dv.v)
+  );
 };

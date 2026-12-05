@@ -35,6 +35,7 @@ const openBoiler = async (page) => {
 };
 
 const SHOTS = [
+  { name: 'web_dashboard', path: '/dashboard' },
   { name: 'web_settings', path: '/settings' },
   { name: 'web_status', path: '/status' },
   { name: 'web_devices', path: '/devices', prep: openBoiler },

@@ -1353,7 +1353,7 @@ void System::commands_init() {
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(led), MAKE_CF_CB_STATIC(System::command_led), FL_(led_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(watch), MAKE_CF_CB_STATIC(System::command_watch), FL_(watch_cmd));
     Command::add_json(EMSdevice::DeviceType::SYSTEM, F_(message), System::command_message, FL_(message_cmd));
-    Command::add_json(EMSdevice::DeviceType::SYSTEM, F_(history), EnergyHistory::command, FL_(history_cmd));
+    Command::add_json(EMSdevice::DeviceType::SYSTEM, F_(history), EnergyHistory::command, FL_(history_cmd), CommandFlag::ADMIN_ONLY);
 #if defined(EMSESP_TEST)
     Command::add(EMSdevice::DeviceType::SYSTEM, ("test"), MAKE_CF_CB_STATIC(System::command_test), FL_(test_cmd));
 #endif

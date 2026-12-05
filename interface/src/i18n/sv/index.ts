@@ -801,7 +801,9 @@ const sv: Translation = {
   SYS_HOME: 'Hem', // draft, please review
   SYS_HOME_HELP: 'En snabb översikt — dra korttitlar för att ändra ordning. Allt annat finns i menyn.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Dra för att ändra ordning', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Dra en korttitel på Dashboard-startsidan för att ändra ordningen. Favoriter visas också i sitt kort. Sparras bara i den här webbläsaren.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Redigera layout', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Klar', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'På Dashboard-startsidan, tryck Redigera layout och använd pilarna för att ändra ordning (eller dra en titel på dator). Favoriter visas också i sitt kort. Sparras bara i den här webbläsaren.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Återställ kortordning', // draft, please review
   SYS_SENSORS_HELP: 'Sensorerna som är anslutna till gatewayen. Öppna Sensorer i huvudmenyn för att ändra dem.', // draft, please review
   SYS_MENU: 'Systemmeny', // draft, please review
@@ -841,12 +843,17 @@ const sv: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'År', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Idag', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'Historiken byggs upp efter första midnatt när klockan är inställd.', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7-dagars COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'Period-COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Värmepump', // draft, please review
   SYS_HP_MODE_HEAT: 'Värmer vid behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review
   SYS_HP_ACTIVE: 'Aktiv', // draft, please review
   SYS_HP_OFF: 'Av', // draft, please review
   SYS_HP_DEFROST: 'Avfrostning', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Tidsprogram', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tryck för att ladda', // draft, please review
   SYS_SCHEDULE_HINT: 'Tryck på en dag för att visa eller ändra bryttider.', // draft, please review
@@ -891,7 +898,7 @@ const sv: Translation = {
   SYS_AWAY_FROM: 'Från', // draft, please review
   SYS_AWAY_TO: 'Till', // draft, please review
   SYS_AWAY_CLEAR: 'Rensa', // draft, please review
-  SYS_AWAY_HINT: 'Skrivs till termostaten som dd.mm.åååå-dd.mm.åååå.', // draft, please review
+  SYS_AWAY_HINT: 'Välj start- och slutdatum. Termostaten sparar dem som en semesterperiod.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Slutdatum måste vara samma dag som startdatum eller senare.', // draft, please review
   SYS_VACATION: 'Semester', // draft, please review
   SYS_VACATION_N: 'Semester {0}', // draft, please review

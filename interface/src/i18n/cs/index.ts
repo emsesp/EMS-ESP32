@@ -801,7 +801,9 @@ const cs: Translation = {
   SYS_HOME: 'Domů', // draft, please review
   SYS_HOME_HELP: 'Rychlý přehled — přetažením názvů karet změníte pořadí. Vše ostatní je v nabídce.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Přetáhněte pro změnu pořadí', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Přetažením názvu karty na úvodní stránce Dashboardu změníte pořadí. Oblíbené se zobrazí i v jejich kartě. Uloženo jen v tomto prohlížeči.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Upravit rozvržení', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Na úvodní stránce Dashboardu klepněte na Upravit rozvržení a použijte šipky pro změnu pořadí (nebo na počítači přetáhněte název). Oblíbené se zobrazí i v jejich kartě. Uloženo jen v tomto prohlížeči.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Obnovit pořadí karet', // draft, please review
   SYS_SENSORS_HELP: 'Senzory připojené k bráně. Chcete-li je změnit, otevřete Senzory v hlavní nabídce.', // draft, please review
   SYS_MENU: 'Systémová nabídka', // draft, please review
@@ -841,12 +843,17 @@ const cs: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Dnes', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'Historie se buduje po první půlnoci, jakmile jsou hodiny nastaveny.', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7denní COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'COP období {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
   SYS_HP_MODE_HEAT: 'Topí dle potřeby', // draft, please review
   SYS_HP_MODE_IDLE: 'Pohotovost', // draft, please review
   SYS_HP_ACTIVE: 'Aktivní', // draft, please review
   SYS_HP_OFF: 'Vyp', // draft, please review
   SYS_HP_DEFROST: 'Odmrazování', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Časový program', // draft, please review
   SYS_SCHEDULE_LOAD: 'Klepnutím načíst', // draft, please review
   SYS_SCHEDULE_HINT: 'Klepněte na den pro zobrazení nebo úpravu časů.', // draft, please review
@@ -891,7 +898,7 @@ const cs: Translation = {
   SYS_AWAY_FROM: 'Od', // draft, please review
   SYS_AWAY_TO: 'Do', // draft, please review
   SYS_AWAY_CLEAR: 'Vymazat', // draft, please review
-  SYS_AWAY_HINT: 'Zapisuje se do termostatu jako dd.mm.rrrr-dd.mm.rrrr.', // draft, please review
+  SYS_AWAY_HINT: 'Vyberte datum začátku a konce. Termostat je uloží jako období dovolené.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Datum konce musí být stejný den jako začátek nebo později.', // draft, please review
   SYS_VACATION: 'Dovolená', // draft, please review
   SYS_VACATION_N: 'Dovolená {0}', // draft, please review

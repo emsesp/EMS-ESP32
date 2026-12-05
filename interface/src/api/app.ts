@@ -216,6 +216,8 @@ export type EnergyHistoryPeriod = 'day' | 'month' | 'year';
 export interface EnergyHistoryPoint {
   i?: number;
   t?: string;
+  /** YYYYMMDD of the completed day (or today) */
+  d?: number;
   v: number[];
   cop?: number;
 }
@@ -227,7 +229,30 @@ export interface EnergyHistory {
   months?: number;
   points: EnergyHistoryPoint[];
 }
-export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day') =>
+export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day', n?: number) =>
   alovaInstance.Get<EnergyHistory>('/rest/energyHistory', {
-    params: { period }
+    params: n !== undefined ? { period, n } : { period }
   });
+
+/** RC300/UI800 switch program — all 7 days from switchraw_ (read-only, no MQTT side-effect) */
+export interface SwitchProgramPoint {
+  time: string;
+  minutes: number;
+  mode: string;
+}
+export interface SwitchProgramDay {
+  day: string;
+  points: SwitchProgramPoint[];
+  empty: boolean;
+}
+export interface SwitchProgram {
+  hc: number;
+  tag?: string;
+  absolute?: boolean;
+  days: SwitchProgramDay[];
+}
+export const readSwitchProgram = (hc?: number) =>
+  alovaInstance.Get<SwitchProgram>(
+    '/rest/switchProgram',
+    hc !== undefined ? { params: { hc } } : {}
+  );
