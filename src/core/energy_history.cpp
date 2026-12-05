@@ -534,7 +534,7 @@ static int ymd_day_diff(uint32_t a, uint32_t b) {
     if (!a || !b) {
         return -1;
     }
-    // noon, so a DST change (23 h or 25 h day) still rounds to whole days
+    // noon and rounded, so a DST change (23 h or 25 h day) still counts as a whole day
     tm ta{};
     tm tb{};
     ta.tm_year  = static_cast<int>(a / 10000u) - 1900;
@@ -552,7 +552,7 @@ static int ymd_day_diff(uint32_t a, uint32_t b) {
     if (ea == static_cast<time_t>(-1) || eb == static_cast<time_t>(-1)) {
         return -1;
     }
-    return static_cast<int>((eb - ea) / 86400);
+    return static_cast<int>((eb - ea + 43200) / 86400);
 }
 
 // a month bar is complete when the previous sample is the last day of the month before cur's month
