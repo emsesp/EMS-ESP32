@@ -20,6 +20,7 @@
 #include "emsesp_network.h"
 #include "emsesp.h" // for send_raw_telegram() command
 #include "write_limiter.h"
+#include "energy_history.h"
 
 #ifndef EMSESP_STANDALONE
 #include "esp_image_format.h"
@@ -1036,6 +1037,8 @@ void System::start() {
     button_init();       // button
     uart_init();         // start UART
     modbus_init();       // start modbus
+
+    EnergyHistory::start(); // LittleFS day/month energy ring (needs FS already mounted)
 }
 
 // button single click - does nothing in normal operation
@@ -1158,6 +1161,8 @@ bool System::loop() {
 #endif
 
     send_info_mqtt();
+
+    EnergyHistory::loop(); // midnight snapshot of heat-pump energy counters
 
     return false;
 }
@@ -1348,6 +1353,7 @@ void System::commands_init() {
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(led), MAKE_CF_CB_STATIC(System::command_led), FL_(led_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(watch), MAKE_CF_CB_STATIC(System::command_watch), FL_(watch_cmd));
     Command::add_json(EMSdevice::DeviceType::SYSTEM, F_(message), System::command_message, FL_(message_cmd));
+    Command::add_json(EMSdevice::DeviceType::SYSTEM, F_(history), EnergyHistory::command, FL_(history_cmd));
 #if defined(EMSESP_TEST)
     Command::add(EMSdevice::DeviceType::SYSTEM, ("test"), MAKE_CF_CB_STATIC(System::command_test), FL_(test_cmd));
 #endif

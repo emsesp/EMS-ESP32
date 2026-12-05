@@ -17,6 +17,7 @@
  */
 
 #include "emsesp.h"
+#include "../core/energy_history.h"
 
 #ifndef EMSESP_STANDALONE
 #include <esp_ota_ops.h>
@@ -31,6 +32,11 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
     // GET
     securityManager->addEndpoint(server, EMSESP_SYSTEM_STATUS_SERVICE_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
         systemStatus(request);
+    });
+
+    // GET /rest/energyHistory?period=day|month|year
+    securityManager->addEndpoint(server, EMSESP_ENERGY_HISTORY_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
+        energyHistory(request);
     });
 
     // POST - generic action handler, handles both GET and POST
@@ -49,6 +55,18 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
         request->send(404);
 #endif
     });
+}
+
+// /rest/energyHistory?period=day|month|year
+void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
+    const AsyncWebParameter * p      = request->getParam("period");
+    const char *              period = (p && p->value().length()) ? p->value().c_str() : "day";
+
+    auto *     response = new PsramAsyncJsonResponse(false);
+    JsonObject root     = response->getRoot();
+    EnergyHistory::toJson(root, period);
+    response->setLength();
+    request->send(response);
 }
 
 // /rest/systemStatus

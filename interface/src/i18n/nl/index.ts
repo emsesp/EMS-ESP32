@@ -799,7 +799,10 @@ const nl: Translation = {
   PARTITION: 'Sectie', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Thuis', // draft, please review
-  SYS_HOME_HELP: 'De belangrijkste dingen in één oogopslag. Al het andere vind je in het systeemmenu.', // draft, please review
+  SYS_HOME_HELP: 'Een snel overzicht — sleep kaarttitels om te herschikken. Al het andere vind je in het menu.', // draft, please review
+  SYS_DASHBOARD_DRAG: 'Slepen om te ordenen', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Sleep een kaarttitel op het Dashboard-startscherm om de volgorde te wijzigen. Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: 'Kaartvolgorde resetten', // draft, please review
   SYS_SENSORS_HELP: 'De sensoren die op de gateway zijn aangesloten. Om ze te wijzigen, open Sensoren in het hoofdmenu.', // draft, please review
   SYS_MENU: 'Systeemmenu', // draft, please review
   SYS_MENU_HELP: 'Alle waarden van {name} in je installatie.', // draft, please review
@@ -822,6 +825,40 @@ const nl: Translation = {
   SYS_OTHER_DEVICES: 'Overige apparaten', // draft, please review
   SYS_SERVICE: 'Onderhoud & storingen', // draft, please review
   SYS_ENERGY: 'Energie & looptijden', // draft, please review
+  SYS_ENERGY_USE: 'Energieverbruik', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: 'Totaal', // draft, please review
+  SYS_ENERGY_TAB_HEATING: 'Verwarming', // draft, please review
+  SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
+  SYS_ENERGY_BOOSTER: 'Bijverwarming', // draft, please review
+  SYS_ENERGY_ENV: 'Omgeving', // draft, please review
+  SYS_ENERGY_SOLAR: 'Solar', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Geleverde warmte', // draft, please review
+  SYS_ENERGY_CUMULATIVE: 'Waarden zijn cumulatief sinds indienststelling of een reset van de regelaar.', // draft, please review
+  SYS_ENERGY_HISTORY: 'Geschiedenis', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: 'Dag', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: 'Maand', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: 'Jaar', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: 'Vandaag', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Geschiedenis wordt opgebouwd na de eerste middernacht zodra de klok is gezet.', // draft, please review
+  SYS_HP_OVERVIEW: 'Warmtepomp', // draft, please review
+  SYS_HP_MODE_HEAT: 'Verwarmt op aanvraag', // draft, please review
+  SYS_HP_MODE_IDLE: 'Stand-by', // draft, please review
+  SYS_HP_ACTIVE: 'Actief', // draft, please review
+  SYS_HP_OFF: 'Uit', // draft, please review
+  SYS_HP_DEFROST: 'Ontdooien', // draft, please review
+  SYS_SCHEDULE: 'Tijdprogramma', // draft, please review
+  SYS_SCHEDULE_LOAD: 'Tik om te laden', // draft, please review
+  SYS_SCHEDULE_HINT: 'Tik op een dag om de schakeltijden te bekijken of te wijzigen.', // draft, please review
+  SYS_DAY_MO: 'ma', // draft, please review
+  SYS_DAY_TU: 'di', // draft, please review
+  SYS_DAY_WE: 'wo', // draft, please review
+  SYS_DAY_TH: 'do', // draft, please review
+  SYS_DAY_FR: 'vr', // draft, please review
+  SYS_DAY_SA: 'za', // draft, please review
+  SYS_DAY_SU: 'zo', // draft, please review
+  SYS_OVERRIDE_UNTIL: 'Gezet op {temp}° tot {time}', // draft, please review
+  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Bedrijf', // draft, please review
   SYS_SEC_TEMPS: 'Temperaturen', // draft, please review
   SYS_SEC_STATUS: 'Status', // draft, please review
@@ -840,6 +877,25 @@ const nl: Translation = {
   SYS_WISH: 'Gewenst', // draft, please review
   SYS_CURRENT: 'Huidige temperatuur', // draft, please review
   SYS_OUTDOOR: 'Buitentemperatuur', // draft, please review
+  SYS_OUTDOOR_TODAY: 'Vandaag {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: 'Luchtvochtigheid', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: 'Geen actieve storingen', // draft, please review
+  SYS_ACTIVE_FAULT: 'Actieve storing: {code}', // draft, please review
+  SYS_AWAY: 'Afwezig & feestdagen', // draft, please review
+  SYS_AWAY_SET: 'Ik ben weg', // draft, please review
+  SYS_AWAY_BACK: 'Ik ben terug', // draft, please review
+  SYS_AWAY_ACTIVE: 'Afwezig-modus staat aan', // draft, please review
+  SYS_AWAY_PLANNED: 'Vakantiedata zijn ingesteld', // draft, please review
+  SYS_AWAY_NONE: 'Geen afwezig- of feestdagen', // draft, please review
+  SYS_AWAY_EMPTY: 'Niet ingesteld', // draft, please review
+  SYS_AWAY_FROM: 'Van', // draft, please review
+  SYS_AWAY_TO: 'Tot', // draft, please review
+  SYS_AWAY_CLEAR: 'Wissen', // draft, please review
+  SYS_AWAY_HINT: 'Wordt als dd.mm.yyyy-dd.mm.yyyy naar de thermostaat geschreven.', // draft, please review
+  SYS_AWAY_DATE_ORDER: 'De einddatum moet op of na de startdatum liggen.', // draft, please review
+  SYS_VACATION: 'Vakantie', // draft, please review
+  SYS_VACATION_N: 'Vakantie {0}', // draft, please review
+  SYS_HOLIDAY: 'Feestdag', // draft, please review
   SYS_FLOW: 'Aanvoer', // draft, please review
   SYS_RETURN: 'Retour', // draft, please review
   SYS_PRESSURE: 'Systeemdruk', // draft, please review
@@ -849,6 +905,7 @@ const nl: Translation = {
   SYS_DHW_HEATING: 'Wordt opgewarmd', // draft, please review
   SYS_READY: 'Gereed', // draft, please review
   SYS_ONE_TIME: 'Eenmalig laden', // draft, please review
+  SYS_DHW_CHARGING: 'Bezig met laden…', // draft, please review
   SYS_NOTES: 'Meldingen', // draft, please review
   SYS_NOTES_SUB: 'Storingen en onderhoud', // draft, please review
   SYS_LAST_FAULT: 'Laatste storing', // draft, please review

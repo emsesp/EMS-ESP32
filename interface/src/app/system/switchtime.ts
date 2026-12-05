@@ -1,0 +1,175 @@
+// Parser for thermostat switch-program strings (RC300/UI800 and RC35).
+// RC300 shows one day: "mo 06:00 comfort, 08:00 eco" or compact "mo 06:00c 08:00e".
+// RC35 shows one point: "00 mo 05:50 on". Write back with "mo 1 18:00 eco" / "mo 1 not_set".
+import { type SysItem, str } from './model';
+
+export const DAY_CODES = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'] as const;
+export type DayCode = (typeof DAY_CODES)[number];
+
+export interface SwitchPoint {
+  minutes: number; // 0–1440
+  time: string; // HH:MM
+  mode: string; // off | eco | eco+ | comfort | on | temperature
+}
+
+export interface SwitchDay {
+  day: DayCode | null;
+  points: SwitchPoint[];
+  empty: boolean;
+  // RC35 exposes a single slot index; undefined for RC300 day lists
+  index?: number;
+}
+
+const DAY_SET = new Set<string>(DAY_CODES);
+
+const MODE_ABBR: Record<string, string> = {
+  o: 'off',
+  e: 'eco',
+  '+': 'eco+',
+  c: 'comfort',
+  n: 'on'
+};
+
+export const minutesOf = (hhmm: string): number | undefined => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
+  if (!m) return undefined;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 24 || min > 59 || (h === 24 && min !== 0)) return undefined;
+  return h * 60 + min;
+};
+
+export const formatTime = (minutes: number): string => {
+  const m = ((minutes % 1440) + 1440) % 1440;
+  const h = Math.floor(m / 60);
+  const mm = m % 60;
+  return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+};
+
+export const todayCode = (now = new Date()): DayCode =>
+  DAY_CODES[(now.getDay() + 6) % 7]!; // JS Sunday=0 → su last
+
+export const parseSwitchDay = (raw: unknown): SwitchDay | null => {
+  const s = str(raw).trim().replace(/\s+/g, ' ');
+  if (!s) return null;
+
+  // RC35: "00 mo 05:50 on"
+  const rc35 = /^(\d{2})\s+([a-z]{2})\s+(\d{1,2}:\d{2})\s+(\S+)$/i.exec(s);
+  if (rc35) {
+    const day = rc35[2]!.toLowerCase();
+    const minutes = minutesOf(rc35[3]!);
+    if (!DAY_SET.has(day) || minutes === undefined) return null;
+    return {
+      day: day as DayCode,
+      index: Number(rc35[1]),
+      empty: false,
+      points: [{ minutes, time: formatTime(minutes), mode: rc35[4]!.toLowerCase() }]
+    };
+  }
+
+  const parts = s.split(' ');
+  const dayTok = parts[0]?.toLowerCase() ?? '';
+  if (!DAY_SET.has(dayTok)) return null;
+  const day = dayTok as DayCode;
+  if (parts.length === 2 && /^not_set$/i.test(parts[1]!)) {
+    return { day, points: [], empty: true };
+  }
+
+  const rest = s.slice(dayTok.length).trim();
+  if (!rest) return { day, points: [], empty: true };
+
+  // full: "06:00 comfort, 08:00 eco" or compact: "06:00c 08:00e"
+  const points: SwitchPoint[] = [];
+  const tokens = rest.split(/,\s*|\s+/).filter(Boolean);
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i]!;
+    const compact = /^(\d{1,2}:\d{2})([oe+cn])$/i.exec(tok);
+    if (compact) {
+      const minutes = minutesOf(compact[1]!);
+      if (minutes === undefined) continue;
+      const mode = MODE_ABBR[compact[2]!.toLowerCase()] ?? compact[2]!;
+      points.push({ minutes, time: formatTime(minutes), mode });
+      continue;
+    }
+    const minutes = minutesOf(tok);
+    if (minutes === undefined) continue;
+    const modeTok = tokens[i + 1];
+    if (!modeTok || minutesOf(modeTok) !== undefined) continue;
+    i++;
+    points.push({
+      minutes,
+      time: formatTime(minutes),
+      mode: modeTok.toLowerCase()
+    });
+  }
+
+  points.sort((a, b) => a.minutes - b.minutes);
+  return { day, points, empty: points.length === 0 };
+};
+
+// expand points into segments covering 0–24 h (mode until next point)
+export interface SwitchSegment {
+  start: number;
+  end: number;
+  mode: string;
+}
+
+export const segmentsOf = (day: SwitchDay): SwitchSegment[] => {
+  if (day.points.length === 0) return [];
+  const segs: SwitchSegment[] = [];
+  for (let i = 0; i < day.points.length; i++) {
+    const p = day.points[i]!;
+    const end = day.points[i + 1]?.minutes ?? 1440;
+    if (end > p.minutes) segs.push({ start: p.minutes, end, mode: p.mode });
+  }
+  // wrap from midnight to first point using the last mode of the day
+  const first = day.points[0]!;
+  if (first.minutes > 0) {
+    const last = day.points[day.points.length - 1]!;
+    segs.unshift({ start: 0, end: first.minutes, mode: last.mode });
+  }
+  return segs;
+};
+
+export const nextPoint = (
+  day: SwitchDay,
+  nowMinutes: number
+): SwitchPoint | undefined => day.points.find((p) => p.minutes > nowMinutes);
+
+export const modeColor = (mode: string): string => {
+  const m = mode.toLowerCase();
+  if (m === 'off' || m === 'nofrost') return 'var(--fill)';
+  if (m === 'eco' || m === 'eco+') return '#81c784';
+  if (m === 'comfort' || m === 'on' || m === 'heat') return 'var(--warning)';
+  // absolute temperature: warmer = stronger orange
+  const n = Number(m);
+  if (Number.isFinite(n)) {
+    if (n < 18) return '#90caf9';
+    if (n < 21) return '#81c784';
+    return 'var(--warning)';
+  }
+  return 'var(--primary)';
+};
+
+export const writePointCmd = (
+  day: DayCode,
+  index: number,
+  point: SwitchPoint | null
+): string =>
+  point ? `${day} ${index} ${point.time} ${point.mode}` : `${day} ${index} not_set`;
+
+export const findSwitchItem = (
+  items: readonly SysItem[],
+  tag: string
+): SysItem | undefined => {
+  const keys = [
+    'thermostat:hc/switchtime',
+    'thermostat:hc/switchtime1',
+    'thermostat:hc/switchtime2'
+  ];
+  for (const key of keys) {
+    const item = items.find((i) => i.key === key && i.tag === tag);
+    if (item && str(item.dv.v).trim()) return item;
+  }
+  return undefined;
+};

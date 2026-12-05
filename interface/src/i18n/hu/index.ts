@@ -799,7 +799,10 @@ const hu: Translation = {
   PARTITION: 'Partíció',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Főoldal', // draft, please review
-  SYS_HOME_HELP: 'A legfontosabb dolgok egy pillantással. Minden más a Rendszer menüben található.', // draft, please review
+  SYS_HOME_HELP: 'Gyors áttekintés — a kártyacímek húzásával rendezheti át. Minden más a menüben van.', // draft, please review
+  SYS_DASHBOARD_DRAG: 'Húzza az átrendezéshez', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Húzza a kártya címét a Dashboard kezdőoldalán a sorrend módosításához. A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: 'Kártyasorrend visszaállítása', // draft, please review
   SYS_SENSORS_HELP: 'Az átjáróra csatlakoztatott érzékelők. Módosításukhoz nyisd meg az Érzékelők oldalt a főmenüben.', // draft, please review
   SYS_MENU: 'Rendszer menü', // draft, please review
   SYS_MENU_HELP: 'A(z) {name} összes értéke a rendszeredben.', // draft, please review
@@ -822,6 +825,40 @@ const hu: Translation = {
   SYS_OTHER_DEVICES: 'További eszközök', // draft, please review
   SYS_SERVICE: 'Karbantartás és hibák', // draft, please review
   SYS_ENERGY: 'Energia és üzemidők', // draft, please review
+  SYS_ENERGY_USE: 'Energiafelhasználás', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: 'Összesen', // draft, please review
+  SYS_ENERGY_TAB_HEATING: 'Fűtés', // draft, please review
+  SYS_ENERGY_COMPRESSOR: 'Kompresszor', // draft, please review
+  SYS_ENERGY_BOOSTER: 'Kiegészítő fűtés', // draft, please review
+  SYS_ENERGY_ENV: 'Környezet', // draft, please review
+  SYS_ENERGY_SOLAR: 'Szolár', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Leadott hő', // draft, please review
+  SYS_ENERGY_CUMULATIVE: 'Az értékek az üzembe helyezés vagy a szabályozó resetje óta kumulatívak.', // draft, please review
+  SYS_ENERGY_HISTORY: 'Előzmények', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: 'Nap', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: 'Hónap', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: 'Év', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: 'Ma', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Az előzmények az első éjfél után épülnek fel, ha az óra be van állítva.', // draft, please review
+  SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review
+  SYS_HP_MODE_HEAT: 'Igény szerint fűt', // draft, please review
+  SYS_HP_MODE_IDLE: 'Készenlét', // draft, please review
+  SYS_HP_ACTIVE: 'Aktív', // draft, please review
+  SYS_HP_OFF: 'Ki', // draft, please review
+  SYS_HP_DEFROST: 'Leolvasztás', // draft, please review
+  SYS_SCHEDULE: 'Időprogram', // draft, please review
+  SYS_SCHEDULE_LOAD: 'Érintsd meg a betöltéshez', // draft, please review
+  SYS_SCHEDULE_HINT: 'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', // draft, please review
+  SYS_DAY_MO: 'H', // draft, please review
+  SYS_DAY_TU: 'K', // draft, please review
+  SYS_DAY_WE: 'Sze', // draft, please review
+  SYS_DAY_TH: 'Cs', // draft, please review
+  SYS_DAY_FR: 'P', // draft, please review
+  SYS_DAY_SA: 'Szo', // draft, please review
+  SYS_DAY_SU: 'V', // draft, please review
+  SYS_OVERRIDE_UNTIL: '{temp}°-ra állítva {time}-ig', // draft, please review
+  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Üzemmód', // draft, please review
   SYS_SEC_TEMPS: 'Hőmérsékletek', // draft, please review
   SYS_SEC_STATUS: 'Állapot', // draft, please review
@@ -840,6 +877,25 @@ const hu: Translation = {
   SYS_WISH: 'Kívánt', // draft, please review
   SYS_CURRENT: 'Aktuális hőmérséklet', // draft, please review
   SYS_OUTDOOR: 'Külső hőmérséklet', // draft, please review
+  SYS_OUTDOOR_TODAY: 'Ma {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: 'Páratartalom', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: 'Nincs aktív hiba', // draft, please review
+  SYS_ACTIVE_FAULT: 'Aktív hiba: {code}', // draft, please review
+  SYS_AWAY: 'Távollét és ünnepnapok', // draft, please review
+  SYS_AWAY_SET: 'Távol vagyok', // draft, please review
+  SYS_AWAY_BACK: 'Visszatértem', // draft, please review
+  SYS_AWAY_ACTIVE: 'Távollét mód be van kapcsolva', // draft, please review
+  SYS_AWAY_PLANNED: 'Szabadság dátumok beállítva', // draft, please review
+  SYS_AWAY_NONE: 'Nincs távollét vagy ünnepnap', // draft, please review
+  SYS_AWAY_EMPTY: 'Nincs beállítva', // draft, please review
+  SYS_AWAY_FROM: 'Tól', // draft, please review
+  SYS_AWAY_TO: 'Ig', // draft, please review
+  SYS_AWAY_CLEAR: 'Törlés', // draft, please review
+  SYS_AWAY_HINT: 'dd.mm.éééé-dd.mm.éééé formában íródik a termosztátra.', // draft, please review
+  SYS_AWAY_DATE_ORDER: 'A befejezés dátuma a kezdéssel egyező vagy későbbi legyen.', // draft, please review
+  SYS_VACATION: 'Szabadság', // draft, please review
+  SYS_VACATION_N: 'Szabadság {0}', // draft, please review
+  SYS_HOLIDAY: 'Ünnepnap', // draft, please review
   SYS_FLOW: 'Előremenő', // draft, please review
   SYS_RETURN: 'Visszatérő', // draft, please review
   SYS_PRESSURE: 'Rendszernyomás', // draft, please review
@@ -849,6 +905,7 @@ const hu: Translation = {
   SYS_DHW_HEATING: 'Fűtés alatt', // draft, please review
   SYS_READY: 'Kész', // draft, please review
   SYS_ONE_TIME: 'Egyszeri töltés', // draft, please review
+  SYS_DHW_CHARGING: 'Töltés…', // draft, please review
   SYS_NOTES: 'Megjegyzések', // draft, please review
   SYS_NOTES_SUB: 'Hibák és karbantartás', // draft, please review
   SYS_LAST_FAULT: 'Utolsó hiba', // draft, please review

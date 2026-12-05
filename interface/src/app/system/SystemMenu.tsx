@@ -8,8 +8,11 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { ChangesBar } from '../main/ChangesBar';
+import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { FaultPanel } from './Faults';
 import Home from './Home';
+import { HpSchematic, hasHpSchematic } from './HpSchematic';
+import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
 import {
   BoilerTile,
@@ -228,17 +231,42 @@ const SystemMenu = memo(() => {
   // the tile of the page (as on the Dashboard overview), above its values
   let tiles: ReactNode = null;
   if (heatingCircuits(data.items).includes(current)) {
-    tiles = <HcTile tag={current} items={data.items} edits={edits} />;
+    tiles = (
+      <>
+        <HcTile tag={current} items={data.items} edits={edits} />
+        {hasSchedule(data.items, current) && (
+          <ScheduleCard items={data.items} tag={current} onReload={data.reload} />
+        )}
+      </>
+    );
   } else if (current === 'dhw') {
     tiles = <DhwTile items={data.items} edits={edits} />;
   } else if (current === 'boiler') {
-    tiles = <BoilerTile items={data.items} />;
+    tiles = (
+      <>
+        <BoilerTile items={data.items} />
+        {hasHpSchematic(data.items) && <HpSchematic items={data.items} />}
+      </>
+    );
+  } else if (current === 'energy' && hasEnergyBreakdown(data.items)) {
+    tiles = <EnergyCard items={data.items} />;
   } else if (hasSummary(current)) {
     tiles = (
       <SummaryTile menu={current} title={menuName(current)} items={data.items} />
     );
   }
-  if (tiles) tiles = <div className="sys-tiles sys-tiles-one">{tiles}</div>;
+  if (tiles)
+    tiles = (
+      <div
+        className={
+          heatingCircuits(data.items).includes(current) || current === 'boiler'
+            ? 'sys-tiles'
+            : 'sys-tiles sys-tiles-one'
+        }
+      >
+        {tiles}
+      </div>
+    );
 
   // pages that are not lists of values: Home and the sensors
   const own = !searching && (current === 'home' || current === 'sensors');
@@ -259,7 +287,15 @@ const SystemMenu = memo(() => {
     if (data.items.length === 0 && sensorCount === 0) {
       body = !sensors.data && !sensors.error ? <Loader /> : emptyMsg;
     } else {
-      body = <Home items={data.items} edits={edits} sensors={sensors} />;
+      body = (
+        <Home
+          items={data.items}
+          edits={edits}
+          sensors={sensors}
+          favs={favs}
+          onReload={data.reload}
+        />
+      );
     }
   } else if (data.items.length === 0) {
     body = emptyMsg;

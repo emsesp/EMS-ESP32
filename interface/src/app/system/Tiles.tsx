@@ -1,14 +1,19 @@
-import type { ReactNode } from 'react';
+import { type DragEvent, type ReactNode, useContext, useState } from 'react';
 import { Link } from 'react-router';
 
-import { Icon, StatusDot, Tag } from 'components/ui';
+import { writeDeviceValue } from 'api/app';
+
+import { Button, Icon, StatusDot, Tag, cx, toast } from 'components/ui';
 import type { IconName, StatusState } from 'components/ui';
+import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { faultSummary, useFaultCards } from './Faults';
+import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
-import { findItem, str } from './model';
+import { findItem, rangeOf, str } from './model';
 import type { SysItem } from './model';
+import { findSwitchItem, nextPoint, parseSwitchDay, todayCode } from './switchtime';
 import type { Edits } from './useSystemData';
 
 // The tiles: the most important things of a heating circuit, hot water, the boiler and the notes. They are
@@ -40,38 +45,70 @@ interface TileLink {
   label: string;
 }
 
+export interface TileDrag {
+  id: string;
+  onDragStart: (e: DragEvent) => void;
+  onDragEnd: () => void;
+}
+
 export const Tile = ({
   icon,
   title,
   sub,
   link,
+  actions,
+  pinned,
+  drag,
   children
 }: {
   icon: IconName;
   title: string;
   sub?: ReactNode;
   link?: TileLink | undefined;
+  actions?: ReactNode;
+  pinned?: ReactNode;
+  drag?: TileDrag | undefined;
   children: ReactNode;
-}) => (
-  <section className="sys-tile">
-    <div className="sys-tile-head">
-      <Icon name={icon} />
-      <span className="grow">{title}</span>
-      {link && (
-        <Link
-          to={link.to}
-          className="sys-sec-link"
-          aria-label={link.label}
-          title={link.label}
+}) => {
+  const { LL } = useI18nContext();
+  return (
+    <section className="sys-tile">
+      <div className="sys-tile-head">
+        <span
+          className={cx('sys-tile-title', drag && 'sys-tile-handle')}
+          draggable={!!drag}
+          title={drag ? LL.SYS_DASHBOARD_DRAG() : undefined}
+          onDragStart={drag?.onDragStart}
+          onDragEnd={drag?.onDragEnd}
         >
-          <Icon name="open_in_new" size="xs" />
-        </Link>
-      )}
-    </div>
-    <div className="sys-tile-sub">{sub}</div>
-    {children}
-  </section>
-);
+          <Icon name={icon} />
+          <span className="grow">{title}</span>
+        </span>
+        {actions}
+        {link && (
+          <Link
+            to={link.to}
+            className="sys-sec-link"
+            aria-label={link.label}
+            title={link.label}
+          >
+            <Icon name="open_in_new" size="xs" />
+          </Link>
+        )}
+      </div>
+      <div className="sys-tile-sub">{sub}</div>
+      {children}
+      {pinned}
+    </section>
+  );
+};
+
+// starred values that belong on a Home card (Systemübersicht-style)
+export const favsFor = (
+  favs: readonly SysItem[],
+  match: (i: SysItem) => boolean,
+  exclude: readonly string[] = []
+): SysItem[] => favs.filter((i) => match(i) && !exclude.includes(i.key)).slice(0, 8);
 
 const Status = ({
   state,
@@ -112,6 +149,19 @@ const Kv = ({ label, item }: { label: string; item: SysItem | undefined }) => {
   );
 };
 
+export const PinnedFavs = ({ items }: { items: readonly SysItem[] }) => {
+  if (items.length === 0) return null;
+  return (
+    <div className="sys-pinned">
+      <div className="sys-kv">
+        {items.map((i) => (
+          <Kv key={i.uid} label={i.label} item={i} />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const Control = ({ item, edits }: { item: SysItem | undefined; edits: Edits }) => {
   const { LL } = useI18nContext();
   return item ? (
@@ -137,6 +187,8 @@ interface TileProps {
   edits: Edits;
   // the page of the tile's topic, for the link at its end
   to?: string | undefined;
+  pinned?: ReactNode;
+  drag?: TileDrag | undefined;
 }
 
 // the heating circuits that have a thermostat, e.g. ['hc1', 'hc2']
@@ -149,27 +201,89 @@ export const heatingCircuits = (items: readonly SysItem[]): string[] =>
     )
   ].sort();
 
-export const HcTile = ({ tag, items, edits, to }: TileProps & { tag: string }) => {
+export const HcTile = ({
+  tag,
+  items,
+  edits,
+  to,
+  pinned,
+  drag
+}: TileProps & { tag: string }) => {
   const { LL } = useI18nContext();
+  const format = useFormat();
+  const [stopping, setStopping] = useState(false);
   const f = (key: string) => findItem(items, key, tag);
   const modeType = f('thermostat:hc/modetype');
   const eco = /eco/i.test(str(modeType?.dv.v));
   const sel = f('thermostat:hc/seltemp');
+  const autoTemp = f('thermostat:hc/tempautotemp');
+  const switchItem = findSwitchItem(items, tag);
+  const schedule = parseSwitchDay(switchItem?.dv.v);
+  const today = todayCode();
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  // override is active when the value is above the entity minimum (usually -1 or 0)
+  const autoRange = autoTemp ? rangeOf(autoTemp) : null;
+  const autoVal =
+    typeof autoTemp?.dv.v === 'number' ? autoTemp.dv.v : Number(str(autoTemp?.dv.v));
+  const overrideOn =
+    !!autoTemp && Number.isFinite(autoVal) && autoVal > (autoRange?.min ?? -1);
+  const until =
+    schedule?.day === today ? nextPoint(schedule, nowMinutes) : undefined;
   // a mixer on this circuit
   const mixer = ['flowtemphc', 'valvestatus', 'pumpstatus']
     .map((k) => f(`mixer:hc/${k}`))
     .filter((i): i is SysItem => !!i);
+
+  const stopOverride = async () => {
+    if (!autoTemp?.dv.c) return;
+    setStopping(true);
+    try {
+      await writeDeviceValue({
+        id: autoTemp.devId,
+        c: autoTemp.dv.c,
+        v: autoRange?.min ?? -1
+      });
+      toast.success(LL.WRITE_CMD_SENT());
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setStopping(false);
+    }
+  };
+
   return (
     <Tile
       icon="device_thermostat"
       link={to ? { to, label: LL.SYS_HC(tag.slice(2)) } : undefined}
       title={LL.SYS_HC(tag.slice(2))}
+      pinned={pinned}
+      drag={drag}
       sub={
         modeType && (
           <Status state={eco ? 'off' : 'warn'}>{str(modeType.dv.v)}</Status>
         )
       }
     >
+      {overrideOn && (
+        <div className="sys-override">
+          <span>
+            {LL.SYS_OVERRIDE_UNTIL({
+              temp:
+                format(autoVal, autoTemp?.dv.u).replace(/\s*°C?$/, '') ||
+                String(autoVal),
+              time: until ? until.time : '24:00'
+            })}
+          </span>
+          <Button
+            color="neutral"
+            disabled={stopping}
+            onClick={() => void stopOverride()}
+          >
+            {LL.SYS_OVERRIDE_STOP()}
+          </Button>
+        </div>
+      )}
       <Big item={f('thermostat:hc/currtemp')} />
       <div className="sys-cap">{LL.SYS_ROOM_TEMP()}</div>
       {sel && (
@@ -178,6 +292,11 @@ export const HcTile = ({ tag, items, edits, to }: TileProps & { tag: string }) =
         </Line>
       )}
       <Control item={f('thermostat:hc/mode')} edits={edits} />
+      {schedule && schedule.day === today && schedule.points.length > 0 && (
+        <div className="sys-sched-today">
+          <ScheduleBar day={schedule} nowMinutes={nowMinutes} showLabels />
+        </div>
+      )}
       {mixer.length > 0 && (
         <div className="sys-kv" style={{ marginTop: 10 }}>
           {mixer.map((i) => (
@@ -189,23 +308,78 @@ export const HcTile = ({ tag, items, edits, to }: TileProps & { tag: string }) =
   );
 };
 
-export const DhwTile = ({ items, edits, to }: TileProps) => {
+const chargeOnValue = (item: SysItem): unknown => {
+  if (item.dv.l?.includes('on')) return 'on';
+  if (typeof item.dv.v === 'boolean') return true;
+  return 'on';
+};
+
+const chargeOffValue = (item: SysItem): unknown => {
+  if (item.dv.l?.includes('off')) return 'off';
+  if (typeof item.dv.v === 'boolean') return false;
+  return 'off';
+};
+
+export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
   const { LL } = useI18nContext();
+  const { me } = useContext(AuthenticatedContext);
+  const [busy, setBusy] = useState(false);
   const f = (key: string) => findItem(items, key);
   const dhwCur = f('boiler:dhw/curtemp');
   // the controller has no target temperature on some systems, then the boiler's counts
   const dhwSet = f('thermostat:dhw/settemp') ?? f('boiler:dhw/seltemp');
   const dhwMode = f('thermostat:dhw/mode');
-  const dhwCharge = f('thermostat:dhw/charge');
+  const dhwCharge =
+    f('thermostat:dhw/charge') ??
+    f('thermostat:dhw/onetime') ??
+    f('boiler:dhw/onetime');
   if (!(dhwMode ?? dhwCur)) return null;
+
+  const charging = isOn(dhwCharge);
+  const canWrite = me.admin;
+
+  const writeNow = async (item: SysItem, v: unknown) => {
+    if (!item.dv.c) return;
+    setBusy(true);
+    try {
+      await writeDeviceValue({ id: item.devId, c: item.dv.c, v });
+      toast.success(LL.WRITE_CMD_SENT());
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Tile
       icon="water_drop"
       link={to ? { to, label: LL.SYS_DHW() } : undefined}
       title={LL.SYS_DHW()}
+      pinned={pinned}
+      drag={drag}
+      actions={
+        dhwCharge?.dv.c ? (
+          <Button
+            size="sm"
+            color={charging ? 'warning' : 'neutral'}
+            disabled={!canWrite || busy}
+            onClick={() =>
+              void writeNow(
+                dhwCharge,
+                charging ? chargeOffValue(dhwCharge) : chargeOnValue(dhwCharge)
+              )
+            }
+          >
+            {charging ? LL.SYS_DHW_CHARGING() : LL.SYS_ONE_TIME()}
+          </Button>
+        ) : undefined
+      }
       sub={
-        isOn(f('boiler:tapwateractive')) ? (
-          <Status state="warn">{LL.SYS_DHW_HEATING()}</Status>
+        isOn(f('boiler:tapwateractive')) || charging ? (
+          <Status state="warn">
+            {charging ? LL.SYS_DHW_CHARGING() : LL.SYS_DHW_HEATING()}
+          </Status>
         ) : (
           <Status state="ok">{LL.SYS_READY()}</Status>
         )
@@ -218,13 +392,28 @@ export const DhwTile = ({ items, edits, to }: TileProps) => {
           <Control item={dhwSet} edits={edits} />
         </Line>
       )}
-      <Control item={dhwMode} edits={edits} />
-      {dhwCharge && (
-        <div style={{ marginTop: 10 }}>
-          <Line label={LL.SYS_ONE_TIME()}>
-            <Control item={dhwCharge} edits={edits} />
-          </Line>
+      {dhwMode?.dv.l && dhwMode.dv.l.length > 0 ? (
+        <div className="sys-mode-grid" role="group" aria-label={dhwMode.label}>
+          {dhwMode.dv.l.map((opt) => {
+            const on = str(dhwMode.dv.v) === opt;
+            return (
+              <button
+                key={opt}
+                type="button"
+                className={cx('sys-mode-tile', on && 'on')}
+                disabled={!canWrite || busy || !dhwMode.dv.c}
+                onClick={() => {
+                  if (on) return;
+                  void writeNow(dhwMode, opt);
+                }}
+              >
+                {opt}
+              </button>
+            );
+          })}
         </div>
+      ) : (
+        <Control item={dhwMode} edits={edits} />
       )}
     </Tile>
   );
@@ -232,10 +421,14 @@ export const DhwTile = ({ items, edits, to }: TileProps) => {
 
 export const BoilerTile = ({
   items,
-  to
+  to,
+  pinned,
+  drag
 }: {
   items: readonly SysItem[];
   to?: string | undefined;
+  pinned?: ReactNode;
+  drag?: TileDrag | undefined;
 }) => {
   const { LL } = useI18nContext();
   const f = (key: string) => findItem(items, key);
@@ -254,6 +447,8 @@ export const BoilerTile = ({
           : undefined
       }
       title={LL.SYS_GROUP_HEATING()}
+      pinned={pinned}
+      drag={drag}
       sub={
         isOn(f('boiler:burngas')) ? (
           <Status state="warn">{LL.SYS_BURNER_ON()}</Status>
@@ -278,7 +473,15 @@ const formatMaintenanceLabel = (label: string, locale: string): string =>
     ? (label[0]?.toLocaleUpperCase(locale) ?? '') + label.slice(1)
     : label;
 
-export const NotesTile = ({ items }: { items: readonly SysItem[] }) => {
+export const NotesTile = ({
+  items,
+  pinned,
+  drag
+}: {
+  items: readonly SysItem[];
+  pinned?: ReactNode;
+  drag?: TileDrag | undefined;
+}) => {
   const { LL, locale } = useI18nContext();
   const { cards } = useFaultCards(items);
   const f = (key: string) => findItem(items, key);
@@ -292,6 +495,8 @@ export const NotesTile = ({ items }: { items: readonly SysItem[] }) => {
       title={LL.SYS_NOTES()}
       sub={LL.SYS_NOTES_SUB()}
       link={{ to: '/dashboard/service', label: LL.SYS_SERVICE() }}
+      pinned={pinned}
+      drag={drag}
     >
       {last && (
         <div className="sys-note">
@@ -344,10 +549,12 @@ export const NotesTile = ({ items }: { items: readonly SysItem[] }) => {
 // the custom entities the user added; they matter to the user, so they have a tile on Home
 export const CustomTile = ({
   items,
-  to
+  to,
+  drag
 }: {
   items: readonly SysItem[];
   to?: string | undefined;
+  drag?: TileDrag | undefined;
 }) => {
   const { LL } = useI18nContext();
   const rows = items.filter((i) => i.devType === 'custom').slice(0, 8);
@@ -357,6 +564,7 @@ export const CustomTile = ({
       icon="playlist_add"
       title={LL.CUSTOM_ENTITIES(0)}
       link={to ? { to, label: LL.CUSTOM_ENTITIES(0) } : undefined}
+      drag={drag}
     >
       <div className="sys-kv">
         {rows.map((i) => (
@@ -425,16 +633,35 @@ export const typeNameOf = (items: readonly SysItem[], menu: string): string =>
 // the menu entries that have a summary tile
 export const summaryMenus = (): string[] => Object.keys(SUMMARIES);
 
+export const summaryVisible = (menu: string, items: readonly SysItem[]): boolean => {
+  const def = SUMMARIES[menu];
+  if (!def) return false;
+  if (def.big && findItem(items, def.big)) return true;
+  if (def.status && findItem(items, def.status)) return true;
+  return def.rows.some((k) => !!findItem(items, k));
+};
+
+export const dhwVisible = (items: readonly SysItem[]): boolean =>
+  !!findItem(items, 'thermostat:dhw/mode') ||
+  !!findItem(items, 'boiler:dhw/curtemp');
+
+export const boilerVisible = (items: readonly SysItem[]): boolean =>
+  !!findItem(items, 'boiler:curflowtemp');
+
 export const SummaryTile = ({
   menu,
   title,
   items,
-  to
+  to,
+  pinned,
+  drag
 }: {
   menu: string;
   title: string;
   items: readonly SysItem[];
   to?: string | undefined;
+  pinned?: ReactNode;
+  drag?: TileDrag | undefined;
 }) => {
   const format = useFormat();
   const def = SUMMARIES[menu];
@@ -449,6 +676,8 @@ export const SummaryTile = ({
       icon={def.icon}
       title={title}
       link={to ? { to, label: title } : undefined}
+      pinned={pinned}
+      drag={drag}
       sub={
         status && (
           <Status state={isOn(status) ? 'warn' : 'off'}>

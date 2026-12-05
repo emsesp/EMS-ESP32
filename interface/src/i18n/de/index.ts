@@ -799,7 +799,10 @@ const de: Translation = {
   PARTITION: 'Abschnitt', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Zuhause', // draft, please review
-  SYS_HOME_HELP: 'Das Wichtigste auf einen Blick. Alles andere findest du im Menü.', // draft, please review
+  SYS_HOME_HELP: 'Kurzer Überblick — Karten über den Titel verschieben. Alles andere findest du im Menü.', // draft, please review
+  SYS_DASHBOARD_DRAG: 'Zum Sortieren ziehen', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Ziehe einen Karten-Titel auf der Dashboard-Startseite, um die Reihenfolge zu ändern. Markierte Favoriten erscheinen auch in ihrer Karte. Nur in diesem Browser gespeichert.', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: 'Kartenreihenfolge zurücksetzen', // draft, please review
   SYS_SENSORS_HELP: 'Die am Gateway angeschlossenen Sensoren. Zum Ändern öffne Sensoren im Hauptmenü.', // draft, please review
   SYS_MENU: 'Systemmenü', // draft, please review
   SYS_MENU_HELP: 'Alle Werte von {name} in deiner Anlage.', // draft, please review
@@ -822,6 +825,40 @@ const de: Translation = {
   SYS_OTHER_DEVICES: 'Weitere Geräte', // draft, please review
   SYS_SERVICE: 'Wartung & Fehler', // draft, please review
   SYS_ENERGY: 'Energie & Betriebszeiten', // draft, please review
+  SYS_ENERGY_USE: 'Energieverbrauch', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: 'Gesamt', // draft, please review
+  SYS_ENERGY_TAB_HEATING: 'Heizen', // draft, please review
+  SYS_ENERGY_COMPRESSOR: 'Kompressor', // draft, please review
+  SYS_ENERGY_BOOSTER: 'Zuheizer', // draft, please review
+  SYS_ENERGY_ENV: 'Umwelt', // draft, please review
+  SYS_ENERGY_SOLAR: 'Solar', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Abgegebene Wärme', // draft, please review
+  SYS_ENERGY_CUMULATIVE: 'Werte sind kumulativ seit Inbetriebnahme oder einem Reset des Reglers.', // draft, please review
+  SYS_ENERGY_HISTORY: 'Verlauf', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: 'Tag', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: 'Monat', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: 'Jahr', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: 'Heute', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Der Verlauf baut sich nach dem ersten Mitternacht auf, sobald die Uhr gestellt ist.', // draft, please review
+  SYS_HP_OVERVIEW: 'Wärmepumpe', // draft, please review
+  SYS_HP_MODE_HEAT: 'Heizt bei Bedarf', // draft, please review
+  SYS_HP_MODE_IDLE: 'Bereitschaft', // draft, please review
+  SYS_HP_ACTIVE: 'Aktiv', // draft, please review
+  SYS_HP_OFF: 'Aus', // draft, please review
+  SYS_HP_DEFROST: 'Abtauen', // draft, please review
+  SYS_SCHEDULE: 'Zeitprogramm', // draft, please review
+  SYS_SCHEDULE_LOAD: 'Tippen zum Laden', // draft, please review
+  SYS_SCHEDULE_HINT: 'Tippe auf einen Tag, um die Schaltzeiten anzusehen oder zu ändern.', // draft, please review
+  SYS_DAY_MO: 'Mo', // draft, please review
+  SYS_DAY_TU: 'Di', // draft, please review
+  SYS_DAY_WE: 'Mi', // draft, please review
+  SYS_DAY_TH: 'Do', // draft, please review
+  SYS_DAY_FR: 'Fr', // draft, please review
+  SYS_DAY_SA: 'Sa', // draft, please review
+  SYS_DAY_SU: 'So', // draft, please review
+  SYS_OVERRIDE_UNTIL: 'Gesetzt auf {temp}° bis {time}', // draft, please review
+  SYS_OVERRIDE_STOP: 'Stopp', // draft, please review
   SYS_SEC_MODE: 'Betrieb', // draft, please review
   SYS_SEC_TEMPS: 'Temperaturen', // draft, please review
   SYS_SEC_STATUS: 'Status', // draft, please review
@@ -840,6 +877,25 @@ const de: Translation = {
   SYS_WISH: 'Wunsch', // draft, please review
   SYS_CURRENT: 'Aktuelle Temperatur', // draft, please review
   SYS_OUTDOOR: 'Außentemperatur', // draft, please review
+  SYS_OUTDOOR_TODAY: 'Heute {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: 'Luftfeuchtigkeit', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: 'Keine aktiven Störungen', // draft, please review
+  SYS_ACTIVE_FAULT: 'Aktive Störung: {code}', // draft, please review
+  SYS_AWAY: 'Abwesend & Feiertage', // draft, please review
+  SYS_AWAY_SET: 'Ich bin weg', // draft, please review
+  SYS_AWAY_BACK: 'Ich bin zurück', // draft, please review
+  SYS_AWAY_ACTIVE: 'Abwesend-Modus ist an', // draft, please review
+  SYS_AWAY_PLANNED: 'Urlaubsdaten sind gesetzt', // draft, please review
+  SYS_AWAY_NONE: 'Keine Abwesend- oder Feiertagsdaten', // draft, please review
+  SYS_AWAY_EMPTY: 'Nicht gesetzt', // draft, please review
+  SYS_AWAY_FROM: 'Von', // draft, please review
+  SYS_AWAY_TO: 'Bis', // draft, please review
+  SYS_AWAY_CLEAR: 'Löschen', // draft, please review
+  SYS_AWAY_HINT: 'Wird als dd.mm.yyyy-dd.mm.yyyy an den Regler geschrieben.', // draft, please review
+  SYS_AWAY_DATE_ORDER: 'Das Enddatum muss am oder nach dem Startdatum liegen.', // draft, please review
+  SYS_VACATION: 'Urlaub', // draft, please review
+  SYS_VACATION_N: 'Urlaub {0}', // draft, please review
+  SYS_HOLIDAY: 'Feiertag', // draft, please review
   SYS_FLOW: 'Vorlauf', // draft, please review
   SYS_RETURN: 'Rücklauf', // draft, please review
   SYS_PRESSURE: 'Anlagendruck', // draft, please review
@@ -849,6 +905,7 @@ const de: Translation = {
   SYS_DHW_HEATING: 'Wird gerade erwärmt', // draft, please review
   SYS_READY: 'Bereit', // draft, please review
   SYS_ONE_TIME: 'Einmalladung', // draft, please review
+  SYS_DHW_CHARGING: 'Lädt…', // draft, please review
   SYS_NOTES: 'Hinweise', // draft, please review
   SYS_NOTES_SUB: 'Fehler und Wartung', // draft, please review
   SYS_LAST_FAULT: 'Letzter Fehler', // draft, please review

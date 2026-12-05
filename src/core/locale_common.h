@@ -76,6 +76,8 @@ MAKE_WORD(board_profile)
 MAKE_WORD(setvalue)
 MAKE_WORD(service)
 MAKE_WORD(message)
+MAKE_WORD(history)
+MAKE_WORD(energy_history)
 
 // for commands
 MAKE_WORD(call)

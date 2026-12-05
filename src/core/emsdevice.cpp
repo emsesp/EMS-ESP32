@@ -1860,6 +1860,51 @@ void EMSdevice::dump_telegram_info(std::vector<TelegramFunctionDump> & telegram_
 }
 #endif
 
+bool EMSdevice::get_value_centi_kwh(const char * short_name, int8_t tag, uint32_t & centi_kwh) const {
+    if (!short_name) {
+        return false;
+    }
+    for (const auto & dv : devicevalues_) {
+        if (!dv.short_name || strcmp(dv.short_name, short_name) != 0) {
+            continue;
+        }
+        if (tag >= 0 && dv.tag != tag) {
+            continue;
+        }
+        if (!dv.hasValue()) {
+            continue;
+        }
+        if (dv.type != DeviceValueType::UINT24 && dv.type != DeviceValueType::UINT32 && dv.type != DeviceValueType::TIME && dv.type != DeviceValueType::UINT16
+            && dv.type != DeviceValueType::UINT8) {
+            continue;
+        }
+        double kwh = 0;
+        switch (dv.type) {
+        case DeviceValueType::UINT8:
+            kwh = *(uint8_t *)(dv.value_p);
+            break;
+        case DeviceValueType::UINT16:
+            kwh = *(uint16_t *)(dv.value_p);
+            break;
+        default:
+            kwh = *(uint32_t *)(dv.value_p);
+            break;
+        }
+        // apply the same scale the Web/MQTT uses
+        if (dv.numeric_operator > 0) {
+            kwh /= dv.numeric_operator;
+        } else if (dv.numeric_operator < 0) {
+            kwh *= -dv.numeric_operator;
+        }
+        if (kwh < 0) {
+            kwh = 0;
+        }
+        centi_kwh = (uint32_t)(kwh * 100.0 + 0.5);
+        return true;
+    }
+    return false;
+}
+
 // builds json for a specific EMS device value / entity
 // cmd is the endpoint or name of the device entity
 // returns false if failed, otherwise true

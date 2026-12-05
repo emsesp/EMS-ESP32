@@ -35,6 +35,132 @@
   color: var(--warning);
 }
 
+/* ----- Home: outdoor / all-OK header ----- */
+.sys-home-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.sys-home-weather {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 28px;
+}
+.sys-home-outdoor-now {
+  display: block;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.sys-home-outdoor-cap {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-home-outdoor-range {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-2, var(--text-3));
+  font-variant-numeric: tabular-nums;
+}
+.sys-home-humid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-home-humid strong {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-home-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--text);
+}
+.sys-home-ok.ok {
+  color: var(--success, #2e7d32);
+}
+.sys-home-ok.warn {
+  color: var(--warning);
+}
+.sys-home-ok:hover {
+  text-decoration: underline;
+}
+
+/* ----- Away / holiday ----- */
+.sys-away-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sys-away-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg, var(--paper));
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+.sys-away-slot:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.sys-away-slot:not(:disabled):hover {
+  border-color: var(--primary);
+}
+.sys-away-slot .lab {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-away-slot .val {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.sys-away-slot .empty {
+  color: var(--text-3);
+  font-style: italic;
+}
+.sys-away-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sys-away-edit label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.sys-away-edit .input {
+  max-width: 220px;
+}
+
 /* ----- Home: tiles ----- */
 .sys-tiles {
   display: grid;
@@ -47,9 +173,22 @@
   grid-template-columns: minmax(280px, 420px);
   margin: 0 0 14px;
 }
+.sys-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sys-card.dragging {
+  opacity: 0.45;
+}
+.sys-card.drag-over > .sys-tile {
+  outline: 2px dashed var(--primary);
+  outline-offset: 2px;
+}
 .sys-tile {
   display: flex;
   flex-direction: column;
+  flex: 1;
   background: var(--paper);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -62,11 +201,65 @@
   font-size: 15px;
   font-weight: 500;
 }
-.sys-tile-head > .icon {
+.sys-tile-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.sys-tile-title > .icon {
+  color: var(--primary);
+  flex: none;
+}
+.sys-tile-title .grow {
+  flex: 1;
+  min-width: 0;
+}
+.sys-tile-handle {
+  cursor: grab;
+}
+.sys-tile-handle:active {
+  cursor: grabbing;
+}
+.sys-pinned {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.sys-pinned .sys-kv {
+  margin-bottom: 0;
+}
+.sys-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+.sys-mode-tile {
+  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg, var(--paper));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  text-transform: capitalize;
+  color: var(--text);
+  cursor: pointer;
+}
+.sys-mode-tile.on {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, var(--paper));
   color: var(--primary);
 }
-.sys-tile-head .grow {
-  flex: 1;
+.sys-mode-tile:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.sys-mode-tile:not(:disabled):hover {
+  border-color: var(--primary);
 }
 .sys-tile-sub {
   display: flex;
@@ -123,6 +316,290 @@
 }
 .sys-note .t {
   font-size: 12px;
+}
+
+/* ----- Energy donut ----- */
+.sys-energy-tabs {
+  margin-bottom: 12px;
+}
+.sys-energy-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+.sys-donut {
+  position: relative;
+  flex: none;
+  width: 160px;
+  height: 160px;
+}
+.sys-donut-centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.sys-donut-centre strong {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.sys-donut-centre span {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-energy-legend {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sys-energy-leg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.sys-energy-leg .swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.sys-energy-leg .grow {
+  flex: 1;
+  color: var(--text-3);
+}
+.sys-energy-leg .val {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.sys-energy-leg.total {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--divider);
+}
+.sys-energy-leg.total .grow {
+  color: var(--text);
+  font-weight: 500;
+}
+.sys-energy-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--warning);
+}
+
+/* ----- Energy history bars ----- */
+.sys-energy-hist {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+.sys-energy-hist-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.sys-energy-hist-head strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+.sys-energy-hist-chart {
+  width: 100%;
+}
+.sys-energy-hist-axis,
+.sys-energy-hist-cops {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.sys-energy-hist-axis span,
+.sys-energy-hist-cops span {
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.sys-energy-hist-cops {
+  color: var(--text-2);
+  font-weight: 500;
+}
+.sys-energy-hist-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+/* ----- Override banner ----- */
+.sys-override {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning-line);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+/* ----- Schedule bars ----- */
+.sys-sched-today {
+  margin-top: 12px;
+}
+.sys-sched-bar {
+  position: relative;
+  width: 100%;
+}
+.sys-sched-bar.tall .sys-sched-track {
+  height: 28px;
+}
+.sys-sched-track {
+  position: relative;
+  height: 14px;
+  background: var(--fill);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.sys-sched-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--text);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sys-sched-seg.empty {
+  background: var(--fill);
+}
+.sys-sched-now {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--error);
+  z-index: 1;
+}
+.sys-sched-hours {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--text-3);
+}
+.sys-sched-week {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sys-sched-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sys-sched-row:hover {
+  background: var(--hover);
+}
+.sys-sched-row.today .day {
+  font-weight: 600;
+}
+.sys-sched-row .day {
+  font-size: 13px;
+}
+.sys-sched-load {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-sched-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sys-sched-point {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sys-sched-point input[type='time'],
+.sys-sched-point input[type='number'] {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: inherit;
+  font: inherit;
+}
+
+/* ----- Heat pump schematic ----- */
+.sys-hp-svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto 12px;
+}
+.sys-hp-lbl {
+  font-size: 10px;
+  fill: var(--text-3);
+}
+.sys-hp-spin {
+  transform-origin: 20px 20px;
+  animation: sys-hp-spin 1.2s linear infinite;
+}
+@keyframes sys-hp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sys-hp-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+}
+.sys-hp-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.sys-hp-stat .grow {
+  flex: 1;
+  color: var(--text-3);
+}
+.sys-hp-stat .val {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ----- System menu ----- */

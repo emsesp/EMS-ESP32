@@ -1279,6 +1279,7 @@ const EMSESP_DEVICEENTITIES_ENDPOINT1 = REST_ENDPOINT_ROOT + 'deviceEntities';
 const EMSESP_DEVICEENTITIES_ENDPOINT2 = REST_ENDPOINT_ROOT + 'deviceEntities/:id?';
 
 const EMSESP_DASHBOARD_DATA_ENDPOINT = REST_ENDPOINT_ROOT + 'dashboardData';
+const EMSESP_ENERGY_HISTORY_ENDPOINT = REST_ENDPOINT_ROOT + 'energyHistory';
 
 const EMSESP_BOARDPROFILE_ENDPOINT = REST_ENDPOINT_ROOT + 'boardProfile';
 
@@ -1699,9 +1700,10 @@ const emsesp_coredata = {
     },
     {
       id: 8,
-      tn: 'Boiler/HP',
-      t: 10,
-      b: '',
+      // EMS plus heat pumps are a boiler device; HP values (hp*, nrg*) live there
+      tn: 'Boiler',
+      t: 6,
+      b: 'Bosch',
       n: 'Bosch Compress 7000i AW Heat Pump',
       d: 8,
       p: 172,
@@ -1975,7 +1977,7 @@ const emsesp_devicedata_1 = {
     {
       v: 'off',
       u: 0,
-      id: '00dhw circulation pump mode',
+      id: '08dhw circulation pump mode',
       c: 'dhw/circmode',
       l: ['off', 'on', 'auto']
     },
@@ -2425,6 +2427,11 @@ const emsesp_devicedata_3 = {
       id: '08last error code'
     },
     {
+      v: '',
+      u: 0,
+      id: '00error code'
+    },
+    {
       v: 'off',
       u: 0,
       id: '00force heating off',
@@ -2714,7 +2721,7 @@ const emsesp_devicedata_3 = {
     {
       v: 46,
       u: 1,
-      id: '00dhw set temperature'
+      id: '08dhw set temperature'
     },
     {
       v: 47,
@@ -3035,6 +3042,16 @@ const emsesp_devicedata_6 = {
       v: 899,
       u: 12,
       id: '00actual solar power'
+    },
+    {
+      v: 12,
+      u: 5,
+      id: '00total energy today'
+    },
+    {
+      v: 1840,
+      u: 5,
+      id: '00total energy'
     },
     {
       v: 94,
@@ -3551,12 +3568,12 @@ const emsesp_devicedata_8 = {
       s: '1'
     },
     {
-      v: 'off',
+      v: 'on',
       u: 0,
       id: '00hp compressor'
     },
     {
-      v: 'cooling',
+      v: 'heating',
       u: 0,
       id: '00compressor activity'
     },
@@ -3739,7 +3756,12 @@ const emsesp_devicedata_8 = {
       l: ['0 kW', '2 kW', '3 kW', '4 kW', '6 kW', '9 kW']
     },
     {
-      v: 'on',
+      v: 'off',
+      u: 0,
+      id: '00defrost possible'
+    },
+    {
+      v: 'off',
       u: 0,
       id: '00manual defrost',
       c: 'mandefrost',
@@ -4253,6 +4275,61 @@ const emsesp_devicedata_9 = {
   ]
 };
 
+// RC310 hc1 week program for the Dashboard schedule editor (one day shown at a time)
+const hc1WeekPrograms: Record<string, string> = {
+  mo: 'mo 06:00 comfort, 08:00 eco, 17:00 comfort, 22:00 eco',
+  tu: 'tu 06:00 comfort, 08:00 eco, 17:00 comfort, 22:00 eco',
+  we: 'we 06:00 comfort, 08:00 eco, 17:00 comfort, 22:00 eco',
+  th: 'th 06:00 comfort, 08:00 eco, 17:00 comfort, 22:00 eco',
+  fr: 'fr 06:00 comfort, 08:00 eco, 17:00 comfort, 22:00 eco',
+  sa: 'sa 08:00 comfort, 22:00 eco',
+  su: 'su 08:00 comfort, 22:00 eco'
+};
+const hc1WeekDay = () =>
+  (['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'] as const)[
+    (new Date().getDay() + 6) % 7
+  ]!;
+
+const applyHc1SwitchtimeWrite = (value: string) => {
+  const v = value.trim();
+  const dayOnly = /^(mo|tu|we|th|fr|sa|su)$/i.exec(v);
+  const point = /^(mo|tu|we|th|fr|sa|su)\s+([0-5])\s+(\d{1,2}:\d{2})\s+(\S+)$/i.exec(
+    v
+  );
+  const clear = /^(mo|tu|we|th|fr|sa|su)\s+([0-5])\s+not_set$/i.exec(v);
+  const day = (dayOnly?.[1] || point?.[1] || clear?.[1] || '').toLowerCase();
+  if (!day || !(day in hc1WeekPrograms)) return;
+  if (point || clear) {
+    // rebuild that day's list from a simple parse of the current string
+    const cur = hc1WeekPrograms[day] ?? `${day} not_set`;
+    const parts = cur
+      .replace(new RegExp(`^${day}\\s*`), '')
+      .split(/,\s*/)
+      .filter(Boolean);
+    const points = parts
+      .map((p) => {
+        const m = /^(\d{1,2}:\d{2})\s+(\S+)$/.exec(p.trim());
+        return m ? { time: m[1]!, mode: m[2]! } : null;
+      })
+      .filter((p): p is { time: string; mode: string } => !!p);
+    const idx = Number((point ?? clear)![2]);
+    if (clear) {
+      if (idx < points.length) points.splice(idx, 1);
+    } else if (point) {
+      const next = { time: point[3]!, mode: point[4]! };
+      if (idx < points.length) points[idx] = next;
+      else points.push(next);
+    }
+    points.sort((a, b) => a.time.localeCompare(b.time));
+    hc1WeekPrograms[day] =
+      points.length === 0
+        ? `${day} not_set`
+        : `${day} ${points.map((p) => `${p.time} ${p.mode}`).join(', ')}`;
+  }
+  const node = emsesp_devicedata_10.nodes.find((n) => n.c === 'hc1/switchtime');
+  if (node) node.v = hc1WeekPrograms[day];
+};
+
 const emsesp_devicedata_10 = {
   nodes: [
     {
@@ -4531,7 +4608,22 @@ const emsesp_devicedata_10 = {
       l: ['prog 1', 'prog 2']
     },
     {
-      v: -1,
+      v: 'level',
+      u: 0,
+      id: '00hc1 switch program mode',
+      c: 'hc1/switchprogmode',
+      l: ['level', 'absolute']
+    },
+    {
+      // one day of the RC300 program; write "tu" to select another day (see hc1WeekPrograms)
+      v: hc1WeekPrograms[hc1WeekDay()],
+      u: 0,
+      id: '00hc1 program switchtime',
+      c: 'hc1/switchtime',
+      h: '<day> | <day> <0-5> <hh:mm> <off|eco|eco+|comfort|on> | <day> <0-5> not_set'
+    },
+    {
+      v: 21,
       u: 1,
       id: '00hc1 temporary set temperature automode',
       c: 'hc1/tempautotemp',
@@ -4698,7 +4790,7 @@ const emsesp_devicedata_10 = {
     {
       v: 0,
       u: 1,
-      id: '00dhw extra'
+      id: '08dhw extra'
     },
     {
       v: 'off',
@@ -4738,6 +4830,85 @@ const emsesp_devicedata_10 = {
       m: 0,
       x: 1431,
       s: '15'
+    },
+    {
+      v: false,
+      u: 0,
+      id: '00absent',
+      c: 'absent'
+    },
+    {
+      v: '24.12.2026-02.01.2027',
+      u: 0,
+      id: '00vacation dates 1',
+      c: 'vacations1',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: '01.01.2000-01.01.2000',
+      u: 0,
+      id: '00vacation dates 2',
+      c: 'vacations2',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: '01.01.2000-01.01.2000',
+      u: 0,
+      id: '00vacation dates 3',
+      c: 'vacations3',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: '01.01.2000-01.01.2000',
+      u: 0,
+      id: '00vacation dates 4',
+      c: 'vacations4',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: '01.01.2000-01.01.2000',
+      u: 0,
+      id: '00vacation dates 5',
+      c: 'vacations5',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: '01.01.2000-01.01.2000',
+      u: 0,
+      id: '00vacation dates 6',
+      c: 'vacations6',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: '01.01.2000-01.01.2000',
+      u: 0,
+      id: '00vacation dates 7',
+      c: 'vacations7',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: '01.01.2000-01.01.2000',
+      u: 0,
+      id: '00vacation dates 8',
+      c: 'vacations8',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: '01.01.2000-01.01.2000',
+      u: 0,
+      id: '00hc1 holiday dates',
+      c: 'hc1/holidays',
+      h: 'dd.mm.yyyy-dd.mm.yyyy'
+    },
+    {
+      v: 48,
+      u: 3,
+      id: '00hc1 relative air humidity'
+    },
+    {
+      v: '',
+      u: 0,
+      id: '00error code'
     }
   ]
 };
@@ -5241,16 +5412,21 @@ const dummy_deviceentities = [
   }
 ];
 
-// build entity lists from device data so every Dashboard value can be favorited in the mock
-const entitiesFromData = (dd: {
-  nodes: { id: string; v?: unknown; c?: string }[];
-}) =>
+// build entity lists from device data so every Dashboard value can be favorited in the mock.
+// shortNames maps the English display label to the firmware short id (and optional tag/),
+// which the Dashboard catalogue and tiles look up.
+const entitiesFromData = (
+  dd: {
+    nodes: { id: string; v?: unknown; c?: string }[];
+  },
+  shortNames?: Readonly<Record<string, string>>
+) =>
   (dd.nodes ?? []).map((node) => {
     const n = node.id.slice(2);
     return {
       v: node.v,
       n,
-      id: node.c || n,
+      id: node.c || shortNames?.[n] || n,
       m: parseInt(node.id.slice(0, 2), 16),
       w: !!node.c
     };
@@ -5268,11 +5444,110 @@ const emsesp_deviceentities_6 = demoEntities([
   ['pump (PS1)', 'solarpump'],
   ['pump modulation (PS1)', 'solarpumpmod'],
   ['actual solar power', 'solarpower'],
+  ['total energy today', 'energytoday'],
+  ['total energy', 'energytotal'],
   ['pump working time', 'pumpworktime']
 ]);
-const emsesp_deviceentities_8 = entitiesFromData(emsesp_devicedata_8);
+// Compress 7000i AW: read-only HP/energy labels → firmware short names used by the catalogue
+const HP_SHORT_NAMES: Readonly<Record<string, string>> = {
+  'heating active': 'heatingactive',
+  'tapwater active': 'tapwateractive',
+  'heating pump modulation': 'heatingpumpmod',
+  'outside temperature': 'outdoortemp',
+  'error code': 'errorcode',
+  'current flow temperature': 'curflowtemp',
+  'return temperature': 'rettemp',
+  'heating pump': 'heatingpump',
+  'burner current power': 'curburnpow',
+  'burner starts': 'burnstarts',
+  'total burner operating time': 'burnworkmin',
+  'burner stage 2 operating time': 'burn2workmin',
+  'total heat operating time': 'heatworkmin',
+  'burner starts heating': 'heatstarts',
+  'total UBA operating time': 'ubauptime',
+  'last error code': 'lastcode',
+  'service code': 'servicecode',
+  'service code number': 'servicecodenumber',
+  'heatpump total uptime': 'uptimetotal',
+  'total operating time heat': 'uptimecontrol',
+  'operating time compressor heating': 'uptimecompheating',
+  'operating time compressor cooling': 'uptimecompcooling',
+  'dhw operating time compressor': 'dhw/uptimecomp',
+  'operating time compressor pool': 'uptimecomppool',
+  'total compressor control starts': 'totalcompstarts',
+  'heating control starts': 'heatingstarts',
+  'cooling control starts': 'coolingstarts',
+  'dhw control starts2': 'dhw/startshp',
+  'pool control starts': 'poolstarts',
+  'total energy consumption': 'nrgconstotal',
+  'total energy consumption compressor': 'nrgconscomptotal',
+  'energy consumption compressor heating': 'nrgconscompheating',
+  'dhw energy consumption compressor': 'dhw/nrgconscomp',
+  'energy consumption compressor cooling': 'nrgconscompcooling',
+  'energy consumption compressor pool': 'nrgconscomppool',
+  'total aux elec. heater energy consumption': 'auxelecheatnrgconstotal',
+  'aux elec. heater energy consumption heating': 'auxelecheatnrgconsheating',
+  'dhw aux elec. heater energy consumption': 'dhw/auxelecheatnrgcons',
+  'aux elec. heater energy consumption pool': 'auxelecheatnrgconspool',
+  'total energy supplied': 'nrgsupptotal',
+  'total energy supplied heating': 'nrgsuppheating',
+  'dhw total energy warm supplied': 'dhw/nrgsupp',
+  'total energy supplied cooling': 'nrgsuppcooling',
+  'total energy supplied pool': 'nrgsupppool',
+  'compressor power output': 'hppower',
+  'hp compressor': 'hpcompon',
+  'compressor activity': 'hpactivity',
+  'brine pump speed': 'hpbrinepumpspd',
+  'switch valve': 'hpswitchvalve',
+  'defrost possible': 'hpdefrostpossible',
+  'compressor speed': 'hpcompspd',
+  'circulation pump speed': 'hpcircspd',
+  'brine in/evaporator': 'hpbrinein',
+  'brine out/condenser': 'hpbrineout',
+  'heat carrier return (TC0)': 'hptc0',
+  'heat carrier forward (TC1)': 'hptc1',
+  'condenser temperature (TC3)': 'hptc3',
+  'compressor temperature (TR1)': 'hptr1',
+  'refrigerant temperature liquid side (condenser output) (TR3)': 'hptr3',
+  'evaporator inlet temperature (TR4)': 'hptr4',
+  'compressor inlet temperature (TR5)': 'hptr5',
+  'compressor outlet temperature (TR6)': 'hptr6',
+  'air inlet temperature (TL2)': 'hptl2',
+  'low pressure side temperature (PL1)': 'hppl1',
+  'high pressure side temperature (PH1)': 'hpph1',
+  'drain pan temp (TA4)': 'hpta4',
+  'reservoir temp (TW1)': 'hptw1',
+  'aux heater status': 'auxheaterstatus',
+  'dhw set temperature': 'dhw/settemp',
+  'dhw current intern temperature': 'dhw/curtemp',
+  'dhw current extern temperature': 'dhw/curtemp2',
+  'dhw current tap water flow': 'dhw/flowtemp',
+  'dhw charging': 'dhw/charging',
+  'dhw starts': 'dhw/starts',
+  'dhw active time': 'dhw/workm'
+};
+const emsesp_deviceentities_8 = entitiesFromData(
+  emsesp_devicedata_8,
+  HP_SHORT_NAMES
+);
 const emsesp_deviceentities_9 = entitiesFromData(emsesp_devicedata_9);
-const emsesp_deviceentities_10 = entitiesFromData(emsesp_devicedata_10);
+const RC310_SHORT_NAMES: Readonly<Record<string, string>> = {
+  'hc1 relative air humidity': 'hc1/airhumidity',
+  'error code': 'errorcode',
+  absent: 'absent',
+  'vacation dates 1': 'vacations1',
+  'vacation dates 2': 'vacations2',
+  'vacation dates 3': 'vacations3',
+  'vacation dates 4': 'vacations4',
+  'vacation dates 5': 'vacations5',
+  'vacation dates 6': 'vacations6',
+  'vacation dates 7': 'vacations7',
+  'vacation dates 8': 'vacations8'
+};
+const emsesp_deviceentities_10 = entitiesFromData(
+  emsesp_devicedata_10,
+  RC310_SHORT_NAMES
+);
 const emsesp_deviceentities_11 = demoEntities([
   ['indoor fresh air', 'infresh'],
   ['outdoor exhaust air', 'outexhaust'],
@@ -6160,6 +6435,78 @@ router
     return new Response(encoder.encode(dashboardData) as BodyInit, { headers }); // msgpack it
   })
 
+  // GET /rest/energyHistory?period=day|month|year — synthetic local history for the Energy card
+  .get(EMSESP_ENERGY_HISTORY_ENDPOINT, (request: any) => {
+    const url = new URL(request.url, 'http://localhost');
+    let period = url.searchParams.get('period') || 'day';
+    if (period === 'year') period = 'month';
+    const counters = [
+      'compr_total',
+      'boost_total',
+      'supp_total',
+      'compr_heat',
+      'boost_heat',
+      'supp_heat',
+      'compr_dhw',
+      'boost_dhw',
+      'supp_dhw',
+      'solar',
+      'cons_total',
+      'meter_total'
+    ];
+    const n = period === 'month' ? 12 : 14;
+    const points = [];
+    for (let i = 1; i <= n; i++) {
+      const compr = 8 + ((i * 3) % 7);
+      const boost = i % 4 === 0 ? 2 : 0.5;
+      const env = 18 + ((i * 5) % 11);
+      const dhw_c = 2 + (i % 3);
+      const dhw_b = i % 5 === 0 ? 1 : 0;
+      const dhw_s = 5 + (i % 4);
+      const heat_c = compr - 1;
+      const heat_b = boost;
+      const heat_s = env - 2;
+      const solar = i % 3 === 0 ? 1.5 : 0.4;
+      const v = [
+        compr,
+        boost,
+        compr + boost + env,
+        heat_c,
+        heat_b,
+        heat_c + heat_b + heat_s,
+        dhw_c,
+        dhw_b,
+        dhw_s,
+        solar,
+        compr + boost,
+        0
+      ];
+      const cons = compr + boost;
+      const supp = compr + boost + env;
+      const pt: { i: number; v: number[]; cop?: number; t?: string } = {
+        i,
+        v
+      };
+      if (cons > 0) pt.cop = Math.round((supp / cons) * 100) / 100;
+      points.push(pt);
+    }
+    if (period === 'day') {
+      points.push({
+        t: 'today',
+        v: [3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0],
+        cop: 3.56
+      });
+    }
+    return {
+      counters,
+      period,
+      unit: 'kWh',
+      days: period === 'day' ? n : undefined,
+      months: period === 'month' ? n : undefined,
+      points
+    };
+  })
+
   // Customizations
   .post(EMSESP_CUSTOMIZATION_ENTITIES_ENDPOINT, async (request: any) => {
     const content = await request.json();
@@ -6455,11 +6802,21 @@ router
     }
     if (id === 10) {
       objIndex = emsesp_devicedata_10.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_10.nodes[objIndex].v = value;
+      if (objIndex !== -1) {
+        // RC300 switchtime: selecting a day ("mo") or writing a point updates the week store
+        if (command === 'hc1/switchtime' && typeof value === 'string') {
+          applyHc1SwitchtimeWrite(value);
+          objIndex = emsesp_devicedata_10.nodes.findIndex((obj) => obj.c == command);
+        } else {
+          emsesp_devicedata_10.nodes[objIndex].v = value;
+        }
+      }
     }
-    if (id === 10) {
+    if (id === 11) {
       objIndex = emsesp_devicedata_11.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_11.nodes[objIndex].v = value;
+      if (objIndex !== -1) {
+        emsesp_devicedata_11.nodes[objIndex].v = value;
+      }
     }
     if (id === DeviceTypeUniqueID.CUSTOM_UID) {
       // custom entities

@@ -1,0 +1,104 @@
+/*
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP
+ * Copyright 2020-2026  emsesp.org
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef EMSESP_ENERGY_HISTORY_H
+#define EMSESP_ENERGY_HISTORY_H
+
+#include <Arduino.h>
+#include <ArduinoJson.h>
+
+namespace emsesp {
+
+// Midnight snapshots of heat-pump energy counters on LittleFS (~20 KB fixed ring).
+// Values are stored as centi-kWh (0.01 kWh). Day/month deltas are computed for the API.
+class EnergyHistory {
+  public:
+    static constexpr uint8_t      N_COUNTERS = 12;
+    static constexpr uint16_t     N_DAYS     = 366;
+    static constexpr uint16_t     N_MONTHS   = 60;
+    static constexpr uint32_t     FILE_MAGIC = 0x48534D45; // 'EMSH'
+    static constexpr uint16_t     FILE_VER   = 1;
+    static constexpr const char * FILE_PATH  = "/energy_history.bin";
+
+    // counter slots (fixed order for the file format)
+    enum Slot : uint8_t {
+        COMP_TOTAL = 0,
+        BOOST_TOTAL,
+        SUPP_TOTAL,
+        COMP_HEAT,
+        BOOST_HEAT,
+        SUPP_HEAT,
+        COMP_DHW,
+        BOOST_DHW,
+        SUPP_DHW,
+        SOLAR_TOTAL,
+        RESERVED0,
+        RESERVED1
+    };
+
+    static void start(); // call once after LittleFS is mounted
+    static void loop();  // check for local midnight (needs NTP)
+
+    // force a snapshot now (admin / test). value "reset" wipes the file.
+    static bool command(const char * value, const int8_t id, JsonObject output);
+
+    // fill output with period = "day" | "month" | "year" (default day)
+    static bool toJson(JsonObject output, const char * period);
+
+    struct Header {
+        uint32_t magic;
+        uint16_t version;
+        uint8_t  n_counters;
+        uint8_t  has_baseline; // 1 after the first snapshot (baseline, no day bar yet)
+        uint32_t last_ymd;     // YYYYMMDD of last completed day written into the day ring
+        uint16_t day_count;    // number of valid day slots written (cap N_DAYS)
+        uint16_t day_head;     // next write index in day ring
+        uint16_t month_count;
+        uint16_t month_head;
+        uint32_t last_ym; // YYYYMM of last month rollup
+        uint32_t reserved;
+    };
+
+    using Sample = uint32_t[N_COUNTERS]; // centi-kWh
+
+  private:
+    static Header   header_;
+    static Sample   baseline_; // last midnight (or first) snapshot, kept in RAM
+    static bool     loaded_;
+    static uint8_t  last_mday_; // for midnight detection
+    static uint32_t last_check_sec_;
+
+    static bool     load();
+    static bool     save_header();
+    static bool     write_day(uint16_t index, const Sample & s);
+    static bool     read_day(uint16_t index, Sample & s);
+    static bool     write_month(uint16_t index, const Sample & s);
+    static bool     read_month(uint16_t index, Sample & s);
+    static bool     read_counters(Sample & out);
+    static uint32_t ymd_today();
+    static uint32_t ym_today();
+    static void     take_snapshot(bool from_midnight);
+    static void     append_day(const Sample & end_of_day);
+    static void     maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day);
+    static double   centi_to_kwh(uint32_t c);
+    static uint32_t delta_centi(uint32_t newer, uint32_t older);
+};
+
+} // namespace emsesp
+
+#endif

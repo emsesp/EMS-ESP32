@@ -799,7 +799,10 @@ const en: BaseTranslation = {
   PARTITION: 'Partition',
   PULSE: 'Pulse',
   SYS_HOME: 'Home', // draft, please review
-  SYS_HOME_HELP: 'The most important things at a glance. Everything else is in the menu.', // draft, please review
+  SYS_HOME_HELP: 'A quick overview — drag card titles to rearrange. Everything else is in the menu.', // draft, please review
+  SYS_DASHBOARD_DRAG: 'Drag to reorder', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Drag a card title on the Dashboard home page to change the order. Favourites you star also appear pinned inside their card. Stored in this browser only.', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: 'Reset card order', // draft, please review
   SYS_SENSORS_HELP: 'The sensors connected to the gateway. To change them, open Sensors in the main menu.', // draft, please review
   SYS_MENU: 'System Menu', // draft, please review
   SYS_MENU_HELP: 'All values of {name} in your system.', // draft, please review
@@ -822,6 +825,40 @@ const en: BaseTranslation = {
   SYS_OTHER_DEVICES: 'Other Devices', // draft, please review
   SYS_SERVICE: 'Maintenance & Faults', // draft, please review
   SYS_ENERGY: 'Energy & Running Times', // draft, please review
+  SYS_ENERGY_USE: 'Energy Use', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: 'Total', // draft, please review
+  SYS_ENERGY_TAB_HEATING: 'Heating', // draft, please review
+  SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
+  SYS_ENERGY_BOOSTER: 'Booster', // draft, please review
+  SYS_ENERGY_ENV: 'Environment', // draft, please review
+  SYS_ENERGY_SOLAR: 'Solar', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Heat supplied', // draft, please review
+  SYS_ENERGY_CUMULATIVE: 'Values are cumulative since commissioning or a controller reset.', // draft, please review
+  SYS_ENERGY_HISTORY: 'History', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: 'Day', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: 'Month', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: 'Year', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: 'Today', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'History builds up after the first midnight once the clock is set.', // draft, please review
+  SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review
+  SYS_HP_MODE_HEAT: 'Heating on demand', // draft, please review
+  SYS_HP_MODE_IDLE: 'Standby', // draft, please review
+  SYS_HP_ACTIVE: 'Active', // draft, please review
+  SYS_HP_OFF: 'Off', // draft, please review
+  SYS_HP_DEFROST: 'Defrost', // draft, please review
+  SYS_SCHEDULE: 'Time Program', // draft, please review
+  SYS_SCHEDULE_LOAD: 'Tap to load', // draft, please review
+  SYS_SCHEDULE_HINT: 'Tap a day to view or edit its switch times.', // draft, please review
+  SYS_DAY_MO: 'Mon', // draft, please review
+  SYS_DAY_TU: 'Tue', // draft, please review
+  SYS_DAY_WE: 'Wed', // draft, please review
+  SYS_DAY_TH: 'Thu', // draft, please review
+  SYS_DAY_FR: 'Fri', // draft, please review
+  SYS_DAY_SA: 'Sat', // draft, please review
+  SYS_DAY_SU: 'Sun', // draft, please review
+  SYS_OVERRIDE_UNTIL: 'Set to {temp}° until {time}', // draft, please review
+  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Operation', // draft, please review
   SYS_SEC_TEMPS: 'Temperatures', // draft, please review
   SYS_SEC_STATUS: 'Status', // draft, please review
@@ -840,6 +877,25 @@ const en: BaseTranslation = {
   SYS_WISH: 'Target', // draft, please review
   SYS_CURRENT: 'Current Temperature', // draft, please review
   SYS_OUTDOOR: 'Outdoor Temperature', // draft, please review
+  SYS_OUTDOOR_TODAY: 'Today {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: 'Humidity', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: 'No active faults', // draft, please review
+  SYS_ACTIVE_FAULT: 'Active fault: {code}', // draft, please review
+  SYS_AWAY: 'Away & Holidays', // draft, please review
+  SYS_AWAY_SET: 'I am away', // draft, please review
+  SYS_AWAY_BACK: 'I am back', // draft, please review
+  SYS_AWAY_ACTIVE: 'Away mode is on', // draft, please review
+  SYS_AWAY_PLANNED: 'Holiday dates are set', // draft, please review
+  SYS_AWAY_NONE: 'No away or holiday dates', // draft, please review
+  SYS_AWAY_EMPTY: 'Not set', // draft, please review
+  SYS_AWAY_FROM: 'From', // draft, please review
+  SYS_AWAY_TO: 'To', // draft, please review
+  SYS_AWAY_CLEAR: 'Clear', // draft, please review
+  SYS_AWAY_HINT: 'Written as dd.mm.yyyy-dd.mm.yyyy to the thermostat.', // draft, please review
+  SYS_AWAY_DATE_ORDER: 'The end date must be on or after the start date.', // draft, please review
+  SYS_VACATION: 'Vacation', // draft, please review
+  SYS_VACATION_N: 'Vacation {0}', // draft, please review
+  SYS_HOLIDAY: 'Holiday', // draft, please review
   SYS_FLOW: 'Flow', // draft, please review
   SYS_RETURN: 'Return', // draft, please review
   SYS_PRESSURE: 'System Pressure', // draft, please review
@@ -849,6 +905,7 @@ const en: BaseTranslation = {
   SYS_DHW_HEATING: 'Being Heated', // draft, please review
   SYS_READY: 'Ready', // draft, please review
   SYS_ONE_TIME: 'One-time Charge', // draft, please review
+  SYS_DHW_CHARGING: 'Charging…', // draft, please review
   SYS_NOTES: 'Notes', // draft, please review
   SYS_NOTES_SUB: 'Faults and Maintenance', // draft, please review
   SYS_LAST_FAULT: 'Last Fault', // draft, please review
