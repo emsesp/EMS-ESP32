@@ -142,8 +142,10 @@ void EnergyHistory::start() {
 
     // baseline is only persisted as the last day sample; if we have the flag but no days yet, refresh from live counters
     if (header_.has_baseline && header_.day_count == 0) {
+        // no fallback: baseline_ is zero-filled here, so a counter missing now must stay MISSING
         Sample now{};
-        if (read_counters(now, &baseline_)) {
+        if (read_counters(now, nullptr)) {
+            now.ymd   = baseline_.ymd;
             baseline_ = now;
         } else {
             header_.has_baseline = 0;
@@ -212,14 +214,12 @@ bool EnergyHistory::load() {
         f.close();
         return false;
     }
-    // v2 has the same layout, its missing counters are just stored as 0
-    if (header_.magic != FILE_MAGIC || (header_.version != FILE_VER && header_.version != 2) || header_.n_counters != N_COUNTERS) {
+    if (header_.magic != FILE_MAGIC || header_.version != FILE_VER || header_.n_counters != N_COUNTERS) {
         f.close();
         eh_log().warning("Energy history file incompatible, recreating");
         LittleFS.remove(FILE_PATH);
         return false;
     }
-    header_.version = FILE_VER;
     // last day sample is the baseline when we have days; otherwise zeros until first snapshot
     if (header_.day_count > 0) {
         uint16_t last = (header_.day_head + N_DAYS - 1) % N_DAYS;
@@ -555,7 +555,25 @@ static int ymd_day_diff(uint32_t a, uint32_t b) {
     return static_cast<int>((eb - ea) / 86400);
 }
 
-void EnergyHistory::emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index) {
+// a month bar is complete when the previous sample is the last day of the month before cur's month
+static bool month_gap(uint32_t prev, uint32_t cur) {
+    if (!prev || !cur) {
+        return false;
+    }
+    tm t{};
+    t.tm_year  = static_cast<int>(prev / 10000u) - 1900;
+    t.tm_mon   = static_cast<int>((prev / 100u) % 100u) - 1;
+    t.tm_mday  = static_cast<int>(prev % 100u) + 1;
+    t.tm_hour  = 12;
+    t.tm_isdst = -1;
+    if (mktime(&t) == static_cast<time_t>(-1)) {
+        return false;
+    }
+    const uint32_t next_ym = static_cast<uint32_t>(t.tm_year + 1900) * 100u + static_cast<uint32_t>(t.tm_mon + 1);
+    return t.tm_mday != 1 || next_ym != cur / 100u;
+}
+
+void EnergyHistory::emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily) {
     pt["i"] = index;
     if (cur.ymd) {
         pt["d"] = cur.ymd;
@@ -563,9 +581,8 @@ void EnergyHistory::emit_delta_point(JsonObject pt, const Sample & prev, const S
     if (prev.ymd) {
         pt["p"] = prev.ymd; // previous sample's date — UI can spot multi-day gaps
     }
-    const int span = ymd_day_diff(prev.ymd, cur.ymd);
-    if (span > 1) {
-        pt["g"] = true; // bar covers more than one calendar day
+    if (daily ? ymd_day_diff(prev.ymd, cur.ymd) > 1 : month_gap(prev.ymd, cur.ymd)) {
+        pt["g"] = true; // bar covers more than one calendar day / month
     }
     JsonArray vals = pt["v"].to<JsonArray>();
     uint32_t  cons = 0;
@@ -709,7 +726,7 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
             if (f.read((uint8_t *)&cur, SAMPLE_SIZE) != SAMPLE_SIZE) {
                 continue;
             }
-            emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n);
+            emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, false);
         }
         f.close();
 #else
@@ -723,7 +740,7 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
             if (!read_month(idx_prev, prev) || !read_month(idx_cur, cur)) {
                 continue;
             }
-            emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n);
+            emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, false);
         }
 #endif
         return true;
@@ -763,7 +780,7 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
         if (f.read((uint8_t *)&cur, SAMPLE_SIZE) != SAMPLE_SIZE) {
             continue;
         }
-        emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n);
+        emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, true);
     }
     f.close();
 #else
@@ -777,7 +794,7 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
         if (!read_day(idx_prev, prev) || !read_day(idx_cur, cur)) {
             continue;
         }
-        emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n);
+        emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, true);
     }
 #endif
 

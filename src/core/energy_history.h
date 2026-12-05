@@ -105,7 +105,7 @@ class EnergyHistory {
     static void     maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day);
     static double   centi_to_kwh(uint32_t c);
     static uint32_t delta_centi(uint32_t newer, uint32_t older);
-    static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index);
+    static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily);
 };
 
 } // namespace emsesp
