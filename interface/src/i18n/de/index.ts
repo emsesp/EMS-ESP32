@@ -801,7 +801,9 @@ const de: Translation = {
   SYS_HOME: 'Zuhause', // draft, please review
   SYS_HOME_HELP: 'Kurzer Überblick — Karten über den Titel verschieben. Alles andere findest du im Menü.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Zum Sortieren ziehen', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Ziehe einen Karten-Titel auf der Dashboard-Startseite, um die Reihenfolge zu ändern. Markierte Favoriten erscheinen auch in ihrer Karte. Nur in diesem Browser gespeichert.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bearbeiten', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Fertig', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Auf der Dashboard-Startseite auf Layout bearbeiten tippen und mit den Pfeilen sortieren (oder Titel auf dem Desktop ziehen). Markierte Favoriten erscheinen auch in ihrer Karte. Nur in diesem Browser gespeichert.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kartenreihenfolge zurücksetzen', // draft, please review
   SYS_SENSORS_HELP: 'Die am Gateway angeschlossenen Sensoren. Zum Ändern öffne Sensoren im Hauptmenü.', // draft, please review
   SYS_MENU: 'Systemmenü', // draft, please review
@@ -841,15 +843,23 @@ const de: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Jahr', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Heute', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'Der Verlauf baut sich nach dem ersten Mitternacht auf, sobald die Uhr gestellt ist.', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7-Tage-COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'Zeitraum-COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Wärmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Heizt bei Bedarf', // draft, please review
   SYS_HP_MODE_IDLE: 'Bereitschaft', // draft, please review
   SYS_HP_ACTIVE: 'Aktiv', // draft, please review
   SYS_HP_OFF: 'Aus', // draft, please review
   SYS_HP_DEFROST: 'Abtauen', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'EVU-Sperre', // draft, please review
+  SYS_HP_BLOCKED: 'Gesperrt', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Zeitprogramm', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tippen zum Laden', // draft, please review
   SYS_SCHEDULE_HINT: 'Tippe auf einen Tag, um die Schaltzeiten anzusehen oder zu ändern.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Zeiten prüfen: eindeutige 15-Minuten-Schritte.', // draft, please review
   SYS_DAY_MO: 'Mo', // draft, please review
   SYS_DAY_TU: 'Di', // draft, please review
   SYS_DAY_WE: 'Mi', // draft, please review
@@ -891,7 +901,7 @@ const de: Translation = {
   SYS_AWAY_FROM: 'Von', // draft, please review
   SYS_AWAY_TO: 'Bis', // draft, please review
   SYS_AWAY_CLEAR: 'Löschen', // draft, please review
-  SYS_AWAY_HINT: 'Wird als dd.mm.yyyy-dd.mm.yyyy an den Regler geschrieben.', // draft, please review
+  SYS_AWAY_HINT: 'Start- und Enddatum wählen. Der Thermostat speichert sie als Ferienzeitraum.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Das Enddatum muss am oder nach dem Startdatum liegen.', // draft, please review
   SYS_VACATION: 'Urlaub', // draft, please review
   SYS_VACATION_N: 'Urlaub {0}', // draft, please review

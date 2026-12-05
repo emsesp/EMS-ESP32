@@ -55,6 +55,8 @@ struct CounterSrc {
     const char * short_name;
 };
 
+// Primary sources are EMS-plus heat pumps on the boiler device. Some installs use a
+// separate HEATPUMP module with overlapping short names — read_counters tries both.
 static const CounterSrc SOURCES[EnergyHistory::N_COUNTERS] = {
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgconscomptotal"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "auxelecheatnrgconstotal"},
@@ -68,6 +70,24 @@ static const CounterSrc SOURCES[EnergyHistory::N_COUNTERS] = {
     {EMSdevice::DeviceType::SOLAR, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "energytotal"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgconstotal"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "metertotal"},
+};
+
+// Fallbacks on DeviceType::HEATPUMP (HM200 / HP module) where short names differ.
+// compr_total is special-cased in read_counters as elheat + eldhw (elheat alone is heating only).
+// cons_total has no HP equivalent — nrgtotal is supplied energy, not consumption.
+static const CounterSrc HP_FALLBACK[EnergyHistory::N_COUNTERS] = {
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // compr_total (summed below)
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // boost_total
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgtotal"},    // supp_total
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "elheat"},      // compr_heat
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // boost_heat
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgheat"},     // supp_heat
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DHW1, "eldhw"},              // compr_dhw
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DHW1, ""},                   // boost_dhw
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DHW1, "nrg"},                // supp_dhw
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // solar
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // cons_total
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "metertotal"},  // meter_total
 };
 
 static const char * SLOT_ID[EnergyHistory::N_COUNTERS] = {
@@ -93,7 +113,7 @@ void EnergyHistory::start() {
         header_.version      = FILE_VER;
         header_.n_counters   = N_COUNTERS;
         header_.has_baseline = 0;
-        memset(baseline_, 0, sizeof(baseline_));
+        memset(&baseline_, 0, sizeof(baseline_));
 #ifndef EMSESP_STANDALONE
         // create empty file sized for the rings
         File f = LittleFS.open(FILE_PATH, "w");
@@ -101,10 +121,10 @@ void EnergyHistory::start() {
             Sample zero{};
             f.write((uint8_t *)&header_, HEADER_SIZE);
             for (uint16_t i = 0; i < N_DAYS; i++) {
-                f.write((uint8_t *)zero, SAMPLE_SIZE);
+                f.write((uint8_t *)&zero, SAMPLE_SIZE);
             }
             for (uint16_t i = 0; i < N_MONTHS; i++) {
-                f.write((uint8_t *)zero, SAMPLE_SIZE);
+                f.write((uint8_t *)&zero, SAMPLE_SIZE);
             }
             f.close();
             loaded_ = true;
@@ -122,26 +142,35 @@ void EnergyHistory::start() {
 
     // baseline is only persisted as the last day sample; if we have the flag but no days yet, refresh from live counters
     if (header_.has_baseline && header_.day_count == 0) {
+        // no fallback: baseline_ is zero-filled here, so a counter missing now must stay MISSING
         Sample now{};
-        if (read_counters(now)) {
-            memcpy(baseline_, now, sizeof(Sample));
+        if (read_counters(now, nullptr)) {
+            now.ymd   = baseline_.ymd;
+            baseline_ = now;
         } else {
             header_.has_baseline = 0;
         }
     }
 
-    time_t now = time(nullptr);
-    tm *   tm_ = localtime(&now);
-    if (tm_ && EMSESP::system_.ntp_connected()) {
-        last_mday_ = tm_->tm_mday;
-        if (header_.has_baseline == 0) {
-            take_snapshot(false);
+    if (!loaded_) {
+        return;
+    }
+
+    if (clock_ok()) {
+        time_t now = time(nullptr);
+        tm *   tm_ = localtime(&now);
+        if (tm_) {
+            last_mday_ = tm_->tm_mday;
+            if (header_.has_baseline == 0) {
+                take_snapshot(false);
+            }
         }
     }
 }
 
 void EnergyHistory::loop() {
-    if (!EMSESP::system_.ntp_connected()) {
+    // accept thermostat-set clocks as well as NTP — only require a plausible date
+    if (!clock_ok()) {
         return;
     }
 
@@ -153,7 +182,7 @@ void EnergyHistory::loop() {
 
     time_t now = time(nullptr);
     tm *   tm_ = localtime(&now);
-    if (!tm_ || tm_->tm_year < (2020 - 1900)) {
+    if (!tm_) {
         return;
     }
 
@@ -195,7 +224,7 @@ bool EnergyHistory::load() {
     if (header_.day_count > 0) {
         uint16_t last = (header_.day_head + N_DAYS - 1) % N_DAYS;
         f.seek(DAY_OFF + last * SAMPLE_SIZE);
-        f.read((uint8_t *)baseline_, SAMPLE_SIZE);
+        f.read((uint8_t *)&baseline_, SAMPLE_SIZE);
         header_.has_baseline = 1;
     }
     f.close();
@@ -227,11 +256,11 @@ bool EnergyHistory::write_day(uint16_t index, const Sample & s) {
         return false;
     }
     f.seek(DAY_OFF + (index % N_DAYS) * SAMPLE_SIZE);
-    const size_t n = f.write((uint8_t *)s, SAMPLE_SIZE);
+    const size_t n = f.write((const uint8_t *)&s, SAMPLE_SIZE);
     f.close();
     return n == SAMPLE_SIZE;
 #else
-    memcpy(day_ring_[index % N_DAYS], s, sizeof(Sample));
+    day_ring_[index % N_DAYS] = s;
     return true;
 #endif
 }
@@ -243,11 +272,11 @@ bool EnergyHistory::read_day(uint16_t index, Sample & s) {
         return false;
     }
     f.seek(DAY_OFF + (index % N_DAYS) * SAMPLE_SIZE);
-    const size_t n = f.read((uint8_t *)s, SAMPLE_SIZE);
+    const size_t n = f.read((uint8_t *)&s, SAMPLE_SIZE);
     f.close();
     return n == SAMPLE_SIZE;
 #else
-    memcpy(s, day_ring_[index % N_DAYS], sizeof(Sample));
+    s = day_ring_[index % N_DAYS];
     return true;
 #endif
 }
@@ -259,11 +288,11 @@ bool EnergyHistory::write_month(uint16_t index, const Sample & s) {
         return false;
     }
     f.seek(MONTH_OFF + (index % N_MONTHS) * SAMPLE_SIZE);
-    const size_t n = f.write((uint8_t *)s, SAMPLE_SIZE);
+    const size_t n = f.write((const uint8_t *)&s, SAMPLE_SIZE);
     f.close();
     return n == SAMPLE_SIZE;
 #else
-    memcpy(month_ring_[index % N_MONTHS], s, sizeof(Sample));
+    month_ring_[index % N_MONTHS] = s;
     return true;
 #endif
 }
@@ -275,33 +304,105 @@ bool EnergyHistory::read_month(uint16_t index, Sample & s) {
         return false;
     }
     f.seek(MONTH_OFF + (index % N_MONTHS) * SAMPLE_SIZE);
-    const size_t n = f.read((uint8_t *)s, SAMPLE_SIZE);
+    const size_t n = f.read((uint8_t *)&s, SAMPLE_SIZE);
     f.close();
     return n == SAMPLE_SIZE;
 #else
-    memcpy(s, month_ring_[index % N_MONTHS], sizeof(Sample));
+    s = month_ring_[index % N_MONTHS];
     return true;
 #endif
 }
 
-bool EnergyHistory::read_counters(Sample & out) {
-    memset(out, 0, sizeof(Sample));
+bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
+    // start from the previous sample so a counter missing at midnight keeps its
+    // last value (delta 0); with no previous sample it is marked MISSING, not 0
+    if (fallback) {
+        out = *fallback;
+    } else {
+        out.ymd = 0;
+        for (uint8_t i = 0; i < N_COUNTERS; i++) {
+            out.c[i] = MISSING;
+        }
+    }
     bool any = false;
     for (uint8_t i = 0; i < N_COUNTERS; i++) {
         const CounterSrc & src   = SOURCES[i];
         uint32_t           centi = 0;
+        bool               got   = false;
         for (const auto & emsdevice : EMSESP::emsdevices) {
             if (!emsdevice || emsdevice->device_type() != src.device_type) {
                 continue;
             }
             if (emsdevice->get_value_centi_kwh(src.short_name, src.tag, centi)) {
-                out[i] = centi;
-                any    = true;
+                out.c[i] = centi;
+                any      = true;
+                got      = true;
+                break;
+            }
+        }
+        if (got) {
+            continue;
+        }
+        // also try the same short name on a HEATPUMP device, then the named fallback
+        for (const auto & emsdevice : EMSESP::emsdevices) {
+            if (!emsdevice || emsdevice->device_type() != EMSdevice::DeviceType::HEATPUMP) {
+                continue;
+            }
+            if (emsdevice->get_value_centi_kwh(src.short_name, src.tag, centi)) {
+                out.c[i] = centi;
+                any      = true;
+                got      = true;
+                break;
+            }
+        }
+        if (got) {
+            continue;
+        }
+        // HP module: total electricity = heating + DHW (elheat alone understates CoP)
+        if (i == 0) {
+            uint32_t heat = 0;
+            uint32_t dhw  = 0;
+            bool     gotH = false;
+            bool     gotD = false;
+            for (const auto & emsdevice : EMSESP::emsdevices) {
+                if (!emsdevice || emsdevice->device_type() != EMSdevice::DeviceType::HEATPUMP) {
+                    continue;
+                }
+                if (!gotH && emsdevice->get_value_centi_kwh("elheat", DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, heat)) {
+                    gotH = true;
+                }
+                if (!gotD && emsdevice->get_value_centi_kwh("eldhw", DeviceValue::DeviceValueTAG::TAG_DHW1, dhw)) {
+                    gotD = true;
+                }
+            }
+            if (gotH || gotD) {
+                out.c[i] = heat + dhw;
+                any      = true;
+                continue;
+            }
+        }
+        const CounterSrc & alt = HP_FALLBACK[i];
+        if (!alt.short_name || !alt.short_name[0]) {
+            continue;
+        }
+        for (const auto & emsdevice : EMSESP::emsdevices) {
+            if (!emsdevice || emsdevice->device_type() != alt.device_type) {
+                continue;
+            }
+            if (emsdevice->get_value_centi_kwh(alt.short_name, alt.tag, centi)) {
+                out.c[i] = centi;
+                any      = true;
                 break;
             }
         }
     }
-    return any;
+    return any || (fallback != nullptr);
+}
+
+bool EnergyHistory::clock_ok() {
+    time_t now = time(nullptr);
+    tm *   tm_ = localtime(&now);
+    return tm_ && tm_->tm_year >= (2020 - 1900);
 }
 
 uint32_t EnergyHistory::ymd_today() {
@@ -313,27 +414,43 @@ uint32_t EnergyHistory::ymd_today() {
     return (uint32_t)(tm_->tm_year + 1900) * 10000u + (uint32_t)(tm_->tm_mon + 1) * 100u + (uint32_t)tm_->tm_mday;
 }
 
+uint32_t EnergyHistory::ymd_yesterday() {
+    time_t now = time(nullptr);
+    tm     tmb;
+    tm *   tm_ = localtime_r(&now, &tmb);
+    if (!tm_) {
+        return 0;
+    }
+    tm_->tm_mday -= 1;
+    tm_->tm_isdst = -1;
+    if (mktime(tm_) == (time_t)-1) {
+        return 0;
+    }
+    return (uint32_t)(tm_->tm_year + 1900) * 10000u + (uint32_t)(tm_->tm_mon + 1) * 100u + (uint32_t)tm_->tm_mday;
+}
+
 uint32_t EnergyHistory::ym_today() {
     return ymd_today() / 100u;
 }
 
 void EnergyHistory::take_snapshot(bool from_midnight) {
-    if (!loaded_ && !load()) {
-        start();
-        if (!loaded_) {
-            return;
-        }
+    // never call start() from here — if the history file can't be created,
+    // start() would call take_snapshot() again and overflow the stack
+    if (!loaded_) {
+        return;
     }
 
-    Sample now{};
-    if (!read_counters(now)) {
+    Sample         now{};
+    const Sample * fallback = header_.has_baseline ? &baseline_ : nullptr;
+    if (!read_counters(now, fallback)) {
         // no boiler energy entities yet
         return;
     }
 
     if (!from_midnight || header_.has_baseline == 0) {
         // baseline only (first run or forced) — no day bar
-        memcpy(baseline_, now, sizeof(Sample));
+        baseline_            = now;
+        baseline_.ymd        = ymd_today(); // "since" date for the Today bar
         header_.has_baseline = 1;
         // also park baseline as the "current" end so a forced snapshot after install is consistent
         if (!from_midnight) {
@@ -345,22 +462,22 @@ void EnergyHistory::take_snapshot(bool from_midnight) {
 
     // midnight: the sample is end-of-day for the day that just ended
     append_day(now);
-    memcpy(baseline_, now, sizeof(Sample));
+    baseline_            = now;
+    baseline_.ymd        = ymd_today(); // start of the new day
     header_.has_baseline = 1;
     save_header();
 }
 
 void EnergyHistory::append_day(const Sample & end_of_day) {
-    const uint32_t today = ymd_today();
-    // completed day is yesterday in local time
-    time_t   now       = time(nullptr) - 3600; // safe: after midnight, one hour back is still yesterday
-    tm *     tm_       = localtime(&now);
-    uint32_t completed = today;
-    if (tm_) {
-        completed = (uint32_t)(tm_->tm_year + 1900) * 10000u + (uint32_t)(tm_->tm_mon + 1) * 100u + (uint32_t)tm_->tm_mday;
+    uint32_t completed = ymd_yesterday();
+    if (!completed) {
+        completed = ymd_today();
     }
 
-    if (!write_day(header_.day_head, end_of_day)) {
+    Sample stored = end_of_day;
+    stored.ymd    = completed;
+
+    if (!write_day(header_.day_head, stored)) {
         eh_log().warning("Energy history day write failed");
         return;
     }
@@ -370,28 +487,33 @@ void EnergyHistory::append_day(const Sample & end_of_day) {
         header_.day_count++;
     }
     header_.last_ymd = completed;
-    maybe_rollup_month(completed, end_of_day);
+    maybe_rollup_month(completed, stored);
     eh_log().info("Energy history day %u stored (%u days kept)", completed, header_.day_count);
 }
 
 void EnergyHistory::maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day) {
-    const uint32_t ym = completed_ymd / 100u;
+    const uint32_t completed_ym = completed_ymd / 100u;
+    const uint32_t today_ym     = ym_today();
     if (header_.last_ym == 0) {
-        header_.last_ym = ym;
+        header_.last_ym = completed_ym;
         return;
     }
-    if (ym == header_.last_ym) {
+    // roll up on the night of the 1st (today's month ≠ the day that just ended),
+    // not on the 2nd — otherwise each month runs 2nd–1st
+    if (today_ym == completed_ym) {
         return;
     }
-    // month changed: store end-of-previous-month cumulative
-    if (!write_month(header_.month_head, end_of_day)) {
+    // local midnight crossed into a new month: store end-of-previous-month cumulative
+    Sample stored = end_of_day;
+    stored.ymd    = completed_ymd; // last calendar day of the month that just ended
+    if (!write_month(header_.month_head, stored)) {
         return;
     }
     header_.month_head = (header_.month_head + 1) % N_MONTHS;
     if (header_.month_count < N_MONTHS) {
         header_.month_count++;
     }
-    header_.last_ym = ym;
+    header_.last_ym = today_ym;
 }
 
 double EnergyHistory::centi_to_kwh(uint32_t c) {
@@ -399,11 +521,94 @@ double EnergyHistory::centi_to_kwh(uint32_t c) {
 }
 
 uint32_t EnergyHistory::delta_centi(uint32_t newer, uint32_t older) {
+    // a counter missing at either end has no delta; otherwise its first appearance
+    // would show the lifetime total as one day. A real 0 (new install) is kept.
+    if (newer == MISSING || older == MISSING) {
+        return 0;
+    }
     return (newer >= older) ? (newer - older) : 0;
+}
+
+// calendar day difference (b − a). returns -1 if either date is unset/invalid.
+static int ymd_day_diff(uint32_t a, uint32_t b) {
+    if (!a || !b) {
+        return -1;
+    }
+    // noon and rounded, so a DST change (23 h or 25 h day) still counts as a whole day
+    tm ta{};
+    tm tb{};
+    ta.tm_year  = static_cast<int>(a / 10000u) - 1900;
+    ta.tm_mon   = static_cast<int>((a / 100u) % 100u) - 1;
+    ta.tm_mday  = static_cast<int>(a % 100u);
+    ta.tm_hour  = 12;
+    ta.tm_isdst = -1;
+    tb.tm_year  = static_cast<int>(b / 10000u) - 1900;
+    tb.tm_mon   = static_cast<int>((b / 100u) % 100u) - 1;
+    tb.tm_mday  = static_cast<int>(b % 100u);
+    tb.tm_hour  = 12;
+    tb.tm_isdst = -1;
+    const time_t ea = mktime(&ta);
+    const time_t eb = mktime(&tb);
+    if (ea == static_cast<time_t>(-1) || eb == static_cast<time_t>(-1)) {
+        return -1;
+    }
+    return static_cast<int>((eb - ea + 43200) / 86400);
+}
+
+// a month bar is complete when the previous sample is the last day of the month before cur's month
+static bool month_gap(uint32_t prev, uint32_t cur) {
+    if (!prev || !cur) {
+        return false;
+    }
+    tm t{};
+    t.tm_year  = static_cast<int>(prev / 10000u) - 1900;
+    t.tm_mon   = static_cast<int>((prev / 100u) % 100u) - 1;
+    t.tm_mday  = static_cast<int>(prev % 100u) + 1;
+    t.tm_hour  = 12;
+    t.tm_isdst = -1;
+    if (mktime(&t) == static_cast<time_t>(-1)) {
+        return false;
+    }
+    const uint32_t next_ym = static_cast<uint32_t>(t.tm_year + 1900) * 100u + static_cast<uint32_t>(t.tm_mon + 1);
+    return t.tm_mday != 1 || next_ym != cur / 100u;
+}
+
+void EnergyHistory::emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily) {
+    pt["i"] = index;
+    if (cur.ymd) {
+        pt["d"] = cur.ymd;
+    }
+    if (prev.ymd) {
+        pt["p"] = prev.ymd; // previous sample's date — UI can spot multi-day gaps
+    }
+    if (daily ? ymd_day_diff(prev.ymd, cur.ymd) > 1 : month_gap(prev.ymd, cur.ymd)) {
+        pt["g"] = true; // bar covers more than one calendar day / month
+    }
+    JsonArray vals = pt["v"].to<JsonArray>();
+    uint32_t  cons = 0;
+    uint32_t  supp = 0;
+    for (uint8_t i = 0; i < N_COUNTERS; i++) {
+        const uint32_t d = delta_centi(cur.c[i], prev.c[i]);
+        vals.add(centi_to_kwh(d));
+        if (i == COMP_TOTAL || i == BOOST_TOTAL) {
+            cons += d;
+        }
+        if (i == SUPP_TOTAL) {
+            supp = d;
+        }
+    }
+    if (cons > 0) {
+        pt["cop"] = (double)supp / (double)cons;
+    }
 }
 
 bool EnergyHistory::command(const char * value, const int8_t, JsonObject output) {
     if (value && !strcmp(value, "reset")) {
+        // reading history is open; wiping it needs admin (MQTT/API)
+        if (!Command::caller_is_admin()) {
+            output["message"] = "admin only";
+            return false;
+        }
 #ifndef EMSESP_STANDALONE
         LittleFS.remove(FILE_PATH);
 #else
@@ -412,22 +617,25 @@ bool EnergyHistory::command(const char * value, const int8_t, JsonObject output)
 #endif
         loaded_ = false;
         memset(&header_, 0, sizeof(header_));
-        memset(baseline_, 0, sizeof(baseline_));
+        memset(&baseline_, 0, sizeof(baseline_));
         start();
         output["result"] = "reset";
         return true;
     }
+#if defined(EMSESP_TEST)
+    // test/standalone only — a forced snapshot mid-day inserts a half-day bar
     if (value && (!strcmp(value, "snapshot") || !strcmp(value, "force"))) {
         take_snapshot(true);
         output["result"] = "snapshot";
         output["days"]   = header_.day_count;
         return true;
     }
+#endif
     // default: return day history
     return toJson(output, value && *value ? value : "day");
 }
 
-bool EnergyHistory::toJson(JsonObject output, const char * period) {
+bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_points) {
     if (!loaded_ && !load()) {
         output["days"]   = 0;
         output["months"] = 0;
@@ -449,119 +657,148 @@ bool EnergyHistory::toJson(JsonObject output, const char * period) {
 
     JsonArray points = output["points"].to<JsonArray>();
 
+    auto emit_today = [&]() {
+        Sample now{};
+        if (!(header_.has_baseline && read_counters(now, &baseline_))) {
+            return;
+        }
+        JsonObject pt        = points.add<JsonObject>();
+        pt["t"]              = "today";
+        const uint32_t today = ymd_today();
+        if (today) {
+            pt["d"] = today;
+        }
+        if (baseline_.ymd) {
+            pt["p"] = baseline_.ymd;
+        }
+        // after a power cut spanning midnights, Today covers more than one day
+        const int span = ymd_day_diff(baseline_.ymd, today);
+        if (span > 1) {
+            pt["g"] = true;
+        }
+        JsonArray vals = pt["v"].to<JsonArray>();
+        uint32_t  cons = 0;
+        uint32_t  supp = 0;
+        for (uint8_t i = 0; i < N_COUNTERS; i++) {
+            const uint32_t d = delta_centi(now.c[i], baseline_.c[i]);
+            vals.add(centi_to_kwh(d));
+            if (i == COMP_TOTAL || i == BOOST_TOTAL) {
+                cons += d;
+            }
+            if (i == SUPP_TOTAL) {
+                supp = d;
+            }
+        }
+        if (cons > 0) {
+            pt["cop"] = (double)supp / (double)cons;
+        }
+    };
+
     if (!strcmp(p, "month")) {
         output["months"] = header_.month_count;
         if (header_.month_count < 2) {
             return true;
         }
+        // how many completed month bars (deltas) to return
+        uint16_t bars = header_.month_count - 1;
+        if (max_points > 0 && max_points < bars) {
+            bars = max_points;
+        }
+        const uint16_t skip = (header_.month_count - 1) - bars; // skip oldest deltas
+
+#ifndef EMSESP_STANDALONE
+        File f = LittleFS.open(FILE_PATH, "r");
+        if (!f) {
+            return true;
+        }
         Sample prev{}, cur{};
         for (uint16_t n = 1; n < header_.month_count; n++) {
-            // oldest .. newest
+            if (n <= skip) {
+                continue;
+            }
+            uint16_t idx_prev = (header_.month_head + N_MONTHS - header_.month_count + (n - 1)) % N_MONTHS;
+            uint16_t idx_cur  = (header_.month_head + N_MONTHS - header_.month_count + n) % N_MONTHS;
+            f.seek(MONTH_OFF + idx_prev * SAMPLE_SIZE);
+            if (f.read((uint8_t *)&prev, SAMPLE_SIZE) != SAMPLE_SIZE) {
+                continue;
+            }
+            f.seek(MONTH_OFF + idx_cur * SAMPLE_SIZE);
+            if (f.read((uint8_t *)&cur, SAMPLE_SIZE) != SAMPLE_SIZE) {
+                continue;
+            }
+            emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, false);
+        }
+        f.close();
+#else
+        Sample prev{}, cur{};
+        for (uint16_t n = 1; n < header_.month_count; n++) {
+            if (n <= skip) {
+                continue;
+            }
             uint16_t idx_prev = (header_.month_head + N_MONTHS - header_.month_count + (n - 1)) % N_MONTHS;
             uint16_t idx_cur  = (header_.month_head + N_MONTHS - header_.month_count + n) % N_MONTHS;
             if (!read_month(idx_prev, prev) || !read_month(idx_cur, cur)) {
                 continue;
             }
-            JsonObject pt   = points.add<JsonObject>();
-            JsonArray  vals = pt["v"].to<JsonArray>();
-            uint32_t   cons = 0;
-            uint32_t   supp = 0;
-            for (uint8_t i = 0; i < N_COUNTERS; i++) {
-                const uint32_t d = delta_centi(cur[i], prev[i]);
-                vals.add(centi_to_kwh(d));
-                if (i == COMP_TOTAL || i == BOOST_TOTAL) {
-                    cons += d;
-                }
-                if (i == SUPP_TOTAL) {
-                    supp = d;
-                }
-            }
-            if (cons > 0) {
-                pt["cop"] = (double)supp / (double)cons;
-            }
-            pt["i"] = (int)n;
+            emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, false);
         }
+#endif
         return true;
     }
 
     // day period
     output["days"] = header_.day_count;
     if (header_.day_count < 2) {
-        // still show "today so far" if we have a baseline
-        Sample now{};
-        if (header_.has_baseline && read_counters(now)) {
-            JsonObject pt  = points.add<JsonObject>();
-            pt["t"]        = "today";
-            JsonArray vals = pt["v"].to<JsonArray>();
-            uint32_t  cons = 0;
-            uint32_t  supp = 0;
-            for (uint8_t i = 0; i < N_COUNTERS; i++) {
-                const uint32_t d = delta_centi(now[i], baseline_[i]);
-                vals.add(centi_to_kwh(d));
-                if (i == COMP_TOTAL || i == BOOST_TOTAL) {
-                    cons += d;
-                }
-                if (i == SUPP_TOTAL) {
-                    supp = d;
-                }
-            }
-            if (cons > 0) {
-                pt["cop"] = (double)supp / (double)cons;
-            }
-        }
+        emit_today();
         return true;
     }
 
+    uint16_t bars = header_.day_count - 1;
+    if (max_points > 0 && max_points < bars) {
+        bars = max_points;
+    }
+    const uint16_t skip = (header_.day_count - 1) - bars;
+
+#ifndef EMSESP_STANDALONE
+    File f = LittleFS.open(FILE_PATH, "r");
+    if (!f) {
+        emit_today();
+        return true;
+    }
     Sample prev{}, cur{};
     for (uint16_t n = 1; n < header_.day_count; n++) {
+        if (n <= skip) {
+            continue;
+        }
+        uint16_t idx_prev = (header_.day_head + N_DAYS - header_.day_count + (n - 1)) % N_DAYS;
+        uint16_t idx_cur  = (header_.day_head + N_DAYS - header_.day_count + n) % N_DAYS;
+        f.seek(DAY_OFF + idx_prev * SAMPLE_SIZE);
+        if (f.read((uint8_t *)&prev, SAMPLE_SIZE) != SAMPLE_SIZE) {
+            continue;
+        }
+        f.seek(DAY_OFF + idx_cur * SAMPLE_SIZE);
+        if (f.read((uint8_t *)&cur, SAMPLE_SIZE) != SAMPLE_SIZE) {
+            continue;
+        }
+        emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, true);
+    }
+    f.close();
+#else
+    Sample prev{}, cur{};
+    for (uint16_t n = 1; n < header_.day_count; n++) {
+        if (n <= skip) {
+            continue;
+        }
         uint16_t idx_prev = (header_.day_head + N_DAYS - header_.day_count + (n - 1)) % N_DAYS;
         uint16_t idx_cur  = (header_.day_head + N_DAYS - header_.day_count + n) % N_DAYS;
         if (!read_day(idx_prev, prev) || !read_day(idx_cur, cur)) {
             continue;
         }
-        JsonObject pt  = points.add<JsonObject>();
-        pt["i"]        = (int)n;
-        JsonArray vals = pt["v"].to<JsonArray>();
-        uint32_t  cons = 0;
-        uint32_t  supp = 0;
-        for (uint8_t i = 0; i < N_COUNTERS; i++) {
-            const uint32_t d = delta_centi(cur[i], prev[i]);
-            vals.add(centi_to_kwh(d));
-            if (i == COMP_TOTAL || i == BOOST_TOTAL) {
-                cons += d;
-            }
-            if (i == SUPP_TOTAL) {
-                supp = d;
-            }
-        }
-        if (cons > 0) {
-            pt["cop"] = (double)supp / (double)cons;
-        }
+        emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, true);
     }
+#endif
 
-    // append today-so-far
-    Sample now{};
-    if (header_.has_baseline && read_counters(now)) {
-        JsonObject pt  = points.add<JsonObject>();
-        pt["t"]        = "today";
-        JsonArray vals = pt["v"].to<JsonArray>();
-        uint32_t  cons = 0;
-        uint32_t  supp = 0;
-        for (uint8_t i = 0; i < N_COUNTERS; i++) {
-            const uint32_t d = delta_centi(now[i], baseline_[i]);
-            vals.add(centi_to_kwh(d));
-            if (i == COMP_TOTAL || i == BOOST_TOTAL) {
-                cons += d;
-            }
-            if (i == SUPP_TOTAL) {
-                supp = d;
-            }
-        }
-        if (cons > 0) {
-            pt["cop"] = (double)supp / (double)cons;
-        }
-    }
-
+    emit_today();
     return true;
 }
 

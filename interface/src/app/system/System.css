@@ -162,6 +162,12 @@
 }
 
 /* ----- Home: tiles ----- */
+.sys-layout-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
 .sys-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -177,6 +183,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  position: relative;
 }
 .sys-card.dragging {
   opacity: 0.45;
@@ -184,6 +191,25 @@
 .sys-card.drag-over > .sys-tile {
   outline: 2px dashed var(--primary);
   outline-offset: 2px;
+}
+.sys-card-editing > .sys-tile {
+  padding-right: 44px;
+  /* reorder buttons sit outside the tile — block card controls while editing layout */
+  pointer-events: none;
+  user-select: none;
+}
+.sys-card-reorder {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: auto;
+}
+.sys-card-reorder-down {
+  transform: rotate(180deg);
 }
 .sys-tile {
   display: flex;
@@ -442,6 +468,12 @@
   margin: 0;
   font-size: 12px;
   color: var(--text-3);
+}
+.sys-energy-hist-summary {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 500;
 }
 
 /* ----- Override banner ----- */

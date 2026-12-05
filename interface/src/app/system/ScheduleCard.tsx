@@ -1,8 +1,9 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
-import { writeDeviceValue } from 'api/app';
+import { readSwitchProgram, writeDeviceValue } from 'api/app';
 
 import { Button, Dialog, Listbox, toast } from 'components/ui';
+import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { ScheduleBar } from './ScheduleBar';
@@ -15,16 +16,29 @@ import {
   type SwitchDay,
   type SwitchPoint,
   findSwitchItem,
-  parseSwitchDay,
+  isRc300Switchtime,
+  isRc300Thermostat,
+  modeLabel,
   todayCode,
   writePointCmd
 } from './switchtime';
 
-const LEVEL_MODES = ['off', 'eco', 'eco+', 'comfort', 'on'];
+const LEVEL_MODES = ['off', 'eco', 'eco+', 'comfort', 'on'] as const;
 
 export const hasSchedule = (items: readonly SysItem[], tag?: string): boolean => {
-  if (tag) return !!findSwitchItem(items, tag);
-  return items.some((it) => it.key.startsWith('thermostat:hc/switchtime'));
+  // editor is RC300-only (writes 6-point day programs)
+  if (tag) {
+    const item = findSwitchItem(items, tag);
+    return !!item && (isRc300Switchtime(item.dv.v) || isRc300Thermostat(items));
+  }
+  if (!isRc300Thermostat(items)) return false;
+  for (let i = 1; i <= 4; i++) {
+    if (findSwitchItem(items, `hc${i}`)) return true;
+  }
+  return items.some(
+    (it) =>
+      it.key.startsWith('thermostat:hc/switchtime') && isRc300Switchtime(it.dv.v)
+  );
 };
 
 const firstHcTag = (items: readonly SysItem[]): string | undefined => {
@@ -34,6 +48,21 @@ const firstHcTag = (items: readonly SysItem[]): string | undefined => {
   }
   return items.find((it) => it.key.startsWith('thermostat:hc/switchtime'))?.tag;
 };
+
+const hcNumOf = (tag: string | undefined): number | undefined => {
+  if (!tag) return undefined;
+  const m = /^hc(\d+)$/i.exec(tag);
+  return m ? Number(m[1]) : undefined;
+};
+
+const samePoint = (
+  a: SwitchPoint | undefined,
+  b: SwitchPoint | undefined
+): boolean =>
+  !!a &&
+  !!b &&
+  a.minutes === b.minutes &&
+  a.mode.toLowerCase() === b.mode.toLowerCase();
 
 export const ScheduleCard = ({
   items,
@@ -51,21 +80,22 @@ export const ScheduleCard = ({
   drag?: TileDrag | undefined;
 }) => {
   const { LL } = useI18nContext();
+  const { me } = useContext(AuthenticatedContext);
+  const canWrite = me.admin;
   const tag = tagProp ?? firstHcTag(items);
   const item = tag ? findSwitchItem(items, tag) : undefined;
-  const absolute =
-    /absolute|temperature/i.test(
-      str(findItem(items, 'thermostat:hc/switchprogmode', tag)?.dv.v)
-    ) || /\d+\.\d/.test(str(item?.dv.v));
+  const modeAbsolute = /absolute|temperature/i.test(
+    str(findItem(items, 'thermostat:hc/switchprogmode', tag)?.dv.v)
+  );
 
   const [cache, setCache] = useState<Partial<Record<DayCode, SwitchDay>>>({});
-  const [loadingDay, setLoadingDay] = useState<DayCode | null>(null);
+  const [absolute, setAbsolute] = useState(modeAbsolute);
+  const [rc300, setRc300] = useState(true); // firmware flag from /rest/switchProgram
+  const [loading, setLoading] = useState(false);
   const [editDay, setEditDay] = useState<DayCode | null>(null);
   const [draft, setDraft] = useState<SwitchPoint[]>([]);
   const [saving, setSaving] = useState(false);
-
   const today = todayCode();
-  const parsed = useMemo(() => parseSwitchDay(item?.dv.v), [item?.dv.v]);
 
   const dayName = (code: DayCode): string => {
     switch (code) {
@@ -86,50 +116,104 @@ export const ScheduleCard = ({
     }
   };
 
-  useEffect(() => {
-    if (!parsed?.day) return;
-    setCache((prev) => ({ ...prev, [parsed.day!]: parsed }));
-  }, [parsed]);
-
-  const loadDay = useCallback(
-    async (day: DayCode) => {
-      if (!item?.dv.c) return;
-      setLoadingDay(day);
-      try {
-        await writeDeviceValue({ id: item.devId, c: item.dv.c, v: day });
-        await onReload?.();
-      } catch (e) {
-        toast.error(e instanceof Error ? e.message : String(e));
-      } finally {
-        setLoadingDay(null);
+  const loadWeek = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await readSwitchProgram(hcNumOf(tag));
+      if (typeof data.rc300 === 'boolean') setRc300(data.rc300);
+      if (typeof data.absolute === 'boolean') setAbsolute(data.absolute);
+      else setAbsolute(modeAbsolute);
+      const next: Partial<Record<DayCode, SwitchDay>> = {};
+      for (const d of data.days ?? []) {
+        const code = d.day?.toLowerCase();
+        if (!DAY_CODES.includes(code as DayCode)) continue;
+        next[code as DayCode] = {
+          day: code as DayCode,
+          points: (d.points ?? []).map((p) => ({
+            time: p.time,
+            minutes: p.minutes,
+            mode: p.mode,
+            ...(typeof p.no === 'number' ? { no: p.no } : {})
+          })),
+          empty: !!d.empty
+        };
       }
-    },
-    [item, onReload]
-  );
+      setCache(next);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [tag, modeAbsolute]);
 
-  const openEdit = async (day: DayCode) => {
-    if (!cache[day]) await loadDay(day);
+  // also reload when the thermostat publishes a new switchtime (MQTT / poll)
+  const switchValue = item?.dv?.v;
+  useEffect(() => {
+    if (!item || !tag) return;
+    void loadWeek();
+  }, [item?.devId, tag, loadWeek, switchValue]);
+
+  const openEdit = (day: DayCode) => {
+    if (!canWrite || !rc300) return;
     setDraft(
-      (cache[day] ?? parseSwitchDay(item?.dv.v))?.points.map((p) => ({ ...p })) ?? []
+      (cache[day]?.points ?? [])
+        .slice()
+        .sort((a, b) => a.minutes - b.minutes)
+        .map((p) => ({ ...p }))
     );
     setEditDay(day);
   };
 
-  useEffect(() => {
-    if (!editDay) return;
-    const d = cache[editDay];
-    if (d) setDraft(d.points.map((p) => ({ ...p })));
-  }, [editDay, cache]);
+  const validateDraft = (points: SwitchPoint[]): string | null => {
+    const seen = new Set<number>();
+    for (const p of points) {
+      if (!p.time || !/^\d{1,2}:\d{2}$/.test(p.time)) {
+        return LL.SYS_SCHEDULE_INVALID();
+      }
+      if (
+        !Number.isFinite(p.minutes) ||
+        p.minutes < 0 ||
+        p.minutes > 1440 ||
+        p.minutes % 15 !== 0
+      ) {
+        return LL.SYS_SCHEDULE_INVALID();
+      }
+      if (seen.has(p.minutes)) return LL.SYS_SCHEDULE_INVALID();
+      seen.add(p.minutes);
+      if (!String(p.mode ?? '').trim()) return LL.SYS_SCHEDULE_INVALID();
+    }
+    return null;
+  };
 
   const saveEdit = async () => {
-    if (!item?.dv.c || !editDay) return;
+    if (!item?.dv.c || !editDay || !canWrite || !rc300) return;
+    const sorted = draft.slice().sort((a, b) => a.minutes - b.minutes);
+    const invalid = validateDraft(sorted);
+    if (invalid) {
+      toast.error(invalid);
+      return;
+    }
     setSaving(true);
     try {
-      for (let i = 0; i < 6; i++) {
+      // Pack into slots 0..n-1. Compare/clear by raw slot number from the API so a
+      // mid-list gap on the thermostat is wiped (dense index alone left duplicates).
+      const previous = cache[editDay]?.points ?? [];
+      const prevBySlot = new Map<number, SwitchPoint>();
+      for (const p of previous) {
+        if (typeof p.no === 'number' && p.no >= 0 && p.no <= 5) {
+          prevBySlot.set(p.no, p);
+        }
+      }
+
+      for (let slot = 0; slot < 6; slot++) {
+        const next = sorted[slot] ?? null;
+        const prev = prevBySlot.size > 0 ? prevBySlot.get(slot) : previous[slot];
+        if (next && samePoint(next, prev)) continue;
+        if (!next && !prev) continue;
         await writeDeviceValue({
           id: item.devId,
           c: item.dv.c,
-          v: writePointCmd(editDay, i, draft[i] ?? null)
+          v: writePointCmd(editDay, slot, next)
         });
       }
       toast.success(LL.WRITE_CMD_SENT());
@@ -139,6 +223,12 @@ export const ScheduleCard = ({
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setSaving(false);
+      // always refresh — a mid-loop failure can leave the day half-written
+      try {
+        await loadWeek();
+      } catch {
+        /* loadWeek already toasts */
+      }
     }
   };
 
@@ -163,15 +253,15 @@ export const ScheduleCard = ({
                 key={code}
                 type="button"
                 className={`sys-sched-row${isToday ? ' today' : ''}`}
-                onClick={() => void openEdit(code)}
-                disabled={loadingDay === code}
+                onClick={() => openEdit(code)}
+                disabled={(loading && !d) || !canWrite || !rc300}
               >
                 <span className="day">{dayName(code)}</span>
                 {d ? (
                   <ScheduleBar day={d} />
                 ) : (
                   <span className="sys-sched-load">
-                    {loadingDay === code ? '…' : LL.SYS_SCHEDULE_LOAD()}
+                    {loading ? '…' : LL.SYS_SCHEDULE_LOAD()}
                   </span>
                 )}
               </button>
@@ -193,7 +283,7 @@ export const ScheduleCard = ({
             <Button color="neutral" onClick={() => setEditDay(null)}>
               {LL.CANCEL()}
             </Button>
-            <Button onClick={() => void saveEdit()} disabled={saving}>
+            <Button onClick={() => void saveEdit()} disabled={saving || !canWrite}>
               {LL.APPLY_CHANGES(draft.length)}
             </Button>
           </>
@@ -248,7 +338,10 @@ export const ScheduleCard = ({
                     hideLabel
                     label={LL.SYS_SEC_MODE()}
                     value={p.mode}
-                    options={LEVEL_MODES.map((m) => ({ value: m, label: m }))}
+                    options={LEVEL_MODES.map((m) => ({
+                      value: m,
+                      label: modeLabel(m, LL)
+                    }))}
                     onChange={(mode) =>
                       setDraft((prev) =>
                         prev.map((x, j) => (j === i ? { ...x, mode } : x))
@@ -268,14 +361,16 @@ export const ScheduleCard = ({
               <Button
                 color="neutral"
                 onClick={() =>
-                  setDraft((prev) => [
-                    ...prev,
-                    {
-                      time: '06:00',
-                      minutes: 360,
-                      mode: absolute ? '20.0' : 'comfort'
-                    }
-                  ])
+                  setDraft((prev) =>
+                    [
+                      ...prev,
+                      {
+                        time: '06:00',
+                        minutes: 360,
+                        mode: absolute ? '20.0' : 'comfort'
+                      }
+                    ].sort((a, b) => a.minutes - b.minutes)
+                  )
                 }
               >
                 {LL.ADD(0)}

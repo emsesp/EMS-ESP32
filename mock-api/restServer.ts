@@ -1280,6 +1280,7 @@ const EMSESP_DEVICEENTITIES_ENDPOINT2 = REST_ENDPOINT_ROOT + 'deviceEntities/:id
 
 const EMSESP_DASHBOARD_DATA_ENDPOINT = REST_ENDPOINT_ROOT + 'dashboardData';
 const EMSESP_ENERGY_HISTORY_ENDPOINT = REST_ENDPOINT_ROOT + 'energyHistory';
+const EMSESP_SWITCH_PROGRAM_ENDPOINT = REST_ENDPOINT_ROOT + 'switchProgram';
 
 const EMSESP_BOARDPROFILE_ENDPOINT = REST_ENDPOINT_ROOT + 'boardProfile';
 
@@ -3574,6 +3575,7 @@ const emsesp_devicedata_8 = {
     },
     {
       v: 'heating',
+      n: 1,
       u: 0,
       id: '00compressor activity'
     },
@@ -3687,12 +3689,13 @@ const emsesp_devicedata_8 = {
       id: '004-way valve (VR4)'
     },
     {
-      v: 'off',
+      v: 'on',
       u: 0,
       id: '00input 1 state'
     },
     {
-      v: '000000000000000',
+      // inv=0, pv bit set — live PV signal for the schematic
+      v: '000000000100000',
       u: 0,
       id: '00input 1 options',
       c: 'hpin1opt',
@@ -6435,11 +6438,34 @@ router
     return new Response(encoder.encode(dashboardData) as BodyInit, { headers }); // msgpack it
   })
 
-  // GET /rest/energyHistory?period=day|month|year — synthetic local history for the Energy card
+  // GET /rest/switchProgram?hc=1 — all 7 RC300 switch days (read-only, from switchraw_)
+  .get(EMSESP_SWITCH_PROGRAM_ENDPOINT, (request: any) => {
+    const url = new URL(request.url, 'http://localhost');
+    const hc = Number(url.searchParams.get('hc') || '1') || 1;
+    const days = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'].map((day, i) => {
+      const weekday = i < 5;
+      const points = weekday
+        ? [
+            { no: 0, time: '06:00', minutes: 360, mode: 'comfort' },
+            { no: 1, time: '08:00', minutes: 480, mode: 'eco' },
+            { no: 2, time: '17:00', minutes: 1020, mode: 'comfort' },
+            { no: 3, time: '22:00', minutes: 1320, mode: 'eco' }
+          ]
+        : [
+            { no: 0, time: '08:00', minutes: 480, mode: 'comfort' },
+            { no: 1, time: '23:00', minutes: 1380, mode: 'eco' }
+          ];
+      return { day, points, empty: false };
+    });
+    return { hc, tag: `hc${hc}`, rc300: true, absolute: false, days };
+  })
+
+  // GET /rest/energyHistory?period=day|month|year&n=14 — synthetic local history for the Energy card
   .get(EMSESP_ENERGY_HISTORY_ENDPOINT, (request: any) => {
     const url = new URL(request.url, 'http://localhost');
     let period = url.searchParams.get('period') || 'day';
     if (period === 'year') period = 'month';
+    const nParam = Number(url.searchParams.get('n') || '0');
     const counters = [
       'compr_total',
       'boost_total',
@@ -6454,8 +6480,11 @@ router
       'cons_total',
       'meter_total'
     ];
-    const n = period === 'month' ? 12 : 14;
+    const defaultN = period === 'month' ? 12 : 14;
+    const n =
+      nParam > 0 && nParam <= 366 ? Math.min(nParam, defaultN * 2) : defaultN;
     const points = [];
+    const today = new Date();
     for (let i = 1; i <= n; i++) {
       const compr = 8 + ((i * 3) % 7);
       const boost = i % 4 === 0 ? 2 : 0.5;
@@ -6483,16 +6512,51 @@ router
       ];
       const cons = compr + boost;
       const supp = compr + boost + env;
-      const pt: { i: number; v: number[]; cop?: number; t?: string } = {
-        i,
-        v
-      };
+      // synthetic YYYYMMDD: day view = last n calendar days; month view = end of each prior month
+      const when = new Date(today);
+      if (period === 'month') {
+        when.setDate(1);
+        when.setMonth(when.getMonth() - (n - i + 1));
+        when.setMonth(when.getMonth() + 1);
+        when.setDate(0); // last day of that month
+      } else {
+        when.setDate(when.getDate() - (n - i + 1));
+      }
+      const d =
+        when.getFullYear() * 10000 + (when.getMonth() + 1) * 100 + when.getDate();
+      const prevWhen = new Date(when);
+      if (period === 'month') {
+        prevWhen.setDate(0); // last day of previous month
+      } else {
+        prevWhen.setDate(prevWhen.getDate() - 1);
+      }
+      const p =
+        prevWhen.getFullYear() * 10000 +
+        (prevWhen.getMonth() + 1) * 100 +
+        prevWhen.getDate();
+      const pt: {
+        i: number;
+        v: number[];
+        d: number;
+        p: number;
+        cop?: number;
+        t?: string;
+        g?: boolean;
+      } = { i, v, d, p };
       if (cons > 0) pt.cop = Math.round((supp / cons) * 100) / 100;
       points.push(pt);
     }
     if (period === 'day') {
+      const d =
+        today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+      const yest = new Date(today);
+      yest.setDate(yest.getDate() - 1);
+      const p =
+        yest.getFullYear() * 10000 + (yest.getMonth() + 1) * 100 + yest.getDate();
       points.push({
         t: 'today',
+        d,
+        p,
         v: [3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0],
         cop: 3.56
       });

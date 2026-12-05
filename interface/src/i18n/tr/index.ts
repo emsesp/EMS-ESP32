@@ -801,7 +801,9 @@ const tr: Translation = {
   SYS_HOME: 'Ev', // draft, please review
   SYS_HOME_HELP: 'Hızlı bir bakış — kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Sıralamak için sürükleyin', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Sırayı değiştirmek için Dashboard ana sayfasında bir kart başlığını sürükleyin. Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Düzeni düzenle', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Bitti', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Dashboard ana sayfasında Düzeni düzenle’ye dokunun ve sıralamak için okları kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kart sırasını sıfırla', // draft, please review
   SYS_SENSORS_HELP: 'Ağ geçidine bağlı sensörler. Değiştirmek için ana menüdeki Sensörler sayfasını açın.', // draft, please review
   SYS_MENU: 'Sistem menüsü', // draft, please review
@@ -841,15 +843,23 @@ const tr: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Yıl', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Bugün', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'Saat ayarlandıktan sonra ilk gece yarısından itibaren geçmiş oluşur.', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7 günlük COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'Dönem COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Isı pompası', // draft, please review
   SYS_HP_MODE_HEAT: 'İstek üzerine ısıtır', // draft, please review
   SYS_HP_MODE_IDLE: 'Bekleme', // draft, please review
   SYS_HP_ACTIVE: 'Aktif', // draft, please review
   SYS_HP_OFF: 'Kapalı', // draft, please review
   SYS_HP_DEFROST: 'Buz çözme', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Şebeke bloğu', // draft, please review
+  SYS_HP_BLOCKED: 'Engellendi', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Konfor', // draft, please review
   SYS_SCHEDULE: 'Zaman programı', // draft, please review
   SYS_SCHEDULE_LOAD: 'Yüklemek için dokunun', // draft, please review
   SYS_SCHEDULE_HINT: 'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Saatleri kontrol edin: benzersiz 15 dakikalık adımlar.', // draft, please review
   SYS_DAY_MO: 'Pzt', // draft, please review
   SYS_DAY_TU: 'Sal', // draft, please review
   SYS_DAY_WE: 'Çar', // draft, please review
@@ -891,7 +901,7 @@ const tr: Translation = {
   SYS_AWAY_FROM: 'Başlangıç', // draft, please review
   SYS_AWAY_TO: 'Bitiş', // draft, please review
   SYS_AWAY_CLEAR: 'Temizle', // draft, please review
-  SYS_AWAY_HINT: 'Termostata gg.aa.yyyy-gg.aa.yyyy olarak yazılır.', // draft, please review
+  SYS_AWAY_HINT: 'Başlangıç ve bitiş tarihi seçin. Termostat bunları tatil dönemi olarak saklar.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Bitiş tarihi başlangıçla aynı veya sonra olmalıdır.', // draft, please review
   SYS_VACATION: 'Tatil', // draft, please review
   SYS_VACATION_N: 'Tatil {0}', // draft, please review

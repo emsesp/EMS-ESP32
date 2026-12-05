@@ -569,7 +569,15 @@ void switchprog_test() {
     char change[] = "{\"value\":\"mo 1 19:00 eco\"}";
     call_url("/api/thermostat/hc1/switchtime", change);
     hc = call_url("/api/thermostat/hc1/switchtime");
+    TEST_ASSERT_NOT_NULL(strstr(hc, "tu 08:00 comfort, 16:00 eco"));
+    call_url("/api/thermostat/hc1/switchtime", monday);
+    hc = call_url("/api/thermostat/hc1/switchtime");
     TEST_ASSERT_NOT_NULL(strstr(hc, "mo 06:00 comfort, 19:00 eco"));
+
+    char today[] = "{\"value\":\"today\"}";
+    TEST_ASSERT_NULL(strstr(call_url("/api/thermostat/hc1/switchtime", today), "failed"));
+    char write_today[] = "{\"value\":\"today 1 19:00 eco\"}";
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/thermostat/hc1/switchtime", write_today), "failed"));
 
     call_url("/api/thermostat/dhw/switchtime", monday);
     const char * dhw = call_url("/api/thermostat/dhw/switchtime");

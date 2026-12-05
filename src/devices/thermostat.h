@@ -249,6 +249,10 @@ class Thermostat : public EMSdevice {
         uint8_t dhw_num_; // dhw circuit number 0..10
     };
 
+    // read-only week view of the RC300/UI800 switch program from switchraw_
+    // (does not change switchday_ / MQTT). hc_id = -1 picks the first circuit with data.
+    bool switch_program_toJson(JsonObject output, int8_t hc_id = -1) const;
+
   private:
     static uuid::log::Logger logger_;
 

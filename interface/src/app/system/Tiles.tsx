@@ -103,7 +103,7 @@ export const Tile = ({
   );
 };
 
-// starred values that belong on a Home card (Systemübersicht-style)
+// starred values that belong on a Home card (System overview-style)
 export const favsFor = (
   favs: readonly SysItem[],
   match: (i: SysItem) => boolean,
@@ -207,9 +207,14 @@ export const HcTile = ({
   edits,
   to,
   pinned,
-  drag
-}: TileProps & { tag: string }) => {
+  drag,
+  onReload
+}: TileProps & {
+  tag: string;
+  onReload?: (() => Promise<void>) | undefined;
+}) => {
   const { LL } = useI18nContext();
+  const { me } = useContext(AuthenticatedContext);
   const format = useFormat();
   const [stopping, setStopping] = useState(false);
   const f = (key: string) => findItem(items, key, tag);
@@ -222,21 +227,27 @@ export const HcTile = ({
   const today = todayCode();
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  // override is active when the value is above the entity minimum (usually -1 or 0)
+  // RC300: tempautotemp min is −1 (cancel). RC20/RC30/RC35 have min 0, and writing 0 there is
+  // unverified, so only this circuit's own minimum decides (a mixed system has both).
   const autoRange = autoTemp ? rangeOf(autoTemp) : null;
+  const rc300 = (autoRange?.min ?? 0) < 0;
   const autoVal =
     typeof autoTemp?.dv.v === 'number' ? autoTemp.dv.v : Number(str(autoTemp?.dv.v));
   const overrideOn =
-    !!autoTemp && Number.isFinite(autoVal) && autoVal > (autoRange?.min ?? -1);
+    rc300 &&
+    !!autoTemp &&
+    Number.isFinite(autoVal) &&
+    autoVal > (autoRange?.min ?? -1);
   const until =
     schedule?.day === today ? nextPoint(schedule, nowMinutes) : undefined;
+  const canStop = me.admin && !!autoTemp?.dv.c;
   // a mixer on this circuit
   const mixer = ['flowtemphc', 'valvestatus', 'pumpstatus']
     .map((k) => f(`mixer:hc/${k}`))
     .filter((i): i is SysItem => !!i);
 
   const stopOverride = async () => {
-    if (!autoTemp?.dv.c) return;
+    if (!autoTemp?.dv.c || !canStop) return;
     setStopping(true);
     try {
       await writeDeviceValue({
@@ -245,12 +256,16 @@ export const HcTile = ({
         v: autoRange?.min ?? -1
       });
       toast.success(LL.WRITE_CMD_SENT());
+      await onReload?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setStopping(false);
     }
   };
+
+  const overrideTemp =
+    format(autoVal, autoTemp?.dv.u).replace(/\s*°C?$/, '') || String(autoVal);
 
   return (
     <Tile
@@ -268,20 +283,19 @@ export const HcTile = ({
       {overrideOn && (
         <div className="sys-override">
           <span>
-            {LL.SYS_OVERRIDE_UNTIL({
-              temp:
-                format(autoVal, autoTemp?.dv.u).replace(/\s*°C?$/, '') ||
-                String(autoVal),
-              time: until ? until.time : '24:00'
-            })}
+            {until
+              ? LL.SYS_OVERRIDE_UNTIL({ temp: overrideTemp, time: until.time })
+              : `${overrideTemp}°`}
           </span>
-          <Button
-            color="neutral"
-            disabled={stopping}
-            onClick={() => void stopOverride()}
-          >
-            {LL.SYS_OVERRIDE_STOP()}
-          </Button>
+          {canStop && (
+            <Button
+              color="neutral"
+              disabled={stopping}
+              onClick={() => void stopOverride()}
+            >
+              {LL.SYS_OVERRIDE_STOP()}
+            </Button>
+          )}
         </div>
       )}
       <Big item={f('thermostat:hc/currtemp')} />
@@ -600,7 +614,7 @@ const SUMMARIES: Record<string, SummaryDef> = {
     icon: 'heat_pump',
     status: 'heatpump:hpactivity',
     rows: [
-      'heatpump:outdoortemp',
+      'heatpump:curflowtemp',
       'heatpump:rettemp',
       'heatpump:hpcompspd',
       'heatpump:hpcurrpower',

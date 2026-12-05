@@ -18,6 +18,7 @@
 
 #include "emsesp.h"
 #include "../core/energy_history.h"
+#include "../devices/thermostat.h"
 
 #ifndef EMSESP_STANDALONE
 #include <esp_ota_ops.h>
@@ -39,6 +40,11 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
         energyHistory(request);
     });
 
+    // GET /rest/switchProgram?hc=1 — all 7 RC300 switch days from switchraw_ (read-only)
+    securityManager->addEndpoint(server, EMSESP_SWITCH_PROGRAM_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
+        switchProgram(request);
+    });
+
     // POST - generic action handler, handles both GET and POST
     securityManager->addEndpoint(
         server,
@@ -57,14 +63,57 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
     });
 }
 
-// /rest/energyHistory?period=day|month|year
+// /rest/energyHistory?period=day|month|year&n=14
 void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
     const AsyncWebParameter * p      = request->getParam("period");
     const char *              period = (p && p->value().length()) ? p->value().c_str() : "day";
+    uint16_t                  n      = 0;
+    if (const AsyncWebParameter * np = request->getParam("n")) {
+        if (np->value().length()) {
+            const int v = np->value().toInt();
+            if (v > 0 && v <= 366) {
+                n = static_cast<uint16_t>(v);
+            }
+        }
+    }
 
     auto *     response = new PsramAsyncJsonResponse(false);
     JsonObject root     = response->getRoot();
-    EnergyHistory::toJson(root, period);
+    EnergyHistory::toJson(root, period, n);
+    response->setLength();
+    request->send(response);
+}
+
+// /rest/switchProgram?hc=1 — read-only week from thermostat switchraw_ (does not pin switchday_)
+void WebStatusService::switchProgram(AsyncWebServerRequest * request) {
+    int8_t hc_id = -1;
+    if (const AsyncWebParameter * p = request->getParam("hc")) {
+        if (p->value().length()) {
+            const int n = p->value().toInt();
+            if (n >= 1 && n <= 8) {
+                hc_id = static_cast<int8_t>(n);
+            }
+        }
+    }
+
+    auto *     response = new PsramAsyncJsonResponse(false);
+    JsonObject root     = response->getRoot();
+    bool       found    = false;
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (!emsdevice || emsdevice->device_type() != EMSdevice::DeviceType::THERMOSTAT) {
+            continue;
+        }
+        auto * thermostat = static_cast<Thermostat *>(emsdevice.get());
+        if (thermostat->switch_program_toJson(root, hc_id)) {
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        root["hc"]    = 0;
+        root["rc300"] = false;
+        root["days"]  = JsonArray();
+    }
     response->setLength();
     request->send(response);
 }

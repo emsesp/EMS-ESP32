@@ -801,7 +801,9 @@ const it: Translation = {
   SYS_HOME: 'Casa', // draft, please review
   SYS_HOME_HELP: 'Una panoramica rapida — trascina i titoli delle schede per riordinarle. Tutto il resto è nel menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Trascina per riordinare', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Trascina il titolo di una scheda nella home del Dashboard per cambiare l’ordine. I preferiti compaiono anche nella loro scheda. Salvato solo in questo browser.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Modifica layout', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Fatto', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Nella home del Dashboard tocca Modifica layout e usa le frecce per riordinare (o trascina un titolo su desktop). I preferiti compaiono anche nella loro scheda. Salvato solo in questo browser.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Reimposta ordine schede', // draft, please review
   SYS_SENSORS_HELP: 'I sensori collegati al gateway. Per modificarli, apri Sensori nel menu principale.', // draft, please review
   SYS_MENU: 'Menu Sistema', // draft, please review
@@ -841,15 +843,23 @@ const it: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Anno', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Oggi', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: "La cronologia si costruisce dopo la prima mezzanotte una volta impostato l'orologio.", // draft, please review
+  SYS_ENERGY_COP_WEEK: 'COP su 7 giorni {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'COP del periodo {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa di calore', // draft, please review
   SYS_HP_MODE_HEAT: 'Riscalda a richiesta', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review
   SYS_HP_ACTIVE: 'Attivo', // draft, please review
   SYS_HP_OFF: 'Spento', // draft, please review
   SYS_HP_DEFROST: 'Sbrinamento', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Blocco EVU', // draft, please review
+  SYS_HP_BLOCKED: 'Bloccato', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Comfort', // draft, please review
   SYS_SCHEDULE: 'Programma orario', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tocca per caricare', // draft, please review
   SYS_SCHEDULE_HINT: 'Tocca un giorno per vedere o modificare gli orari.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Controlla gli orari: passi unici di 15 minuti.', // draft, please review
   SYS_DAY_MO: 'lun', // draft, please review
   SYS_DAY_TU: 'mar', // draft, please review
   SYS_DAY_WE: 'mer', // draft, please review
@@ -891,7 +901,7 @@ const it: Translation = {
   SYS_AWAY_FROM: 'Dal', // draft, please review
   SYS_AWAY_TO: 'Al', // draft, please review
   SYS_AWAY_CLEAR: 'Cancella', // draft, please review
-  SYS_AWAY_HINT: 'Scritto al termostato come gg.mm.aaaa-gg.mm.aaaa.', // draft, please review
+  SYS_AWAY_HINT: 'Scegli data di inizio e fine. Il termostato le salva come periodo di vacanza.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'La data di fine deve essere uguale o successiva a quella di inizio.', // draft, please review
   SYS_VACATION: 'Vacanza', // draft, please review
   SYS_VACATION_N: 'Vacanza {0}', // draft, please review

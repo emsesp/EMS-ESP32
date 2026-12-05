@@ -801,7 +801,9 @@ const no: Translation = {
   SYS_HOME: 'Hjem', // draft, please review
   SYS_HOME_HELP: 'En rask oversikt — dra korttitler for å endre rekkefølgen. Alt annet er i menyen.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Dra for å endre rekkefølge', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Dra en korttittel på Dashboard-startsiden for å endre rekkefølgen. Favoritter vises også i sitt kort. Lagres bare i denne nettleseren.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Rediger layout', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Ferdig', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'På Dashboard-startsiden, trykk Rediger layout og bruk pilene for å endre rekkefølge (eller dra en tittel på desktop). Favoritter vises også i sitt kort. Lagres bare i denne nettleseren.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Tilbakestill kortrekkefølge', // draft, please review
   SYS_SENSORS_HELP: 'Sensorene som er koblet til gatewayen. Åpne Sensorer i hovedmenyen for å endre dem.', // draft, please review
   SYS_MENU: 'Systemmeny', // draft, please review
@@ -841,15 +843,23 @@ const no: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'År', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'I dag', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'Historikken bygges opp etter første midnatt når klokken er satt.', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7-dagers COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Varmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Varmer ved behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Ventemodus', // draft, please review
   SYS_HP_ACTIVE: 'Aktiv', // draft, please review
   SYS_HP_OFF: 'Av', // draft, please review
   SYS_HP_DEFROST: 'Avriming', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Nettblokkering', // draft, please review
+  SYS_HP_BLOCKED: 'Blokkert', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Tidsprogram', // draft, please review
   SYS_SCHEDULE_LOAD: 'Trykk for å lade', // draft, please review
   SYS_SCHEDULE_HINT: 'Trykk på en dag for å se eller endre brytertider.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Sjekk tidene: unike 15-minutters steg.', // draft, please review
   SYS_DAY_MO: 'man', // draft, please review
   SYS_DAY_TU: 'tir', // draft, please review
   SYS_DAY_WE: 'ons', // draft, please review
@@ -891,7 +901,7 @@ const no: Translation = {
   SYS_AWAY_FROM: 'Fra', // draft, please review
   SYS_AWAY_TO: 'Til', // draft, please review
   SYS_AWAY_CLEAR: 'Tøm', // draft, please review
-  SYS_AWAY_HINT: 'Skrives til termostaten som dd.mm.åååå-dd.mm.åååå.', // draft, please review
+  SYS_AWAY_HINT: 'Velg start- og sluttdato. Termostaten lagrer dem som en ferieperiode.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Sluttdatoen må være på eller etter startdatoen.', // draft, please review
   SYS_VACATION: 'Ferie', // draft, please review
   SYS_VACATION_N: 'Ferie {0}', // draft, please review

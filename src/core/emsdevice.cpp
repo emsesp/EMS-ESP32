@@ -1232,6 +1232,7 @@ void EMSdevice::generate_values_web(JsonObject output, const bool is_dashboard) 
             // handle ENUMs
             else if ((dv.type == DeviceValueType::ENUM) && (*(uint8_t *)(dv.value_p) < dv.options_size)) {
                 obj["v"] = Helpers::translated_word(dv.options[*(uint8_t *)(dv.value_p)]);
+                obj["n"] = *(uint8_t *)(dv.value_p); // raw index, the text in v is translated
             }
 
             // handle numbers

@@ -1,4 +1,6 @@
-import { type SwitchDay, modeColor, segmentsOf } from './switchtime';
+import { useI18nContext } from 'i18n/i18n-react';
+
+import { type SwitchDay, modeColor, modeLabel, segmentsOf } from './switchtime';
 
 // Horizontal 0–24 h bar of a day's switch program. Optional now-marker and labels.
 
@@ -13,6 +15,7 @@ export const ScheduleBar = ({
   tall?: boolean | undefined;
   showLabels?: boolean | undefined;
 }) => {
+  const { LL } = useI18nContext();
   const segs = segmentsOf(day);
   return (
     <div className={tall ? 'sys-sched-bar tall' : 'sys-sched-bar'}>
@@ -20,20 +23,23 @@ export const ScheduleBar = ({
         {segs.length === 0 ? (
           <div className="sys-sched-seg empty" style={{ left: 0, width: '100%' }} />
         ) : (
-          segs.map((s, i) => (
-            <div
-              key={`${s.start}-${i}`}
-              className="sys-sched-seg"
-              style={{
-                left: `${(s.start / 1440) * 100}%`,
-                width: `${((s.end - s.start) / 1440) * 100}%`,
-                background: modeColor(s.mode)
-              }}
-              title={`${s.mode}`}
-            >
-              {showLabels && s.end - s.start >= 90 && <span>{s.mode}</span>}
-            </div>
-          ))
+          segs.map((s, i) => {
+            const label = modeLabel(s.mode, LL);
+            return (
+              <div
+                key={`${s.start}-${i}`}
+                className="sys-sched-seg"
+                style={{
+                  left: `${(s.start / 1440) * 100}%`,
+                  width: `${((s.end - s.start) / 1440) * 100}%`,
+                  background: modeColor(s.mode)
+                }}
+                title={label}
+              >
+                {showLabels && s.end - s.start >= 90 && <span>{label}</span>}
+              </div>
+            );
+          })
         )}
         {nowMinutes !== undefined && (
           <div

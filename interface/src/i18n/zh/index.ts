@@ -801,7 +801,9 @@ const zh: Translation = {
   SYS_HOME: '主页', // draft, please review
   SYS_HOME_HELP: '快速概览 — 拖动卡片标题即可重新排序。其他内容请见菜单。', // draft, please review
   SYS_DASHBOARD_DRAG: '拖动以重新排序', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: '在仪表盘主页拖动卡片标题可更改顺序。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: '编辑布局', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: '完成', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: '在仪表盘主页点“编辑布局”，用箭头调整卡片顺序（电脑上也可拖动标题）。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: '重置卡片顺序', // draft, please review
   SYS_SENSORS_HELP: '连接到网关的传感器。如需更改，请在主菜单中打开“传感器”。', // draft, please review
   SYS_MENU: '系统菜单', // draft, please review
@@ -841,15 +843,23 @@ const zh: Translation = {
   SYS_ENERGY_HISTORY_YEAR: '年', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: '今天', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: '在时钟设置完成后，从第一个午夜起开始累积历史。', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7 日能效比 {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: '时段能效比 {0}', // draft, please review
   SYS_HP_OVERVIEW: '热泵', // draft, please review
   SYS_HP_MODE_HEAT: '按需供暖', // draft, please review
   SYS_HP_MODE_IDLE: '待机', // draft, please review
   SYS_HP_ACTIVE: '运行', // draft, please review
   SYS_HP_OFF: '关闭', // draft, please review
   SYS_HP_DEFROST: '除霜', // draft, please review
+  SYS_HP_UTILITY_BLOCK: '电网封锁', // draft, please review
+  SYS_HP_BLOCKED: '已封锁', // draft, please review
+  SYS_SCHED_MODE_ECO: '节能', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: '节能+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: '舒适', // draft, please review
   SYS_SCHEDULE: '时间程序', // draft, please review
   SYS_SCHEDULE_LOAD: '点按加载', // draft, please review
   SYS_SCHEDULE_HINT: '点按某天以查看或编辑切换时间。', // draft, please review
+  SYS_SCHEDULE_INVALID: '请检查时间：使用唯一的 15 分钟步长。', // draft, please review
   SYS_DAY_MO: '一', // draft, please review
   SYS_DAY_TU: '二', // draft, please review
   SYS_DAY_WE: '三', // draft, please review
@@ -891,7 +901,7 @@ const zh: Translation = {
   SYS_AWAY_FROM: '开始', // draft, please review
   SYS_AWAY_TO: '结束', // draft, please review
   SYS_AWAY_CLEAR: '清除', // draft, please review
-  SYS_AWAY_HINT: '以 dd.mm.yyyy-dd.mm.yyyy 写入温控器。', // draft, please review
+  SYS_AWAY_HINT: '选择开始和结束日期。恒温器会将其存为假期时段。', // draft, please review
   SYS_AWAY_DATE_ORDER: '结束日期必须不早于开始日期。', // draft, please review
   SYS_VACATION: '假期', // draft, please review
   SYS_VACATION_N: '假期 {0}', // draft, please review

@@ -9,8 +9,8 @@ import { useFormat } from './ValueRow';
 import { findItem, str } from './model';
 import type { SysItem } from './model';
 
-// Heat-pump system overview: a simple house schematic driven by live boiler:hp* values,
-// plus a 2-column status grid. Own artwork — not a copy of Buderus illustrations.
+// Heat-pump system overview: a simple house schematic driven by live boiler:hp* /
+// heatpump:* values, plus a 2-column status grid. Own artwork — not a copy of Buderus.
 
 const ON = new Set([
   'on',
@@ -44,8 +44,105 @@ const num = (item: SysItem | undefined): string => {
   return '–';
 };
 
+/** Prefer boiler: keys, fall back to heatpump: (HM200 / HP module). */
+const hpItem = (items: readonly SysItem[], short: string): SysItem | undefined =>
+  findItem(items, `boiler:${short}`) ?? findItem(items, `heatpump:${short}`);
+
 export const hasHpSchematic = (items: readonly SysItem[]): boolean =>
-  !!(findItem(items, 'boiler:hpcompon') ?? findItem(items, 'boiler:hpactivity'));
+  !!(
+    hpItem(items, 'hpcompon') ??
+    hpItem(items, 'hpactivity') ??
+    hpItem(items, 'hpcompspd')
+  );
+
+// hpin1–3 options: <inv>[<evu1><evu2><evu3><comp><aux><cool><heat><dhw><pv>…]
+// hpin4 options:   <inv>[<comp><aux><cool><heat><dhw><pv>…]
+const inputRole = (
+  opt: string | undefined,
+  which: 1 | 2 | 3 | 4
+): 'pv' | 'evu' | 'other' | null => {
+  if (!opt || opt.length < 2) return null;
+  if (which === 4) {
+    if (opt[6] === '1') return 'pv';
+    return 'other';
+  }
+  if (opt[9] === '1') return 'pv';
+  if (opt[1] === '1' || opt[2] === '1' || opt[3] === '1') return 'evu';
+  return 'other';
+};
+
+/** Live PV / SG-ready / utility-block from configured digital inputs (all 4, with inv). */
+const inputSignals = (
+  items: readonly SysItem[]
+): { pvOn: boolean; evuOn: boolean; hasPv: boolean; hasEvu: boolean } => {
+  let pvOn = false;
+  let evuOn = false;
+  let hasPv = false;
+  let hasEvu = false;
+  for (let n = 1; n <= 4; n++) {
+    const state = findItem(items, `boiler:hpin${n}`);
+    const opt = str(findItem(items, `boiler:hpin${n}opt`)?.dv.v);
+    const role = inputRole(opt, n as 1 | 2 | 3 | 4);
+    if (!role || role === 'other' || !state) continue;
+    const inverted = opt[0] === '1';
+    const active = inverted ? !isOn(state) : isOn(state);
+    if (role === 'pv') {
+      hasPv = true;
+      if (active) pvOn = true;
+    } else {
+      hasEvu = true;
+      if (active) evuOn = true;
+    }
+  }
+  return { pvOn, evuOn, hasPv, hasEvu };
+};
+
+// boiler enum_hpactivity (8): off heating cooling hot_water pool pool_heating defrost alarm
+// heatpump enum_hpactivity1 (5): off heating hot_water defrost alarm
+type HpAct =
+  | 'off'
+  | 'heating'
+  | 'cooling'
+  | 'hot_water'
+  | 'pool'
+  | 'pool_heating'
+  | 'defrost'
+  | 'alarm'
+  | 'unknown';
+
+const HP_ACT_8: readonly HpAct[] = [
+  'off',
+  'heating',
+  'cooling',
+  'hot_water',
+  'pool',
+  'pool_heating',
+  'defrost',
+  'alarm'
+];
+const HP_ACT_5: readonly HpAct[] = [
+  'off',
+  'heating',
+  'hot_water',
+  'defrost',
+  'alarm'
+];
+
+/** Map hpactivity by option index (works for any UI language / index enum format). */
+const activityKind = (activity: SysItem | undefined): HpAct => {
+  if (!activity) return 'unknown';
+  const { n, v, l } = activity.dv;
+  let idx = -1;
+  if (typeof n === 'number' && Number.isFinite(n)) {
+    idx = Math.trunc(n);
+  } else if (l?.length) {
+    idx = l.indexOf(str(v).trim());
+  }
+  if (idx < 0) return 'unknown';
+  // boiler uses enum_hpactivity (8 options), the heatpump module enum_hpactivity1 (5)
+  const table = activity.devType === 'heatpump' ? HP_ACT_5 : HP_ACT_8;
+  return table[idx] ?? 'unknown';
+};
 
 const TileStat = ({
   label,
@@ -68,6 +165,7 @@ const HouseSvg = ({
   boosterOn,
   dhw,
   pvOn,
+  blocked,
   heatingOn,
   supply,
   ret,
@@ -78,6 +176,7 @@ const HouseSvg = ({
   boosterOn: boolean;
   dhw: boolean;
   pvOn: boolean;
+  blocked: boolean;
   heatingOn: boolean;
   supply: string;
   ret: string;
@@ -120,17 +219,34 @@ const HouseSvg = ({
         height="40"
         rx="3"
         fill="var(--paper)"
-        stroke="var(--border)"
+        stroke={blocked ? 'var(--warning)' : 'var(--border)'}
+        strokeWidth={blocked ? 2 : 1}
       />
       <circle
         cx="20"
         cy="20"
         r="10"
         fill="none"
-        stroke={compressorOn ? 'var(--primary)' : 'var(--text-3)'}
+        stroke={
+          blocked
+            ? 'var(--warning)'
+            : compressorOn
+              ? 'var(--primary)'
+              : 'var(--text-3)'
+        }
         strokeWidth="2"
-        className={compressorOn ? 'sys-hp-spin' : undefined}
+        className={compressorOn && !blocked ? 'sys-hp-spin' : undefined}
       />
+      {blocked && (
+        <line
+          x1="8"
+          y1="8"
+          x2="32"
+          y2="32"
+          stroke="var(--warning)"
+          strokeWidth="2"
+        />
+      )}
       <text x="20" y="52" textAnchor="middle" className="sys-hp-lbl">
         {outdoor}°
       </text>
@@ -194,25 +310,54 @@ export const HpSchematic = ({
 }) => {
   const { LL } = useI18nContext();
   const format = useFormat();
-  const f = (key: string) => findItem(items, key);
+  const boilerLabel =
+    items.find((i) => i.devType === 'boiler')?.typeName ??
+    items.find((i) => i.devType === 'heatpump')?.typeName ??
+    LL.SYS_HP_OVERVIEW();
 
-  const activity = f('boiler:hpactivity');
-  const compressor = f('boiler:hpcompon');
-  const booster = f('boiler:auxheaterstatus');
-  const valve = f('boiler:hpswitchvalve');
-  const pump = f('boiler:heatingpump');
-  const pv = f('boiler:pvraiseheat') ?? f('thermostat:pvraiseheat');
-  const defrost = f('boiler:hpdefrostpossible');
-  const supply = f('boiler:hptc1') ?? f('boiler:curflowtemp');
-  const ret = f('boiler:hptc0') ?? f('boiler:rettemp');
-  const outdoor = f('boiler:outdoortemp') ?? f('boiler:hptl2');
-  const dhwTemp = f('boiler:dhw/curtemp');
+  const activity = hpItem(items, 'hpactivity');
+  const kind = activityKind(activity);
+  const compressor = hpItem(items, 'hpcompon');
+  const booster = hpItem(items, 'auxheaterstatus');
+  const pump =
+    hpItem(items, 'heatingpump') ?? findItem(items, 'heatpump:heatingpumpmod');
+  const supply =
+    hpItem(items, 'hptc1') ??
+    findItem(items, 'boiler:curflowtemp') ??
+    findItem(items, 'heatpump:curflowtemp');
+  const ret =
+    hpItem(items, 'hptc0') ??
+    findItem(items, 'boiler:rettemp') ??
+    findItem(items, 'heatpump:rettemp');
+  const outdoor =
+    findItem(items, 'boiler:outdoortemp') ??
+    hpItem(items, 'hptl2') ??
+    findItem(items, 'heatpump:hptl2');
+  const dhwTemp = findItem(items, 'boiler:dhw/curtemp');
 
-  const compressorOn = isOn(compressor);
+  const running =
+    kind === 'heating' ||
+    kind === 'cooling' ||
+    kind === 'hot_water' ||
+    kind === 'pool' ||
+    kind === 'pool_heating' ||
+    kind === 'defrost';
+  const compressorOn = isOn(compressor) || running;
   const boosterOn = isOn(booster);
-  const dhw = isOn(valve); // switch valve on → DHW on most EMS plus HPs
-  const heatingOn = isOn(pump) || compressorOn;
-  const pvOn = isOn(pv) || (typeof pv?.dv.v === 'number' && pv.dv.v > 0);
+  // prefer hpactivity for heating vs DHW; fall back to the switch valve
+  const dhw =
+    kind === 'hot_water' ||
+    (kind === 'unknown' && !activity && isOn(hpItem(items, 'hpswitchvalve')));
+  const heatingOn =
+    kind === 'heating' ||
+    kind === 'pool' ||
+    kind === 'pool_heating' ||
+    (kind === 'unknown' && !activity && (isOn(pump) || compressorOn));
+  const defrosting = kind === 'defrost';
+
+  const signal = inputSignals(items);
+  const pvOn = signal.pvOn;
+  const evuOn = signal.evuOn;
 
   const modeText = activity
     ? `${activity.label}: ${format(activity.dv.v, activity.dv.u)}`
@@ -222,20 +367,33 @@ export const HpSchematic = ({
 
   const stateOf = (on: boolean): StatusState => (on ? 'warn' : 'off');
 
+  // utility block takes priority over PV in the status row
+  const inputLabel =
+    evuOn || (signal.hasEvu && !signal.hasPv)
+      ? LL.SYS_HP_UTILITY_BLOCK()
+      : LL.SYS_ENERGY_SOLAR();
+  const inputValue = evuOn
+    ? LL.SYS_HP_BLOCKED()
+    : pvOn
+      ? LL.SYS_HP_ACTIVE()
+      : LL.SYS_HP_OFF();
+  const inputActive = evuOn || pvOn;
+
   return (
     <Tile
       icon="heat_pump"
       title={LL.SYS_HP_OVERVIEW()}
-      link={to ? { to, label: LL.SYS_ENERGY() } : undefined}
+      link={to ? { to, label: boilerLabel } : undefined}
       sub={modeText}
       pinned={pinned}
       drag={drag}
     >
       <HouseSvg
-        compressorOn={compressorOn}
+        compressorOn={compressorOn && !defrosting && !evuOn}
         boosterOn={boosterOn}
         dhw={dhw}
         pvOn={pvOn}
+        blocked={evuOn}
         heatingOn={heatingOn}
         supply={num(supply)}
         ret={num(ret)}
@@ -245,7 +403,7 @@ export const HpSchematic = ({
       <div className="sys-hp-stats">
         <TileStat
           label={LL.SYS_ENERGY_COMPRESSOR()}
-          state={stateOf(compressorOn)}
+          state={stateOf(compressorOn && !defrosting && !evuOn)}
           value={compressor ? format(compressor.dv.v, compressor.dv.u) || '–' : '–'}
         />
         <TileStat
@@ -254,19 +412,13 @@ export const HpSchematic = ({
           value={booster ? format(booster.dv.v, booster.dv.u) || '–' : '–'}
         />
         <TileStat
-          label={LL.SYS_ENERGY_SOLAR()}
-          state={stateOf(pvOn)}
-          value={
-            pvOn
-              ? LL.SYS_HP_ACTIVE()
-              : pv
-                ? format(pv.dv.v, pv.dv.u) || LL.SYS_HP_OFF()
-                : LL.SYS_HP_OFF()
-          }
+          label={inputLabel}
+          state={stateOf(inputActive)}
+          value={inputValue}
         />
         <TileStat
           label={LL.SYS_GROUP_HEATING()}
-          state={stateOf(heatingOn && !dhw)}
+          state={stateOf(heatingOn && !dhw && !defrosting)}
           value={
             dhw ? LL.SYS_DHW() : heatingOn ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()
           }
@@ -276,11 +428,11 @@ export const HpSchematic = ({
           state={stateOf(dhw)}
           value={dhw ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
         />
-        {defrost && (
+        {activity && (
           <TileStat
             label={LL.SYS_HP_DEFROST()}
-            state={isOn(defrost) ? 'warn' : 'off'}
-            value={format(defrost.dv.v, defrost.dv.u) || '–'}
+            state={defrosting ? 'warn' : 'off'}
+            value={defrosting ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
           />
         )}
       </div>

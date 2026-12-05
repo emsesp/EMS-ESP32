@@ -801,7 +801,9 @@ const hu: Translation = {
   SYS_HOME: 'Főoldal', // draft, please review
   SYS_HOME_HELP: 'Gyors áttekintés — a kártyacímek húzásával rendezheti át. Minden más a menüben van.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Húzza az átrendezéshez', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Húzza a kártya címét a Dashboard kezdőoldalán a sorrend módosításához. A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Elrendezés szerkesztése', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Kész', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'A Dashboard kezdőoldalon koppintson az Elrendezés szerkesztése gombra, és a nyilakkal rendezze át (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kártyasorrend visszaállítása', // draft, please review
   SYS_SENSORS_HELP: 'Az átjáróra csatlakoztatott érzékelők. Módosításukhoz nyisd meg az Érzékelők oldalt a főmenüben.', // draft, please review
   SYS_MENU: 'Rendszer menü', // draft, please review
@@ -841,15 +843,23 @@ const hu: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Év', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Ma', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'Az előzmények az első éjfél után épülnek fel, ha az óra be van állítva.', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7 napos COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'Időszak COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review
   SYS_HP_MODE_HEAT: 'Igény szerint fűt', // draft, please review
   SYS_HP_MODE_IDLE: 'Készenlét', // draft, please review
   SYS_HP_ACTIVE: 'Aktív', // draft, please review
   SYS_HP_OFF: 'Ki', // draft, please review
   SYS_HP_DEFROST: 'Leolvasztás', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'EVU tiltás', // draft, please review
+  SYS_HP_BLOCKED: 'Blokkolva', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Időprogram', // draft, please review
   SYS_SCHEDULE_LOAD: 'Érintsd meg a betöltéshez', // draft, please review
   SYS_SCHEDULE_HINT: 'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Ellenőrizze az időket: egyedi 15 perces lépések.', // draft, please review
   SYS_DAY_MO: 'H', // draft, please review
   SYS_DAY_TU: 'K', // draft, please review
   SYS_DAY_WE: 'Sze', // draft, please review
@@ -891,7 +901,7 @@ const hu: Translation = {
   SYS_AWAY_FROM: 'Tól', // draft, please review
   SYS_AWAY_TO: 'Ig', // draft, please review
   SYS_AWAY_CLEAR: 'Törlés', // draft, please review
-  SYS_AWAY_HINT: 'dd.mm.éééé-dd.mm.éééé formában íródik a termosztátra.', // draft, please review
+  SYS_AWAY_HINT: 'Válasszon kezdő- és végdátumot. A termosztát ünnepi időszakként tárolja.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'A befejezés dátuma a kezdéssel egyező vagy későbbi legyen.', // draft, please review
   SYS_VACATION: 'Szabadság', // draft, please review
   SYS_VACATION_N: 'Szabadság {0}', // draft, please review

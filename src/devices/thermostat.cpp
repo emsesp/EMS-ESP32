@@ -1448,6 +1448,87 @@ bool Thermostat::store_switchraw(uint8_t * raw, const std::shared_ptr<const Tele
     return true;
 }
 
+// all 7 days from switchraw_ for the Home schedule card — no EMS write, no switchday_ change
+bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
+    if (!isRC300()) {
+        return false;
+    }
+
+    std::shared_ptr<HeatingCircuit> hc;
+    for (const auto & heating_circuit : heating_circuits_) {
+        if (!heating_circuit || !heating_circuit->is_active() || heating_circuit->switch_type_ == 0) {
+            continue;
+        }
+        if (hc_id < 0 || heating_circuit->hc_num() == static_cast<uint8_t>(hc_id)) {
+            hc = heating_circuit;
+            break;
+        }
+    }
+
+    if (!hc) {
+        return false;
+    }
+
+    char tag[8];
+    snprintf(tag, sizeof(tag), "hc%u", hc->hc_num());
+    output["hc"]       = hc->hc_num();
+    output["tag"]      = tag;
+    output["rc300"]    = true; // firmware model flag — UI must not guess from the device name
+    output["absolute"] = hc->switch_absolute_;
+
+    JsonArray days = output["days"].to<JsonArray>();
+    for (uint8_t day = 0; day < 7; day++) {
+        const uint8_t * p        = hc->switchraw_ + (day * 12);
+        bool            received = false;
+        for (uint8_t i = 0; i < 6; i++) {
+            if (p[(i * 2) + 1] != 0xFE) {
+                received = true;
+                break;
+            }
+        }
+
+        JsonObject dobj = days.add<JsonObject>();
+        dobj["day"]     = FL_(enum_dayOfWeek)[day][0];
+        JsonArray pts   = dobj["points"].to<JsonArray>();
+        bool      any   = false;
+
+        if (received) {
+            for (uint8_t i = 0; i < 6; i++) {
+                uint8_t mode = p[i * 2];
+                uint8_t tim  = p[(i * 2) + 1];
+                if (tim == 0xFE || tim == 0xFF || tim > 0x60) {
+                    continue;
+                }
+
+                char mode_str[12];
+                if (hc->switch_absolute_) {
+                    snprintf(mode_str, sizeof(mode_str), "%d.%d", mode / 2, (mode & 1) ? 5 : 0);
+                } else if (mode == 0xFF) {
+                    strlcpy(mode_str, FL_(on)[0], sizeof(mode_str));
+                } else if (mode <= 3) {
+                    strlcpy(mode_str, FL_(enum_switchlevel)[mode][0], sizeof(mode_str));
+                } else {
+                    snprintf(mode_str, sizeof(mode_str), "%02X", mode);
+                }
+
+                const uint16_t minutes = static_cast<uint16_t>(tim) * 15;
+                JsonObject     pt      = pts.add<JsonObject>();
+                char           time_str[6];
+                snprintf(time_str, sizeof(time_str), "%02u:%02u", minutes / 60, minutes % 60);
+                pt["no"]      = i; // raw slot 0–5 (gaps possible — editor must write/clear by slot)
+                pt["time"]    = time_str;
+                pt["minutes"] = minutes;
+                pt["mode"]    = mode_str;
+                any           = true;
+            }
+        }
+
+        dobj["empty"] = !any;
+    }
+
+    return true;
+}
+
 // one day, short enough for the 55-character value shown in the API, Web UI and MQTT
 bool Thermostat::render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute) const {
     if (out == nullptr || len < 12 || day > 6) {
@@ -1501,8 +1582,13 @@ bool Thermostat::render_switchday(char * out, size_t len, const uint8_t * raw, u
             nf += snprintf(full + nf, sizeof(full) - nf, "%s%02d:%02d %s", any ? ", " : " ", tim / 4, (tim % 4) * 15, mode_full);
         }
 
-        if (nc + 12 < sizeof(compact)) {
-            nc += snprintf(compact + nc, sizeof(compact) - nc, " %02d:%02d%s", tim / 4, (tim % 4) * 15, mode_short);
+        if (nc + 14 < sizeof(compact)) {
+            // absolute form uses '=' so "06:0021.5" is unambiguous ("06:00=21.5")
+            if (absolute) {
+                nc += snprintf(compact + nc, sizeof(compact) - nc, " %02d:%02d=%s", tim / 4, (tim % 4) * 15, mode_short);
+            } else {
+                nc += snprintf(compact + nc, sizeof(compact) - nc, " %02d:%02d%s", tim / 4, (tim % 4) * 15, mode_short);
+            }
         }
 
         any = true;
@@ -4682,8 +4768,14 @@ bool Thermostat::parse_switch_day(const char * s, uint8_t & day) const {
         return false;
     }
 
-    if (s[1] == '\0' && s[0] >= '0' && s[0] <= '6') {
+    // 7 / "today" follows the clock
+    if (s[1] == '\0' && s[0] >= '0' && s[0] <= '7') {
         day = s[0] - '0';
+        return true;
+    }
+
+    if (!strcmp(s, "today")) {
+        day = 7;
         return true;
     }
 
@@ -4826,11 +4918,14 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
     }
 
     if (write) {
+        if (day > 6) {
+            return false; // a point is written to a weekday, not "today"
+        }
+        // keep day_sel: writing a point must not change the day shown in switchtime1
         uint8_t data[2] = {clear ? static_cast<uint8_t>(0x03) : mode, clear ? static_cast<uint8_t>(0xFF) : tim};
         uint8_t offset  = static_cast<uint8_t>((day * 12) + (no * 2));
         raw[offset]     = data[0];
         raw[offset + 1] = data[1];
-        day_sel         = day;
         write_command(type_id, offset, data, 2, type_id);
     } else if (value[0] != '\0') {
         day_sel = day;

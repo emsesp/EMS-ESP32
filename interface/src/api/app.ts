@@ -216,6 +216,12 @@ export type EnergyHistoryPeriod = 'day' | 'month' | 'year';
 export interface EnergyHistoryPoint {
   i?: number;
   t?: string;
+  /** YYYYMMDD of the completed day (or today) */
+  d?: number;
+  /** YYYYMMDD of the previous sample (baseline for Today) — for gap detection */
+  p?: number;
+  /** true when the bar spans more than one calendar day */
+  g?: boolean;
   v: number[];
   cop?: number;
 }
@@ -227,7 +233,34 @@ export interface EnergyHistory {
   months?: number;
   points: EnergyHistoryPoint[];
 }
-export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day') =>
+export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day', n?: number) =>
   alovaInstance.Get<EnergyHistory>('/rest/energyHistory', {
-    params: { period }
+    params: n !== undefined ? { period, n } : { period }
   });
+
+/** RC300/UI800 switch program — all 7 days from switchraw_ (read-only, no MQTT side-effect) */
+export interface SwitchProgramPoint {
+  time: string;
+  minutes: number;
+  mode: string;
+  /** Raw RC300 slot 0–5 (gaps possible when a mid-slot is unused) */
+  no?: number;
+}
+export interface SwitchProgramDay {
+  day: string;
+  points: SwitchProgramPoint[];
+  empty: boolean;
+}
+export interface SwitchProgram {
+  hc: number;
+  tag?: string;
+  /** true when the thermostat is an RC300-family model (firmware isRC300()) */
+  rc300?: boolean;
+  absolute?: boolean;
+  days: SwitchProgramDay[];
+}
+export const readSwitchProgram = (hc?: number) =>
+  alovaInstance.Get<SwitchProgram>(
+    '/rest/switchProgram',
+    hc !== undefined ? { params: { hc } } : {}
+  );

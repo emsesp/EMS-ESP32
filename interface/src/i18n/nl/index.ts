@@ -801,7 +801,9 @@ const nl: Translation = {
   SYS_HOME: 'Thuis', // draft, please review
   SYS_HOME_HELP: 'Een snel overzicht — sleep kaarttitels om te herschikken. Al het andere vind je in het menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Slepen om te ordenen', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Sleep een kaarttitel op het Dashboard-startscherm om de volgorde te wijzigen. Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', // draft, please review
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bewerken', // draft, please review
+  SYS_DASHBOARD_DONE_LAYOUT: 'Klaar', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Tik op het Dashboard-startscherm op Layout bewerken en gebruik de pijlen om te ordenen (of sleep een titel op desktop). Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kaartvolgorde resetten', // draft, please review
   SYS_SENSORS_HELP: 'De sensoren die op de gateway zijn aangesloten. Om ze te wijzigen, open Sensoren in het hoofdmenu.', // draft, please review
   SYS_MENU: 'Systeemmenu', // draft, please review
@@ -841,15 +843,23 @@ const nl: Translation = {
   SYS_ENERGY_HISTORY_YEAR: 'Jaar', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Vandaag', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'Geschiedenis wordt opgebouwd na de eerste middernacht zodra de klok is gezet.', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7-dagen COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Warmtepomp', // draft, please review
   SYS_HP_MODE_HEAT: 'Verwarmt op aanvraag', // draft, please review
   SYS_HP_MODE_IDLE: 'Stand-by', // draft, please review
   SYS_HP_ACTIVE: 'Actief', // draft, please review
   SYS_HP_OFF: 'Uit', // draft, please review
   SYS_HP_DEFROST: 'Ontdooien', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Nutsblokkade', // draft, please review
+  SYS_HP_BLOCKED: 'Geblokkeerd', // draft, please review
+  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
+  SYS_SCHED_MODE_COMFORT: 'Comfort', // draft, please review
   SYS_SCHEDULE: 'Tijdprogramma', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tik om te laden', // draft, please review
   SYS_SCHEDULE_HINT: 'Tik op een dag om de schakeltijden te bekijken of te wijzigen.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Controleer tijden: unieke stappen van 15 minuten.', // draft, please review
   SYS_DAY_MO: 'ma', // draft, please review
   SYS_DAY_TU: 'di', // draft, please review
   SYS_DAY_WE: 'wo', // draft, please review
@@ -891,7 +901,7 @@ const nl: Translation = {
   SYS_AWAY_FROM: 'Van', // draft, please review
   SYS_AWAY_TO: 'Tot', // draft, please review
   SYS_AWAY_CLEAR: 'Wissen', // draft, please review
-  SYS_AWAY_HINT: 'Wordt als dd.mm.yyyy-dd.mm.yyyy naar de thermostaat geschreven.', // draft, please review
+  SYS_AWAY_HINT: 'Kies een begin- en einddatum. De thermostaat bewaart ze als vakantieperiode.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'De einddatum moet op of na de startdatum liggen.', // draft, please review
   SYS_VACATION: 'Vakantie', // draft, please review
   SYS_VACATION_N: 'Vakantie {0}', // draft, please review
