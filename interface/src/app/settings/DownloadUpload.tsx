@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useBlocker } from 'react-router';
+import { Link, useBlocker } from 'react-router';
 
 import * as SystemApi from 'api/system';
 import { API, callAction } from 'api/app';
@@ -15,6 +15,7 @@ import {
   installPackFile,
   isPackFile
 } from 'app/system/faultPacks';
+import type { UnbrandedDevice } from 'app/system/faultPacks';
 import BlockNavigation from 'components/routing/BlockNavigation';
 import {
   Button,
@@ -45,6 +46,8 @@ const DownloadUpload = () => {
   const [includeSecrets, setIncludeSecrets] = useState(false);
   const [heatingBackup, setHeatingBackup] = useState(false);
   const [restarting, setRestarting] = useState(false);
+  // a device without a brand that kept a pack from being installed, with a link to set its brand
+  const [unbranded, setUnbranded] = useState<UnbrandedDevice>();
 
   const { send: sendExportData } = useRequest(
     (type: string, secrets = false) =>
@@ -106,15 +109,22 @@ const DownloadUpload = () => {
   // a fault code pack is stored on the gateway, without a restart
   const uploadPack = async (file: File) => {
     if (!(await confirmPassword())) return;
+    setUnbranded(undefined);
     try {
       await installPackFile(file);
       toast.success(LL.SYS_FAULT_PACK_INSTALLED());
     } catch (error) {
-      toast.error(
-        error instanceof NoDeviceForPackError
-          ? LL.SYS_FAULT_PACK_NO_DEVICE(brandName(error.brand))
-          : (error as Error).message
-      );
+      if (error instanceof NoDeviceForPackError) {
+        const device = error.unbranded[0];
+        setUnbranded(device);
+        toast.error(
+          device
+            ? LL.SYS_FAULT_PACK_NO_BRAND(device.name)
+            : LL.SYS_FAULT_PACK_NO_DEVICE(brandName(error.brand))
+        );
+      } else {
+        toast.error((error as Error).message);
+      }
     }
   };
 
@@ -188,6 +198,14 @@ const DownloadUpload = () => {
             onUpload={(file) => void uploadPack(file)}
           />
         </div>
+        {unbranded && (
+          <p className="du-hint" style={{ margin: '8px 0 0' }}>
+            {LL.SYS_FAULT_PACK_NO_BRAND(unbranded.name)}{' '}
+            <Link to="/customizations" state={unbranded.id}>
+              {LL.SYS_FAULT_SET_BRAND()}
+            </Link>
+          </p>
+        )}
         <FaultPackHelp className="du-hint" />
       </Section>
 

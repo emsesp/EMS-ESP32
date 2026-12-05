@@ -881,6 +881,10 @@ const cs: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Vysvětlení chybových kódů výrobce: co kód znamená, možná příčina a co udělat. Balíček (.json) se uloží do brány bez restartu.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Klikněte pro výběr nebo sem přetáhněte balíček chybových kódů (.json)', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'V tomto systému není žádné zařízení {0}, proto se balíček nenainstaloval. Balíček se používá jen pro zařízení své značky.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'Balíček nebyl nainstalován: zařízení bez značky (například {0}) jej nemohou používat. Nastavte značku v části Přizpůsobení (vyberte zařízení, poté Přejmenovat) a balíček nainstalujte znovu.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'Toto zařízení nehlásí žádnou značku, proto nelze vysvětlit jeho chybové kódy. Nastavte značku v části Přizpůsobení: vyberte zařízení, poté Přejmenovat.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Otevřít Přizpůsobení', // draft, please review
+  CZ_NO_BRAND: 'bez značky', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Balíčky chybových kódů', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Tato brána nemůže ukládat balíčky chybových kódů. Potřebuje novější firmware a flash alespoň 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Žádná uložená porucha.', // draft, please review

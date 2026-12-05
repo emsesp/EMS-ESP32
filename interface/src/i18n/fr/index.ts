@@ -881,6 +881,10 @@ const fr: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Explications des codes de défaut d\'un fabricant : ce que signifie un code, la cause possible et ce qu\'il faut faire. Un pack (.json) est enregistré sur la passerelle sans redémarrage.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Cliquez pour sélectionner ou déposez ici un pack de codes de défaut (.json)', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: "Ce système ne contient aucun appareil {0}, le pack n'a donc pas été installé. Un pack n'est utilisé que pour les appareils de sa marque.", // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: "Le pack n'a pas été installé : les appareils sans marque (par exemple {0}) ne peuvent pas l'utiliser. Définissez la marque dans Personnalisation (choisir l'appareil, puis Renommer) et réinstallez le pack.", // draft, please review
+  SYS_FAULT_NO_BRAND: "Cet appareil ne signale aucune marque, ses codes de défaut ne peuvent donc pas être expliqués. Définissez la marque dans Personnalisation : choisir l'appareil, puis Renommer.", // draft, please review
+  SYS_FAULT_SET_BRAND: 'Ouvrir Personnalisation', // draft, please review
+  CZ_NO_BRAND: 'sans marque', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Paquets de codes de défaut', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Cette passerelle ne peut pas stocker de paquets de codes de défaut. Il faut un firmware plus récent et une mémoire flash d\'au moins 16 Mo.', // draft, please review
   SYS_FAULT_NONE: 'Aucun défaut enregistré.', // draft, please review

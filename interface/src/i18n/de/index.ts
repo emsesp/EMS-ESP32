@@ -881,6 +881,10 @@ const de: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Erklärungen zu den Fehlercodes eines Herstellers: was ein Code bedeutet, die mögliche Ursache und was zu tun ist. Ein Paket (.json) wird ohne Neustart im Gateway gespeichert.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Zum Auswählen klicken oder ein Fehlercode-Paket (.json) hierher ziehen', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'In diesem System gibt es kein {0}-Gerät, deshalb wurde das Paket nicht installiert. Ein Paket wird nur für Geräte seiner Marke verwendet.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'Das Paket wurde nicht installiert: Geräte ohne Marke (zum Beispiel {0}) können es nicht verwenden. Die Marke unter Anpassungen setzen (Gerät wählen, dann Umbenennen) und das Paket erneut installieren.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'Dieses Gerät meldet keine Marke, deshalb können seine Fehlercodes nicht erklärt werden. Die Marke unter Anpassungen setzen: Gerät wählen, dann Umbenennen.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Anpassungen öffnen', // draft, please review
+  CZ_NO_BRAND: 'keine Marke', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Fehlercode-Pakete', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Dieses Gateway kann keine Fehlercode-Pakete speichern. Es braucht eine neuere Firmware und mindestens 16 MB Flash.', // draft, please review
   SYS_FAULT_NONE: 'Keine gespeicherte Störung.', // draft, please review

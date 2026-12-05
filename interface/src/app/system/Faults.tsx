@@ -1,7 +1,9 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useContext, useMemo, useState } from 'react';
+import { Link } from 'react-router';
 
 import { SearchField, Tag } from 'components/ui';
 import type { TagKind } from 'components/ui';
+import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { FaultPackManager, brandName } from './FaultPackManager';
@@ -24,9 +26,10 @@ const SEV_TAG: Record<Severity, TagKind> = {
 //   entry   - explained from the pack of the brand
 //   unknown - the pack has no entry for this code
 //   nopack  - the brand is known, but no pack is installed for it
-//   raw     - no brand, or the pack doesn't apply: only the raw code
+//   nobrand - the device (and the boiler) report no brand: the brand can be set in Customizations
+//   raw     - the pack doesn't apply: only the raw code
 //   loading - the installed packs aren't loaded yet
-export type FaultState = 'entry' | 'unknown' | 'nopack' | 'raw' | 'loading';
+export type FaultState = 'entry' | 'unknown' | 'nopack' | 'nobrand' | 'raw' | 'loading';
 
 export interface FaultCardData {
   kind: 'last' | 'ctrl' | 'service' | 'hit';
@@ -36,6 +39,7 @@ export interface FaultCardData {
   state: FaultState;
   entry: FaultEntry | null; // the first entry, sets the severity
   entries: FaultEntry[]; // all entries of the code
+  devId?: number; // the device that reports the code, for the link to Customizations
 }
 
 // the fault codes the devices report, explained from the pack of the device's brand. The same code can mean
@@ -83,7 +87,7 @@ export const useFaultCards = (items: readonly SysItem[]) => {
     let state: FaultState;
     let entries: FaultEntry[] = [];
     if (!b) {
-      state = 'raw';
+      state = 'nobrand';
     } else if (!info) {
       state = 'loading';
     } else if (!pack) {
@@ -105,7 +109,8 @@ export const useFaultCards = (items: readonly SysItem[]) => {
       span,
       state,
       entry: entries[0] ?? null,
-      entries
+      entries,
+      devId: item.devId
     });
   };
 
@@ -167,6 +172,7 @@ const FaultBody = ({ entry }: { entry: FaultEntry }) => {
 
 const FaultCard = ({ data }: { data: FaultCardData }) => {
   const { LL } = useI18nContext();
+  const { me } = useContext(AuthenticatedContext);
   const e = data.entry;
   const head =
     data.kind === 'last'
@@ -198,6 +204,19 @@ const FaultCard = ({ data }: { data: FaultCardData }) => {
         </small>
       </div>
       {data.state === 'raw' && <p>{LL.SYS_FAULT_RAW_ONLY()}</p>}
+      {data.state === 'nobrand' && (
+        <p>
+          {LL.SYS_FAULT_NO_BRAND()}
+          {me.admin && data.devId !== undefined && (
+            <>
+              {' '}
+              <Link to="/customizations" state={data.devId}>
+                {LL.SYS_FAULT_SET_BRAND()}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       {data.state === 'nopack' && <p>{LL.SYS_FAULT_PACK_SHORT()}</p>}
       {data.state === 'unknown' && (
         <div className="sys-fault-title">{LL.SYS_FAULT_UNKNOWN()}</div>
@@ -261,6 +280,11 @@ export const FaultPanel = ({ items }: { items: readonly SysItem[] }) => {
       {cards.map((c) => (
         <FaultCard key={c.kind} data={c} />
       ))}
+      {(results.length > 0 || cards.some((c) => c.entries.length > 0)) && (
+        <p className="sys-sub" style={{ margin: '8px 0 0' }}>
+          {LL.SYS_FAULT_PACK_DISCLAIMER()}
+        </p>
+      )}
       <MaintenanceCard items={items} />
       {loaded.length > 0 && (
         <div className="sys-fault">

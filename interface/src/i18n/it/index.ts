@@ -881,6 +881,10 @@ const it: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Spiegazioni dei codici di guasto di un produttore: cosa significa un codice, la possibile causa e cosa fare. Un pacchetto (.json) viene salvato nel gateway senza riavvio.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Fai clic per selezionare o trascina qui un pacchetto di codici di guasto (.json)', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: "In questo sistema non c'è alcun dispositivo {0}, quindi il pacchetto non è stato installato. Un pacchetto viene usato solo per i dispositivi della sua marca.", // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'Il pacchetto non è stato installato: i dispositivi senza marca (ad esempio {0}) non possono usarlo. Imposta la marca in Personalizzazione (scegli il dispositivo, poi Rinomina) e installa di nuovo il pacchetto.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'Questo dispositivo non segnala alcuna marca, quindi i suoi codici di guasto non possono essere spiegati. Imposta la marca in Personalizzazione: scegli il dispositivo, poi Rinomina.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Apri Personalizzazione', // draft, please review
+  CZ_NO_BRAND: 'senza marca', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Pacchetti dei codici di guasto', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Questo gateway non può salvare pacchetti di codici di guasto. Servono un firmware più recente e una flash di almeno 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Nessun guasto memorizzato.', // draft, please review

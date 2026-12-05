@@ -881,6 +881,10 @@ const tr: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Bir üreticinin hata kodlarının açıklamaları: kodun ne anlama geldiği, olası neden ve yapılması gerekenler. Bir paket (.json) yeniden başlatmadan ağ geçidinde saklanır.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Seçmek için tıklayın veya bir hata kodu paketini (.json) buraya bırakın', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'Bu sistemde {0} cihazı yok, bu yüzden paket yüklenmedi. Bir paket yalnızca kendi markasının cihazları için kullanılır.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'Paket yüklenmedi: markası olmayan cihazlar (örneğin {0}) onu kullanamaz. Markayı Özelleştirme bölümünde ayarlayın (cihazı seçin, sonra Yeniden adlandırın) ve paketi tekrar yükleyin.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'Bu cihaz marka bildirmiyor, bu yüzden hata kodları açıklanamıyor. Markayı Özelleştirme bölümünde ayarlayın: cihazı seçin, sonra Yeniden adlandırın.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Özelleştirmeyi aç', // draft, please review
+  CZ_NO_BRAND: 'marka yok', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Arıza kodu paketleri', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Bu ağ geçidi arıza kodu paketlerini saklayamaz. Daha yeni bir yazılım ve en az 16 MB flash gerekir.', // draft, please review
   SYS_FAULT_NONE: 'Kayıtlı arıza yok.', // draft, please review

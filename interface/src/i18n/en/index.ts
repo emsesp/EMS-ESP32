@@ -881,6 +881,10 @@ const en: BaseTranslation = {
   SYS_FAULT_PACK_UPLOAD_HINT: 'Explanations for the fault codes of a manufacturer: what a code means, the possible cause and what to do. A pack (.json) is stored on the gateway without a restart.', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: 'Click to select, or drop a fault code pack (.json) here', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: 'This system has no {0} device, so the pack was not installed. A pack is only used for devices of its brand.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: 'The pack was not installed: devices without a brand (for example {0}) cannot use it. Set the brand in Customizations (pick the device, then Rename) and install the pack again.', // draft, please review
+  SYS_FAULT_NO_BRAND: 'This device reports no brand, so its fault codes cannot be explained. Set the brand in Customizations: pick the device, then Rename.', // draft, please review
+  SYS_FAULT_SET_BRAND: 'Open Customizations', // draft, please review
+  CZ_NO_BRAND: 'no brand', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Fault Code Packs', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'This gateway can\'t store fault code packs. It needs a newer firmware and a flash of at least 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'No stored fault.', // draft, please review

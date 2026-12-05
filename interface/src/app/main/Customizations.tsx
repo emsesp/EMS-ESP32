@@ -540,7 +540,8 @@ const Customizations = () => {
             onChange={(v) => setSelectedDevice(Number(v))}
             options={devices.map((d) => ({
               value: String(d.id),
-              label: d.n,
+              // the brand can be changed with Rename, and a device without one can't use fault code packs
+              label: `${d.n} · ${d.b.trim() || LL.CZ_NO_BRAND()}`,
               icon: <DeviceIcon type_id={d.t} />,
               meta: d.e
             }))}

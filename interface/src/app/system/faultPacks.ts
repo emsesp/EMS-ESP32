@@ -216,29 +216,44 @@ export const isPackFile = async (file: File): Promise<boolean> => {
   }
 };
 
+// a device without a brand, e.g. an older boiler that sends none
+export interface UnbrandedDevice {
+  id: number; // for Customizations
+  name: string;
+}
+
 // thrown when no device of the pack's brand is in the system: a pack of another brand is never used and
-// would only take space on the gateway
+// would only take space on the gateway. unbranded lists the devices that report no brand: the brand can be set
+// for them in Customizations.
 export class NoDeviceForPackError extends Error {
   readonly brand: string;
-  constructor(brand: string) {
+  readonly unbranded: readonly UnbrandedDevice[];
+  constructor(brand: string, unbranded: readonly UnbrandedDevice[] = []) {
     super(`no device of the brand ${brand}`);
     this.brand = brand;
+    this.unbranded = unbranded;
   }
 }
 
 // a pack is for the devices of its brand (and of the brands it names in applies.brands)
-const hasDeviceFor = async (pack: FaultPack): Promise<boolean> => {
+const checkDevices = async (pack: FaultPack) => {
   const wanted = new Set(
     [pack.brand, ...(pack.applies?.brands ?? [])].map((b) => b.trim().toLowerCase())
   );
   const core = await readCoreData();
-  return core.devices.some((d) => wanted.has(d.b.trim().toLowerCase()));
+  return {
+    found: core.devices.some((d) => wanted.has(d.b.trim().toLowerCase())),
+    unbranded: core.devices
+      .filter((d) => d.b.trim() === '')
+      .map((d) => ({ id: d.id, name: d.n }))
+  };
 };
 
 // validates a pack, compresses it and stores it on the gateway
 const uploadPack = async (data: unknown): Promise<void> => {
   if (!isFaultPackFile(data)) throw new Error('not a valid fault code pack');
-  if (!(await hasDeviceFor(data))) throw new NoDeviceForPackError(data.brand);
+  const devices = await checkDevices(data);
+  if (!devices.found) throw new NoDeviceForPackError(data.brand, devices.unbranded);
   const file = await gzip(JSON.stringify(data));
   if (!store.info) await refreshInstalled();
   const max = store.info?.max_size ?? 0;

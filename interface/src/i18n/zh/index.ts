@@ -881,6 +881,10 @@ const zh: Translation = {
   SYS_FAULT_PACK_UPLOAD_HINT: '某个制造商故障代码的说明：代码的含义、可能的原因以及应采取的措施。包（.json）会存储在网关上，无需重启。', // draft, please review
   SYS_FAULT_PACK_UPLOAD_TEXT: '点击选择，或将故障代码包（.json）拖放到此处', // draft, please review
   SYS_FAULT_PACK_NO_DEVICE: '此系统中没有 {0} 设备，因此未安装该包。包仅用于其品牌的设备。', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND: '该包未安装：没有品牌的设备（例如 {0}）无法使用它。请在“自定义”中设置品牌（选择设备，然后点击“重命名”），再重新安装该包。', // draft, please review
+  SYS_FAULT_NO_BRAND: '此设备未报告品牌，因此无法解释其故障代码。请在“自定义”中设置品牌：选择设备，然后点击“重命名”。', // draft, please review
+  SYS_FAULT_SET_BRAND: '打开自定义', // draft, please review
+  CZ_NO_BRAND: '无品牌', // draft, please review
   SYS_FAULT_PACK_TITLE: '故障代码包', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: '此网关无法存储故障代码包。需要更新的固件和至少 16 MB 的闪存。', // draft, please review
   SYS_FAULT_NONE: '没有已存储的故障。', // draft, please review
