@@ -1473,6 +1473,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
     snprintf(tag, sizeof(tag), "hc%u", hc->hc_num());
     output["hc"]       = hc->hc_num();
     output["tag"]      = tag;
+    output["rc300"]    = true; // firmware model flag — UI must not guess from the device name
     output["absolute"] = hc->switch_absolute_;
 
     JsonArray days = output["days"].to<JsonArray>();
@@ -1514,6 +1515,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
                 JsonObject     pt      = pts.add<JsonObject>();
                 char           time_str[6];
                 snprintf(time_str, sizeof(time_str), "%02u:%02u", minutes / 60, minutes % 60);
+                pt["no"]      = i; // raw slot 0–5 (gaps possible — editor must write/clear by slot)
                 pt["time"]    = time_str;
                 pt["minutes"] = minutes;
                 pt["mode"]    = mode_str;

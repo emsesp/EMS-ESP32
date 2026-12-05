@@ -851,12 +851,15 @@ const tr: Translation = {
   SYS_HP_ACTIVE: 'Aktif', // draft, please review
   SYS_HP_OFF: 'Kapalı', // draft, please review
   SYS_HP_DEFROST: 'Buz çözme', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Şebeke bloğu', // draft, please review
+  SYS_HP_BLOCKED: 'Engellendi', // draft, please review
   SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Konfor', // draft, please review
   SYS_SCHEDULE: 'Zaman programı', // draft, please review
   SYS_SCHEDULE_LOAD: 'Yüklemek için dokunun', // draft, please review
   SYS_SCHEDULE_HINT: 'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Saatleri kontrol edin: benzersiz 15 dakikalık adımlar.', // draft, please review
   SYS_DAY_MO: 'Pzt', // draft, please review
   SYS_DAY_TU: 'Sal', // draft, please review
   SYS_DAY_WE: 'Çar', // draft, please review

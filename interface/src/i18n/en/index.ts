@@ -851,12 +851,15 @@ const en: BaseTranslation = {
   SYS_HP_ACTIVE: 'Active', // draft, please review
   SYS_HP_OFF: 'Off', // draft, please review
   SYS_HP_DEFROST: 'Defrost', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Utility block', // draft, please review
+  SYS_HP_BLOCKED: 'Blocked', // draft, please review
   SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Comfort', // draft, please review
   SYS_SCHEDULE: 'Time Program', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tap to load', // draft, please review
   SYS_SCHEDULE_HINT: 'Tap a day to view or edit its switch times.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Check times: use unique 15-minute steps.', // draft, please review
   SYS_DAY_MO: 'Mon', // draft, please review
   SYS_DAY_TU: 'Tue', // draft, please review
   SYS_DAY_WE: 'Wed', // draft, please review

@@ -851,12 +851,15 @@ const fr: Translation = {
   SYS_HP_ACTIVE: 'Actif', // draft, please review
   SYS_HP_OFF: 'Arrêt', // draft, please review
   SYS_HP_DEFROST: 'Dégivrage', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Blocage EVU', // draft, please review
+  SYS_HP_BLOCKED: 'Bloqué', // draft, please review
   SYS_SCHED_MODE_ECO: 'Éco', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: 'Éco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Confort', // draft, please review
   SYS_SCHEDULE: 'Programme horaire', // draft, please review
   SYS_SCHEDULE_LOAD: 'Toucher pour charger', // draft, please review
   SYS_SCHEDULE_HINT: 'Touchez un jour pour voir ou modifier les horaires.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Vérifiez les heures : pas uniques de 15 minutes.', // draft, please review
   SYS_DAY_MO: 'lun', // draft, please review
   SYS_DAY_TU: 'mar', // draft, please review
   SYS_DAY_WE: 'mer', // draft, please review

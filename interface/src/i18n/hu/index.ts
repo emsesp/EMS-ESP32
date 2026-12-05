@@ -851,12 +851,15 @@ const hu: Translation = {
   SYS_HP_ACTIVE: 'Aktív', // draft, please review
   SYS_HP_OFF: 'Ki', // draft, please review
   SYS_HP_DEFROST: 'Leolvasztás', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'EVU tiltás', // draft, please review
+  SYS_HP_BLOCKED: 'Blokkolva', // draft, please review
   SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Időprogram', // draft, please review
   SYS_SCHEDULE_LOAD: 'Érintsd meg a betöltéshez', // draft, please review
   SYS_SCHEDULE_HINT: 'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Ellenőrizze az időket: egyedi 15 perces lépések.', // draft, please review
   SYS_DAY_MO: 'H', // draft, please review
   SYS_DAY_TU: 'K', // draft, please review
   SYS_DAY_WE: 'Sze', // draft, please review

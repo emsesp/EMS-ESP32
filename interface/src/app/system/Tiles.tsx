@@ -15,7 +15,7 @@ import { findItem, rangeOf, str } from './model';
 import type { SysItem } from './model';
 import {
   findSwitchItem,
-  isRc300Thermostat,
+  isRc300Circuit,
   nextPoint,
   parseSwitchDay,
   todayCode
@@ -233,9 +233,9 @@ export const HcTile = ({
   const today = todayCode();
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  // RC300: tempautotemp min is −1 (cancel). Avoid writing 0 on RC20/RC30/RC35.
-  const rc300 = isRc300Thermostat(items);
+  // RC300: tempautotemp min is −1 (cancel). Prefer per-circuit signals over a global name.
   const autoRange = autoTemp ? rangeOf(autoTemp) : null;
+  const rc300 = (autoRange?.min ?? 0) < 0 || isRc300Circuit(items, tag);
   const autoVal =
     typeof autoTemp?.dv.v === 'number' ? autoTemp.dv.v : Number(str(autoTemp?.dv.v));
   const overrideOn =
@@ -619,7 +619,7 @@ const SUMMARIES: Record<string, SummaryDef> = {
     icon: 'heat_pump',
     status: 'heatpump:hpactivity',
     rows: [
-      'heatpump:outdoortemp',
+      'heatpump:curflowtemp',
       'heatpump:rettemp',
       'heatpump:hpcompspd',
       'heatpump:hpcurrpower',

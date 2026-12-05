@@ -851,12 +851,15 @@ const sv: Translation = {
   SYS_HP_ACTIVE: 'Aktiv', // draft, please review
   SYS_HP_OFF: 'Av', // draft, please review
   SYS_HP_DEFROST: 'Avfrostning', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Elnätsblockering', // draft, please review
+  SYS_HP_BLOCKED: 'Blockerad', // draft, please review
   SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Tidsprogram', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tryck för att ladda', // draft, please review
   SYS_SCHEDULE_HINT: 'Tryck på en dag för att visa eller ändra bryttider.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Kontrollera tider: unika 15-minuterssteg.', // draft, please review
   SYS_DAY_MO: 'mån', // draft, please review
   SYS_DAY_TU: 'tis', // draft, please review
   SYS_DAY_WE: 'ons', // draft, please review

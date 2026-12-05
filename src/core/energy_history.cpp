@@ -72,9 +72,11 @@ static const CounterSrc SOURCES[EnergyHistory::N_COUNTERS] = {
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "metertotal"},
 };
 
-// Fallbacks on DeviceType::HEATPUMP (HM200 / HP module) where short names differ
+// Fallbacks on DeviceType::HEATPUMP (HM200 / HP module) where short names differ.
+// compr_total is special-cased in read_counters as elheat + eldhw (elheat alone is heating only).
+// cons_total has no HP equivalent — nrgtotal is supplied energy, not consumption.
 static const CounterSrc HP_FALLBACK[EnergyHistory::N_COUNTERS] = {
-    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "elheat"},      // compr_total ≈ el heating
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // compr_total (summed below)
     {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // boost_total
     {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgtotal"},    // supp_total
     {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "elheat"},      // compr_heat
@@ -84,7 +86,7 @@ static const CounterSrc HP_FALLBACK[EnergyHistory::N_COUNTERS] = {
     {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DHW1, ""},                   // boost_dhw
     {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DHW1, "nrg"},                // supp_dhw
     {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // solar
-    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgtotal"},    // cons_total
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},            // cons_total
     {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "metertotal"},  // meter_total
 };
 
@@ -351,6 +353,29 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
         if (got) {
             continue;
         }
+        // HP module: total electricity = heating + DHW (elheat alone understates CoP)
+        if (i == 0) {
+            uint32_t heat = 0;
+            uint32_t dhw  = 0;
+            bool     gotH = false;
+            bool     gotD = false;
+            for (const auto & emsdevice : EMSESP::emsdevices) {
+                if (!emsdevice || emsdevice->device_type() != EMSdevice::DeviceType::HEATPUMP) {
+                    continue;
+                }
+                if (!gotH && emsdevice->get_value_centi_kwh("elheat", DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, heat)) {
+                    gotH = true;
+                }
+                if (!gotD && emsdevice->get_value_centi_kwh("eldhw", DeviceValue::DeviceValueTAG::TAG_DHW1, dhw)) {
+                    gotD = true;
+                }
+            }
+            if (gotH || gotD) {
+                out.c[i] = heat + dhw;
+                any      = true;
+                continue;
+            }
+        }
         const CounterSrc & alt = HP_FALLBACK[i];
         if (!alt.short_name || !alt.short_name[0]) {
             continue;
@@ -420,6 +445,7 @@ void EnergyHistory::take_snapshot(bool from_midnight) {
     if (!from_midnight || header_.has_baseline == 0) {
         // baseline only (first run or forced) — no day bar
         baseline_            = now;
+        baseline_.ymd        = ymd_today(); // "since" date for the Today bar
         header_.has_baseline = 1;
         // also park baseline as the "current" end so a forced snapshot after install is consistent
         if (!from_midnight) {
@@ -432,6 +458,7 @@ void EnergyHistory::take_snapshot(bool from_midnight) {
     // midnight: the sample is end-of-day for the day that just ended
     append_day(now);
     baseline_            = now;
+    baseline_.ymd        = ymd_today(); // start of the new day
     header_.has_baseline = 1;
     save_header();
 }
@@ -489,13 +516,48 @@ double EnergyHistory::centi_to_kwh(uint32_t c) {
 }
 
 uint32_t EnergyHistory::delta_centi(uint32_t newer, uint32_t older) {
+    // older == 0 means the counter was missing at baseline — don't treat the
+    // lifetime total as one day's use (first appearance / install day)
+    if (older == 0) {
+        return 0;
+    }
     return (newer >= older) ? (newer - older) : 0;
+}
+
+// calendar day difference (b − a). returns -1 if either date is unset/invalid.
+static int ymd_day_diff(uint32_t a, uint32_t b) {
+    if (!a || !b) {
+        return -1;
+    }
+    tm ta{};
+    tm tb{};
+    ta.tm_year  = static_cast<int>(a / 10000u) - 1900;
+    ta.tm_mon   = static_cast<int>((a / 100u) % 100u) - 1;
+    ta.tm_mday  = static_cast<int>(a % 100u);
+    ta.tm_isdst = -1;
+    tb.tm_year  = static_cast<int>(b / 10000u) - 1900;
+    tb.tm_mon   = static_cast<int>((b / 100u) % 100u) - 1;
+    tb.tm_mday  = static_cast<int>(b % 100u);
+    tb.tm_isdst = -1;
+    const time_t ea = mktime(&ta);
+    const time_t eb = mktime(&tb);
+    if (ea == static_cast<time_t>(-1) || eb == static_cast<time_t>(-1)) {
+        return -1;
+    }
+    return static_cast<int>((eb - ea) / 86400);
 }
 
 void EnergyHistory::emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index) {
     pt["i"] = index;
     if (cur.ymd) {
         pt["d"] = cur.ymd;
+    }
+    if (prev.ymd) {
+        pt["p"] = prev.ymd; // previous sample's date — UI can spot multi-day gaps
+    }
+    const int span = ymd_day_diff(prev.ymd, cur.ymd);
+    if (span > 1) {
+        pt["g"] = true; // bar covers more than one calendar day
     }
     JsonArray vals = pt["v"].to<JsonArray>();
     uint32_t  cons = 0;
@@ -517,6 +579,11 @@ void EnergyHistory::emit_delta_point(JsonObject pt, const Sample & prev, const S
 
 bool EnergyHistory::command(const char * value, const int8_t, JsonObject output) {
     if (value && !strcmp(value, "reset")) {
+        // reading history is open; wiping it needs admin (MQTT/API)
+        if (!Command::caller_is_admin()) {
+            output["message"] = "admin only";
+            return false;
+        }
 #ifndef EMSESP_STANDALONE
         LittleFS.remove(FILE_PATH);
 #else
@@ -575,6 +642,14 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
         const uint32_t today = ymd_today();
         if (today) {
             pt["d"] = today;
+        }
+        if (baseline_.ymd) {
+            pt["p"] = baseline_.ymd;
+        }
+        // after a power cut spanning midnights, Today covers more than one day
+        const int span = ymd_day_diff(baseline_.ymd, today);
+        if (span > 1) {
+            pt["g"] = true;
         }
         JsonArray vals = pt["v"].to<JsonArray>();
         uint32_t  cons = 0;

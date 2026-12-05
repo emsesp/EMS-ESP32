@@ -851,12 +851,15 @@ const it: Translation = {
   SYS_HP_ACTIVE: 'Attivo', // draft, please review
   SYS_HP_OFF: 'Spento', // draft, please review
   SYS_HP_DEFROST: 'Sbrinamento', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Blocco EVU', // draft, please review
+  SYS_HP_BLOCKED: 'Bloccato', // draft, please review
   SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Comfort', // draft, please review
   SYS_SCHEDULE: 'Programma orario', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tocca per caricare', // draft, please review
   SYS_SCHEDULE_HINT: 'Tocca un giorno per vedere o modificare gli orari.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Controlla gli orari: passi unici di 15 minuti.', // draft, please review
   SYS_DAY_MO: 'lun', // draft, please review
   SYS_DAY_TU: 'mar', // draft, please review
   SYS_DAY_WE: 'mer', // draft, please review

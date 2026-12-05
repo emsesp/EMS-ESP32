@@ -851,12 +851,15 @@ const sk: Translation = {
   SYS_HP_ACTIVE: 'Aktívne', // draft, please review
   SYS_HP_OFF: 'Vyp', // draft, please review
   SYS_HP_DEFROST: 'Odmrazovanie', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Blokáda EVU', // draft, please review
+  SYS_HP_BLOCKED: 'Blokované', // draft, please review
   SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Časový program', // draft, please review
   SYS_SCHEDULE_LOAD: 'Ťuknutím načítať', // draft, please review
   SYS_SCHEDULE_HINT: 'Ťuknite na deň na zobrazenie alebo úpravu časov.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Skontrolujte časy: jedinečné 15-minútové kroky.', // draft, please review
   SYS_DAY_MO: 'po', // draft, please review
   SYS_DAY_TU: 'ut', // draft, please review
   SYS_DAY_WE: 'st', // draft, please review

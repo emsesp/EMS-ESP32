@@ -851,12 +851,15 @@ const zh: Translation = {
   SYS_HP_ACTIVE: '运行', // draft, please review
   SYS_HP_OFF: '关闭', // draft, please review
   SYS_HP_DEFROST: '除霜', // draft, please review
+  SYS_HP_UTILITY_BLOCK: '电网封锁', // draft, please review
+  SYS_HP_BLOCKED: '已封锁', // draft, please review
   SYS_SCHED_MODE_ECO: '节能', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: '节能+', // draft, please review
   SYS_SCHED_MODE_COMFORT: '舒适', // draft, please review
   SYS_SCHEDULE: '时间程序', // draft, please review
   SYS_SCHEDULE_LOAD: '点按加载', // draft, please review
   SYS_SCHEDULE_HINT: '点按某天以查看或编辑切换时间。', // draft, please review
+  SYS_SCHEDULE_INVALID: '请检查时间：使用唯一的 15 分钟步长。', // draft, please review
   SYS_DAY_MO: '一', // draft, please review
   SYS_DAY_TU: '二', // draft, please review
   SYS_DAY_WE: '三', // draft, please review

@@ -121,6 +121,8 @@ interface HistBar {
   elec: number;
   heat: number;
   cop?: number | undefined;
+  /** bar spans more than one calendar day (power cut / reboot across midnight) */
+  gap?: boolean;
 }
 
 // true when the system reports at least one of the counters the donut needs
@@ -202,12 +204,24 @@ const pointToBar = (
   const env = Math.max(0, supp - compr - boost);
   const elec = compr + boost;
   const heat = elec + env;
-  const label =
+  const gap = !!pt.g;
+  let label =
     pt.t === 'today'
       ? todayLabel
       : typeof pt.d === 'number'
         ? fmtYmd(pt.d, period, locale)
         : String(pt.i ?? idx + 1);
+  // multi-day bar: show previous→current when both dates are known
+  if (
+    gap &&
+    typeof pt.p === 'number' &&
+    typeof pt.d === 'number' &&
+    pt.t !== 'today'
+  ) {
+    label = `${fmtYmd(pt.p, period, locale)}–${fmtYmd(pt.d, period, locale)}`;
+  } else if (gap && pt.t === 'today') {
+    label = `${todayLabel}·`;
+  }
   return {
     key: pt.t === 'today' ? 'today' : String(pt.d ?? pt.i ?? idx),
     label,
@@ -217,7 +231,8 @@ const pointToBar = (
     solar,
     elec,
     heat,
-    cop: reliableCop(elec, heat)
+    cop: reliableCop(elec, heat),
+    gap
   };
 };
 
@@ -346,7 +361,7 @@ const HistoryChart = ({
             stack.push({ h: (b.solar / max) * h, color: COLORS.solar });
           }
           return (
-            <g key={b.key}>
+            <g key={b.key} opacity={b.gap ? 0.55 : 1}>
               {stack.map((s, si) => {
                 y -= s.h;
                 if (s.h < 0.5) return null;
@@ -359,6 +374,9 @@ const HistoryChart = ({
                     height={s.h}
                     fill={s.color}
                     rx={1}
+                    stroke={b.gap ? 'var(--text-3)' : undefined}
+                    strokeWidth={b.gap ? 1 : undefined}
+                    strokeDasharray={b.gap ? '2 2' : undefined}
                   />
                 );
               })}
@@ -368,7 +386,11 @@ const HistoryChart = ({
       </svg>
       <div className="sys-energy-hist-axis">
         {bars.map((b) => (
-          <span key={b.key} style={{ width: barW, flex: `0 0 ${barW}px` }}>
+          <span
+            key={b.key}
+            style={{ width: barW, flex: `0 0 ${barW}px` }}
+            title={b.gap ? b.label : undefined}
+          >
             {b.label}
           </span>
         ))}

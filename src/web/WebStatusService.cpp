@@ -110,8 +110,9 @@ void WebStatusService::switchProgram(AsyncWebServerRequest * request) {
         }
     }
     if (!found) {
-        root["hc"]   = 0;
-        root["days"] = JsonArray();
+        root["hc"]    = 0;
+        root["rc300"] = false;
+        root["days"]  = JsonArray();
     }
     response->setLength();
     request->send(response);

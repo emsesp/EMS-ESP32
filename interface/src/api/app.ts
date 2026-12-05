@@ -218,6 +218,10 @@ export interface EnergyHistoryPoint {
   t?: string;
   /** YYYYMMDD of the completed day (or today) */
   d?: number;
+  /** YYYYMMDD of the previous sample (baseline for Today) — for gap detection */
+  p?: number;
+  /** true when the bar spans more than one calendar day */
+  g?: boolean;
   v: number[];
   cop?: number;
 }
@@ -239,6 +243,8 @@ export interface SwitchProgramPoint {
   time: string;
   minutes: number;
   mode: string;
+  /** Raw RC300 slot 0–5 (gaps possible when a mid-slot is unused) */
+  no?: number;
 }
 export interface SwitchProgramDay {
   day: string;
@@ -248,6 +254,8 @@ export interface SwitchProgramDay {
 export interface SwitchProgram {
   hc: number;
   tag?: string;
+  /** true when the thermostat is an RC300-family model (firmware isRC300()) */
+  rc300?: boolean;
   absolute?: boolean;
   days: SwitchProgramDay[];
 }

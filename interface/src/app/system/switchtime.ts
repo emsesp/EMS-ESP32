@@ -10,6 +10,8 @@ export interface SwitchPoint {
   minutes: number; // 0–1440
   time: string; // HH:MM
   mode: string; // off | eco | eco+ | comfort | on | temperature
+  /** Raw RC300 slot 0–5 from /rest/switchProgram (gaps possible). */
+  no?: number;
 }
 
 export interface SwitchDay {
@@ -209,15 +211,51 @@ export const isRc300Switchtime = (raw: unknown): boolean => {
   return DAY_SET.has(s.slice(0, 2).toLowerCase());
 };
 
-/** RC300 family device names (UI800, BC400, …) — used when the value is empty or for override. */
+/**
+ * Fallback name match only — prefer /rest/switchProgram `rc300` or a circuit's
+ * tempautotemp min < 0 / RC300-shaped switchtime. Includes CW400/CW800/CR400 etc.
+ */
 const RC300_NAME =
-  /rc300|rc310|rc311|ui800|bc400|cr120|hmc310|r3000|regoplunge|nexus/i;
+  /rc300|rc310|rc311|ui800|bc400|cw400|cw800|cr400|cr120|hmc310|r3000|regoplunge|nexus|sense\s*ii|hpc410/i;
 
 export const isRc300Thermostat = (items: readonly SysItem[]): boolean => {
+  // any circuit already exposing an RC300-shaped switchtime string (per-value, not global)
+  if (
+    items.some(
+      (i) =>
+        i.key.startsWith('thermostat:hc/switchtime') && isRc300Switchtime(i.dv.v)
+    )
+  ) {
+    return true;
+  }
+  // RC300 tempautotemp allows −1 (cancel); RC20/RC30/RC35 min is 0
+  if (
+    items.some((i) => {
+      if (!i.key.startsWith('thermostat:hc/tempautotemp')) return false;
+      const m = typeof i.dv.m === 'number' ? i.dv.m : Number(i.dv.m);
+      return Number.isFinite(m) && m < 0;
+    })
+  ) {
+    return true;
+  }
   const t = items.find((i) => i.devType === 'thermostat');
-  if (t && RC300_NAME.test(t.devName)) return true;
-  // any circuit already exposing an RC300-shaped switchtime string
-  return items.some(
-    (i) => i.key.startsWith('thermostat:hc/switchtime') && isRc300Switchtime(i.dv.v)
+  return !!(t && RC300_NAME.test(t.devName));
+};
+
+/** True when this heating-circuit's own entities look RC300 (scoped, not global). */
+export const isRc300Circuit = (
+  items: readonly SysItem[],
+  tag: string | undefined
+): boolean => {
+  if (!tag) return isRc300Thermostat(items);
+  const sw = findSwitchItem(items, tag);
+  if (sw && isRc300Switchtime(sw.dv.v)) return true;
+  const auto = items.find(
+    (i) => i.key === 'thermostat:hc/tempautotemp' && i.tag === tag
   );
+  if (auto) {
+    const m = typeof auto.dv.m === 'number' ? auto.dv.m : Number(auto.dv.m);
+    if (Number.isFinite(m) && m < 0) return true;
+  }
+  return isRc300Thermostat(items);
 };

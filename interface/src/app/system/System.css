@@ -194,6 +194,9 @@
 }
 .sys-card-editing > .sys-tile {
   padding-right: 44px;
+  /* reorder buttons sit outside the tile — block card controls while editing layout */
+  pointer-events: none;
+  user-select: none;
 }
 .sys-card-reorder {
   position: absolute;
@@ -203,6 +206,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  pointer-events: auto;
 }
 .sys-card-reorder-down {
   transform: rotate(180deg);

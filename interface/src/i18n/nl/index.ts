@@ -851,12 +851,15 @@ const nl: Translation = {
   SYS_HP_ACTIVE: 'Actief', // draft, please review
   SYS_HP_OFF: 'Uit', // draft, please review
   SYS_HP_DEFROST: 'Ontdooien', // draft, please review
+  SYS_HP_UTILITY_BLOCK: 'Nutsblokkade', // draft, please review
+  SYS_HP_BLOCKED: 'Geblokkeerd', // draft, please review
   SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Comfort', // draft, please review
   SYS_SCHEDULE: 'Tijdprogramma', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tik om te laden', // draft, please review
   SYS_SCHEDULE_HINT: 'Tik op een dag om de schakeltijden te bekijken of te wijzigen.', // draft, please review
+  SYS_SCHEDULE_INVALID: 'Controleer tijden: unieke stappen van 15 minuten.', // draft, please review
   SYS_DAY_MO: 'ma', // draft, please review
   SYS_DAY_TU: 'di', // draft, please review
   SYS_DAY_WE: 'wo', // draft, please review

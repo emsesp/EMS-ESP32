@@ -3576,7 +3576,17 @@ const emsesp_devicedata_8 = {
     {
       v: 'heating',
       u: 0,
-      id: '00compressor activity'
+      id: '00compressor activity',
+      l: [
+        'off',
+        'heating',
+        'cooling',
+        'hot water',
+        'pool',
+        'pool heating',
+        'defrost',
+        'compressor alarm'
+      ]
     },
     {
       v: 0,
@@ -3688,12 +3698,13 @@ const emsesp_devicedata_8 = {
       id: '004-way valve (VR4)'
     },
     {
-      v: 'off',
+      v: 'on',
       u: 0,
       id: '00input 1 state'
     },
     {
-      v: '000000000000000',
+      // inv=0, pv bit set — live PV signal for the schematic
+      v: '000000000100000',
       u: 0,
       id: '00input 1 options',
       c: 'hpin1opt',
@@ -6444,18 +6455,18 @@ router
       const weekday = i < 5;
       const points = weekday
         ? [
-            { time: '06:00', minutes: 360, mode: 'comfort' },
-            { time: '08:00', minutes: 480, mode: 'eco' },
-            { time: '17:00', minutes: 1020, mode: 'comfort' },
-            { time: '22:00', minutes: 1320, mode: 'eco' }
+            { no: 0, time: '06:00', minutes: 360, mode: 'comfort' },
+            { no: 1, time: '08:00', minutes: 480, mode: 'eco' },
+            { no: 2, time: '17:00', minutes: 1020, mode: 'comfort' },
+            { no: 3, time: '22:00', minutes: 1320, mode: 'eco' }
           ]
         : [
-            { time: '08:00', minutes: 480, mode: 'comfort' },
-            { time: '23:00', minutes: 1380, mode: 'eco' }
+            { no: 0, time: '08:00', minutes: 480, mode: 'comfort' },
+            { no: 1, time: '23:00', minutes: 1380, mode: 'eco' }
           ];
       return { day, points, empty: false };
     });
-    return { hc, tag: `hc${hc}`, absolute: false, days };
+    return { hc, tag: `hc${hc}`, rc300: true, absolute: false, days };
   })
 
   // GET /rest/energyHistory?period=day|month|year&n=14 — synthetic local history for the Energy card
@@ -6522,20 +6533,39 @@ router
       }
       const d =
         when.getFullYear() * 10000 + (when.getMonth() + 1) * 100 + when.getDate();
-      const pt: { i: number; v: number[]; d: number; cop?: number; t?: string } = {
-        i,
-        v,
-        d
-      };
+      const prevWhen = new Date(when);
+      if (period === 'month') {
+        prevWhen.setDate(0); // last day of previous month
+      } else {
+        prevWhen.setDate(prevWhen.getDate() - 1);
+      }
+      const p =
+        prevWhen.getFullYear() * 10000 +
+        (prevWhen.getMonth() + 1) * 100 +
+        prevWhen.getDate();
+      const pt: {
+        i: number;
+        v: number[];
+        d: number;
+        p: number;
+        cop?: number;
+        t?: string;
+        g?: boolean;
+      } = { i, v, d, p };
       if (cons > 0) pt.cop = Math.round((supp / cons) * 100) / 100;
       points.push(pt);
     }
     if (period === 'day') {
       const d =
         today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+      const yest = new Date(today);
+      yest.setDate(yest.getDate() - 1);
+      const p =
+        yest.getFullYear() * 10000 + (yest.getMonth() + 1) * 100 + yest.getDate();
       points.push({
         t: 'today',
         d,
+        p,
         v: [3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0],
         cop: 3.56
       });
