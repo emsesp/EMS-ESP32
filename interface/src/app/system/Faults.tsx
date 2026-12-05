@@ -280,6 +280,11 @@ export const FaultPanel = ({ items }: { items: readonly SysItem[] }) => {
       {cards.map((c) => (
         <FaultCard key={c.kind} data={c} />
       ))}
+      {(results.length > 0 || cards.some((c) => c.entries.length > 0)) && (
+        <p className="sys-sub" style={{ margin: '8px 0 0' }}>
+          {LL.SYS_FAULT_PACK_DISCLAIMER()}
+        </p>
+      )}
       <MaintenanceCard items={items} />
       {loaded.length > 0 && (
         <div className="sys-fault">
