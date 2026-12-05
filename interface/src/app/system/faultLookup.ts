@@ -110,6 +110,8 @@ const inScope = (scope: FaultScope | undefined, device: FaultDevice): boolean =>
 // All entries of a code: a code can have several, e.g. for different variants of a product. An entry without a
 // scope is for every device of the brand. An entry with a scope is only for a device that matches it. When entries of
 // both kinds exist, the ones that match a scope are shown.
+// Entries for a code with an additional code are used first. Some documents list codes without an additional code:
+// such an entry (additional code null) is used when no entry matches the additional code of the device.
 export const findFaults = (
   pack: FaultPack,
   code: string,
@@ -117,9 +119,15 @@ export const findFaults = (
   device: FaultDevice
 ): FaultEntry[] => {
   const c = normalize(code);
-  const rows = pack.codes.filter((r) => r[0].toUpperCase() === c && r[1] === add);
-  const scoped = rows.filter((r) => r[7] && inScope(pack.scopes?.[r[7]], device));
-  const use = scoped.length > 0 ? scoped : rows.filter((r) => !r[7]);
+  const ofCode = pack.codes.filter((r) => r[0].toUpperCase() === c);
+  const pick = (rows: FaultCode[]): FaultCode[] => {
+    const scoped = rows.filter((r) => r[7] && inScope(pack.scopes?.[r[7]], device));
+    return scoped.length > 0 ? scoped : rows.filter((r) => !r[7]);
+  };
+  let use = pick(ofCode.filter((r) => r[1] === add));
+  if (use.length === 0 && add !== null) {
+    use = pick(ofCode.filter((r) => r[1] === null));
+  }
   return use.map((r) => toEntry(pack, r));
 };
 
@@ -149,6 +157,10 @@ export const searchFaults = (pack: FaultPack, raw: string): FaultEntry[] => {
     rows = pack.codes.filter(
       (r) => r[0].toUpperCase() === m[1] && r[1] === Number(m[2])
     );
+    // no entry for this additional code: the entries of the code without one
+    if (rows.length === 0) {
+      rows = pack.codes.filter((r) => r[0].toUpperCase() === m[1] && r[1] === null);
+    }
   } else if (/^\d+$/.test(q)) {
     rows = pack.codes.filter((r) => r[0] === q || r[1] === Number(q));
   } else {
