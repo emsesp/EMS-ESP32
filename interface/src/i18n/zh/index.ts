@@ -799,7 +799,10 @@ const zh: Translation = {
   PARTITION: "分区",
   PULSE: "脉冲",
   SYS_HOME: '主页', // draft, please review
-  SYS_HOME_HELP: '最重要的内容一目了然,其他内容请见系统菜单。', // draft, please review
+  SYS_HOME_HELP: '快速概览 — 拖动卡片标题即可重新排序。其他内容请见菜单。', // draft, please review
+  SYS_DASHBOARD_DRAG: '拖动以重新排序', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: '在仪表盘主页拖动卡片标题可更改顺序。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: '重置卡片顺序', // draft, please review
   SYS_SENSORS_HELP: '连接到网关的传感器。如需更改，请在主菜单中打开“传感器”。', // draft, please review
   SYS_MENU: '系统菜单', // draft, please review
   SYS_MENU_HELP: '系统中 {name} 的所有数值。', // draft, please review
@@ -822,6 +825,40 @@ const zh: Translation = {
   SYS_OTHER_DEVICES: '其他设备', // draft, please review
   SYS_SERVICE: '维护与故障', // draft, please review
   SYS_ENERGY: '能耗与运行时间', // draft, please review
+  SYS_ENERGY_USE: '能耗', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: '总计', // draft, please review
+  SYS_ENERGY_TAB_HEATING: '供暖', // draft, please review
+  SYS_ENERGY_COMPRESSOR: '压缩机', // draft, please review
+  SYS_ENERGY_BOOSTER: '辅助加热', // draft, please review
+  SYS_ENERGY_ENV: '环境', // draft, please review
+  SYS_ENERGY_SOLAR: '太阳能', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: '供热量', // draft, please review
+  SYS_ENERGY_CUMULATIVE: '数值为自投运或控制器复位以来的累计值。', // draft, please review
+  SYS_ENERGY_HISTORY: '历史', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: '日', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: '月', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: '年', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: '今天', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: '在时钟设置完成后，从第一个午夜起开始累积历史。', // draft, please review
+  SYS_HP_OVERVIEW: '热泵', // draft, please review
+  SYS_HP_MODE_HEAT: '按需供暖', // draft, please review
+  SYS_HP_MODE_IDLE: '待机', // draft, please review
+  SYS_HP_ACTIVE: '运行', // draft, please review
+  SYS_HP_OFF: '关闭', // draft, please review
+  SYS_HP_DEFROST: '除霜', // draft, please review
+  SYS_SCHEDULE: '时间程序', // draft, please review
+  SYS_SCHEDULE_LOAD: '点按加载', // draft, please review
+  SYS_SCHEDULE_HINT: '点按某天以查看或编辑切换时间。', // draft, please review
+  SYS_DAY_MO: '一', // draft, please review
+  SYS_DAY_TU: '二', // draft, please review
+  SYS_DAY_WE: '三', // draft, please review
+  SYS_DAY_TH: '四', // draft, please review
+  SYS_DAY_FR: '五', // draft, please review
+  SYS_DAY_SA: '六', // draft, please review
+  SYS_DAY_SU: '日', // draft, please review
+  SYS_OVERRIDE_UNTIL: '已设为 {temp}°，至 {time}', // draft, please review
+  SYS_OVERRIDE_STOP: '停止', // draft, please review
   SYS_SEC_MODE: '运行', // draft, please review
   SYS_SEC_TEMPS: '温度', // draft, please review
   SYS_SEC_STATUS: '状态', // draft, please review
@@ -840,6 +877,25 @@ const zh: Translation = {
   SYS_WISH: '目标', // draft, please review
   SYS_CURRENT: '当前温度', // draft, please review
   SYS_OUTDOOR: '室外温度', // draft, please review
+  SYS_OUTDOOR_TODAY: '今日 {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: '湿度', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: '无活动故障', // draft, please review
+  SYS_ACTIVE_FAULT: '活动故障：{code}', // draft, please review
+  SYS_AWAY: '外出与假期', // draft, please review
+  SYS_AWAY_SET: '我外出了', // draft, please review
+  SYS_AWAY_BACK: '我回来了', // draft, please review
+  SYS_AWAY_ACTIVE: '外出模式已开启', // draft, please review
+  SYS_AWAY_PLANNED: '已设置假期日期', // draft, please review
+  SYS_AWAY_NONE: '无外出或假期日期', // draft, please review
+  SYS_AWAY_EMPTY: '未设置', // draft, please review
+  SYS_AWAY_FROM: '开始', // draft, please review
+  SYS_AWAY_TO: '结束', // draft, please review
+  SYS_AWAY_CLEAR: '清除', // draft, please review
+  SYS_AWAY_HINT: '以 dd.mm.yyyy-dd.mm.yyyy 写入温控器。', // draft, please review
+  SYS_AWAY_DATE_ORDER: '结束日期必须不早于开始日期。', // draft, please review
+  SYS_VACATION: '假期', // draft, please review
+  SYS_VACATION_N: '假期 {0}', // draft, please review
+  SYS_HOLIDAY: '节日', // draft, please review
   SYS_FLOW: '供水', // draft, please review
   SYS_RETURN: '回水', // draft, please review
   SYS_PRESSURE: '系统压力', // draft, please review
@@ -849,6 +905,7 @@ const zh: Translation = {
   SYS_DHW_HEATING: '正在加热', // draft, please review
   SYS_READY: '就绪', // draft, please review
   SYS_ONE_TIME: '单次加热', // draft, please review
+  SYS_DHW_CHARGING: '加热中…', // draft, please review
   SYS_NOTES: '提示', // draft, please review
   SYS_NOTES_SUB: '故障与维护', // draft, please review
   SYS_LAST_FAULT: '最近故障', // draft, please review

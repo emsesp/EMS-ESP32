@@ -323,7 +323,6 @@ const Energy = () => {
   return (
     <>
       <Section
-        title={LL.SPOT_PRICE()}
         desc={`${LL.SPOT_PRICE_HELP()}. ${LL.SPOT_PRICE_DISCLAIMER()}.`}
         actions={
           <Button

@@ -799,7 +799,10 @@ const sv: Translation = {
   PARTITION: 'Avsnitt', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Hem', // draft, please review
-  SYS_HOME_HELP: 'Det viktigaste i överblick. Allt annat finns i systemmenyn.', // draft, please review
+  SYS_HOME_HELP: 'En snabb översikt — dra korttitlar för att ändra ordning. Allt annat finns i menyn.', // draft, please review
+  SYS_DASHBOARD_DRAG: 'Dra för att ändra ordning', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Dra en korttitel på Dashboard-startsidan för att ändra ordningen. Favoriter visas också i sitt kort. Sparras bara i den här webbläsaren.', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: 'Återställ kortordning', // draft, please review
   SYS_SENSORS_HELP: 'Sensorerna som är anslutna till gatewayen. Öppna Sensorer i huvudmenyn för att ändra dem.', // draft, please review
   SYS_MENU: 'Systemmeny', // draft, please review
   SYS_MENU_HELP: 'Alla värden för {name} i din anläggning.', // draft, please review
@@ -822,6 +825,40 @@ const sv: Translation = {
   SYS_OTHER_DEVICES: 'Övriga enheter', // draft, please review
   SYS_SERVICE: 'Underhåll och fel', // draft, please review
   SYS_ENERGY: 'Energi och drifttider', // draft, please review
+  SYS_ENERGY_USE: 'Energianvändning', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: 'Totalt', // draft, please review
+  SYS_ENERGY_TAB_HEATING: 'Uppvärmning', // draft, please review
+  SYS_ENERGY_COMPRESSOR: 'Kompressor', // draft, please review
+  SYS_ENERGY_BOOSTER: 'Eltillskott', // draft, please review
+  SYS_ENERGY_ENV: 'Miljö', // draft, please review
+  SYS_ENERGY_SOLAR: 'Sol', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Tillförd värme', // draft, please review
+  SYS_ENERGY_CUMULATIVE: 'Värdena är kumulativa sedan idrifttagning eller en återställning av regleringen.', // draft, please review
+  SYS_ENERGY_HISTORY: 'Historik', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: 'Dag', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: 'Månad', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: 'År', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: 'Idag', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Historiken byggs upp efter första midnatt när klockan är inställd.', // draft, please review
+  SYS_HP_OVERVIEW: 'Värmepump', // draft, please review
+  SYS_HP_MODE_HEAT: 'Värmer vid behov', // draft, please review
+  SYS_HP_MODE_IDLE: 'Standby', // draft, please review
+  SYS_HP_ACTIVE: 'Aktiv', // draft, please review
+  SYS_HP_OFF: 'Av', // draft, please review
+  SYS_HP_DEFROST: 'Avfrostning', // draft, please review
+  SYS_SCHEDULE: 'Tidsprogram', // draft, please review
+  SYS_SCHEDULE_LOAD: 'Tryck för att ladda', // draft, please review
+  SYS_SCHEDULE_HINT: 'Tryck på en dag för att visa eller ändra bryttider.', // draft, please review
+  SYS_DAY_MO: 'mån', // draft, please review
+  SYS_DAY_TU: 'tis', // draft, please review
+  SYS_DAY_WE: 'ons', // draft, please review
+  SYS_DAY_TH: 'tor', // draft, please review
+  SYS_DAY_FR: 'fre', // draft, please review
+  SYS_DAY_SA: 'lör', // draft, please review
+  SYS_DAY_SU: 'sön', // draft, please review
+  SYS_OVERRIDE_UNTIL: 'Inställt på {temp}° till {time}', // draft, please review
+  SYS_OVERRIDE_STOP: 'Stopp', // draft, please review
   SYS_SEC_MODE: 'Drift', // draft, please review
   SYS_SEC_TEMPS: 'Temperaturer', // draft, please review
   SYS_SEC_STATUS: 'Status', // draft, please review
@@ -840,6 +877,25 @@ const sv: Translation = {
   SYS_WISH: 'Önskad', // draft, please review
   SYS_CURRENT: 'Aktuell temperatur', // draft, please review
   SYS_OUTDOOR: 'Utetemperatur', // draft, please review
+  SYS_OUTDOOR_TODAY: 'Idag {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: 'Luftfuktighet', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: 'Inga aktiva fel', // draft, please review
+  SYS_ACTIVE_FAULT: 'Aktivt fel: {code}', // draft, please review
+  SYS_AWAY: 'Borta och helgdagar', // draft, please review
+  SYS_AWAY_SET: 'Jag är borta', // draft, please review
+  SYS_AWAY_BACK: 'Jag är tillbaka', // draft, please review
+  SYS_AWAY_ACTIVE: 'Bortaläge är på', // draft, please review
+  SYS_AWAY_PLANNED: 'Semesterdatum är satta', // draft, please review
+  SYS_AWAY_NONE: 'Inga borta- eller helgdatum', // draft, please review
+  SYS_AWAY_EMPTY: 'Inte satt', // draft, please review
+  SYS_AWAY_FROM: 'Från', // draft, please review
+  SYS_AWAY_TO: 'Till', // draft, please review
+  SYS_AWAY_CLEAR: 'Rensa', // draft, please review
+  SYS_AWAY_HINT: 'Skrivs till termostaten som dd.mm.åååå-dd.mm.åååå.', // draft, please review
+  SYS_AWAY_DATE_ORDER: 'Slutdatum måste vara samma dag som startdatum eller senare.', // draft, please review
+  SYS_VACATION: 'Semester', // draft, please review
+  SYS_VACATION_N: 'Semester {0}', // draft, please review
+  SYS_HOLIDAY: 'Helgdag', // draft, please review
   SYS_FLOW: 'Framledning', // draft, please review
   SYS_RETURN: 'Retur', // draft, please review
   SYS_PRESSURE: 'Systemtryck', // draft, please review
@@ -849,6 +905,7 @@ const sv: Translation = {
   SYS_DHW_HEATING: 'Värms upp', // draft, please review
   SYS_READY: 'Redo', // draft, please review
   SYS_ONE_TIME: 'Engångsladdning', // draft, please review
+  SYS_DHW_CHARGING: 'Laddar…', // draft, please review
   SYS_NOTES: 'Anmärkningar', // draft, please review
   SYS_NOTES_SUB: 'Fel och underhåll', // draft, please review
   SYS_LAST_FAULT: 'Senaste fel', // draft, please review

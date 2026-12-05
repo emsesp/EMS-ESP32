@@ -15,7 +15,8 @@ import { useI18nContext } from 'i18n/i18n-react';
 import {
   IDLE_LOGOUT_OPTIONS,
   getIdleLogoutMinutes,
-  setIdleLogoutMinutes
+  setIdleLogoutMinutes,
+  usePersistState
 } from 'utils';
 
 import './UserProfile.css';
@@ -24,6 +25,10 @@ const UserProfile = () => {
   const { LL } = useI18nContext();
   const { me, signOut } = useContext(AuthenticatedContext);
   const [idleMinutes, setIdleMinutes] = useState(getIdleLogoutMinutes);
+  const [dashOrder, setDashOrder] = usePersistState<string[]>(
+    [],
+    `dashboard-order:${me.username}`
+  );
 
   const idleOptions = IDLE_LOGOUT_OPTIONS.map((m) => ({
     value: String(m),
@@ -94,6 +99,21 @@ const UserProfile = () => {
             setIdleMinutes(minutes);
           }}
         />
+      </Section>
+
+      <Section
+        title={LL.DASHBOARD()}
+        icon="assessment"
+        desc={LL.LANGUAGE_BROWSER_ONLY()}
+      >
+        <p className="cap profile-note">{LL.SYS_DASHBOARD_ORDER_HELP()}</p>
+        <Button
+          color="neutral"
+          disabled={dashOrder.length === 0}
+          onClick={() => setDashOrder([])}
+        >
+          {LL.SYS_DASHBOARD_ORDER_RESET()}
+        </Button>
       </Section>
 
       {me.admin && (

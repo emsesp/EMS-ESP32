@@ -799,7 +799,10 @@ const cs: Translation = {
   PARTITION: 'Oddíl',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Domů', // draft, please review
-  SYS_HOME_HELP: 'Nejdůležitější věci na první pohled. Vše ostatní najdete v systémové nabídce.', // draft, please review
+  SYS_HOME_HELP: 'Rychlý přehled — přetažením názvů karet změníte pořadí. Vše ostatní je v nabídce.', // draft, please review
+  SYS_DASHBOARD_DRAG: 'Přetáhněte pro změnu pořadí', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Přetažením názvu karty na úvodní stránce Dashboardu změníte pořadí. Oblíbené se zobrazí i v jejich kartě. Uloženo jen v tomto prohlížeči.', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: 'Obnovit pořadí karet', // draft, please review
   SYS_SENSORS_HELP: 'Senzory připojené k bráně. Chcete-li je změnit, otevřete Senzory v hlavní nabídce.', // draft, please review
   SYS_MENU: 'Systémová nabídka', // draft, please review
   SYS_MENU_HELP: 'Všechny hodnoty {name} ve vašem systému.', // draft, please review
@@ -822,6 +825,40 @@ const cs: Translation = {
   SYS_OTHER_DEVICES: 'Další zařízení', // draft, please review
   SYS_SERVICE: 'Údržba a poruchy', // draft, please review
   SYS_ENERGY: 'Energie a doby provozu', // draft, please review
+  SYS_ENERGY_USE: 'Spotřeba energie', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: 'Celkem', // draft, please review
+  SYS_ENERGY_TAB_HEATING: 'Topení', // draft, please review
+  SYS_ENERGY_COMPRESSOR: 'Kompresor', // draft, please review
+  SYS_ENERGY_BOOSTER: 'Přídavný ohřev', // draft, please review
+  SYS_ENERGY_ENV: 'Prostředí', // draft, please review
+  SYS_ENERGY_SOLAR: 'Solár', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Dodané teplo', // draft, please review
+  SYS_ENERGY_CUMULATIVE: 'Hodnoty jsou kumulativní od uvedení do provozu nebo resetu regulátoru.', // draft, please review
+  SYS_ENERGY_HISTORY: 'Historie', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: 'Den', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: 'Měsíc', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: 'Dnes', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Historie se buduje po první půlnoci, jakmile jsou hodiny nastaveny.', // draft, please review
+  SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
+  SYS_HP_MODE_HEAT: 'Topí dle potřeby', // draft, please review
+  SYS_HP_MODE_IDLE: 'Pohotovost', // draft, please review
+  SYS_HP_ACTIVE: 'Aktivní', // draft, please review
+  SYS_HP_OFF: 'Vyp', // draft, please review
+  SYS_HP_DEFROST: 'Odmrazování', // draft, please review
+  SYS_SCHEDULE: 'Časový program', // draft, please review
+  SYS_SCHEDULE_LOAD: 'Klepnutím načíst', // draft, please review
+  SYS_SCHEDULE_HINT: 'Klepněte na den pro zobrazení nebo úpravu časů.', // draft, please review
+  SYS_DAY_MO: 'po', // draft, please review
+  SYS_DAY_TU: 'út', // draft, please review
+  SYS_DAY_WE: 'st', // draft, please review
+  SYS_DAY_TH: 'čt', // draft, please review
+  SYS_DAY_FR: 'pá', // draft, please review
+  SYS_DAY_SA: 'so', // draft, please review
+  SYS_DAY_SU: 'ne', // draft, please review
+  SYS_OVERRIDE_UNTIL: 'Nastaveno na {temp}° do {time}', // draft, please review
+  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Provoz', // draft, please review
   SYS_SEC_TEMPS: 'Teploty', // draft, please review
   SYS_SEC_STATUS: 'Stav', // draft, please review
@@ -840,6 +877,25 @@ const cs: Translation = {
   SYS_WISH: 'Cílová', // draft, please review
   SYS_CURRENT: 'Aktuální teplota', // draft, please review
   SYS_OUTDOOR: 'Venkovní teplota', // draft, please review
+  SYS_OUTDOOR_TODAY: 'Dnes {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: 'Vlhkost', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: 'Žádné aktivní poruchy', // draft, please review
+  SYS_ACTIVE_FAULT: 'Aktivní porucha: {code}', // draft, please review
+  SYS_AWAY: 'Nepřítomnost a svátky', // draft, please review
+  SYS_AWAY_SET: 'Jsem pryč', // draft, please review
+  SYS_AWAY_BACK: 'Jsem zpět', // draft, please review
+  SYS_AWAY_ACTIVE: 'Režim nepřítomnosti je zapnutý', // draft, please review
+  SYS_AWAY_PLANNED: 'Termíny dovolené jsou nastaveny', // draft, please review
+  SYS_AWAY_NONE: 'Žádné termíny nepřítomnosti ani svátků', // draft, please review
+  SYS_AWAY_EMPTY: 'Nenastaveno', // draft, please review
+  SYS_AWAY_FROM: 'Od', // draft, please review
+  SYS_AWAY_TO: 'Do', // draft, please review
+  SYS_AWAY_CLEAR: 'Vymazat', // draft, please review
+  SYS_AWAY_HINT: 'Zapisuje se do termostatu jako dd.mm.rrrr-dd.mm.rrrr.', // draft, please review
+  SYS_AWAY_DATE_ORDER: 'Datum konce musí být stejný den jako začátek nebo později.', // draft, please review
+  SYS_VACATION: 'Dovolená', // draft, please review
+  SYS_VACATION_N: 'Dovolená {0}', // draft, please review
+  SYS_HOLIDAY: 'Svátek', // draft, please review
   SYS_FLOW: 'Přívod', // draft, please review
   SYS_RETURN: 'Zpátečka', // draft, please review
   SYS_PRESSURE: 'Tlak v systému', // draft, please review
@@ -849,6 +905,7 @@ const cs: Translation = {
   SYS_DHW_HEATING: 'Probíhá ohřev', // draft, please review
   SYS_READY: 'Připraveno', // draft, please review
   SYS_ONE_TIME: 'Jednorázový ohřev', // draft, please review
+  SYS_DHW_CHARGING: 'Nabíjí…', // draft, please review
   SYS_NOTES: 'Upozornění', // draft, please review
   SYS_NOTES_SUB: 'Poruchy a údržba', // draft, please review
   SYS_LAST_FAULT: 'Poslední porucha', // draft, please review

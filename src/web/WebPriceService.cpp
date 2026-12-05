@@ -866,13 +866,14 @@ void WebPriceService::loop() {
     char      today[12];
     today_local_(today, sizeof(today), &tm_now);
     if (tm_now.tm_hour != last_eval_hour_) {
+        last_eval_hour_ = static_cast<int8_t>(tm_now.tm_hour); // gate before evaluate so a miss doesn't re-publish every loop
         evaluate_now(false);
         publish();
     }
 }
 
 void WebPriceService::publish(const bool force) {
-    if (!Mqtt::enabled()) {
+    if (!Mqtt::enabled() || !settings_ || !settings_->enabled) {
         return;
     }
     if (force && !EMSESP::mqtt_.get_publish_onchange(EMSdevice::DeviceType::SYSTEM)) {

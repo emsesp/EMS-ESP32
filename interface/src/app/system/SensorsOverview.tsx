@@ -10,7 +10,7 @@ import { readSensorData } from '../../api/app';
 import { isOnOff } from '../main/Sensors';
 import { formatValue } from '../main/deviceValue';
 import type { SensorData } from '../main/types';
-import { Tile } from './Tiles';
+import { Tile, type TileDrag } from './Tiles';
 
 // The temperature and analog sensors of the gateway in the Dashboard: only the name and the value. The page for
 // changing them is the Sensors page of the main menu, which the icon leads to. The sensors are read once by the
@@ -124,11 +124,13 @@ const SensorsOverview = ({ sensors }: { sensors: Sensors }) => {
 export const SensorsTile = ({
   sensors,
   kind,
-  to
+  to,
+  drag
 }: {
   sensors: Sensors;
   kind: 'temps' | 'analogs';
   to: string;
+  drag?: TileDrag | undefined;
 }) => {
   const { LL } = useI18nContext();
   const rows = sensors[kind];
@@ -140,6 +142,7 @@ export const SensorsTile = ({
       icon={kind === 'temps' ? 'thermostat' : 'sensors'}
       title={title}
       link={{ to, label: LL.SENSORS() }}
+      drag={drag}
     >
       <div className="sys-kv">
         {rows.map((r) => (

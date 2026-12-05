@@ -210,3 +210,24 @@ export const uploadFaultPack = (
 };
 export const deleteFaultPack = (data: { brand: string; lang: string }) =>
   alovaInstance.Post('/rest/deleteFaultPack', data);
+
+// Local energy history (midnight snapshots on the gateway)
+export type EnergyHistoryPeriod = 'day' | 'month' | 'year';
+export interface EnergyHistoryPoint {
+  i?: number;
+  t?: string;
+  v: number[];
+  cop?: number;
+}
+export interface EnergyHistory {
+  counters: string[];
+  period: string;
+  unit: string;
+  days?: number;
+  months?: number;
+  points: EnergyHistoryPoint[];
+}
+export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day') =>
+  alovaInstance.Get<EnergyHistory>('/rest/energyHistory', {
+    params: { period }
+  });

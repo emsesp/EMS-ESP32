@@ -4,6 +4,7 @@
 #define EMSESP_SYSTEM_STATUS_SERVICE_PATH "/rest/systemStatus"
 #define EMSESP_ACTION_SERVICE_PATH "/rest/action"
 #define EMSESP_COREDUMP_SERVICE_PATH "/rest/coredump"
+#define EMSESP_ENERGY_HISTORY_PATH "/rest/energyHistory"
 
 #include "../core/firmwareVersion.h"
 #include "../emsesp_version.h"
@@ -51,6 +52,7 @@ class WebStatusService {
 #endif
     void systemStatus(AsyncWebServerRequest * request);
     void action(AsyncWebServerRequest * request, JsonVariant json);
+    void energyHistory(AsyncWebServerRequest * request);
 
   private:
     SecurityManager * _securityManager;

@@ -799,7 +799,10 @@ const it: Translation = {
   PARTITION: 'Partizione',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Casa', // draft, please review
-  SYS_HOME_HELP: 'Le cose più importanti a colpo d’occhio. Tutto il resto è nel menu Sistema.', // draft, please review
+  SYS_HOME_HELP: 'Una panoramica rapida — trascina i titoli delle schede per riordinarle. Tutto il resto è nel menu.', // draft, please review
+  SYS_DASHBOARD_DRAG: 'Trascina per riordinare', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Trascina il titolo di una scheda nella home del Dashboard per cambiare l’ordine. I preferiti compaiono anche nella loro scheda. Salvato solo in questo browser.', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: 'Reimposta ordine schede', // draft, please review
   SYS_SENSORS_HELP: 'I sensori collegati al gateway. Per modificarli, apri Sensori nel menu principale.', // draft, please review
   SYS_MENU: 'Menu Sistema', // draft, please review
   SYS_MENU_HELP: 'Tutti i valori di {name} nel tuo impianto.', // draft, please review
@@ -822,6 +825,40 @@ const it: Translation = {
   SYS_OTHER_DEVICES: 'Altri dispositivi', // draft, please review
   SYS_SERVICE: 'Manutenzione e guasti', // draft, please review
   SYS_ENERGY: 'Energia e tempi di funzionamento', // draft, please review
+  SYS_ENERGY_USE: 'Consumo energetico', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: 'Totale', // draft, please review
+  SYS_ENERGY_TAB_HEATING: 'Riscaldamento', // draft, please review
+  SYS_ENERGY_COMPRESSOR: 'Compressore', // draft, please review
+  SYS_ENERGY_BOOSTER: 'Integrazione', // draft, please review
+  SYS_ENERGY_ENV: 'Ambiente', // draft, please review
+  SYS_ENERGY_SOLAR: 'Solare', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Calore fornito', // draft, please review
+  SYS_ENERGY_CUMULATIVE: 'I valori sono cumulativi dalla messa in servizio o da un reset del regolatore.', // draft, please review
+  SYS_ENERGY_HISTORY: 'Cronologia', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: 'Giorno', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: 'Mese', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: 'Anno', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: 'Oggi', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: "La cronologia si costruisce dopo la prima mezzanotte una volta impostato l'orologio.", // draft, please review
+  SYS_HP_OVERVIEW: 'Pompa di calore', // draft, please review
+  SYS_HP_MODE_HEAT: 'Riscalda a richiesta', // draft, please review
+  SYS_HP_MODE_IDLE: 'Standby', // draft, please review
+  SYS_HP_ACTIVE: 'Attivo', // draft, please review
+  SYS_HP_OFF: 'Spento', // draft, please review
+  SYS_HP_DEFROST: 'Sbrinamento', // draft, please review
+  SYS_SCHEDULE: 'Programma orario', // draft, please review
+  SYS_SCHEDULE_LOAD: 'Tocca per caricare', // draft, please review
+  SYS_SCHEDULE_HINT: 'Tocca un giorno per vedere o modificare gli orari.', // draft, please review
+  SYS_DAY_MO: 'lun', // draft, please review
+  SYS_DAY_TU: 'mar', // draft, please review
+  SYS_DAY_WE: 'mer', // draft, please review
+  SYS_DAY_TH: 'gio', // draft, please review
+  SYS_DAY_FR: 'ven', // draft, please review
+  SYS_DAY_SA: 'sab', // draft, please review
+  SYS_DAY_SU: 'dom', // draft, please review
+  SYS_OVERRIDE_UNTIL: 'Impostato a {temp}° fino alle {time}', // draft, please review
+  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Funzionamento', // draft, please review
   SYS_SEC_TEMPS: 'Temperature', // draft, please review
   SYS_SEC_STATUS: 'Stato', // draft, please review
@@ -840,6 +877,25 @@ const it: Translation = {
   SYS_WISH: 'Obiettivo', // draft, please review
   SYS_CURRENT: 'Temperatura attuale', // draft, please review
   SYS_OUTDOOR: 'Temperatura esterna', // draft, please review
+  SYS_OUTDOOR_TODAY: 'Oggi {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: 'Umidità', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: 'Nessun guasto attivo', // draft, please review
+  SYS_ACTIVE_FAULT: 'Guasto attivo: {code}', // draft, please review
+  SYS_AWAY: 'Assenza e festività', // draft, please review
+  SYS_AWAY_SET: 'Sono via', // draft, please review
+  SYS_AWAY_BACK: 'Sono tornato', // draft, please review
+  SYS_AWAY_ACTIVE: 'Modalità assenza attiva', // draft, please review
+  SYS_AWAY_PLANNED: 'Date di vacanza impostate', // draft, please review
+  SYS_AWAY_NONE: 'Nessuna data di assenza o festa', // draft, please review
+  SYS_AWAY_EMPTY: 'Non impostato', // draft, please review
+  SYS_AWAY_FROM: 'Dal', // draft, please review
+  SYS_AWAY_TO: 'Al', // draft, please review
+  SYS_AWAY_CLEAR: 'Cancella', // draft, please review
+  SYS_AWAY_HINT: 'Scritto al termostato come gg.mm.aaaa-gg.mm.aaaa.', // draft, please review
+  SYS_AWAY_DATE_ORDER: 'La data di fine deve essere uguale o successiva a quella di inizio.', // draft, please review
+  SYS_VACATION: 'Vacanza', // draft, please review
+  SYS_VACATION_N: 'Vacanza {0}', // draft, please review
+  SYS_HOLIDAY: 'Festività', // draft, please review
   SYS_FLOW: 'Mandata', // draft, please review
   SYS_RETURN: 'Ritorno', // draft, please review
   SYS_PRESSURE: 'Pressione dell’impianto', // draft, please review
@@ -849,6 +905,7 @@ const it: Translation = {
   SYS_DHW_HEATING: 'In riscaldamento', // draft, please review
   SYS_READY: 'Pronto', // draft, please review
   SYS_ONE_TIME: 'Carica singola', // draft, please review
+  SYS_DHW_CHARGING: 'In carica…', // draft, please review
   SYS_NOTES: 'Note', // draft, please review
   SYS_NOTES_SUB: 'Guasti e manutenzione', // draft, please review
   SYS_LAST_FAULT: 'Ultimo guasto', // draft, please review

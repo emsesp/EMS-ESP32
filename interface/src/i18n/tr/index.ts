@@ -799,7 +799,10 @@ const tr: Translation = {
   PARTITION: 'Bölüm',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Ev', // draft, please review
-  SYS_HOME_HELP: 'En önemli şeyler bir bakışta. Geri kalan her şey Sistem menüsünde.', // draft, please review
+  SYS_HOME_HELP: 'Hızlı bir bakış — kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', // draft, please review
+  SYS_DASHBOARD_DRAG: 'Sıralamak için sürükleyin', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP: 'Sırayı değiştirmek için Dashboard ana sayfasında bir kart başlığını sürükleyin. Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', // draft, please review
+  SYS_DASHBOARD_ORDER_RESET: 'Kart sırasını sıfırla', // draft, please review
   SYS_SENSORS_HELP: 'Ağ geçidine bağlı sensörler. Değiştirmek için ana menüdeki Sensörler sayfasını açın.', // draft, please review
   SYS_MENU: 'Sistem menüsü', // draft, please review
   SYS_MENU_HELP: 'Sisteminizdeki {name} için tüm değerler.', // draft, please review
@@ -822,6 +825,40 @@ const tr: Translation = {
   SYS_OTHER_DEVICES: 'Diğer cihazlar', // draft, please review
   SYS_SERVICE: 'Bakım ve arızalar', // draft, please review
   SYS_ENERGY: 'Enerji ve çalışma süreleri', // draft, please review
+  SYS_ENERGY_USE: 'Enerji kullanımı', // draft, please review
+  SYS_ENERGY_TAB_TOTAL: 'Toplam', // draft, please review
+  SYS_ENERGY_TAB_HEATING: 'Isıtma', // draft, please review
+  SYS_ENERGY_COMPRESSOR: 'Kompresör', // draft, please review
+  SYS_ENERGY_BOOSTER: 'Destek ısıtıcı', // draft, please review
+  SYS_ENERGY_ENV: 'Çevre', // draft, please review
+  SYS_ENERGY_SOLAR: 'Güneş', // draft, please review
+  SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Sağlanan ısı', // draft, please review
+  SYS_ENERGY_CUMULATIVE: 'Değerler, devreye alma veya regülatör sıfırlamasından bu yana kümülatiftir.', // draft, please review
+  SYS_ENERGY_HISTORY: 'Geçmiş', // draft, please review
+  SYS_ENERGY_HISTORY_DAY: 'Gün', // draft, please review
+  SYS_ENERGY_HISTORY_MONTH: 'Ay', // draft, please review
+  SYS_ENERGY_HISTORY_YEAR: 'Yıl', // draft, please review
+  SYS_ENERGY_HISTORY_TODAY: 'Bugün', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Saat ayarlandıktan sonra ilk gece yarısından itibaren geçmiş oluşur.', // draft, please review
+  SYS_HP_OVERVIEW: 'Isı pompası', // draft, please review
+  SYS_HP_MODE_HEAT: 'İstek üzerine ısıtır', // draft, please review
+  SYS_HP_MODE_IDLE: 'Bekleme', // draft, please review
+  SYS_HP_ACTIVE: 'Aktif', // draft, please review
+  SYS_HP_OFF: 'Kapalı', // draft, please review
+  SYS_HP_DEFROST: 'Buz çözme', // draft, please review
+  SYS_SCHEDULE: 'Zaman programı', // draft, please review
+  SYS_SCHEDULE_LOAD: 'Yüklemek için dokunun', // draft, please review
+  SYS_SCHEDULE_HINT: 'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', // draft, please review
+  SYS_DAY_MO: 'Pzt', // draft, please review
+  SYS_DAY_TU: 'Sal', // draft, please review
+  SYS_DAY_WE: 'Çar', // draft, please review
+  SYS_DAY_TH: 'Per', // draft, please review
+  SYS_DAY_FR: 'Cum', // draft, please review
+  SYS_DAY_SA: 'Cmt', // draft, please review
+  SYS_DAY_SU: 'Paz', // draft, please review
+  SYS_OVERRIDE_UNTIL: '{temp}° olarak {time}’e kadar ayarlandı', // draft, please review
+  SYS_OVERRIDE_STOP: 'Durdur', // draft, please review
   SYS_SEC_MODE: 'Çalışma', // draft, please review
   SYS_SEC_TEMPS: 'Sıcaklıklar', // draft, please review
   SYS_SEC_STATUS: 'Durum', // draft, please review
@@ -840,6 +877,25 @@ const tr: Translation = {
   SYS_WISH: 'Hedef', // draft, please review
   SYS_CURRENT: 'Mevcut sıcaklık', // draft, please review
   SYS_OUTDOOR: 'Dış sıcaklık', // draft, please review
+  SYS_OUTDOOR_TODAY: 'Bugün {min}° – {max}°', // draft, please review
+  SYS_HUMIDITY: 'Nem', // draft, please review
+  SYS_NO_ACTIVE_FAULTS: 'Aktif arıza yok', // draft, please review
+  SYS_ACTIVE_FAULT: 'Aktif arıza: {code}', // draft, please review
+  SYS_AWAY: 'Uzakta ve tatiller', // draft, please review
+  SYS_AWAY_SET: 'Ben uzaktayım', // draft, please review
+  SYS_AWAY_BACK: 'Döndüm', // draft, please review
+  SYS_AWAY_ACTIVE: 'Uzakta modu açık', // draft, please review
+  SYS_AWAY_PLANNED: 'Tatil tarihleri ayarlı', // draft, please review
+  SYS_AWAY_NONE: 'Uzakta veya tatil tarihi yok', // draft, please review
+  SYS_AWAY_EMPTY: 'Ayarlanmadı', // draft, please review
+  SYS_AWAY_FROM: 'Başlangıç', // draft, please review
+  SYS_AWAY_TO: 'Bitiş', // draft, please review
+  SYS_AWAY_CLEAR: 'Temizle', // draft, please review
+  SYS_AWAY_HINT: 'Termostata gg.aa.yyyy-gg.aa.yyyy olarak yazılır.', // draft, please review
+  SYS_AWAY_DATE_ORDER: 'Bitiş tarihi başlangıçla aynı veya sonra olmalıdır.', // draft, please review
+  SYS_VACATION: 'Tatil', // draft, please review
+  SYS_VACATION_N: 'Tatil {0}', // draft, please review
+  SYS_HOLIDAY: 'Resmi tatil', // draft, please review
   SYS_FLOW: 'Gidiş', // draft, please review
   SYS_RETURN: 'Dönüş', // draft, please review
   SYS_PRESSURE: 'Sistem basıncı', // draft, please review
@@ -849,6 +905,7 @@ const tr: Translation = {
   SYS_DHW_HEATING: 'Isıtılıyor', // draft, please review
   SYS_READY: 'Hazır', // draft, please review
   SYS_ONE_TIME: 'Tek seferlik ısıtma', // draft, please review
+  SYS_DHW_CHARGING: 'Isıtılıyor…', // draft, please review
   SYS_NOTES: 'Notlar', // draft, please review
   SYS_NOTES_SUB: 'Arızalar ve bakım', // draft, please review
   SYS_LAST_FAULT: 'Son arıza', // draft, please review

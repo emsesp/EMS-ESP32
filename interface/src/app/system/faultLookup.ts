@@ -1,4 +1,4 @@
-// Looking up fault codes in a fault code pack (see faults/README.md).
+// Looking up fault codes in a fault code pack (see docs/faults_README.md).
 // IMPORTANT: The same code can mean something completely different for another manufacturer.
 // A pack is therefore only used for the devices of its brand (packApplies).
 
