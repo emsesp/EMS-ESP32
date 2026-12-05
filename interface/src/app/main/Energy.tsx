@@ -121,9 +121,7 @@ const PreviewBars = ({ preview }: { preview: PricePreview }) => {
         const who = [h.scenario, h.profile].filter(Boolean).join(' / ') || '—';
         return (
           <div className="price-prev-row" key={h.hour}>
-            <span className="price-prev-h">
-              {String(h.hour).padStart(2, '0')}
-            </span>
+            <span className="price-prev-h">{String(h.hour).padStart(2, '0')}</span>
             <span className="price-prev-sc" title={who}>
               {who}
             </span>
@@ -175,8 +173,7 @@ const Energy = () => {
     setDirtyScenarios(false);
   });
 
-  const dirtyCount =
-    (dirtySettings ? 1 : 0) + (dirtyScenarios ? 1 : 0);
+  const dirtyCount = (dirtySettings ? 1 : 0) + (dirtyScenarios ? 1 : 0);
   const blocker = useBlocker(dirtyCount > 0);
 
   const { data: profiles } = useRequest(readProfiles, { force: true });
@@ -412,9 +409,7 @@ const Energy = () => {
         >
           <Stat
             value={
-              price?.current != null
-                ? `${price.current} ${price.currency}/kWh`
-                : '—'
+              price?.current != null ? `${price.current} ${price.currency}/kWh` : '—'
             }
             label={LL.PRICE_CURRENT()}
           />

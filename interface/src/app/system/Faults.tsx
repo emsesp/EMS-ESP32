@@ -29,7 +29,8 @@ const SEV_TAG: Record<Severity, TagKind> = {
 //   nobrand - the device (and the boiler) report no brand: the brand can be set in Customizations
 //   raw     - the pack doesn't apply: only the raw code
 //   loading - the installed packs aren't loaded yet
-export type FaultState = 'entry' | 'unknown' | 'nopack' | 'nobrand' | 'raw' | 'loading';
+export type FaultState =
+  'entry' | 'unknown' | 'nopack' | 'nobrand' | 'raw' | 'loading';
 
 export interface FaultCardData {
   kind: 'last' | 'ctrl' | 'service' | 'hit';
