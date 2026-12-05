@@ -884,6 +884,7 @@ const sv: Translation = {
   SYS_FAULT_PACK_NO_BRAND: 'Paketet installerades inte: enheter utan märke (till exempel {0}) kan inte använda det. Ange märket under Anpassningar (välj enheten, sedan Byt namn) och installera paketet igen.', // draft, please review
   SYS_FAULT_NO_BRAND: 'Den här enheten anger inget märke, så dess felkoder kan inte förklaras. Ange märket under Anpassningar: välj enheten, sedan Byt namn.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Öppna Anpassningar', // draft, please review
+  CZ_NO_BRAND: 'inget märke', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Felkodspaket', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Den här gatewayen kan inte spara felkodspaket. Den behöver nyare firmware och minst 16 MB flash.', // draft, please review
   SYS_FAULT_NONE: 'Inget lagrat fel.', // draft, please review

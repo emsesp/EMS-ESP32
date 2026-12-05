@@ -884,6 +884,7 @@ const tr: Translation = {
   SYS_FAULT_PACK_NO_BRAND: 'Paket yüklenmedi: markası olmayan cihazlar (örneğin {0}) onu kullanamaz. Markayı Özelleştirme bölümünde ayarlayın (cihazı seçin, sonra Yeniden adlandırın) ve paketi tekrar yükleyin.', // draft, please review
   SYS_FAULT_NO_BRAND: 'Bu cihaz marka bildirmiyor, bu yüzden hata kodları açıklanamıyor. Markayı Özelleştirme bölümünde ayarlayın: cihazı seçin, sonra Yeniden adlandırın.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Özelleştirmeyi aç', // draft, please review
+  CZ_NO_BRAND: 'marka yok', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Arıza kodu paketleri', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Bu ağ geçidi arıza kodu paketlerini saklayamaz. Daha yeni bir yazılım ve en az 16 MB flash gerekir.', // draft, please review
   SYS_FAULT_NONE: 'Kayıtlı arıza yok.', // draft, please review

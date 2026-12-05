@@ -884,6 +884,7 @@ const zh: Translation = {
   SYS_FAULT_PACK_NO_BRAND: '该包未安装：没有品牌的设备（例如 {0}）无法使用它。请在“自定义”中设置品牌（选择设备，然后点击“重命名”），再重新安装该包。', // draft, please review
   SYS_FAULT_NO_BRAND: '此设备未报告品牌，因此无法解释其故障代码。请在“自定义”中设置品牌：选择设备，然后点击“重命名”。', // draft, please review
   SYS_FAULT_SET_BRAND: '打开自定义', // draft, please review
+  CZ_NO_BRAND: '无品牌', // draft, please review
   SYS_FAULT_PACK_TITLE: '故障代码包', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: '此网关无法存储故障代码包。需要更新的固件和至少 16 MB 的闪存。', // draft, please review
   SYS_FAULT_NONE: '没有已存储的故障。', // draft, please review

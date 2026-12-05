@@ -884,6 +884,7 @@ const sk: Translation = {
   SYS_FAULT_PACK_NO_BRAND: 'Balík sa nenainštaloval: zariadenia bez značky (napríklad {0}) ho nemôžu používať. Nastavte značku v časti Prispôsobenia (vyberte zariadenie, potom Pomenovať) a balík nainštalujte znova.', // draft, please review
   SYS_FAULT_NO_BRAND: 'Toto zariadenie nehlási žiadnu značku, preto sa jeho chybové kódy nedajú vysvetliť. Nastavte značku v časti Prispôsobenia: vyberte zariadenie, potom Pomenovať.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Otvoriť Prispôsobenia', // draft, please review
+  CZ_NO_BRAND: 'bez značky', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Balíčky chybových kódov', // draft, please review
   SYS_FAULT_PACK_UNSUPPORTED: 'Táto brána nemôže ukladať balíčky chybových kódov. Potrebuje novší firmware a flash aspoň 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Žiadna uložená porucha.', // draft, please review
