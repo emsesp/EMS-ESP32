@@ -241,21 +241,3 @@ export const isRc300Thermostat = (items: readonly SysItem[]): boolean => {
   const t = items.find((i) => i.devType === 'thermostat');
   return !!(t && RC300_NAME.test(t.devName));
 };
-
-/** True when this heating-circuit's own entities look RC300 (scoped, not global). */
-export const isRc300Circuit = (
-  items: readonly SysItem[],
-  tag: string | undefined
-): boolean => {
-  if (!tag) return isRc300Thermostat(items);
-  const sw = findSwitchItem(items, tag);
-  if (sw && isRc300Switchtime(sw.dv.v)) return true;
-  const auto = items.find(
-    (i) => i.key === 'thermostat:hc/tempautotemp' && i.tag === tag
-  );
-  if (auto) {
-    const m = typeof auto.dv.m === 'number' ? auto.dv.m : Number(auto.dv.m);
-    if (Number.isFinite(m) && m < 0) return true;
-  }
-  return isRc300Thermostat(items);
-};

@@ -32,7 +32,8 @@ class EnergyHistory {
     static constexpr uint16_t     N_DAYS     = 366;
     static constexpr uint16_t     N_MONTHS   = 60;
     static constexpr uint32_t     FILE_MAGIC = 0x48534D45; // 'EMSH'
-    static constexpr uint16_t     FILE_VER   = 2; // v2: Sample includes ymd
+    static constexpr uint16_t     FILE_VER   = 3; // v3: missing counters stored as MISSING, not 0
+    static constexpr uint32_t     MISSING    = 0xFFFFFFFF; // counter not reported when sampled
     static constexpr const char * FILE_PATH  = "/energy_history.bin";
 
     // counter slots (fixed order for the file format)

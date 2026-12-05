@@ -13,13 +13,7 @@ import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
 import { findItem, rangeOf, str } from './model';
 import type { SysItem } from './model';
-import {
-  findSwitchItem,
-  isRc300Circuit,
-  nextPoint,
-  parseSwitchDay,
-  todayCode
-} from './switchtime';
+import { findSwitchItem, nextPoint, parseSwitchDay, todayCode } from './switchtime';
 import type { Edits } from './useSystemData';
 
 // The tiles: the most important things of a heating circuit, hot water, the boiler and the notes. They are
@@ -233,9 +227,10 @@ export const HcTile = ({
   const today = todayCode();
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  // RC300: tempautotemp min is −1 (cancel). Prefer per-circuit signals over a global name.
+  // RC300: tempautotemp min is −1 (cancel). RC20/RC30/RC35 have min 0, and writing 0 there is
+  // unverified, so only this circuit's own minimum decides (a mixed system has both).
   const autoRange = autoTemp ? rangeOf(autoTemp) : null;
-  const rc300 = (autoRange?.min ?? 0) < 0 || isRc300Circuit(items, tag);
+  const rc300 = (autoRange?.min ?? 0) < 0;
   const autoVal =
     typeof autoTemp?.dv.v === 'number' ? autoTemp.dv.v : Number(str(autoTemp?.dv.v));
   const overrideOn =

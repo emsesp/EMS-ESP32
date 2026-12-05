@@ -3575,18 +3575,9 @@ const emsesp_devicedata_8 = {
     },
     {
       v: 'heating',
+      n: 1,
       u: 0,
-      id: '00compressor activity',
-      l: [
-        'off',
-        'heating',
-        'cooling',
-        'hot water',
-        'pool',
-        'pool heating',
-        'defrost',
-        'compressor alarm'
-      ]
+      id: '00compressor activity'
     },
     {
       v: 0,

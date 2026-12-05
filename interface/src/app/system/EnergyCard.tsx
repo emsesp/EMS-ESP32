@@ -104,6 +104,16 @@ const fmtYmd = (ymd: number, period: HistPeriod, locale: string): string => {
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 };
 
+/** The calendar day after a YYYYMMDD. */
+const nextYmd = (ymd: number): number => {
+  const d = new Date(
+    Math.floor(ymd / 10000),
+    Math.floor((ymd % 10000) / 100) - 1,
+    (ymd % 100) + 1
+  );
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+};
+
 interface Slice {
   id: keyof typeof COLORS;
   label: string;
@@ -123,6 +133,8 @@ interface HistBar {
   cop?: number | undefined;
   /** bar spans more than one calendar day (power cut / reboot across midnight) */
   gap?: boolean;
+  /** full date range for the tooltip of a gap bar */
+  title?: string | undefined;
 }
 
 // true when the system reports at least one of the counters the donut needs
@@ -205,26 +217,21 @@ const pointToBar = (
   const elec = compr + boost;
   const heat = elec + env;
   const gap = !!pt.g;
-  let label =
+  const base =
     pt.t === 'today'
       ? todayLabel
       : typeof pt.d === 'number'
         ? fmtYmd(pt.d, period, locale)
         : String(pt.i ?? idx + 1);
-  // multi-day bar: show previous→current when both dates are known
-  if (
-    gap &&
-    typeof pt.p === 'number' &&
-    typeof pt.d === 'number' &&
-    pt.t !== 'today'
-  ) {
-    label = `${fmtYmd(pt.p, period, locale)}–${fmtYmd(pt.d, period, locale)}`;
-  } else if (gap && pt.t === 'today') {
-    label = `${todayLabel}·`;
+  // multi-day bar: short "+" marker on the narrow axis, full range in the tooltip.
+  // The bar starts the day after the previous sample (p) and ends on d.
+  let title: string | undefined;
+  if (gap && typeof pt.p === 'number' && typeof pt.d === 'number') {
+    title = `${fmtYmd(nextYmd(pt.p), period, locale)}–${fmtYmd(pt.d, period, locale)}`;
   }
   return {
     key: pt.t === 'today' ? 'today' : String(pt.d ?? pt.i ?? idx),
-    label,
+    label: gap ? `${base}+` : base,
     compr,
     boost,
     env,
@@ -232,7 +239,8 @@ const pointToBar = (
     elec,
     heat,
     cop: reliableCop(elec, heat),
-    gap
+    gap,
+    title
   };
 };
 
@@ -389,7 +397,7 @@ const HistoryChart = ({
           <span
             key={b.key}
             style={{ width: barW, flex: `0 0 ${barW}px` }}
-            title={b.gap ? b.label : undefined}
+            title={b.title}
           >
             {b.label}
           </span>

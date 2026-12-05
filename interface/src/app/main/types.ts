@@ -153,6 +153,7 @@ export interface DeviceValue {
   u?: number; // uom, optional
   c?: string; // command, optional
   l?: string[]; // list, optional
+  n?: number; // raw enum index, optional (v is the translated text)
   h?: string; // help text, optional
   s?: number | string; // steps for up/down, optional; the firmware sends a number
   m?: number; // min, optional

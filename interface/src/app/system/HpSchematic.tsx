@@ -131,18 +131,16 @@ const HP_ACT_5: readonly HpAct[] = [
 /** Map hpactivity by option index (works for any UI language / index enum format). */
 const activityKind = (activity: SysItem | undefined): HpAct => {
   if (!activity) return 'unknown';
-  const v = activity.dv.v;
+  const { n, v, l } = activity.dv;
   let idx = -1;
-  if (typeof v === 'number' && Number.isFinite(v)) {
-    idx = Math.trunc(v);
-  } else {
-    const s = str(v).trim();
-    if (activity.dv.l?.length) {
-      idx = activity.dv.l.findIndex((o) => o === s);
-    }
+  if (typeof n === 'number' && Number.isFinite(n)) {
+    idx = Math.trunc(n);
+  } else if (l?.length) {
+    idx = l.indexOf(str(v).trim());
   }
   if (idx < 0) return 'unknown';
-  const table = activity.dv.l?.length === 5 ? HP_ACT_5 : HP_ACT_8;
+  // boiler uses enum_hpactivity (8 options), the heatpump module enum_hpactivity1 (5)
+  const table = activity.devType === 'heatpump' ? HP_ACT_5 : HP_ACT_8;
   return table[idx] ?? 'unknown';
 };
 

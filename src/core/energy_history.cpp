@@ -212,12 +212,14 @@ bool EnergyHistory::load() {
         f.close();
         return false;
     }
-    if (header_.magic != FILE_MAGIC || header_.version != FILE_VER || header_.n_counters != N_COUNTERS) {
+    // v2 has the same layout, its missing counters are just stored as 0
+    if (header_.magic != FILE_MAGIC || (header_.version != FILE_VER && header_.version != 2) || header_.n_counters != N_COUNTERS) {
         f.close();
         eh_log().warning("Energy history file incompatible, recreating");
         LittleFS.remove(FILE_PATH);
         return false;
     }
+    header_.version = FILE_VER;
     // last day sample is the baseline when we have days; otherwise zeros until first snapshot
     if (header_.day_count > 0) {
         uint16_t last = (header_.day_head + N_DAYS - 1) % N_DAYS;
@@ -313,11 +315,14 @@ bool EnergyHistory::read_month(uint16_t index, Sample & s) {
 
 bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
     // start from the previous sample so a counter missing at midnight keeps its
-    // last value (delta 0) instead of 0 → next day showing the lifetime total
+    // last value (delta 0); with no previous sample it is marked MISSING, not 0
     if (fallback) {
         out = *fallback;
     } else {
-        memset(&out, 0, sizeof(Sample));
+        out.ymd = 0;
+        for (uint8_t i = 0; i < N_COUNTERS; i++) {
+            out.c[i] = MISSING;
+        }
     }
     bool any = false;
     for (uint8_t i = 0; i < N_COUNTERS; i++) {
@@ -516,9 +521,9 @@ double EnergyHistory::centi_to_kwh(uint32_t c) {
 }
 
 uint32_t EnergyHistory::delta_centi(uint32_t newer, uint32_t older) {
-    // older == 0 means the counter was missing at baseline — don't treat the
-    // lifetime total as one day's use (first appearance / install day)
-    if (older == 0) {
+    // a counter missing at either end has no delta; otherwise its first appearance
+    // would show the lifetime total as one day. A real 0 (new install) is kept.
+    if (newer == MISSING || older == MISSING) {
         return 0;
     }
     return (newer >= older) ? (newer - older) : 0;
@@ -529,15 +534,18 @@ static int ymd_day_diff(uint32_t a, uint32_t b) {
     if (!a || !b) {
         return -1;
     }
+    // noon, so a DST change (23 h or 25 h day) still rounds to whole days
     tm ta{};
     tm tb{};
     ta.tm_year  = static_cast<int>(a / 10000u) - 1900;
     ta.tm_mon   = static_cast<int>((a / 100u) % 100u) - 1;
     ta.tm_mday  = static_cast<int>(a % 100u);
+    ta.tm_hour  = 12;
     ta.tm_isdst = -1;
     tb.tm_year  = static_cast<int>(b / 10000u) - 1900;
     tb.tm_mon   = static_cast<int>((b / 100u) % 100u) - 1;
     tb.tm_mday  = static_cast<int>(b % 100u);
+    tb.tm_hour  = 12;
     tb.tm_isdst = -1;
     const time_t ea = mktime(&ta);
     const time_t eb = mktime(&tb);

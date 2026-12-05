@@ -4768,8 +4768,14 @@ bool Thermostat::parse_switch_day(const char * s, uint8_t & day) const {
         return false;
     }
 
-    if (s[1] == '\0' && s[0] >= '0' && s[0] <= '6') {
+    // 7 / "today" follows the clock
+    if (s[1] == '\0' && s[0] >= '0' && s[0] <= '7') {
         day = s[0] - '0';
+        return true;
+    }
+
+    if (!strcmp(s, "today")) {
+        day = 7;
         return true;
     }
 
@@ -4912,11 +4918,14 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
     }
 
     if (write) {
+        if (day > 6) {
+            return false; // a point is written to a weekday, not "today"
+        }
+        // keep day_sel: writing a point must not change the day shown in switchtime1
         uint8_t data[2] = {clear ? static_cast<uint8_t>(0x03) : mode, clear ? static_cast<uint8_t>(0xFF) : tim};
         uint8_t offset  = static_cast<uint8_t>((day * 12) + (no * 2));
         raw[offset]     = data[0];
         raw[offset + 1] = data[1];
-        day_sel         = day;
         write_command(type_id, offset, data, 2, type_id);
     } else if (value[0] != '\0') {
         day_sel = day;
