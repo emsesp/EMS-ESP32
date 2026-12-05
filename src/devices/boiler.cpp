@@ -1535,6 +1535,21 @@ void Boiler::process_UBAMonitorFast(const std::shared_ptr<const Telegram> & tele
         // serviceCode[0] = (serviceCode[0] == (char)0xF0) ? '~' : serviceCode[0];
         telegram->read_value(serviceCode[1], 19);
         serviceCode[2] = '\0'; // null terminate string
+        //some boilers publish zero, but manual/faultcode library expects codenumbers 200, 201,...
+        uint16_t no    = serviceCodeNumber_;
+        telegram->read_value(no, 20);
+        if (no == 0) {
+            if (!strcmp(serviceCode_, "0Y")) {
+                no = 204;
+            } else if (!strcmp(serviceCode_, "0H")) {
+                no = 203;
+            } else if (!strcmp(serviceCode_, "-H")) {
+                no = 200;
+            } else if (!strcmp(serviceCode_, "=H")) {
+                no = 201;
+            }
+            has_update(serviceCodeNumber_, no);
+        }
         has_update(serviceCode_, serviceCode, sizeof(serviceCode_));
     }
 
@@ -2221,13 +2236,17 @@ void Boiler::process_ErrorMessage(const std::shared_ptr<const Telegram> & telegr
         }
     }
 
-    // refresh first three error-history records
-    EMSESP::send_read_request(0xC2, device_id(), 0, 20);
-    EMSESP::send_read_request(0xC2, device_id(), 20, 20);
-    EMSESP::send_read_request(0xC2, device_id(), 40, 20);
-    EMSESP::send_read_request(0xC6, device_id(), 0, 21);
-    EMSESP::send_read_request(0xC6, device_id(), 21, 21);
-    EMSESP::send_read_request(0xC6, device_id(), 42, 21);
+    // refresh first three error-history records for ems+
+    if (has_telegram_id(0xC2)) {
+        EMSESP::send_read_request(0xC2, device_id(), 0, 20);
+        EMSESP::send_read_request(0xC2, device_id(), 20, 20);
+        EMSESP::send_read_request(0xC2, device_id(), 40, 20);
+    }
+    if (has_telegram_id(0xC6)) {
+        EMSESP::send_read_request(0xC6, device_id(), 0, 21);
+        EMSESP::send_read_request(0xC6, device_id(), 21, 21);
+        EMSESP::send_read_request(0xC6, device_id(), 42, 21);
+    }
 }
 
 // 0x10, 0x11
@@ -2238,7 +2257,13 @@ void Boiler::process_UBAErrorMessage(const std::shared_ptr<const Telegram> & tel
 
     // data: displaycode(2), errornumber(2), year, month, hour, day, minute, duration(2), src-addr
     static uint32_t lastCodeDate_ = 0; // last code date
-    uint8_t         code[3]       = {telegram->message_data[0], telegram->message_data[1], 0};
+    uint8_t         code[4]       = {telegram->message_data[0], telegram->message_data[1], 0, 0};
+    // 2-digit-codes needs to be prefixed with A to match faultcodes
+    if (code[1] >= '0' && code[1] <= '9') {
+        code[2] = code[1];
+        code[1] = code[0];
+        code[0] = 'A';
+    }
     uint16_t        codeNo        = telegram->message_data[2] * 256 + telegram->message_data[3];
     uint16_t        year          = (telegram->message_data[4] & 0x7F) + 2000;
     uint8_t         month         = telegram->message_data[5];

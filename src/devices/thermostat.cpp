@@ -2327,13 +2327,16 @@ void Thermostat::process_RCErrorMessage(const std::shared_ptr<const Telegram> & 
     }
 
     // data: displaycode(2), errornumber(2), year, month, hour, day, minute, duration(2), src-addr
-    if (telegram->message_data[4] & 0x80) {          // valid date
-        static uint32_t lastCodeDate_           = 0; // last code date
-        char            code[sizeof(lastCode_)] = {0};
-        uint16_t        codeNo                  = EMS_VALUE_UINT16_NOTSET;
-        code[0]                                 = telegram->message_data[0];
-        code[1]                                 = telegram->message_data[1];
-        code[2]                                 = 0;
+    if (telegram->message_data[4] & 0x80) { // valid date
+        static uint32_t lastCodeDate_ = 0;  // last code date
+        uint16_t        codeNo        = EMS_VALUE_UINT16_NOTSET;
+        char            code[4]       = {telegram->message_data[0], telegram->message_data[1], 0, 0};
+        // 2-digit-codes needs to be prefixed with A to match faultcodes
+        if (code[1] >= '0' && code[1] <= '9') {
+            code[2] = code[1];
+            code[1] = code[0];
+            code[0] = 'A';
+        }
         telegram->read_value(codeNo, 2);
         uint16_t year     = (telegram->message_data[4] & 0x7F) + 2000;
         uint8_t  month    = telegram->message_data[5];
@@ -2346,8 +2349,9 @@ void Thermostat::process_RCErrorMessage(const std::shared_ptr<const Telegram> & 
         // store only the newest code from telegrams 12 and 13
         if (date > lastCodeDate_) {
             lastCodeDate_ = date;
-            snprintf(&code[2], sizeof(code) - 2, "(%d) %02d.%02d.%d %02d:%02d (%d min)", codeNo, day, month, year, hour, min, duration);
-            has_update(lastCode_, code, sizeof(lastCode_));
+            char newCode[sizeof(lastCode_)];
+            snprintf(newCode, sizeof(newCode), "%s(%d) %02d.%02d.%d %02d:%02d (%d min)", code, codeNo, day, month, year, hour, min, duration);
+            has_update(lastCode_, newCode, sizeof(lastCode_));
         }
     }
 }
