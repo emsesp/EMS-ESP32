@@ -2332,7 +2332,7 @@ void Thermostat::process_RCErrorMessage(const std::shared_ptr<const Telegram> & 
         uint16_t        codeNo        = EMS_VALUE_UINT16_NOTSET;
         char            code[4]       = {telegram->message_data[0], telegram->message_data[1], 0, 0};
         // 2-digit-codes needs to be prefixed with A to match faultcodes
-        if (code[1] >= '0' && code[1] <= '9') {
+        if (code[0] >= '0' && code[0] <= '9' && code[1] >= '0' && code[1] <= '9') {
             code[2] = code[1];
             code[1] = code[0];
             code[0] = 'A';

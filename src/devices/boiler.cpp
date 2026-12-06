@@ -1535,21 +1535,21 @@ void Boiler::process_UBAMonitorFast(const std::shared_ptr<const Telegram> & tele
         // serviceCode[0] = (serviceCode[0] == (char)0xF0) ? '~' : serviceCode[0];
         telegram->read_value(serviceCode[1], 19);
         serviceCode[2] = '\0'; // null terminate string
-        //some boilers publish zero, but manual/faultcode library expects codenumbers 200, 201,...
+        // some boilers publish zero, but manual/faultcode library expects codenumbers 200, 201,...
         uint16_t no    = serviceCodeNumber_;
         telegram->read_value(no, 20);
         if (no == 0) {
-            if (!strcmp(serviceCode_, "0Y")) {
+            if (!strcmp(serviceCode, "0Y")) {
                 no = 204;
-            } else if (!strcmp(serviceCode_, "0H")) {
+            } else if (!strcmp(serviceCode, "0H")) {
                 no = 203;
-            } else if (!strcmp(serviceCode_, "-H")) {
+            } else if (!strcmp(serviceCode, "-H")) {
                 no = 200;
-            } else if (!strcmp(serviceCode_, "=H")) {
+            } else if (!strcmp(serviceCode, "=H")) {
                 no = 201;
             }
-            has_update(serviceCodeNumber_, no);
         }
+        has_update(serviceCodeNumber_, no);
         has_update(serviceCode_, serviceCode, sizeof(serviceCode_));
     }
 
@@ -2259,7 +2259,7 @@ void Boiler::process_UBAErrorMessage(const std::shared_ptr<const Telegram> & tel
     static uint32_t lastCodeDate_ = 0; // last code date
     uint8_t         code[4]       = {telegram->message_data[0], telegram->message_data[1], 0, 0};
     // 2-digit-codes needs to be prefixed with A to match faultcodes
-    if (code[1] >= '0' && code[1] <= '9') {
+    if (code[0] >= '0' && code[0] <= '9' && code[1] >= '0' && code[1] <= '9') {
         code[2] = code[1];
         code[1] = code[0];
         code[0] = 'A';
