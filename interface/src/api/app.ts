@@ -218,15 +218,19 @@ export interface EnergyHistoryPoint {
   t?: string;
   /** YYYYMMDD of the completed day (or today) */
   d?: number;
-  /** YYYYMMDD of the previous sample (baseline for Today) — for gap detection */
+  /** YYYYMMDD of the previous sample (baseline for Today) - for gap detection */
   p?: number;
   /** true when the bar spans more than one calendar day */
   g?: boolean;
+  /** day hidden by an admin (values are 0) */
+  x?: boolean;
   v: number[];
   cop?: number;
 }
 export interface EnergyHistory {
   counters: string[];
+  /** counter ids with data in the latest sample */
+  present?: string[];
   period: string;
   unit: string;
   days?: number;
@@ -237,8 +241,14 @@ export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day', n?: numbe
   alovaInstance.Get<EnergyHistory>('/rest/energyHistory', {
     params: n !== undefined ? { period, n } : { period }
   });
+/** Hide a day from the history, or show it again (admin) */
+export const toggleEnergyDay = (ymd: number) =>
+  API({ device: 'system', cmd: 'history', id: 0, data: `exclude ${ymd}` });
+/** Delete all energy history (admin) */
+export const resetEnergyHistory = () =>
+  API({ device: 'system', cmd: 'history', id: 0, data: 'reset' });
 
-/** RC300/UI800 switch program — all 7 days from switchraw_ (read-only, no MQTT side-effect) */
+/** RC300/UI800 switch program - all 7 days from switchraw_ (read-only, no MQTT side-effect) */
 export interface SwitchProgramPoint {
   time: string;
   minutes: number;

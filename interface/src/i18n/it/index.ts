@@ -799,7 +799,7 @@ const it: Translation = {
   PARTITION: 'Partizione',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Casa', // draft, please review
-  SYS_HOME_HELP: 'Una panoramica rapida — trascina i titoli delle schede per riordinarle. Tutto il resto è nel menu.', // draft, please review
+  SYS_HOME_HELP: 'Una panoramica rapida - trascina i titoli delle schede per riordinarle. Tutto il resto è nel menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Trascina per riordinare', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Modifica layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Fatto', // draft, please review
@@ -830,6 +830,16 @@ const it: Translation = {
   SYS_ENERGY_USE: 'Consumo energetico', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Totale', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Riscaldamento', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Scarica storico (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Nascondi giorno', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: 'Nascondere {0} dallo storico? Per un picco dovuto a un contatore azzerato o modificato. Tocca di nuovo il giorno per mostrarlo.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Mostra giorno', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Mostrare di nuovo {0} nello storico?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Nascosto', // draft, please review
+  SYS_ENERGY_DELETE: 'Elimina storico energia', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Verranno eliminati {0} giorni e {1} mesi di storico energia dal gateway, senza possibilità di annullare. Per conservare i valori per i tuoi archivi, scaricali prima come file CSV. Non può essere ricaricato.', // draft, please review
+  SYS_ENERGY_DELETED: 'Storico energia eliminato', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Compressore', // draft, please review
   SYS_ENERGY_BOOSTER: 'Integrazione', // draft, please review
   SYS_ENERGY_ENV: 'Ambiente', // draft, please review

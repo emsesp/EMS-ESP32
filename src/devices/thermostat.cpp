@@ -1448,7 +1448,7 @@ bool Thermostat::store_switchraw(uint8_t * raw, const std::shared_ptr<const Tele
     return true;
 }
 
-// all 7 days from switchraw_ for the Home schedule card — no EMS write, no switchday_ change
+// all 7 days from switchraw_ for the Home schedule card - no EMS write, no switchday_ change
 bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
     if (!isRC300()) {
         return false;
@@ -1473,7 +1473,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
     snprintf(tag, sizeof(tag), "hc%u", hc->hc_num());
     output["hc"]       = hc->hc_num();
     output["tag"]      = tag;
-    output["rc300"]    = true; // firmware model flag — UI must not guess from the device name
+    output["rc300"]    = true; // firmware model flag - UI must not guess from the device name
     output["absolute"] = hc->switch_absolute_;
 
     JsonArray days = output["days"].to<JsonArray>();
@@ -1515,7 +1515,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
                 JsonObject     pt      = pts.add<JsonObject>();
                 char           time_str[6];
                 snprintf(time_str, sizeof(time_str), "%02u:%02u", minutes / 60, minutes % 60);
-                pt["no"]      = i; // raw slot 0–5 (gaps possible — editor must write/clear by slot)
+                pt["no"]      = i; // raw slot 0–5 (gaps possible - editor must write/clear by slot)
                 pt["time"]    = time_str;
                 pt["minutes"] = minutes;
                 pt["mode"]    = mode_str;
@@ -2330,7 +2330,7 @@ void Thermostat::process_RCErrorMessage(const std::shared_ptr<const Telegram> & 
     if (telegram->message_data[4] & 0x80) { // valid date
         static uint32_t lastCodeDate_ = 0;  // last code date
         uint16_t        codeNo        = EMS_VALUE_UINT16_NOTSET;
-        char            code[4]       = {telegram->message_data[0], telegram->message_data[1], 0, 0};
+        char            code[4]       = {(char)telegram->message_data[0], (char)telegram->message_data[1], 0, 0};
         // 2-digit-codes needs to be prefixed with A to match faultcodes
         if (code[0] >= '0' && code[0] <= '9' && code[1] >= '0' && code[1] <= '9') {
             code[2] = code[1];

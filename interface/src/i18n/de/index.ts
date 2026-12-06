@@ -799,7 +799,7 @@ const de: Translation = {
   PARTITION: 'Abschnitt', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Zuhause', // draft, please review
-  SYS_HOME_HELP: 'Kurzer Überblick — Karten über den Titel verschieben. Alles andere findest du im Menü.', // draft, please review
+  SYS_HOME_HELP: 'Kurzer Überblick - Karten über den Titel verschieben. Alles andere findest du im Menü.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Zum Sortieren ziehen', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bearbeiten', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Fertig', // draft, please review
@@ -830,6 +830,16 @@ const de: Translation = {
   SYS_ENERGY_USE: 'Energieverbrauch', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Gesamt', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Heizen', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Verlauf herunterladen (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Tag ausblenden', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: '{0} im Verlauf ausblenden? Für einen Ausreißer durch einen zurückgesetzten oder geänderten Zähler. Tippe den Tag erneut an, um ihn wieder anzuzeigen.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Tag einblenden', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: '{0} wieder im Verlauf anzeigen?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Ausgeblendet', // draft, please review
+  SYS_ENERGY_DELETE: 'Energieverlauf löschen', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Damit werden {0} Tage und {1} Monate Energieverlauf vom Gateway gelöscht. Das kann nicht rückgängig gemacht werden. Um die Werte für deine Unterlagen zu behalten, lade sie vorher als CSV-Datei herunter. Sie kann nicht wieder hochgeladen werden.', // draft, please review
+  SYS_ENERGY_DELETED: 'Energieverlauf gelöscht', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Zuheizer', // draft, please review
   SYS_ENERGY_ENV: 'Umwelt', // draft, please review

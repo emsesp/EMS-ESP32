@@ -799,7 +799,7 @@ const pl: Translation = {
   PARTITION: 'Podział', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Dom', // draft, please review
-  SYS_HOME_HELP: 'Szybki przegląd — przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', // draft, please review
+  SYS_HOME_HELP: 'Szybki przegląd - przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Przeciągnij, aby zmienić kolejność', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Edytuj układ', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Gotowe', // draft, please review
@@ -830,6 +830,16 @@ const pl: Translation = {
   SYS_ENERGY_USE: 'Zużycie energii', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Razem', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Ogrzewanie', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Pobierz historię (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Ukryj dzień', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: 'Ukryć {0} w historii? Dla skoku wartości po zresetowaniu lub zmianie licznika. Dotknij dnia ponownie, aby go pokazać.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Pokaż dzień', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Pokazać ponownie {0} w historii?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Ukryty', // draft, please review
+  SYS_ENERGY_DELETE: 'Usuń historię energii', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Aby zachować wartości do własnych zapisów, najpierw pobierz je jako plik CSV. Nie można go ponownie wczytać.', // draft, please review
+  SYS_ENERGY_DELETED: 'Historia energii usunięta', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Sprężarka', // draft, please review
   SYS_ENERGY_BOOSTER: 'Dogrzewacz', // draft, please review
   SYS_ENERGY_ENV: 'Środowisko', // draft, please review

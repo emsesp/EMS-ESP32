@@ -22,7 +22,7 @@
 // Fault code packs: the explanations of a manufacturer's fault codes, one file per brand and language.
 // The Web UI downloads a pack from a source the user chooses and uploads it here. The gateway only stores
 // the (gzip compressed) file and sends it back as is; it never parses it or keeps it in RAM.
-// See docs/faults_README.md for the format.
+// See docs/Fault-Codes.md for the format.
 
 #define EMSESP_FAULTPACKS_SERVICE_PATH "/rest/faultPacks"    // GET: the installed packs and the free space
 #define EMSESP_FAULTPACK_SERVICE_PATH "/rest/faultPack"      // GET: one pack file

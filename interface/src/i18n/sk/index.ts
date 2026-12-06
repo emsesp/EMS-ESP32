@@ -799,7 +799,7 @@ const sk: Translation = {
   PARTITION: 'Oddiel',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Domov', // draft, please review
-  SYS_HOME_HELP: 'Rýchly prehľad — ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', // draft, please review
+  SYS_HOME_HELP: 'Rýchly prehľad - ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Presuňte na zmenu poradia', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Upraviť rozloženie', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
@@ -830,6 +830,16 @@ const sk: Translation = {
   SYS_ENERGY_USE: 'Spotreba energie', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Celkom', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Vykurovanie', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Plyn', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Stiahnuť históriu (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Skryť deň', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: 'Skryť {0} v histórii? Pre skok spôsobený vynulovaným alebo zmeneným počítadlom. Ťuknutím na deň ho znova zobrazíte.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Zobraziť deň', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Znova zobraziť {0} v histórii?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Skryté', // draft, please review
+  SYS_ENERGY_DELETE: 'Vymazať históriu energie', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Týmto sa z brány vymaže {0} dní a {1} mesiacov histórie energie. Túto akciu nie je možné vrátiť. Ak si chcete hodnoty ponechať pre svoje záznamy, najprv si ich stiahnite ako súbor CSV. Nedá sa znova nahrať.', // draft, please review
+  SYS_ENERGY_DELETED: 'História energie vymazaná', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Prídavný ohrev', // draft, please review
   SYS_ENERGY_ENV: 'Prostredie', // draft, please review

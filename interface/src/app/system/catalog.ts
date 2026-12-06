@@ -171,7 +171,7 @@ const SOURCE = [
   'boiler:hpin4|status|1',
   'boiler:hpin4opt|advanced|2',
   'thermostat:pvraiseheat|mode|2',
-  // separate HEATPUMP module (HM200) — real short names only (no hpcompon / flowtemp)
+  // separate HEATPUMP module (HM200) - real short names only (no hpcompon / flowtemp)
   'heatpump:hpactivity|status|1',
   'heatpump:hpcompspd|status|1',
   'heatpump:heatingpumpmod|status|2',

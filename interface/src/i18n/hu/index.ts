@@ -799,7 +799,7 @@ const hu: Translation = {
   PARTITION: 'Partíció',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Főoldal', // draft, please review
-  SYS_HOME_HELP: 'Gyors áttekintés — a kártyacímek húzásával rendezheti át. Minden más a menüben van.', // draft, please review
+  SYS_HOME_HELP: 'Gyors áttekintés - a kártyacímek húzásával rendezheti át. Minden más a menüben van.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Húzza az átrendezéshez', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Elrendezés szerkesztése', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Kész', // draft, please review
@@ -830,6 +830,16 @@ const hu: Translation = {
   SYS_ENERGY_USE: 'Energiafelhasználás', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Összesen', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Fűtés', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gáz', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Előzmények letöltése (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Nap elrejtése', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: 'Elrejti a(z) {0} napot az előzményekből? Visszaállított vagy módosított számláló okozta kiugrás esetén. Koppintson újra a napra a megjelenítéshez.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Nap megjelenítése', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Újra megjeleníti a(z) {0} napot az előzményekben?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Elrejtve', // draft, please review
+  SYS_ENERGY_DELETE: 'Energiaelőzmények törlése', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Ez {0} nap és {1} hónap energiaelőzményt töröl az átjáróról, és nem vonható vissza. Ha meg szeretné őrizni az értékeket a saját nyilvántartásához, előbb töltse le őket CSV-fájlként. Ez nem tölthető vissza.', // draft, please review
+  SYS_ENERGY_DELETED: 'Energiaelőzmények törölve', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresszor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Kiegészítő fűtés', // draft, please review
   SYS_ENERGY_ENV: 'Környezet', // draft, please review

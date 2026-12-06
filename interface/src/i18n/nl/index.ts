@@ -799,7 +799,7 @@ const nl: Translation = {
   PARTITION: 'Sectie', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Thuis', // draft, please review
-  SYS_HOME_HELP: 'Een snel overzicht — sleep kaarttitels om te herschikken. Al het andere vind je in het menu.', // draft, please review
+  SYS_HOME_HELP: 'Een snel overzicht - sleep kaarttitels om te herschikken. Al het andere vind je in het menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Slepen om te ordenen', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bewerken', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Klaar', // draft, please review
@@ -830,6 +830,16 @@ const nl: Translation = {
   SYS_ENERGY_USE: 'Energieverbruik', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Totaal', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Verwarming', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Geschiedenis downloaden (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Dag verbergen', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: '{0} in de geschiedenis verbergen? Voor een piek door een gereset of gewijzigde teller. Tik nogmaals op de dag om hem weer te tonen.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Dag tonen', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: '{0} weer in de geschiedenis tonen?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Verborgen', // draft, please review
+  SYS_ENERGY_DELETE: 'Energiegeschiedenis verwijderen', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Hiermee worden {0} dagen en {1} maanden energiegeschiedenis van de gateway verwijderd. Dit kan niet ongedaan worden gemaakt. Download de waarden eerst als CSV-bestand als je ze voor je administratie wilt bewaren. Het kan niet terug worden geüpload.', // draft, please review
+  SYS_ENERGY_DELETED: 'Energiegeschiedenis verwijderd', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Bijverwarming', // draft, please review
   SYS_ENERGY_ENV: 'Omgeving', // draft, please review

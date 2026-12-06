@@ -10,7 +10,7 @@ import { findItem, str } from './model';
 import type { SysItem } from './model';
 
 // Heat-pump system overview: a simple house schematic driven by live boiler:hp* /
-// heatpump:* values, plus a 2-column status grid. Own artwork — not a copy of Buderus.
+// heatpump:* values, plus a 2-column status grid. Own artwork - not a copy of Buderus.
 
 const ON = new Set([
   'on',
