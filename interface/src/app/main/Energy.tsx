@@ -105,6 +105,52 @@ const emptyScenario = (id: number, priority: number): ScenarioItem => ({
   profile: ''
 });
 
+type OptKey =
+  | 'price_under'
+  | 'price_over'
+  | 'pct_over_avg'
+  | 'pct_under_avg'
+  | 'among_lowest_n'
+  | 'among_highest_n';
+
+// the input stays open while its text is empty or mid-edit (e.g. "-"); empty is saved as unset
+const OptField = ({
+  label,
+  name,
+  value,
+  onChange
+}: {
+  label: string;
+  name: string;
+  value: string | number | null | undefined;
+  onChange: (v: string | null) => void;
+}) => {
+  const text = value === null || value === undefined ? '' : String(value);
+  const [enabled, setEnabled] = useState(text !== '');
+  return (
+    <>
+      <Switch
+        label={label}
+        checked={enabled}
+        onChange={(on) => {
+          setEnabled(on);
+          onChange(on ? text || '0' : null);
+        }}
+      />
+      {enabled && (
+        <TextField
+          label={label}
+          name={name}
+          type="number"
+          fullWidth
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </>
+  );
+};
+
 // hour rows with a bar scaled to the day's price range (matches the wireframe)
 const PreviewBars = ({ preview }: { preview: PricePreview }) => {
   const prices = preview.hours.map((h) => Number(h.price));
@@ -282,43 +328,19 @@ const Energy = () => {
     setEditing(undefined);
   };
 
-  type OptKey =
-    | 'price_under'
-    | 'price_over'
-    | 'pct_over_avg'
-    | 'pct_under_avg'
-    | 'among_lowest_n'
-    | 'among_highest_n';
-
   const optField = (
     label: string,
     key: OptKey,
     values: ScenarioItem,
-    set: (v: ScenarioItem) => void
-  ) => {
-    const raw = values[key];
-    const enabled = raw !== null && raw !== undefined && raw !== '';
-    const text = typeof raw === 'string' ? raw : '';
-    return (
-      <>
-        <Switch
-          label={label}
-          checked={enabled}
-          onChange={(on) => set({ ...values, [key]: on ? text || '0' : null })}
-        />
-        {enabled && (
-          <TextField
-            label={label}
-            name={key}
-            type="number"
-            fullWidth
-            value={text}
-            onChange={(e) => set({ ...values, [key]: e.target.value })}
-          />
-        )}
-      </>
-    );
-  };
+    set: (patch: Partial<ScenarioItem>) => void
+  ) => (
+    <OptField
+      label={label}
+      name={key}
+      value={values[key]}
+      onChange={(v) => set({ [key]: v })}
+    />
+  );
 
   return (
     <>
@@ -540,6 +562,7 @@ const Energy = () => {
           onRemove={
             scenarios.some((s) => s.id === editing.id) ? removeEditing : undefined
           }
+          saveDisabled={!profileOptions.length}
           size="md"
         >
           {(f) => (
@@ -575,6 +598,7 @@ const Energy = () => {
                 }
                 value={f.values.profile}
                 onChange={(profile) => f.set({ profile })}
+                error={f.errors?.profile?.[0]?.message}
                 disabled={!profileOptions.length}
               />
               {optField(LL.PRICE_UNDER(), 'price_under', f.values, f.set)}

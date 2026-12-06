@@ -27,6 +27,7 @@ interface EntityDialogProps<T extends object> {
   onRemove?: (() => void) | undefined;
   // more buttons on the left, e.g. Run
   extraActions?: (values: T) => ReactNode;
+  saveDisabled?: boolean;
   size?: 'sm' | 'md';
   children: (form: EntityForm<T>) => ReactNode;
 }
@@ -41,6 +42,7 @@ const EntityDialog = <T extends object>({
   onSave,
   onRemove,
   extraActions,
+  saveDisabled,
   size = 'sm',
   children
 }: EntityDialogProps<T>) => {
@@ -97,7 +99,7 @@ const EntityDialog = <T extends object>({
           <Button
             type="submit"
             icon={creating ? 'add' : 'check'}
-            disabled={unchanged}
+            disabled={unchanged || saveDisabled}
           >
             {creating ? LL.ADD(0) : LL.UPDATE()}
           </Button>

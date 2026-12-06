@@ -750,7 +750,8 @@ bool WebPriceService::evaluate_now(bool force_apply) {
 
     const ScenarioItem * winner = pick_winner_(hour, price, avg, rank, tm_now.tm_wday);
     if (!winner) {
-        return false;
+        // nothing matched: the check itself succeeded, there is nothing to apply
+        return true;
     }
 
     bool same = (strcmp(last_scenario_, winner->name) == 0 && strcmp(last_profile_, winner->profile) == 0);
@@ -769,6 +770,10 @@ bool WebPriceService::evaluate_now(bool force_apply) {
     }
 
     if (apply && winner->profile[0]) {
+        if (!EMSESP::webProfileService.find(winner->profile)) {
+            EMSESP::logger().warning("Spot price: scenario '%s' profile '%s' not found", winner->name, winner->profile);
+            return true;
+        }
         EMSESP::logger().info("Spot price: hour %u → scenario '%s' applying profile '%s'", hour, winner->name, winner->profile);
         return EMSESP::webProfileService.dispatchProfile(winner->profile);
     }
