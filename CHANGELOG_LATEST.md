@@ -120,6 +120,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- Dashboard home: the Notes tile only highlights a fault while it is still active. A finished fault stays in the last fault rows as history [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
 - `thermostat/hc*/remotetemp` is a stateful temperature number (Home Assistant gets state and command topics); `-1` turns remote room-temperature emulation off
 - remote timeout (Application Settings) is measured in minutes; default when enabled is 5 minutes
 - Recovery no longer starts the firmware after an upload; use Start on that partition when you are ready. Buttons are disabled while an upload is running

@@ -156,8 +156,9 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
 
     HttpEndpoint<WebPriceSettings>  _httpEndpoint;
     FSPersistence<WebPriceSettings> _fsPersistence;
-    SecurityManager *               _securityManager;
-    FS *                            _fs;
+#ifndef EMSESP_STANDALONE
+    FS * _fs;
+#endif
 
     WebPriceSettings *                                    settings_ = nullptr;
     std::list<ScenarioItem, AllocatorPSRAM<ScenarioItem>> scenarioItems_;

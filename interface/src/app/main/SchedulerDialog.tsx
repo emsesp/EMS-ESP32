@@ -81,6 +81,9 @@ const SchedulerDialog = ({
       onClose={onClose}
       onSave={onSave}
       onRemove={onRemove}
+      saveDisabled={(v) =>
+        !v.cmd_name && (v.target === 'profile' ? !profiles.length : !commands.length)
+      }
       size="md"
     >
       {(f) => {

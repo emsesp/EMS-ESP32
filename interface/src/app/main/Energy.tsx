@@ -29,7 +29,7 @@ import {
   toast
 } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
-import { formatDateTimeMinutes } from 'utils';
+import { formFields, formatDateTimeMinutes } from 'utils';
 
 import { ChangesBar } from './ChangesBar';
 import './Energy.css';
@@ -104,6 +104,52 @@ const emptyScenario = (id: number, priority: number): ScenarioItem => ({
   conditions: [],
   profile: ''
 });
+
+type OptKey =
+  | 'price_under'
+  | 'price_over'
+  | 'pct_over_avg'
+  | 'pct_under_avg'
+  | 'among_lowest_n'
+  | 'among_highest_n';
+
+// the input stays open while its text is empty or mid-edit (e.g. "-"); empty is saved as unset
+const OptField = ({
+  label,
+  name,
+  value,
+  onChange
+}: {
+  label: string;
+  name: string;
+  value: string | number | null | undefined;
+  onChange: (v: string | null) => void;
+}) => {
+  const text = value === null || value === undefined ? '' : String(value);
+  const [enabled, setEnabled] = useState(text !== '');
+  return (
+    <>
+      <Switch
+        label={label}
+        checked={enabled}
+        onChange={(on) => {
+          setEnabled(on);
+          onChange(on ? text || '0' : null);
+        }}
+      />
+      {enabled && (
+        <TextField
+          label={label}
+          name={name}
+          type="number"
+          fullWidth
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </>
+  );
+};
 
 // hour rows with a bar scaled to the day's price range (matches the wireframe)
 const PreviewBars = ({ preview }: { preview: PricePreview }) => {
@@ -222,7 +268,12 @@ const Energy = () => {
   const save = () => {
     void (async () => {
       if (dirtySettings && settings) {
-        await saveSettings(settings);
+        // number fields can hold partly typed text like "0." or NaN when empty
+        await saveSettings({
+          ...settings,
+          vat_percent: Number(settings.vat_percent) || 0,
+          markup: Number(settings.markup) || 0
+        });
       }
       if (dirtyScenarios) {
         await saveScenarios(scenarios);
@@ -251,6 +302,7 @@ const Energy = () => {
     setSettings((s) => (s ? { ...s, ...patch } : s));
     setDirtySettings(true);
   };
+  const priceFields = formFields(settings, patchSettings);
 
   const move = (index: number, dir: -1 | 1) => {
     const next = [...scenarios];
@@ -282,43 +334,19 @@ const Energy = () => {
     setEditing(undefined);
   };
 
-  type OptKey =
-    | 'price_under'
-    | 'price_over'
-    | 'pct_over_avg'
-    | 'pct_under_avg'
-    | 'among_lowest_n'
-    | 'among_highest_n';
-
   const optField = (
     label: string,
     key: OptKey,
     values: ScenarioItem,
-    set: (v: ScenarioItem) => void
-  ) => {
-    const raw = values[key];
-    const enabled = raw !== null && raw !== undefined && raw !== '';
-    const text = typeof raw === 'string' ? raw : '';
-    return (
-      <>
-        <Switch
-          label={label}
-          checked={enabled}
-          onChange={(on) => set({ ...values, [key]: on ? text || '0' : null })}
-        />
-        {enabled && (
-          <TextField
-            label={label}
-            name={key}
-            type="number"
-            fullWidth
-            value={text}
-            onChange={(e) => set({ ...values, [key]: e.target.value })}
-          />
-        )}
-      </>
-    );
-  };
+    set: (patch: Partial<ScenarioItem>) => void
+  ) => (
+    <OptField
+      label={label}
+      name={key}
+      value={values[key]}
+      onChange={(v) => set({ [key]: v })}
+    />
+  );
 
   return (
     <>
@@ -352,21 +380,11 @@ const Energy = () => {
               />
               <TextField
                 label={LL.PRICE_VAT()}
-                name="vat_percent"
-                type="number"
-                value={String(settings.vat_percent)}
-                onChange={(e) =>
-                  patchSettings({ vat_percent: Number(e.target.value) || 0 })
-                }
+                {...priceFields.number('vat_percent')}
               />
               <TextField
                 label={LL.PRICE_MARKUP()}
-                name="markup"
-                type="number"
-                value={String(settings.markup)}
-                onChange={(e) =>
-                  patchSettings({ markup: Number(e.target.value) || 0 })
-                }
+                {...priceFields.number('markup')}
               />
               <Listbox
                 className="field-provider"
@@ -540,6 +558,7 @@ const Energy = () => {
           onRemove={
             scenarios.some((s) => s.id === editing.id) ? removeEditing : undefined
           }
+          saveDisabled={() => !profileOptions.length}
           size="md"
         >
           {(f) => (
@@ -575,6 +594,7 @@ const Energy = () => {
                 }
                 value={f.values.profile}
                 onChange={(profile) => f.set({ profile })}
+                error={f.errors?.profile?.[0]?.message}
                 disabled={!profileOptions.length}
               />
               {optField(LL.PRICE_UNDER(), 'price_under', f.values, f.set)}
@@ -595,6 +615,11 @@ const Energy = () => {
                     mono
                     fullWidth
                     value={c.entity}
+                    error={
+                      !c.entity.trim()
+                        ? f.errors?.conditions?.[0]?.message
+                        : undefined
+                    }
                     onChange={(e) => {
                       const conditions = [...f.values.conditions];
                       conditions[i] = { ...c, entity: e.target.value };

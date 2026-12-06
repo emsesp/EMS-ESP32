@@ -30,15 +30,19 @@
 namespace emsesp {
 
 // day-ahead prices; attribution: energy-charts.info / Fraunhofer ISE
-static constexpr char     PRICE_API_HOST[]     = "https://api.energy-charts.info";
+#ifndef EMSESP_STANDALONE
+static constexpr char PRICE_API_HOST[] = "https://api.energy-charts.info";
+#endif
 static constexpr uint32_t PRICE_FETCH_INTERVAL = 3600000; // 1 h
 static constexpr uint32_t PRICE_BOOT_DELAY_MS  = 60000;
 
 WebPriceService::WebPriceService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
     : _httpEndpoint(WebPriceSettings::read, WebPriceSettings::update, this, server, EMSESP_PRICE_SETTINGS_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
     , _fsPersistence(WebPriceSettings::read, WebPriceSettings::update, this, fs, EMSESP_PRICE_SETTINGS_FILE)
-    , _securityManager(securityManager)
-    , _fs(fs) {
+#ifndef EMSESP_STANDALONE
+    , _fs(fs)
+#endif
+{
     // register leaf paths before /rest/scenarios (prefix match would steal preview/run otherwise)
     securityManager->addEndpoint(
         server,
@@ -750,7 +754,8 @@ bool WebPriceService::evaluate_now(bool force_apply) {
 
     const ScenarioItem * winner = pick_winner_(hour, price, avg, rank, tm_now.tm_wday);
     if (!winner) {
-        return false;
+        // nothing matched: the check itself succeeded, there is nothing to apply
+        return true;
     }
 
     bool same = (strcmp(last_scenario_, winner->name) == 0 && strcmp(last_profile_, winner->profile) == 0);
@@ -769,6 +774,10 @@ bool WebPriceService::evaluate_now(bool force_apply) {
     }
 
     if (apply && winner->profile[0]) {
+        if (!EMSESP::webProfileService.find(winner->profile)) {
+            EMSESP::logger().warning("Spot price: scenario '%s' profile '%s' not found", winner->name, winner->profile);
+            return true;
+        }
         EMSESP::logger().info("Spot price: hour %u → scenario '%s' applying profile '%s'", hour, winner->name, winner->profile);
         return EMSESP::webProfileService.dispatchProfile(winner->profile);
     }

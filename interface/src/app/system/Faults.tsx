@@ -326,6 +326,27 @@ export const FaultPanel = ({ items }: { items: readonly SysItem[] }) => {
   );
 };
 
+// active locking fault from 0xBF; empty / dash-only means none
+export const activeFaultText = (items: readonly SysItem[]): string | null => {
+  for (const key of ['boiler:errorcode', 'thermostat:errorcode'] as const) {
+    const raw = str(findItem(items, key)?.dv.v).trim();
+    if (!raw) continue;
+    if (/^[-.\s]+(\(\s*0*\s*\))?$/.test(raw)) continue;
+    return raw;
+  }
+  return null;
+};
+
+// the fault for the home tile: only one that is still active, a finished one is just history
 export const faultSummary = (
-  cards: readonly FaultCardData[]
-): FaultCardData | undefined => cards.find((c) => c.kind === 'last');
+  cards: readonly FaultCardData[],
+  items: readonly SysItem[]
+): FaultCardData | undefined => {
+  const active = parseLastCode(activeFaultText(items));
+  return cards.find(
+    (c) =>
+      (c.kind === 'last' || c.kind === 'ctrl') &&
+      (/-\s*now$/i.test(c.span) ||
+        (active !== null && active.code === c.code && active.add === c.add))
+  );
+};

@@ -24,6 +24,9 @@
 .profile-note {
   margin: 10px 0 0;
 }
+.profile-note.before-btn {
+  margin-bottom: 16px;
+}
 
 @media (max-width: 599px) {
   .profile {
