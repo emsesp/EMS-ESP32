@@ -219,6 +219,7 @@ const Profiles = () => {
         >
           {(f) => {
             const steps = f.values.steps ?? [];
+            const stepsError = f.errors?.steps?.[0]?.message;
             const setSteps = (next: ProfileStep[]) => f.set({ steps: next });
 
             const move = (index: number, dir: -1 | 1) => {
@@ -249,6 +250,7 @@ const Profiles = () => {
                         className="grow"
                         placeholder="thermostat/hc1/seltemp"
                         value={step.cmd}
+                        error={!step.cmd.trim() ? stepsError : undefined}
                         onChange={(e) => {
                           const next = [...steps];
                           next[index] = { cmd: e.target.value, value: step.value };
@@ -289,6 +291,9 @@ const Profiles = () => {
                   </div>
                 ))}
                 <div className="full">
+                  {stepsError && steps.every((s) => s.cmd.trim()) && (
+                    <p className="cap err">{stepsError}</p>
+                  )}
                   <Button
                     size="sm"
                     icon="add"

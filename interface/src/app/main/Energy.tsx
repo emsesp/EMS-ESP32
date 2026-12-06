@@ -29,7 +29,7 @@ import {
   toast
 } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
-import { formatDateTimeMinutes } from 'utils';
+import { formFields, formatDateTimeMinutes } from 'utils';
 
 import { ChangesBar } from './ChangesBar';
 import './Energy.css';
@@ -268,7 +268,12 @@ const Energy = () => {
   const save = () => {
     void (async () => {
       if (dirtySettings && settings) {
-        await saveSettings(settings);
+        // number fields can hold partly typed text like "0." or NaN when empty
+        await saveSettings({
+          ...settings,
+          vat_percent: Number(settings.vat_percent) || 0,
+          markup: Number(settings.markup) || 0
+        });
       }
       if (dirtyScenarios) {
         await saveScenarios(scenarios);
@@ -297,6 +302,7 @@ const Energy = () => {
     setSettings((s) => (s ? { ...s, ...patch } : s));
     setDirtySettings(true);
   };
+  const priceFields = formFields(settings, patchSettings);
 
   const move = (index: number, dir: -1 | 1) => {
     const next = [...scenarios];
@@ -374,22 +380,9 @@ const Energy = () => {
               />
               <TextField
                 label={LL.PRICE_VAT()}
-                name="vat_percent"
-                type="number"
-                value={String(settings.vat_percent)}
-                onChange={(e) =>
-                  patchSettings({ vat_percent: Number(e.target.value) || 0 })
-                }
+                {...priceFields.number('vat_percent')}
               />
-              <TextField
-                label={LL.PRICE_MARKUP()}
-                name="markup"
-                type="number"
-                value={String(settings.markup)}
-                onChange={(e) =>
-                  patchSettings({ markup: Number(e.target.value) || 0 })
-                }
-              />
+              <TextField label={LL.PRICE_MARKUP()} {...priceFields.number('markup')} />
               <Listbox
                 className="field-provider"
                 label={LL.PRICE_PROVIDER()}
@@ -562,7 +555,7 @@ const Energy = () => {
           onRemove={
             scenarios.some((s) => s.id === editing.id) ? removeEditing : undefined
           }
-          saveDisabled={!profileOptions.length}
+          saveDisabled={() => !profileOptions.length}
           size="md"
         >
           {(f) => (
@@ -619,6 +612,11 @@ const Energy = () => {
                     mono
                     fullWidth
                     value={c.entity}
+                    error={
+                      !c.entity.trim()
+                        ? f.errors?.conditions?.[0]?.message
+                        : undefined
+                    }
                     onChange={(e) => {
                       const conditions = [...f.values.conditions];
                       conditions[i] = { ...c, entity: e.target.value };
