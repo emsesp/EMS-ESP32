@@ -1536,7 +1536,7 @@ void Boiler::process_UBAMonitorFast(const std::shared_ptr<const Telegram> & tele
         telegram->read_value(serviceCode[1], 19);
         serviceCode[2] = '\0'; // null terminate string
         // some boilers publish zero, but manual/faultcode library expects codenumbers 200, 201,...
-        uint16_t no    = serviceCodeNumber_;
+        uint16_t no = serviceCodeNumber_;
         telegram->read_value(no, 20);
         if (no == 0) {
             if (!strcmp(serviceCode, "0Y")) {
@@ -2264,14 +2264,14 @@ void Boiler::process_UBAErrorMessage(const std::shared_ptr<const Telegram> & tel
         code[1] = code[0];
         code[0] = 'A';
     }
-    uint16_t        codeNo        = telegram->message_data[2] * 256 + telegram->message_data[3];
-    uint16_t        year          = (telegram->message_data[4] & 0x7F) + 2000;
-    uint8_t         month         = telegram->message_data[5];
-    uint8_t         day           = telegram->message_data[7];
-    uint8_t         hour          = telegram->message_data[6];
-    uint8_t         min           = telegram->message_data[8];
-    uint16_t        duration      = telegram->message_data[9] * 256 + telegram->message_data[10];
-    uint32_t        date          = (year - 2000) * 535680UL + month * 44640UL + day * 1440UL + hour * 60 + min + duration;
+    uint16_t codeNo   = telegram->message_data[2] * 256 + telegram->message_data[3];
+    uint16_t year     = (telegram->message_data[4] & 0x7F) + 2000;
+    uint8_t  month    = telegram->message_data[5];
+    uint8_t  day      = telegram->message_data[7];
+    uint8_t  hour     = telegram->message_data[6];
+    uint8_t  min      = telegram->message_data[8];
+    uint16_t duration = telegram->message_data[9] * 256 + telegram->message_data[10];
+    uint32_t date     = (year - 2000) * 535680UL + month * 44640UL + day * 1440UL + hour * 60 + min + duration;
     // check valid https://github.com/emsesp/EMS-ESP32/issues/2189
     if (day == 0 || day > 31 || month == 0 || month > 12 || !std::isprint(code[0]) || !std::isprint(code[1])) {
         if (!lastCodeDate_ && std::isprint(code[0]) && std::isprint(code[1])) {

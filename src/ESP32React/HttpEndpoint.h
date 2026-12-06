@@ -37,12 +37,7 @@ class HttpEndpoint {
         , _securityManager(securityManager) {
         // exact match so parents with sub-routes (e.g. /rest/alerts/test) are not swallowed
         securityManager->addEndpoint(
-            server,
-            servicePath,
-            authenticationPredicate,
-            [this](AsyncWebServerRequest * request, JsonVariant json) { handleRequest(request, json); },
-            HTTP_ANY,
-            true);
+            server, servicePath, authenticationPredicate, [this](AsyncWebServerRequest * request, JsonVariant json) { handleRequest(request, json); }, HTTP_ANY, true);
     }
 
     // a change for which the user must have entered their password again in the last few minutes
