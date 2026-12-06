@@ -53,14 +53,55 @@ class Ventilation : public EMSdevice {
     uint8_t  level4Pct_;
     uint8_t  humidityControl_      = EMS_VALUE_UINT8_NOTSET;
     uint8_t  airQualityControl_    = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  hydrHeater_           = EMS_VALUE_UINT8_NOTSET; // installer settings (0x556)
+    uint8_t  extElPreheater_       = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  groundExchanger_      = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  elHeater_             = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  enthalpyExchanger_    = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  humDryMin_            = EMS_VALUE_UINT8_NOTSET; // fixed ranges of the demand control levels (0x561)
+    uint8_t  humDryMax_            = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  humNormalMin_         = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  humNormalMax_         = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  humHumidMin_          = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  humHumidMax_          = EMS_VALUE_UINT8_NOTSET;
+    uint16_t aqHighMin_            = EMS_VALUE_UINT16_NOTSET;
+    uint16_t aqHighMax_            = EMS_VALUE_UINT16_NOTSET;
+    uint16_t aqNormalMin_          = EMS_VALUE_UINT16_NOTSET;
+    uint16_t aqNormalMax_          = EMS_VALUE_UINT16_NOTSET;
+    uint16_t aqAdequateMin_        = EMS_VALUE_UINT16_NOTSET;
+    uint16_t aqAdequateMax_        = EMS_VALUE_UINT16_NOTSET;
+    uint8_t  sleepDuration_        = EMS_VALUE_UINT8_NOTSET; // durations (0x55B), sleep and intensive in 5 min steps, party in hours
+    uint8_t  partyDuration_        = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  intensiveDuration_    = EMS_VALUE_UINT8_NOTSET;
+    uint8_t  bypassDuration_       = EMS_VALUE_UINT8_NOTSET; // manual bypass duration in hours (0x55C)
+    uint8_t  filterInterval_       = EMS_VALUE_UINT8_NOTSET; // filter interval in months (0x55D)
+    uint8_t  filterReset_          = 0;                      // command only, confirm a filter change (0x584)
     uint8_t  bypassMinOutdoorTemp_ = EMS_VALUE_UINT8_NOTSET;
     uint8_t  bypassMaxSupplyTemp_  = EMS_VALUE_UINT8_NOTSET;
     uint16_t airflowNominal_       = EMS_VALUE_UINT16_NOTSET; // nominal airflow in m³/h (0x557)
     uint32_t operatingTime_        = EMS_VALUE_UINT24_NOTSET;
+    uint32_t fan1OperatingTime_    = EMS_VALUE_UINT24_NOTSET; // fan operating times in minutes (0x58D), not yet assigned to supply/extract
+    uint32_t fan2OperatingTime_    = EMS_VALUE_UINT24_NOTSET;
     uint32_t filterRemainingTime_  = EMS_VALUE_UINT24_NOTSET;
+    uint32_t filterUsedTime_       = EMS_VALUE_UINT24_NOTSET; // filter time since last change in minutes (0x585)
+    uint16_t ventInFlow_           = EMS_VALUE_UINT16_NOTSET; // supply airflow in m³/h (0x583)
+    uint16_t ventOutFlow_          = EMS_VALUE_UINT16_NOTSET; // extract airflow in m³/h (0x583)
+    uint8_t  outFreshHumidity_     = EMS_VALUE_UINT8_NOTSET;  // relative humidity outdoor air in % (0x583)
+    uint8_t  inFreshHumidity_      = EMS_VALUE_UINT8_NOTSET;  // relative humidity supply air in % (0x583)
+    uint8_t  outExHumidity_        = EMS_VALUE_UINT8_NOTSET;  // relative humidity exhaust air in % (0x583)
+    uint16_t ventPower_            = EMS_VALUE_UINT16_NOTSET; // electrical power total in W (0x58F)
+    uint16_t ventFanPower_         = EMS_VALUE_UINT16_NOTSET; // electrical power fans in W (0x58F)
+    uint16_t heatRecoveryPower_    = EMS_VALUE_UINT16_NOTSET; // heat recovery power in W (0x58F)
+    uint32_t nrgConsTotal_         = EMS_VALUE_UINT24_NOTSET; // energy counters in Wh (0x590)
+    uint32_t nrgConsFans_          = EMS_VALUE_UINT24_NOTSET;
+    uint32_t nrgCons24h_           = EMS_VALUE_UINT24_NOTSET;
+    uint32_t nrgRecovered_         = EMS_VALUE_UINT24_NOTSET;
+    uint32_t nrgRecovered24h_      = EMS_VALUE_UINT24_NOTSET;
 
-    // handlers: 0x0556 0x055C 0x0561 0x056B 0x0575 0x0583 0x0585 0x0586 0x0587 0x0588 0x058D 0x058E 0x058F 0x0590 0x05CF 0x05D9 0x05E3
+    // handlers: 0x0556 0x055B 0x055C 0x055D 0x0561 0x056B 0x0575 0x0583 0x0585 0x0586 0x0587 0x0588 0x058D 0x058E 0x058F 0x0590 0x05CF 0x05D9 0x05E3
     void process_SetMessage(const std::shared_ptr<const Telegram> & telegram);           // 0x55C
+    void process_DurationMessage(const std::shared_ptr<const Telegram> & telegram);      // 0x55B
+    void process_FilterMessage(const std::shared_ptr<const Telegram> & telegram);        // 0x55D
     void process_MonitorMessage(const std::shared_ptr<const Telegram> & telegram);       // 0x583
     void process_ModeMessage(const std::shared_ptr<const Telegram> & telegram);          // 0x56B
     void process_BlowerMessage(const std::shared_ptr<const Telegram> & telegram);        // 0x585
@@ -71,13 +112,25 @@ class Ventilation : public EMSdevice {
     void process_LevelMessage(const std::shared_ptr<const Telegram> & telegram);         // 0x561
     void process_AutoLevelMessage(const std::shared_ptr<const Telegram> & telegram);     // 0x589
     void process_AirflowMessage(const std::shared_ptr<const Telegram> & telegram);       // 0x557
+    void process_PowerMessage(const std::shared_ptr<const Telegram> & telegram);         // 0x58F
+    void process_EnergyMessage(const std::shared_ptr<const Telegram> & telegram);        // 0x590
 
     bool set_ventMode(const char * value, const int8_t id);
     bool set_bypass(const char * value, const int8_t id);
     bool set_bypassMinOutdoorTemp(const char * value, const int8_t id);
     bool set_bypassMaxSupplyTemp(const char * value, const int8_t id);
-    bool set_filter(const char * value, const int8_t id);
+    bool set_filterReset(const char * value, const int8_t id);
+    bool set_sleepDuration(const char * value, const int8_t id);
+    bool set_partyDuration(const char * value, const int8_t id);
+    bool set_intensiveDuration(const char * value, const int8_t id);
+    bool set_bypassDuration(const char * value, const int8_t id);
+    bool set_filterInterval(const char * value, const int8_t id);
     bool set_ventBalance(const char * value, const int8_t id);
+    bool set_hydrHeater(const char * value, const int8_t id);
+    bool set_extElPreheater(const char * value, const int8_t id);
+    bool set_groundExchanger(const char * value, const int8_t id);
+    bool set_elHeater(const char * value, const int8_t id);
+    bool set_enthalpyExchanger(const char * value, const int8_t id);
     bool set_humidityControl(const char * value, const int8_t id);
     bool set_airQualityControl(const char * value, const int8_t id);
     bool set_level1Pct(const char * value, const int8_t id);
