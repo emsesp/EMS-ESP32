@@ -106,7 +106,7 @@ const UserProfile = () => {
         icon="assessment"
         desc={LL.LANGUAGE_BROWSER_ONLY()}
       >
-        <p className="cap profile-note">{LL.SYS_DASHBOARD_ORDER_HELP()}</p>
+        <p className="cap profile-note before-btn">{LL.SYS_DASHBOARD_ORDER_HELP()}</p>
         <Button
           color="neutral"
           icon="settings_backup_restore"
