@@ -799,7 +799,7 @@ const tr: Translation = {
   PARTITION: 'Bölüm',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Ev', // draft, please review
-  SYS_HOME_HELP: 'Hızlı bir bakış — kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', // draft, please review
+  SYS_HOME_HELP: 'Hızlı bir bakış - kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Sıralamak için sürükleyin', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Düzeni düzenle', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Bitti', // draft, please review
@@ -830,6 +830,16 @@ const tr: Translation = {
   SYS_ENERGY_USE: 'Enerji kullanımı', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Toplam', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Isıtma', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Geçmişi indir (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Günü gizle', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: '{0} geçmişte gizlensin mi? Sıfırlanan veya değiştirilen bir sayaçtan kaynaklanan sıçrama için. Göstermek için güne tekrar dokunun.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Günü göster', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: '{0} geçmişte tekrar gösterilsin mi?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Gizli', // draft, please review
+  SYS_ENERGY_DELETE: 'Enerji geçmişini sil', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Saklamak istiyorsanız önce bir kopya indirin.', // draft, please review
+  SYS_ENERGY_DELETED: 'Enerji geçmişi silindi', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresör', // draft, please review
   SYS_ENERGY_BOOSTER: 'Destek ısıtıcı', // draft, please review
   SYS_ENERGY_ENV: 'Çevre', // draft, please review

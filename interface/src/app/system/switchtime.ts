@@ -212,7 +212,7 @@ export const isRc300Switchtime = (raw: unknown): boolean => {
 };
 
 /**
- * Fallback name match only — prefer /rest/switchProgram `rc300` or a circuit's
+ * Fallback name match only - prefer /rest/switchProgram `rc300` or a circuit's
  * tempautotemp min < 0 / RC300-shaped switchtime. Includes CW400/CW800/CR400 etc.
  */
 const RC300_NAME =

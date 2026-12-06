@@ -799,7 +799,7 @@ const en: BaseTranslation = {
   PARTITION: 'Partition',
   PULSE: 'Pulse',
   SYS_HOME: 'Home', // draft, please review
-  SYS_HOME_HELP: 'A quick overview — drag card titles to rearrange. Everything else is in the menu.', // draft, please review
+  SYS_HOME_HELP: 'A quick overview - drag card titles to rearrange. Everything else is in the menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Drag to reorder', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Edit layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Done', // draft, please review
@@ -830,6 +830,16 @@ const en: BaseTranslation = {
   SYS_ENERGY_USE: 'Energy Use', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Total', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Heating', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Download history (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Hide day', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: 'Hide {0} from the history? Use this for a spike from a reset or changed counter. Tap the day again to show it.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Show day', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Show {0} in the history again?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Hidden', // draft, please review
+  SYS_ENERGY_DELETE: 'Delete energy history', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'This deletes {0} days and {1} months of energy history from the gateway and can\'t be undone. Download a copy first if you want to keep it.', // draft, please review
+  SYS_ENERGY_DELETED: 'Energy history deleted', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Booster', // draft, please review
   SYS_ENERGY_ENV: 'Environment', // draft, please review

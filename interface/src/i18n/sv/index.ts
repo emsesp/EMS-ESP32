@@ -799,7 +799,7 @@ const sv: Translation = {
   PARTITION: 'Avsnitt', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Hem', // draft, please review
-  SYS_HOME_HELP: 'En snabb översikt — dra korttitlar för att ändra ordning. Allt annat finns i menyn.', // draft, please review
+  SYS_HOME_HELP: 'En snabb översikt - dra korttitlar för att ändra ordning. Allt annat finns i menyn.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Dra för att ändra ordning', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Redigera layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Klar', // draft, please review
@@ -830,6 +830,16 @@ const sv: Translation = {
   SYS_ENERGY_USE: 'Energianvändning', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Totalt', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Uppvärmning', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Ladda ner historik (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Dölj dag', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: 'Dölja {0} i historiken? För en topp från en nollställd eller ändrad räknare. Tryck på dagen igen för att visa den.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Visa dag', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Visa {0} i historiken igen?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Dold', // draft, please review
+  SYS_ENERGY_DELETE: 'Radera energihistorik', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Detta raderar {0} dagar och {1} månader energihistorik från gatewayen och kan inte ångras. Ladda ner en kopia först om du vill behålla den.', // draft, please review
+  SYS_ENERGY_DELETED: 'Energihistorik raderad', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Eltillskott', // draft, please review
   SYS_ENERGY_ENV: 'Miljö', // draft, please review

@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import { Link, useBlocker } from 'react-router';
 
 import * as SystemApi from 'api/system';
-import { API, callAction } from 'api/app';
+import { API, callAction, readEnergyHistory, resetEnergyHistory } from 'api/app';
 import { REQUEST_FAILED } from 'api/endpoints';
 import { askPassword, passwordCancelledMessage } from 'api/passwordPrompt';
 import { readPasswordConfirmed } from 'api/security';
@@ -11,6 +11,7 @@ import { useRequest } from 'alova/client';
 import type { APIcall } from 'app/main/types';
 import SystemConfirmDialog from 'app/status/SystemConfirmDialog';
 import SystemMonitor from 'app/status/SystemMonitor';
+import { downloadEnergyHistory } from 'app/system/energyExport';
 import BlockNavigation from 'components/routing/BlockNavigation';
 import {
   Button,
@@ -107,6 +108,27 @@ const Version = () => {
   // the file the device stopped because it isn't an official build
   const [customFile, setCustomFile] = useState<File>();
   const [uploadWarning, setUploadWarning] = useState<{ file: File; type: number }>();
+  // the delete energy history dialog, with what would be lost
+  const [historyCounts, setHistoryCounts] = useState<{
+    days: number;
+    months: number;
+  }>();
+
+  const toastError = (e: unknown) =>
+    toast.error(e instanceof Error ? e.message : String(e));
+
+  const openHistoryDelete = () =>
+    readEnergyHistory('day', 1)
+      .then((h) => setHistoryCounts({ days: h.days ?? 0, months: h.months ?? 0 }))
+      .catch(toastError);
+
+  const deleteHistory = () =>
+    resetEnergyHistory()
+      .then(() => {
+        setHistoryCounts(undefined);
+        toast.success(LL.SYS_ENERGY_DELETED());
+      })
+      .catch(toastError);
 
   const usingDevVersion = versions?.current?.type === 'dev';
   const upgradeAvailable = versions?.current?.upgradeable ?? false;
@@ -648,6 +670,15 @@ const Version = () => {
                   {LL.FACTORY_RESET()}
                 </Button>
               )}
+              {!data.disable_reset && (
+                <Button
+                  color="error"
+                  icon="delete_forever"
+                  onClick={() => void openHistoryDelete()}
+                >
+                  {LL.SYS_ENERGY_DELETE()}
+                </Button>
+              )}
               {hasRecoverySlot && data.recovery_version && (
                 <Button
                   color="secondary"
@@ -703,6 +734,45 @@ const Version = () => {
 
       {me.admin && (
         <>
+          <Dialog
+            open={historyCounts !== undefined}
+            title={LL.SYS_ENERGY_DELETE()}
+            onClose={() => setHistoryCounts(undefined)}
+            actions={
+              <>
+                <Button
+                  color="neutral"
+                  icon="cancel"
+                  onClick={() => setHistoryCounts(undefined)}
+                >
+                  {LL.CANCEL()}
+                </Button>
+                <Button
+                  color="secondary"
+                  icon="download"
+                  disabled={!historyCounts?.days && !historyCounts?.months}
+                  onClick={() => void downloadEnergyHistory().catch(toastError)}
+                >
+                  {LL.DOWNLOAD()}
+                </Button>
+                <Button
+                  color="error"
+                  icon="delete_forever"
+                  onClick={() => void deleteHistory()}
+                >
+                  {LL.REMOVE()}
+                </Button>
+              </>
+            }
+          >
+            <p>
+              {LL.SYS_ENERGY_DELETE_TEXT(
+                historyCounts?.days ?? 0,
+                historyCounts?.months ?? 0
+              )}
+            </p>
+          </Dialog>
+
           <Dialog
             open={install !== undefined}
             title={LL.INSTALL_FIRMWARE({

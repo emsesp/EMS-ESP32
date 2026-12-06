@@ -799,7 +799,7 @@ const zh: Translation = {
   PARTITION: "分区",
   PULSE: "脉冲",
   SYS_HOME: '主页', // draft, please review
-  SYS_HOME_HELP: '快速概览 — 拖动卡片标题即可重新排序。其他内容请见菜单。', // draft, please review
+  SYS_HOME_HELP: '快速概览 - 拖动卡片标题即可重新排序。其他内容请见菜单。', // draft, please review
   SYS_DASHBOARD_DRAG: '拖动以重新排序', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: '编辑布局', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: '完成', // draft, please review
@@ -830,6 +830,16 @@ const zh: Translation = {
   SYS_ENERGY_USE: '能耗', // draft, please review
   SYS_ENERGY_TAB_TOTAL: '总计', // draft, please review
   SYS_ENERGY_TAB_HEATING: '供暖', // draft, please review
+  SYS_ENERGY_TAB_GAS: '燃气', // draft, please review
+  SYS_ENERGY_DOWNLOAD: '下载历史记录 (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: '隐藏这一天', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: '要在历史记录中隐藏 {0} 吗？适用于计数器被重置或修改导致的异常峰值。再次点击该天即可重新显示。', // draft, please review
+  SYS_ENERGY_SHOW_DAY: '显示这一天', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: '要在历史记录中重新显示 {0} 吗？', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: '已隐藏', // draft, please review
+  SYS_ENERGY_DELETE: '删除能量历史', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: '这将从网关删除 {0} 天和 {1} 个月的能量历史，且无法撤销。如需保留，请先下载副本。', // draft, please review
+  SYS_ENERGY_DELETED: '能量历史已删除', // draft, please review
   SYS_ENERGY_COMPRESSOR: '压缩机', // draft, please review
   SYS_ENERGY_BOOSTER: '辅助加热', // draft, please review
   SYS_ENERGY_ENV: '环境', // draft, please review

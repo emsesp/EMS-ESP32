@@ -22,18 +22,21 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 
+#include <vector>
+
 namespace emsesp {
 
-// Midnight snapshots of heat-pump energy counters on LittleFS (~20 KB fixed ring).
+// Midnight snapshots of heat-pump and boiler energy counters on LittleFS (~32 KB fixed ring).
 // Values are stored as centi-kWh (0.01 kWh). Day/month deltas are computed for the API.
 class EnergyHistory {
   public:
-    static constexpr uint8_t      N_COUNTERS = 12;
+    static constexpr uint8_t      N_COUNTERS = 18;
     static constexpr uint16_t     N_DAYS     = 366;
     static constexpr uint16_t     N_MONTHS   = 60;
     static constexpr uint32_t     FILE_MAGIC = 0x48534D45; // 'EMSH'
     static constexpr uint16_t     FILE_VER   = 3; // v3: missing counters stored as MISSING, not 0
     static constexpr uint32_t     MISSING    = 0xFFFFFFFF; // counter not reported when sampled
+    static constexpr uint32_t     EXCLUDED   = 0x80000000; // top bit of a day's ymd: hidden by the user (dates need 25 bits)
     static constexpr const char * FILE_PATH  = "/energy_history.bin";
 
     // counter slots (fixed order for the file format)
@@ -48,8 +51,14 @@ class EnergyHistory {
         BOOST_DHW,
         SUPP_DHW,
         SOLAR_TOTAL,
-        RESERVED0,
-        RESERVED1
+        CONS_TOTAL,
+        METER_TOTAL,
+        GAS_HEAT, // gas boiler slots from here; boiler device only
+        GAS_DHW,
+        NRG_HEAT,
+        NRG_DHW,
+        METER_HEAT,
+        METER_DHW
     };
 
     static void start(); // call once after LittleFS is mounted
@@ -83,6 +92,12 @@ class EnergyHistory {
     };
 
   private:
+    // delta of a day the user excluded, subtracted from its month bar
+    struct Excluded {
+        uint32_t ymd;
+        uint32_t d[N_COUNTERS];
+    };
+
     static Header   header_;
     static Sample   baseline_; // last midnight (or first) snapshot, kept in RAM
     static bool     loaded_;
@@ -90,6 +105,7 @@ class EnergyHistory {
     static uint32_t last_check_sec_;
 
     static bool     load();
+    static bool     create_file();
     static bool     save_header();
     static bool     write_day(uint16_t index, const Sample & s);
     static bool     read_day(uint16_t index, Sample & s);
@@ -105,7 +121,10 @@ class EnergyHistory {
     static void     maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day);
     static double   centi_to_kwh(uint32_t c);
     static uint32_t delta_centi(uint32_t newer, uint32_t older);
-    static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily);
+    static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily, const uint32_t * minus = nullptr);
+    static void     emit_values(JsonObject pt, const Sample & older, const Sample & newer, int span_days, const uint32_t * minus = nullptr);
+    static void     collect_excluded(std::vector<Excluded> & out);
+    static bool     toggle_exclude(uint32_t ymd, JsonObject output);
 };
 
 } // namespace emsesp

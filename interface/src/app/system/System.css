@@ -194,7 +194,7 @@
 }
 .sys-card-editing > .sys-tile {
   padding-right: 44px;
-  /* reorder buttons sit outside the tile — block card controls while editing layout */
+  /* reorder buttons sit outside the tile - block card controls while editing layout */
   pointer-events: none;
   user-select: none;
 }

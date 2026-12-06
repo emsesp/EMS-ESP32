@@ -799,7 +799,7 @@ const fr: Translation = {
   PARTITION: 'Partition',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Accueil', // draft, please review
-  SYS_HOME_HELP: 'Un aperçu rapide — glissez les titres des cartes pour les réorganiser. Tout le reste est dans le menu.', // draft, please review
+  SYS_HOME_HELP: 'Un aperçu rapide - glissez les titres des cartes pour les réorganiser. Tout le reste est dans le menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Glisser pour réordonner', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Modifier la disposition', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Terminé', // draft, please review
@@ -830,6 +830,16 @@ const fr: Translation = {
   SYS_ENERGY_USE: 'Consommation d\'énergie', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Total', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Chauffage', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Télécharger l\'historique (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Masquer le jour', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: 'Masquer {0} dans l\'historique ? Pour un pic dû à un compteur réinitialisé ou modifié. Touchez à nouveau le jour pour l\'afficher.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Afficher le jour', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Afficher à nouveau {0} dans l\'historique ?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Masqué', // draft, please review
+  SYS_ENERGY_DELETE: 'Supprimer l\'historique d\'énergie', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Cela supprime {0} jours et {1} mois d\'historique d\'énergie de la passerelle, sans retour possible. Téléchargez d\'abord une copie si vous voulez la conserver.', // draft, please review
+  SYS_ENERGY_DELETED: 'Historique d\'énergie supprimé', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Compresseur', // draft, please review
   SYS_ENERGY_BOOSTER: 'Appoint', // draft, please review
   SYS_ENERGY_ENV: 'Environnement', // draft, please review

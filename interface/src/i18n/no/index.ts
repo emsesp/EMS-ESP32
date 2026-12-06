@@ -799,7 +799,7 @@ const no: Translation = {
   PARTITION: 'Partisjon',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Hjem', // draft, please review
-  SYS_HOME_HELP: 'En rask oversikt — dra korttitler for å endre rekkefølgen. Alt annet er i menyen.', // draft, please review
+  SYS_HOME_HELP: 'En rask oversikt - dra korttitler for å endre rekkefølgen. Alt annet er i menyen.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Dra for å endre rekkefølge', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Rediger layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Ferdig', // draft, please review
@@ -830,6 +830,16 @@ const no: Translation = {
   SYS_ENERGY_USE: 'Energiforbruk', // draft, please review
   SYS_ENERGY_TAB_TOTAL: 'Totalt', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Oppvarming', // draft, please review
+  SYS_ENERGY_TAB_GAS: 'Gass', // draft, please review
+  SYS_ENERGY_DOWNLOAD: 'Last ned historikk (CSV)', // draft, please review
+  SYS_ENERGY_HIDE_DAY: 'Skjul dag', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT: 'Skjule {0} i historikken? For en topp fra en nullstilt eller endret teller. Trykk på dagen igjen for å vise den.', // draft, please review
+  SYS_ENERGY_SHOW_DAY: 'Vis dag', // draft, please review
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Vise {0} i historikken igjen?', // draft, please review
+  SYS_ENERGY_DAY_HIDDEN: 'Skjult', // draft, please review
+  SYS_ENERGY_DELETE: 'Slett energihistorikk', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Dette sletter {0} dager og {1} måneder med energihistorikk fra gatewayen og kan ikke angres. Last ned en kopi først hvis du vil beholde den.', // draft, please review
+  SYS_ENERGY_DELETED: 'Energihistorikk slettet', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Tilleggsvarme', // draft, please review
   SYS_ENERGY_ENV: 'Miljø', // draft, please review

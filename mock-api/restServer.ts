@@ -1280,6 +1280,9 @@ const EMSESP_DEVICEENTITIES_ENDPOINT2 = REST_ENDPOINT_ROOT + 'deviceEntities/:id
 
 const EMSESP_DASHBOARD_DATA_ENDPOINT = REST_ENDPOINT_ROOT + 'dashboardData';
 const EMSESP_ENERGY_HISTORY_ENDPOINT = REST_ENDPOINT_ROOT + 'energyHistory';
+// `api/system/history exclude <ymd>` and `reset`, kept until the mock restarts
+const energyExcludedDays = new Set<number>();
+let energyHistoryCleared = false;
 const EMSESP_SWITCH_PROGRAM_ENDPOINT = REST_ENDPOINT_ROOT + 'switchProgram';
 
 const EMSESP_BOARDPROFILE_ENDPOINT = REST_ENDPOINT_ROOT + 'boardProfile';
@@ -3554,6 +3557,17 @@ const emsesp_devicedata_8 = {
       u: 5,
       id: '00total energy supplied pool'
     },
+    // hybrid demo: gas boiler side, so the Energy card shows the Gas tab
+    {
+      v: 8420.5,
+      u: 5,
+      id: '00gas meter heating'
+    },
+    {
+      v: 2310.2,
+      u: 5,
+      id: '00dhw gas meter'
+    },
     {
       v: 4.5,
       u: 11,
@@ -3694,7 +3708,7 @@ const emsesp_devicedata_8 = {
       id: '00input 1 state'
     },
     {
-      // inv=0, pv bit set — live PV signal for the schematic
+      // inv=0, pv bit set - live PV signal for the schematic
       v: '000000000100000',
       u: 0,
       id: '00input 1 options',
@@ -5497,6 +5511,8 @@ const HP_SHORT_NAMES: Readonly<Record<string, string>> = {
   'dhw total energy warm supplied': 'dhw/nrgsupp',
   'total energy supplied cooling': 'nrgsuppcooling',
   'total energy supplied pool': 'nrgsupppool',
+  'gas meter heating': 'gasmeterheat',
+  'dhw gas meter': 'dhw/gasmeter',
   'compressor power output': 'hppower',
   'hp compressor': 'hpcompon',
   'compressor activity': 'hpactivity',
@@ -6438,7 +6454,7 @@ router
     return new Response(encoder.encode(dashboardData) as BodyInit, { headers }); // msgpack it
   })
 
-  // GET /rest/switchProgram?hc=1 — all 7 RC300 switch days (read-only, from switchraw_)
+  // GET /rest/switchProgram?hc=1 - all 7 RC300 switch days (read-only, from switchraw_)
   .get(EMSESP_SWITCH_PROGRAM_ENDPOINT, (request: any) => {
     const url = new URL(request.url, 'http://localhost');
     const hc = Number(url.searchParams.get('hc') || '1') || 1;
@@ -6460,7 +6476,7 @@ router
     return { hc, tag: `hc${hc}`, rc300: true, absolute: false, days };
   })
 
-  // GET /rest/energyHistory?period=day|month|year&n=14 — synthetic local history for the Energy card
+  // GET /rest/energyHistory?period=day|month|year&n=14 - synthetic local history for the Energy card
   .get(EMSESP_ENERGY_HISTORY_ENDPOINT, (request: any) => {
     const url = new URL(request.url, 'http://localhost');
     let period = url.searchParams.get('period') || 'day';
@@ -6478,8 +6494,27 @@ router
       'supp_dhw',
       'solar',
       'cons_total',
-      'meter_total'
+      'meter_total',
+      'gas_heat',
+      'gas_dhw',
+      'nrg_heat',
+      'nrg_dhw',
+      'meter_heat',
+      'meter_dhw'
     ];
+    if (energyHistoryCleared) {
+      return {
+        counters,
+        present: [],
+        period,
+        unit: 'kWh',
+        days: 0,
+        months: 0,
+        points: []
+      };
+    }
+    // hybrid: heat pump slots plus the gas meter (matches gasmeterheat / dhw/gasmeter on the boiler)
+    const present = [...counters.slice(0, 11), 'gas_heat', 'gas_dhw'];
     const defaultN = period === 'month' ? 12 : 14;
     const n =
       nParam > 0 && nParam <= 366 ? Math.min(nParam, defaultN * 2) : defaultN;
@@ -6496,6 +6531,8 @@ router
       const heat_b = boost;
       const heat_s = env - 2;
       const solar = i % 3 === 0 ? 1.5 : 0.4;
+      const gas_heat = 12 + ((i * 7) % 9);
+      const gas_dhw = 3 + (i % 4);
       const v = [
         compr,
         boost,
@@ -6508,6 +6545,12 @@ router
         dhw_s,
         solar,
         compr + boost,
+        0,
+        gas_heat,
+        gas_dhw,
+        0,
+        0,
+        0,
         0
       ];
       const cons = compr + boost;
@@ -6542,8 +6585,14 @@ router
         cop?: number;
         t?: string;
         g?: boolean;
+        x?: boolean;
       } = { i, v, d, p };
-      if (cons > 0) pt.cop = Math.round((supp / cons) * 100) / 100;
+      if (period === 'day' && energyExcludedDays.has(d)) {
+        pt.v = v.map(() => 0);
+        pt.x = true;
+      } else if (cons > 0) {
+        pt.cop = Math.round((supp / cons) * 100) / 100;
+      }
       points.push(pt);
     }
     if (period === 'day') {
@@ -6557,16 +6606,21 @@ router
         t: 'today',
         d,
         p,
-        v: [3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0],
+        v: [
+          3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0, 6.5, 1.8, 0, 0, 0,
+          0
+        ],
         cop: 3.56
       });
     }
     return {
       counters,
+      present,
       period,
       unit: 'kWh',
-      days: period === 'day' ? n : undefined,
-      months: period === 'month' ? n : undefined,
+      // like the firmware: both counts in every response (the reset dialog shows them)
+      days: 28,
+      months: 24,
       points
     };
   })
@@ -7213,6 +7267,22 @@ router
       } else if (cmd === 'coredump') {
         console.log('erasing the crash dump');
         if (!DEMO) system_status.coredump = '';
+        return status(200);
+      } else if (cmd === 'history') {
+        const value = String(data.data ?? data.value ?? '');
+        if (value === 'reset') {
+          console.log('energy history deleted');
+          energyHistoryCleared = true;
+          energyExcludedDays.clear();
+          return { result: 'reset' };
+        }
+        if (value.startsWith('exclude')) {
+          const ymd = Number(value.slice(7).trim());
+          if (!ymd || energyHistoryCleared) return { message: 'day not found' };
+          if (energyExcludedDays.has(ymd)) energyExcludedDays.delete(ymd);
+          else energyExcludedDays.add(ymd);
+          return { ymd, excluded: energyExcludedDays.has(ymd) };
+        }
         return status(200);
       }
     } else if (data.device) {

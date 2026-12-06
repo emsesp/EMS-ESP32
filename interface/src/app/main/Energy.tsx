@@ -118,7 +118,7 @@ const PreviewBars = ({ preview }: { preview: PricePreview }) => {
       {preview.hours.map((h) => {
         const p = Number(h.price);
         const pct = Math.max(0, Math.min(100, ((p - min) / span) * 100));
-        const who = [h.scenario, h.profile].filter(Boolean).join(' / ') || '—';
+        const who = [h.scenario, h.profile].filter(Boolean).join(' / ') || '-';
         return (
           <div className="price-prev-row" key={h.hour}>
             <span className="price-prev-h">{String(h.hour).padStart(2, '0')}</span>
@@ -408,24 +408,24 @@ const Energy = () => {
         >
           <Stat
             value={
-              price?.current != null ? `${price.current} ${price.currency}/kWh` : '—'
+              price?.current != null ? `${price.current} ${price.currency}/kWh` : '-'
             }
             label={LL.PRICE_CURRENT()}
           />
           <Stat
-            value={price?.average != null ? String(price.average) : '—'}
+            value={price?.average != null ? String(price.average) : '-'}
             label={LL.PRICE_AVERAGE()}
           />
           <Stat
-            value={price?.min != null ? String(price.min) : '—'}
+            value={price?.min != null ? String(price.min) : '-'}
             label={LL.PRICE_MIN()}
           />
           <Stat
-            value={price?.max != null ? String(price.max) : '—'}
+            value={price?.max != null ? String(price.max) : '-'}
             label={LL.PRICE_MAX()}
           />
           <Stat
-            value={price?.rank != null ? `${price.rank}/24` : '—'}
+            value={price?.rank != null ? `${price.rank}/24` : '-'}
             label={LL.PRICE_RANK()}
           />
         </div>

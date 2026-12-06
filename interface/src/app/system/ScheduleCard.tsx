@@ -223,7 +223,7 @@ export const ScheduleCard = ({
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setSaving(false);
-      // always refresh — a mid-loop failure can leave the day half-written
+      // always refresh - a mid-loop failure can leave the day half-written
       try {
         await loadWeek();
       } catch {
