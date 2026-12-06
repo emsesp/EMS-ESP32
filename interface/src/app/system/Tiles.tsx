@@ -504,7 +504,7 @@ export const NotesTile = ({
   const maintenance = ['boiler:maintenance', 'boiler:maintenancetime'].map((k) =>
     f(k)
   );
-  const last = faultSummary(cards);
+  const last = faultSummary(cards, items);
   return (
     <Tile
       icon="build"

@@ -5,8 +5,9 @@ import { StatusDot } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 import { usePersistState } from 'utils';
 
+import { activeFaultText } from './Faults';
 import { useFormat } from './ValueRow';
-import { findItem, str } from './model';
+import { findItem } from './model';
 import type { SysItem } from './model';
 
 // Outdoor strip + all-OK line on the Dashboard home page. Today's min/max are kept in this
@@ -26,17 +27,6 @@ const numOf = (item: SysItem | undefined): number | undefined => {
     return Number.isFinite(n) ? n : undefined;
   }
   return undefined;
-};
-
-// active locking fault from 0xBF; empty / dash-only means none
-const activeFaultText = (items: readonly SysItem[]): string | null => {
-  for (const key of ['boiler:errorcode', 'thermostat:errorcode'] as const) {
-    const raw = str(findItem(items, key)?.dv.v).trim();
-    if (!raw) continue;
-    if (/^[-.\s]+(\(\s*0*\s*\))?$/.test(raw)) continue;
-    return raw;
-  }
-  return null;
 };
 
 const humidityItem = (items: readonly SysItem[]): SysItem | undefined =>
