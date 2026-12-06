@@ -382,7 +382,10 @@ const Energy = () => {
                 label={LL.PRICE_VAT()}
                 {...priceFields.number('vat_percent')}
               />
-              <TextField label={LL.PRICE_MARKUP()} {...priceFields.number('markup')} />
+              <TextField
+                label={LL.PRICE_MARKUP()}
+                {...priceFields.number('markup')}
+              />
               <Listbox
                 className="field-provider"
                 label={LL.PRICE_PROVIDER()}

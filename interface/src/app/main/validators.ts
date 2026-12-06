@@ -352,7 +352,9 @@ export const scenarioItemValidation = (
           callback: (error?: string) => void
         ) {
           callback(
-            conditions?.some((c) => !c.entity?.trim()) ? vLL().V_REQUIRED() : undefined
+            conditions?.some((c) => !c.entity?.trim())
+              ? vLL().V_REQUIRED()
+              : undefined
           );
         }
       }
