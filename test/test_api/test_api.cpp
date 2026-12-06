@@ -381,6 +381,34 @@ void manual_test10() {
     }
 }
 
+void test_mqtt_climate_action_boolean_formats() {
+    const struct {
+        uint8_t      format;
+        const char * literal;
+    } cases[] = {
+        {BOOL_FORMAT_ONOFF_STR, "'an'"},
+        {BOOL_FORMAT_ONOFF_STR_CAP, "'AN'"},
+        {BOOL_FORMAT_TRUEFALSE_STR, "'true'"},
+        {BOOL_FORMAT_TRUEFALSE, "true"},
+        {BOOL_FORMAT_10_STR, "'1'"},
+        {BOOL_FORMAT_10, "1"},
+    };
+
+    const auto old_format = EMSESP::system_.bool_format();
+    const auto old_locale = EMSESP::system_.locale();
+    for (const auto & item : cases) {
+        EMSESP::system_.locale("de");
+        EMSESP::system_.bool_format(item.format);
+        JsonDocument discovery;
+        Mqtt::add_ha_climate_action(discovery.to<JsonObject>());
+        EMSESP::system_.bool_format(old_format);
+        EMSESP::system_.locale(old_locale.c_str());
+
+        const std::string comparison = std::string("value_json.heatingactive==") + item.literal + "%}";
+        TEST_ASSERT_NOT_NULL_MESSAGE(strstr(discovery["act_tpl"] | "", comparison.c_str()), item.literal);
+    }
+}
+
 void run_manual_tests() {
     RUN_TEST(manual_test1);
     RUN_TEST(manual_test2);
@@ -392,6 +420,7 @@ void run_manual_tests() {
     RUN_TEST(manual_test8);
     RUN_TEST(manual_test9);
     RUN_TEST(manual_test10);
+    RUN_TEST(test_mqtt_climate_action_boolean_formats);
 }
 
 const char * run_console_command(const char * command) {
