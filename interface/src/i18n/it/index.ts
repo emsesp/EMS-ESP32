@@ -838,7 +838,7 @@ const it: Translation = {
   SYS_ENERGY_SHOW_DAY_TEXT: 'Mostrare di nuovo {0} nello storico?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Nascosto', // draft, please review
   SYS_ENERGY_DELETE: 'Elimina storico energia', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Verranno eliminati {0} giorni e {1} mesi di storico energia dal gateway, senza possibilità di annullare. Scarica prima una copia se vuoi conservarla.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Verranno eliminati {0} giorni e {1} mesi di storico energia dal gateway, senza possibilità di annullare. Per conservare i valori per i tuoi archivi, scaricali prima come file CSV. Non può essere ricaricato.', // draft, please review
   SYS_ENERGY_DELETED: 'Storico energia eliminato', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Compressore', // draft, please review
   SYS_ENERGY_BOOSTER: 'Integrazione', // draft, please review

@@ -838,7 +838,7 @@ const no: Translation = {
   SYS_ENERGY_SHOW_DAY_TEXT: 'Vise {0} i historikken igjen?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Skjult', // draft, please review
   SYS_ENERGY_DELETE: 'Slett energihistorikk', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Dette sletter {0} dager og {1} måneder med energihistorikk fra gatewayen og kan ikke angres. Last ned en kopi først hvis du vil beholde den.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Dette sletter {0} dager og {1} måneder med energihistorikk fra gatewayen og kan ikke angres. Last først ned verdiene som en CSV-fil hvis du vil ta vare på dem. Den kan ikke lastes opp igjen.', // draft, please review
   SYS_ENERGY_DELETED: 'Energihistorikk slettet', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Tilleggsvarme', // draft, please review

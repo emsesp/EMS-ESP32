@@ -838,7 +838,7 @@ const zh: Translation = {
   SYS_ENERGY_SHOW_DAY_TEXT: '要在历史记录中重新显示 {0} 吗？', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: '已隐藏', // draft, please review
   SYS_ENERGY_DELETE: '删除能量历史', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: '这将从网关删除 {0} 天和 {1} 个月的能量历史，且无法撤销。如需保留，请先下载副本。', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: '这将从网关删除 {0} 天和 {1} 个月的能量历史，且无法撤销。如需留存这些数值，请先下载为 CSV 文件。该文件无法再上传恢复。', // draft, please review
   SYS_ENERGY_DELETED: '能量历史已删除', // draft, please review
   SYS_ENERGY_COMPRESSOR: '压缩机', // draft, please review
   SYS_ENERGY_BOOSTER: '辅助加热', // draft, please review

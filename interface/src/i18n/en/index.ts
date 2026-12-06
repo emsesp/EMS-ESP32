@@ -838,7 +838,7 @@ const en: BaseTranslation = {
   SYS_ENERGY_SHOW_DAY_TEXT: 'Show {0} in the history again?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Hidden', // draft, please review
   SYS_ENERGY_DELETE: 'Delete energy history', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'This deletes {0} days and {1} months of energy history from the gateway and can\'t be undone. Download a copy first if you want to keep it.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'This deletes {0} days and {1} months of energy history from the gateway and can\'t be undone. To keep the values for your records, download them first as a CSV file. It can\'t be uploaded back.', // draft, please review
   SYS_ENERGY_DELETED: 'Energy history deleted', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Booster', // draft, please review

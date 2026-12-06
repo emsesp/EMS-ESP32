@@ -838,7 +838,7 @@ const pl: Translation = {
   SYS_ENERGY_SHOW_DAY_TEXT: 'Pokazać ponownie {0} w historii?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Ukryty', // draft, please review
   SYS_ENERGY_DELETE: 'Usuń historię energii', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Najpierw pobierz kopię, jeśli chcesz ją zachować.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Aby zachować wartości do własnych zapisów, najpierw pobierz je jako plik CSV. Nie można go ponownie wczytać.', // draft, please review
   SYS_ENERGY_DELETED: 'Historia energii usunięta', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Sprężarka', // draft, please review
   SYS_ENERGY_BOOSTER: 'Dogrzewacz', // draft, please review

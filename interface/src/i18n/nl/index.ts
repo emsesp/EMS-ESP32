@@ -838,7 +838,7 @@ const nl: Translation = {
   SYS_ENERGY_SHOW_DAY_TEXT: '{0} weer in de geschiedenis tonen?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Verborgen', // draft, please review
   SYS_ENERGY_DELETE: 'Energiegeschiedenis verwijderen', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Hiermee worden {0} dagen en {1} maanden energiegeschiedenis van de gateway verwijderd. Dit kan niet ongedaan worden gemaakt. Download eerst een kopie als je die wilt bewaren.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Hiermee worden {0} dagen en {1} maanden energiegeschiedenis van de gateway verwijderd. Dit kan niet ongedaan worden gemaakt. Download de waarden eerst als CSV-bestand als je ze voor je administratie wilt bewaren. Het kan niet terug worden geüpload.', // draft, please review
   SYS_ENERGY_DELETED: 'Energiegeschiedenis verwijderd', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Bijverwarming', // draft, please review

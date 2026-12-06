@@ -838,7 +838,7 @@ const hu: Translation = {
   SYS_ENERGY_SHOW_DAY_TEXT: 'Újra megjeleníti a(z) {0} napot az előzményekben?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Elrejtve', // draft, please review
   SYS_ENERGY_DELETE: 'Energiaelőzmények törlése', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Ez {0} nap és {1} hónap energiaelőzményt töröl az átjáróról, és nem vonható vissza. Ha meg szeretné tartani, előbb töltsön le egy másolatot.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Ez {0} nap és {1} hónap energiaelőzményt töröl az átjáróról, és nem vonható vissza. Ha meg szeretné őrizni az értékeket a saját nyilvántartásához, előbb töltse le őket CSV-fájlként. Ez nem tölthető vissza.', // draft, please review
   SYS_ENERGY_DELETED: 'Energiaelőzmények törölve', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresszor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Kiegészítő fűtés', // draft, please review

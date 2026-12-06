@@ -303,6 +303,9 @@ interface MockData {
   psram: boolean; // board has PSRAM
   model: string; // BBQKees eFuse model string, '' when not a BBQKees gateway
   board: string; // eFuse board ID (system status board), independent of settings.board_profile
+  // 'heatpump': Compress 7000i with a gas meter (hybrid), 'gas': GB125 with gas meter,
+  // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power)
+  heating: string;
 }
 
 const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
@@ -381,6 +384,14 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   {
     name: 'no model set (generic board, not BBQKees)',
     values: { model: '', board: '' }
+  },
+  {
+    name: 'gas boiler with gas meter, no heat pump (Energy card Gas tab)',
+    values: { heating: 'gas' }
+  },
+  {
+    name: 'gas boiler without gas meter (calculated energy)',
+    values: { heating: 'gas-nrg' }
   }
 ];
 
@@ -399,7 +410,8 @@ const MOCK_DATA_DEFAULT: MockData = {
   flash: '16MB',
   psram: true,
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024073',
-  board: 'E32V2_2'
+  board: 'E32V2_2',
+  heating: 'heatpump'
 };
 
 // matches interface BOARD_PROFILES keys, plus CUSTOM
@@ -967,6 +979,10 @@ ${choices('model', ['', 'BBQKees Electronics E32V2.2 rev.2.2/2024073', 'BBQKees 
 ${choices('board', boardChoices)}
 </ul>
 <p>Board profile is set in Application settings (not here).</p>
+<h3>Heating system</h3>
+<ul>
+${choices('heating', ['heatpump', 'gas', 'gas-nrg'])}
+</ul>
 <h3>User</h3>
 <p>Signed in as: <b id="user">?</b> <a href="#" data-token="admin">admin</a> | <a href="#" data-token="guest">guest</a></p>
 <p id="origin" style="color:orange;display:none">The Web UI keeps its login per address, so open this page through the Web UI's address, e.g. http://localhost:3000/rest/mockData</p>
@@ -6155,6 +6171,32 @@ const DEVICE_ENTITIES_MAP: Record<number, any> = {
   11: emsesp_deviceentities_11
 };
 
+// energy counters of the GB125 (device 3) when mock_data.heating is 'gas' or 'gas-nrg',
+// with the firmware short names the Energy card looks for
+const GAS_BOILER_NODES = {
+  gas: [
+    { v: 9650.4, u: 5, id: '00gas meter heating' },
+    { v: 2875.1, u: 5, id: '00dhw gas meter' },
+    { v: 8612.7, u: 5, id: '00energy heating' },
+    { v: 2540.3, u: 5, id: '00dhw energy' },
+    { v: 24, u: 11, id: '00nominal Power' }
+  ],
+  'gas-nrg': [
+    { v: 7421.3, u: 5, id: '00energy heating' },
+    { v: 1630.8, u: 5, id: '00dhw energy' },
+    { v: 24, u: 11, id: '00nominal Power' }
+  ]
+} as const;
+const GAS_SHORT_NAMES: Readonly<Record<string, string>> = {
+  'gas meter heating': 'gasmeterheat',
+  'dhw gas meter': 'dhw/gasmeter',
+  'energy heating': 'nrgheat',
+  'dhw energy': 'dhw/nrg',
+  'nominal Power': 'nompower'
+};
+const gasBoilerNodes = () =>
+  GAS_BOILER_NODES[mock_data.heating as keyof typeof GAS_BOILER_NODES] ?? [];
+
 function deviceData(id: number) {
   if (id === 8) {
     // test changing the selected flow temp on a Bosch Compress 7000i AW Heat Pump (Boiler/HP)
@@ -6162,12 +6204,21 @@ function deviceData(id: number) {
   }
 
   // a device without values, like a gateway, has an empty list; it is not an error
-  const data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
+  let data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
+  if (id === 3 && gasBoilerNodes().length) {
+    data = { nodes: [...data.nodes, ...gasBoilerNodes()] };
+  }
   return new Response(encoder.encode(data) as BodyInit, { headers });
 }
 
 function deviceEntities(id: number) {
-  const data = DEVICE_ENTITIES_MAP[id] || emsesp_deviceentities_none;
+  let data = DEVICE_ENTITIES_MAP[id] || emsesp_deviceentities_none;
+  if (id === 3 && gasBoilerNodes().length) {
+    data = [
+      ...data,
+      ...entitiesFromData({ nodes: [...gasBoilerNodes()] }, GAS_SHORT_NAMES)
+    ];
+  }
   return new Response(encoder.encode(data) as BodyInit, { headers });
 }
 
@@ -6220,7 +6271,10 @@ router
     //   (item) => item.t !== 11 && item.t !== 12
     // );
     // sort by type, like its done in the C++ code
-    let sorted_devices = [...emsesp_coredata.devices].sort((a, b) => a.t - b.t);
+    // a gas-only system has no heat pump boiler
+    let sorted_devices = emsesp_coredata.devices
+      .filter((d) => mock_data.heating === 'heatpump' || d.id !== 8)
+      .sort((a, b) => a.t - b.t);
     // append emsesp_coredata to sorted_devices so Custom is always at the end of the list
     sorted_devices.push(emsesp_coredata_custom);
     // return { connected: false, devices: [] }; // uncomment if simulating no devices...
@@ -6278,6 +6332,7 @@ router
       // pick EMS devices from coredata
       for (const element of emsesp_coredata.devices) {
         const id = element.id;
+        if (id === 8 && mock_data.heating !== 'heatpump') continue;
 
         dashboard_object = {
           id: id,
@@ -6513,8 +6568,17 @@ router
         points: []
       };
     }
-    // hybrid: heat pump slots plus the gas meter (matches gasmeterheat / dhw/gasmeter on the boiler)
-    const present = [...counters.slice(0, 11), 'gas_heat', 'gas_dhw'];
+    // hybrid: heat pump slots plus the gas meter (matches gasmeterheat / dhw/gasmeter on the boiler);
+    // gas boilers only have the gas slots, like their live values in deviceData(3)
+    const heating = mock_data.heating;
+    const present =
+      heating === 'gas'
+        ? ['gas_heat', 'gas_dhw', 'nrg_heat', 'nrg_dhw']
+        : heating === 'gas-nrg'
+          ? ['nrg_heat', 'nrg_dhw']
+          : [...counters.slice(0, 11), 'gas_heat', 'gas_dhw'];
+    const hp = heating === 'heatpump';
+    const hasMeter = heating !== 'gas-nrg';
     const defaultN = period === 'month' ? 12 : 14;
     const n =
       nParam > 0 && nParam <= 366 ? Math.min(nParam, defaultN * 2) : defaultN;
@@ -6533,27 +6597,34 @@ router
       const solar = i % 3 === 0 ? 1.5 : 0.4;
       const gas_heat = 12 + ((i * 7) % 9);
       const gas_dhw = 3 + (i % 4);
+      // burner energy is about 90 % of the gas used
+      const nrg_heat = hp ? 0 : Math.round(gas_heat * 9) / 10;
+      const nrg_dhw = hp ? 0 : Math.round(gas_dhw * 9) / 10;
       const v = [
-        compr,
-        boost,
-        compr + boost + env,
-        heat_c,
-        heat_b,
-        heat_c + heat_b + heat_s,
-        dhw_c,
-        dhw_b,
-        dhw_s,
-        solar,
-        compr + boost,
+        ...(hp
+          ? [
+              compr,
+              boost,
+              compr + boost + env,
+              heat_c,
+              heat_b,
+              heat_c + heat_b + heat_s,
+              dhw_c,
+              dhw_b,
+              dhw_s,
+              solar,
+              compr + boost
+            ]
+          : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
         0,
-        gas_heat,
-        gas_dhw,
-        0,
-        0,
+        hasMeter ? gas_heat : 0,
+        hasMeter ? gas_dhw : 0,
+        nrg_heat,
+        nrg_dhw,
         0,
         0
       ];
-      const cons = compr + boost;
+      const cons = hp ? compr + boost : 0;
       const supp = compr + boost + env;
       // synthetic YYYYMMDD: day view = last n calendar days; month view = end of each prior month
       const when = new Date(today);
@@ -6602,16 +6673,44 @@ router
       yest.setDate(yest.getDate() - 1);
       const p =
         yest.getFullYear() * 10000 + (yest.getMonth() + 1) * 100 + yest.getDate();
-      points.push({
-        t: 'today',
-        d,
-        p,
-        v: [
-          3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0, 6.5, 1.8, 0, 0, 0,
-          0
-        ],
-        cop: 3.56
-      });
+      points.push(
+        hp
+          ? {
+              t: 'today',
+              d,
+              p,
+              v: [
+                3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0, 6.5, 1.8, 0,
+                0, 0, 0
+              ],
+              cop: 3.56
+            }
+          : {
+              t: 'today',
+              d,
+              p,
+              v: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                hasMeter ? 6.5 : 0,
+                hasMeter ? 1.8 : 0,
+                5.9,
+                1.6,
+                0,
+                0
+              ]
+            }
+      );
     }
     return {
       counters,

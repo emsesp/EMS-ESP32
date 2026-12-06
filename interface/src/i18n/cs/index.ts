@@ -838,7 +838,7 @@ const cs: Translation = {
   SYS_ENERGY_SHOW_DAY_TEXT: 'Znovu zobrazit {0} v historii?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Skryto', // draft, please review
   SYS_ENERGY_DELETE: 'Smazat historii energie', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Tímto se z brány smaže {0} dní a {1} měsíců historie energie. Akci nelze vrátit. Pokud si ji chcete ponechat, nejprve si stáhněte kopii.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Tímto se z brány smaže {0} dní a {1} měsíců historie energie. Akci nelze vrátit. Chcete-li si hodnoty ponechat pro své záznamy, nejprve si je stáhněte jako soubor CSV. Nelze jej znovu nahrát.', // draft, please review
   SYS_ENERGY_DELETED: 'Historie energie smazána', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Přídavný ohřev', // draft, please review

@@ -838,7 +838,7 @@ const tr: Translation = {
   SYS_ENERGY_SHOW_DAY_TEXT: '{0} geçmişte tekrar gösterilsin mi?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Gizli', // draft, please review
   SYS_ENERGY_DELETE: 'Enerji geçmişini sil', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Saklamak istiyorsanız önce bir kopya indirin.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT: 'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Değerleri kayıtlarınız için saklamak istiyorsanız önce CSV dosyası olarak indirin. Dosya geri yüklenemez.', // draft, please review
   SYS_ENERGY_DELETED: 'Enerji geçmişi silindi', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresör', // draft, please review
   SYS_ENERGY_BOOSTER: 'Destek ısıtıcı', // draft, please review

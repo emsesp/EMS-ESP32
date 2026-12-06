@@ -51,6 +51,17 @@ const KEYS: Record<
   }
 };
 
+// separate heat pump module (e.g. on a hybrid), used when the boiler has none of KEYS,
+// like the firmware's history fallback; it has no booster counters
+const HP_MODULE_KEYS: Record<HpTab, { compressor: string[]; supplied: string }> = {
+  total: {
+    compressor: ['heatpump:elheat', 'heatpump:dhw/eldhw'],
+    supplied: 'heatpump:nrgtotal'
+  },
+  heating: { compressor: ['heatpump:elheat'], supplied: 'heatpump:nrgheat' },
+  dhw: { compressor: ['heatpump:dhw/eldhw'], supplied: 'heatpump:dhw/nrg' }
+};
+
 /** Indices into point.v. In the Gas tab compressor = heating and booster = hot water. */
 interface Slots {
   compressor: number;
@@ -188,6 +199,32 @@ const hasHpCounters = (items: readonly SysItem[]): boolean =>
     findItem(items, KEYS.dhw.compressor)
   );
 
+interface HpValues {
+  compressor: number;
+  booster: number;
+  supplied: number | undefined;
+}
+
+/** Live heat pump counters of a tab, from the boiler or else a heat pump module. */
+const hpValues = (items: readonly SysItem[], t: HpTab): HpValues | undefined => {
+  const k = KEYS[t];
+  const c = findItem(items, k.compressor);
+  const b = findItem(items, k.booster);
+  const s = findItem(items, k.supplied);
+  if (c ?? b ?? s) {
+    return { compressor: numOf(c) ?? 0, booster: numOf(b) ?? 0, supplied: numOf(s) };
+  }
+  const m = HP_MODULE_KEYS[t];
+  const mc = m.compressor.map((key) => findItem(items, key));
+  const ms = findItem(items, m.supplied);
+  if (!mc.some(Boolean) && !ms) return undefined;
+  return {
+    compressor: mc.reduce((sum, i) => sum + (numOf(i) ?? 0), 0),
+    booster: 0,
+    supplied: numOf(ms)
+  };
+};
+
 const positive = (item: SysItem | undefined): boolean => (numOf(item) ?? 0) > 0;
 
 /** First gas counter pair with data, from the live values or the history's `present` list. */
@@ -207,7 +244,11 @@ const findGasSource = (
 // true when the system reports at least one of the counters the donut needs
 export const hasEnergyBreakdown = (items: readonly SysItem[]): boolean => {
   const hp = hasHpCounters(items);
-  return hp || findGasSource(items, hp) !== undefined;
+  return (
+    hp ||
+    hpValues(items, 'total') !== undefined ||
+    findGasSource(items, hp) !== undefined
+  );
 };
 
 const Donut = ({
@@ -569,14 +610,7 @@ export const EnergyCard = ({
   const available = useMemo(() => {
     const tabs: Tab[] = [];
     (['total', 'heating', 'dhw'] as const).forEach((t) => {
-      const k = KEYS[t];
-      if (
-        findItem(items, k.compressor) ??
-        findItem(items, k.booster) ??
-        findItem(items, k.supplied)
-      ) {
-        tabs.push(t);
-      }
+      if (hpValues(items, t)) tabs.push(t);
     });
     if (gasSrc) tabs.push('gas');
     return tabs;
@@ -585,7 +619,6 @@ export const EnergyCard = ({
   const active: Tab = available.includes(tab) ? tab : (available[0] ?? 'total');
   const isGas = active === 'gas';
   const hpTab: HpTab = active === 'gas' ? 'total' : active;
-  const keys = KEYS[hpTab];
   const gasHeat = gasSrc ? (numOf(findItem(items, gasSrc.heat)) ?? 0) : 0;
   const gasDhw = gasSrc ? (numOf(findItem(items, gasSrc.dhw)) ?? 0) : 0;
 
@@ -600,9 +633,11 @@ export const EnergyCard = ({
       solar: -1
     };
   }, [isGas, gasSrc, hpTab, counterIds]);
-  const compressor = numOf(findItem(items, keys.compressor)) ?? 0;
-  const booster = numOf(findItem(items, keys.booster)) ?? 0;
-  const supplied = numOf(findItem(items, keys.supplied));
+  const { compressor, booster, supplied } = hpValues(items, hpTab) ?? {
+    compressor: 0,
+    booster: 0,
+    supplied: undefined
+  };
   // environment heat ≈ heat delivered minus electricity in; clamp if the counter already includes the booster
   const environment =
     supplied !== undefined ? Math.max(0, supplied - compressor - booster) : 0;

@@ -34,7 +34,7 @@ class EnergyHistory {
     static constexpr uint16_t     N_DAYS     = 366;
     static constexpr uint16_t     N_MONTHS   = 60;
     static constexpr uint32_t     FILE_MAGIC = 0x48534D45; // 'EMSH'
-    static constexpr uint16_t     FILE_VER   = 3; // v3: missing counters stored as MISSING, not 0
+    static constexpr uint16_t     FILE_VER   = 3;          // v3: missing counters stored as MISSING, not 0
     static constexpr uint32_t     MISSING    = 0xFFFFFFFF; // counter not reported when sampled
     static constexpr uint32_t     EXCLUDED   = 0x80000000; // top bit of a day's ymd: hidden by the user (dates need 25 bits)
     static constexpr const char * FILE_PATH  = "/energy_history.bin";
@@ -90,6 +90,18 @@ class EnergyHistory {
         uint32_t ymd; // YYYYMMDD of the completed day (0 if unset / baseline-only)
         uint32_t c[N_COUNTERS];
     };
+
+    // calendar days from a to b (YYYYMMDD, local time), -1 if either is unset or invalid
+    static int ymd_day_diff(uint32_t a, uint32_t b);
+    // true when a month bar from prev to cur doesn't cover exactly one calendar month
+    static bool month_gap(uint32_t prev, uint32_t cur);
+    // a stored sample of a file with old_n counters, with the newer slots set to MISSING
+    static void widen_sample(const uint8_t * raw, uint8_t old_n, Sample & out);
+
+#if defined(EMSESP_TEST)
+    // replace the history with these day and month samples, oldest first (RAM rings in standalone)
+    static void test_set(const Sample * days, uint16_t n_days, const Sample * months, uint16_t n_months);
+#endif
 
   private:
     // delta of a day the user excluded, subtracted from its month bar

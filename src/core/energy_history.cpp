@@ -118,12 +118,13 @@ static const char * SLOT_ID[EnergyHistory::N_COUNTERS] = {
     "meter_dhw",
 };
 
-static constexpr uint32_t RETRY_SEC    = 300; // look for counters again while there is no baseline
-static constexpr uint32_t IDLE_LOG_SEC = 600; // devices should be known by then
+static constexpr uint32_t RETRY_SEC       = 300; // look for counters again while there is no baseline
+static constexpr uint32_t IDLE_LOG_SEC    = 600; // devices should be known by then
 static uint32_t           last_retry_sec_ = 0;
 static bool               idle_logged_    = false;
 static bool               create_logged_  = false;
-static uint32_t           nrg_day_cap_    = 0; // max centi-kWh per day for nrgheat/nrg (nominal power × 24 h), 0 = unknown
+static bool               upgrade_failed_ = false; // keep the old file untouched until the next boot or a reset
+static uint32_t           nrg_day_cap_    = 0;     // max centi-kWh per day for nrgheat/nrg (nominal power × 24 h), 0 = unknown
 
 static uint32_t ymd_of(uint32_t ymd) {
     return ymd & ~EnergyHistory::EXCLUDED;
@@ -205,6 +206,16 @@ void EnergyHistory::loop() {
     }
 }
 
+void EnergyHistory::widen_sample(const uint8_t * raw, uint8_t old_n, Sample & out) {
+    if (old_n > N_COUNTERS) {
+        old_n = N_COUNTERS;
+    }
+    for (auto & c : out.c) {
+        c = MISSING;
+    }
+    memcpy(&out, raw, sizeof(uint32_t) * (1 + old_n));
+}
+
 #ifndef EMSESP_STANDALONE
 static constexpr const char * TMP_PATH = "/energy_history.tmp";
 
@@ -220,21 +231,21 @@ static bool migrate_file(File & in, EnergyHistory::Header h) {
     bool ok      = out.write((const uint8_t *)&h, HEADER_SIZE) == HEADER_SIZE;
     in.seek(HEADER_SIZE);
     for (uint16_t i = 0; ok && i < EnergyHistory::N_DAYS + EnergyHistory::N_MONTHS; i++) {
+        uint8_t               raw[SAMPLE_SIZE];
         EnergyHistory::Sample s;
-        for (auto & c : s.c) {
-            c = EnergyHistory::MISSING;
-        }
-        ok = in.read((uint8_t *)&s, old_size) == old_size && out.write((const uint8_t *)&s, SAMPLE_SIZE) == SAMPLE_SIZE;
+        ok = in.read(raw, old_size) == old_size;
+        EnergyHistory::widen_sample(raw, old_n, s);
+        ok = ok && out.write((const uint8_t *)&s, SAMPLE_SIZE) == SAMPLE_SIZE;
     }
     out.close();
-    if (ok) {
-        in.close();
-        LittleFS.remove(EnergyHistory::FILE_PATH);
-        ok = LittleFS.rename(TMP_PATH, EnergyHistory::FILE_PATH);
-    }
     if (!ok) {
         LittleFS.remove(TMP_PATH);
         return false;
+    }
+    in.close();
+    LittleFS.remove(EnergyHistory::FILE_PATH);
+    if (!LittleFS.rename(TMP_PATH, EnergyHistory::FILE_PATH)) {
+        return false; // the temporary copy is renamed by load() on the next boot
     }
     eh_log().info("Energy history file upgraded from %u to %u counters", old_n, EnergyHistory::N_COUNTERS);
     return true;
@@ -243,7 +254,10 @@ static bool migrate_file(File & in, EnergyHistory::Header h) {
 
 bool EnergyHistory::load() {
 #ifndef EMSESP_STANDALONE
-    if (!LittleFS.exists(FILE_PATH)) {
+    if (upgrade_failed_) {
+        return false;
+    }
+    if (!LittleFS.exists(FILE_PATH) && !(LittleFS.exists(TMP_PATH) && LittleFS.rename(TMP_PATH, FILE_PATH))) {
         return false;
     }
     File f = LittleFS.open(FILE_PATH, "r");
@@ -254,8 +268,15 @@ bool EnergyHistory::load() {
         f.close();
         return false;
     }
-    if (header_.magic == FILE_MAGIC && header_.version == FILE_VER && header_.n_counters && header_.n_counters < N_COUNTERS && migrate_file(f, header_)) {
-        return load();
+    if (header_.magic == FILE_MAGIC && header_.version == FILE_VER && header_.n_counters && header_.n_counters < N_COUNTERS) {
+        if (migrate_file(f, header_)) {
+            return load();
+        }
+        f.close();
+        upgrade_failed_ = true;
+        eh_log().warning("Energy history file upgrade failed with %u KB free, old file kept, history paused until restart",
+                         (unsigned)((LittleFS.totalBytes() - LittleFS.usedBytes()) / 1024));
+        return false;
     }
     if (header_.magic != FILE_MAGIC || header_.version != FILE_VER || header_.n_counters != N_COUNTERS) {
         f.close();
@@ -399,6 +420,10 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
             if (!emsdevice || emsdevice->device_type() != src.device_type) {
                 continue;
             }
+            // a heat pump boiler registers nrgheat/nrg and meterheat/meter as heat supplied and electricity, not burner energy
+            if (i >= NRG_HEAT && (emsdevice->flags() & EMSdevice::EMS_DEVICE_FLAG_HEATPUMP)) {
+                continue;
+            }
             if (emsdevice->get_value_centi_kwh(src.short_name, src.tag, centi)) {
                 out.c[i] = centi;
                 any      = true;
@@ -500,6 +525,9 @@ uint32_t EnergyHistory::ym_today() {
 }
 
 void EnergyHistory::take_snapshot(bool from_midnight) {
+    if (upgrade_failed_) {
+        return;
+    }
     Sample         now{};
     const Sample * fallback = header_.has_baseline ? &baseline_ : nullptr;
     if (!read_counters(now, fallback)) {
@@ -602,8 +630,7 @@ uint32_t EnergyHistory::delta_centi(uint32_t newer, uint32_t older) {
     return (newer >= older) ? (newer - older) : 0;
 }
 
-// calendar day difference (b − a). returns -1 if either date is unset/invalid.
-static int ymd_day_diff(uint32_t a, uint32_t b) {
+int EnergyHistory::ymd_day_diff(uint32_t a, uint32_t b) {
     if (!a || !b) {
         return -1;
     }
@@ -629,7 +656,7 @@ static int ymd_day_diff(uint32_t a, uint32_t b) {
 }
 
 // a month bar is complete when the previous sample is the last day of the month before cur's month
-static bool month_gap(uint32_t prev, uint32_t cur) {
+bool EnergyHistory::month_gap(uint32_t prev, uint32_t cur) {
     if (!prev || !cur) {
         return false;
     }
@@ -752,6 +779,34 @@ bool EnergyHistory::toggle_exclude(uint32_t ymd, JsonObject output) {
     return false;
 }
 
+#if defined(EMSESP_TEST)
+void EnergyHistory::test_set(const Sample * days, uint16_t n_days, const Sample * months, uint16_t n_months) {
+    memset(&header_, 0, sizeof(header_));
+    header_.magic      = FILE_MAGIC;
+    header_.version    = FILE_VER;
+    header_.n_counters = N_COUNTERS;
+    if (!create_file()) {
+        return;
+    }
+    for (uint16_t i = 0; i < n_days && i < N_DAYS; i++) {
+        write_day(i, days[i]);
+    }
+    for (uint16_t i = 0; i < n_months && i < N_MONTHS; i++) {
+        write_month(i, months[i]);
+    }
+    header_.day_count    = n_days < N_DAYS ? n_days : N_DAYS;
+    header_.day_head     = header_.day_count % N_DAYS;
+    header_.month_count  = n_months < N_MONTHS ? n_months : N_MONTHS;
+    header_.month_head   = header_.month_count % N_MONTHS;
+    header_.has_baseline = n_days > 0;
+    if (n_days) {
+        baseline_     = days[header_.day_count - 1];
+        baseline_.ymd = ymd_of(baseline_.ymd);
+    }
+    save_header();
+}
+#endif
+
 bool EnergyHistory::command(const char * value, const int8_t, JsonObject output) {
     if (value && !strncmp(value, "exclude", 7)) {
         if (!Command::caller_is_admin()) {
@@ -768,11 +823,13 @@ bool EnergyHistory::command(const char * value, const int8_t, JsonObject output)
         }
 #ifndef EMSESP_STANDALONE
         LittleFS.remove(FILE_PATH);
+        LittleFS.remove(TMP_PATH);
 #else
         memset(day_ring_, 0, sizeof(day_ring_));
         memset(month_ring_, 0, sizeof(month_ring_));
 #endif
-        loaded_ = false;
+        loaded_         = false;
+        upgrade_failed_ = false;
         memset(&header_, 0, sizeof(header_));
         memset(&baseline_, 0, sizeof(baseline_));
         start();
