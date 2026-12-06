@@ -274,8 +274,9 @@ bool EnergyHistory::load() {
         }
         f.close();
         upgrade_failed_ = true;
-        eh_log().warning("Energy history file upgrade failed with %u KB free, old file kept, history paused until restart",
-                         (unsigned)((LittleFS.totalBytes() - LittleFS.usedBytes()) / 1024));
+        eh_log().warning("Energy history file upgrade failed with %u KB free, %s, history paused until restart",
+                         (unsigned)((LittleFS.totalBytes() - LittleFS.usedBytes()) / 1024),
+                         LittleFS.exists(FILE_PATH) ? "old file kept" : "upgraded copy is used after the restart");
         return false;
     }
     if (header_.magic != FILE_MAGIC || header_.version != FILE_VER || header_.n_counters != N_COUNTERS) {
