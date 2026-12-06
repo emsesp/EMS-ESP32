@@ -188,8 +188,8 @@ importers:
         specifier: ^4.0.0
         version: 4.0.0
       preact:
-        specifier: ^11.2.0
-        version: 11.2.0
+        specifier: ^11.3.0
+        version: 11.3.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -211,7 +211,7 @@ importers:
         version: 1.0.15
       '@preact/preset-vite':
         specifier: ^2.10.6
-        version: 2.10.6(@babel/core@7.29.17(supports-color@11.0.0))(preact@11.2.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+        version: 2.10.6(@babel/core@7.29.17(supports-color@11.0.0))(preact@11.3.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       '@trivago/prettier-plugin-sort-imports':
         specifier: ^6.0.3
         version: 6.0.3(prettier@3.10.2)(supports-color@11.0.0)
@@ -959,8 +959,8 @@ packages:
   flat-cache@6.1.23:
     resolution: {integrity: sha512-f++BY9pTk+983xK1FLzlLpmM0i0z+jHmx3QESGkURMXujQZz1k5wzwX6hjnQ8goaD0B+sYnDK1yZ6MTyZfUaqA==}
 
-  flatted@3.6.0:
-    resolution: {integrity: sha512-1Szo+c/GCm/cKBovrfT0Wpqw7fiqZg/xzlZtLtvWlYyvT4zUGZTS8Qo3sXPQ0nWqMg3N4nEFL2Ukzrjnsopwbg==}
+  flatted@3.6.1:
+    resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -1254,8 +1254,8 @@ packages:
     resolution: {integrity: sha512-C+y9x90UElAddDZmV4qOx9W53B61PO7cIqWz2dQsWlwswuq4mr8NEwytdGKboYbQlGZ3awrkTeNvcZiZNHnQ8A==}
     engines: {node: '>=20'}
 
-  preact@11.2.0:
-    resolution: {integrity: sha512-/HfHI/7N84e6GrWBJ3J280z3mLaRJiDcSvj/A+y/4AbLnND/1UlGHe1sR6oYuTGwId0nP7dqDU9OnLxMPZ7xBg==}
+  preact@11.3.0:
+    resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
     peerDependencies:
       preact-render-to-string: '>=6.7.0'
     peerDependenciesMeta:
@@ -1777,12 +1777,12 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@preact/preset-vite@2.10.6(@babel/core@7.29.17(supports-color@11.0.0))(preact@11.2.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))':
+  '@preact/preset-vite@2.10.6(@babel/core@7.29.17(supports-color@11.0.0))(preact@11.3.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))':
     dependencies:
       '@babel/core': 7.29.17(supports-color@11.0.0)
       '@babel/plugin-transform-react-jsx': 7.29.17(@babel/core@7.29.17(supports-color@11.0.0))(supports-color@11.0.0)
       '@babel/plugin-transform-react-jsx-development': 7.29.17(@babel/core@7.29.17(supports-color@11.0.0))(supports-color@11.0.0)
-      '@prefresh/vite': 2.4.12(preact@11.2.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+      '@prefresh/vite': 2.4.12(preact@11.3.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       '@rollup/pluginutils': 5.6.0
       babel-plugin-transform-hook-names: 1.0.2(@babel/core@7.29.17(supports-color@11.0.0))
       debug: 4.4.3(supports-color@11.0.0)
@@ -1800,20 +1800,20 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.17(supports-color@11.0.0)
 
-  '@prefresh/core@1.5.11(preact@11.2.0)':
+  '@prefresh/core@1.5.11(preact@11.3.0)':
     dependencies:
-      preact: 11.2.0
+      preact: 11.3.0
 
   '@prefresh/utils@1.2.1': {}
 
-  '@prefresh/vite@2.4.12(preact@11.2.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))':
+  '@prefresh/vite@2.4.12(preact@11.3.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))':
     dependencies:
       '@babel/core': 7.29.17(supports-color@11.0.0)
       '@prefresh/babel-plugin': 0.5.4(@babel/core@7.29.17(supports-color@11.0.0))
-      '@prefresh/core': 1.5.11(preact@11.2.0)
+      '@prefresh/core': 1.5.11(preact@11.3.0)
       '@prefresh/utils': 1.2.1
       '@rollup/pluginutils': 4.2.1
-      preact: 11.2.0
+      preact: 11.3.0
       vite: 8.4.1(@types/node@26.6.11)(terser@5.51.4)
     transitivePeerDependencies:
       - supports-color
@@ -2254,10 +2254,10 @@ snapshots:
   flat-cache@6.1.23:
     dependencies:
       cacheable: 2.5.0
-      flatted: 3.6.0
+      flatted: 3.6.1
       hookified: 1.15.1
 
-  flatted@3.6.0: {}
+  flatted@3.6.1: {}
 
   fsevents@2.3.3:
     optional: true
@@ -2479,7 +2479,7 @@ snapshots:
 
   powershell-utils@0.2.1: {}
 
-  preact@11.2.0: {}
+  preact@11.3.0: {}
 
   prelude-ls@1.2.1: {}
 
