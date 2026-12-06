@@ -48,8 +48,11 @@ It requires a small circuit to interface with the EMS bus which can be purchased
 - Compatible with EMS, EMS+, EMS2, EMS Plus, Logamatic EMS, Junkers 2-wire, Heatronic 3 and 4
 - Supports over 120 EMS devices, including thermostats, boilers, heat pumps, mixing units, solar modules, connect modules, ventilation units and switches
 - Add your own temperature and analog sensors on the ESP32's GPIO pins
-- A redesigned multi-user Web UI with a Dashboard for everyday control: essential vs all values, favorites, search and fault-code explanations
-- Native integration with Home Assistant (MQTT Discovery, including a firmware-update notification), Domoticz, openHAB, Modbus and a REST API
+- A redesigned multi-user Web UI with a Dashboard for everyday control: a Home page with cards for heating circuits, hot water, the heat pump (with a system overview), solar, ventilation, sensors and away & holiday dates, plus essential vs all values, favorites and search
+- Energy history kept on the gateway itself: day, month and year bars for heat pumps (electricity, heat and daily COP) and gas boilers (gas meter or calculated energy), with CSV download
+- View and edit the weekly switch program of UI800, RC300/RC310 and BC400 thermostats, with a temporary override and Stop on the heating circuit cards
+- Fault codes explained in plain words, with cause and remedy, from installable fault code packs that work without internet
+- Native integration with Home Assistant (MQTT Discovery, including a firmware-update notification), Domoticz, openHAB, Modbus (with register numbers that stay the same between versions) and a REST API
 - Reports EMS devices that go offline, so integrations can mark their entities as unavailable
 - Localized in 14 languages, and any device or sensor can be renamed
 - Simulates remote room thermostats
