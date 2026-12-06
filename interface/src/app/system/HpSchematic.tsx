@@ -389,7 +389,7 @@ export const HpSchematic = ({
       drag={drag}
     >
       <HouseSvg
-        compressorOn={compressorOn && !defrosting && !evuOn}
+        compressorOn={compressorOn && !evuOn}
         boosterOn={boosterOn}
         dhw={dhw}
         pvOn={pvOn}
@@ -403,7 +403,7 @@ export const HpSchematic = ({
       <div className="sys-hp-stats">
         <TileStat
           label={LL.SYS_ENERGY_COMPRESSOR()}
-          state={stateOf(compressorOn && !defrosting && !evuOn)}
+          state={stateOf(compressorOn && !evuOn)}
           value={compressor ? format(compressor.dv.v, compressor.dv.u) || '–' : '–'}
         />
         <TileStat

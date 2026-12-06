@@ -79,6 +79,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- Dashboard heat pump overview: the compressor showed as off (grey) during defrost, although it keeps running [#3553](https://github.com/emsesp/EMS-ESP32/issues/3553)
 - Spot Price MQTT `price_data` no longer floods every loop when no scenario matches, and is not published when Spot Price is disabled [#3533](https://github.com/emsesp/EMS-ESP32/issues/3533)
 - Home Assistant discovery names that start with an accented letter were not valid UTF-8, so those entities were never created (French `nrgtotal`, `nrgheat`, `nrg`, `pumpstatus`, and the same for other languages). Capitalizing the first letter subtracted 0x20 from the second byte of `é`/`è`/… twice, so `énergie` was published as `C3 69 …` instead of `É` (`C3 89`). Already-uppercase `Ł`, `Ń` and `Ś` were shifted too [#3521](https://github.com/emsesp/EMS-ESP32/issues/3521)
 - thermostat `dewpointcontrol` stayed empty when the setting was on, because the seed for `read_value()` was 0xFF (same as “on”); seed with 0x80 instead. Also drop the redundant “DHW” from `emstoptemp` / `emstarttemp` names under the dhw tag [#3504](https://github.com/emsesp/EMS-ESP32/issues/3504)
