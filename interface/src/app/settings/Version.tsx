@@ -741,6 +741,14 @@ const Version = () => {
             actions={
               <>
                 <Button
+                  color="error"
+                  icon="delete_forever"
+                  onClick={() => void deleteHistory()}
+                >
+                  {LL.REMOVE()}
+                </Button>
+                <span className="grow" />
+                <Button
                   color="neutral"
                   icon="cancel"
                   onClick={() => setHistoryCounts(undefined)}
@@ -748,19 +756,11 @@ const Version = () => {
                   {LL.CANCEL()}
                 </Button>
                 <Button
-                  color="secondary"
                   icon="download"
                   disabled={!historyCounts?.days && !historyCounts?.months}
                   onClick={() => void downloadEnergyHistory().catch(toastError)}
                 >
                   {LL.DOWNLOAD()}
-                </Button>
-                <Button
-                  color="error"
-                  icon="delete_forever"
-                  onClick={() => void deleteHistory()}
-                >
-                  {LL.REMOVE()}
                 </Button>
               </>
             }

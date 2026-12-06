@@ -109,6 +109,7 @@ const UserProfile = () => {
         <p className="cap profile-note">{LL.SYS_DASHBOARD_ORDER_HELP()}</p>
         <Button
           color="neutral"
+          icon="settings_backup_restore"
           disabled={dashOrder.length === 0}
           onClick={() => setDashOrder([])}
         >

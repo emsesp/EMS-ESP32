@@ -274,11 +274,10 @@ const Profiles = () => {
                         onClick={() => move(index, -1)}
                       />
                       <IconButton
-                        icon="arrow_upward"
+                        icon="arrow_downward"
                         label={LL.MOVE_DOWN()}
                         disabled={index >= steps.length - 1}
                         onClick={() => move(index, 1)}
-                        style={{ transform: 'rotate(180deg)' }}
                       />
                       <IconButton
                         icon="delete"

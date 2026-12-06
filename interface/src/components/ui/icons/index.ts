@@ -5,6 +5,7 @@ import account_circle from './account_circle.svg?raw';
 import add from './add.svg?raw';
 import admin_panel_settings from './admin_panel_settings.svg?raw';
 import arrow_back from './arrow_back.svg?raw';
+import arrow_downward from './arrow_downward.svg?raw';
 import arrow_upward from './arrow_upward.svg?raw';
 import assessment from './assessment.svg?raw';
 import badge from './badge.svg?raw';
@@ -129,6 +130,7 @@ export const icons = {
   add,
   admin_panel_settings,
   arrow_back,
+  arrow_downward,
   arrow_upward,
   assessment,
   badge,

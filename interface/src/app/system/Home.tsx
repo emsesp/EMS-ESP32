@@ -303,6 +303,7 @@ const Home = ({
         <Button
           size="sm"
           color={editing ? 'primary' : 'neutral'}
+          icon={editing ? 'check' : 'edit'}
           onClick={() => {
             setEditing((e) => !e);
             setDragging(null);
@@ -312,7 +313,12 @@ const Home = ({
           {editing ? LL.SYS_DASHBOARD_DONE_LAYOUT() : LL.SYS_DASHBOARD_EDIT_LAYOUT()}
         </Button>
         {editing && order.length > 0 && (
-          <Button size="sm" color="neutral" onClick={() => setOrder([])}>
+          <Button
+            size="sm"
+            color="neutral"
+            icon="settings_backup_restore"
+            onClick={() => setOrder([])}
+          >
             {LL.SYS_DASHBOARD_ORDER_RESET()}
           </Button>
         )}
@@ -364,10 +370,9 @@ const Home = ({
                     onClick={() => moveBy(id, -1)}
                   />
                   <IconButton
-                    icon="arrow_upward"
+                    icon="arrow_downward"
                     label={LL.MOVE_DOWN()}
                     plain
-                    className="sys-card-reorder-down"
                     disabled={index === orderedIds.length - 1}
                     onClick={() => moveBy(id, 1)}
                   />

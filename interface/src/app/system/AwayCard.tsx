@@ -217,6 +217,7 @@ export const AwayCard = ({
             <Button
               size="sm"
               color={isOn(absent) ? 'warning' : 'neutral'}
+              icon={isOn(absent) ? 'login' : 'logout'}
               disabled={!canWrite || busy}
               onClick={() => void writeNow(absent, isOn(absent) ? false : true)}
             >
@@ -245,19 +246,21 @@ export const AwayCard = ({
         size="sm"
         actions={
           <>
-            <Button color="neutral" onClick={() => setEdit(null)}>
-              {LL.CANCEL()}
-            </Button>
             {edit && !isEmptyRange(edit.dv.v) && (
               <Button
-                color="neutral"
+                color="error"
+                icon="delete"
                 disabled={busy}
                 onClick={() => void clearEdit()}
               >
                 {LL.SYS_AWAY_CLEAR()}
               </Button>
             )}
-            <Button disabled={busy} onClick={() => void saveEdit()}>
+            <span className="grow" />
+            <Button color="neutral" icon="cancel" onClick={() => setEdit(null)}>
+              {LL.CANCEL()}
+            </Button>
+            <Button icon="check" disabled={busy} onClick={() => void saveEdit()}>
               {LL.UPDATE()}
             </Button>
           </>
