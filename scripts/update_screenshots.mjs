@@ -36,6 +36,8 @@ const openBoiler = async (page) => {
 
 const SHOTS = [
   { name: 'web_dashboard', path: '/dashboard' },
+  // the whole Home page on a wide screen, rendered at half size
+  { name: 'web_home', path: '/dashboard', wide: true },
   { name: 'web_settings', path: '/settings' },
   { name: 'web_status', path: '/status' },
   { name: 'web_devices', path: '/devices', prep: openBoiler },
@@ -54,14 +56,16 @@ const SHOTS = [
 ];
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+const mainPage = await context.newPage();
+let widePage;
 
 try {
-  await page.goto(BASE + '/');
-  await page.waitForLoadState('networkidle');
-  const password = page.locator('input[type="password"]');
+  await mainPage.goto(BASE + '/');
+  await mainPage.waitForLoadState('networkidle');
+  const password = mainPage.locator('input[type="password"]');
   if (await password.count()) {
-    await page.locator('input').first().fill('admin');
+    await mainPage.locator('input').first().fill('admin');
     await password.fill('admin');
     await password.press('Enter');
     await password.waitFor({ state: 'detached' });
@@ -69,6 +73,17 @@ try {
 
   for (const shot of SHOTS) {
     if (only.length && !only.includes(shot.name)) continue;
+    if (shot.wide && !widePage) {
+      // same sign-in, 2048x1280 layout saved as 1024x640
+      const wide = await browser.newContext({
+        viewport: { width: 2048, height: 1280 },
+        deviceScaleFactor: 0.5,
+        colorScheme: 'dark',
+        storageState: await context.storageState()
+      });
+      widePage = await wide.newPage();
+    }
+    const page = shot.wide ? widePage : mainPage;
     await page.goto(BASE + shot.path);
     // pages with an event stream (e.g. the log) never go idle
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
@@ -83,7 +98,8 @@ try {
         throw e;
       }
     }
-    await page.mouse.move(1279, 799);
+    const { width, height } = page.viewportSize();
+    await page.mouse.move(width - 1, height - 1);
     await page.waitForTimeout(500);
     const file = path.join(OUT, `${shot.name}.png`);
     await page.screenshot({ path: file });
