@@ -30,15 +30,19 @@
 namespace emsesp {
 
 // day-ahead prices; attribution: energy-charts.info / Fraunhofer ISE
-static constexpr char     PRICE_API_HOST[]     = "https://api.energy-charts.info";
+#ifndef EMSESP_STANDALONE
+static constexpr char PRICE_API_HOST[] = "https://api.energy-charts.info";
+#endif
 static constexpr uint32_t PRICE_FETCH_INTERVAL = 3600000; // 1 h
 static constexpr uint32_t PRICE_BOOT_DELAY_MS  = 60000;
 
 WebPriceService::WebPriceService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
     : _httpEndpoint(WebPriceSettings::read, WebPriceSettings::update, this, server, EMSESP_PRICE_SETTINGS_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
     , _fsPersistence(WebPriceSettings::read, WebPriceSettings::update, this, fs, EMSESP_PRICE_SETTINGS_FILE)
-    , _securityManager(securityManager)
-    , _fs(fs) {
+#ifndef EMSESP_STANDALONE
+    , _fs(fs)
+#endif
+{
     // register leaf paths before /rest/scenarios (prefix match would steal preview/run otherwise)
     securityManager->addEndpoint(
         server,

@@ -31,8 +31,7 @@ namespace emsesp {
 
 WebAlertService::WebAlertService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
     : _httpEndpoint(WebAlerts::read, WebAlerts::update, this, server, EMSESP_ALERTS_SERVICE_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
-    , _fsPersistence(WebAlerts::read, WebAlerts::update, this, fs, EMSESP_ALERTS_FILE)
-    , _securityManager(securityManager) {
+    , _fsPersistence(WebAlerts::read, WebAlerts::update, this, fs, EMSESP_ALERTS_FILE) {
     securityManager->addEndpoint(
         server,
         EMSESP_ALERTS_TEST_PATH,
