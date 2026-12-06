@@ -54,7 +54,6 @@
     "skipDefaultLibCheck": true,
     "incremental": true,
     "tsBuildInfoFile": ".tsbuildinfo",
-    "assumeChangesOnlyAffectDirectDependencies": true,
 
     // Path mapping for cleaner imports
     "ignoreDeprecations": "6.0",
