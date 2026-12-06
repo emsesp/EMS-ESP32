@@ -43,6 +43,10 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
     // for that reason, 0x58F and 0x590 are fetched so the values are there right after a restart of EMS-ESP.
     register_telegram_type(0x58F, "VentilationPower", true, MAKE_PF_CB(process_PowerMessage), 8);
     register_telegram_type(0x590, "VentilationEnergy", true, MAKE_PF_CB(process_EnergyMessage), 48);
+    // 0x55B (durations), 0x55C offset 0 (manual bypass duration) and 0x55D (filter interval) were found on the same unit by
+    // changing each setting on the UI800, which writes the single byte (e.g. 90 51 FF 09 04 5B 09), confirmed by the unit.
+    register_telegram_type(0x55B, "VentilationDuration", true, MAKE_PF_CB(process_DurationMessage), 12);
+    register_telegram_type(0x55D, "VentilationFilter", true, MAKE_PF_CB(process_FilterMessage), 5);
 
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                           &outFresh_,
@@ -77,6 +81,55 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
                           FL_(ventAirQualityControl),
                           DeviceValueUOM::NONE,
                           MAKE_CF_CB(set_airQualityControl));
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &sleepDuration_,
+                          DeviceValueType::UINT8,
+                          DeviceValueNumOp::DV_NUMOP_MUL5,
+                          FL_(ventSleepDuration),
+                          DeviceValueUOM::MINUTES,
+                          MAKE_CF_CB(set_sleepDuration),
+                          5,
+                          120);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &intensiveDuration_,
+                          DeviceValueType::UINT8,
+                          DeviceValueNumOp::DV_NUMOP_MUL5,
+                          FL_(ventIntensiveDuration),
+                          DeviceValueUOM::MINUTES,
+                          MAKE_CF_CB(set_intensiveDuration),
+                          5,
+                          60);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &partyDuration_,
+                          DeviceValueType::UINT8,
+                          FL_(ventPartyDuration),
+                          DeviceValueUOM::HOURS,
+                          MAKE_CF_CB(set_partyDuration),
+                          1,
+                          12);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &bypassDuration_,
+                          DeviceValueType::UINT8,
+                          FL_(ventBypassDuration),
+                          DeviceValueUOM::HOURS,
+                          MAKE_CF_CB(set_bypassDuration),
+                          1,
+                          12);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &filterReset_,
+                          DeviceValueType::CMD,
+                          FL_(enum_modetype5),
+                          FL_(ventFilterReset),
+                          DeviceValueUOM::NONE,
+                          MAKE_CF_CB(set_filterReset));
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &filterInterval_,
+                          DeviceValueType::UINT8,
+                          FL_(ventFilterInterval),
+                          DeviceValueUOM::NONE,
+                          MAKE_CF_CB(set_filterInterval),
+                          1,
+                          12);
     // fixed ranges behind the humidity and air quality levels of the demand control, read only
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humDryMin_, DeviceValueType::UINT8, FL_(ventHumDryMin), DeviceValueUOM::PERCENT);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humDryMax_, DeviceValueType::UINT8, FL_(ventHumDryMax), DeviceValueUOM::PERCENT);
@@ -167,9 +220,25 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
 // message 0x55C (04 5C on the bus), data: 08 01 11 17
 // 1: bypass on/off, 2: bypass minimum outdoor temperature, 3: bypass maximum supply air temperature
 void Ventilation::process_SetMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, bypassDuration_, 0); // manual bypass duration in hours, 1-12, default 8
     has_update(telegram, bypass_, 1);
     has_update(telegram, bypassMinOutdoorTemp_, 2);
     has_update(telegram, bypassMaxSupplyTemp_, 3);
+}
+
+// message 0x055B, data: 0C 01 02 01 03 30 02 08 03 08 04 03
+// 0: sleep duration in 5 min steps (1-24, default 12 = 60 min), 9: party duration in hours (1-12, default 8),
+// 11: intensive ventilation duration in 5 min steps (1-12, default 3 = 15 min). Offsets 2 and 7 are settable but unknown.
+void Ventilation::process_DurationMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, sleepDuration_, 0);
+    has_update(telegram, partyDuration_, 9);
+    has_update(telegram, intensiveDuration_, 11);
+}
+
+// message 0x055D, data: 64 14 0C 00 01
+// 2: filter interval in months (1-12, default 6). The remaining filter time in 0x585 follows as interval x 30 days - used time.
+void Ventilation::process_FilterMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, filterInterval_, 2);
 }
 
 // message 0x0557, nominal airflow in m³/h as 16-bit value at offset 1, e.g. data: 00 DC (offset 1) = 220
@@ -354,13 +423,66 @@ bool Ventilation::set_ventMode(const char * value, const int8_t id) {
     return true;
 }
 
-bool Ventilation::set_filter(const char * value, const int8_t id) {
+// confirm a filter change: the UI800 writes 9A to offset 1 of 0x584 (90 51 FF 01 04 84 9A), the unit then sets the
+// filter used time in 0x585 to 0 and the remaining time to interval x 30 days. Confirmed twice on the tested unit.
+bool Ventilation::set_filterReset(const char * value, const int8_t id) {
+    bool b;
+    if (!Helpers::value2bool(value, b)) {
+        return false;
+    }
+    if (b) {
+        write_command(0x584, 1, 0x9A, 0x585);
+    }
+    return true;
+}
+
+bool Ventilation::set_sleepDuration(const char * value, const int8_t id) {
     int v;
     if (!Helpers::value2number(value, v)) {
         return false;
     }
 
-    // write_command(0x5xx, 0, v, 0x5xx);
+    write_command(0x55B, 0, v / 5, 0x55B);
+    return true;
+}
+
+bool Ventilation::set_partyDuration(const char * value, const int8_t id) {
+    int v;
+    if (!Helpers::value2number(value, v)) {
+        return false;
+    }
+
+    write_command(0x55B, 9, v, 0x55B);
+    return true;
+}
+
+bool Ventilation::set_intensiveDuration(const char * value, const int8_t id) {
+    int v;
+    if (!Helpers::value2number(value, v)) {
+        return false;
+    }
+
+    write_command(0x55B, 11, v / 5, 0x55B);
+    return true;
+}
+
+bool Ventilation::set_bypassDuration(const char * value, const int8_t id) {
+    int v;
+    if (!Helpers::value2number(value, v)) {
+        return false;
+    }
+
+    write_command(0x55C, 0, v, 0x55C);
+    return true;
+}
+
+bool Ventilation::set_filterInterval(const char * value, const int8_t id) {
+    int v;
+    if (!Helpers::value2number(value, v)) {
+        return false;
+    }
+
+    write_command(0x55D, 2, v, 0x55D);
     return true;
 }
 
