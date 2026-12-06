@@ -486,13 +486,12 @@ const Energy = () => {
                       }}
                     />
                     <IconButton
-                      icon="arrow_upward"
+                      icon="arrow_downward"
                       label={LL.MOVE_DOWN()}
                       onClick={(e) => {
                         e.stopPropagation();
                         move(i, 1);
                       }}
-                      style={{ transform: 'rotate(180deg)' }}
                     />
                   </td>
                   <td>

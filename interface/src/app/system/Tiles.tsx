@@ -290,6 +290,7 @@ export const HcTile = ({
           {canStop && (
             <Button
               color="neutral"
+              icon="close"
               disabled={stopping}
               onClick={() => void stopOverride()}
             >
@@ -377,6 +378,7 @@ export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
           <Button
             size="sm"
             color={charging ? 'warning' : 'neutral'}
+            icon={charging ? 'hourglass_top' : 'water_drop'}
             disabled={!canWrite || busy}
             onClick={() =>
               void writeNow(

@@ -160,6 +160,9 @@
 .sys-away-edit .input {
   max-width: 220px;
 }
+.sys-away-edit .cap {
+  color: var(--warning);
+}
 
 /* ----- Home: tiles ----- */
 .sys-layout-bar {
@@ -207,9 +210,6 @@
   flex-direction: column;
   gap: 2px;
   pointer-events: auto;
-}
-.sys-card-reorder-down {
-  transform: rotate(180deg);
 }
 .sys-tile {
   display: flex;
@@ -582,17 +582,6 @@
   align-items: center;
   gap: 8px;
 }
-.sys-sched-point input[type='time'],
-.sys-sched-point input[type='number'] {
-  height: 34px;
-  padding: 0 8px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-sm);
-  background: var(--fill);
-  color: inherit;
-  font: inherit;
-}
-
 /* ----- Heat pump schematic ----- */
 .sys-hp-svg {
   display: block;
