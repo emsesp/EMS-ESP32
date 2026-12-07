@@ -240,7 +240,7 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
                               MAKE_CF_CB(set_max_power),
                               0,
                               254);
-        // 0xE6 offset 6 is the ceiling the boiler enforces on burnMaxPower (MC110 "Kesselleistung max").
+        // 0xE6 offset 6 is the ceiling the boiler enforces on burnMaxPower).
         // EMS 1.0, HT3 and hybrid have no such byte. #2918
         if (model() != EMSdevice::EMS_DEVICE_FLAG_EMS && model() != EMSdevice::EMS_DEVICE_FLAG_HT3 && model() != EMSdevice::EMS_DEVICE_FLAG_HYBRID) {
             register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,

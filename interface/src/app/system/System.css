@@ -665,6 +665,9 @@
 }
 /* ----- Heat pump schematic ----- */
 .sys-hp-svg {
+  --hp-warm: #e57373;
+  --hp-cold: var(--secondary);
+  --hp-pv: #ffd54f;
   display: block;
   width: 100%;
   max-width: 320px;
@@ -676,10 +679,10 @@
   fill: var(--text-3);
 }
 .sys-hp-lbl.warm {
-  fill: #e57373;
+  fill: var(--hp-warm);
 }
 .sys-hp-lbl.cold {
-  fill: #64b5f6;
+  fill: var(--hp-cold);
 }
 /* live values (fan, compressor, tank): full text colour, white in the dark theme */
 .sys-hp-lbl.sys-hp-val {
@@ -687,7 +690,8 @@
   font-weight: 600;
 }
 .sys-hp-spin {
-  transform-origin: 20px 20px;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: sys-hp-spin 1.2s linear infinite;
 }
 @keyframes sys-hp-spin {
