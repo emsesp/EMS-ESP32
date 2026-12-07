@@ -2392,7 +2392,9 @@ bool Thermostat::update_lastCode(const char * code, uint16_t codeNo, uint32_t da
     if (is_open) {
         take = !lastCodeOpen_ || date >= lastCodeDate_;
     } else if (lastCodeOpen_) {
-        take = (codeNo == lastCodeNo_);
+        // finished entry replaces open only when it is the same fault resolving, not an older
+        // entry with the same code (the history is read newest first)
+        take = (codeNo == lastCodeNo_ && date >= lastCodeDate_);
     } else {
         take = date > lastCodeDate_;
     }
