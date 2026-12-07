@@ -2366,10 +2366,27 @@ void Boiler::process_UBAErrorMessage2(const std::shared_ptr<const Telegram> & te
                      end_year,
                      end_hour,
                      end_min);
-        } else { // no valid end date means error still persists
-            is_open = true;
-            date    = (start_year - 2000) * 535680UL + start_month * 44640UL + start_day * 1440UL + start_hour * 60 + start_min;
-            snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
+        } else {
+            date = (start_year - 2000) * 535680UL + start_month * 44640UL + start_day * 1440UL + start_hour * 60 + start_min;
+            // the end has no date: an empty end means the fault still persists, otherwise the device
+            // closed it while it had no clock and stored its uptime instead (as in the no-clock layout)
+            uint32_t endtime = 0;
+            telegram->read_value(endtime, telegram->offset + 16, 3);
+            if (telegram->message_data[15] == 0 && endtime == 0 && telegram->message_data[19] == 0) {
+                is_open = true;
+                snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
+            } else {
+                snprintf(&code[3],
+                         sizeof(code) - 3,
+                         "(%d) %02d.%02d.%04d %02d:%02d - @uptime %lu min",
+                         codeNo,
+                         start_day,
+                         start_month,
+                         start_year,
+                         start_hour,
+                         start_min,
+                         endtime);
+            }
         }
     } else { // no clock, the uptime is stored https://github.com/emsesp/EMS-ESP32/issues/121
         uint32_t starttime = 0;
@@ -2433,10 +2450,27 @@ void Boiler::process_UBAErrorMessage3(const std::shared_ptr<const Telegram> & te
                      end_year,
                      end_hour,
                      end_min);
-        } else { // no valid end date means error still persists
-            is_open = true;
-            date    = (start_year - 2000) * 535680UL + start_month * 44640UL + start_day * 1440UL + start_hour * 60 + start_min;
-            snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
+        } else {
+            date = (start_year - 2000) * 535680UL + start_month * 44640UL + start_day * 1440UL + start_hour * 60 + start_min;
+            // the end has no date: an empty end means the fault still persists, otherwise the device
+            // closed it while it had no clock and stored its uptime instead (as in the no-clock layout)
+            uint32_t endtime = 0;
+            telegram->read_value(endtime, telegram->offset + 17, 3);
+            if (telegram->message_data[16] == 0 && endtime == 0 && telegram->message_data[20] == 0) {
+                is_open = true;
+                snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
+            } else {
+                snprintf(&code[3],
+                         sizeof(code) - 3,
+                         "(%d) %02d.%02d.%04d %02d:%02d - @uptime %lu min",
+                         codeNo,
+                         start_day,
+                         start_month,
+                         start_year,
+                         start_hour,
+                         start_min,
+                         endtime);
+            }
         }
     } else { // no clock, the uptime is stored https://github.com/emsesp/EMS-ESP32/issues/121
         uint32_t starttime = 0;
