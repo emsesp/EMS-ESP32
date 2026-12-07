@@ -862,7 +862,7 @@ const en: BaseTranslation = {
   SYS_ENERGY_HISTORY_MONTH: 'Month', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Year', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Today', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'History builds up after the first midnight once the clock is set.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'History starts once the clock is set and the first energy counters are reported.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-day CoP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Period CoP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review

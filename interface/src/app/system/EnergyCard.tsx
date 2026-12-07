@@ -183,7 +183,7 @@ interface HistBar {
   cop?: number | undefined;
   /** bar spans more than one calendar day (power cut / reboot across midnight) */
   gap?: boolean;
-  /** full date range for the tooltip of a gap bar */
+  /** full date range for the tooltip of a gap bar, or of a month recorded only in part */
   title?: string | undefined;
   /** stored day (not Today), so an admin can hide it */
   ymd?: number | undefined;
@@ -268,7 +268,7 @@ const Donut = ({
   let offset = 0;
   return (
     <div className="sys-donut">
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden>
+      <svg viewBox={`0 0 ${size} ${size}`} width="100%" height="100%" aria-hidden>
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -331,9 +331,11 @@ const pointToBar = (
         : String(pt.i ?? idx + 1);
   // multi-day bar: short "+" marker on the narrow axis, full range in the tooltip.
   // The bar starts the day after the previous sample (p) and ends on d.
+  // A month recorded only in part (history started mid-month) shows its days.
   let title: string | undefined;
-  if (gap && typeof pt.p === 'number' && typeof pt.d === 'number') {
-    title = `${fmtYmd(nextYmd(pt.p), period, locale)}–${fmtYmd(pt.d, period, locale)}`;
+  if ((gap || pt.s) && typeof pt.p === 'number' && typeof pt.d === 'number') {
+    const unit = pt.s ? 'day' : period;
+    title = `${fmtYmd(nextYmd(pt.p), unit, locale)}–${fmtYmd(pt.d, unit, locale)}`;
   }
   return {
     key: pt.t === 'today' ? 'today' : String(pt.d ?? pt.i ?? idx),

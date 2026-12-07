@@ -13,7 +13,7 @@ const isoDate = (ymd?: number): string =>
 
 const rows = (h: EnergyHistory, period: EnergyHistoryPeriod): string[] =>
   h.points
-    .filter((p) => p.t !== 'today')
+    .filter((p) => !p.t) // completed bars only, not Today or the running month
     .map((p) =>
       [
         period,
