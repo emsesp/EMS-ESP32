@@ -44,6 +44,16 @@ const num = (item: SysItem | undefined): string => {
   return '–';
 };
 
+/** A temperature label: no degree sign when there is no value. */
+const deg = (item: SysItem | undefined): string => {
+  const v = num(item);
+  return v === '–' ? v : `${v}°`;
+};
+
+/** The first item that has a value, e.g. a DHW sensor that some devices leave unset. */
+const firstWithValue = (...list: (SysItem | undefined)[]): SysItem | undefined =>
+  list.find((i) => num(i) !== '–');
+
 /** Prefer boiler: keys, fall back to heatpump: (HM200 / HP module). */
 const hpItem = (items: readonly SysItem[], short: string): SysItem | undefined =>
   findItem(items, `boiler:${short}`) ?? findItem(items, `heatpump:${short}`);
@@ -163,29 +173,37 @@ const TileStat = ({
 const HouseSvg = ({
   compressorOn,
   boosterOn,
+  defrost,
   dhw,
   pvOn,
   blocked,
-  heatingOn,
+  flowing,
   supply,
   ret,
+  flow,
   outdoor,
-  dhwTemp
+  dhwTemp,
+  fanSpeed,
+  compSpeed
 }: {
   compressorOn: boolean;
   boosterOn: boolean;
+  defrost: boolean;
   dhw: boolean;
   pvOn: boolean;
   blocked: boolean;
-  heatingOn: boolean;
+  flowing: boolean;
   supply: string;
   ret: string;
+  flow: string;
   outdoor: string;
   dhwTemp: string;
+  fanSpeed: string;
+  compSpeed: string;
 }) => (
-  <svg className="sys-hp-svg" viewBox="0 0 320 200" role="img" aria-hidden>
+  <svg className="sys-hp-svg" viewBox="-34 0 354 200" role="img" aria-hidden>
     {/* ground */}
-    <rect x="0" y="170" width="320" height="30" fill="var(--fill)" />
+    <rect x="-34" y="170" width="354" height="30" fill="var(--fill)" />
     {/* house body */}
     <path
       d="M70 100 L160 40 L250 100 L250 170 L70 170 Z"
@@ -222,21 +240,29 @@ const HouseSvg = ({
         stroke={blocked ? 'var(--warning)' : 'var(--border)'}
         strokeWidth={blocked ? 2 : 1}
       />
-      <circle
-        cx="20"
-        cy="20"
-        r="10"
+      {/* fan: a circle with blades, so the rotation can be seen */}
+      <g
         fill="none"
         stroke={
           blocked
             ? 'var(--warning)'
-            : compressorOn
-              ? 'var(--primary)'
-              : 'var(--text-3)'
+            : defrost
+              ? '#64b5f6'
+              : compressorOn
+                ? 'var(--primary)'
+                : 'var(--text-3)'
         }
         strokeWidth="2"
         className={compressorOn && !blocked ? 'sys-hp-spin' : undefined}
-      />
+      >
+        <circle cx="20" cy="20" r="10" />
+        <path d="M20 10 L20 30 M10 20 L30 20" strokeWidth="1.5" />
+      </g>
+      {defrost && (
+        <text x="35" y="10" textAnchor="middle" className="sys-hp-lbl cold">
+          ❄
+        </text>
+      )}
       {blocked && (
         <line
           x1="8"
@@ -247,10 +273,58 @@ const HouseSvg = ({
           strokeWidth="2"
         />
       )}
-      <text x="20" y="52" textAnchor="middle" className="sys-hp-lbl">
-        {outdoor}°
+      {/* fan speed to the left, compressor speed below the outdoor unit */}
+      {fanSpeed && (
+        <text x="-4" y="24" textAnchor="end" className="sys-hp-lbl sys-hp-val">
+          {fanSpeed}
+        </text>
+      )}
+      {compSpeed && (
+        <text x="20" y="52" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+          {compSpeed}
+        </text>
+      )}
+      {/* outdoor temperature above the outdoor unit */}
+      <text x="20" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+        {outdoor}
       </text>
     </g>
+    {/* water pipes between outdoor and indoor unit: supply (warm) on top, return (cold) below,
+        coloured while water flows; temperatures above and below, volume flow in between */}
+    <line
+      x1="60"
+      y1="128"
+      x2="130"
+      y2="128"
+      stroke={flowing ? '#e57373' : 'var(--text-3)'}
+      strokeWidth={flowing ? 2 : 1}
+    />
+    <line
+      x1="60"
+      y1="151"
+      x2="130"
+      y2="151"
+      stroke={flowing ? '#64b5f6' : 'var(--text-3)'}
+      strokeWidth={flowing ? 2 : 1}
+    />
+    <text x="95" y="123" textAnchor="middle" className="sys-hp-lbl warm">
+      {supply}
+    </text>
+    {flow && (
+      <text x="95" y="143" textAnchor="middle" className="sys-hp-lbl">
+        {flow}
+      </text>
+    )}
+    <text x="95" y="163" textAnchor="middle" className="sys-hp-lbl cold">
+      {ret}
+    </text>
+    {/* line from the indoor unit to the DHW cylinder */}
+    <path
+      d="M190 137 L210 137"
+      fill="none"
+      stroke={dhw ? 'var(--primary)' : 'var(--text-3)'}
+      strokeWidth={dhw ? 2 : 1}
+    />
     {/* indoor unit / booster */}
     <g transform="translate(130,115)">
       <rect
@@ -275,25 +349,17 @@ const HouseSvg = ({
         stroke={dhw ? 'var(--primary)' : 'var(--border)'}
         strokeWidth={dhw ? 2 : 1}
       />
-      <text x="14" y="70" textAnchor="middle" className="sys-hp-lbl">
-        {dhwTemp}°
+      {/* tank temperature in the middle of the cylinder */}
+      <text
+        x="14"
+        y="27.5"
+        textAnchor="middle"
+        dominantBaseline="central"
+        className="sys-hp-lbl sys-hp-val"
+      >
+        {dhwTemp}
       </text>
     </g>
-    {/* underfloor / heating circuit */}
-    <path
-      d="M95 155 Q160 145 225 155"
-      fill="none"
-      stroke={heatingOn && !dhw ? '#e57373' : 'var(--text-3)'}
-      strokeWidth={heatingOn && !dhw ? 2.5 : 1}
-      strokeDasharray={heatingOn && !dhw ? undefined : '4 3'}
-    />
-    {/* supply / return labels */}
-    <text x="100" y="125" className="sys-hp-lbl" fill="#e57373">
-      {supply}°
-    </text>
-    <text x="100" y="138" className="sys-hp-lbl" fill="#64b5f6">
-      {ret}°
-    </text>
   </svg>
 );
 
@@ -333,7 +399,10 @@ export const HpSchematic = ({
     findItem(items, 'boiler:outdoortemp') ??
     hpItem(items, 'hptl2') ??
     findItem(items, 'heatpump:hptl2');
-  const dhwTemp = findItem(items, 'boiler:dhw/curtemp');
+  const dhwTemp = firstWithValue(
+    findItem(items, 'boiler:dhw/curtemp'),
+    hpItem(items, 'hptw1')
+  );
 
   const running =
     kind === 'heating' ||
@@ -354,6 +423,14 @@ export const HpSchematic = ({
     kind === 'pool_heating' ||
     (kind === 'unknown' && !activity && (isOn(pump) || compressorOn));
   const defrosting = kind === 'defrost';
+  // flow of the heat carrier pump PC0: l/h, else l/min, else the volume flow of other devices
+  const volumeFlow = firstWithValue(
+    hpItem(items, 'pc0flow'),
+    hpItem(items, 'pc0lpm'),
+    hpItem(items, 'hppumpflow')
+  );
+  const fanSpd = firstWithValue(hpItem(items, 'fanspd'));
+  const compSpd = firstWithValue(hpItem(items, 'hpcompspd'));
 
   const signal = inputSignals(items);
   const pvOn = signal.pvOn;
@@ -391,25 +468,35 @@ export const HpSchematic = ({
       <HouseSvg
         compressorOn={compressorOn && !evuOn}
         boosterOn={boosterOn}
+        defrost={defrosting}
         dhw={dhw}
         pvOn={pvOn}
         blocked={evuOn}
-        heatingOn={heatingOn}
-        supply={num(supply)}
-        ret={num(ret)}
-        outdoor={num(outdoor)}
-        dhwTemp={num(dhwTemp)}
+        flowing={isOn(pump) || (compressorOn && !evuOn)}
+        supply={deg(supply)}
+        ret={deg(ret)}
+        flow={volumeFlow ? format(volumeFlow.dv.v, volumeFlow.dv.u) : ''}
+        outdoor={deg(outdoor)}
+        dhwTemp={deg(dhwTemp)}
+        fanSpeed={fanSpd ? format(fanSpd.dv.v, fanSpd.dv.u) : ''}
+        compSpeed={compSpd ? format(compSpd.dv.v, compSpd.dv.u) : ''}
       />
       <div className="sys-hp-stats">
         <TileStat
           label={LL.SYS_ENERGY_COMPRESSOR()}
           state={stateOf(compressorOn && !evuOn)}
-          value={compressor ? format(compressor.dv.v, compressor.dv.u) || '–' : '–'}
+          value={
+            !compressor && !activity
+              ? '–'
+              : compressorOn && !evuOn
+                ? LL.SYS_HP_ACTIVE()
+                : LL.SYS_HP_OFF()
+          }
         />
         <TileStat
           label={LL.SYS_ENERGY_BOOSTER()}
           state={stateOf(boosterOn)}
-          value={booster ? format(booster.dv.v, booster.dv.u) || '–' : '–'}
+          value={booster ? (boosterOn ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()) : '–'}
         />
         <TileStat
           label={inputLabel}
