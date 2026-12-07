@@ -190,14 +190,7 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
     root["log_errors"]   = EMSESP::webLogService.num_errors();
     root["log_warnings"] = EMSESP::webLogService.num_warnings();
     // newest error and warning since boot, also when they are no longer in the log buffer
-    JsonObject last_err = root["log_last_error"].to<JsonObject>();
-    if (!EMSESP::webLogService.last_error(last_err)) {
-        root.remove("log_last_error");
-    }
-    JsonObject last_warn = root["log_last_warning"].to<JsonObject>();
-    if (!EMSESP::webLogService.last_warning(last_warn)) {
-        root.remove("log_last_warning");
-    }
+    EMSESP::webLogService.last_messages(root);
     root["reset_reason"] = EMSESP::system_.restart_reason();
 
 #if defined(EMSESP_DEBUG)

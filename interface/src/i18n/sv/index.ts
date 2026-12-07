@@ -912,6 +912,8 @@ const sv: Translation = {
   SYS_OUTDOOR_TODAY: 'Idag {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Luftfuktighet', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Inga aktiva fel', // draft, please review
+  SYS_FAULT_RESET: 'Återställ fel', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Återställning skickad. Om orsaken finns kvar kommer felet tillbaka.', // draft, please review
   SYS_ACTIVE_FAULT: 'Aktivt fel: {code}', // draft, please review
   SYS_AWAY: 'Borta och helgdagar', // draft, please review
   SYS_AWAY_SET: 'Jag är borta', // draft, please review

@@ -403,6 +403,9 @@
 .sys-note .t {
   font-size: 12px;
 }
+.sys-note-action {
+  margin-top: 6px;
+}
 .sys-note-ok {
   border-left-color: var(--success, #2e7d32);
 }

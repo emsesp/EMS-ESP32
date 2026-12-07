@@ -912,6 +912,8 @@ const en: BaseTranslation = {
   SYS_OUTDOOR_TODAY: 'Today {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Humidity', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'No active faults', // draft, please review
+  SYS_FAULT_RESET: 'Reset fault',
+  SYS_FAULT_RESET_SENT: 'Reset sent. If the cause is still there, the fault comes back.',
   SYS_ACTIVE_FAULT: 'Active fault: {code}', // draft, please review
   SYS_AWAY: 'Away & Holidays', // draft, please review
   SYS_AWAY_SET: 'I am away', // draft, please review

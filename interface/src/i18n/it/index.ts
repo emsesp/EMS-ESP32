@@ -912,6 +912,8 @@ const it: Translation = {
   SYS_OUTDOOR_TODAY: 'Oggi {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Umidità', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Nessun guasto attivo', // draft, please review
+  SYS_FAULT_RESET: 'Resetta guasto', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Reset inviato. Se la causa persiste, il guasto ritorna.', // draft, please review
   SYS_ACTIVE_FAULT: 'Guasto attivo: {code}', // draft, please review
   SYS_AWAY: 'Assenza e festività', // draft, please review
   SYS_AWAY_SET: 'Sono via', // draft, please review

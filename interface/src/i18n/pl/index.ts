@@ -912,6 +912,8 @@ const pl: Translation = {
   SYS_OUTDOOR_TODAY: 'Dziś {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Wilgotność', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Brak aktywnych usterek', // draft, please review
+  SYS_FAULT_RESET: 'Resetuj usterkę', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Reset wysłany. Jeśli przyczyna nadal występuje, usterka powróci.', // draft, please review
   SYS_ACTIVE_FAULT: 'Aktywna usterka: {code}', // draft, please review
   SYS_AWAY: 'Nieobecność i święta', // draft, please review
   SYS_AWAY_SET: 'Jestem nieobecny', // draft, please review

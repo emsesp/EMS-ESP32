@@ -912,6 +912,8 @@ const de: Translation = {
   SYS_OUTDOOR_TODAY: 'Heute {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Luftfeuchtigkeit', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Keine aktiven Störungen', // draft, please review
+  SYS_FAULT_RESET: 'Störung zurücksetzen',
+  SYS_FAULT_RESET_SENT: 'Zurücksetzen gesendet. Besteht die Ursache noch, kommt die Störung wieder.',
   SYS_ACTIVE_FAULT: 'Aktive Störung: {code}', // draft, please review
   SYS_AWAY: 'Abwesend & Feiertage', // draft, please review
   SYS_AWAY_SET: 'Ich bin weg', // draft, please review

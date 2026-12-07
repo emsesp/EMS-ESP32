@@ -46,12 +46,10 @@ class WebLogService : public uuid::log::Handler {
     uint32_t num_warnings() const {
         return num_warnings_;
     }
-    // newest error / warning since boot: its text and how long ago (seconds); false if there was none
-    bool last_error(JsonObject out) const {
-        return last_to_json(last_error_, out);
-    }
-    bool last_warning(JsonObject out) const {
-        return last_to_json(last_warning_, out);
+    // newest error / warning since boot: its text and how long ago (seconds); only added when there was one
+    void last_messages(JsonObject root) const {
+        last_to_json(last_error_, root, "log_last_error");
+        last_to_json(last_warning_, root, "log_last_warning");
     }
     void loop();
     void show(Shell & shell);
@@ -86,14 +84,17 @@ class WebLogService : public uuid::log::Handler {
         stringPSRAM      text_;
     };
 
-    struct LastMessage {
-        uint64_t    uptime_ms = 0;
-        std::string text;
-        bool        set = false;
-    };
     static constexpr size_t LAST_MESSAGE_LEN = 120; // enough for the status tile and its tooltip
 
-    static bool last_to_json(const LastMessage & m, JsonObject out);
+    // fixed buffer, no allocation: the web task reads it without the logger mutex.
+    // text[LAST_MESSAGE_LEN] is never written, so the text always ends within the buffer
+    struct LastMessage {
+        uint64_t uptime_ms                  = 0;
+        char     text[LAST_MESSAGE_LEN + 1] = {};
+        bool     set                        = false;
+    };
+
+    static void last_to_json(const LastMessage & m, JsonObject root, const char * key);
 
     void transmit(const QueuedLogMessage & message);
     void getSetValues(AsyncWebServerRequest * request, JsonVariant json);

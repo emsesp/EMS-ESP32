@@ -912,6 +912,8 @@ const fr: Translation = {
   SYS_OUTDOOR_TODAY: 'Aujourd’hui {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Humidité', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Aucune panne active', // draft, please review
+  SYS_FAULT_RESET: 'Réinitialiser la panne', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Réinitialisation envoyée. Si la cause persiste, la panne revient.', // draft, please review
   SYS_ACTIVE_FAULT: 'Panne active : {code}', // draft, please review
   SYS_AWAY: 'Absence et jours fériés', // draft, please review
   SYS_AWAY_SET: 'Je suis absent', // draft, please review

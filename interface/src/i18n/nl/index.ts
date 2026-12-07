@@ -912,6 +912,8 @@ const nl: Translation = {
   SYS_OUTDOOR_TODAY: 'Vandaag {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Luchtvochtigheid', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Geen actieve storingen', // draft, please review
+  SYS_FAULT_RESET: 'Storing resetten', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Reset verstuurd. Als de oorzaak er nog is, komt de storing terug.', // draft, please review
   SYS_ACTIVE_FAULT: 'Actieve storing: {code}', // draft, please review
   SYS_AWAY: 'Afwezig & feestdagen', // draft, please review
   SYS_AWAY_SET: 'Ik ben weg', // draft, please review
