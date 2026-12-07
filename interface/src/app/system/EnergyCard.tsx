@@ -836,13 +836,17 @@ export const EnergyCard = ({
           {slices.map((s) => (
             <div key={s.id} className="sys-energy-leg">
               <span className="swatch" style={{ background: s.color }} />
-              <span className="grow">{s.label}</span>
+              <span className="grow" title={s.label}>
+                {s.label}
+              </span>
               <span className="val">{fmtKwh(s.value, locale)}</span>
             </div>
           ))}
           {!isGas && supplied !== undefined && (
             <div className="sys-energy-leg total">
-              <span className="grow">{LL.SYS_ENERGY_SUPPLIED()}</span>
+              <span className="grow" title={LL.SYS_ENERGY_SUPPLIED()}>
+                {LL.SYS_ENERGY_SUPPLIED()}
+              </span>
               <span className="val">{fmtKwh(supplied, locale)}</span>
             </div>
           )}
