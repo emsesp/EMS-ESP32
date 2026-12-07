@@ -675,6 +675,17 @@
   font-size: 10px;
   fill: var(--text-3);
 }
+.sys-hp-lbl.warm {
+  fill: #e57373;
+}
+.sys-hp-lbl.cold {
+  fill: #64b5f6;
+}
+/* live values (fan, compressor, tank): full text colour, white in the dark theme */
+.sys-hp-lbl.sys-hp-val {
+  fill: var(--text);
+  font-weight: 600;
+}
 .sys-hp-spin {
   transform-origin: 20px 20px;
   animation: sys-hp-spin 1.2s linear infinite;
@@ -682,6 +693,11 @@
 @keyframes sys-hp-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sys-hp-spin {
+    animation: none;
   }
 }
 .sys-hp-stats {
