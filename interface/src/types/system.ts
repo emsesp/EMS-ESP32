@@ -14,6 +14,11 @@ export enum SystemStatusCodes {
   SYSTEM_STATUS_ERROR_NOT_OFFICIAL = 7
 }
 
+export interface LogLastMessage {
+  age: number;
+  text: string;
+}
+
 export interface SystemStatus {
   emsesp_version: string;
   bus_status: busConnectionStatus;
@@ -34,6 +39,9 @@ export interface SystemStatus {
   mqtt_port?: number;
   log_errors?: number; // since boot, counted while the log level shows them
   log_warnings?: number;
+  // newest error / warning since boot, also when it has left the log buffer; age in seconds
+  log_last_error?: LogLastMessage;
+  log_last_warning?: LogLastMessage;
   reset_reason?: string; // why the board last restarted, English text; not in older firmware
   bus_id?: number; // EMS bus ID of EMS-ESP; not in older firmware
   tx_mode?: number; // 0 off (or Tx paused), 1 EMS, 2 EMS+, 3 HT3, 4 hardware, 5 auto; not in older firmware

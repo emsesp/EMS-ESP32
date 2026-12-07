@@ -379,6 +379,8 @@ const pl: Translation = {
   STATUS_RUNNING: 'EMS-ESP działa',
   NUM_ERRORS: '{num} {{błędów|błąd|błędy|błędy|błędów|błędu}}',
   NUM_WARNINGS: '{num} ostrzeże{{ń|nie|nia|nia|ń|nia}}',
+  LOG_SINCE_START: 'Od restartu:', // draft, please review
+  LOG_LATEST: 'Ostatnio {time}: {text}', // draft, please review
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} zużyte', // DeepL
   MAX_BLOCK: 'Maksymalna długość bloku: {num} KB', // DeepL

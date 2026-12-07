@@ -379,6 +379,8 @@ const cs: Translation = {
   STATUS_RUNNING: 'EMS-ESP je spuštěno', // DeepL
   NUM_ERRORS: '{num} {{chyb|chyba|chyby|chyby|chyb|chyb}}',
   NUM_WARNINGS: '{num} varování',
+  LOG_SINCE_START: 'Od restartu:', // draft, please review
+  LOG_LATEST: 'Naposledy {time}: {text}', // draft, please review
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} spotřebováno', // DeepL
   MAX_BLOCK: 'Maximální velikost bloku {num} KB', // DeepL

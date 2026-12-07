@@ -379,6 +379,8 @@ const zh: Translation = {
   STATUS_RUNNING: "EMS-ESP 正在运行",
   NUM_ERRORS: "{num} 个错误",
   NUM_WARNINGS: "{num} 个警告",
+  LOG_SINCE_START: '自重启以来：', // draft, please review
+  LOG_LATEST: '最近 {time}：{text}', // draft, please review
   HEAP: "堆内存",
   METER_USED: "已使用 {used} / {total} {unit}",
   MAX_BLOCK: "最大连续块 {num} KB",
