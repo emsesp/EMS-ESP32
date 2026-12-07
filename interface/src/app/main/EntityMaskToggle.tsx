@@ -79,12 +79,11 @@ export const withMask = (de: DeviceEntity, m: number, bit: number, on: boolean) 
 // the entry the firmware expects in the customization list: mask, short name and custom values
 export const createMaskedEntityId = (de: DeviceEntity): string => {
   const maskHex = de.m.toString(16).padStart(2, '0');
-  const hasCustomizations = !!(de.cn || de.mi || de.ma);
-  const customizations = [
-    de.cn || '',
-    de.mi ? `>${de.mi}` : '',
-    de.ma ? `<${de.ma}` : ''
-  ]
+  // mi/ma are the effective limits; only the custom ones are written back
+  const mi = (de.cl ?? 0) & 1 ? de.mi : undefined;
+  const ma = (de.cl ?? 0) & 2 ? de.ma : undefined;
+  const hasCustomizations = !!(de.cn || mi || ma);
+  const customizations = [de.cn || '', mi ? `>${mi}` : '', ma ? `<${ma}` : '']
     .filter(Boolean)
     .join('');
 

@@ -633,11 +633,12 @@ const enum DeviceTypeUniqueID {
 function updateMask(entity: any, de: any, dd: any) {
   const current_mask = parseInt(entity.slice(0, 2), 16);
 
-  // strip of any min/max ranges
-  const shortname_with_customname = entity.slice(2).split('>')[0];
+  // strip of any min/max ranges, written as |name>min<max, each part optional
+  const shortname_with_customname = entity.slice(2).split(/[<>]/)[0];
   const shortname = shortname_with_customname.split('|')[0];
   const new_custom_name = shortname_with_customname.split('|')[1];
-  const has_min_max = entity.slice(2).split('>')[1];
+  const min_match = entity.match(/>(-?\d+)/);
+  const max_match = entity.match(/<(\d+)/);
 
   // find in de
   const de_objIndex = de.findIndex((obj: any) => obj.id === shortname);
@@ -687,25 +688,32 @@ function updateMask(entity: any, de: any, dd: any) {
       // get current min/max values if they exist
       const current_min = dd.nodes[dd_objIndex].min;
       const current_max = dd.nodes[dd_objIndex].max;
-      let new_min = current_min;
-      let new_max = current_max;
-      if (has_min_max) {
-        new_min = parseInt(has_min_max.split('<')[0]);
-        new_max = parseInt(has_min_max.split('<')[1]);
-        if (current_min !== new_min || current_max !== new_max) {
-          changed = true;
-          console.log('min/max has changed to ' + new_min + '/' + new_max);
-        }
+      const new_min = min_match ? parseInt(min_match[1]) : current_min;
+      const new_max = max_match ? parseInt(max_match[1]) : current_max;
+      // like the firmware: 1 = custom min, 2 = custom max
+      const new_cl = (min_match ? 1 : 0) | (max_match ? 2 : 0);
+      if (
+        current_min !== new_min ||
+        current_max !== new_max ||
+        (de[de_objIndex].cl ?? 0) !== new_cl
+      ) {
+        changed = true;
+        console.log('min/max has changed to ' + new_min + '/' + new_max);
       }
 
       if (changed === true) {
         de[de_objIndex].m = current_mask;
         de[de_objIndex].cn = new_fullname;
-        if (new_min) {
+        if (new_min !== undefined) {
           de[de_objIndex].mi = new_min;
         }
-        if (new_max) {
+        if (new_max !== undefined) {
           de[de_objIndex].ma = new_max;
+        }
+        if (new_cl) {
+          de[de_objIndex].cl = new_cl;
+        } else {
+          delete de[de_objIndex].cl;
         }
         dd.nodes[dd_objIndex].id =
           current_mask.toString(16).padStart(2, '0') + new_fullname;

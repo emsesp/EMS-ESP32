@@ -1490,6 +1490,14 @@ void EMSdevice::generate_values_web_customization(JsonArray output) {
                 obj["mi"] = dv_set_min;
                 obj["ma"] = dv_set_max;
             }
+
+            // which side of mi/ma is a saved custom limit (1 = min, 2 = max), so the UI only writes those back
+            int16_t  cmin = 0;
+            uint32_t cmax = 0;
+            uint8_t  cl   = (dv.get_custom_min(cmin) ? 1 : 0) | (dv.get_custom_max(cmax) ? 2 : 0);
+            if (cl) {
+                obj["cl"] = cl;
+            }
         }
     }
 
