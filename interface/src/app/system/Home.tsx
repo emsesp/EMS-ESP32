@@ -71,6 +71,17 @@ const BOILER_EXCLUDE = [
   'boiler:burngas'
 ];
 
+// the rows NotesTile always shows; a favorite among them would be listed twice
+const NOTES_EXCLUDE = [
+  'boiler:lastcode',
+  'thermostat:lastcode',
+  'boiler:servicecode',
+  'boiler:maintenancemessage',
+  'boiler:maintenance',
+  'boiler:maintenancetime',
+  'boiler:maintenancedate'
+];
+
 // must match .sys-tiles-masonry in System.css
 const MASONRY_ROW = 4;
 const MASONRY_GAP = 12;
@@ -308,7 +319,7 @@ const Home = ({
         return (
           <NotesTile
             items={items}
-            pinned={pin(favsFor(favs, (i) => i.menu === 'service'))}
+            pinned={pin(favsFor(favs, (i) => i.menu === 'service', NOTES_EXCLUDE))}
             drag={drag}
           />
         );
