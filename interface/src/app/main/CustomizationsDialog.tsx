@@ -97,6 +97,16 @@ const CustomizationsDialog = ({
     const ma = isWriteableNumber(v.m) ? limit(v.ma, entity.ma) : entity.ma;
     if (mi !== undefined) next.mi = mi;
     if (ma !== undefined) next.ma = ma;
+    if (isWriteableNumber(v.m)) {
+      // a limit is custom when it already was or the user typed a different one
+      const custom = (
+        n: number | null | undefined,
+        before: number | null | undefined,
+        bit: number
+      ) =>
+        typeof n === 'number' && ((entity.cl ?? 0) & bit || n !== before) ? bit : 0;
+      next.cl = custom(mi, entity.mi, 1) | custom(ma, entity.ma, 2);
+    }
     onSave(next);
   };
 

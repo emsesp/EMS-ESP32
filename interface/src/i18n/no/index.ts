@@ -801,6 +801,16 @@ const no: Translation = {
   SYS_HOME: 'Hjem', // draft, please review
   SYS_HOME_HELP: 'En rask oversikt - dra korttitler for å endre rekkefølgen. Alt annet er i menyen.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Dra for å endre rekkefølge', // draft, please review
+  SYS_TILE_COLLAPSE: 'Fold sammen', // draft, please review
+  SYS_TILE_EXPAND: 'Fold ut', // draft, please review
+  SYS_CONFIRM_TITLE: 'Endre varmeinnstilling?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Dette sendes til varmeanlegget med en gang.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Innstilling', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Endring', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'Ikke spør igjen i denne nettleseren', // draft, please review
+  SYS_CONFIRM_SEND: 'Send', // draft, please review
+  SYS_CONFIRM_HELP: 'Knapper på Hjem spør før de endrer varmeanlegget. Hvis du har slått det av, kan du slå det på igjen her.', // draft, please review
+  SYS_CONFIRM_RESET: 'Spør igjen før endringer', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Rediger layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Ferdig', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'På Dashboard-startsiden, trykk Rediger layout og bruk pilene for å endre rekkefølge (eller dra en tittel på desktop). Favoritter vises også i sitt kort. Lagres bare i denne nettleseren.', // draft, please review

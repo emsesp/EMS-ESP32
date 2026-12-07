@@ -2,7 +2,9 @@ import {
   type DragEvent,
   type ReactNode,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState
 } from 'react';
 
@@ -27,6 +29,7 @@ import {
   PinnedFavs,
   SummaryTile,
   type TileDrag,
+  TileFoldContext,
   boilerVisible,
   dhwVisible,
   favsFor,
@@ -68,6 +71,39 @@ const BOILER_EXCLUDE = [
   'boiler:burngas'
 ];
 
+// must match .sys-tiles-masonry in System.css
+const MASONRY_ROW = 4;
+const MASONRY_GAP = 12;
+
+// masonry like Home Assistant: every card spans as many small grid rows as it is tall, and dense
+// placement puts it in the column with the most room left, keeping the order of the cards
+const useMasonry = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const grid = ref.current;
+    if (!grid) return;
+    const fit = (el: HTMLElement) => {
+      const h = el.getBoundingClientRect().height;
+      el.style.gridRowEnd = `span ${Math.ceil((h + MASONRY_GAP) / MASONRY_ROW)}`;
+    };
+    const resize = new ResizeObserver((entries) => {
+      for (const e of entries) fit(e.target as HTMLElement);
+    });
+    const watch = () => {
+      resize.disconnect();
+      for (const el of Array.from(grid.children)) resize.observe(el);
+    };
+    watch();
+    const cards = new MutationObserver(watch);
+    cards.observe(grid, { childList: true });
+    return () => {
+      resize.disconnect();
+      cards.disconnect();
+    };
+  }, []);
+  return ref;
+};
+
 const mergeOrder = (saved: string[], available: string[]): string[] => {
   const set = new Set(available);
   const out = saved.filter((id) => set.has(id));
@@ -78,7 +114,8 @@ const mergeOrder = (saved: string[], available: string[]): string[] => {
 };
 
 // Home, the first page of the Dashboard: the most important things as tiles, easy to operate.
-// Card order is kept per user in this browser. Phones use "Edit layout" + up/down; desktop can also drag.
+// Card order and folded cards are kept per user in this browser. Phones use "Edit layout" + up/down;
+// desktop can also drag.
 const Home = ({
   items,
   edits,
@@ -98,7 +135,12 @@ const Home = ({
     [],
     `dashboard-order:${me.username}`
   );
+  const [collapsed, setCollapsed] = usePersistState<string[]>(
+    [],
+    `dashboard-collapsed:${me.username}`
+  );
   const [editing, setEditing] = useState(false);
+  const masonry = useMasonry();
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
 
@@ -166,6 +208,11 @@ const Home = ({
     next.splice(to, 0, id);
     setOrder(next);
   };
+
+  const toggleFold = (id: string) =>
+    setCollapsed(
+      collapsed.includes(id) ? collapsed.filter((c) => c !== id) : [...collapsed, id]
+    );
 
   const renderCard = (id: string): ReactNode => {
     const drag = dragOf(id);
@@ -323,10 +370,14 @@ const Home = ({
           </Button>
         )}
       </div>
-      <div className={cx('sys-tiles', editing && 'sys-tiles-editing')}>
+      <div
+        ref={masonry}
+        className={cx('sys-tiles sys-tiles-masonry', editing && 'sys-tiles-editing')}
+      >
         {orderedIds.map((id, index) => {
           const node = renderCard(id);
           if (!node) return null;
+          const folded = collapsed.includes(id);
           return (
             <div
               key={id}
@@ -378,7 +429,11 @@ const Home = ({
                   />
                 </div>
               )}
-              {node}
+              <TileFoldContext.Provider
+                value={{ collapsed: folded, toggle: () => toggleFold(id) }}
+              >
+                {node}
+              </TileFoldContext.Provider>
             </div>
           );
         })}

@@ -801,6 +801,16 @@ const pl: Translation = {
   SYS_HOME: 'Dom', // draft, please review
   SYS_HOME_HELP: 'Szybki przegląd - przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Przeciągnij, aby zmienić kolejność', // draft, please review
+  SYS_TILE_COLLAPSE: 'Zwiń', // draft, please review
+  SYS_TILE_EXPAND: 'Rozwiń', // draft, please review
+  SYS_CONFIRM_TITLE: 'Zmienić ustawienie ogrzewania?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Zostanie to od razu wysłane do systemu grzewczego.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Ustawienie', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Zmiana', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'Nie pytaj ponownie w tej przeglądarce', // draft, please review
+  SYS_CONFIRM_SEND: 'Wyślij', // draft, please review
+  SYS_CONFIRM_HELP: 'Przyciski na stronie głównej pytają przed zmianą ogrzewania. Jeśli to wyłączono, można to tu ponownie włączyć.', // draft, please review
+  SYS_CONFIRM_RESET: 'Ponownie pytaj przed zmianami', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Edytuj układ', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Gotowe', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Na stronie głównej pulpitu wybierz Edytuj układ i użyj strzałek, aby zmienić kolejność (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', // draft, please review

@@ -801,6 +801,16 @@ const cs: Translation = {
   SYS_HOME: 'Domů', // draft, please review
   SYS_HOME_HELP: 'Rychlý přehled - přetažením názvů karet změníte pořadí. Vše ostatní je v nabídce.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Přetáhněte pro změnu pořadí', // draft, please review
+  SYS_TILE_COLLAPSE: 'Sbalit', // draft, please review
+  SYS_TILE_EXPAND: 'Rozbalit', // draft, please review
+  SYS_CONFIRM_TITLE: 'Změnit nastavení topení?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Toto se okamžitě odešle do vašeho topného systému.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Nastavení', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Změna', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'V tomto prohlížeči se již neptat', // draft, please review
+  SYS_CONFIRM_SEND: 'Odeslat', // draft, please review
+  SYS_CONFIRM_HELP: 'Tlačítka na domovské stránce se před změnou topení zeptají. Pokud jste to vypnuli, zde to můžete znovu zapnout.', // draft, please review
+  SYS_CONFIRM_RESET: 'Znovu se ptát před změnami', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Upravit rozvržení', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Na úvodní stránce Dashboardu klepněte na Upravit rozvržení a použijte šipky pro změnu pořadí (nebo na počítači přetáhněte název). Oblíbené se zobrazí i v jejich kartě. Uloženo jen v tomto prohlížeči.', // draft, please review

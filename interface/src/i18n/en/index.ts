@@ -801,6 +801,16 @@ const en: BaseTranslation = {
   SYS_HOME: 'Home', // draft, please review
   SYS_HOME_HELP: 'A quick overview - drag card titles to rearrange. Everything else is in the menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Drag to reorder', // draft, please review
+  SYS_TILE_COLLAPSE: 'Collapse', // draft, please review
+  SYS_TILE_EXPAND: 'Expand', // draft, please review
+  SYS_CONFIRM_TITLE: 'Change heating setting?', // draft, please review
+  SYS_CONFIRM_TEXT: 'This is sent to your heating system straight away.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Setting', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Change', // draft, please review
+  SYS_CONFIRM_NO_ASK: "Don't ask again in this browser", // draft, please review
+  SYS_CONFIRM_SEND: 'Send', // draft, please review
+  SYS_CONFIRM_HELP: 'Buttons on Home ask before they change your heating system. If you chose not to be asked, switch it back on here.', // draft, please review
+  SYS_CONFIRM_RESET: 'Ask before changes again', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Edit layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Done', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'On the Dashboard home page, tap Edit layout and use the arrows to reorder cards (or drag a title on desktop). Favourites you star also appear pinned inside their card. Stored in this browser only.', // draft, please review

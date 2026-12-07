@@ -7,8 +7,10 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { Tile, type TileDrag } from './Tiles';
+import { useFormat } from './ValueRow';
 import { findItem, str } from './model';
 import type { SysItem } from './model';
+import { useConfirmWrite } from './useConfirmWrite';
 
 // Away / holiday card: one-tap absent, and the vacation/holiday date slots as dd.mm.yyyy-dd.mm.yyyy.
 
@@ -120,6 +122,8 @@ export const AwayCard = ({
   const [edit, setEdit] = useState<SysItem | null>(null);
   const [fromIsoVal, setFromIsoVal] = useState('');
   const [toIsoVal, setToIsoVal] = useState('');
+  const format = useFormat();
+  const { ask, dialog } = useConfirmWrite();
 
   const absent = findItem(items, 'thermostat:absent');
   const slots = useMemo(() => dateSlots(items), [items]);
@@ -215,11 +219,18 @@ export const AwayCard = ({
         actions={
           absent?.dv.c ? (
             <Button
-              size="sm"
               color={isOn(absent) ? 'warning' : 'neutral'}
               icon={isOn(absent) ? 'login' : 'logout'}
               disabled={!canWrite || busy}
-              onClick={() => void writeNow(absent, isOn(absent) ? false : true)}
+              onClick={() => {
+                const v = !isOn(absent);
+                ask({
+                  item: absent,
+                  from: format(absent.dv.v, absent.dv.u),
+                  to: format(v, absent.dv.u),
+                  send: () => writeNow(absent, v)
+                });
+              }}
             >
               {isOn(absent) ? LL.SYS_AWAY_BACK() : LL.SYS_AWAY_SET()}
             </Button>
@@ -288,6 +299,7 @@ export const AwayCard = ({
           <p className="cap">{LL.SYS_AWAY_HINT()}</p>
         </div>
       </Dialog>
+      {dialog}
     </>
   );
 };

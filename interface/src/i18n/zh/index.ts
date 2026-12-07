@@ -801,6 +801,16 @@ const zh: Translation = {
   SYS_HOME: '主页', // draft, please review
   SYS_HOME_HELP: '快速概览 - 拖动卡片标题即可重新排序。其他内容请见菜单。', // draft, please review
   SYS_DASHBOARD_DRAG: '拖动以重新排序', // draft, please review
+  SYS_TILE_COLLAPSE: '收起', // draft, please review
+  SYS_TILE_EXPAND: '展开', // draft, please review
+  SYS_CONFIRM_TITLE: '更改供暖设置？', // draft, please review
+  SYS_CONFIRM_TEXT: '此更改将立即发送到您的供暖系统。', // draft, please review
+  SYS_CONFIRM_SETTING: '设置', // draft, please review
+  SYS_CONFIRM_CHANGE: '更改', // draft, please review
+  SYS_CONFIRM_NO_ASK: '在此浏览器中不再询问', // draft, please review
+  SYS_CONFIRM_SEND: '发送', // draft, please review
+  SYS_CONFIRM_HELP: '主页上的按钮在更改供暖系统前会先询问。如果您已关闭此提示，可在此重新开启。', // draft, please review
+  SYS_CONFIRM_RESET: '更改前重新询问', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: '编辑布局', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: '完成', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: '在仪表盘主页点“编辑布局”，用箭头调整卡片顺序（电脑上也可拖动标题）。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', // draft, please review

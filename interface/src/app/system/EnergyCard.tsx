@@ -741,6 +741,13 @@ export const EnergyCard = ({
       link={to ? { to, label: LL.SYS_ENERGY() } : undefined}
       pinned={pinned}
       drag={drag}
+      summary={
+        isGas
+          ? fmtKwh(gasHeat + gasDhw, locale)
+          : cop !== undefined
+            ? `${LL.SYS_ENERGY_COP()} ${fmtCop(cop, locale)}`
+            : undefined
+      }
     >
       {available.length > 1 && (
         <div className="sys-energy-tabs">

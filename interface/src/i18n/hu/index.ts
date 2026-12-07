@@ -801,6 +801,16 @@ const hu: Translation = {
   SYS_HOME: 'Főoldal', // draft, please review
   SYS_HOME_HELP: 'Gyors áttekintés - a kártyacímek húzásával rendezheti át. Minden más a menüben van.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Húzza az átrendezéshez', // draft, please review
+  SYS_TILE_COLLAPSE: 'Összecsukás', // draft, please review
+  SYS_TILE_EXPAND: 'Kibontás', // draft, please review
+  SYS_CONFIRM_TITLE: 'Fűtési beállítás módosítása?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Ez azonnal elküldésre kerül a fűtési rendszerhez.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Beállítás', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Változás', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'Ne kérdezzen újra ebben a böngészőben', // draft, please review
+  SYS_CONFIRM_SEND: 'Küldés', // draft, please review
+  SYS_CONFIRM_HELP: 'A Kezdőlap gombjai rákérdeznek, mielőtt módosítják a fűtést. Ha ezt kikapcsolta, itt visszakapcsolhatja.', // draft, please review
+  SYS_CONFIRM_RESET: 'Újra kérdezzen módosítás előtt', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Elrendezés szerkesztése', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Kész', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'A Dashboard kezdőoldalon koppintson az Elrendezés szerkesztése gombra, és a nyilakkal rendezze át (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', // draft, please review

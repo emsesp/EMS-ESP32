@@ -801,6 +801,16 @@ const tr: Translation = {
   SYS_HOME: 'Ev', // draft, please review
   SYS_HOME_HELP: 'Hızlı bir bakış - kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Sıralamak için sürükleyin', // draft, please review
+  SYS_TILE_COLLAPSE: 'Daralt', // draft, please review
+  SYS_TILE_EXPAND: 'Genişlet', // draft, please review
+  SYS_CONFIRM_TITLE: 'Isıtma ayarı değiştirilsin mi?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Bu, ısıtma sisteminize hemen gönderilir.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Ayar', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Değişiklik', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'Bu tarayıcıda bir daha sorma', // draft, please review
+  SYS_CONFIRM_SEND: 'Gönder', // draft, please review
+  SYS_CONFIRM_HELP: 'Ana sayfadaki düğmeler ısıtma sisteminizi değiştirmeden önce sorar. Bunu kapattıysanız buradan tekrar açabilirsiniz.', // draft, please review
+  SYS_CONFIRM_RESET: 'Değişikliklerden önce tekrar sor', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Düzeni düzenle', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Bitti', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Dashboard ana sayfasında Düzeni düzenle’ye dokunun ve sıralamak için okları kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', // draft, please review

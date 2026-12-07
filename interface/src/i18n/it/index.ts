@@ -801,6 +801,16 @@ const it: Translation = {
   SYS_HOME: 'Casa', // draft, please review
   SYS_HOME_HELP: 'Una panoramica rapida - trascina i titoli delle schede per riordinarle. Tutto il resto è nel menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Trascina per riordinare', // draft, please review
+  SYS_TILE_COLLAPSE: 'Comprimi', // draft, please review
+  SYS_TILE_EXPAND: 'Espandi', // draft, please review
+  SYS_CONFIRM_TITLE: 'Modificare impostazione riscaldamento?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Viene inviato subito al tuo impianto di riscaldamento.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Impostazione', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Modifica', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'Non chiedere più in questo browser', // draft, please review
+  SYS_CONFIRM_SEND: 'Invia', // draft, please review
+  SYS_CONFIRM_HELP: "I pulsanti della Home chiedono conferma prima di modificare il riscaldamento. Se l'hai disattivato, riattivalo qui.", // draft, please review
+  SYS_CONFIRM_RESET: 'Chiedi di nuovo prima delle modifiche', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Modifica layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Fatto', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Nella home del Dashboard tocca Modifica layout e usa le frecce per riordinare (o trascina un titolo su desktop). I preferiti compaiono anche nella loro scheda. Salvato solo in questo browser.', // draft, please review
