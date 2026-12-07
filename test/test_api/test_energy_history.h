@@ -210,9 +210,23 @@ static int32_t eh_running_month(JsonObject out) {
     return -1;
 }
 
+// YYYYMMDD of a day in the month two months before today, so the running month always ends after it
+static uint32_t eh_two_months_ago(int mday) {
+    time_t now = time(nullptr);
+    tm     t{};
+    localtime_r(&now, &t);
+    t.tm_mon -= 2;
+    t.tm_mday  = mday;
+    t.tm_hour  = 12;
+    t.tm_isdst = -1;
+    mktime(&t);
+    return (uint32_t)(t.tm_year + 1900) * 10000u + (uint32_t)(t.tm_mon + 1) * 100u + (uint32_t)t.tm_mday;
+}
+
 // before any month is stored, the month view shows the running month from the first stored day
 void energy_history_running_month_test() {
-    const EnergyHistory::Sample days[] = {eh_sample(20261105, 1000), eh_sample(20261106, 1250), eh_sample(20261107, 1400)};
+    const uint32_t              d      = eh_two_months_ago(5);
+    const EnergyHistory::Sample days[] = {eh_sample(d, 1000), eh_sample(d + 1, 1250), eh_sample(d + 2, 1400)};
     EnergyHistory::test_set(days, 3, nullptr, 0);
     JsonDocument doc;
     JsonObject   out = doc.to<JsonObject>();
@@ -259,6 +273,27 @@ void energy_history_first_month_test() {
     TEST_ASSERT_EQUAL_INT32(2500, eh_bar(out, 20261231));
 }
 
+// a history started on the 1st stores its first day as the last day of the month before, so that month is a whole bar
+void energy_history_start_on_first_test() {
+    const EnergyHistory::Sample days[]   = {eh_sample(20261130, 1000), eh_sample(20261215, 2000), eh_sample(20261231, 3000)};
+    const EnergyHistory::Sample months[] = {eh_sample(20261231, 3000)};
+    EnergyHistory::test_set(days, 3, months, 1);
+    JsonDocument doc;
+    JsonObject   out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "month");
+    bool gap = true;
+    TEST_ASSERT_EQUAL_INT32(2000, eh_bar(out, 20261231, nullptr, &gap));
+    TEST_ASSERT_FALSE(gap);
+    bool      partial = true;
+    JsonArray points  = out["points"];
+    for (JsonObject pt : points) {
+        if (pt["d"].as<uint32_t>() == 20261231 && !pt["t"].is<const char *>()) {
+            partial = pt["s"] | false;
+        }
+    }
+    TEST_ASSERT_FALSE(partial);
+}
+
 void run_energy_history_tests() {
     RUN_TEST(energy_history_day_diff_test);
     RUN_TEST(energy_history_month_gap_test);
@@ -267,4 +302,5 @@ void run_energy_history_tests() {
     RUN_TEST(energy_history_exclude_test);
     RUN_TEST(energy_history_running_month_test);
     RUN_TEST(energy_history_first_month_test);
+    RUN_TEST(energy_history_start_on_first_test);
 }

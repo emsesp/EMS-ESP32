@@ -950,8 +950,11 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
             read_month((header_.month_head + N_MONTHS - header_.month_count) % N_MONTHS, m_first);
             read_month((header_.month_head + N_MONTHS - 1) % N_MONTHS, m_last);
         }
-        // the month the history started in, up to its first month sample
-        const bool lead = have_first && header_.month_count > 0 && first.ymd < ymd_of(m_first.ymd) && first.ymd / 100u == ymd_of(m_first.ymd) / 100u;
+        // the month the history started in, up to its first month sample. A history started on the 1st
+        // has its first day stored as the last day of the month before, which makes this a whole month
+        const uint32_t m_first_ymd = ymd_of(m_first.ymd);
+        const bool     lead =
+            have_first && header_.month_count > 0 && first.ymd < m_first_ymd && (first.ymd / 100u == m_first_ymd / 100u || !month_gap(first.ymd, m_first_ymd));
 
         // how many completed month bars (deltas) to return
         const uint16_t completed = (lead ? 1 : 0) + (header_.month_count > 1 ? header_.month_count - 1 : 0);

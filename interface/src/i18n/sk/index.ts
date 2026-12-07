@@ -862,7 +862,7 @@ const sk: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Mesiac', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Dnes', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'História sa buduje po prvej polnoci, keď sú hodiny nastavené.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'História sa začne, keď sú nastavené hodiny a sú hlásené prvé počítadlá energie.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dňové COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP obdobia {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review

@@ -862,7 +862,7 @@ const tr: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Ay', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Yıl', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Bugün', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Saat ayarlandıktan sonra ilk gece yarısından itibaren geçmiş oluşur.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Geçmiş, saat ayarlandığında ve ilk enerji sayaçları bildirildiğinde başlar.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 günlük COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Dönem COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Isı pompası', // draft, please review

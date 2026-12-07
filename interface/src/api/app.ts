@@ -133,7 +133,7 @@ export const writeAlerts = (data: Alerts) =>
 export const testAlert = (data: { name?: string; channel?: string }) =>
   alovaInstance.Post('/rest/alerts/test', data);
 
-// Spot price / scenarios
+// Spot Price / scenarios
 export const readPriceSettings = () =>
   alovaInstance.Get<PriceSettings>('/rest/priceSettings');
 export const writePriceSettings = (data: PriceSettings) =>
