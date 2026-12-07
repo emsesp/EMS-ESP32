@@ -138,16 +138,19 @@ const HP_ACT_5: readonly HpAct[] = [
   'alarm'
 ];
 
-/** Map hpactivity by option index (works for any UI language / index enum format). */
+/** Option index of an enum value (works for any UI language / index enum format), -1 if unknown. */
+const enumIndex = (item: SysItem | undefined): number => {
+  if (!item) return -1;
+  const { n, v, l } = item.dv;
+  if (typeof n === 'number' && Number.isFinite(n)) return Math.trunc(n);
+  if (l?.length) return l.indexOf(str(v).trim());
+  return -1;
+};
+
+/** Map hpactivity by option index. */
 const activityKind = (activity: SysItem | undefined): HpAct => {
   if (!activity) return 'unknown';
-  const { n, v, l } = activity.dv;
-  let idx = -1;
-  if (typeof n === 'number' && Number.isFinite(n)) {
-    idx = Math.trunc(n);
-  } else if (l?.length) {
-    idx = l.indexOf(str(v).trim());
-  }
+  const idx = enumIndex(activity);
   if (idx < 0) return 'unknown';
   // boiler uses enum_hpactivity (8 options), the heatpump module enum_hpactivity1 (5)
   const table = activity.devType === 'heatpump' ? HP_ACT_5 : HP_ACT_8;
@@ -184,7 +187,9 @@ const HouseSvg = ({
   outdoor,
   dhwTemp,
   fanSpeed,
-  compSpeed
+  fanLabel,
+  compSpeed,
+  compLabel
 }: {
   compressorOn: boolean;
   boosterOn: boolean;
@@ -199,11 +204,17 @@ const HouseSvg = ({
   outdoor: string;
   dhwTemp: string;
   fanSpeed: string;
+  fanLabel: string;
   compSpeed: string;
+  compLabel: string;
 }) => (
-  <svg className="sys-hp-svg" viewBox="-34 0 354 200" role="img" aria-hidden>
+  <svg className="sys-hp-svg" viewBox="0 0 320 200" role="img" aria-hidden>
     {/* ground */}
-    <rect x="-34" y="170" width="354" height="30" fill="var(--fill)" />
+    <rect x="0" y="170" width="320" height="30" fill="var(--fill)" />
+    {/* outdoor temperature, top left like a weather reading */}
+    <text x="4" y="14" className="sys-hp-lbl sys-hp-val">
+      {outdoor}
+    </text>
     {/* house body */}
     <path
       d="M70 100 L160 40 L250 100 L250 170 L70 170 Z"
@@ -215,7 +226,7 @@ const HouseSvg = ({
     <path
       d="M85 95 L160 45 L235 95"
       fill="none"
-      stroke={pvOn ? '#ffd54f' : 'var(--text-3)'}
+      stroke={pvOn ? 'var(--hp-pv)' : 'var(--text-3)'}
       strokeWidth={pvOn ? 3 : 1.5}
       strokeDasharray={pvOn ? '6 3' : undefined}
     />
@@ -225,7 +236,7 @@ const HouseSvg = ({
         y1="70"
         x2="200"
         y2="120"
-        stroke="#ffd54f"
+        stroke="var(--hp-pv)"
         strokeWidth="1.5"
         strokeDasharray="4 3"
       />
@@ -247,7 +258,7 @@ const HouseSvg = ({
           blocked
             ? 'var(--warning)'
             : defrost
-              ? '#64b5f6'
+              ? 'var(--hp-cold)'
               : compressorOn
                 ? 'var(--primary)'
                 : 'var(--text-3)'
@@ -260,7 +271,7 @@ const HouseSvg = ({
       </g>
       {defrost && (
         <text x="35" y="10" textAnchor="middle" className="sys-hp-lbl cold">
-          ❄
+          {'\u2744\uFE0E'}
         </text>
       )}
       {blocked && (
@@ -273,21 +284,19 @@ const HouseSvg = ({
           strokeWidth="2"
         />
       )}
-      {/* fan speed to the left, compressor speed below the outdoor unit */}
+      {/* fan speed above, compressor speed below the outdoor unit */}
       {fanSpeed && (
-        <text x="-4" y="24" textAnchor="end" className="sys-hp-lbl sys-hp-val">
+        <text x="20" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+          <title>{fanLabel}</title>
           {fanSpeed}
         </text>
       )}
       {compSpeed && (
         <text x="20" y="52" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+          <title>{compLabel}</title>
           {compSpeed}
         </text>
       )}
-      {/* outdoor temperature above the outdoor unit */}
-      <text x="20" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
-        {outdoor}
-      </text>
     </g>
     {/* water pipes between outdoor and indoor unit: supply (warm) on top, return (cold) below,
         coloured while water flows; temperatures above and below, volume flow in between */}
@@ -296,7 +305,7 @@ const HouseSvg = ({
       y1="128"
       x2="130"
       y2="128"
-      stroke={flowing ? '#e57373' : 'var(--text-3)'}
+      stroke={flowing ? 'var(--hp-warm)' : 'var(--text-3)'}
       strokeWidth={flowing ? 2 : 1}
     />
     <line
@@ -304,7 +313,7 @@ const HouseSvg = ({
       y1="151"
       x2="130"
       y2="151"
-      stroke={flowing ? '#64b5f6' : 'var(--text-3)'}
+      stroke={flowing ? 'var(--hp-cold)' : 'var(--text-3)'}
       strokeWidth={flowing ? 2 : 1}
     />
     <text x="95" y="123" textAnchor="middle" className="sys-hp-lbl warm">
@@ -412,7 +421,9 @@ export const HpSchematic = ({
     kind === 'pool_heating' ||
     kind === 'defrost';
   const compressorOn = isOn(compressor) || running;
-  const boosterOn = isOn(booster);
+  // auxheaterstatus is an hpactivity enum: option 0 is "none", the rest name what it heats
+  const boosterIdx = enumIndex(booster);
+  const boosterOn = boosterIdx >= 0 ? boosterIdx > 0 : isOn(booster);
   // prefer hpactivity for heating vs DHW; fall back to the switch valve
   const dhw =
     kind === 'hot_water' ||
@@ -479,7 +490,9 @@ export const HpSchematic = ({
         outdoor={deg(outdoor)}
         dhwTemp={deg(dhwTemp)}
         fanSpeed={fanSpd ? format(fanSpd.dv.v, fanSpd.dv.u) : ''}
+        fanLabel={fanSpd?.label ?? ''}
         compSpeed={compSpd ? format(compSpd.dv.v, compSpd.dv.u) : ''}
+        compLabel={compSpd?.label ?? ''}
       />
       <div className="sys-hp-stats">
         <TileStat
@@ -496,7 +509,14 @@ export const HpSchematic = ({
         <TileStat
           label={LL.SYS_ENERGY_BOOSTER()}
           state={stateOf(boosterOn)}
-          value={booster ? (boosterOn ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()) : '–'}
+          value={
+            !booster
+              ? '–'
+              : boosterOn
+                ? (boosterIdx > 0 && format(booster.dv.v, booster.dv.u)) ||
+                  LL.SYS_HP_ACTIVE()
+                : LL.SYS_HP_OFF()
+          }
         />
         <TileStat
           label={inputLabel}

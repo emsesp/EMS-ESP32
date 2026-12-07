@@ -45,7 +45,7 @@
   padding: 0;
   border: 0;
   border-radius: 7px;
-  background: #616161;
+  background: var(--off);
   cursor: pointer;
 }
 .switch::after {

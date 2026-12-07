@@ -23,6 +23,8 @@
   --success-main: #4caf50;
   --warning: #ffa726;
   --error: #f44336;
+  /* switched off or idle: status dots, switch track */
+  --off: #616161;
   --lightblue: lightblue;
   --appbar: #2e586a;
   --row: #1e1e1e;

@@ -1432,6 +1432,7 @@ const emsesp_heatingbackup = {
         heatingtemp: 70,
         burnmaxpower: 100,
         burnminpower: 30,
+        burnpowerlimit: 100,
         boilhyston: -5,
         boilhystoff: 5,
         burnminperiod: 10,
@@ -2620,6 +2621,15 @@ const emsesp_devicedata_3 = {
     {
       v: 100,
       u: 3,
+      id: '00burner power limit',
+      c: 'burnpowerlimit',
+      m: 0,
+      x: 100,
+      s: 1
+    },
+    {
+      v: 100,
+      u: 3,
       id: '00burner max power',
       c: 'burnmaxpower',
       m: 0,
@@ -3187,6 +3197,7 @@ const emsesp_devicedata_7 = {
     { v: 1, u: 8, id: '00pump delay', c: 'pumpdelay' },
     { v: 10, u: 8, id: '00burner min period', c: 'burnminperiod' },
     { v: 0, u: 3, id: '00burner min power', c: 'burnminpower' },
+    { v: 100, u: 3, id: '00burner power limit', c: 'burnpowerlimit' },
     { v: 50, u: 3, id: '00burner max power', c: 'burnmaxpower' },
     { v: -6, u: 2, id: '00hysteresis on temperature', c: 'boilhyston' },
     { v: 6, u: 2, id: '00hysteresis off temperature', c: 'boilhystoff' },
@@ -3636,6 +3647,11 @@ const emsesp_devicedata_8 = {
       id: '00compressor speed'
     },
     {
+      v: 62,
+      u: 3,
+      id: '00fan speed'
+    },
+    {
       v: 33,
       u: 3,
       id: '00circulation pump speed'
@@ -3651,12 +3667,12 @@ const emsesp_devicedata_8 = {
       id: '00brine out/condenser'
     },
     {
-      v: 21.39,
+      v: 30.1,
       u: 1,
       id: '00heat carrier return (TC0)'
     },
     {
-      v: 17.5,
+      v: 35.4,
       u: 1,
       id: '00heat carrier forward (TC1)'
     },
@@ -3833,8 +3849,9 @@ const emsesp_devicedata_8 = {
       l: ['off', 'on']
     },
     {
-      v: 0,
-      u: 3,
+      v: 'heating',
+      n: 1,
+      u: 0,
       id: '00aux heater status'
     },
     {
@@ -5547,6 +5564,7 @@ const HP_SHORT_NAMES: Readonly<Record<string, string>> = {
   'switch valve': 'hpswitchvalve',
   'defrost possible': 'hpdefrostpossible',
   'compressor speed': 'hpcompspd',
+  'fan speed': 'fanspd',
   'circulation pump speed': 'hpcircspd',
   'brine in/evaporator': 'hpbrinein',
   'brine out/condenser': 'hpbrineout',
@@ -5733,6 +5751,15 @@ const emsesp_deviceentities_7 = [
   { v: 1, n: 'pump delay', id: 'pumpdelay', m: 0, w: false },
   { v: 10, n: 'burner min period', id: 'burnminperiod', m: 0, w: false },
   { v: 0, n: 'burner min power', id: 'burnminpower', m: 0, w: false },
+  {
+    v: 100,
+    n: 'burner power limit',
+    id: 'burnpowerlimit',
+    m: 0,
+    mi: 0,
+    ma: 100,
+    w: true
+  },
   {
     v: 50,
     n: 'burner max power',

@@ -1474,3 +1474,5 @@ EMSH
 rollup
 noask
 noconfirm
+burnpowerlimit
+hppumpflow
