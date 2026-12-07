@@ -379,6 +379,8 @@ const en: BaseTranslation = {
   STATUS_RUNNING: 'EMS-ESP Is Running',
   NUM_ERRORS: '{num} error{{s}}',
   NUM_WARNINGS: '{num} warning{{s}}',
+  LOG_SINCE_START: 'Since restart:',
+  LOG_LATEST: 'Latest {time}: {text}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} used',
   MAX_BLOCK: '{num} KB max block',

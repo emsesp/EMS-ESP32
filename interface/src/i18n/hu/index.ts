@@ -379,6 +379,8 @@ const hu: Translation = {
   STATUS_RUNNING: 'Az EMS-ESP fut',
   NUM_ERRORS: '{num} hiba',
   NUM_WARNINGS: '{num} figyelmeztetés',
+  LOG_SINCE_START: 'Újraindítás óta:', // draft, please review
+  LOG_LATEST: 'Legutóbb {time}: {text}', // draft, please review
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} felhasználva', // DeepL
   MAX_BLOCK: '{num} KB maximális blokk', // DeepL

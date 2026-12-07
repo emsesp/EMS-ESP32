@@ -48,3 +48,14 @@
     display: none;
   }
 }
+
+/* System Log tile: "since restart", the counts, the newest error or warning (full text on hover) */
+.log-line {
+  display: block;
+}
+.log-latest {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -207,6 +207,9 @@ let system_status = {
   mqtt_port: 1883,
   log_errors: 2, // since boot
   log_warnings: 5,
+  // newest of each since boot, age in seconds: the error was long ago, the warning is recent
+  log_last_error: { age: 200000, text: 'MQTT connection lost' },
+  log_last_warning: { age: 1800, text: "Command failed: no 'foo' in system" },
   reset_reason: 'Software restart', // why the board last restarted, English text from the firmware
   bus_id: 0x0b,
   tx_mode: 2, // EMS+

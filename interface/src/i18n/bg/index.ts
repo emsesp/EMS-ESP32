@@ -369,6 +369,8 @@ const bg: Translation = {
   STATUS_RUNNING: 'EMS-ESP е стартиран',
   NUM_ERRORS: '{num} {{грешка|грешки}}',
   NUM_WARNINGS: '{num} {{предупреждение|предупреждения}}',
+  LOG_SINCE_START: 'От рестарта:', // draft, please review
+  LOG_LATEST: 'Последно {time}: {text}', // draft, please review
   HEAP: 'Динамична памет (Heap)',
   METER_USED: 'Използвани {used} / {total} {unit}',
   MAX_BLOCK: 'Макс. свободен блок {num} KB',

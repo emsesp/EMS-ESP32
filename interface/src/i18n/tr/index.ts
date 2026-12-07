@@ -379,6 +379,8 @@ const tr: Translation = {
   STATUS_RUNNING: 'EMS-ESP çalışıyor',
   NUM_ERRORS: '{num} hata',
   NUM_WARNINGS: '{num} uyarı',
+  LOG_SINCE_START: 'Yeniden başlatmadan beri:', // draft, please review
+  LOG_LATEST: 'Son {time}: {text}', // draft, please review
   HEAP: 'Yığın', // DeepL
   METER_USED: '{used} / {total} {unit} kullanıldı', // DeepL
   MAX_BLOCK: '{num} KB\'lik maksimum blok', // DeepL

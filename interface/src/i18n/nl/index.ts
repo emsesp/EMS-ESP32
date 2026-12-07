@@ -379,6 +379,8 @@ const nl: Translation = {
   STATUS_RUNNING: 'EMS-ESP draait', // DeepL
   NUM_ERRORS: '{num} fout{{en}}',
   NUM_WARNINGS: '{num} waarschuwing{{en}}',
+  LOG_SINCE_START: 'Sinds herstart:', // draft, please review
+  LOG_LATEST: 'Laatst {time}: {text}', // draft, please review
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} gebruikt',
   MAX_BLOCK: 'Max. {num} KB per blok', // DeepL
