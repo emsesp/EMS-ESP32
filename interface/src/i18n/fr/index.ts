@@ -801,6 +801,16 @@ const fr: Translation = {
   SYS_HOME: 'Accueil', // draft, please review
   SYS_HOME_HELP: 'Un aperçu rapide - glissez les titres des cartes pour les réorganiser. Tout le reste est dans le menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Glisser pour réordonner', // draft, please review
+  SYS_TILE_COLLAPSE: 'Réduire', // draft, please review
+  SYS_TILE_EXPAND: 'Développer', // draft, please review
+  SYS_CONFIRM_TITLE: 'Modifier le réglage du chauffage ?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Ceci est envoyé immédiatement à votre chauffage.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Réglage', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Modification', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'Ne plus demander dans ce navigateur', // draft, please review
+  SYS_CONFIRM_SEND: 'Envoyer', // draft, please review
+  SYS_CONFIRM_HELP: "Les boutons de l'accueil demandent confirmation avant de modifier votre chauffage. Si vous l'avez désactivé, réactivez-le ici.", // draft, please review
+  SYS_CONFIRM_RESET: 'Redemander avant les modifications', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Modifier la disposition', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Terminé', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Sur l’accueil du tableau de bord, touchez Modifier la disposition et utilisez les flèches pour réordonner (ou glissez un titre sur ordinateur). Les favoris apparaissent aussi dans leur carte. Conservé uniquement dans ce navigateur.', // draft, please review

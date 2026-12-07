@@ -801,6 +801,16 @@ const sk: Translation = {
   SYS_HOME: 'Domov', // draft, please review
   SYS_HOME_HELP: 'Rýchly prehľad - ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Presuňte na zmenu poradia', // draft, please review
+  SYS_TILE_COLLAPSE: 'Zbaliť', // draft, please review
+  SYS_TILE_EXPAND: 'Rozbaliť', // draft, please review
+  SYS_CONFIRM_TITLE: 'Zmeniť nastavenie kúrenia?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Toto sa okamžite odošle do vášho vykurovacieho systému.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Nastavenie', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Zmena', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'V tomto prehliadači sa už nepýtať', // draft, please review
+  SYS_CONFIRM_SEND: 'Odoslať', // draft, please review
+  SYS_CONFIRM_HELP: 'Tlačidlá na domovskej stránke sa pred zmenou kúrenia opýtajú. Ak ste to vypli, tu to môžete znova zapnúť.', // draft, please review
+  SYS_CONFIRM_RESET: 'Znova sa pýtať pred zmenami', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Upraviť rozloženie', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Na domovskej stránke Dashboardu ťuknite na Upraviť rozloženie a použite šípky na zmenu poradia (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', // draft, please review

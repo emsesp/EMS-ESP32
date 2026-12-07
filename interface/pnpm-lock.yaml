@@ -1450,8 +1450,8 @@ packages:
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
-  vite-prerender-plugin@0.5.14:
-    resolution: {integrity: sha512-X2w9AS1OhwEUec9HSryGAmEnEQJGhW6eFoiCVJv8BfOTVpM8SOjk75cEw/IC28APDHZudeIRbP8Sp7wfABq+Aw==}
+  vite-prerender-plugin@0.5.15:
+    resolution: {integrity: sha512-PpYg+jr4MRFD3SEcY5ei7HFPsLscwoEuR10kg8VBuJzUlVidPY53GINlc5erPukI7+cE4QL6RcT6Z9kSGS8t3w==}
     peerDependencies:
       vite: 5.x || 6.x || 7.x || 8.x
 
@@ -1789,7 +1789,7 @@ snapshots:
       magic-string: 0.30.21
       picocolors: 1.1.1
       vite: 8.4.1(@types/node@26.6.11)(terser@5.51.4)
-      vite-prerender-plugin: 0.5.14(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
+      vite-prerender-plugin: 0.5.15(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       zimmerframe: 1.1.5
     transitivePeerDependencies:
       - preact
@@ -2649,7 +2649,7 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  vite-prerender-plugin@0.5.14(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4)):
+  vite-prerender-plugin@0.5.15(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4)):
     dependencies:
       kolorist: 1.8.0
       magic-string: 0.30.21

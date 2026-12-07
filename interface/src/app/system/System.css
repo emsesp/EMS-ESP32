@@ -175,8 +175,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
-  align-items: stretch;
+  align-items: start;
   margin: 0 0 12px;
+}
+/* row size and gap must match MASONRY_ROW / MASONRY_GAP in Home.tsx */
+.sys-tiles-masonry {
+  grid-auto-rows: 4px;
+  grid-auto-flow: row dense;
+  row-gap: 0;
 }
 .sys-tiles-one {
   grid-template-columns: minmax(280px, 420px);
@@ -248,6 +254,45 @@
 .sys-tile-handle:active {
   cursor: grabbing;
 }
+.sys-tile-foldable {
+  cursor: pointer;
+}
+.sys-tile-foldable .sys-tile-title:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sys-tile-foldable:hover .sys-tile-title .grow {
+  color: var(--primary);
+}
+.sys-tile-chevron {
+  flex: none;
+  color: var(--text-3);
+  transform: rotate(90deg);
+  transition: transform 0.15s;
+}
+.sys-tile-collapsed .sys-tile-chevron {
+  transform: none;
+}
+.sys-tile-collapsed .sys-tile-title .grow {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sys-tile-summary {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 60%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 .sys-pinned {
   margin-top: auto;
   padding-top: 10px;
@@ -255,6 +300,21 @@
 }
 .sys-pinned .sys-kv {
   margin-bottom: 0;
+}
+.sys-tile-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.sys-tile-actions > * {
+  flex: 1;
+}
+.sys-pinned + .sys-tile-actions {
+  margin-top: 0;
+}
+.sys-confirm-noask {
+  margin-top: 12px;
 }
 .sys-mode-grid {
   display: grid;

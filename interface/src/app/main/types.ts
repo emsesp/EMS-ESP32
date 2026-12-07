@@ -175,6 +175,7 @@ export interface DeviceEntity {
   w: boolean; // writeable
   mi?: number | null; // min value; null means cleared and the original returns after restart
   ma?: number | null; // max value; null means cleared and the original returns after restart
+  cl?: number; // which of mi/ma is a custom limit: 1 = min, 2 = max
   c?: boolean; // true when a customization is saved (mask, name, or min/max)
 }
 

@@ -801,6 +801,16 @@ const nl: Translation = {
   SYS_HOME: 'Thuis', // draft, please review
   SYS_HOME_HELP: 'Een snel overzicht - sleep kaarttitels om te herschikken. Al het andere vind je in het menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Slepen om te ordenen', // draft, please review
+  SYS_TILE_COLLAPSE: 'Inklappen', // draft, please review
+  SYS_TILE_EXPAND: 'Uitklappen', // draft, please review
+  SYS_CONFIRM_TITLE: 'Verwarmingsinstelling wijzigen?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Dit wordt direct naar uw verwarming gestuurd.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Instelling', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Wijziging', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'Niet meer vragen in deze browser', // draft, please review
+  SYS_CONFIRM_SEND: 'Versturen', // draft, please review
+  SYS_CONFIRM_HELP: 'Knoppen op Home vragen eerst voordat ze uw verwarming wijzigen. Als u dat hebt uitgezet, zet het hier weer aan.', // draft, please review
+  SYS_CONFIRM_RESET: 'Weer vragen voor wijzigingen', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bewerken', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Klaar', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Tik op het Dashboard-startscherm op Layout bewerken en gebruik de pijlen om te ordenen (of sleep een titel op desktop). Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', // draft, please review

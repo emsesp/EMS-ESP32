@@ -801,6 +801,16 @@ const de: Translation = {
   SYS_HOME: 'Zuhause', // draft, please review
   SYS_HOME_HELP: 'Kurzer Überblick - Karten über den Titel verschieben. Alles andere findest du im Menü.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Zum Sortieren ziehen', // draft, please review
+  SYS_TILE_COLLAPSE: 'Einklappen', // draft, please review
+  SYS_TILE_EXPAND: 'Ausklappen', // draft, please review
+  SYS_CONFIRM_TITLE: 'Heizungseinstellung ändern?', // draft, please review
+  SYS_CONFIRM_TEXT: 'Dies wird sofort an Ihre Heizung gesendet.', // draft, please review
+  SYS_CONFIRM_SETTING: 'Einstellung', // draft, please review
+  SYS_CONFIRM_CHANGE: 'Änderung', // draft, please review
+  SYS_CONFIRM_NO_ASK: 'In diesem Browser nicht mehr fragen', // draft, please review
+  SYS_CONFIRM_SEND: 'Senden', // draft, please review
+  SYS_CONFIRM_HELP: 'Schaltflächen auf der Startseite fragen nach, bevor sie Ihre Heizung ändern. Wenn Sie das abgeschaltet haben, können Sie es hier wieder einschalten.', // draft, please review
+  SYS_CONFIRM_RESET: 'Wieder vor Änderungen fragen', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bearbeiten', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Fertig', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Auf der Dashboard-Startseite auf Layout bearbeiten tippen und mit den Pfeilen sortieren (oder Titel auf dem Desktop ziehen). Markierte Favoriten erscheinen auch in ihrer Karte. Nur in diesem Browser gespeichert.', // draft, please review
