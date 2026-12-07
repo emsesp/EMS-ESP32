@@ -38,12 +38,20 @@ class WebLogService : public uuid::log::Handler {
     void   start();
     size_t num_log_messages() const;
 
-    // errors and warnings logged since boot, only counted while the log level shows them
+    // errors and warnings logged since boot, only counted while the log level shows them.
+    // The log buffer keeps only the last messages, so the newest error and warning are kept apart
     uint32_t num_errors() const {
         return num_errors_;
     }
     uint32_t num_warnings() const {
         return num_warnings_;
+    }
+    // newest error / warning since boot: its text and how long ago (seconds); false if there was none
+    bool last_error(JsonObject out) const {
+        return last_to_json(last_error_, out);
+    }
+    bool last_warning(JsonObject out) const {
+        return last_to_json(last_warning_, out);
     }
     void loop();
     void show(Shell & shell);
@@ -78,6 +86,15 @@ class WebLogService : public uuid::log::Handler {
         stringPSRAM      text_;
     };
 
+    struct LastMessage {
+        uint64_t    uptime_ms = 0;
+        std::string text;
+        bool        set = false;
+    };
+    static constexpr size_t LAST_MESSAGE_LEN = 120; // enough for the status tile and its tooltip
+
+    static bool last_to_json(const LastMessage & m, JsonObject out);
+
     void transmit(const QueuedLogMessage & message);
     void getSetValues(AsyncWebServerRequest * request, JsonVariant json);
 
@@ -90,6 +107,8 @@ class WebLogService : public uuid::log::Handler {
     unsigned long    log_message_id_tail_  = 0;                                   // last event shown on the screen after fetch
     uint32_t         num_errors_           = 0;
     uint32_t         num_warnings_         = 0;
+    LastMessage      last_error_;
+    LastMessage      last_warning_;
     bool             compact_              = true;
     uuid::log::Level level_                = uuid::log::Level::INFO;
 

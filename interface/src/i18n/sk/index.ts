@@ -379,6 +379,8 @@ const sk: Translation = {
   STATUS_RUNNING: 'EMS-ESP beží',
   NUM_ERRORS: '{num} {{chýb|chyba|chyby|chyby|chýb|chýb}}',
   NUM_WARNINGS: '{num} upozorneni{{í|e|a|a|í|í}}',
+  LOG_SINCE_START: 'Od reštartu:', // draft, please review
+  LOG_LATEST: 'Naposledy {time}: {text}', // draft, please review
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} spotrebované', // DeepL
   MAX_BLOCK: 'Maximálny blok {num} KB', // DeepL
