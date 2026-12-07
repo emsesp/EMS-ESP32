@@ -17,5 +17,5 @@
   background: var(--error);
 }
 .dot.off {
-  background: #616161;
+  background: var(--off);
 }
