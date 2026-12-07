@@ -70,14 +70,14 @@ void WebLogService::start() {
     }
 }
 
-bool WebLogService::last_to_json(const LastMessage & m, JsonObject out) {
+void WebLogService::last_to_json(const LastMessage & m, JsonObject root, const char * key) {
     if (!m.set) {
-        return false;
+        return;
     }
+    JsonObject     out = root[key].to<JsonObject>();
     const uint64_t now = uuid::get_uptime_ms();
     out["age"]         = (uint32_t)((now > m.uptime_ms ? now - m.uptime_ms : 0) / 1000);
-    out["text"]        = m.text;
-    return true;
+    out["text"]        = static_cast<const char *>(m.text); // a char array would be stored as a literal: by pointer, full length
 }
 
 size_t WebLogService::num_log_messages() const {
@@ -98,7 +98,13 @@ void WebLogService::operator<<(std::shared_ptr<uuid::log::Message> message) {
         LastMessage & last = err ? last_error_ : last_warning_;
         ++(err ? num_errors_ : num_warnings_);
         last.uptime_ms = message->uptime_ms;
-        last.text.assign(message->text, 0, LAST_MESSAGE_LEN);
+        size_t len = std::min(message->text.size(), LAST_MESSAGE_LEN);
+        // don't cut a multi-byte UTF-8 character in half
+        while (len > 0 && len < message->text.size() && (static_cast<uint8_t>(message->text[len]) & 0xC0) == 0x80) {
+            --len;
+        }
+        memcpy(last.text, message->text.data(), len);
+        last.text[len] = '\0';
         last.set = true;
     }
 
