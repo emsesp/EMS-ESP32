@@ -89,6 +89,8 @@ class Ventilation : public EMSdevice {
     uint8_t  outFreshHumidity_     = EMS_VALUE_UINT8_NOTSET;  // relative humidity outdoor air in % (0x583)
     uint8_t  inFreshHumidity_      = EMS_VALUE_UINT8_NOTSET;  // relative humidity supply air in % (0x583)
     uint8_t  outExHumidity_        = EMS_VALUE_UINT8_NOTSET;  // relative humidity exhaust air in % (0x583)
+    uint8_t  inExHumidity_         = EMS_VALUE_UINT8_NOTSET;  // relative humidity extract air, unit's own sensor, in % (0x583)
+    uint16_t inExAirQuality_       = EMS_VALUE_UINT16_NOTSET; // air quality extract air, unit's own sensor, in ppm (0x583)
     uint16_t ventPower_            = EMS_VALUE_UINT16_NOTSET; // electrical power total in W (0x58F)
     uint16_t ventFanPower_         = EMS_VALUE_UINT16_NOTSET; // electrical power fans in W (0x58F)
     uint16_t heatRecoveryPower_    = EMS_VALUE_UINT16_NOTSET; // heat recovery power in W (0x58F)

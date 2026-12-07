@@ -207,6 +207,8 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &outFreshHumidity_, DeviceValueType::UINT8, FL_(outFreshHumidity), DeviceValueUOM::PERCENT);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &inFreshHumidity_, DeviceValueType::UINT8, FL_(inFreshHumidity), DeviceValueUOM::PERCENT);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &outExHumidity_, DeviceValueType::UINT8, FL_(outExHumidity), DeviceValueUOM::PERCENT);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &inExHumidity_, DeviceValueType::UINT8, FL_(inExHumidity), DeviceValueUOM::PERCENT);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &inExAirQuality_, DeviceValueType::UINT16, FL_(inExAirQuality), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventPower_, DeviceValueType::UINT16, FL_(ventPower), DeviceValueUOM::W);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventFanPower_, DeviceValueType::UINT16, FL_(ventFanPower), DeviceValueUOM::W);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &heatRecoveryPower_, DeviceValueType::UINT16, FL_(heatRecoveryPower), DeviceValueUOM::W);
@@ -256,7 +258,10 @@ void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> &
     has_update(telegram, ventInRpm_, 17); // Zuluft rpm
     // airflow in m³/h and relative humidity in %, inferred from a Bosch Vent 5000 C (V5001C 260, variant A):
     // airflow follows the fan level, the humidities match the dew point of the outdoor air (Magnus formula).
-    // Offset 40 (extract air humidity) equals airhumidity from 0x5D9 and is not registered again.
+    // Offsets 40 (humidity, same as offset 9) and 10 (air quality) are the unit's own extract air sensor: they match the
+    // K 40 RF API values internalHumidity and internalAirQuality. airhumidity and airquality from 0x5D9 match the API's
+    // maxRelativeHumidity and maxIndoorAirQuality instead, the highest value of all sensors that the demand control follows
+    // (installer manual). Without external sensors (CS/VS-R, CR 10 H) both are almost equal; with them they are untested.
     // Open question: on a V5001C the fans and their sensors keep their place and swap roles with the installation
     // variant (A/B). Speeds (2/17), airflows and humidities match the controller display by function on variant A, but
     // the controller may convert them itself. Whether the bus reports by function or by position needs a variant B unit.
@@ -265,6 +270,8 @@ void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> &
     has_update(telegram, outFreshHumidity_, 37); // Außenluft %
     has_update(telegram, inFreshHumidity_, 38);  // Zuluft %
     has_update(telegram, outExHumidity_, 39);    // Fortluft %
+    has_update(telegram, inExHumidity_, 40);     // Abluft %, unit's sensor
+    has_update(telegram, inExAirQuality_, 10);   // Abluft ppm, unit's sensor
 }
 
 // message 0x585, 26 bytes: offsets 0/1 are exhaust/supply fan percentages
@@ -321,6 +328,7 @@ void Ventilation::process_OperatingTimeMessage(const std::shared_ptr<const Teleg
 }
 
 // message 0x05D9, data: 03 9C FF
+// highest air quality and humidity of all sensors, used by the demand control (K 40 RF API maxIndoorAirQuality/maxRelativeHumidity)
 void Ventilation::process_VOCMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, voc_, 0);
     has_update(telegram, humidity_, 2);
