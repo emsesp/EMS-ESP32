@@ -1472,3 +1472,5 @@ hpdefrostpossible
 centi
 EMSH
 rollup
+noask
+noconfirm
