@@ -16,7 +16,7 @@ import type { IconName, StatusState } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { faultSummary, useFaultCards } from './Faults';
+import { activeFaultText, faultSummary, useFaultCards } from './Faults';
 import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
 import { findItem, rangeOf, str } from './model';
@@ -592,16 +592,28 @@ const formatMaintenanceLabel = (label: string, locale: string): string =>
     ? (label[0]?.toLocaleUpperCase(locale) ?? '') + label.slice(1)
     : label;
 
+// options of the boiler's `reset` command (enum_reset in the firmware). A gas boiler clears its active
+// fault with "error" (0x05 offset 0). On a heat pump H-warnings clear with "hp error" (0x05 offset 50,
+// as the HPC400 does) and locking alarms (e.g. 5141) with "message" (0x05 offset 8), so both are sent
+const RESET_ERROR = 2;
+const RESET_MESSAGE = 4;
+const RESET_HP_ERROR = 5;
+
 export const NotesTile = ({
   items,
   pinned,
-  drag
+  drag,
+  onReload
 }: {
   items: readonly SysItem[];
   pinned?: ReactNode;
   drag?: TileDrag | undefined;
+  onReload?: (() => Promise<void>) | undefined;
 }) => {
   const { LL, locale } = useI18nContext();
+  const { me } = useContext(AuthenticatedContext);
+  const [resetting, setResetting] = useState(false);
+  const { ask, dialog } = useConfirmWrite();
   const { cards } = useFaultCards(items);
   const f = (key: string) => findItem(items, key);
   const maintenance = ['boiler:maintenance', 'boiler:maintenancetime'].map((k) =>
@@ -609,78 +621,134 @@ export const NotesTile = ({
   );
   const last = faultSummary(cards, items);
   // with fault data but no active fault, keep the place of the highlighted fault and say so,
-  // so a finished "last fault" below is not read as an active one
-  const hasFaultData = !!(f('boiler:lastcode') || f('thermostat:lastcode'));
-  return (
-    <Tile
-      icon="build"
-      title={LL.SYS_NOTES()}
-      sub={LL.SYS_NOTES_SUB()}
-      summary={
-        last ? (
-          <Status state={last.entry?.severity === 'error' ? 'err' : 'warn'}>
-            {last.code}
-            {last.add ? `(${last.add})` : ''}
-          </Status>
-        ) : (
-          hasFaultData && <Status state="ok">{LL.SYS_NO_ACTIVE_FAULTS()}</Status>
-        )
+  // so a finished "last fault" below is not read as an active one. An active errorcode that
+  // isn't in the history yet has no card, so it must not be reported as "no active faults"
+  const noActiveFault =
+    !last &&
+    !!(f('boiler:lastcode') || f('thermostat:lastcode')) &&
+    activeFaultText(items) === null;
+  // only the boiler / heat pump fault can be reset, a controller fault (thermostat) has no reset command
+  const resetItem = f('boiler:reset');
+  const canReset = me.admin && last?.kind === 'last' && !!resetItem?.dv.c;
+  const heatPump = !!(
+    f('boiler:hpcompon') ??
+    f('boiler:hpactivity') ??
+    f('boiler:hpcompspd')
+  );
+  const resetOptions = heatPump ? [RESET_HP_ERROR, RESET_MESSAGE] : [RESET_ERROR];
+  const lastText = last ? `${last.code}${last.add ? `(${last.add})` : ''}` : '';
+
+  const resetFault = async () => {
+    if (!resetItem?.dv.c) return;
+    setResetting(true);
+    try {
+      for (const v of resetOptions) {
+        await writeDeviceValue({ id: resetItem.devId, c: resetItem.dv.c, v });
       }
-      link={{ to: '/dashboard/service', label: LL.SYS_SERVICE() }}
-      pinned={pinned}
-      drag={drag}
-    >
-      {!last && hasFaultData && (
-        <div className="sys-note sys-note-ok">
-          <strong>--</strong>
-          <div className="t">{LL.SYS_NO_ACTIVE_FAULTS()}</div>
-        </div>
-      )}
-      {last && (
-        <div className="sys-note">
-          <strong>
-            {last.code}
-            {last.add ? `(${last.add})` : ''}
-          </strong>{' '}
-          {last.entry && (
-            <Tag kind={last.entry.severity === 'error' ? 'err' : 'warn'}>
-              {last.entry.severity === 'info'
-                ? LL.SYS_SEV_INFO()
-                : last.entry.severity === 'service'
-                  ? LL.SYS_SEV_SERVICE()
-                  : last.entry.severity === 'error'
-                    ? LL.SYS_SEV_ERROR()
-                    : last.entry.severity === 'warn'
-                      ? LL.SYS_SEV_WARN()
-                      : LL.SYS_SEV_UNKNOWN()}
-            </Tag>
-          )}
-          <div className="t">
-            {last.entry
-              ? last.entry.title
-              : last.state === 'unknown'
-                ? LL.SYS_FAULT_UNKNOWN()
-                : last.state === 'nopack'
-                  ? LL.SYS_FAULT_PACK_SHORT()
-                  : ''}
+      toast.success(LL.SYS_FAULT_RESET_SENT());
+      await onReload?.();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setResetting(false);
+    }
+  };
+
+  return (
+    <>
+      <Tile
+        icon="build"
+        title={LL.SYS_NOTES()}
+        sub={LL.SYS_NOTES_SUB()}
+        summary={
+          last ? (
+            <Status state={last.entry?.severity === 'error' ? 'err' : 'warn'}>
+              {last.code}
+              {last.add ? `(${last.add})` : ''}
+            </Status>
+          ) : (
+            noActiveFault && <Status state="ok">{LL.SYS_NO_ACTIVE_FAULTS()}</Status>
+          )
+        }
+        link={{ to: '/dashboard/service', label: LL.SYS_SERVICE() }}
+        pinned={pinned}
+        drag={drag}
+      >
+        {noActiveFault && (
+          <div className="sys-note sys-note-ok">
+            <strong>--</strong>
+            <div className="t">{LL.SYS_NO_ACTIVE_FAULTS()}</div>
           </div>
+        )}
+        {last && (
+          <div className="sys-note">
+            <strong>
+              {last.code}
+              {last.add ? `(${last.add})` : ''}
+            </strong>{' '}
+            {last.entry && (
+              <Tag kind={last.entry.severity === 'error' ? 'err' : 'warn'}>
+                {last.entry.severity === 'info'
+                  ? LL.SYS_SEV_INFO()
+                  : last.entry.severity === 'service'
+                    ? LL.SYS_SEV_SERVICE()
+                    : last.entry.severity === 'error'
+                      ? LL.SYS_SEV_ERROR()
+                      : last.entry.severity === 'warn'
+                        ? LL.SYS_SEV_WARN()
+                        : LL.SYS_SEV_UNKNOWN()}
+              </Tag>
+            )}
+            <div className="t">
+              {last.entry
+                ? last.entry.title
+                : last.state === 'unknown'
+                  ? LL.SYS_FAULT_UNKNOWN()
+                  : last.state === 'nopack'
+                    ? LL.SYS_FAULT_PACK_SHORT()
+                    : ''}
+            </div>
+            {canReset && resetItem && (
+              <Button
+                className="sys-note-action"
+                color="neutral"
+                size="sm"
+                icon="refresh"
+                disabled={resetting}
+                onClick={() =>
+                  ask({
+                    item: resetItem,
+                    setting: `${LL.SYS_LAST_FAULT()} · ${resetItem.label}`,
+                    from: lastText,
+                    to: resetOptions
+                      .map((o) => resetItem.dv.l?.[o] ?? LL.SYS_FAULT_RESET())
+                      .join(' + '),
+                    send: resetFault
+                  })
+                }
+              >
+                {LL.SYS_FAULT_RESET()}
+              </Button>
+            )}
+          </div>
+        )}
+        <div className="sys-kv">
+          <Kv label={LL.SYS_LAST_FAULT()} item={f('boiler:lastcode')} />
+          <Kv label={LL.SYS_FAULT_CTRL()} item={f('thermostat:lastcode')} />
+          <Kv label={LL.SYS_FAULT_SERVICE()} item={f('boiler:servicecode')} />
+          <Kv label={LL.SYS_MAINT_MSG()} item={f('boiler:maintenancemessage')} />
+          {maintenance.map((i) => (
+            <Kv
+              key={i?.uid}
+              label={formatMaintenanceLabel(i?.label ?? '', locale)}
+              item={i}
+            />
+          ))}
+          <Kv label={LL.SYS_NEXT_MAINT()} item={f('boiler:maintenancedate')} />
         </div>
-      )}
-      <div className="sys-kv">
-        <Kv label={LL.SYS_LAST_FAULT()} item={f('boiler:lastcode')} />
-        <Kv label={LL.SYS_FAULT_CTRL()} item={f('thermostat:lastcode')} />
-        <Kv label={LL.SYS_FAULT_SERVICE()} item={f('boiler:servicecode')} />
-        <Kv label={LL.SYS_MAINT_MSG()} item={f('boiler:maintenancemessage')} />
-        {maintenance.map((i) => (
-          <Kv
-            key={i?.uid}
-            label={formatMaintenanceLabel(i?.label ?? '', locale)}
-            item={i}
-          />
-        ))}
-        <Kv label={LL.SYS_NEXT_MAINT()} item={f('boiler:maintenancedate')} />
-      </div>
-    </Tile>
+      </Tile>
+      {dialog}
+    </>
   );
 };
 

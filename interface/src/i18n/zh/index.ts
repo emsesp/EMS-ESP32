@@ -912,6 +912,8 @@ const zh: Translation = {
   SYS_OUTDOOR_TODAY: '今日 {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: '湿度', // draft, please review
   SYS_NO_ACTIVE_FAULTS: '无活动故障', // draft, please review
+  SYS_FAULT_RESET: '复位故障', // draft, please review
+  SYS_FAULT_RESET_SENT: '复位已发送。如果原因仍然存在，故障会再次出现。', // draft, please review
   SYS_ACTIVE_FAULT: '活动故障：{code}', // draft, please review
   SYS_AWAY: '外出与假期', // draft, please review
   SYS_AWAY_SET: '我外出了', // draft, please review

@@ -912,6 +912,8 @@ const cs: Translation = {
   SYS_OUTDOOR_TODAY: 'Dnes {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Vlhkost', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Žádné aktivní poruchy', // draft, please review
+  SYS_FAULT_RESET: 'Resetovat poruchu', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Reset odeslán. Pokud příčina trvá, porucha se vrátí.', // draft, please review
   SYS_ACTIVE_FAULT: 'Aktivní porucha: {code}', // draft, please review
   SYS_AWAY: 'Nepřítomnost a svátky', // draft, please review
   SYS_AWAY_SET: 'Jsem pryč', // draft, please review

@@ -2317,6 +2317,18 @@ bool Boiler::update_lastCode(const char * code, uint16_t codeNo, uint32_t date, 
     return true;
 }
 
+// the 5-byte end of a fault record with a start date is empty while the fault persists,
+// all 0x00 (seen on Bosch) or all 0xFF (unwritten flash)
+static bool fault_end_empty(const uint8_t * end) {
+    bool zero = true;
+    bool ff   = true;
+    for (uint8_t i = 0; i < 5; i++) {
+        zero &= (end[i] == 0x00);
+        ff &= (end[i] == 0xFF);
+    }
+    return zero || ff;
+}
+
 // 0xC2, without clock in system it stores 3 bytes uptime in 11 and 16, with clock date in 10-14, and 15-19
 // date is marked with 0x80 to year-field; records are 20 bytes (offsets 0, 20, 40, ...)
 void Boiler::process_UBAErrorMessage2(const std::shared_ptr<const Telegram> & telegram) {
@@ -2373,7 +2385,7 @@ void Boiler::process_UBAErrorMessage2(const std::shared_ptr<const Telegram> & te
             // closed it while it had no clock and stored its uptime instead (as in the no-clock layout)
             uint32_t endtime = 0;
             telegram->read_value(endtime, telegram->offset + 16, 3);
-            if (telegram->message_data[15] == 0 && endtime == 0 && telegram->message_data[19] == 0) {
+            if (fault_end_empty(&telegram->message_data[15])) {
                 is_open = true;
                 snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
             } else {
@@ -2457,7 +2469,7 @@ void Boiler::process_UBAErrorMessage3(const std::shared_ptr<const Telegram> & te
             // closed it while it had no clock and stored its uptime instead (as in the no-clock layout)
             uint32_t endtime = 0;
             telegram->read_value(endtime, telegram->offset + 17, 3);
-            if (telegram->message_data[16] == 0 && endtime == 0 && telegram->message_data[20] == 0) {
+            if (fault_end_empty(&telegram->message_data[16])) {
                 is_open = true;
                 snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
             } else {

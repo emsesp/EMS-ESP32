@@ -902,6 +902,8 @@ const bg: Translation = {
   SYS_OUTDOOR_TODAY: 'Днес {min}° – {max}°',
   SYS_HUMIDITY: 'Влажност',
   SYS_NO_ACTIVE_FAULTS: 'Няма активни повреди',
+  SYS_FAULT_RESET: 'Нулиране на повредата', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Нулирането е изпратено. Ако причината още е налице, повредата ще се появи отново.', // draft, please review
   SYS_ACTIVE_FAULT: 'Активна повреда: {code}',
   SYS_AWAY: 'Отсъствие и празници',
   SYS_AWAY_SET: 'Отсъствам',

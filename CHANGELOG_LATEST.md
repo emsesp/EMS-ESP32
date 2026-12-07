@@ -78,6 +78,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - MV200 ventilation module: add read-only `operatingtime` and `filterremainingtime` in minutes, inferred from a Bosch 5000c's bus logs and controller display.
 - Dashboard home: tap a card's title to fold it into one line that still shows its main value (room or hot water temperature, flow temperature, COP, last fault). Folded cards are remembered per user in this browser
 - Dashboard home: buttons that change the heating system straight away (hot water mode, one-time charge, stopping a temporary override, I am away) first ask for confirmation, showing the device, the setting and the old and new value. "Don't ask again" turns this off for the user in this browser, and User Profile can turn it back on
+- Dashboard home: the Notes tile has a "Reset fault" button while a boiler or heat pump fault is active (admins only, asks for confirmation). It sends `boiler/reset hp_error` and `boiler/reset message` on heat pumps (H-warnings and locking alarms) and `boiler/reset error` on gas boilers. A fault whose cause is still there comes back. Controller faults (thermostat) have no reset [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
 
 
 ## Fixed

@@ -912,6 +912,8 @@ const tr: Translation = {
   SYS_OUTDOOR_TODAY: 'Bugün {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Nem', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Aktif arıza yok', // draft, please review
+  SYS_FAULT_RESET: 'Arızayı sıfırla', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Sıfırlama gönderildi. Neden hâlâ varsa arıza geri gelir.', // draft, please review
   SYS_ACTIVE_FAULT: 'Aktif arıza: {code}', // draft, please review
   SYS_AWAY: 'Uzakta ve tatiller', // draft, please review
   SYS_AWAY_SET: 'Ben uzaktayım', // draft, please review

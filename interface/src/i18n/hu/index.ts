@@ -912,6 +912,8 @@ const hu: Translation = {
   SYS_OUTDOOR_TODAY: 'Ma {min}° – {max}°', // draft, please review
   SYS_HUMIDITY: 'Páratartalom', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Nincs aktív hiba', // draft, please review
+  SYS_FAULT_RESET: 'Hiba törlése', // draft, please review
+  SYS_FAULT_RESET_SENT: 'Törlés elküldve. Ha az ok továbbra is fennáll, a hiba visszatér.', // draft, please review
   SYS_ACTIVE_FAULT: 'Aktív hiba: {code}', // draft, please review
   SYS_AWAY: 'Távollét és ünnepnapok', // draft, please review
   SYS_AWAY_SET: 'Távol vagyok', // draft, please review

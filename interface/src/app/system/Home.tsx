@@ -321,6 +321,7 @@ const Home = ({
             items={items}
             pinned={pin(favsFor(favs, (i) => i.menu === 'service', NOTES_EXCLUDE))}
             drag={drag}
+            onReload={onReload}
           />
         );
       default: {
