@@ -154,6 +154,32 @@ const fmtYmd = (ymd: number, period: HistPeriod, locale: string): string => {
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 };
 
+/**
+ * Short axis label for a crowded chart: the day of the month, or the month
+ * (with a 2-digit year on the first bar and in January).
+ */
+const shortYmd = (
+  ymd: number,
+  period: HistPeriod,
+  locale: string,
+  first: boolean
+): string => {
+  const y = Math.floor(ymd / 10000);
+  const m = Math.floor((ymd % 10000) / 100);
+  if (y < 2000 || m < 1 || m > 12) return String(ymd);
+  if (period === 'day') return String(ymd % 100);
+  if (period === 'month') {
+    const mon = new Date(y, m - 1, 1)
+      .toLocaleDateString(locale, { month: 'short' })
+      .replace(/\.$/, '');
+    return first || m === 1 ? `${mon} ${String(y % 100).padStart(2, '0')}` : mon;
+  }
+  return String(y);
+};
+
+/** More bars than this get the short axis labels. */
+const MAX_LONG_LABELS = 6;
+
 /** The calendar day after a YYYYMMDD. */
 const nextYmd = (ymd: number): number => {
   const d = new Date(
@@ -174,6 +200,10 @@ interface Slice {
 interface HistBar {
   key: string;
   label: string;
+  /** label for a crowded chart */
+  short: string;
+  /** the running day (Today) or month */
+  running?: boolean;
   compr: number;
   boost: number;
   env: number;
@@ -183,7 +213,7 @@ interface HistBar {
   cop?: number | undefined;
   /** bar spans more than one calendar day (power cut / reboot across midnight) */
   gap?: boolean;
-  /** full date range for the tooltip of a gap bar */
+  /** full date range for the tooltip of a gap bar, or of a month recorded only in part */
   title?: string | undefined;
   /** stored day (not Today), so an admin can hide it */
   ymd?: number | undefined;
@@ -268,7 +298,7 @@ const Donut = ({
   let offset = 0;
   return (
     <div className="sys-donut">
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden>
+      <svg viewBox={`0 0 ${size} ${size}`} width="100%" height="100%" aria-hidden>
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -299,7 +329,7 @@ const Donut = ({
           })}
       </svg>
       <div className="sys-donut-centre">
-        <strong>{centre}</strong>
+        <strong className={centre.length > 4 ? 'long' : undefined}>{centre}</strong>
         <span>{centreCap}</span>
       </div>
     </div>
@@ -329,15 +359,21 @@ const pointToBar = (
       : typeof pt.d === 'number'
         ? fmtYmd(pt.d, period, locale)
         : String(pt.i ?? idx + 1);
+  const shortBase =
+    typeof pt.d === 'number' ? shortYmd(pt.d, period, locale, idx === 0) : base;
   // multi-day bar: short "+" marker on the narrow axis, full range in the tooltip.
   // The bar starts the day after the previous sample (p) and ends on d.
+  // A month recorded only in part (history started mid-month) shows its days.
   let title: string | undefined;
-  if (gap && typeof pt.p === 'number' && typeof pt.d === 'number') {
-    title = `${fmtYmd(nextYmd(pt.p), period, locale)}–${fmtYmd(pt.d, period, locale)}`;
+  if ((gap || pt.s) && typeof pt.p === 'number' && typeof pt.d === 'number') {
+    const unit = pt.s ? 'day' : period;
+    title = `${fmtYmd(nextYmd(pt.p), unit, locale)}–${fmtYmd(pt.d, unit, locale)}`;
   }
   return {
     key: pt.t === 'today' ? 'today' : String(pt.d ?? pt.i ?? idx),
     label: gap ? `${base}+` : base,
+    short: gap ? `${shortBase}+` : shortBase,
+    running: !!pt.t,
     compr,
     boost,
     env,
@@ -390,6 +426,7 @@ const yearBarsFromMonths = (
       return {
         key: String(a.y),
         label: String(a.y),
+        short: String(a.y),
         compr: a.compr,
         boost: a.boost,
         env: a.env,
@@ -439,7 +476,7 @@ const HistoryChart = ({
     return mapped;
   }, [points, slots, gas, period, locale, todayLabel]);
 
-  // rolling CoP over completed days (exclude "today") when viewing days
+  // rolling CoP over completed days (exclude "today") when viewing days, else over all bars shown
   const periodCop = useMemo(() => {
     if (gas) return undefined;
     const completed = bars.filter((b) => b.key !== 'today');
@@ -449,7 +486,7 @@ const HistoryChart = ({
       const heat = week.reduce((s, b) => s + b.heat, 0);
       return reliableCop(elec, heat);
     }
-    if (period === 'month' && completed.length > 0) {
+    if (completed.length > 0) {
       const elec = completed.reduce((s, b) => s + b.elec, 0);
       const heat = completed.reduce((s, b) => s + b.heat, 0);
       return reliableCop(elec, heat);
@@ -464,6 +501,9 @@ const HistoryChart = ({
   const barW = Math.max(4, Math.min(18, (280 - gap * (n - 1)) / n));
   const width = n * barW + (n - 1) * gap;
   const showCops = bars.some((b) => b.cop !== undefined);
+  // each label is as wide as its bar, since the chart is stretched to the card width
+  const colW = `${(barW / width) * 100}%`;
+  const compact = bars.length > MAX_LONG_LABELS;
 
   return (
     <div className="sys-energy-hist-chart" role="img" aria-hidden>
@@ -539,10 +579,15 @@ const HistoryChart = ({
         {bars.map((b) => (
           <span
             key={b.key}
-            style={{ width: barW, flex: `0 0 ${barW}px` }}
-            title={b.excluded ? `${b.label}: ${hiddenLabel}` : b.title}
+            className={compact && b.running ? 'running' : undefined}
+            style={{ flex: `0 1 ${colW}` }}
+            title={
+              b.excluded
+                ? `${b.label}: ${hiddenLabel}`
+                : (b.title ?? (compact ? b.label : undefined))
+            }
           >
-            {b.label}
+            {compact ? b.short : b.label}
           </span>
         ))}
       </div>
@@ -551,6 +596,7 @@ const HistoryChart = ({
           {bars.map((b) => (
             <span
               key={b.key}
+              style={{ flex: `0 1 ${colW}` }}
               title={b.cop !== undefined ? `COP ${fmtCop(b.cop, locale)}` : ''}
             >
               {b.cop !== undefined ? fmtCop(b.cop, locale) : ''}
@@ -558,12 +604,7 @@ const HistoryChart = ({
           ))}
         </div>
       )}
-      {periodCop !== undefined && period === 'day' && (
-        <p className="sys-energy-hist-summary">
-          {weekCopLabel(fmtCop(periodCop, locale))}
-        </p>
-      )}
-      {periodCop !== undefined && period === 'month' && (
+      {periodCop !== undefined && (
         <p className="sys-energy-hist-summary">
           {weekCopLabel(fmtCop(periodCop, locale))}
         </p>

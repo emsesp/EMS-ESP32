@@ -8,6 +8,8 @@ The history is a fixed-size file on the gateway (`/energy_history.bin`, about 32
 
 Each day stores the cumulative value of 18 counters (in 0.01 kWh). A bar is the difference between two stored days, so the history keeps working when the gateway is off for a while: the bar after a gap covers all missed days and is marked with `g`.
 
+The first reading is stored right away as the end of the day before, so Today keeps counting across a restart, and the first day bar covers the part of the day after the history started. A month is stored at the first midnight of the next month. Until then the month view shows the running month, from the last stored month (or the start of the history) to the live counters.
+
 | Slot | Counter (device / entity) | Notes |
 | --- | --- | --- |
 | `compr_total` | boiler `nrgconscomptotal` | heat pump module: `elheat` + `dhw/eldhw` |
@@ -72,8 +74,9 @@ The Web UI reads the same data from `GET /rest/energyHistory?period=day|month|ye
 | `points[].v` | kWh per slot for that bar |
 | `points[].cop` | supplied heat divided by compressor and booster electricity, when there was electricity use |
 | `points[].g` | the bar covers more than one day (days were missed), or a month bar isn't exactly one calendar month |
+| `points[].s` | month bar that starts mid-month, because the history started then (month view only) |
 | `points[].x` | the day is hidden, see below; its values are 0 |
-| `points[].t` | `today` for the running day since the last midnight (day view only) |
+| `points[].t` | `today` for the running day since the last midnight (day view), `month` for the running month (month view); these bars end at the live counters |
 
 ## Hiding a day
 

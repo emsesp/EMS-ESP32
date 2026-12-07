@@ -215,6 +215,7 @@ export const deleteFaultPack = (data: { brand: string; lang: string }) =>
 export type EnergyHistoryPeriod = 'day' | 'month' | 'year';
 export interface EnergyHistoryPoint {
   i?: number;
+  /** 'today' (day view) or 'month' (running month): open bar up to the live counters */
   t?: string;
   /** YYYYMMDD of the completed day (or today) */
   d?: number;
@@ -222,6 +223,8 @@ export interface EnergyHistoryPoint {
   p?: number;
   /** true when the bar spans more than one calendar day */
   g?: boolean;
+  /** month bar that starts mid-month, where the history begins */
+  s?: boolean;
   /** day hidden by an admin (values are 0) */
   x?: boolean;
   v: number[];

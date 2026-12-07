@@ -141,16 +141,10 @@ void EnergyHistory::start() {
         memset(&baseline_, 0, sizeof(baseline_));
     }
 
-    // baseline is only persisted as the last day sample; if we have the flag but no days yet, refresh from live counters
+    // the baseline is persisted as the last day sample. A file with the flag but no stored day comes from a build
+    // that kept the first baseline in RAM only: take it again, take_snapshot() then stores it in the day ring
     if (header_.has_baseline && header_.day_count == 0) {
-        // no fallback: baseline_ is zero-filled here, so a counter missing now must stay MISSING
-        Sample now{};
-        if (read_counters(now, nullptr)) {
-            now.ymd   = baseline_.ymd;
-            baseline_ = now;
-        } else {
-            header_.has_baseline = 0;
-        }
+        header_.has_baseline = 0;
     }
 
     if (clock_ok()) {
@@ -556,6 +550,11 @@ void EnergyHistory::take_snapshot(bool from_midnight) {
         header_.has_baseline = 1;
         // also park baseline as the "current" end so a forced snapshot after install is consistent
         if (!from_midnight) {
+            // the first baseline goes into the day ring as the end of yesterday, so Today survives
+            // a restart before the first midnight and the running month has a start
+            if (header_.day_count == 0) {
+                store_day(now, ymd_yesterday());
+            }
             save_header();
             eh_log().info("Energy history baseline taken");
             return;
@@ -575,30 +574,36 @@ void EnergyHistory::append_day(const Sample & end_of_day) {
     if (!completed) {
         completed = ymd_today();
     }
-
-    Sample stored = end_of_day;
-    stored.ymd    = completed;
-
-    if (!write_day(header_.day_head, stored)) {
-        eh_log().warning("Energy history day write failed");
+    if (!store_day(end_of_day, completed)) {
         return;
     }
+    Sample stored = end_of_day;
+    stored.ymd    = completed;
+    maybe_rollup_month(completed, stored);
+    eh_log().info("Energy history day %u stored (%u days kept)", completed, header_.day_count);
+}
 
+// write a sample as the end of day ymd into the next day slot
+bool EnergyHistory::store_day(const Sample & s, uint32_t ymd) {
+    Sample stored = s;
+    stored.ymd    = ymd;
+    if (!write_day(header_.day_head, stored)) {
+        eh_log().warning("Energy history day write failed");
+        return false;
+    }
     header_.day_head = (header_.day_head + 1) % N_DAYS;
     if (header_.day_count < N_DAYS) {
         header_.day_count++;
     }
-    header_.last_ymd = completed;
-    maybe_rollup_month(completed, stored);
-    eh_log().info("Energy history day %u stored (%u days kept)", completed, header_.day_count);
+    header_.last_ymd = ymd;
+    return true;
 }
 
 void EnergyHistory::maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day) {
     const uint32_t completed_ym = completed_ymd / 100u;
     const uint32_t today_ym     = ym_today();
     if (header_.last_ym == 0) {
-        header_.last_ym = completed_ym;
-        return;
+        header_.last_ym = completed_ym; // no return: a history started on the last day of a month still closes it
     }
     // roll up on the night of the 1st (today's month ≠ the day that just ended),
     // not on the 2nd - otherwise each month runs 2nd–1st
@@ -685,7 +690,9 @@ void EnergyHistory::emit_delta_point(JsonObject pt, const Sample & prev, const S
         pt["p"] = prev_ymd; // previous sample's date - UI can spot multi-day gaps
     }
     const int span = ymd_day_diff(prev_ymd, cur_ymd);
-    if (daily ? span > 1 : month_gap(prev_ymd, cur_ymd)) {
+    if (!daily && prev_ymd && prev_ymd / 100u == cur_ymd / 100u) {
+        pt["s"] = true; // month bar starts mid-month, where the history begins
+    } else if (daily ? span > 1 : month_gap(prev_ymd, cur_ymd)) {
         pt["g"] = true; // bar covers more than one calendar day / month
     }
     if (cur.ymd & EXCLUDED) {
@@ -913,20 +920,10 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
     };
 
     if (!strcmp(p, "month")) {
-        if (header_.month_count < 2) {
-            return true;
-        }
-        // how many completed month bars (deltas) to return
-        uint16_t bars = header_.month_count - 1;
-        if (max_points > 0 && max_points < bars) {
-            bars = max_points;
-        }
-        const uint16_t skip = (header_.month_count - 1) - bars; // skip oldest deltas
-
         // month samples are cumulative, so days the user excluded are subtracted from their month
         std::vector<Excluded> excluded;
         collect_excluded(excluded);
-        auto emit_month = [&](const Sample & prev, const Sample & cur, uint16_t n) {
+        auto emit_month = [&](const Sample & prev, const Sample & cur, int n) {
             uint32_t       minus[N_COUNTERS] = {};
             const uint32_t from              = ymd_of(prev.ymd);
             const uint32_t to                = ymd_of(cur.ymd);
@@ -937,46 +934,89 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
                     }
                 }
             }
-            emit_delta_point(points.add<JsonObject>(), prev, cur, (int)n, false, excluded.empty() ? nullptr : minus);
+            JsonObject pt = points.add<JsonObject>();
+            emit_delta_point(pt, prev, cur, n, false, excluded.empty() ? nullptr : minus);
+            return pt;
         };
 
+        // oldest stored day: start of the first, partly recorded month, and of the running month until a month closes
+        Sample first{};
+        bool   have_first = header_.day_count > 0 && read_day((header_.day_head + N_DAYS - header_.day_count) % N_DAYS, first);
+        first.ymd         = ymd_of(first.ymd);
+        have_first        = have_first && first.ymd;
+        Sample m_first{};
+        Sample m_last{};
+        if (header_.month_count > 0) {
+            read_month((header_.month_head + N_MONTHS - header_.month_count) % N_MONTHS, m_first);
+            read_month((header_.month_head + N_MONTHS - 1) % N_MONTHS, m_last);
+        }
+        // the month the history started in, up to its first month sample
+        const bool lead = have_first && header_.month_count > 0 && first.ymd < ymd_of(m_first.ymd) && first.ymd / 100u == ymd_of(m_first.ymd) / 100u;
+
+        // how many completed month bars (deltas) to return
+        const uint16_t completed = (lead ? 1 : 0) + (header_.month_count > 1 ? header_.month_count - 1 : 0);
+        uint16_t       bars      = completed;
+        if (max_points > 0 && max_points < bars) {
+            bars = max_points;
+        }
+        uint16_t skip = completed - bars; // skip oldest deltas
+        if (lead) {
+            if (skip == 0) {
+                emit_month(first, m_first, 0);
+            } else {
+                skip--;
+            }
+        }
+
+        if (header_.month_count > 1) {
 #ifndef EMSESP_STANDALONE
-        File f = LittleFS.open(FILE_PATH, "r");
-        if (!f) {
-            return true;
-        }
-        Sample prev{}, cur{};
-        for (uint16_t n = 1; n < header_.month_count; n++) {
-            if (n <= skip) {
-                continue;
+            File f = LittleFS.open(FILE_PATH, "r");
+            if (!f) {
+                return true;
             }
-            uint16_t idx_prev = (header_.month_head + N_MONTHS - header_.month_count + (n - 1)) % N_MONTHS;
-            uint16_t idx_cur  = (header_.month_head + N_MONTHS - header_.month_count + n) % N_MONTHS;
-            f.seek(MONTH_OFF + idx_prev * SAMPLE_SIZE);
-            if (f.read((uint8_t *)&prev, SAMPLE_SIZE) != SAMPLE_SIZE) {
-                continue;
+            Sample prev{}, cur{};
+            for (uint16_t n = 1; n < header_.month_count; n++) {
+                if (n <= skip) {
+                    continue;
+                }
+                uint16_t idx_prev = (header_.month_head + N_MONTHS - header_.month_count + (n - 1)) % N_MONTHS;
+                uint16_t idx_cur  = (header_.month_head + N_MONTHS - header_.month_count + n) % N_MONTHS;
+                f.seek(MONTH_OFF + idx_prev * SAMPLE_SIZE);
+                if (f.read((uint8_t *)&prev, SAMPLE_SIZE) != SAMPLE_SIZE) {
+                    continue;
+                }
+                f.seek(MONTH_OFF + idx_cur * SAMPLE_SIZE);
+                if (f.read((uint8_t *)&cur, SAMPLE_SIZE) != SAMPLE_SIZE) {
+                    continue;
+                }
+                emit_month(prev, cur, n);
             }
-            f.seek(MONTH_OFF + idx_cur * SAMPLE_SIZE);
-            if (f.read((uint8_t *)&cur, SAMPLE_SIZE) != SAMPLE_SIZE) {
-                continue;
-            }
-            emit_month(prev, cur, n);
-        }
-        f.close();
+            f.close();
 #else
-        Sample prev{}, cur{};
-        for (uint16_t n = 1; n < header_.month_count; n++) {
-            if (n <= skip) {
-                continue;
+            Sample prev{}, cur{};
+            for (uint16_t n = 1; n < header_.month_count; n++) {
+                if (n <= skip) {
+                    continue;
+                }
+                uint16_t idx_prev = (header_.month_head + N_MONTHS - header_.month_count + (n - 1)) % N_MONTHS;
+                uint16_t idx_cur  = (header_.month_head + N_MONTHS - header_.month_count + n) % N_MONTHS;
+                if (!read_month(idx_prev, prev) || !read_month(idx_cur, cur)) {
+                    continue;
+                }
+                emit_month(prev, cur, n);
             }
-            uint16_t idx_prev = (header_.month_head + N_MONTHS - header_.month_count + (n - 1)) % N_MONTHS;
-            uint16_t idx_cur  = (header_.month_head + N_MONTHS - header_.month_count + n) % N_MONTHS;
-            if (!read_month(idx_prev, prev) || !read_month(idx_cur, cur)) {
-                continue;
-            }
-            emit_month(prev, cur, n);
-        }
 #endif
+        }
+
+        // running month, like Today: from the last month sample (or the start of the history) to the live counters
+        const Sample * start = header_.month_count > 0 ? &m_last : (have_first ? &first : nullptr);
+        Sample         now{};
+        const uint32_t today = ymd_today();
+        if (start && today && ymd_of(start->ymd) < today && header_.has_baseline && read_counters(now, &baseline_)) {
+            now.ymd       = today;
+            JsonObject pt = emit_month(*start, now, header_.month_count);
+            pt["t"]       = "month";
+        }
         return true;
     }
 

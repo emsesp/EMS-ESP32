@@ -862,7 +862,7 @@ const de: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Monat', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Jahr', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Heute', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Der Verlauf baut sich nach dem ersten Mitternacht auf, sobald die Uhr gestellt ist.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Der Verlauf beginnt, sobald die Uhr gestellt ist und die ersten Energiezähler gemeldet werden.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-Tage-COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Zeitraum-COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Wärmepumpe', // draft, please review

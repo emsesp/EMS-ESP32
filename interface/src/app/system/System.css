@@ -412,13 +412,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 24px;
+  gap: 16px;
 }
 .sys-donut {
   position: relative;
   flex: none;
-  width: 160px;
-  height: 160px;
+  width: 120px;
+  height: 120px;
 }
 .sys-donut-centre {
   position: absolute;
@@ -435,13 +435,16 @@
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
+.sys-donut-centre strong.long {
+  font-size: 20px; /* gas total in kWh */
+}
 .sys-donut-centre span {
   font-size: 12px;
   color: var(--text-3);
 }
 .sys-energy-legend {
   flex: 1;
-  min-width: 140px;
+  min-width: 180px; /* room for a six-digit kWh value next to its label */
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -460,11 +463,13 @@
 }
 .sys-energy-leg .grow {
   flex: 1;
+  min-width: 0;
   color: var(--text-3);
 }
 .sys-energy-leg .val {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* number and kWh on one line */
 }
 .sys-energy-leg.total {
   margin-top: 4px;
@@ -514,11 +519,16 @@
 }
 .sys-energy-hist-axis span,
 .sys-energy-hist-cops span {
-  flex: 1;
+  min-width: 0;
   text-align: center;
   overflow: hidden;
   text-overflow: clip;
   white-space: nowrap;
+}
+/* Today / running month in a crowded chart: its date, highlighted */
+.sys-energy-hist-axis span.running {
+  color: var(--primary);
+  font-weight: 600;
 }
 .sys-energy-hist-cops {
   color: var(--text-2);

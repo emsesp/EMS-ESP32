@@ -199,10 +199,72 @@ void energy_history_exclude_test() {
     EnergyHistory::command("reset", 0, out);
 }
 
+// compr_total in centi-kWh of the running month bar, or -1 if there is none
+static int32_t eh_running_month(JsonObject out) {
+    JsonArray points = out["points"];
+    for (JsonObject pt : points) {
+        if (pt["t"] == "month") {
+            return (int32_t)lround(pt["v"][EnergyHistory::COMP_TOTAL].as<double>() * 100);
+        }
+    }
+    return -1;
+}
+
+// before any month is stored, the month view shows the running month from the first stored day
+void energy_history_running_month_test() {
+    const EnergyHistory::Sample days[] = {eh_sample(20261105, 1000), eh_sample(20261106, 1250), eh_sample(20261107, 1400)};
+    EnergyHistory::test_set(days, 3, nullptr, 0);
+    JsonDocument doc;
+    JsonObject   out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "month");
+    // standalone has no devices, so the live counters are the last stored day
+    TEST_ASSERT_EQUAL_INT32(400, eh_running_month(out));
+    TEST_ASSERT_EQUAL_UINT32(1, out["points"].size());
+    // the year view reads the same month points
+    out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "year");
+    TEST_ASSERT_EQUAL_INT32(400, eh_running_month(out));
+}
+
+// the month the history started in gets a bar up to its first month sample, marked as starting mid-month
+void energy_history_first_month_test() {
+    const EnergyHistory::Sample days[] = {
+        eh_sample(20261105, 1000),
+        eh_sample(20261130, 3000),
+        eh_sample(20261231, 5500),
+    };
+    const EnergyHistory::Sample months[] = {eh_sample(20261130, 3000), eh_sample(20261231, 5500)};
+    EnergyHistory::test_set(days, 3, months, 2);
+    JsonDocument doc;
+    JsonObject   out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "month");
+    bool gap = true;
+    TEST_ASSERT_EQUAL_INT32(2000, eh_bar(out, 20261130, nullptr, &gap));
+    TEST_ASSERT_FALSE(gap);
+    TEST_ASSERT_EQUAL_INT32(2500, eh_bar(out, 20261231, nullptr, &gap));
+    TEST_ASSERT_FALSE(gap);
+    bool      partial = false;
+    JsonArray points  = out["points"];
+    for (JsonObject pt : points) {
+        if (pt["d"].as<uint32_t>() == 20261130 && !pt["t"].is<const char *>()) {
+            partial = pt["s"] | false;
+        }
+    }
+    TEST_ASSERT_TRUE(partial);
+
+    // n=1 keeps the newest completed month only
+    out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "month", 1);
+    TEST_ASSERT_EQUAL_INT32(-1, eh_bar(out, 20261130));
+    TEST_ASSERT_EQUAL_INT32(2500, eh_bar(out, 20261231));
+}
+
 void run_energy_history_tests() {
     RUN_TEST(energy_history_day_diff_test);
     RUN_TEST(energy_history_month_gap_test);
     RUN_TEST(energy_history_gap_bar_test);
     RUN_TEST(energy_history_widen_test);
     RUN_TEST(energy_history_exclude_test);
+    RUN_TEST(energy_history_running_month_test);
+    RUN_TEST(energy_history_first_month_test);
 }

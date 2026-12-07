@@ -130,6 +130,7 @@ class EnergyHistory {
     static uint32_t ym_today();
     static void     take_snapshot(bool from_midnight);
     static void     append_day(const Sample & end_of_day);
+    static bool     store_day(const Sample & s, uint32_t ymd);
     static void     maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day);
     static double   centi_to_kwh(uint32_t c);
     static uint32_t delta_centi(uint32_t newer, uint32_t older);
