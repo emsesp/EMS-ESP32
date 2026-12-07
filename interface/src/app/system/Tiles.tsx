@@ -608,23 +608,34 @@ export const NotesTile = ({
     f(k)
   );
   const last = faultSummary(cards, items);
+  // with fault data but no active fault, keep the place of the highlighted fault and say so,
+  // so a finished "last fault" below is not read as an active one
+  const hasFaultData = !!(f('boiler:lastcode') || f('thermostat:lastcode'));
   return (
     <Tile
       icon="build"
       title={LL.SYS_NOTES()}
       sub={LL.SYS_NOTES_SUB()}
       summary={
-        last && (
+        last ? (
           <Status state={last.entry?.severity === 'error' ? 'err' : 'warn'}>
             {last.code}
             {last.add ? `(${last.add})` : ''}
           </Status>
+        ) : (
+          hasFaultData && <Status state="ok">{LL.SYS_NO_ACTIVE_FAULTS()}</Status>
         )
       }
       link={{ to: '/dashboard/service', label: LL.SYS_SERVICE() }}
       pinned={pinned}
       drag={drag}
     >
+      {!last && hasFaultData && (
+        <div className="sys-note sys-note-ok">
+          <strong>--</strong>
+          <div className="t">{LL.SYS_NO_ACTIVE_FAULTS()}</div>
+        </div>
+      )}
       {last && (
         <div className="sys-note">
           <strong>

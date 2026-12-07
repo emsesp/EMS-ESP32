@@ -403,6 +403,14 @@
 .sys-note .t {
   font-size: 12px;
 }
+.sys-note-ok {
+  border-left-color: var(--success, #2e7d32);
+}
+/* separates the active fault (or "no active faults") from the fault history below */
+.sys-note + .sys-kv {
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}
 
 /* ----- Energy donut ----- */
 .sys-energy-tabs {
