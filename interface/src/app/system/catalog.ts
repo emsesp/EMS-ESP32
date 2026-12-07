@@ -111,6 +111,7 @@ const SOURCE = [
   'boiler:selburnpow|status|2',
   'boiler:burnmaxpower|advanced|2',
   'boiler:burnminpower|advanced|2',
+  'boiler:burnpowerlimit|advanced|2',
   'boiler:heatingoff|mode|1',
   'boiler:heatingtemp|temps|1|30:90:1',
   'boiler:summertemp|temps|1|10:30:1',

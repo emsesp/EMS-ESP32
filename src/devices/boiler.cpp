@@ -240,6 +240,18 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
                               MAKE_CF_CB(set_max_power),
                               0,
                               254);
+        // 0xE6 offset 6 is the ceiling the boiler enforces on burnMaxPower (MC110 "Kesselleistung max").
+        // EMS 1.0, HT3 and hybrid have no such byte. #2918
+        if (model() != EMSdevice::EMS_DEVICE_FLAG_EMS && model() != EMSdevice::EMS_DEVICE_FLAG_HT3 && model() != EMSdevice::EMS_DEVICE_FLAG_HYBRID) {
+            register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                                  &burnPowerLimit_,
+                                  DeviceValueType::UINT8,
+                                  FL_(burnPowerLimit),
+                                  DeviceValueUOM::PERCENT,
+                                  MAKE_CF_CB(set_power_limit),
+                                  0,
+                                  100);
+        }
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &burnMinPeriod_,
                               DeviceValueType::UINT8,
@@ -1840,6 +1852,7 @@ void Boiler::process_UBAParametersPlus(const std::shared_ptr<const Telegram> & t
     has_update(telegram, burnMaxPower_, 4);
     fit_power_range(burnMaxPower_);
     has_update(telegram, burnMinPower_, 5); // removed #2918
+    has_update(telegram, burnPowerLimit_, 6); // MC110 ceiling for offset 4, #2918
     has_update(telegram, boilHystOff_, 8);
     has_update(telegram, boilHystOn_, 9);
     has_update(telegram, burnMinPeriod_, 10);
@@ -3057,6 +3070,21 @@ bool Boiler::set_max_power(const char * value, const int8_t id) {
         write_command(EMS_TYPE_UBAParameters, 2, v, EMS_TYPE_UBAParameters);
     }
 
+    return true;
+}
+
+// set the ceiling for max boiler output (0xE6 offset 6). The boiler rejects a higher burnMaxPower. #2918
+bool Boiler::set_power_limit(const char * value, const int8_t id) {
+    int v;
+    if (!Helpers::value2number(value, v)) {
+        return false;
+    }
+
+    if (!is_received(EMS_TYPE_UBAParametersPlus)) {
+        return false;
+    }
+
+    write_command(EMS_TYPE_UBAParametersPlus, 6, v, EMS_TYPE_UBAParametersPlus);
     return true;
 }
 

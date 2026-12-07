@@ -143,6 +143,7 @@ class Boiler : public EMSdevice {
     uint8_t  burnMinPeriod_;
     uint8_t  burnMinPower_;
     uint8_t  burnMaxPower_;
+    uint8_t  burnPowerLimit_; // 0xE6 offset 6, ceiling for burnMaxPower. #2918
     int8_t   boilHystOn_;
     int8_t   boilHystOff_;
     int8_t   boil2HystOn_;
@@ -472,6 +473,7 @@ class Boiler : public EMSdevice {
     bool        set_heating_temp(const char * value, const int8_t id);
     bool        set_min_power(const char * value, const int8_t id);
     bool        set_max_power(const char * value, const int8_t id);
+    bool        set_power_limit(const char * value, const int8_t id);
     bool        set_min_pump(const char * value, const int8_t id);
     bool        set_max_pump(const char * value, const int8_t id);
     bool        set_pumpMode(const char * value, const int8_t id);
