@@ -862,7 +862,7 @@ const no: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Måned', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'År', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'I dag', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Historikken bygges opp etter første midnatt når klokken er satt.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Historikken starter når klokken er satt og de første energitellerne er rapportert.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagers COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Varmepumpe', // draft, please review

@@ -862,7 +862,7 @@ const zh: Translation = {
   SYS_ENERGY_HISTORY_MONTH: '月', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: '年', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: '今天', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: '在时钟设置完成后，从第一个午夜起开始累积历史。', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: '时钟设置完成并读取到第一批能耗计数器后开始记录历史。', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 日能效比 {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: '时段能效比 {0}', // draft, please review
   SYS_HP_OVERVIEW: '热泵', // draft, please review

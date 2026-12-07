@@ -862,7 +862,7 @@ const fr: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Mois', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Année', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: "Aujourd'hui", // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: "L'historique se constitue après le premier minuit une fois l'horloge réglée.", // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: "L'historique commence dès que l'horloge est réglée et que les premiers compteurs d'énergie sont lus.", // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP sur 7 jours {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP de la période {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompe à chaleur', // draft, please review

@@ -86,7 +86,7 @@ void WebPriceService::begin() {
     load_scenarios_();
     load_cache_();
 
-    EMSESP::logger().info("Starting Spot price service");
+    EMSESP::logger().info("Starting Spot Price service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(price));
     Mqtt::subscribe(EMSdevice::DeviceType::PRICE, topic, nullptr);
@@ -673,14 +673,14 @@ bool WebPriceService::fetch_() {
     JsonDocument hdr;
     auto         http_code = HttpClient::request(url, "GET", "", hdr.as<JsonObjectConst>(), result);
     if (http_code != 200) {
-        EMSESP::logger().warning("Spot price fetch failed (HTTP %d)", http_code);
+        EMSESP::logger().warning("Spot Price fetch failed (HTTP %d)", http_code);
         last_status_ = PriceStatus::Error;
         return false;
     }
 
     JsonDocument doc(PSRAM_DOC);
     if (deserializeJson(doc, result)) {
-        EMSESP::logger().warning("Spot price fetch: JSON parse error");
+        EMSESP::logger().warning("Spot Price fetch: JSON parse error");
         last_status_ = PriceStatus::Error;
         return false;
     }
@@ -688,7 +688,7 @@ bool WebPriceService::fetch_() {
     JsonArrayConst prices = doc["price"].as<JsonArrayConst>();
     JsonArrayConst times  = doc["unix_seconds"].as<JsonArrayConst>();
     if (prices.isNull() || prices.size() == 0) {
-        EMSESP::logger().warning("Spot price fetch: empty price array");
+        EMSESP::logger().warning("Spot Price fetch: empty price array");
         last_status_ = PriceStatus::Error;
         return false;
     }
@@ -717,7 +717,7 @@ bool WebPriceService::fetch_() {
 
     for (uint8_t h = 0; h < PRICE_HOURS; h++) {
         if (counts[h] == 0) {
-            EMSESP::logger().warning("Spot price fetch: missing hour %u", h);
+            EMSESP::logger().warning("Spot Price fetch: missing hour %u", h);
             last_status_ = PriceStatus::Error;
             return false;
         }
@@ -731,7 +731,7 @@ bool WebPriceService::fetch_() {
     cache_.valid      = true;
     last_status_      = PriceStatus::Ok;
     save_cache_();
-    EMSESP::logger().info("Spot price: fetched %s (%s)", cache_.date, settings_->region);
+    EMSESP::logger().info("Spot Price: fetched %s (%s)", cache_.date, settings_->region);
     return true;
 #endif
 }
@@ -769,16 +769,16 @@ bool WebPriceService::evaluate_now(bool force_apply) {
 
     bool apply = force_apply || !settings_->shadow;
     if (settings_->shadow && !force_apply) {
-        EMSESP::logger().info("Spot price shadow: hour %u → scenario '%s' profile '%s'", hour, winner->name, winner->profile);
+        EMSESP::logger().info("Spot Price shadow: hour %u → scenario '%s' profile '%s'", hour, winner->name, winner->profile);
         return true;
     }
 
     if (apply && winner->profile[0]) {
         if (!EMSESP::webProfileService.find(winner->profile)) {
-            EMSESP::logger().warning("Spot price: scenario '%s' profile '%s' not found", winner->name, winner->profile);
+            EMSESP::logger().warning("Spot Price: scenario '%s' profile '%s' not found", winner->name, winner->profile);
             return true;
         }
-        EMSESP::logger().info("Spot price: hour %u → scenario '%s' applying profile '%s'", hour, winner->name, winner->profile);
+        EMSESP::logger().info("Spot Price: hour %u → scenario '%s' applying profile '%s'", hour, winner->name, winner->profile);
         return EMSESP::webProfileService.dispatchProfile(winner->profile);
     }
     return true;

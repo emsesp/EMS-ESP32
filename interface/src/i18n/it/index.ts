@@ -862,7 +862,7 @@ const it: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Mese', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Anno', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Oggi', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: "La cronologia si costruisce dopo la prima mezzanotte una volta impostato l'orologio.", // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: "La cronologia inizia quando l'orologio è impostato e vengono letti i primi contatori di energia.", // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP su 7 giorni {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP del periodo {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa di calore', // draft, please review

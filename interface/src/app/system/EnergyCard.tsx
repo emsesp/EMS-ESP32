@@ -180,6 +180,9 @@ const shortYmd = (
 /** More bars than this get the short axis labels. */
 const MAX_LONG_LABELS = 6;
 
+/** Fewer bars than this keep the width of this many, so a single bar doesn't fill the card. */
+const MIN_COLS = 7;
+
 /** The calendar day after a YYYYMMDD. */
 const nextYmd = (ymd: number): number => {
   const d = new Date(
@@ -476,10 +479,17 @@ const HistoryChart = ({
     return mapped;
   }, [points, slots, gas, period, locale, todayLabel]);
 
-  // rolling CoP over completed days (exclude "today") when viewing days, else over all bars shown
+  // rolling CoP over completed days when viewing days, else over completed months (not Today or the running month)
   const periodCop = useMemo(() => {
     if (gas) return undefined;
-    const completed = bars.filter((b) => b.key !== 'today');
+    const completed =
+      period === 'year'
+        ? points
+            .filter((pt) => !pt.t)
+            .map((pt, idx) =>
+              pointToBar(pt, idx, slots, gas, 'month', locale, todayLabel)
+            )
+        : bars.filter((b) => !b.running);
     if (period === 'day') {
       const week = completed.slice(-7);
       const elec = week.reduce((s, b) => s + b.elec, 0);
@@ -492,17 +502,21 @@ const HistoryChart = ({
       return reliableCop(elec, heat);
     }
     return undefined;
-  }, [bars, period, gas]);
+  }, [bars, points, slots, period, gas, locale, todayLabel]);
 
   const max = Math.max(1, ...bars.map((b) => b.elec + b.env + b.solar));
   const h = 88;
   const gap = 3;
   const n = Math.max(1, bars.length);
-  const barW = Math.max(4, Math.min(18, (280 - gap * (n - 1)) / n));
-  const width = n * barW + (n - 1) * gap;
+  // the chart is stretched to the card width, so a few bars are laid out in MIN_COLS columns, right-aligned
+  const cols = Math.max(MIN_COLS, n);
+  const barW = Math.max(4, Math.min(18, (280 - gap * (cols - 1)) / cols));
+  const width = cols * barW + (cols - 1) * gap;
+  const x0 = (cols - n) * (barW + gap);
   const showCops = bars.some((b) => b.cop !== undefined);
-  // each label is as wide as its bar, since the chart is stretched to the card width
-  const colW = `${(barW / width) * 100}%`;
+  // each label is as wide as its bar; the row's left padding is outside the width a % flex-basis refers to
+  const colW = `${(barW / (width - x0)) * 100}%`;
+  const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
   const compact = bars.length > MAX_LONG_LABELS;
 
   return (
@@ -514,7 +528,7 @@ const HistoryChart = ({
         preserveAspectRatio="none"
       >
         {bars.map((b, i) => {
-          const x = i * (barW + gap);
+          const x = x0 + i * (barW + gap);
           let y = h;
           const stack: { h: number; color: string }[] = [
             {
@@ -575,7 +589,7 @@ const HistoryChart = ({
           );
         })}
       </svg>
-      <div className="sys-energy-hist-axis">
+      <div className="sys-energy-hist-axis" style={rowPad}>
         {bars.map((b) => (
           <span
             key={b.key}
@@ -592,7 +606,7 @@ const HistoryChart = ({
         ))}
       </div>
       {showCops && (
-        <div className="sys-energy-hist-cops">
+        <div className="sys-energy-hist-cops" style={rowPad}>
           {bars.map((b) => (
             <span
               key={b.key}

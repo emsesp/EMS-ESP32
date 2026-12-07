@@ -852,7 +852,7 @@ const bg: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Месец',
   SYS_ENERGY_HISTORY_YEAR: 'Година',
   SYS_ENERGY_HISTORY_TODAY: 'Днес',
-  SYS_ENERGY_HISTORY_EMPTY: 'Историята се натрупва след първата полунощ, след като часовникът е настроен.',
+  SYS_ENERGY_HISTORY_EMPTY: 'Историята започва, след като часовникът е настроен и бъдат отчетени първите броячи на енергия.',
   SYS_ENERGY_COP_WEEK: 'COP за 7 дни {0}',
   SYS_ENERGY_COP_RANGE: 'COP за периода {0}',
   SYS_HP_OVERVIEW: 'Термопомпа',

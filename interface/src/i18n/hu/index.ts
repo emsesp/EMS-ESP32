@@ -862,7 +862,7 @@ const hu: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Hónap', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Év', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Ma', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Az előzmények az első éjfél után épülnek fel, ha az óra be van állítva.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'Az előzmények az óra beállítása és az első energiaszámlálók beolvasása után indulnak.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 napos COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Időszak COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review

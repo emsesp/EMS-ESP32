@@ -862,7 +862,7 @@ const nl: Translation = {
   SYS_ENERGY_HISTORY_MONTH: 'Maand', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Jaar', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Vandaag', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Geschiedenis wordt opgebouwd na de eerste middernacht zodra de klok is gezet.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY: 'De geschiedenis begint zodra de klok is gezet en de eerste energietellers zijn gemeld.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagen COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Warmtepomp', // draft, please review
