@@ -132,6 +132,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- Devices page and `show devices`: a device that reports no brand (most thermostats, mixers and modules) shows the boiler's brand. The API, MQTT, fault code packs and Customizations still use the device's own brand [#2482](https://github.com/emsesp/EMS-ESP32/discussions/2482)
 - Dashboard home: a heating circuit in manual mode no longer shows its Time Program card or today's schedule on its tile, and the Away & Holidays card is hidden when all circuits are in manual mode, as the thermostat doesn't use them then. The time program can still be edited on the circuit's page [#3560](https://github.com/emsesp/EMS-ESP32/discussions/3560)
 - Dashboard home: cards can be hidden with the eye button under Edit layout, and shown again the same way (per user, this browser) [#3560](https://github.com/emsesp/EMS-ESP32/discussions/3560)
 - Dashboard home: the Notes tile only highlights a fault while it is still active. A finished fault stays in the last fault rows as history [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)

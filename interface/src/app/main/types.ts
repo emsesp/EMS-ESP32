@@ -90,6 +90,15 @@ export interface Device {
   url?: string; // lowercase type name used in API URL
 }
 
+// Most devices other than the boiler don't report a brand, so show the boiler's for them.
+// `b` stays the device's own brand: fault code packs and Customizations depend on that.
+export const shownBrand = (d: Device, devices: readonly Device[]): string =>
+  d.b.trim() ||
+  (d.t === DeviceType.BOILER || d.t === DeviceType.CUSTOM
+    ? ''
+    : (devices.find((x) => x.t === DeviceType.BOILER && x.b.trim())?.b.trim() ??
+      ''));
+
 export interface TemperatureSensor {
   id: string; // id string
   n: string; // name/alias

@@ -31,7 +31,7 @@ import DevicesDialog from './DevicesDialog';
 import EmsBusWarning from './EmsBusWarning';
 import { MASKS } from './EntityMaskToggle';
 import { formatValue } from './deviceValue';
-import { DeviceEntityMask, DeviceType, DeviceValueUOM_s } from './types';
+import { DeviceEntityMask, DeviceType, DeviceValueUOM_s, shownBrand } from './types';
 import type { Device, DeviceValue } from './types';
 import { deviceValueItemValidation } from './validators';
 
@@ -321,7 +321,7 @@ const Devices = () => {
       ? d.tn
       : [
           d.tn,
-          d.b,
+          shownBrand(d, coreData.devices),
           `${LL.DEVICE_ID()} ${hex(d.d)}`,
           `${LL.PRODUCT_ID()} ${d.p}`,
           d.v && `${LL.VERSION()} ${d.v}`
@@ -352,8 +352,9 @@ const Devices = () => {
                   {d.n}
                 </span>
                 <span className="cap">
-                  {d.tn}
-                  {d.b && ` · ${d.b}`}
+                  {[d.tn, shownBrand(d, coreData.devices)]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
               </span>
               <span className="count" title={LL.ENTITIES(d.e)}>
