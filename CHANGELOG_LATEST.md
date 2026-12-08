@@ -187,3 +187,4 @@ A full list of breaking changes can be found in this [discussion](https://github
 - the Web UI no longer uses MUI, Emotion, react-table-library or react-icons. Icons are built-in SVGs, nothing is loaded from the internet. The translations of each language are stored without repeating the text IDs, which are kept once for all languages. The Web UI takes 24% less flash than in the previous release (about 268 KB instead of 352 KB) and the Recovery Web UI 66% less (47 KB instead of 137 KB)
 - EMS1.0 faultCodes with two numbers shown with prefix `A` [faultcodes #10](https://github.com/emsesp/faultcodes/issues/10)
 - `Incomplete Rx` is logged as trace instead of a warning. A warning is logged when more than 5% of the telegrams in 10 minutes are incomplete
+- `Invalid source` is logged as trace instead of a warning, and counted as an incomplete telegram. Tx retries are logged as trace, so they are also in the log of release builds

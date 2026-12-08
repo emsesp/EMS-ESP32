@@ -207,7 +207,8 @@ void RxService::add(uint8_t * data, uint8_t length) {
     // ignore src==0, https://github.com/emsesp/EMS-ESP32/issues/2378
     if (!(data[0] & 0x7F)) {
         rx_error();
-        LOG_WARNING("Invalid source: %s", Helpers::data_to_hex(data, length).c_str()); // include CRC
+        telegram_error_count_++;
+        LOG_TRACE("Invalid source: %s", Helpers::data_to_hex(data, length).c_str()); // include CRC
         return;
     }
 
@@ -781,7 +782,7 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
         EMSESP::wait_validate(0); // do not wait for validation
         if (operation == Telegram::Operation::TX_READ) {
             if (telegram_last_->offset > 0) { // ignore errors for higher offsets
-                LOG_DEBUG("Last Tx Read operation failed after %d retries. Ignoring request: %s", MAXIMUM_TX_RETRIES, telegram_last_->to_string().c_str());
+                LOG_TRACE("Last Tx Read operation failed after %d retries. Ignoring request: %s", MAXIMUM_TX_RETRIES, telegram_last_->to_string().c_str());
                 if (EMSESP::response_id()) {
                     EMSESP::set_response_id(0);
                     EMSESP::set_read_id(0);
@@ -808,7 +809,7 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
         return;
     }
 
-    LOG_DEBUG("Last Tx %s operation failed. Retry #%d. sent message: %s, received: %s",
+    LOG_TRACE("Last Tx %s operation failed. Retry #%d. sent message: %s, received: %s",
               (operation == Telegram::Operation::TX_WRITE) ? "Write" : "Read",
               retry_count_,
               telegram_last_->to_string().c_str(),
