@@ -490,10 +490,19 @@ void EMSESP::dump_all_telegrams(uuid::console::Shell & shell) {
 
     auto num_entries = telegram_functions_dump.size();
 
-    // sort based on typeID
-    std::sort(telegram_functions_dump.begin(),
-              telegram_functions_dump.end(),
-              [](const EMSdevice::TelegramFunctionDump & a, const EMSdevice::TelegramFunctionDump & b) { return a.type_id_ < b.type_id_; });
+    // Sort by type id. The same id is registered by more than one device, and std::sort
+    // may reorder those ties differently on libc++ and libstdc++. A total order makes
+    // std::unique keep the same row on every platform: a fetched registration wins,
+    // otherwise the alphabetically first name.
+    std::sort(telegram_functions_dump.begin(), telegram_functions_dump.end(), [](const EMSdevice::TelegramFunctionDump & a, const EMSdevice::TelegramFunctionDump & b) {
+        if (a.type_id_ != b.type_id_) {
+            return a.type_id_ < b.type_id_;
+        }
+        if (a.fetch_ != b.fetch_) {
+            return a.fetch_ && !b.fetch_;
+        }
+        return strcmp(a.name_, b.name_) < 0;
+    });
 
     // Get the iterator for the modified vector
     auto it = std::unique(telegram_functions_dump.begin(),
