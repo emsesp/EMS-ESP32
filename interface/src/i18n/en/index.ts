@@ -612,7 +612,7 @@ const en: BaseTranslation = {
   REPORT_STEP_1: 'Download the System Information',
   REPORT_STEP_1_TEXT: 'version, board, EMS bus status, connected devices and settings, without passwords',
   REPORT_STEP_2: 'Save the Recent Log',
-  REPORT_STEP_2_TEXT: 'set the log level to DEBUG first if the problem is with a device',
+  REPORT_STEP_2_TEXT: 'set the log level to TRACE first if the problem is with a device',
   REPORT_STEP_3: 'Open an issue or ask on Discord',
   REPORT_STEP_3_TEXT: 'attach both files, or paste the short summary below into a chat',
   NEW_ISSUE: 'New Issue',

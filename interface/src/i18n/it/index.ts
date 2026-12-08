@@ -612,7 +612,7 @@ const it: Translation = {
   REPORT_STEP_1: 'Scarica le informazioni di sistema',
   REPORT_STEP_1_TEXT: 'versione, scheda, stato del bus EMS, dispositivi collegati e impostazioni, senza password', // DeepL
   REPORT_STEP_2: 'Salva il registro recente',
-  REPORT_STEP_2_TEXT: 'Se il problema riguarda un dispositivo, imposta prima il livello di log su DEBUG', // DeepL
+  REPORT_STEP_2_TEXT: 'Se il problema riguarda un dispositivo, imposta prima il livello di log su TRACE', // DeepL
   REPORT_STEP_3: 'Apri una segnalazione o chiedi su Discord',
   REPORT_STEP_3_TEXT: 'allega entrambi i file, oppure incolla il breve riassunto qui sotto in una chat', // DeepL
   NEW_ISSUE: 'Nuovo problema', // DeepL

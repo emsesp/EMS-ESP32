@@ -612,7 +612,7 @@ const zh: Translation = {
   REPORT_STEP_1: "下载系统信息",
   REPORT_STEP_1_TEXT: "版本、板卡、EMS 总线状态、已连接设备和设置，不含密码",
   REPORT_STEP_2: "保存最近的日志",
-  REPORT_STEP_2_TEXT: "如果问题与设备有关，请先将日志级别设置为 DEBUG",
+  REPORT_STEP_2_TEXT: "如果问题与设备有关，请先将日志级别设置为 TRACE",
   REPORT_STEP_3: "提交 Issue 或在 Discord 上提问",
   REPORT_STEP_3_TEXT: "附上这两个文件，或将下面的简短摘要粘贴到聊天中",
   NEW_ISSUE: "新建 Issue",

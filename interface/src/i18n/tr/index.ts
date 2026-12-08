@@ -612,7 +612,7 @@ const tr: Translation = {
   REPORT_STEP_1: 'Sistem bilgilerini indirin',
   REPORT_STEP_1_TEXT: 'sürüm, anakart, EMS veriyolu durumu, bağlı cihazlar ve ayarlar (şifreler hariç)', // DeepL
   REPORT_STEP_2: 'Son günlüğü kaydet', // DeepL
-  REPORT_STEP_2_TEXT: 'Sorun bir cihazla ilgiliyse, önce günlük düzeyini DEBUG olarak ayarlayın', // DeepL
+  REPORT_STEP_2_TEXT: 'Sorun bir cihazla ilgiliyse, önce günlük düzeyini TRACE olarak ayarlayın', // DeepL
   REPORT_STEP_3: 'Bir sorun bildir veya Discord\'da soru sor', // DeepL
   REPORT_STEP_3_TEXT: 'Her iki dosyayı da ekleyin veya aşağıdaki kısa özeti bir sohbet penceresine yapıştırın', // DeepL
   NEW_ISSUE: 'Yeni sorun', // DeepL

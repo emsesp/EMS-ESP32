@@ -335,7 +335,16 @@ class RxService : public EMSbus {
     std::deque<QueuedRxTelegram, AllocatorPSRAM<QueuedRxTelegram>> queue() const;
 
   private:
-    static constexpr uint8_t EMS_BUS_QUALITY_RX_THRESHOLD = 5; // % threshold before reporting quality issues
+    static constexpr uint8_t  EMS_BUS_QUALITY_RX_THRESHOLD  = 5;      // % threshold before reporting quality issues
+    static constexpr uint32_t EMS_BUS_QUALITY_INTERVAL      = 600000; // check the Rx quality every 10 minutes
+    static constexpr uint32_t EMS_BUS_QUALITY_MIN_TELEGRAMS = 50;     // telegrams needed in an interval to judge the quality
+
+    void check_quality();
+
+    uint32_t quality_last_check_  = 0;     // uptime of the last quality check
+    uint32_t quality_last_count_  = 0;     // telegram_count_ at the last quality check
+    uint32_t quality_last_errors_ = 0;     // telegram_error_count_ at the last quality check
+    bool     quality_poor_        = false; // true if the last quality check was above the threshold
 
     uint8_t                         rx_telegram_id_       = 0; // queue counter
     uint32_t                        telegram_count_       = 0; // # Rx received

@@ -1792,6 +1792,15 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 #ifdef EMSESP_UART_DEBUG
     static uint32_t rx_time_ = 0;
 #endif
+    // if the <BRK> after our own poll reply is missed, its echo is glued to the front of the next telegram
+    // drop that byte if what follows is a valid telegram. last_tx_src() is 0 if the last thing we sent was a poll reply
+    if (length > 5 && EMSbus::bus_connected() && EMSuart::last_tx_src() == 0 && data[0] == (EMSbus::ems_bus_id() ^ EMSbus::ems_mask())
+        && EMSbus::calculate_crc(data, length - 1) != data[length - 1] && EMSbus::calculate_crc(data + 1, length - 2) == data[length - 1]) {
+        LOG_TRACE("Removed poll echo from Rx: %s", Helpers::data_to_hex(data, length).c_str());
+        incoming_telegram(data + 1, length - 1);
+        return;
+    }
+
     // check first for echo
     uint8_t first_value = data[0];
     if (((first_value & 0x7F) == EMSbus::ems_bus_id()) && (length > 1)) {

@@ -612,7 +612,7 @@ const no: Translation = {
   REPORT_STEP_1: 'Last ned systeminformasjonen',
   REPORT_STEP_1_TEXT: 'versjon, hovedkort, EMS-bussstatus, tilkoblede enheter og innstillinger, uten passord', // DeepL
   REPORT_STEP_2: 'Lagre den siste loggen',
-  REPORT_STEP_2_TEXT: 'Sett først loggnivået til DEBUG hvis problemet ligger i en enhet', // DeepL
+  REPORT_STEP_2_TEXT: 'Sett først loggnivået til TRACE hvis problemet ligger i en enhet', // DeepL
   REPORT_STEP_3: 'Opprett en sak eller spør på Discord',
   REPORT_STEP_3_TEXT: 'Legg ved begge filene, eller lim inn den korte oppsummeringen nedenfor i en chat', // DeepL
   NEW_ISSUE: 'Nytt problem', // DeepL

@@ -612,7 +612,7 @@ const sk: Translation = {
   REPORT_STEP_1: 'Stiahnite si informácie o systéme', // DeepL
   REPORT_STEP_1_TEXT: 'verzia, doska, stav zbernice EMS, pripojené zariadenia a nastavenia, bez hesiel', // DeepL
   REPORT_STEP_2: 'Uložte posledný protokol', // DeepL
-  REPORT_STEP_2_TEXT: 'ak je problém so zariadením, najskôr nastavte úroveň protokolovania na DEBUG', // DeepL
+  REPORT_STEP_2_TEXT: 'ak je problém so zariadením, najskôr nastavte úroveň protokolovania na TRACE', // DeepL
   REPORT_STEP_3: 'Otvorte hlásenie alebo sa opýtajte na Discorde', // DeepL
   REPORT_STEP_3_TEXT: 'priložte oba súbory alebo vložte krátke zhrnutie nižšie do chatu',
   NEW_ISSUE: 'Nový problém', // DeepL

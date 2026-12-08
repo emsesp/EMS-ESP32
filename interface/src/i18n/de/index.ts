@@ -612,7 +612,7 @@ const de: Translation = {
   REPORT_STEP_1: 'Systeminformationen herunterladen',
   REPORT_STEP_1_TEXT: 'Version, Platine, EMS-Bus-Status, angeschlossene Geräte und Einstellungen, ohne Passwörter', // DeepL
   REPORT_STEP_2: 'Das aktuelle Protokoll speichern',
-  REPORT_STEP_2_TEXT: 'Stellen Sie zunächst die Protokollierungsstufe auf „DEBUG“ ein, wenn das Problem bei einem Gerät liegt.', // DeepL
+  REPORT_STEP_2_TEXT: 'Stellen Sie zunächst die Protokollierungsstufe auf „TRACE“ ein, wenn das Problem bei einem Gerät liegt.', // DeepL
   REPORT_STEP_3: 'Eröffnen Sie ein Ticket oder stellen Sie Ihre Frage auf Discord', // DeepL
   REPORT_STEP_3_TEXT: 'Fügen Sie beide Dateien bei oder fügen Sie die kurze Zusammenfassung unten in einen Chat ein', // DeepL
   NEW_ISSUE: 'Neues Problem', // DeepL

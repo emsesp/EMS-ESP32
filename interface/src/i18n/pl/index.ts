@@ -612,7 +612,7 @@ const pl: Translation = {
   REPORT_STEP_1: 'Pobierz informacje o systemie',
   REPORT_STEP_1_TEXT: 'wersja, płyta główna, stan magistrali EMS, podłączone urządzenia i ustawienia, bez haseł', // DeepL
   REPORT_STEP_2: 'Zapisz ostatni dziennik',
-  REPORT_STEP_2_TEXT: 'jeśli problem dotyczy urządzeń, najpierw ustaw poziom logowania na DEBUG', // DeepL
+  REPORT_STEP_2_TEXT: 'jeśli problem dotyczy urządzeń, najpierw ustaw poziom logowania na TRACE', // DeepL
   REPORT_STEP_3: 'Zgłoś problem lub zadaj pytanie na Discordzie', // DeepL
   REPORT_STEP_3_TEXT: 'załącz oba pliki lub wklej poniższe krótkie streszczenie na czacie', // DeepL
   NEW_ISSUE: 'Nowa sprawa', // DeepL

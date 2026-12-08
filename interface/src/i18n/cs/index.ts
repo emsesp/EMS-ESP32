@@ -612,7 +612,7 @@ const cs: Translation = {
   REPORT_STEP_1: 'Stáhnout informace o systému', // DeepL
   REPORT_STEP_1_TEXT: 'verze, deska, stav sběrnice EMS, připojená zařízení a nastavení, bez hesel', // DeepL
   REPORT_STEP_2: 'Uložit poslední záznam', // DeepL
-  REPORT_STEP_2_TEXT: 'Pokud se problém týká zařízení, nejprve nastavte úroveň protokolování na DEBUG', // DeepL
+  REPORT_STEP_2_TEXT: 'Pokud se problém týká zařízení, nejprve nastavte úroveň protokolování na TRACE', // DeepL
   REPORT_STEP_3: 'Otevřete ticket nebo se zeptejte na Discord', // DeepL
   REPORT_STEP_3_TEXT: 'připojte oba soubory, nebo vložte krátké shrnutí níže do chatu', // DeepL
   NEW_ISSUE: 'Nový problém', // DeepL

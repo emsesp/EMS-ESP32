@@ -612,7 +612,7 @@ const fr: Translation = {
   REPORT_STEP_1: 'Télécharger les informations système', // DeepL
   REPORT_STEP_1_TEXT: 'version, carte, état du bus EMS, appareils connectés et paramètres, sans mots de passe', // DeepL
   REPORT_STEP_2: 'Enregistrer le journal récent', // DeepL
-  REPORT_STEP_2_TEXT: 'Réglez d\'abord le niveau de journalisation sur DEBUG si le problème concerne un Appareil', // DeepL
+  REPORT_STEP_2_TEXT: 'Réglez d\'abord le niveau de journalisation sur TRACE si le problème concerne un Appareil', // DeepL
   REPORT_STEP_3: 'Créez un ticket ou posez votre question sur Discord', // DeepL
   REPORT_STEP_3_TEXT: 'Joignez les deux fichiers, ou copiez-collez le bref résumé ci-dessous dans une conversation', // DeepL
   NEW_ISSUE: 'Nouveau problème', // DeepL

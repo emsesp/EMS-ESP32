@@ -612,7 +612,7 @@ const nl: Translation = {
   REPORT_STEP_1: 'Download de systeeminformatie',
   REPORT_STEP_1_TEXT: 'versie, printplaat, status van de EMS-bus, aangesloten apparaten en instellingen, zonder wachtwoorden', // DeepL
   REPORT_STEP_2: 'Sla het recente logboek op',
-  REPORT_STEP_2_TEXT: 'Stel het logniveau eerst in op DEBUG als het probleem bij een apparaat ligt', // DeepL
+  REPORT_STEP_2_TEXT: 'Stel het logniveau eerst in op TRACE als het probleem bij een apparaat ligt', // DeepL
   REPORT_STEP_3: 'Maak een issue aan of stel je vraag op Discord', // DeepL
   REPORT_STEP_3_TEXT: 'Voeg beide bestanden toe, of plak de korte samenvatting hieronder in een chat', // DeepL
   NEW_ISSUE: 'Nieuw probleem', // DeepL

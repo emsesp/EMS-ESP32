@@ -133,6 +133,8 @@ std::string Telegram::to_string_message() const {
 // checks if we have an Rx telegram that needs processing
 // pop under lock, process outside - process_telegram may log/MQTT/enqueue Tx
 void RxService::loop() {
+    check_quality();
+
     for (;;) {
         std::shared_ptr<const Telegram> telegram;
         {
@@ -146,6 +148,33 @@ void RxService::loop() {
         (void)EMSESP::process_telegram(telegram);
         increment_telegram_count();
     }
+}
+
+// a single incomplete telegram is harmless and only logged as trace, so warn when there are too many of them
+// looks at the last 10 minutes only, and logs once when the quality drops and once when it's good again
+void RxService::check_quality() {
+    const uint32_t now = uuid::get_uptime();
+    if (now - quality_last_check_ < EMS_BUS_QUALITY_INTERVAL) {
+        return;
+    }
+
+    const uint32_t errors = telegram_error_count_ - quality_last_errors_;
+    const uint32_t total  = telegram_count_ - quality_last_count_ + errors;
+    quality_last_check_   = now;
+    quality_last_errors_  = telegram_error_count_;
+    quality_last_count_   = telegram_count_;
+
+    if (total < EMS_BUS_QUALITY_MIN_TELEGRAMS) {
+        return; // not enough telegrams to judge, e.g. bus disconnected
+    }
+
+    const bool poor = errors * 100 > total * EMS_BUS_QUALITY_RX_THRESHOLD;
+    if (poor && !quality_poor_) {
+        LOG_WARNING("Poor EMS bus Rx quality: %lu of the last %lu telegrams were incomplete", (unsigned long)errors, (unsigned long)total);
+    } else if (!poor && quality_poor_) {
+        LOG_INFO("EMS bus Rx quality is good again");
+    }
+    quality_poor_ = poor;
 }
 
 std::deque<RxService::QueuedRxTelegram, AllocatorPSRAM<RxService::QueuedRxTelegram>> RxService::queue() const {
@@ -187,9 +216,9 @@ void RxService::add(uint8_t * data, uint8_t length) {
         if (data[0] != EMSuart::last_tx_src()) { // do not count echos as errors
             rx_error();
             telegram_error_count_++;
-            LOG_WARNING("Incomplete Rx: %s (crc: %02X)", Helpers::data_to_hex(data, length).c_str(), crc); // include CRC
-        } else {
             LOG_TRACE("Incomplete Rx: %s (crc: %02X)", Helpers::data_to_hex(data, length).c_str(), crc); // include CRC
+        } else {
+            LOG_TRACE("Incomplete Tx echo: %s (crc: %02X)", Helpers::data_to_hex(data, length).c_str(), crc); // include CRC
         }
 
         return;

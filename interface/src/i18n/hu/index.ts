@@ -612,7 +612,7 @@ const hu: Translation = {
   REPORT_STEP_1: 'A rendszerinformációk letöltése', // DeepL
   REPORT_STEP_1_TEXT: 'verzió, alaplap, EMS busz állapota, csatlakoztatott eszközök és beállítások, jelszavak nélkül', // DeepL
   REPORT_STEP_2: 'A legutóbbi napló mentése', // DeepL
-  REPORT_STEP_2_TEXT: 'ha a probléma egy eszközzel kapcsolatos, először állítsa a naplószintet DEBUG-ra', // DeepL
+  REPORT_STEP_2_TEXT: 'ha a probléma egy eszközzel kapcsolatos, először állítsa a naplószintet TRACE-re', // DeepL
   REPORT_STEP_3: 'Nyisson meg egy hibajelentést, vagy tegyen fel kérdést a Discordon', // DeepL
   REPORT_STEP_3_TEXT: 'Csatolja mindkét fájlt, vagy illessze be az alábbi rövid összefoglalót a csevegésbe', // DeepL
   NEW_ISSUE: 'Új probléma', // DeepL

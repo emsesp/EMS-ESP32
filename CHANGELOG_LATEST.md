@@ -128,6 +128,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - boiler `lastcode` showed a finished fault as "- now" when the device had stored its end without a date (only its uptime, e.g. after a power cut), and this old entry hid all newer faults. Such an entry now counts as finished and shows "- @uptime <n> min" [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
 - boiler and thermostat `lastcode`: an active fault was replaced by an older, finished entry with the same code, so it showed the old times instead of "- now" [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
 - RC300/RC310 and HMC300 `dhw/mode` showed `unknown` when the controller was set to eco+, and eco+ couldn't be set. eco+ is now a DHW mode [#3562](https://github.com/emsesp/EMS-ESP32/issues/3562)
+- telegrams were lost when the echo of EMS-ESP's own poll reply was received as part of the next telegram (`Incomplete Rx` starting with EMS-ESP's bus ID). The extra byte is now removed
 
 ## Changed
 
@@ -184,3 +185,4 @@ A full list of breaking changes can be found in this [discussion](https://github
 - new Web UI design, the same pages and addresses with a new look: a fixed side menu on desktop, a menu button on tablets and phones, breadcrumbs, cards instead of long tables on phones, a save bar for unsaved changes on every settings and list page, and larger touch targets. The Dashboard shows a card per device, Devices keeps the selected device in the address (`/devices?device=<id>`), Firmware moved to Settings > Firmware (`/status/version` still works), and Help has a "Reporting a problem" section that copies a short system summary
 - the Web UI no longer uses MUI, Emotion, react-table-library or react-icons. Icons are built-in SVGs, nothing is loaded from the internet. The translations of each language are stored without repeating the text IDs, which are kept once for all languages. The Web UI takes 24% less flash than in the previous release (about 268 KB instead of 352 KB) and the Recovery Web UI 66% less (47 KB instead of 137 KB)
 - EMS1.0 faultCodes with two numbers shown with prefix `A` [faultcodes #10](https://github.com/emsesp/faultcodes/issues/10)
+- `Incomplete Rx` is logged as trace instead of a warning. A warning is logged when more than 5% of the telegrams in 10 minutes are incomplete
