@@ -1,6 +1,6 @@
 telegram_type_id,name,is_fetched
 0x04,UBAFactory,fetched
-0x06,RCTime, 
+0x06,RCTime,fetched
 0x0A,EasyMonitor,fetched
 0x10,UBAErrorMessage1, 
 0x11,UBAErrorMessage2, 
@@ -113,7 +113,7 @@ telegram_type_id,name,is_fetched
 0x02A1,RC300Curves, 
 0x02A2,RC300Curves, 
 0x02A5,RC300Monitor,fetched
-0x02A6,RC300Monitor, 
+0x02A6,CRFMonitor, 
 0x02A7,CRFMonitor, 
 0x02A8,CRFMonitor, 
 0x02A9,RC300Monitor, 
