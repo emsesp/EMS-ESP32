@@ -5748,7 +5748,6 @@ int16
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.switchtime1 | own1 program switchtime | string |   | true | HC | 98 | 8 | 1 |
-| hc1.switchtime2 | own2 program switchtime | string |   | true | HC | 106 | 8 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
 | dhw.progmode | program | enum |   | true | DHW | 13 | 1 | 1 |
