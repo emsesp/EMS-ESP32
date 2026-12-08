@@ -4,13 +4,15 @@ import { StatusDot } from 'components/ui';
 import type { StatusState } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 
+import { DeviceValueUOM } from '../main/types';
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
-import { findItem, str } from './model';
+import { cap1, capLabel, findItem, str } from './model';
 import type { SysItem } from './model';
 
 // Heat-pump system overview: a simple house schematic driven by live boiler:hp* /
-// heatpump:* values, plus a 2-column status grid. Own artwork - not a copy of Buderus.
+// heatpump:* values (water flowing through the pipes, radiator / underfloor / cylinder lit by
+// what is being heated, live COP), plus a 2-column status grid. Own artwork - not a copy of Buderus.
 
 const ON = new Set([
   'on',
@@ -44,10 +46,13 @@ const num = (item: SysItem | undefined): string => {
   return '–';
 };
 
-/** A temperature label: no degree sign when there is no value. */
+/** A temperature label with at most one decimal; no degree sign when there is no value. */
 const deg = (item: SysItem | undefined): string => {
-  const v = num(item);
-  return v === '–' ? v : `${v}°`;
+  const v = item?.dv.v;
+  if (typeof v === 'number' && Number.isFinite(v))
+    return `${Math.round(v * 10) / 10}°`;
+  const s = num(item);
+  return s === '–' ? s : `${s}°`;
 };
 
 /** The first item that has a value, e.g. a DHW sensor that some devices leave unset. */
@@ -173,11 +178,41 @@ const TileStat = ({
   </div>
 );
 
+/** Numeric value of an item, undefined when it has none. */
+const numVal = (item: SysItem | undefined): number | undefined => {
+  const v = item?.dv.v;
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  const n = parseFloat(str(v));
+  return Number.isFinite(n) ? n : undefined;
+};
+
+const clamp01 = (f: number): number => Math.max(0, Math.min(1, f));
+
+/** A water pipe: grey when idle, coloured with moving dots while water flows through it. */
+const Pipe = ({
+  d,
+  color,
+  active
+}: {
+  d: string;
+  color: string;
+  active: boolean;
+}) =>
+  active ? (
+    <g fill="none" stroke={color} strokeWidth="2.5">
+      <path d={d} strokeOpacity="0.35" />
+      <path d={d} className="sys-hp-flow" />
+    </g>
+  ) : (
+    <path d={d} fill="none" stroke="var(--text-3)" strokeWidth="1" />
+  );
+
 const HouseSvg = ({
   compressorOn,
   boosterOn,
   defrost,
   dhw,
+  heating,
   pvOn,
   blocked,
   flowing,
@@ -185,16 +220,22 @@ const HouseSvg = ({
   ret,
   flow,
   outdoor,
+  room,
   dhwTemp,
+  dhwFill,
   fanSpeed,
   fanLabel,
   compSpeed,
-  compLabel
+  compLabel,
+  compFrac,
+  cop,
+  copLabel
 }: {
   compressorOn: boolean;
   boosterOn: boolean;
   defrost: boolean;
   dhw: boolean;
+  heating: boolean;
   pvOn: boolean;
   blocked: boolean;
   flowing: boolean;
@@ -202,175 +243,233 @@ const HouseSvg = ({
   ret: string;
   flow: string;
   outdoor: string;
+  room: string;
   dhwTemp: string;
+  dhwFill: number;
   fanSpeed: string;
   fanLabel: string;
   compSpeed: string;
   compLabel: string;
-}) => (
-  <svg className="sys-hp-svg" viewBox="0 0 320 200" role="img" aria-hidden>
-    {/* ground */}
-    <rect x="0" y="170" width="320" height="30" fill="var(--fill)" />
-    {/* outdoor temperature, top left like a weather reading */}
-    <text x="4" y="14" className="sys-hp-lbl sys-hp-val">
-      {outdoor}
-    </text>
-    {/* house body */}
-    <path
-      d="M70 100 L160 40 L250 100 L250 170 L70 170 Z"
-      fill="var(--paper-2)"
-      stroke="var(--border)"
-      strokeWidth="1.5"
-    />
-    {/* roof PV */}
-    <path
-      d="M85 95 L160 45 L235 95"
-      fill="none"
-      stroke={pvOn ? 'var(--hp-pv)' : 'var(--text-3)'}
-      strokeWidth={pvOn ? 3 : 1.5}
-      strokeDasharray={pvOn ? '6 3' : undefined}
-    />
-    {pvOn && (
-      <line
-        x1="200"
-        y1="70"
-        x2="200"
-        y2="120"
-        stroke="var(--hp-pv)"
-        strokeWidth="1.5"
-        strokeDasharray="4 3"
-      />
-    )}
-    {/* outdoor unit */}
-    <g transform="translate(20,120)">
-      <rect
-        width="40"
-        height="40"
-        rx="3"
-        fill="var(--paper)"
-        stroke={blocked ? 'var(--warning)' : 'var(--border)'}
-        strokeWidth={blocked ? 2 : 1}
-      />
-      {/* fan: a circle with blades, so the rotation can be seen */}
-      <g
-        fill="none"
-        stroke={
-          blocked
-            ? 'var(--warning)'
-            : defrost
-              ? 'var(--hp-cold)'
-              : compressorOn
-                ? 'var(--primary)'
-                : 'var(--text-3)'
-        }
-        strokeWidth="2"
-        className={compressorOn && !blocked ? 'sys-hp-spin' : undefined}
-      >
-        <circle cx="20" cy="20" r="10" />
-        <path d="M20 10 L20 30 M10 20 L30 20" strokeWidth="1.5" />
-      </g>
-      {defrost && (
-        <text x="35" y="10" textAnchor="middle" className="sys-hp-lbl cold">
-          {'\u2744\uFE0E'}
-        </text>
-      )}
-      {blocked && (
-        <line
-          x1="8"
-          y1="8"
-          x2="32"
-          y2="32"
-          stroke="var(--warning)"
-          strokeWidth="2"
-        />
-      )}
-      {/* fan speed above, compressor speed below the outdoor unit */}
-      {fanSpeed && (
-        <text x="20" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
-          <title>{fanLabel}</title>
-          {fanSpeed}
-        </text>
-      )}
-      {compSpeed && (
-        <text x="20" y="52" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
-          <title>{compLabel}</title>
-          {compSpeed}
-        </text>
-      )}
-    </g>
-    {/* water pipes between outdoor and indoor unit: supply (warm) on top, return (cold) below,
-        coloured while water flows; temperatures above and below, volume flow in between */}
-    <line
-      x1="60"
-      y1="128"
-      x2="130"
-      y2="128"
-      stroke={flowing ? 'var(--hp-warm)' : 'var(--text-3)'}
-      strokeWidth={flowing ? 2 : 1}
-    />
-    <line
-      x1="60"
-      y1="151"
-      x2="130"
-      y2="151"
-      stroke={flowing ? 'var(--hp-cold)' : 'var(--text-3)'}
-      strokeWidth={flowing ? 2 : 1}
-    />
-    <text x="95" y="123" textAnchor="middle" className="sys-hp-lbl warm">
-      {supply}
-    </text>
-    {flow && (
-      <text x="95" y="143" textAnchor="middle" className="sys-hp-lbl">
-        {flow}
+  compFrac: number;
+  cop: string;
+  copLabel: string;
+}) => {
+  const tankH = 64;
+  const fillH = tankH * dhwFill;
+  const fanColor = blocked
+    ? 'var(--warning)'
+    : defrost
+      ? 'var(--hp-cold)'
+      : compressorOn
+        ? 'var(--text)'
+        : 'var(--text-3)';
+  const heatColor = heating ? 'var(--hp-warm)' : 'var(--border)';
+  return (
+    <svg className="sys-hp-svg" viewBox="0 0 320 200" role="img" aria-hidden>
+      {/* ground */}
+      <rect x="0" y="172" width="320" height="28" fill="var(--fill)" />
+      {/* outdoor temperature, top left like a weather reading */}
+      <rect x="4" y="4" width="52" height="18" rx="9" fill="var(--fill)" />
+      <text x="30" y="16.5" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+        {outdoor}
       </text>
-    )}
-    <text x="95" y="163" textAnchor="middle" className="sys-hp-lbl cold">
-      {ret}
-    </text>
-    {/* line from the indoor unit to the DHW cylinder */}
-    <path
-      d="M190 137 L210 137"
-      fill="none"
-      stroke={dhw ? 'var(--primary)' : 'var(--text-3)'}
-      strokeWidth={dhw ? 2 : 1}
-    />
-    {/* indoor unit / booster */}
-    <g transform="translate(130,115)">
+      {/* live COP, top right, only when heat output and electrical power are known */}
+      {cop && (
+        <g>
+          <title>{copLabel}</title>
+          <rect x="256" y="4" width="60" height="18" rx="9" fill="var(--fill)" />
+          <text x="286" y="16.5" textAnchor="middle" className="sys-hp-lbl">
+            COP <tspan className="sys-hp-val">{cop}</tspan>
+          </text>
+        </g>
+      )}
+      {/* house shell with the floor between the two storeys */}
+      <path
+        d="M96 92 L188 36 L280 92 L280 172 L96 172 Z"
+        fill="var(--paper-2)"
+        stroke="var(--border)"
+        strokeWidth="1.5"
+      />
+      <line
+        x1="96"
+        y1="132"
+        x2="280"
+        y2="132"
+        stroke="var(--border)"
+        strokeDasharray="3 3"
+      />
+      {/* PV panels on the roof, lit when the PV input is on */}
+      <path
+        d="M110 86 L188 42 L266 86"
+        fill="none"
+        stroke={pvOn ? 'var(--hp-pv)' : 'var(--text-3)'}
+        strokeWidth={pvOn ? 3 : 1.5}
+        strokeDasharray={pvOn ? '6 3' : undefined}
+      />
+      {/* room temperature upstairs */}
+      {room && (
+        <text x="196" y="118" textAnchor="middle" className="sys-hp-room">
+          {room}
+        </text>
+      )}
+      {/* radiator upstairs and underfloor loop downstairs, warm while heating */}
+      {[0, 6, 12, 18, 24].map((x) => (
+        <rect
+          key={x}
+          x={116 + x}
+          y="102"
+          width="4"
+          height="22"
+          rx="1.5"
+          fill={heating ? 'var(--hp-warm)' : 'var(--fill)'}
+          fillOpacity={heating ? 0.5 : 1}
+          stroke={heatColor}
+          strokeWidth="0.8"
+        />
+      ))}
+      <path
+        d="M158 166 h68 v-4 h-68 v-4 h68"
+        fill="none"
+        stroke={heatColor}
+        strokeWidth="1.5"
+      />
+      {/* outdoor unit with fan and compressor modulation */}
+      <g transform="translate(10,118)">
+        <rect
+          width="56"
+          height="46"
+          rx="4"
+          fill="var(--paper)"
+          stroke={
+            blocked ? 'var(--warning)' : defrost ? 'var(--hp-cold)' : 'var(--border)'
+          }
+          strokeWidth={blocked || defrost ? 2 : 1}
+        />
+        <g transform="translate(21,23)">
+          <circle r="13" fill="none" stroke={fanColor} strokeWidth="1.5" />
+          <g
+            className={compressorOn && !blocked ? 'sys-hp-spin' : undefined}
+            fill="none"
+            stroke={fanColor}
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            {/* invisible, centres the bounding box (the spin origin) on the hub */}
+            <circle r="13" stroke="none" />
+            {[0, 120, 240].map((a) => (
+              <path
+                key={a}
+                d="M0 0 Q6.5 -2.6 10.4 -7.2"
+                transform={`rotate(${a})`}
+              />
+            ))}
+          </g>
+        </g>
+        <rect
+          x="41"
+          y="8"
+          width="10"
+          height="30"
+          rx="2"
+          fill="none"
+          stroke="var(--border)"
+        />
+        {compFrac > 0 && (
+          <rect
+            x="42"
+            y={38 - 30 * compFrac}
+            width="8"
+            height={30 * compFrac}
+            rx="1"
+            fill="var(--primary)"
+          >
+            <title>{compLabel}</title>
+          </rect>
+        )}
+        {defrost && (
+          <text x="49" y="-4" textAnchor="middle" className="sys-hp-lbl cold">
+            {'\u2744\uFE0E'}
+          </text>
+        )}
+        {blocked && (
+          <line
+            x1="8"
+            y1="8"
+            x2="34"
+            y2="38"
+            stroke="var(--warning)"
+            strokeWidth="2"
+          />
+        )}
+        {/* fan speed above, compressor speed below the outdoor unit */}
+        {fanSpeed && (
+          <text x="21" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+            <title>{fanLabel}</title>
+            {fanSpeed}
+          </text>
+        )}
+        {compSpeed && (
+          <text x="28" y="60" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+            <title>{compLabel}</title>
+            {compSpeed}
+          </text>
+        )}
+      </g>
+      {/* supply (warm) and return (cold) between outdoor and indoor unit */}
+      <Pipe d="M66 128 H104 V146 H112" color="var(--hp-warm)" active={flowing} />
+      <Pipe d="M112 158 H66" color="var(--hp-cold)" active={flowing} />
+      <text x="82" y="123" textAnchor="middle" className="sys-hp-lbl warm">
+        {supply}
+      </text>
+      <text x="82" y="170" textAnchor="middle" className="sys-hp-lbl cold">
+        {ret}
+      </text>
+      {/* indoor unit / booster, volume flow inside */}
       <rect
-        width="60"
-        height="45"
+        x="112"
+        y="140"
+        width="38"
+        height="26"
         rx="3"
         fill={boosterOn ? 'var(--warning-soft)' : 'var(--paper)'}
         stroke={boosterOn ? 'var(--warning)' : 'var(--border)'}
         strokeWidth={boosterOn ? 2 : 1}
       />
-      <text x="30" y="27" textAnchor="middle" className="sys-hp-lbl">
-        HP
+      <text x="131" y="156" textAnchor="middle" className="sys-hp-lbl sys-hp-small">
+        {flow || 'HP'}
       </text>
-    </g>
-    {/* DHW cylinder */}
-    <g transform="translate(210,105)">
-      <rect
-        width="28"
-        height="55"
-        rx="10"
-        fill={dhw ? 'var(--primary-soft)' : 'var(--paper)'}
-        stroke={dhw ? 'var(--primary)' : 'var(--border)'}
-        strokeWidth={dhw ? 2 : 1}
-      />
-      {/* tank temperature in the middle of the cylinder */}
-      <text
-        x="14"
-        y="27.5"
-        textAnchor="middle"
-        dominantBaseline="central"
-        className="sys-hp-lbl sys-hp-val"
-      >
-        {dhwTemp}
-      </text>
-    </g>
-  </svg>
-);
+      {/* diverter: up to the heating, or across to the cylinder */}
+      <Pipe d="M124 140 V124" color="var(--hp-warm)" active={flowing && heating} />
+      <Pipe d="M150 152 H158" color="var(--hp-warm)" active={flowing && heating} />
+      <Pipe d="M144 140 V136 H236" color="var(--primary)" active={flowing && dhw} />
+      {/* DHW cylinder, filled up to its temperature */}
+      <g transform={`translate(236,${168 - tankH})`}>
+        <rect
+          width="26"
+          height={tankH}
+          rx="10"
+          fill="var(--paper)"
+          stroke={dhw ? 'var(--primary)' : 'var(--border)'}
+          strokeWidth={dhw ? 2 : 1}
+        />
+        {fillH > 0 && (
+          <rect
+            x="2"
+            y={tankH - 2 - (tankH - 4) * dhwFill}
+            width="22"
+            height={(tankH - 4) * dhwFill}
+            rx={Math.min(8, ((tankH - 4) * dhwFill) / 2)}
+            fill="var(--primary-soft)"
+          />
+        )}
+        {/* tank temperature above the cylinder, clear of the pipe going in */}
+        <text x="13" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+          {dhwTemp}
+        </text>
+      </g>
+    </svg>
+  );
+};
 
 export const HpSchematic = ({
   items,
@@ -442,13 +541,35 @@ export const HpSchematic = ({
   );
   const fanSpd = firstWithValue(hpItem(items, 'fanspd'));
   const compSpd = firstWithValue(hpItem(items, 'hpcompspd'));
+  const room = items.find(
+    (i) => i.key === 'thermostat:hc/currtemp' && num(i) !== '–'
+  );
+
+  // tank fill: 10 °C is empty, the DHW setpoint (or 60 °C) is full
+  const dhwCur = numVal(dhwTemp);
+  const dhwSet = Math.max(30, numVal(findItem(items, 'boiler:dhw/seltemp')) ?? 60);
+  const dhwFill = dhwCur === undefined ? 0 : clamp01((dhwCur - 10) / (dhwSet - 10));
+
+  // live COP = heat output / electrical power; boiler sends hppower in kW, the HP module in W
+  const watts = (item: SysItem | undefined): number | undefined => {
+    const v = numVal(item);
+    return v === undefined
+      ? undefined
+      : item?.dv.u === DeviceValueUOM.KW
+        ? v * 1000
+        : v;
+  };
+  const heatOut = watts(hpItem(items, 'hppower'));
+  const elecIn = watts(hpItem(items, 'hpcurrpower'));
+  const copVal = heatOut && elecIn && elecIn > 50 ? heatOut / elecIn : 0;
+  const cop = copVal >= 0.5 && copVal <= 10 ? copVal.toFixed(1) : '';
 
   const signal = inputSignals(items);
   const pvOn = signal.pvOn;
   const evuOn = signal.evuOn;
 
   const modeText = activity
-    ? `${activity.label}: ${format(activity.dv.v, activity.dv.u)}`
+    ? `${capLabel(activity)}: ${cap1(format(activity.dv.v, activity.dv.u))}`
     : compressorOn
       ? LL.SYS_HP_MODE_HEAT()
       : LL.SYS_HP_MODE_IDLE();
@@ -481,6 +602,7 @@ export const HpSchematic = ({
         boosterOn={boosterOn}
         defrost={defrosting}
         dhw={dhw}
+        heating={heatingOn && !dhw && !defrosting}
         pvOn={pvOn}
         blocked={evuOn}
         flowing={isOn(pump) || (compressorOn && !evuOn)}
@@ -488,11 +610,16 @@ export const HpSchematic = ({
         ret={deg(ret)}
         flow={volumeFlow ? format(volumeFlow.dv.v, volumeFlow.dv.u) : ''}
         outdoor={deg(outdoor)}
+        room={room ? deg(room) : ''}
         dhwTemp={deg(dhwTemp)}
+        dhwFill={dhwFill}
         fanSpeed={fanSpd ? format(fanSpd.dv.v, fanSpd.dv.u) : ''}
         fanLabel={fanSpd?.label ?? ''}
         compSpeed={compSpd ? format(compSpd.dv.v, compSpd.dv.u) : ''}
         compLabel={compSpd?.label ?? ''}
+        compFrac={compressorOn && !evuOn ? clamp01((numVal(compSpd) ?? 0) / 100) : 0}
+        cop={compressorOn && !evuOn && !defrosting ? cop : ''}
+        copLabel={`${hpItem(items, 'hppower')?.label ?? ''} / ${hpItem(items, 'hpcurrpower')?.label ?? ''}`}
       />
       <div className="sys-hp-stats">
         <TileStat

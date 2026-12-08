@@ -817,6 +817,8 @@ const it: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Fatto', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Nella home del Dashboard tocca Modifica layout e usa le frecce per riordinare (o trascina un titolo su desktop). I preferiti compaiono anche nella loro scheda. Salvato solo in questo browser.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Reimposta ordine schede', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Nascondi scheda', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Mostra scheda', // draft, please review
   SYS_SENSORS_HELP: 'I sensori collegati al gateway. Per modificarli, apri Sensori nel menu principale.', // draft, please review
   SYS_MENU: 'Menu Sistema', // draft, please review
   SYS_MENU_HELP: 'Tutti i valori di {name} nel tuo impianto.', // draft, please review
@@ -890,6 +892,7 @@ const it: Translation = {
   SYS_DAY_SA: 'sab', // draft, please review
   SYS_DAY_SU: 'dom', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Impostato a {temp}° fino alle {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Impostato a {temp}° fino al prossimo punto di commutazione', // draft, please review
   SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Funzionamento', // draft, please review
   SYS_SEC_TEMPS: 'Temperature', // draft, please review

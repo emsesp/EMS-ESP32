@@ -1,5 +1,6 @@
 import {
   type DragEvent,
+  Fragment,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -19,9 +20,15 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { activeFaultText, faultSummary, useFaultCards } from './Faults';
 import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
-import { findItem, rangeOf, str } from './model';
+import { cap1, capLabel, findItem, rangeOf, str } from './model';
 import type { SysItem } from './model';
-import { findSwitchItem, nextPoint, parseSwitchDay, todayCode } from './switchtime';
+import {
+  findSwitchItem,
+  isHcManual,
+  nextPoint,
+  parseSwitchDay,
+  todayCode
+} from './switchtime';
 import { useConfirmWrite } from './useConfirmWrite';
 import type { Edits } from './useSystemData';
 
@@ -188,27 +195,75 @@ const Big = ({ item }: { item: SysItem | undefined }) => {
   );
 };
 
-const Kv = ({ label, item }: { label: string; item: SysItem | undefined }) => {
+const Kv = ({
+  label,
+  item,
+  dev
+}: {
+  label: string;
+  item: SysItem | undefined;
+  dev?: boolean | undefined;
+}) => {
   const format = useFormat();
   const { LL } = useI18nContext();
   if (!item) return null;
-  const text = format(item.dv.v, item.dv.u) || '–';
+  const text = cap1(format(item.dv.v, item.dv.u)) || '–';
   return (
     <>
-      <span>{label}</span>
+      <span>
+        {label === item.label ? capLabel(item) : label}
+        {dev && <small className="sys-kv-dev">{item.devName}</small>}
+      </span>
       <span>{text.replace(/\s*-\s*now$/i, ` ${LL.SYS_FAULT_UNTIL_NOW()}`)}</span>
     </>
   );
 };
 
-export const PinnedFavs = ({ items }: { items: readonly SysItem[] }) => {
-  if (items.length === 0) return null;
+// a command such as reset: writable, but nothing to read back
+const isCommand = (i: SysItem): boolean =>
+  !!i.dv.c && (i.dv.v === undefined || i.dv.v === '');
+
+// multiDev: device types the system has more than one of, e.g. a gas boiler and a heat pump;
+// their pinned values name the device, as the tile itself shows the first one
+export const PinnedFavs = ({
+  items,
+  edits,
+  multiDev
+}: {
+  items: readonly SysItem[];
+  edits?: Edits | undefined;
+  multiDev?: ReadonlySet<string> | undefined;
+}) => {
+  const { me } = useContext(AuthenticatedContext);
+  // commands get their control (options or Run); without write access they show nothing useful
+  const canRun = me.admin && !!edits;
+  const shown = items.filter((i) => canRun || !isCommand(i));
+  if (shown.length === 0) return null;
   return (
     <div className="sys-pinned">
       <div className="sys-kv">
-        {items.map((i) => (
-          <Kv key={i.uid} label={i.label} item={i} />
-        ))}
+        {shown.map((i) =>
+          edits && isCommand(i) ? (
+            <Fragment key={i.uid}>
+              <span>
+                {capLabel(i)}
+                {multiDev?.has(i.devType) && (
+                  <small className="sys-kv-dev">{i.devName}</small>
+                )}
+              </span>
+              <span>
+                <Control item={i} edits={edits} />
+              </span>
+            </Fragment>
+          ) : (
+            <Kv
+              key={i.uid}
+              label={i.label}
+              item={i}
+              dev={multiDev?.has(i.devType)}
+            />
+          )
+        )}
       </div>
     </div>
   );
@@ -276,7 +331,7 @@ export const HcTile = ({
   const sel = f('thermostat:hc/seltemp');
   const autoTemp = f('thermostat:hc/tempautotemp');
   const switchItem = findSwitchItem(items, tag);
-  const schedule = parseSwitchDay(switchItem?.dv.v);
+  const schedule = isHcManual(items, tag) ? null : parseSwitchDay(switchItem?.dv.v);
   const today = todayCode();
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -338,7 +393,7 @@ export const HcTile = ({
         }
         sub={
           modeType && (
-            <Status state={eco ? 'off' : 'warn'}>{str(modeType.dv.v)}</Status>
+            <Status state={eco ? 'off' : 'warn'}>{cap1(str(modeType.dv.v))}</Status>
           )
         }
       >
@@ -347,7 +402,7 @@ export const HcTile = ({
             <span>
               {until
                 ? LL.SYS_OVERRIDE_UNTIL({ temp: overrideTemp, time: until.time })
-                : `${overrideTemp}°`}
+                : LL.SYS_OVERRIDE_NEXT({ temp: overrideTemp })}
             </span>
             {canStop && (
               <Button
@@ -501,29 +556,7 @@ export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
             <Control item={dhwSet} edits={edits} />
           </Line>
         )}
-        {dhwMode?.dv.l && dhwMode.dv.l.length > 0 ? (
-          <div className="sys-mode-grid" role="group" aria-label={dhwMode.label}>
-            {dhwMode.dv.l.map((opt) => {
-              const on = str(dhwMode.dv.v) === opt;
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  className={cx('sys-mode-tile', on && 'on')}
-                  disabled={!canWrite || busy || !dhwMode.dv.c}
-                  onClick={() => {
-                    if (on) return;
-                    askWrite(dhwMode, opt);
-                  }}
-                >
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <Control item={dhwMode} edits={edits} />
-        )}
+        <Control item={dhwMode} edits={edits} />
       </Tile>
       {dialog}
     </>
@@ -740,7 +773,7 @@ export const NotesTile = ({
           {maintenance.map((i) => (
             <Kv
               key={i?.uid}
-              label={formatMaintenanceLabel(i?.label ?? '', locale)}
+              label={cap1(formatMaintenanceLabel(i?.label ?? '', locale))}
               item={i}
             />
           ))}
@@ -887,7 +920,7 @@ export const SummaryTile = ({
       sub={
         status && (
           <Status state={isOn(status) ? 'warn' : 'off'}>
-            {status.label}: {format(status.dv.v, status.dv.u)}
+            {capLabel(status)}: {cap1(format(status.dv.v, status.dv.u))}
           </Status>
         )
       }
@@ -896,7 +929,7 @@ export const SummaryTile = ({
       {big && (
         <>
           <Big item={big} />
-          <div className="sys-cap">{big.label}</div>
+          <div className="sys-cap">{capLabel(big)}</div>
         </>
       )}
       <div className="sys-kv">

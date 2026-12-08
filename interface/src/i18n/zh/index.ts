@@ -817,6 +817,8 @@ const zh: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: '完成', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: '在仪表盘主页点“编辑布局”，用箭头调整卡片顺序（电脑上也可拖动标题）。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: '重置卡片顺序', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: '隐藏卡片', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: '显示卡片', // draft, please review
   SYS_SENSORS_HELP: '连接到网关的传感器。如需更改，请在主菜单中打开“传感器”。', // draft, please review
   SYS_MENU: '系统菜单', // draft, please review
   SYS_MENU_HELP: '系统中 {name} 的所有数值。', // draft, please review
@@ -890,6 +892,7 @@ const zh: Translation = {
   SYS_DAY_SA: '六', // draft, please review
   SYS_DAY_SU: '日', // draft, please review
   SYS_OVERRIDE_UNTIL: '已设为 {temp}°，至 {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: '已设为 {temp}°，至下一个切换点', // draft, please review
   SYS_OVERRIDE_STOP: '停止', // draft, please review
   SYS_SEC_MODE: '运行', // draft, please review
   SYS_SEC_TEMPS: '温度', // draft, please review

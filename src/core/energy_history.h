@@ -26,13 +26,18 @@
 
 namespace emsesp {
 
-// Midnight snapshots of heat-pump and boiler energy counters on LittleFS (~32 KB fixed ring).
+// Midnight snapshots of heat-pump and boiler energy counters on LittleFS (~32 KB fixed ring, ~4 KB on 4 MB boards).
 // Values are stored as centi-kWh (0.01 kWh). Day/month deltas are computed for the API.
 class EnergyHistory {
   public:
-    static constexpr uint8_t      N_COUNTERS = 18;
-    static constexpr uint16_t     N_DAYS     = 366;
-    static constexpr uint16_t     N_MONTHS   = 60;
+    static constexpr uint8_t N_COUNTERS = 18;
+#ifdef EMSESP_ENERGY_HISTORY_SMALL
+    static constexpr uint16_t N_DAYS   = 32;
+    static constexpr uint16_t N_MONTHS = 24;
+#else
+    static constexpr uint16_t N_DAYS   = 366;
+    static constexpr uint16_t N_MONTHS = 60;
+#endif
     static constexpr uint32_t     FILE_MAGIC = 0x48534D45; // 'EMSH'
     static constexpr uint16_t     FILE_VER   = 3;          // v3: missing counters stored as MISSING, not 0
     static constexpr uint32_t     MISSING    = 0xFFFFFFFF; // counter not reported when sampled

@@ -331,7 +331,7 @@ export const activeFaultText = (items: readonly SysItem[]): string | null => {
   for (const key of ['boiler:errorcode', 'thermostat:errorcode'] as const) {
     const raw = str(findItem(items, key)?.dv.v).trim();
     if (!raw) continue;
-    if (/^[-.\s]+(\(\s*0*\s*\))?$/.test(raw)) continue;
+    if (/^[-.\s]*(\(\s*0*\s*\))?$/.test(raw)) continue;
     return raw;
   }
   return null;

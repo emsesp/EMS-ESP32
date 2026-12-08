@@ -817,6 +817,8 @@ const tr: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Bitti', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Dashboard ana sayfasında Düzeni düzenle’ye dokunun ve sıralamak için okları kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kart sırasını sıfırla', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Kartı gizle', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Kartı göster', // draft, please review
   SYS_SENSORS_HELP: 'Ağ geçidine bağlı sensörler. Değiştirmek için ana menüdeki Sensörler sayfasını açın.', // draft, please review
   SYS_MENU: 'Sistem menüsü', // draft, please review
   SYS_MENU_HELP: 'Sisteminizdeki {name} için tüm değerler.', // draft, please review
@@ -890,6 +892,7 @@ const tr: Translation = {
   SYS_DAY_SA: 'Cmt', // draft, please review
   SYS_DAY_SU: 'Paz', // draft, please review
   SYS_OVERRIDE_UNTIL: '{temp}° olarak {time}’e kadar ayarlandı', // draft, please review
+  SYS_OVERRIDE_NEXT: '{temp}° olarak bir sonraki geçiş noktasına kadar ayarlandı', // draft, please review
   SYS_OVERRIDE_STOP: 'Durdur', // draft, please review
   SYS_SEC_MODE: 'Çalışma', // draft, please review
   SYS_SEC_TEMPS: 'Sıcaklıklar', // draft, please review

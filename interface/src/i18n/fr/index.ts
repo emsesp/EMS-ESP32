@@ -817,6 +817,8 @@ const fr: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Terminé', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Sur l’accueil du tableau de bord, touchez Modifier la disposition et utilisez les flèches pour réordonner (ou glissez un titre sur ordinateur). Les favoris apparaissent aussi dans leur carte. Conservé uniquement dans ce navigateur.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Réinitialiser l’ordre des cartes', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Masquer la carte', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Afficher la carte', // draft, please review
   SYS_SENSORS_HELP: 'Les capteurs raccordés à la passerelle. Pour les modifier, ouvrez Capteurs dans le menu principal.', // draft, please review
   SYS_MENU: 'Menu Système', // draft, please review
   SYS_MENU_HELP: 'Toutes les valeurs de {name} dans votre installation.', // draft, please review
@@ -890,6 +892,7 @@ const fr: Translation = {
   SYS_DAY_SA: 'sam', // draft, please review
   SYS_DAY_SU: 'dim', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Réglé à {temp}° jusqu’à {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Réglé à {temp}° jusqu’au prochain point de commutation', // draft, please review
   SYS_OVERRIDE_STOP: 'Arrêter', // draft, please review
   SYS_SEC_MODE: 'Fonctionnement', // draft, please review
   SYS_SEC_TEMPS: 'Températures', // draft, please review

@@ -817,6 +817,8 @@ const de: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Fertig', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Auf der Dashboard-Startseite auf Layout bearbeiten tippen und mit den Pfeilen sortieren (oder Titel auf dem Desktop ziehen). Markierte Favoriten erscheinen auch in ihrer Karte. Nur in diesem Browser gespeichert.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kartenreihenfolge zurücksetzen', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Karte ausblenden', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Karte einblenden', // draft, please review
   SYS_SENSORS_HELP: 'Die am Gateway angeschlossenen Sensoren. Zum Ändern öffne Sensoren im Hauptmenü.', // draft, please review
   SYS_MENU: 'Systemmenü', // draft, please review
   SYS_MENU_HELP: 'Alle Werte von {name} in deiner Anlage.', // draft, please review
@@ -890,6 +892,7 @@ const de: Translation = {
   SYS_DAY_SA: 'Sa', // draft, please review
   SYS_DAY_SU: 'So', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Gesetzt auf {temp}° bis {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Gesetzt auf {temp}° bis zum nächsten Schaltpunkt', // draft, please review
   SYS_OVERRIDE_STOP: 'Stopp', // draft, please review
   SYS_SEC_MODE: 'Betrieb', // draft, please review
   SYS_SEC_TEMPS: 'Temperaturen', // draft, please review

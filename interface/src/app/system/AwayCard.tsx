@@ -174,12 +174,14 @@ export const AwayCard = ({
     setEdit(null);
   };
 
+  // only the periods that are set are listed; "Add" fills the first free slot
+  const used = slots.filter((s) => !isEmptyRange(s.dv.v));
+  const free = slots.find((s) => isEmptyRange(s.dv.v) && s.dv.c);
   let slotBody: ReactNode = null;
-  if (slots.length > 0) {
+  if (used.length > 0) {
     slotBody = (
       <div className="sys-away-slots">
-        {slots.map((item, idx) => {
-          const empty = isEmptyRange(item.dv.v);
+        {used.map((item, idx) => {
           const num = /vacations(\d+)/.exec(item.key)?.[1] ?? String(idx + 1);
           const label =
             slots.length === 1 ? LL.SYS_VACATION() : LL.SYS_VACATION_N(num);
@@ -192,9 +194,7 @@ export const AwayCard = ({
               onClick={() => openEdit(item)}
             >
               <span className="lab">{label}</span>
-              <span className={empty ? 'empty' : 'val'}>
-                {empty ? LL.SYS_AWAY_EMPTY() : displayRange(item.dv.v)}
-              </span>
+              <span className="val">{displayRange(item.dv.v)}</span>
             </button>
           );
         })}
@@ -217,30 +217,41 @@ export const AwayCard = ({
               : LL.SYS_AWAY_NONE()
         }
         actions={
-          absent?.dv.c ? (
-            <Button
-              color={isOn(absent) ? 'warning' : 'neutral'}
-              icon={isOn(absent) ? 'login' : 'logout'}
-              disabled={!canWrite || busy}
-              onClick={() => {
-                const v = !isOn(absent);
-                ask({
-                  item: absent,
-                  from: format(absent.dv.v, absent.dv.u),
-                  to: format(v, absent.dv.u),
-                  send: () => writeNow(absent, v)
-                });
-              }}
-            >
-              {isOn(absent) ? LL.SYS_AWAY_BACK() : LL.SYS_AWAY_SET()}
-            </Button>
+          absent?.dv.c || (free && canWrite) ? (
+            <>
+              {free && canWrite && (
+                <Button
+                  color="neutral"
+                  icon="add"
+                  disabled={busy}
+                  onClick={() => openEdit(free)}
+                >
+                  {LL.ADD(0)}
+                </Button>
+              )}
+              {absent?.dv.c && (
+                <Button
+                  color={isOn(absent) ? 'warning' : 'neutral'}
+                  icon={isOn(absent) ? 'login' : 'logout'}
+                  disabled={!canWrite || busy}
+                  onClick={() => {
+                    const v = !isOn(absent);
+                    ask({
+                      item: absent,
+                      from: format(absent.dv.v, absent.dv.u),
+                      to: format(v, absent.dv.u),
+                      send: () => writeNow(absent, v)
+                    });
+                  }}
+                >
+                  {isOn(absent) ? LL.SYS_AWAY_BACK() : LL.SYS_AWAY_SET()}
+                </Button>
+              )}
+            </>
           ) : undefined
         }
       >
         {slotBody}
-        {!slotBody && !absent && (
-          <p className="sys-energy-note">{LL.SYS_AWAY_NONE()}</p>
-        )}
       </Tile>
 
       <Dialog

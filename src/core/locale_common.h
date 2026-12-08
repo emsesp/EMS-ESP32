@@ -339,7 +339,7 @@ MAKE_ENUM(enum_floordrystatus, FL_(off), FL_(start), FL_(heat), FL_(hold), FL_(c
 MAKE_ENUM(enum_ibaBuildingType, FL_(light), FL_(medium), FL_(heavy))
 MAKE_ENUM(enum_PID, FL_(fast), FL_(medium), FL_(slow))
 MAKE_ENUM(enum_heatup, FL_(slow), FL_(medium), FL_(fast))
-MAKE_ENUM(enum_wwMode, FL_(off), FL_(normal), FL_(comfort), FL_(auto), FL_(own_prog))
+MAKE_ENUM(enum_wwMode, FL_(off), FL_(normal), FL_(comfort), FL_(auto), FL_(own_prog), FL_(ecoplus))
 MAKE_ENUM(enum_wwCircMode, FL_(off), FL_(on), FL_(auto), FL_(own_prog))
 MAKE_ENUM(enum_wwCircMode2, FL_(off), FL_(on), FL_(dhw_prog), FL_(auto)) // BC400/UI800/HMC310, see #3296
 MAKE_ENUM(enum_wwMode2, FL_(off), FL_(on), FL_(auto))

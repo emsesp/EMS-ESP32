@@ -817,6 +817,8 @@ const en: BaseTranslation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Done', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'On the Dashboard home page, tap Edit layout and use the arrows to reorder cards (or drag a title on desktop). Favourites you star also appear pinned inside their card. Stored in this browser only.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Reset card order', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Hide card', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Show card', // draft, please review
   SYS_SENSORS_HELP: 'The sensors connected to the gateway. To change them, open Sensors in the main menu.', // draft, please review
   SYS_MENU: 'System Menu', // draft, please review
   SYS_MENU_HELP: 'All values of {name} in your system.', // draft, please review
@@ -865,8 +867,8 @@ const en: BaseTranslation = {
   SYS_ENERGY_HISTORY_YEAR: 'Year', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Today', // draft, please review
   SYS_ENERGY_HISTORY_EMPTY: 'History starts once the clock is set and the first energy counters are reported.', // draft, please review
-  SYS_ENERGY_COP_WEEK: '7-day CoP {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: 'Period CoP {0}', // draft, please review
+  SYS_ENERGY_COP_WEEK: '7-day COP {0}', // draft, please review
+  SYS_ENERGY_COP_RANGE: 'Period COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review
   SYS_HP_MODE_HEAT: 'Heating on demand', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review
@@ -890,6 +892,7 @@ const en: BaseTranslation = {
   SYS_DAY_SA: 'Sat', // draft, please review
   SYS_DAY_SU: 'Sun', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Set to {temp}° until {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Set to {temp}° until the next switch point', // draft, please review
   SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Operation', // draft, please review
   SYS_SEC_TEMPS: 'Temperatures', // draft, please review

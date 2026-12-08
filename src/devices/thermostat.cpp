@@ -1795,7 +1795,7 @@ void Thermostat::process_RC300WWmode(const std::shared_ptr<const Telegram> & tel
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC100) {
         has_enumupdate(telegram, dhw->wwMode_, 2, {0, 2, 3}); // normal, on, auto
     } else {
-        has_update(telegram, dhw->wwMode_, 2); // 0=off, 1=low, 2=high, 3=auto, 4=own prog
+        has_update(telegram, dhw->wwMode_, 2); // 0=off, 1=low, 2=high, 3=auto, 4=own prog, 5=eco+
     }
 
     has_update(telegram, dhw->wwCircMode_, 3); // 0=off, 1=on, 2=dhw prog (BC400+) / auto, 3=auto (BC400+) / own prog

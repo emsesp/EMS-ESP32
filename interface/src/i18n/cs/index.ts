@@ -817,6 +817,8 @@ const cs: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Na úvodní stránce Dashboardu klepněte na Upravit rozvržení a použijte šipky pro změnu pořadí (nebo na počítači přetáhněte název). Oblíbené se zobrazí i v jejich kartě. Uloženo jen v tomto prohlížeči.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Obnovit pořadí karet', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Skrýt kartu', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Zobrazit kartu', // draft, please review
   SYS_SENSORS_HELP: 'Senzory připojené k bráně. Chcete-li je změnit, otevřete Senzory v hlavní nabídce.', // draft, please review
   SYS_MENU: 'Systémová nabídka', // draft, please review
   SYS_MENU_HELP: 'Všechny hodnoty {name} ve vašem systému.', // draft, please review
@@ -890,6 +892,7 @@ const cs: Translation = {
   SYS_DAY_SA: 'so', // draft, please review
   SYS_DAY_SU: 'ne', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Nastaveno na {temp}° do {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Nastaveno na {temp}° do dalšího spínacího bodu', // draft, please review
   SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Provoz', // draft, please review
   SYS_SEC_TEMPS: 'Teploty', // draft, please review

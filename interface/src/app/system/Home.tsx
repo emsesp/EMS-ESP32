@@ -39,6 +39,7 @@ import {
   typeNameOf
 } from './Tiles';
 import type { SysItem } from './model';
+import { isHcManual } from './switchtime';
 import type { Edits } from './useSystemData';
 
 const HC_EXCLUDE = [
@@ -150,6 +151,10 @@ const Home = ({
     [],
     `dashboard-collapsed:${me.username}`
   );
+  const [hidden, setHidden] = usePersistState<string[]>(
+    [],
+    `dashboard-hidden:${me.username}`
+  );
   const [editing, setEditing] = useState(false);
   const masonry = useMasonry();
   const [dragging, setDragging] = useState<string | null>(null);
@@ -171,18 +176,33 @@ const Home = ({
     };
   };
 
+  const multiDev = useMemo(() => {
+    const devs = new Map<string, Set<number>>();
+    for (const i of items) {
+      if (!devs.has(i.devType)) devs.set(i.devType, new Set());
+      devs.get(i.devType)?.add(i.devId);
+    }
+    return new Set([...devs].filter(([, ids]) => ids.size > 1).map(([t]) => t));
+  }, [items]);
+
   const pin = (list: SysItem[]): ReactNode =>
-    list.length > 0 ? <PinnedFavs items={list} /> : undefined;
+    list.length > 0 ? (
+      <PinnedFavs items={list} edits={edits} multiDev={multiDev} />
+    ) : undefined;
 
   const visibleIds = useMemo(() => {
     const ids: string[] = [];
-    for (const tag of heatingCircuits(items)) ids.push(tag);
+    const hcs = heatingCircuits(items);
+    // time programs, away and holidays aren't used by a circuit in manual mode (still shown on the circuit's page)
+    const onSchedule = hcs.filter((tag) => !isHcManual(items, tag));
+    for (const tag of hcs) ids.push(tag);
     if (dhwVisible(items)) ids.push('dhw');
-    if (hasAway(items)) ids.push('away');
+    if (hasAway(items) && (hcs.length === 0 || onSchedule.length > 0))
+      ids.push('away');
     if (boilerVisible(items)) ids.push('boiler');
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
-    for (const tag of heatingCircuits(items)) {
+    for (const tag of onSchedule) {
       if (hasSchedule(items, tag)) ids.push(`schedule:${tag}`);
     }
     for (const menu of summaryMenus()) {
@@ -196,6 +216,10 @@ const Home = ({
   }, [items, sensors]);
 
   const orderedIds = mergeOrder(order, visibleIds);
+  // hidden cards stay in Edit layout, dimmed, so they can be shown again
+  const shownIds = editing
+    ? orderedIds
+    : orderedIds.filter((id) => !hidden.includes(id));
 
   const move = (fromId: string, toId: string) => {
     if (!fromId || fromId === toId) return;
@@ -219,6 +243,11 @@ const Home = ({
     next.splice(to, 0, id);
     setOrder(next);
   };
+
+  const toggleHidden = (id: string) =>
+    setHidden(
+      hidden.includes(id) ? hidden.filter((h) => h !== id) : [...hidden, id]
+    );
 
   const toggleFold = (id: string) =>
     setCollapsed(
@@ -386,16 +415,18 @@ const Home = ({
         ref={masonry}
         className={cx('sys-tiles sys-tiles-masonry', editing && 'sys-tiles-editing')}
       >
-        {orderedIds.map((id, index) => {
+        {shownIds.map((id, index) => {
           const node = renderCard(id);
           if (!node) return null;
           const folded = collapsed.includes(id);
+          const isHidden = hidden.includes(id);
           return (
             <div
               key={id}
               className={cx(
                 'sys-card',
                 editing && 'sys-card-editing',
+                editing && isHidden && 'sys-card-hidden',
                 dragging === id && 'dragging',
                 over === id && dragging && dragging !== id && 'drag-over'
               )}
@@ -426,6 +457,16 @@ const Home = ({
               {editing && (
                 <div className="sys-card-reorder">
                   <IconButton
+                    icon={isHidden ? 'visibility' : 'visibility_off'}
+                    label={
+                      isHidden
+                        ? LL.SYS_DASHBOARD_SHOW_CARD()
+                        : LL.SYS_DASHBOARD_HIDE_CARD()
+                    }
+                    plain
+                    onClick={() => toggleHidden(id)}
+                  />
+                  <IconButton
                     icon="arrow_upward"
                     label={LL.MOVE_UP()}
                     plain
@@ -436,7 +477,7 @@ const Home = ({
                     icon="arrow_downward"
                     label={LL.MOVE_DOWN()}
                     plain
-                    disabled={index === orderedIds.length - 1}
+                    disabled={index === shownIds.length - 1}
                     onClick={() => moveBy(id, 1)}
                   />
                 </div>

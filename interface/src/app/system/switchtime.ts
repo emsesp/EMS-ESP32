@@ -1,7 +1,7 @@
 // Parser for thermostat switch-program strings (RC300/UI800 and RC35).
 // RC300 shows one day: "mo 06:00 comfort, 08:00 eco" or compact "mo 06:00c 08:00e".
 // RC35 shows one point: "00 mo 05:50 on". Write back with "mo 1 18:00 eco" / "mo 1 not_set".
-import { type SysItem, str } from './model';
+import { type SysItem, findItem, str } from './model';
 
 export const DAY_CODES = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'] as const;
 export type DayCode = (typeof DAY_CODES)[number];
@@ -240,4 +240,16 @@ export const isRc300Thermostat = (items: readonly SysItem[]): boolean => {
   }
   const t = items.find((i) => i.devType === 'thermostat');
   return !!(t && RC300_NAME.test(t.devName));
+};
+
+/**
+ * RC300-family circuit in manual (or off), so its time program isn't used. The mode options are
+ * translated, but on these thermostats auto is always the last one (manual|auto, off|manual|auto).
+ */
+export const isHcManual = (items: readonly SysItem[], tag: string): boolean => {
+  const mode = findItem(items, 'thermostat:hc/mode', tag);
+  const opts = mode?.dv.l;
+  if (!mode || !opts || opts.length < 2 || !isRc300Thermostat(items)) return false;
+  const v = str(mode.dv.v);
+  return v !== '' && v !== opts[opts.length - 1];
 };

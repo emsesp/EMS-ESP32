@@ -817,6 +817,8 @@ const no: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Ferdig', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'På Dashboard-startsiden, trykk Rediger layout og bruk pilene for å endre rekkefølge (eller dra en tittel på desktop). Favoritter vises også i sitt kort. Lagres bare i denne nettleseren.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Tilbakestill kortrekkefølge', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Skjul kort', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Vis kort', // draft, please review
   SYS_SENSORS_HELP: 'Sensorene som er koblet til gatewayen. Åpne Sensorer i hovedmenyen for å endre dem.', // draft, please review
   SYS_MENU: 'Systemmeny', // draft, please review
   SYS_MENU_HELP: 'Alle verdier for {name} i anlegget ditt.', // draft, please review
@@ -890,6 +892,7 @@ const no: Translation = {
   SYS_DAY_SA: 'lør', // draft, please review
   SYS_DAY_SU: 'søn', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Satt til {temp}° til {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Satt til {temp}° til neste koblingspunkt', // draft, please review
   SYS_OVERRIDE_STOP: 'Stopp', // draft, please review
   SYS_SEC_MODE: 'Drift', // draft, please review
   SYS_SEC_TEMPS: 'Temperaturer', // draft, please review

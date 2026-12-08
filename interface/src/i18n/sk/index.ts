@@ -817,6 +817,8 @@ const sk: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Na domovskej stránke Dashboardu ťuknite na Upraviť rozloženie a použite šípky na zmenu poradia (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Obnoviť poradie kariet', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Skryť kartu', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Zobraziť kartu', // draft, please review
   SYS_SENSORS_HELP: 'Senzory pripojené k bráne. Ak ich chcete zmeniť, otvorte Senzory v hlavnej ponuke.', // draft, please review
   SYS_MENU: 'Systémová ponuka', // draft, please review
   SYS_MENU_HELP: 'Všetky hodnoty {name} vo vašom systéme.', // draft, please review
@@ -890,6 +892,7 @@ const sk: Translation = {
   SYS_DAY_SA: 'so', // draft, please review
   SYS_DAY_SU: 'ne', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Nastavené na {temp}° do {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Nastavené na {temp}° do ďalšieho spínacieho bodu', // draft, please review
   SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Prevádzka', // draft, please review
   SYS_SEC_TEMPS: 'Teploty', // draft, please review
