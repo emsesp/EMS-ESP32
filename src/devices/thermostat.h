@@ -271,6 +271,11 @@ class Thermostat : public EMSdevice {
                 || model() == EMSdevice::EMS_DEVICE_FLAG_RC300V11);
     }
 
+    // RC30 (product 67) and Moduline 400 store only one own program; the RC30 answers RC35Timer2 with an empty payload, see #3573
+    inline bool hasOwn2() const {
+        return !(model() == EMSdevice::EMS_DEVICE_FLAG_RC30 || (model() == EMSdevice::EMS_DEVICE_FLAG_RC30_N && product_id() == 67));
+    }
+
     inline uint8_t id2dhw(const int8_t id) const { // returns telegram offset for TAG(id)
         return id - DeviceValueTAG::TAG_DHW1;
     }
