@@ -807,6 +807,8 @@ const bg: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Готово',
   SYS_DASHBOARD_ORDER_HELP: 'На началната страница на таблото натиснете „Редактиране на оформлението“ и използвайте стрелките за пренареждане (или плъзнете заглавие на компютър). Любимите стойности се показват и в своята карта. Запазва се само в този браузър.',
   SYS_DASHBOARD_ORDER_RESET: 'Нулиране на реда на картите',
+  SYS_DASHBOARD_HIDE_CARD: 'Скриване на картата',
+  SYS_DASHBOARD_SHOW_CARD: 'Показване на картата',
   SYS_SENSORS_HELP: 'Сензорите, свързани към изделието. За промяна отворете „Сензори“ в главното меню.',
   SYS_MENU: 'Системно меню',
   SYS_MENU_HELP: 'Всички параметри в раздел „{name}“.',
@@ -880,6 +882,7 @@ const bg: Translation = {
   SYS_DAY_SA: 'съб',
   SYS_DAY_SU: 'нед',
   SYS_OVERRIDE_UNTIL: 'Зададено на {temp}° до {time}',
+  SYS_OVERRIDE_NEXT: 'Зададено на {temp}° до следващата точка на превключване', // draft, please review
   SYS_OVERRIDE_STOP: 'Стоп',
   SYS_SEC_MODE: 'Режим на работа',
   SYS_SEC_TEMPS: 'Температури',

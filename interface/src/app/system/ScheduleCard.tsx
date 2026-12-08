@@ -358,6 +358,7 @@ export const ScheduleCard = ({
                 ) : (
                   <Listbox
                     hideLabel
+                    fullWidth
                     label={LL.SYS_SEC_MODE()}
                     value={p.mode}
                     options={LEVEL_MODES.map((m) => ({

@@ -36,55 +36,32 @@
 }
 
 /* ----- Home: outdoor / all-OK header ----- */
+/* one slim line of page info, deliberately not a card so it isn't mistaken for a tile */
 .sys-home-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px 20px;
-  margin: 0 0 14px;
-  padding: 12px 14px;
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  gap: 6px 20px;
+  margin: 0 2px 12px;
 }
 .sys-home-weather {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 28px;
-}
-.sys-home-outdoor-now {
-  display: block;
-  font-size: 32px;
-  font-weight: 500;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-.sys-home-outdoor-cap {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--text-3);
-}
-.sys-home-outdoor-range {
-  display: block;
-  margin-top: 4px;
+  align-items: baseline;
+  gap: 4px 18px;
   font-size: 13px;
-  color: var(--text-2, var(--text-3));
-  font-variant-numeric: tabular-nums;
-}
-.sys-home-humid {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
   color: var(--text-3);
 }
-.sys-home-humid strong {
+.sys-home-weather strong {
+  margin-right: 6px;
   font-size: 18px;
   font-weight: 500;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-home-outdoor-range {
+  margin-left: 10px;
   font-variant-numeric: tabular-nums;
 }
 .sys-home-ok {
@@ -107,44 +84,39 @@
 }
 
 /* ----- Away / holiday ----- */
+/* plain rows like .sys-kv; tap a row to edit its dates */
 .sys-away-slots {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 12px;
 }
 .sys-away-slot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg, var(--paper));
+  padding: 0;
+  border: 0;
+  background: none;
   font: inherit;
   text-align: left;
   color: var(--text);
   cursor: pointer;
 }
 .sys-away-slot:disabled {
-  opacity: 0.65;
   cursor: default;
 }
-.sys-away-slot:not(:disabled):hover {
-  border-color: var(--primary);
+.sys-away-slot:not(:disabled):hover .val {
+  color: var(--primary);
 }
 .sys-away-slot .lab {
-  font-size: 12px;
   color: var(--text-3);
 }
 .sys-away-slot .val {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-}
-.sys-away-slot .empty {
-  color: var(--text-3);
-  font-style: italic;
 }
 .sys-away-edit {
   display: flex;
@@ -206,6 +178,9 @@
   /* reorder buttons sit outside the tile - block card controls while editing layout */
   pointer-events: none;
   user-select: none;
+}
+.sys-card-hidden > .sys-tile {
+  opacity: 0.4;
 }
 .sys-card-reorder {
   position: absolute;
@@ -296,7 +271,6 @@
 .sys-pinned {
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px solid var(--border);
 }
 .sys-pinned .sys-kv {
   margin-bottom: 0;
@@ -315,37 +289,6 @@
 }
 .sys-confirm-noask {
   margin-top: 12px;
-}
-.sys-mode-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 8px;
-  margin-top: 4px;
-}
-.sys-mode-tile {
-  padding: 12px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg, var(--paper));
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: center;
-  text-transform: capitalize;
-  color: var(--text);
-  cursor: pointer;
-}
-.sys-mode-tile.on {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 14%, var(--paper));
-  color: var(--primary);
-}
-.sys-mode-tile:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
-.sys-mode-tile:not(:disabled):hover {
-  border-color: var(--primary);
 }
 .sys-tile-sub {
   display: flex;
@@ -389,6 +332,13 @@
 }
 .sys-kv > :nth-child(odd) {
   color: var(--text-3);
+}
+/* which device a pinned value is from, when there are two of a kind */
+.sys-kv-dev {
+  display: block;
+  font-size: 11px;
+  color: var(--text-3);
+  opacity: 0.8;
 }
 .sys-kv > :nth-child(even) {
   font-weight: 500;
@@ -660,9 +610,10 @@
   flex-direction: column;
   gap: 12px;
 }
+/* time | mode | delete: the mode fills the middle so the delete buttons line up */
 .sys-sched-point {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
 }
@@ -688,9 +639,19 @@
   fill: var(--hp-cold);
 }
 /* live values (fan, compressor, tank): full text colour, white in the dark theme */
-.sys-hp-lbl.sys-hp-val {
+.sys-hp-lbl.sys-hp-val,
+.sys-hp-lbl .sys-hp-val {
   fill: var(--text);
   font-weight: 600;
+}
+.sys-hp-lbl.sys-hp-small {
+  font-size: 8px;
+}
+.sys-hp-room {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 .sys-hp-spin {
   transform-box: fill-box;
@@ -702,8 +663,20 @@
     transform: rotate(360deg);
   }
 }
+/* dots moving along a pipe while water flows */
+.sys-hp-flow {
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+  animation: sys-hp-flow 0.9s linear infinite;
+}
+@keyframes sys-hp-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .sys-hp-spin {
+  .sys-hp-spin,
+  .sys-hp-flow {
     animation: none;
   }
 }
@@ -725,6 +698,10 @@
 .sys-hp-stat .val {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+/* enum texts from the firmware are lower case, e.g. the booster's "heating" */
+.sys-hp-stat .val::first-letter {
+  text-transform: uppercase;
 }
 
 /* ----- System menu ----- */

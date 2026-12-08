@@ -817,6 +817,8 @@ const pl: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Gotowe', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Na stronie głównej pulpitu wybierz Edytuj układ i użyj strzałek, aby zmienić kolejność (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Resetuj kolejność kart', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Ukryj kartę', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Pokaż kartę', // draft, please review
   SYS_SENSORS_HELP: 'Czujniki podłączone do bramy. Aby je zmienić, otwórz Czujniki w menu głównym.', // draft, please review
   SYS_MENU: 'Menu systemowe', // draft, please review
   SYS_MENU_HELP: 'Wszystkie wartości {name} w Twojej instalacji.', // draft, please review
@@ -890,6 +892,7 @@ const pl: Translation = {
   SYS_DAY_SA: 'sob', // draft, please review
   SYS_DAY_SU: 'niedz', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Ustawiono {temp}° do {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Ustawiono {temp}° do następnego punktu przełączenia', // draft, please review
   SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Praca', // draft, please review
   SYS_SEC_TEMPS: 'Temperatury', // draft, please review

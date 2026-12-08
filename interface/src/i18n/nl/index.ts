@@ -817,6 +817,8 @@ const nl: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Klaar', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'Tik op het Dashboard-startscherm op Layout bewerken en gebruik de pijlen om te ordenen (of sleep een titel op desktop). Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kaartvolgorde resetten', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Kaart verbergen', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Kaart tonen', // draft, please review
   SYS_SENSORS_HELP: 'De sensoren die op de gateway zijn aangesloten. Om ze te wijzigen, open Sensoren in het hoofdmenu.', // draft, please review
   SYS_MENU: 'Systeemmenu', // draft, please review
   SYS_MENU_HELP: 'Alle waarden van {name} in je installatie.', // draft, please review
@@ -890,6 +892,7 @@ const nl: Translation = {
   SYS_DAY_SA: 'za', // draft, please review
   SYS_DAY_SU: 'zo', // draft, please review
   SYS_OVERRIDE_UNTIL: 'Gezet op {temp}° tot {time}', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Gezet op {temp}° tot het volgende schakelpunt', // draft, please review
   SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Bedrijf', // draft, please review
   SYS_SEC_TEMPS: 'Temperaturen', // draft, please review

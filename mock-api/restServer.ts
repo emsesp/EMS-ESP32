@@ -2413,7 +2413,7 @@ const emsesp_devicedata_2 = {
       u: 0,
       id: '00hc1 mode',
       c: 'hc1/mode',
-      l: ['off', 'on', 'auto']
+      l: ['off', 'manual', 'auto']
     },
     {
       v: '00 mo 00:00 T1',
@@ -3612,6 +3612,11 @@ const emsesp_devicedata_8 = {
       id: '00compressor power output'
     },
     {
+      v: 1250,
+      u: 12,
+      id: '00compressor current power'
+    },
+    {
       v: 100,
       u: 3,
       id: '00compressor max power',
@@ -4684,7 +4689,7 @@ const emsesp_devicedata_10 = {
       h: '<day> | <day> <0-5> <hh:mm> <off|eco|eco+|comfort|on> | <day> <0-5> not_set'
     },
     {
-      v: 21,
+      v: -1,
       u: 1,
       id: '00hc1 temporary set temperature automode',
       c: 'hc1/tempautotemp',
@@ -5558,6 +5563,7 @@ const HP_SHORT_NAMES: Readonly<Record<string, string>> = {
   'gas meter heating': 'gasmeterheat',
   'dhw gas meter': 'dhw/gasmeter',
   'compressor power output': 'hppower',
+  'compressor current power': 'hpcurrpower',
   'hp compressor': 'hpcompon',
   'compressor activity': 'hpactivity',
   'brine pump speed': 'hpbrinepumpspd',
@@ -5597,6 +5603,7 @@ const emsesp_deviceentities_8 = entitiesFromData(
 const emsesp_deviceentities_9 = entitiesFromData(emsesp_devicedata_9);
 const RC310_SHORT_NAMES: Readonly<Record<string, string>> = {
   'hc1 relative air humidity': 'hc1/airhumidity',
+  'hc1 current room temperature': 'hc1/currtemp',
   'error code': 'errorcode',
   absent: 'absent',
   'vacation dates 1': 'vacations1',
@@ -5650,7 +5657,7 @@ const emsesp_deviceentities_2 = [
   {
     v: 22.6,
     n: 'hc1 current room temperature',
-    id: 'hc1/curtemp',
+    id: 'hc1/currtemp',
     m: 8,
     w: false
   },
@@ -5676,7 +5683,7 @@ const emsesp_deviceentities_4 = [
   {
     v: 18.5,
     n: 'hc2 current room temperature',
-    id: 'hc2/curtemp',
+    id: 'hc2/currtemp',
     m: 2,
     w: false
   },

@@ -817,6 +817,8 @@ const hu: Translation = {
   SYS_DASHBOARD_DONE_LAYOUT: 'Kész', // draft, please review
   SYS_DASHBOARD_ORDER_HELP: 'A Dashboard kezdőoldalon koppintson az Elrendezés szerkesztése gombra, és a nyilakkal rendezze át (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kártyasorrend visszaállítása', // draft, please review
+  SYS_DASHBOARD_HIDE_CARD: 'Kártya elrejtése', // draft, please review
+  SYS_DASHBOARD_SHOW_CARD: 'Kártya megjelenítése', // draft, please review
   SYS_SENSORS_HELP: 'Az átjáróra csatlakoztatott érzékelők. Módosításukhoz nyisd meg az Érzékelők oldalt a főmenüben.', // draft, please review
   SYS_MENU: 'Rendszer menü', // draft, please review
   SYS_MENU_HELP: 'A(z) {name} összes értéke a rendszeredben.', // draft, please review
@@ -890,6 +892,7 @@ const hu: Translation = {
   SYS_DAY_SA: 'Szo', // draft, please review
   SYS_DAY_SU: 'V', // draft, please review
   SYS_OVERRIDE_UNTIL: '{temp}°-ra állítva {time}-ig', // draft, please review
+  SYS_OVERRIDE_NEXT: '{temp}°-ra állítva a következő kapcsolási pontig', // draft, please review
   SYS_OVERRIDE_STOP: 'Stop', // draft, please review
   SYS_SEC_MODE: 'Üzemmód', // draft, please review
   SYS_SEC_TEMPS: 'Hőmérsékletek', // draft, please review

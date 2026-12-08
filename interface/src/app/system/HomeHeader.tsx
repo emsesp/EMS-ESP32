@@ -7,7 +7,7 @@ import { usePersistState } from 'utils';
 
 import { activeFaultText } from './Faults';
 import { useFormat } from './ValueRow';
-import { findItem } from './model';
+import { capLabel, findItem } from './model';
 import type { SysItem } from './model';
 
 // Outdoor strip + all-OK line on the Dashboard home page. Today's min/max are kept in this
@@ -28,6 +28,9 @@ const numOf = (item: SysItem | undefined): number | undefined => {
   }
   return undefined;
 };
+
+// one decimal like the other temperatures (some sensors send 30.29)
+const r1 = (n: number): number => Math.round(n * 10) / 10;
 
 const humidityItem = (items: readonly SysItem[]): SysItem | undefined =>
   findItem(items, 'thermostat:hc/airhumidity', 'hc1') ??
@@ -71,7 +74,11 @@ export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
     }
   }, [outdoorN, range, setRange]);
 
-  const today = range && range.day === dayKey() ? range : null;
+  // a range only says something once the temperature has moved today
+  const today =
+    range && range.day === dayKey() && r1(range.min) !== r1(range.max)
+      ? range
+      : null;
   const show =
     outdoor ||
     humid ||
@@ -83,30 +90,33 @@ export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
     <div className="sys-home-header">
       <div className="sys-home-weather">
         {outdoor && (
-          <div className="sys-home-outdoor">
-            <span className="sys-home-outdoor-now">
-              {format(outdoor.dv.v, outdoor.dv.u) || '–'}
-            </span>
-            <span className="sys-home-outdoor-cap">{LL.SYS_OUTDOOR()}</span>
+          <span>
+            <strong>
+              {format(
+                outdoorN === undefined ? outdoor.dv.v : r1(outdoorN),
+                outdoor.dv.u
+              ) || '–'}
+            </strong>
+            {LL.SYS_OUTDOOR()}
             {today && (
               <span className="sys-home-outdoor-range">
                 {LL.SYS_OUTDOOR_TODAY({
                   min:
-                    format(today.min, outdoor.dv.u).replace(/\s*°C?$/, '') ||
-                    String(today.min),
+                    format(r1(today.min), outdoor.dv.u).replace(/\s*°C?$/, '') ||
+                    String(r1(today.min)),
                   max:
-                    format(today.max, outdoor.dv.u).replace(/\s*°C?$/, '') ||
-                    String(today.max)
+                    format(r1(today.max), outdoor.dv.u).replace(/\s*°C?$/, '') ||
+                    String(r1(today.max))
                 })}
               </span>
             )}
-          </div>
+          </span>
         )}
         {humid && (
-          <div className="sys-home-humid">
+          <span>
             <strong>{format(humid.dv.v, humid.dv.u) || '–'}</strong>
-            <span>{humid.label || LL.SYS_HUMIDITY()}</span>
-          </div>
+            {humid.label ? capLabel(humid) : LL.SYS_HUMIDITY()}
+          </span>
         )}
       </div>
       <Link
