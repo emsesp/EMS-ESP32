@@ -427,8 +427,11 @@ const Devices = () => {
   };
 
   const renderDevice = (d: Device) => {
-    const masksShown = SHOWN_MASKS.filter((o) =>
-      shown.some(({ dv }) => hasMask(dv.id, o.bit))
+    // the yellow star on the Favorites toggle already explains the favorite mark
+    const masksShown = SHOWN_MASKS.filter(
+      (o) =>
+        o.bit !== DeviceEntityMask.DV_FAVORITE &&
+        shown.some(({ dv }) => hasMask(dv.id, o.bit))
     );
     const exportItems: MenuItem[] = [
       { label: 'CSV', icon: 'list_alt', onSelect: exportCsv },
@@ -507,7 +510,12 @@ const Devices = () => {
             <ToggleButton on={!onlyFav} onClick={() => setOnlyFav(false)}>
               {LL.ALL()}
             </ToggleButton>
-            <ToggleButton on={onlyFav} icon="star" onClick={() => setOnlyFav(true)}>
+            <ToggleButton
+              on={onlyFav}
+              icon="star"
+              className="dv-fav"
+              onClick={() => setOnlyFav(true)}
+            >
               {LL.FAVORITES()}
             </ToggleButton>
           </ToggleGroup>

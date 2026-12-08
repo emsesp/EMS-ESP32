@@ -169,7 +169,8 @@
   align-items: center;
   gap: 4px;
 }
-.dv-mask.b8 {
+.dv-mask.b8,
+.dv-fav .icon {
   color: var(--flag-fav);
 }
 .dv-mask.b4 {
