@@ -4823,7 +4823,7 @@ const emsesp_devicedata_10 = {
       u: 0,
       id: '00dhw mode',
       c: 'dhw/mode',
-      l: ['off', 'normal', 'comfort', 'auto', 'own prog']
+      l: ['off', 'normal', 'comfort', 'auto', 'own prog', 'eco+']
     },
     {
       v: 'on',

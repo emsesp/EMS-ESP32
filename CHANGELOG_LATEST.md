@@ -126,6 +126,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Modbus register offsets moved whenever an entity was added to a device, so a PLC or SCADA system silently read or wrote a different entity after an update (for example boiler `burnmaxpower` went from 260 in 3.8.x to 267 in 3.9.1). Offsets are now kept between versions: 3.10.0 uses the 3.9.1 offsets, new entities are added at the end of their block, and the offsets of removed entities are never reused, a read or write there returns an error. Development builds of 3.10.0 before this fix used other offsets [#3454](https://github.com/emsesp/EMS-ESP32/issues/3454)
 - boiler `lastcode` showed a finished fault as "- now" when the device had stored its end without a date (only its uptime, e.g. after a power cut), and this old entry hid all newer faults. Such an entry now counts as finished and shows "- @uptime <n> min" [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
 - boiler and thermostat `lastcode`: an active fault was replaced by an older, finished entry with the same code, so it showed the old times instead of "- now" [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
+- RC300/RC310 and HMC300 `dhw/mode` showed `unknown` when the controller was set to eco+, and eco+ couldn't be set. eco+ is now a DHW mode [#3562](https://github.com/emsesp/EMS-ESP32/issues/3562)
 
 ## Changed
 
