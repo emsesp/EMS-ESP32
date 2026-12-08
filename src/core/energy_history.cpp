@@ -262,6 +262,14 @@ bool EnergyHistory::load() {
         f.close();
         return false;
     }
+    // a cut-off file, or one from a build with other ring sizes, can't be read at our offsets
+    const size_t want = HEADER_SIZE + (size_t)(N_DAYS + N_MONTHS) * sizeof(uint32_t) * (1 + header_.n_counters);
+    if (header_.magic == FILE_MAGIC && (f.size() != want || header_.day_count > N_DAYS || header_.month_count > N_MONTHS)) {
+        f.close();
+        eh_log().warning("Energy history file has the wrong size, recreating");
+        LittleFS.remove(FILE_PATH);
+        return false;
+    }
     if (header_.magic == FILE_MAGIC && header_.version == FILE_VER && header_.n_counters && header_.n_counters < N_COUNTERS) {
         if (migrate_file(f, header_)) {
             return load();
@@ -301,11 +309,17 @@ bool EnergyHistory::create_file() {
         return false;
     }
     Sample zero{};
-    f.write((uint8_t *)&header_, HEADER_SIZE);
-    for (uint16_t i = 0; i < N_DAYS + N_MONTHS; i++) {
-        f.write((uint8_t *)&zero, SAMPLE_SIZE);
+    bool   ok = f.write((uint8_t *)&header_, HEADER_SIZE) == HEADER_SIZE;
+    for (uint16_t i = 0; ok && i < N_DAYS + N_MONTHS; i++) {
+        ok = f.write((uint8_t *)&zero, SAMPLE_SIZE) == SAMPLE_SIZE;
     }
     f.close();
+    if (!ok) {
+        // filesystem full: don't leave a cut-off file behind
+        LittleFS.remove(FILE_PATH);
+        eh_log().warning("Energy history file not created, %u KB free", (unsigned)((LittleFS.totalBytes() - LittleFS.usedBytes()) / 1024));
+        return false;
+    }
     eh_log().info("Energy history file created (%u bytes)", (unsigned)(HEADER_SIZE + (N_DAYS + N_MONTHS) * SAMPLE_SIZE));
 #else
     memset(day_ring_, 0, sizeof(day_ring_));

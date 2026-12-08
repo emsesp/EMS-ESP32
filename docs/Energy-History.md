@@ -4,7 +4,7 @@ EMS-ESP stores the energy counters of the heating system once a day, at local mi
 
 ## What is stored
 
-The history is a fixed-size file on the gateway (`/energy_history.bin`, about 32 KB) with up to 366 days and 60 months. It needs the clock to be set (NTP or the thermostat), and is only created once one of the counters below has a value. If none is found, the log says once "No energy counters found, history idle".
+The history is a fixed-size file on the gateway (`/energy_history.bin`, about 32 KB) with up to 366 days and 60 months. Boards with 4 MB flash have a 64 KB filesystem and keep 32 days and 24 months (about 4 KB); a file with other sizes, for example after moving a file between boards, is recreated. It needs the clock to be set (NTP or the thermostat), and is only created once one of the counters below has a value. If none is found, the log says once "No energy counters found, history idle".
 
 Each day stores the cumulative value of 18 counters (in 0.01 kWh). A bar is the difference between two stored days, so the history keeps working when the gateway is off for a while: the bar after a gap covers all missed days and is marked with `g`.
 
