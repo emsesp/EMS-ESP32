@@ -213,8 +213,8 @@ importers:
         specifier: ^2.10.6
         version: 2.10.6(@babel/core@7.29.17(supports-color@11.0.0))(preact@11.3.0)(supports-color@11.0.0)(vite@8.4.1(@types/node@26.6.11)(terser@5.51.4))
       '@trivago/prettier-plugin-sort-imports':
-        specifier: ^6.0.3
-        version: 6.0.3(prettier@3.10.2)(supports-color@11.0.0)
+        specifier: ^6.1.0
+        version: 6.1.0(prettier@3.10.2)
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -612,8 +612,8 @@ packages:
       rollup:
         optional: true
 
-  '@trivago/prettier-plugin-sort-imports@6.0.3':
-    resolution: {integrity: sha512-7UDc5sF67ahdvoXGjOEZbJPRuhKvCWbLKcb33kT0q2tKA1V2kaZ4j5+sPkpP4y9PPbzmmU4osfkqAE8zrATX3g==}
+  '@trivago/prettier-plugin-sort-imports@6.1.0':
+    resolution: {integrity: sha512-UYsX13EZmw8vdDqJRwTkrgRdmVnCZh9M4EXqeaUV26a3/1fViCFxnf5v5+xJJNkXTPX630S7fkH3XxbsRxKOrQ==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@vue/compiler-sfc': 3.x
@@ -1151,9 +1151,6 @@ packages:
   locate-path@6.0.0:
     resolution: {integrity: sha512-iPZK6eYjbxRu3uB4/WZ3EsEIMJFMqAoopl3R+zuq0UjcAm/MO6KCweDgPfP3elTztoKP3KtnVHxTn2NHBSDVUw==}
     engines: {node: '>=10'}
-
-  lodash-es@4.18.1:
-    resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
@@ -1883,19 +1880,15 @@ snapshots:
       estree-walker: 2.0.2
       picomatch: 4.0.7
 
-  '@trivago/prettier-plugin-sort-imports@6.0.3(prettier@3.10.2)(supports-color@11.0.0)':
+  '@trivago/prettier-plugin-sort-imports@6.1.0(prettier@3.10.2)':
     dependencies:
       '@babel/generator': 7.29.17
       '@babel/parser': 7.29.17
-      '@babel/traverse': 7.29.17(supports-color@11.0.0)
       '@babel/types': 7.29.17
       javascript-natural-sort: 0.7.1
-      lodash-es: 4.18.1
       minimatch: 11.0.11
       parse-imports-exports: 0.2.4
       prettier: 3.10.2
-    transitivePeerDependencies:
-      - supports-color
 
   '@types/esrecurse@4.3.1': {}
 
@@ -2385,8 +2378,6 @@ snapshots:
   locate-path@6.0.0:
     dependencies:
       p-locate: 5.0.0
-
-  lodash-es@4.18.1: {}
 
   lru-cache@5.1.1:
     dependencies:
