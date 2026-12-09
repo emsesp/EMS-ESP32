@@ -947,6 +947,8 @@ const no: Translation = {
   SYS_ENERGY_SOLAR: 'Sol', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Tilført varme', // draft, please review
+  SYS_ENERGY_DEFROST: 'Avrimingsenergi', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'Tilført varme er netto: varmen som hentes fra varmekretsen ved avriming, er allerede trukket fra.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Verdiene er kumulative siden idriftsettelse eller en tilbakestilling av regulatoren.', // draft, please review
   SYS_ENERGY_HISTORY: 'Historikk', // draft, please review

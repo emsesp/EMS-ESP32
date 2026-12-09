@@ -933,6 +933,8 @@ const en: BaseTranslation = {
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Heat supplied', // draft, please review
+  SYS_ENERGY_DEFROST: 'Defrost energy', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'Heat supplied is net: the heat taken from the heating circuit for defrosting is already deducted.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Values are cumulative since commissioning or a controller reset.', // draft, please review
   SYS_ENERGY_HISTORY: 'History', // draft, please review
