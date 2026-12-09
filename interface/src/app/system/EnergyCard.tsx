@@ -104,6 +104,10 @@ type GasSource = (typeof GAS_SOURCES)[number];
 
 const SOLAR_KEY = 'solar:energytotal';
 
+// Heat pump defrost counter (0x04AE). Heat supplied is already net of defrosting, so it
+// is shown below it in the Total and Heating tabs; the hot water bytes are unchecked.
+const DEFROST_KEY = 'boiler:nrgdefrost';
+
 const COLORS = {
   compressor: 'var(--primary)',
   booster: 'var(--warning)',
@@ -123,6 +127,14 @@ const numOf = (item: SysItem | undefined): number | undefined => {
   }
   return undefined;
 };
+
+/** Share as percent with one decimal, e.g. 3,6 %. */
+const fmtPct = (share: number, locale: string): string =>
+  share.toLocaleString(locale, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  });
 
 const fmtKwh = (n: number, locale: string): string =>
   `${n.toLocaleString(locale, { maximumFractionDigits: 0 })} kWh`;
@@ -697,6 +709,11 @@ export const EnergyCard = ({
   const environment =
     supplied !== undefined ? Math.max(0, supplied - compressor - booster) : 0;
   const solar = active === 'total' ? (numOf(findItem(items, SOLAR_KEY)) ?? 0) : 0;
+  const defrost =
+    active === 'total' || active === 'heating'
+      ? (numOf(findItem(items, DEFROST_KEY)) ?? 0)
+      : 0;
+  const showDefrost = supplied !== undefined && supplied > 0 && defrost > 0;
   const consumed = compressor + booster;
   const cop =
     supplied !== undefined && consumed > 0 ? supplied / consumed : undefined;
@@ -854,9 +871,21 @@ export const EnergyCard = ({
               <span className="val">{fmtKwh(supplied, locale)}</span>
             </div>
           )}
+          {!isGas && showDefrost && (
+            // already contained in the net value above, so no sum and no sign
+            <div className="sys-energy-leg sub">
+              <span className="grow">
+                {LL.SYS_ENERGY_DEFROST()} ({fmtPct(defrost / supplied, locale)})
+              </span>
+              <span className="val">{fmtKwh(defrost, locale)}</span>
+            </div>
+          )}
         </div>
       </div>
-      <p className="sys-energy-note">{LL.SYS_ENERGY_CUMULATIVE()}</p>
+      <p className="sys-energy-note">
+        {LL.SYS_ENERGY_CUMULATIVE()}
+        {showDefrost && ` ${LL.SYS_ENERGY_DEFROST_NOTE()}`}
+      </p>
 
       <div className="sys-energy-hist">
         <div className="sys-energy-hist-head">

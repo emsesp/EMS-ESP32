@@ -953,6 +953,8 @@ const tr: Translation = {
   SYS_ENERGY_SOLAR: 'Güneş', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Sağlanan ısı', // draft, please review
+  SYS_ENERGY_DEFROST: 'Buz çözme enerjisi', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'Sağlanan ısı nettir: buz çözme için ısıtma devresinden alınan ısı zaten düşülmüştür.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Değerler, devreye alma veya regülatör sıfırlamasından bu yana kümülatiftir.', // draft, please review
   SYS_ENERGY_HISTORY: 'Geçmiş', // draft, please review

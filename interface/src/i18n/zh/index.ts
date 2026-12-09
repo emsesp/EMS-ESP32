@@ -900,6 +900,8 @@ const zh: Translation = {
   SYS_ENERGY_SOLAR: '太阳能', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: '供热量', // draft, please review
+  SYS_ENERGY_DEFROST: '除霜能量', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: '供热量为净值：除霜时从供暖回路取回的热量已扣除。', // draft, please review
   SYS_ENERGY_CUMULATIVE: '数值为自投运或控制器复位以来的累计值。', // draft, please review
   SYS_ENERGY_HISTORY: '历史', // draft, please review
   SYS_ENERGY_HISTORY_DAY: '日', // draft, please review

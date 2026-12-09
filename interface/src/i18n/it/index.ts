@@ -956,6 +956,8 @@ const it: Translation = {
   SYS_ENERGY_SOLAR: 'Solare', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Calore fornito', // draft, please review
+  SYS_ENERGY_DEFROST: 'Energia di sbrinamento', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'Il calore fornito è netto: il calore prelevato dal circuito di riscaldamento per lo sbrinamento è già detratto.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'I valori sono cumulativi dalla messa in servizio o da un reset del regolatore.', // draft, please review
   SYS_ENERGY_HISTORY: 'Cronologia', // draft, please review

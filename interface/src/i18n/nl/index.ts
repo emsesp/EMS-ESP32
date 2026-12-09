@@ -955,6 +955,8 @@ const nl: Translation = {
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Geleverde warmte', // draft, please review
+  SYS_ENERGY_DEFROST: 'Ontdooi-energie', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'De geleverde warmte is netto: de warmte die bij het ontdooien uit het verwarmingscircuit wordt gehaald, is al afgetrokken.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Waarden zijn cumulatief sinds indienststelling of een reset van de regelaar.', // draft, please review
   SYS_ENERGY_HISTORY: 'Geschiedenis', // draft, please review

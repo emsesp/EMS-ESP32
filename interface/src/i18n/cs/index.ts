@@ -948,6 +948,8 @@ const cs: Translation = {
   SYS_ENERGY_SOLAR: 'Solár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Dodané teplo', // draft, please review
+  SYS_ENERGY_DEFROST: 'Energie na odmrazování', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'Dodané teplo je čisté: teplo odebrané z topného okruhu při odmrazování je již odečteno.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Hodnoty jsou kumulativní od uvedení do provozu nebo resetu regulátoru.', // draft, please review
   SYS_ENERGY_HISTORY: 'Historie', // draft, please review
