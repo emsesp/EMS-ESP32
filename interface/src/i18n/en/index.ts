@@ -917,6 +917,7 @@ const en: BaseTranslation = {
   SYS_ENERGY_TAB_TOTAL: 'Total', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Heating', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Cooling', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Download history (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Nothing to download yet. The first day is stored at midnight.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Hide day', // draft, please review
@@ -934,7 +935,10 @@ const en: BaseTranslation = {
   SYS_ENERGY_ENV: 'Environment', // draft, please review
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Heat supplied', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Energy supplied', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Heat supplied', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Cooling supplied', // draft, please review
   SYS_ENERGY_DEFROST: 'Defrost energy', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Heat supplied is net: the heat taken from the heating circuit for defrosting is already deducted.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -948,6 +952,8 @@ const en: BaseTranslation = {
     'History starts once the clock is set and the first energy counters are reported.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-day COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Period COP {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-day EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Period EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review
   SYS_HP_MODE_HEAT: 'Heating on demand', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

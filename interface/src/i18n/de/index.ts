@@ -951,6 +951,7 @@ const de: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Gesamt', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Heizen', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Kühlen', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Verlauf herunterladen (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Noch nichts zum Herunterladen. Der erste Tag wird um Mitternacht gespeichert.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Tag ausblenden', // draft, please review
@@ -968,7 +969,10 @@ const de: Translation = {
   SYS_ENERGY_ENV: 'Umwelt', // draft, please review
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Abgegebene Wärme', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Abgegebene Wärme', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Abgegebene Kälte', // draft, please review
   SYS_ENERGY_DEFROST: 'Abtauenergie', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Die abgegebene Wärme ist netto: Die beim Abtauen aus dem Heizkreis entnommene Wärme ist darin schon abgezogen.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -982,6 +986,8 @@ const de: Translation = {
     'Der Verlauf beginnt, sobald die Uhr gestellt ist und die ersten Energiezähler gemeldet werden.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-Tage-COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Zeitraum-COP {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-Tage-EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Zeitraum-EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Wärmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Heizt bei Bedarf', // draft, please review
   SYS_HP_MODE_IDLE: 'Bereitschaft', // draft, please review

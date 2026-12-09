@@ -931,6 +931,7 @@ const no: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Totalt', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Oppvarming', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gass', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Kjøling', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Last ned historikk (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Ingenting å laste ned ennå. Den første dagen lagres ved midnatt.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Skjul dag', // draft, please review
@@ -948,7 +949,10 @@ const no: Translation = {
   SYS_ENERGY_ENV: 'Miljø', // draft, please review
   SYS_ENERGY_SOLAR: 'Sol', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Tilført varme', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Tilført varme', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Tilført kjøling', // draft, please review
   SYS_ENERGY_DEFROST: 'Avrimingsenergi', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Tilført varme er netto: varmen som hentes fra varmekretsen ved avriming, er allerede trukket fra.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -962,6 +966,8 @@ const no: Translation = {
     'Historikken starter når klokken er satt og de første energitellerne er rapportert.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagers COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-dagers EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Periode-EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Varmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Varmer ved behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Ventemodus', // draft, please review

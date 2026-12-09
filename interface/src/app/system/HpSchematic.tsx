@@ -229,6 +229,7 @@ const HouseSvg = ({
   compLabel,
   compFrac,
   cop,
+  copName,
   copLabel
 }: {
   compressorOn: boolean;
@@ -252,6 +253,7 @@ const HouseSvg = ({
   compLabel: string;
   compFrac: number;
   cop: string;
+  copName: string;
   copLabel: string;
 }) => {
   const tankH = 64;
@@ -279,7 +281,7 @@ const HouseSvg = ({
           <title>{copLabel}</title>
           <rect x="256" y="4" width="60" height="18" rx="9" fill="var(--fill)" />
           <text x="286" y="16.5" textAnchor="middle" className="sys-hp-lbl">
-            COP <tspan className="sys-hp-val">{cop}</tspan>
+            {copName} <tspan className="sys-hp-val">{cop}</tspan>
           </text>
         </g>
       )}
@@ -533,6 +535,12 @@ export const HpSchematic = ({
     kind === 'pool_heating' ||
     (kind === 'unknown' && !activity && (isOn(pump) || compressorOn));
   const defrosting = kind === 'defrost';
+  const cooling = kind === 'cooling';
+  // a heat pump that has cooled once has cooling counters above 0, same rule as the Cooling tab
+  const canCool =
+    cooling ||
+    (numVal(hpItem(items, 'nrgsuppcooling')) ?? 0) > 0 ||
+    (numVal(hpItem(items, 'nrgconscompcooling')) ?? 0) > 0;
   // flow of the heat carrier pump PC0: l/h, else l/min, else the volume flow of other devices
   const volumeFlow = firstWithValue(
     hpItem(items, 'pc0flow'),
@@ -619,6 +627,7 @@ export const HpSchematic = ({
         compLabel={compSpd?.label ?? ''}
         compFrac={compressorOn && !evuOn ? clamp01((numVal(compSpd) ?? 0) / 100) : 0}
         cop={compressorOn && !evuOn && !defrosting ? cop : ''}
+        copName={cooling ? 'EER' : 'COP'}
         copLabel={`${hpItem(items, 'hppower')?.label ?? ''} / ${hpItem(items, 'hpcurrpower')?.label ?? ''}`}
       />
       <div className="sys-hp-stats">
@@ -662,6 +671,13 @@ export const HpSchematic = ({
           state={stateOf(dhw)}
           value={dhw ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
         />
+        {canCool && (
+          <TileStat
+            label={LL.SYS_ENERGY_TAB_COOLING()}
+            state={stateOf(cooling)}
+            value={cooling ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
+          />
+        )}
         {activity && (
           <TileStat
             label={LL.SYS_HP_DEFROST()}

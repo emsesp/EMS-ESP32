@@ -6619,7 +6619,9 @@ router
       'nrg_heat',
       'nrg_dhw',
       'meter_heat',
-      'meter_dhw'
+      'meter_dhw',
+      'compr_cool',
+      'supp_cool'
     ];
     if (energyHistoryCleared) {
       return {
@@ -6640,7 +6642,13 @@ router
         ? ['gas_heat', 'gas_dhw', 'nrg_heat', 'nrg_dhw']
         : heating === 'gas-nrg'
           ? ['nrg_heat', 'nrg_dhw']
-          : [...counters.slice(0, 11), 'gas_heat', 'gas_dhw'];
+          : [
+              ...counters.slice(0, 11),
+              'gas_heat',
+              'gas_dhw',
+              'compr_cool',
+              'supp_cool'
+            ];
     const hp = heating === 'heatpump';
     const hasMeter = heating !== 'gas-nrg';
     const defaultN = period === 'month' ? 12 : 14;
@@ -6686,7 +6694,10 @@ router
         nrg_heat,
         nrg_dhw,
         0,
-        0
+        0,
+        // cooling on a few days
+        hp && i % 3 === 0 ? 1.5 : 0,
+        hp && i % 3 === 0 ? 5 : 0
       ];
       const cons = hp ? compr + boost : 0;
       const supp = compr + boost + env;

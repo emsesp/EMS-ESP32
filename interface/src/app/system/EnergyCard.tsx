@@ -19,11 +19,11 @@ import { findItem } from './model';
 import type { SysItem } from './model';
 
 // Heat-pump energy breakdown (MyBuderus-style donut): compressor, booster, environment
-// and solar kWh, with COP in the centre. Gas boilers (and hybrids) get a Gas tab with
+// and solar kWh, with COP in the centre (EER in the Cooling tab). Gas boilers (and hybrids) get a Gas tab with
 // heating vs hot water. Values are the lifetime counters from the boiler.
 // Below the donut: local day/month/year history bars from /rest/energyHistory.
 
-type HpTab = 'total' | 'heating' | 'dhw';
+type HpTab = 'total' | 'heating' | 'dhw' | 'cooling';
 type Tab = HpTab | 'gas';
 type HistPeriod = 'day' | 'month' | 'year';
 
@@ -32,7 +32,7 @@ const MIN_COP_KWH = 3;
 
 const KEYS: Record<
   HpTab,
-  { compressor: string; booster: string; supplied: string }
+  { compressor: string; booster?: string; supplied: string }
 > = {
   total: {
     compressor: 'boiler:nrgconscomptotal',
@@ -48,12 +48,19 @@ const KEYS: Record<
     compressor: 'boiler:dhw/nrgconscomp',
     booster: 'boiler:dhw/auxelecheatnrgcons',
     supplied: 'boiler:dhw/nrgsupp'
+  },
+  // no booster when cooling
+  cooling: {
+    compressor: 'boiler:nrgconscompcooling',
+    supplied: 'boiler:nrgsuppcooling'
   }
 };
 
 // separate heat pump module (e.g. on a hybrid), used when the boiler has none of KEYS,
 // like the firmware's history fallback; it has no booster counters
-const HP_MODULE_KEYS: Record<HpTab, { compressor: string[]; supplied: string }> = {
+const HP_MODULE_KEYS: Partial<
+  Record<HpTab, { compressor: string[]; supplied: string }>
+> = {
   total: {
     compressor: ['heatpump:elheat', 'heatpump:dhw/eldhw'],
     supplied: 'heatpump:nrgtotal'
@@ -74,7 +81,8 @@ interface Slots {
 const HIST_SLOTS: Record<HpTab, Slots> = {
   total: { compressor: 0, booster: 1, supplied: 2, solar: 9 },
   heating: { compressor: 3, booster: 4, supplied: 5, solar: -1 },
-  dhw: { compressor: 6, booster: 7, supplied: 8, solar: -1 }
+  dhw: { compressor: 6, booster: 7, supplied: 8, solar: -1 },
+  cooling: { compressor: 18, booster: -1, supplied: 19, solar: -1 }
 };
 
 // Gas boiler counters in order of preference: gas used, calculated from burner
@@ -114,7 +122,8 @@ const COLORS = {
   environment: '#81c784',
   solar: '#ffd54f',
   gasHeat: '#ff8a65',
-  gasDhw: '#4fc3f7'
+  gasDhw: '#4fc3f7',
+  cooling: '#4dd0e1'
 } as const;
 
 const numOf = (item: SysItem | undefined): number | undefined => {
@@ -210,6 +219,8 @@ interface Slice {
   label: string;
   value: number;
   color: string;
+  /** false: only part of the ring, no legend row */
+  legend?: boolean;
 }
 
 interface HistBar {
@@ -254,12 +265,17 @@ interface HpValues {
 const hpValues = (items: readonly SysItem[], t: HpTab): HpValues | undefined => {
   const k = KEYS[t];
   const c = findItem(items, k.compressor);
-  const b = findItem(items, k.booster);
+  const b = k.booster ? findItem(items, k.booster) : undefined;
   const s = findItem(items, k.supplied);
+  // cooling only on systems that have cooled; the counters are there on every heat pump
+  if (t === 'cooling' && !((numOf(c) ?? 0) > 0 || (numOf(s) ?? 0) > 0)) {
+    return undefined;
+  }
   if (c ?? b ?? s) {
     return { compressor: numOf(c) ?? 0, booster: numOf(b) ?? 0, supplied: numOf(s) };
   }
   const m = HP_MODULE_KEYS[t];
+  if (!m) return undefined;
   const mc = m.compressor.map((key) => findItem(items, key));
   const ms = findItem(items, m.supplied);
   if (!mc.some(Boolean) && !ms) return undefined;
@@ -462,6 +478,8 @@ const HistoryChart = ({
   todayLabel,
   hiddenLabel,
   weekCopLabel,
+  metric,
+  envColor,
   onBar
 }: {
   data: EnergyHistory | undefined;
@@ -472,6 +490,10 @@ const HistoryChart = ({
   todayLabel: string;
   hiddenLabel: string;
   weekCopLabel: (cop: string) => string;
+  /** COP or EER */
+  metric: string;
+  /** upper part of a bar: environment heat, or the cooling share */
+  envColor: string;
   /** tap on a stored day (admin, day view) */
   onBar?: ((b: HistBar) => void) | undefined;
 }) => {
@@ -551,7 +573,7 @@ const HistoryChart = ({
               h: (b.boost / max) * h,
               color: gas ? COLORS.gasDhw : COLORS.booster
             },
-            { h: (b.env / max) * h, color: COLORS.environment }
+            { h: (b.env / max) * h, color: envColor }
           ];
           if (b.solar > 0) {
             stack.push({ h: (b.solar / max) * h, color: COLORS.solar });
@@ -623,7 +645,7 @@ const HistoryChart = ({
             <span
               key={b.key}
               style={{ flex: `0 1 ${colW}` }}
-              title={b.cop !== undefined ? `COP ${fmtCop(b.cop, locale)}` : ''}
+              title={b.cop !== undefined ? `${metric} ${fmtCop(b.cop, locale)}` : ''}
             >
               {b.cop !== undefined ? fmtCop(b.cop, locale) : ''}
             </span>
@@ -676,7 +698,7 @@ export const EnergyCard = ({
 
   const available = useMemo(() => {
     const tabs: Tab[] = [];
-    (['total', 'heating', 'dhw'] as const).forEach((t) => {
+    (['total', 'heating', 'dhw', 'cooling'] as const).forEach((t) => {
       if (hpValues(items, t)) tabs.push(t);
     });
     if (gasSrc) tabs.push('gas');
@@ -685,6 +707,7 @@ export const EnergyCard = ({
 
   const active: Tab = available.includes(tab) ? tab : (available[0] ?? 'total');
   const isGas = active === 'gas';
+  const isCooling = active === 'cooling';
   const hpTab: HpTab = active === 'gas' ? 'total' : active;
   const gasHeat = gasSrc ? (numOf(findItem(items, gasSrc.heat)) ?? 0) : 0;
   const gasDhw = gasSrc ? (numOf(findItem(items, gasSrc.dhw)) ?? 0) : 0;
@@ -728,6 +751,23 @@ export const EnergyCard = ({
     { id: 'gasDhw', label: LL.SYS_DHW(), value: gasDhw, color: COLORS.gasDhw }
   ];
 
+  // cooling: the ring is the cooling supplied, the compressor share is 1/EER (like 1/COP when heating)
+  const coolSlices: Slice[] = [
+    {
+      id: 'compressor',
+      label: LL.SYS_ENERGY_COMPRESSOR(),
+      value: compressor,
+      color: COLORS.compressor
+    },
+    {
+      id: 'cooling',
+      label: LL.SYS_ENERGY_SUPPLIED_COOL(),
+      value: environment,
+      color: COLORS.cooling,
+      legend: false
+    }
+  ];
+
   const hpSlices: Slice[] = [
     {
       id: 'compressor',
@@ -754,7 +794,16 @@ export const EnergyCard = ({
       color: COLORS.solar
     }
   ];
-  const slices = (isGas ? gasSlices : hpSlices).filter((s) => s.value > 0);
+  const slices = (isGas ? gasSlices : isCooling ? coolSlices : hpSlices).filter(
+    (s) => s.value > 0
+  );
+  const metric = isCooling ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP();
+  const suppliedLabel =
+    active === 'total'
+      ? LL.SYS_ENERGY_SUPPLIED()
+      : isCooling
+        ? LL.SYS_ENERGY_SUPPLIED_COOL()
+        : LL.SYS_ENERGY_SUPPLIED_HEAT();
 
   if (available.length === 0) return null;
 
@@ -765,7 +814,9 @@ export const EnergyCard = ({
         ? LL.SYS_ENERGY_TAB_HEATING()
         : t === 'gas'
           ? LL.SYS_ENERGY_TAB_GAS()
-          : LL.SYS_DHW();
+          : t === 'cooling'
+            ? LL.SYS_ENERGY_TAB_COOLING()
+            : LL.SYS_DHW();
 
   const histLabel = (p: HistPeriod): string =>
     p === 'day'
@@ -821,7 +872,7 @@ export const EnergyCard = ({
         isGas
           ? fmtKwh(gasHeat + gasDhw, locale)
           : cop !== undefined
-            ? `${LL.SYS_ENERGY_COP()} ${fmtCop(cop, locale)}`
+            ? `${metric} ${fmtCop(cop, locale)}`
             : undefined
       }
     >
@@ -849,24 +900,24 @@ export const EnergyCard = ({
                 ? fmtCop(cop, locale)
                 : '–'
           }
-          centreCap={
-            isGas ? `${LL.SYS_ENERGY_TAB_TOTAL()} kWh` : LL.SYS_ENERGY_COP()
-          }
+          centreCap={isGas ? `${LL.SYS_ENERGY_TAB_TOTAL()} kWh` : metric}
         />
         <div className="sys-energy-legend">
-          {slices.map((s) => (
-            <div key={s.id} className="sys-energy-leg">
-              <span className="swatch" style={{ background: s.color }} />
-              <span className="grow" title={s.label}>
-                {s.label}
-              </span>
-              <span className="val">{fmtKwh(s.value, locale)}</span>
-            </div>
-          ))}
+          {slices
+            .filter((s) => s.legend !== false)
+            .map((s) => (
+              <div key={s.id} className="sys-energy-leg">
+                <span className="swatch" style={{ background: s.color }} />
+                <span className="grow" title={s.label}>
+                  {s.label}
+                </span>
+                <span className="val">{fmtKwh(s.value, locale)}</span>
+              </div>
+            ))}
           {!isGas && supplied !== undefined && (
             <div className="sys-energy-leg total">
-              <span className="grow" title={LL.SYS_ENERGY_SUPPLIED()}>
-                {LL.SYS_ENERGY_SUPPLIED()}
+              <span className="grow" title={suppliedLabel}>
+                {suppliedLabel}
               </span>
               <span className="val">{fmtKwh(supplied, locale)}</span>
             </div>
@@ -923,10 +974,16 @@ export const EnergyCard = ({
             todayLabel={LL.SYS_ENERGY_HISTORY_TODAY()}
             hiddenLabel={LL.SYS_ENERGY_DAY_HIDDEN()}
             onBar={me.admin && histPeriod === 'day' ? setDayBar : undefined}
+            metric={metric}
+            envColor={isCooling ? COLORS.cooling : COLORS.environment}
             weekCopLabel={(c) =>
-              histPeriod === 'day'
-                ? LL.SYS_ENERGY_COP_WEEK(c)
-                : LL.SYS_ENERGY_COP_RANGE(c)
+              isCooling
+                ? histPeriod === 'day'
+                  ? LL.SYS_ENERGY_EER_WEEK(c)
+                  : LL.SYS_ENERGY_EER_RANGE(c)
+                : histPeriod === 'day'
+                  ? LL.SYS_ENERGY_COP_WEEK(c)
+                  : LL.SYS_ENERGY_COP_RANGE(c)
             }
           />
         ) : (
