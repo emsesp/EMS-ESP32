@@ -799,6 +799,9 @@ const bg: Translation = {
   RENAME_DEVICE: 'Преименуване на устройство',
   WEEKLY: 'Седмичен график',
   EVERY_DAY: 'Всеки ден',
+  EVERY_MONTH: 'Всеки месец',
+  SCHEDULE_MONTHS: 'Месеци',
+  SCHEDULE_MDAY: 'Ден от месеца',
   SCHEDULER_NO_COMMANDS: 'Първо добавете команда в раздел „Команди“.',
   DU_SETTINGS: 'Настройки на EMS-ESP',
   DU_SETTINGS_TEXT:
@@ -896,7 +899,7 @@ const bg: Translation = {
   SYS_FAV_NONE: 'Все още няма любими. Маркирайте стойности със звездата.',
   SYS_FAV_REMOVED: 'Премахнато от „Любими“',
   SYS_GROUP_HEATING: 'Отопление',
-  SYS_GROUP_PLANT: 'Инсталация',
+  SYS_GROUP_PLANT: 'Оборудване',
   SYS_GROUP_OVERVIEW: 'Общ преглед',
   SYS_LEVEL_MOVE_ALL: 'Показвай само във „Всички стойности“',
   SYS_LEVEL_MOVE_NORMAL: 'Показвай в изглед „Основни“',

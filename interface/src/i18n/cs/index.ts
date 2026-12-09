@@ -812,6 +812,9 @@ const cs: Translation = {
   RENAME_DEVICE: 'Přejmenovat Zařízení',
   WEEKLY: 'Týdenní', // DeepL
   EVERY_DAY: 'Každý den',
+  EVERY_MONTH: 'Každý měsíc',
+  SCHEDULE_MONTHS: 'Měsíce',
+  SCHEDULE_MDAY: 'Den v měsíci',
   SCHEDULER_NO_COMMANDS: 'Nejprve přidejte příkaz na stránce Příkazy',
   DU_SETTINGS: 'Nastavení EMS-ESP',
   DU_SETTINGS_TEXT:

@@ -799,6 +799,9 @@ const en: BaseTranslation = {
   RENAME_DEVICE: 'Rename Device',
   WEEKLY: 'Weekly',
   EVERY_DAY: 'Every Day',
+  EVERY_MONTH: 'Every Month',
+  SCHEDULE_MONTHS: 'Months',
+  SCHEDULE_MDAY: 'Day of Month',
   SCHEDULER_NO_COMMANDS: 'Add a command on the Commands page first',
   DU_SETTINGS: 'EMS-ESP Settings',
   DU_SETTINGS_TEXT:
@@ -894,7 +897,7 @@ const en: BaseTranslation = {
   SYS_FAV_NONE: 'No favorites yet. Mark values with the star.', // draft, please review
   SYS_FAV_REMOVED: 'Removed from Favorites', // draft, please review
   SYS_GROUP_HEATING: 'Heating', // draft, please review
-  SYS_GROUP_PLANT: 'System Parts', // draft, please review
+  SYS_GROUP_PLANT: 'Equipment', // draft, please review
   SYS_GROUP_OVERVIEW: 'Overview', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Show in All Values only', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Show in Essential View',

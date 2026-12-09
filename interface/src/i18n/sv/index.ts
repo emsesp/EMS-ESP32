@@ -811,6 +811,9 @@ const sv: Translation = {
   RENAME_DEVICE: 'Byt Namn på Enheten', // DeepL
   WEEKLY: 'Veckovis',
   EVERY_DAY: 'Varje dag',
+  EVERY_MONTH: 'Varje månad',
+  SCHEDULE_MONTHS: 'Månader',
+  SCHEDULE_MDAY: 'Dag i månaden',
   SCHEDULER_NO_COMMANDS: 'Lägg först till ett kommando på sidan Kommandon',
   DU_SETTINGS: 'EMS-ESP-inställningar',
   DU_SETTINGS_TEXT:
@@ -907,7 +910,7 @@ const sv: Translation = {
   SYS_FAV_NONE: 'Inga favoriter ännu. Markera värden med stjärnan.', // draft, please review
   SYS_FAV_REMOVED: 'Borttagen från favoriter', // draft, please review
   SYS_GROUP_HEATING: 'Värme', // draft, please review
-  SYS_GROUP_PLANT: 'Anläggning', // draft, please review
+  SYS_GROUP_PLANT: 'Utrustning', // draft, please review
   SYS_GROUP_OVERVIEW: 'Översikt', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Visa bara under alla värden', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Visa i den väsentliga vyn',

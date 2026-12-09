@@ -816,6 +816,9 @@ const sk: Translation = {
   RENAME_DEVICE: 'Premenovať Zariadenie', // DeepL
   WEEKLY: 'Týždenne',
   EVERY_DAY: 'Každý deň',
+  EVERY_MONTH: 'Každý mesiac',
+  SCHEDULE_MONTHS: 'Mesiace',
+  SCHEDULE_MDAY: 'Deň v mesiaci',
   SCHEDULER_NO_COMMANDS: 'Najskôr pridajte príkaz na stránke Príkazy', // DeepL
   DU_SETTINGS: 'Nastavenia EMS-ESP',
   DU_SETTINGS_TEXT:
@@ -914,7 +917,7 @@ const sk: Translation = {
   SYS_FAV_NONE: 'Zatiaľ žiadne obľúbené. Označte hodnoty hviezdičkou.', // draft, please review
   SYS_FAV_REMOVED: 'Odstránené z obľúbených', // draft, please review
   SYS_GROUP_HEATING: 'Kúrenie', // draft, please review
-  SYS_GROUP_PLANT: 'Zariadenie', // draft, please review
+  SYS_GROUP_PLANT: 'Zariadenia', // draft, please review
   SYS_GROUP_OVERVIEW: 'Prehľad', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Zobraziť len vo všetkých hodnotách', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Zobraziť v nevyhnutnom zobrazení',

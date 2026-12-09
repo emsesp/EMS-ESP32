@@ -830,6 +830,9 @@ const pl: Translation = {
   RENAME_DEVICE: 'Zmień Nazwę Urządzenia',
   WEEKLY: 'Co tydzień', // DeepL
   EVERY_DAY: 'Codziennie',
+  EVERY_MONTH: 'Co miesiąc',
+  SCHEDULE_MONTHS: 'Miesiące',
+  SCHEDULE_MDAY: 'Dzień miesiąca',
   SCHEDULER_NO_COMMANDS: 'Najpierw dodaj polecenie na stronie Komendy', // DeepL
   DU_SETTINGS: 'Ustawienia EMS-ESP',
   DU_SETTINGS_TEXT:
@@ -930,7 +933,7 @@ const pl: Translation = {
   SYS_FAV_NONE: 'Brak ulubionych. Oznacz wartości gwiazdką.', // draft, please review
   SYS_FAV_REMOVED: 'Usunięto z ulubionych', // draft, please review
   SYS_GROUP_HEATING: 'Ogrzewanie', // draft, please review
-  SYS_GROUP_PLANT: 'Instalacja', // draft, please review
+  SYS_GROUP_PLANT: 'Urządzenia', // draft, please review
   SYS_GROUP_OVERVIEW: 'Przegląd', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Pokaż tylko we wszystkich wartościach', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Pokaż w widoku istotnym',

@@ -818,6 +818,9 @@ const tr: Translation = {
   RENAME_DEVICE: 'Cihazın Adını Değiştir', // DeepL
   WEEKLY: 'Haftalık',
   EVERY_DAY: 'Her gün',
+  EVERY_MONTH: 'Her ay',
+  SCHEDULE_MONTHS: 'Aylar',
+  SCHEDULE_MDAY: 'Ayın günü',
   SCHEDULER_NO_COMMANDS: 'Önce Komutlar sayfasına bir komut ekleyin', // DeepL
   DU_SETTINGS: 'EMS-ESP Ayarları', // DeepL
   DU_SETTINGS_TEXT:
@@ -914,7 +917,7 @@ const tr: Translation = {
   SYS_FAV_NONE: 'Henüz favori yok. Değerleri yıldızla işaretleyin.', // draft, please review
   SYS_FAV_REMOVED: 'Favorilerden kaldırıldı', // draft, please review
   SYS_GROUP_HEATING: 'Isıtma', // draft, please review
-  SYS_GROUP_PLANT: 'Tesisat', // draft, please review
+  SYS_GROUP_PLANT: 'Ekipman', // draft, please review
   SYS_GROUP_OVERVIEW: 'Genel bakış', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Yalnızca tüm değerlerde göster', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Temel görünümde göster',

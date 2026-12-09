@@ -830,6 +830,9 @@ const fr: Translation = {
   RENAME_DEVICE: "Renommer l'Appareil", // DeepL
   WEEKLY: 'Hebdomadaire',
   EVERY_DAY: 'Chaque jour', // DeepL
+  EVERY_MONTH: 'Chaque mois',
+  SCHEDULE_MONTHS: 'Mois',
+  SCHEDULE_MDAY: 'Jour du mois',
   SCHEDULER_NO_COMMANDS:
     'Commencez par ajouter une commande sur la page « Commandes »', // DeepL
   DU_SETTINGS: "Paramètres d'EMS-ESP", // DeepL
@@ -928,7 +931,7 @@ const fr: Translation = {
   SYS_FAV_NONE: 'Aucun favori pour l’instant. Marquez des valeurs avec l’étoile.', // draft, please review
   SYS_FAV_REMOVED: 'Retiré des favoris', // draft, please review
   SYS_GROUP_HEATING: 'Chauffage', // draft, please review
-  SYS_GROUP_PLANT: 'Installation', // draft, please review
+  SYS_GROUP_PLANT: 'Équipements', // draft, please review
   SYS_GROUP_OVERVIEW: 'Aperçu', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Afficher seulement dans toutes les valeurs', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Afficher dans la vue essentielle',

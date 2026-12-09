@@ -830,6 +830,9 @@ const de: Translation = {
   RENAME_DEVICE: 'Gerät umbenennen',
   WEEKLY: 'Wöchentlich',
   EVERY_DAY: 'Jeden Tag',
+  EVERY_MONTH: 'Jeden Monat',
+  SCHEDULE_MONTHS: 'Monate',
+  SCHEDULE_MDAY: 'Tag im Monat',
   SCHEDULER_NO_COMMANDS:
     'Fügen Sie zunächst einen Befehl auf der Seite „Befehle“ hinzu', // DeepL
   DU_SETTINGS: 'EMS-ESP-Einstellungen',

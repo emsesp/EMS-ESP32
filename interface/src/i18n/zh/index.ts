@@ -771,6 +771,9 @@ const zh: Translation = {
   RENAME_DEVICE: '重命名设备',
   WEEKLY: '每周',
   EVERY_DAY: '每天',
+  EVERY_MONTH: '每月',
+  SCHEDULE_MONTHS: '月份',
+  SCHEDULE_MDAY: '日期',
   SCHEDULER_NO_COMMANDS: '请先在命令页面添加命令',
   DU_SETTINGS: 'EMS-ESP 设置',
   DU_SETTINGS_TEXT:

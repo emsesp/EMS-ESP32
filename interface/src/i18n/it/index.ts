@@ -820,6 +820,9 @@ const it: Translation = {
   RENAME_DEVICE: 'Rinomina Dispositivo',
   WEEKLY: 'Settimanale',
   EVERY_DAY: 'Ogni giorno',
+  EVERY_MONTH: 'Ogni mese',
+  SCHEDULE_MONTHS: 'Mesi',
+  SCHEDULE_MDAY: 'Giorno del mese',
   SCHEDULER_NO_COMMANDS: 'Aggiungi prima un comando nella pagina Comandi',
   DU_SETTINGS: 'Impostazioni di EMS-ESP', // DeepL
   DU_SETTINGS_TEXT:
@@ -917,7 +920,7 @@ const it: Translation = {
   SYS_FAV_NONE: 'Ancora nessun preferito. Contrassegna i valori con la stella.', // draft, please review
   SYS_FAV_REMOVED: 'Rimosso dai preferiti', // draft, please review
   SYS_GROUP_HEATING: 'Riscaldamento', // draft, please review
-  SYS_GROUP_PLANT: 'Impianto', // draft, please review
+  SYS_GROUP_PLANT: 'Apparecchiature', // draft, please review
   SYS_GROUP_OVERVIEW: 'Panoramica', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Mostra solo in tutti i valori', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Mostra nella vista essenziale',

@@ -811,6 +811,9 @@ const no: Translation = {
   RENAME_DEVICE: 'Gi Enheten Nytt Navn',
   WEEKLY: 'Ukentlig',
   EVERY_DAY: 'Hver dag',
+  EVERY_MONTH: 'Hver måned',
+  SCHEDULE_MONTHS: 'Måneder',
+  SCHEDULE_MDAY: 'Dag i måneden',
   SCHEDULER_NO_COMMANDS: 'Legg først til en kommando på siden «Kommandoer»', // DeepL
   DU_SETTINGS: 'EMS-ESP-innstillinger',
   DU_SETTINGS_TEXT:
@@ -908,7 +911,7 @@ const no: Translation = {
   SYS_FAV_NONE: 'Ingen favoritter ennå. Merk verdier med stjernen.', // draft, please review
   SYS_FAV_REMOVED: 'Fjernet fra favoritter', // draft, please review
   SYS_GROUP_HEATING: 'Oppvarming', // draft, please review
-  SYS_GROUP_PLANT: 'Anlegg', // draft, please review
+  SYS_GROUP_PLANT: 'Utstyr', // draft, please review
   SYS_GROUP_OVERVIEW: 'Oversikt', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Vis bare under alle verdier', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Vis i essensiell visning',

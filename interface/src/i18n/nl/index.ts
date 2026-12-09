@@ -818,6 +818,9 @@ const nl: Translation = {
   RENAME_DEVICE: 'Apparaat Hernoemen',
   WEEKLY: 'Wekelijks',
   EVERY_DAY: 'Elke dag',
+  EVERY_MONTH: 'Elke maand',
+  SCHEDULE_MONTHS: 'Maanden',
+  SCHEDULE_MDAY: 'Dag van de maand',
   SCHEDULER_NO_COMMANDS: "Voeg eerst een commando toe op de pagina Commando's",
   DU_SETTINGS: 'EMS-ESP-instellingen',
   DU_SETTINGS_TEXT:
@@ -916,7 +919,7 @@ const nl: Translation = {
   SYS_FAV_NONE: 'Nog geen favorieten. Markeer waarden met de ster.', // draft, please review
   SYS_FAV_REMOVED: 'Verwijderd uit favorieten', // draft, please review
   SYS_GROUP_HEATING: 'Verwarming', // draft, please review
-  SYS_GROUP_PLANT: 'Installatie', // draft, please review
+  SYS_GROUP_PLANT: 'Apparatuur', // draft, please review
   SYS_GROUP_OVERVIEW: 'Overzicht', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Alleen bij alle waarden tonen', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Tonen in de essentiële weergave',

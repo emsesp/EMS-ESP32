@@ -823,6 +823,9 @@ const hu: Translation = {
   RENAME_DEVICE: 'Eszköz Átnevezése',
   WEEKLY: 'Heti',
   EVERY_DAY: 'Minden nap',
+  EVERY_MONTH: 'Minden hónap',
+  SCHEDULE_MONTHS: 'Hónapok',
+  SCHEDULE_MDAY: 'A hónap napja',
   SCHEDULER_NO_COMMANDS: 'Először adjon hozzá egy parancsot a Parancsok oldalon',
   DU_SETTINGS: 'EMS-ESP beállítások',
   DU_SETTINGS_TEXT:
@@ -920,7 +923,7 @@ const hu: Translation = {
   SYS_FAV_NONE: 'Még nincs kedvenc. Jelölj meg értékeket a csillaggal.', // draft, please review
   SYS_FAV_REMOVED: 'Eltávolítva a kedvencek közül', // draft, please review
   SYS_GROUP_HEATING: 'Fűtés', // draft, please review
-  SYS_GROUP_PLANT: 'Berendezés', // draft, please review
+  SYS_GROUP_PLANT: 'Berendezések', // draft, please review
   SYS_GROUP_OVERVIEW: 'Áttekintés', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Csak az összes értéknél jelenjen meg', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Megjelenítés a lényeges nézetben',
