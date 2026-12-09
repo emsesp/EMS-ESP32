@@ -11,7 +11,7 @@ import { useFormat } from './ValueRow';
 import { findFaults, packApplies, parseLastCode, searchFaults } from './faultLookup';
 import type { FaultEntry, Severity } from './faultLookup';
 import { useFaultPacks } from './faultPacks';
-import { findItem, str } from './model';
+import { capLabel, capValue, findItem, str } from './model';
 import type { SysItem } from './model';
 
 const SEV_TAG: Record<Severity, TagKind> = {
@@ -253,8 +253,8 @@ const MaintenanceCard = ({ items }: { items: readonly SysItem[] }) => {
       <div className="sys-kv" style={{ marginTop: 8 }}>
         {rows.map((i) => (
           <Fragment key={i.uid}>
-            <span>{i.label}</span>
-            <span>{format(i.dv.v, i.dv.u) || '–'}</span>
+            <span>{capLabel(i)}</span>
+            <span>{capValue(format(i.dv.v, i.dv.u)) || '–'}</span>
           </Fragment>
         ))}
       </div>

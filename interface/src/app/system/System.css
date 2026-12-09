@@ -160,6 +160,11 @@
   grid-template-columns: minmax(280px, 420px);
   margin: 0 0 14px;
 }
+/* a page about one card, e.g. Energy: room for its chart */
+.sys-tiles-wide {
+  grid-template-columns: minmax(280px, 760px);
+  margin: 0 0 14px;
+}
 .sys-card {
   display: flex;
   flex-direction: column;
@@ -295,9 +300,14 @@
   align-items: center;
   gap: 6px;
   min-height: 20px;
+  margin-top: 1px;
   margin-bottom: 10px;
   font-size: 12px;
   color: var(--text-3);
+}
+.sys-tile-sub:empty {
+  min-height: 0;
+  margin-top: 0;
 }
 .sys-big {
   font-size: 36px;

@@ -125,6 +125,17 @@ const mergeOrder = (saved: string[], available: string[]): string[] => {
   return out;
 };
 
+// a reordered list of the shown cards, with the saved cards that aren't shown right now (a time program
+// in manual mode, a device that is offline) kept at their place, so they come back where they were
+const keepUnshown = (saved: string[], next: string[]): string[] => {
+  const shown = new Set(next);
+  const out = [...next];
+  saved.forEach((id, i) => {
+    if (!shown.has(id)) out.splice(Math.min(i, out.length), 0, id);
+  });
+  return out;
+};
+
 // Home, the first page of the Dashboard: the most important things as tiles, easy to operate.
 // Card order and folded cards are kept per user in this browser. Phones use "Edit layout" + up/down;
 // desktop can also drag.
@@ -230,7 +241,7 @@ const Home = ({
     const next = [...base];
     next.splice(from, 1);
     next.splice(to, 0, fromId);
-    setOrder(next);
+    setOrder(keepUnshown(order, next));
   };
 
   const moveBy = (id: string, delta: -1 | 1) => {
@@ -241,7 +252,7 @@ const Home = ({
     const next = [...base];
     next.splice(from, 1);
     next.splice(to, 0, id);
-    setOrder(next);
+    setOrder(keepUnshown(order, next));
   };
 
   const toggleHidden = (id: string) =>

@@ -30,7 +30,7 @@ const sk: Translation = {
   TYPE: 'Typ',
   ENTITIES: 'entity',
   EXPORT: 'Export',
-  FAVORITES: "Obľúbené",
+  FAVORITES: 'Obľúbené',
   CLIENT_ID: 'ID klienta',
   DEVICE_ID: 'ID zariadenia',
   PRODUCT_ID: 'ID produktu',
@@ -71,7 +71,8 @@ const sk: Translation = {
   EDIT: 'Upraviť', // DeepL
   TEMP_SENSORS: 'Snímače teploty',
   WRITE_CMD_SENT: 'Odoslaný príkaz', // DeepL
-  EMS_BUS_WARNING: 'Zbernica EMS je odpojená. Ak toto varovanie pretrváva aj po niekoľkých sekundách, skontrolujte prosím nastavenia a profil dosky.', // DeepL
+  EMS_BUS_WARNING:
+    'Zbernica EMS je odpojená. Ak toto varovanie pretrváva aj po niekoľkých sekundách, skontrolujte prosím nastavenia a profil dosky.', // DeepL
   CONNECTED: 'Pripojené',
   TX_ISSUES: 'Problémy s Tx – skontrolujte režim Tx', // DeepL
   DISCONNECTED: 'Odpojené',
@@ -114,10 +115,12 @@ const sk: Translation = {
   ENABLE_TELNET: 'Zapnúť konzolu Telnet', // DeepL
   ENABLE_ANALOG: 'Aktivujte analógové snímače', // DeepL
   CONVERT_FAHRENHEIT: 'Preveďte hodnoty teploty na stupne Fahrenheita', // DeepL
-  READONLY: 'Zapnite režim len na čítanie (blokuje všetky odchádzajúce príkazy zápisu EMS Tx)', // DeepL
+  READONLY:
+    'Zapnite režim len na čítanie (blokuje všetky odchádzajúce príkazy zápisu EMS Tx)', // DeepL
   WRITE_PROTECTION: 'Chráňte zariadenia EMS pred opakovaným a častým zapisovaním', // DeepL
   WRITE_LIMIT: 'Maximálny počet zápisov za minútu (0 = bez obmedzenia)', // DeepL
-  WRITE_LIMIT_REFUSE: 'Zakážte prepisovanie nad limit (inak sa zaznamená len varovanie)', // DeepL
+  WRITE_LIMIT_REFUSE:
+    'Zakážte prepisovanie nad limit (inak sa zaznamená len varovanie)', // DeepL
   UNDERCLOCK_CPU: 'Znížte frekvenciu procesora', // DeepL
   REMOTE_TIMEOUT: 'Časový limit vzdialeného pripojenia', // DeepL
   REMOTE_TIMEOUT_EN: 'Vypnúť diaľkové ovládanie pri chýbajúcej teplote v miestnosti', // DeepL
@@ -141,11 +144,13 @@ const sk: Translation = {
   MINUTES: 'minúty',
   HOURS: 'hodiny',
   RESTART: 'Reštartovať', // DeepL
-  RESTART_TEXT: 'Aby sa zmenené nastavenia systému uplatnili, je potrebné reštartovať EMS-ESP', // DeepL
+  RESTART_TEXT:
+    'Aby sa zmenené nastavenia systému uplatnili, je potrebné reštartovať EMS-ESP', // DeepL
   RESTART_CONFIRM: 'Naozaj chcete reštartovať EMS-ESP?', // DeepL
   COMMAND: 'Príkaz',
   CUSTOMIZATIONS_RESTART: 'Všetky prispôsobenia boli odstránené. Spúšťam sa znova…', // DeepL
-  CUSTOMIZATIONS_FULL: 'Počet vybraných entit prekročil limit. Uložte ich prosím po častiach.', // DeepL
+  CUSTOMIZATIONS_FULL:
+    'Počet vybraných entit prekročil limit. Uložte ich prosím po častiach.', // DeepL
   CUSTOMIZATIONS_SAVED: 'Aktualizované prispôsobenia', // DeepL
   CUSTOMIZATIONS_HELP_1: 'Vyberte zariadenie a prispôsobte si možnosti entít', // DeepL
   CUSTOMIZATIONS_HELP_2: 'označiť ako Obľúbené', // DeepL
@@ -160,11 +165,15 @@ const sk: Translation = {
   NAME: 'Názov',
   CUSTOMIZATIONS_RESET: 'Naozaj chcete odstrániť všetky vlastné prispôsobenia?', // DeepL
   SYSTEM_INFORMATION: 'Informácie o systéme',
-  HELP_INFORMATION_1: 'Navštívte online wiki, kde nájdete pokyny na konfiguráciu EMS-ESP',
-  HELP_INFORMATION_2: 'Ak sa chcete zapojiť do živého komunitného chatu, pripojte sa k nášmu serveru Discord', // DeepL
+  HELP_INFORMATION_1:
+    'Navštívte online wiki, kde nájdete pokyny na konfiguráciu EMS-ESP',
+  HELP_INFORMATION_2:
+    'Ak sa chcete zapojiť do živého komunitného chatu, pripojte sa k nášmu serveru Discord', // DeepL
   HELP_INFORMATION_3: 'Ak chcete požiadať o novú funkciu alebo nahlásiť chybu', // DeepL
-  HELP_INFORMATION_4: 'Pri hlásení problému uveďte informácie o vašom systéme, aby sme mohli rýchlejšie reagovať', // DeepL
-  HELP_INFORMATION_5: 'EMS-ESP vytvárajú dobrovoľníci. Prepitné na Ko-fi pomáha projektu pokračovať',
+  HELP_INFORMATION_4:
+    'Pri hlásení problému uveďte informácie o vašom systéme, aby sme mohli rýchlejšie reagovať', // DeepL
+  HELP_INFORMATION_5:
+    'EMS-ESP vytvárajú dobrovoľníci. Prepitné na Ko-fi pomáha projektu pokračovať',
   UPLOAD: 'Nahrať',
   DOWNLOAD: 'Stiahnuť',
   INSTALL: 'Inštalácia', // DeepL
@@ -177,13 +186,16 @@ const sk: Translation = {
   DOWNLOAD_UPLOAD: 'Stiahnuť/Nahrať',
   CLOSE: 'Zatvoriť',
   COMMAND_GUEST: 'Hostia môžu spustiť tento príkaz',
-  TOKENS_RESET: 'Táto aktualizácia podpisuje prístupové tokeny novým kľúčom zariadenia, takže existujúce prístupové tokeny API už nefungujú. Vytvorte kľúč API pre každú integráciu, ktorá používa API, napríklad Home Assistant, a používajte ho namiesto starého tokenu.', // DeepL
+  TOKENS_RESET:
+    'Táto aktualizácia podpisuje prístupové tokeny novým kľúčom zariadenia, takže existujúce prístupové tokeny API už nefungujú. Vytvorte kľúč API pre každú integráciu, ktorá používa API, napríklad Home Assistant, a používajte ho namiesto starého tokenu.', // DeepL
   API_KEYS: 'Kľúče API',
-  API_KEYS_TEXT: 'Kľúče API umožňujú integráciám, ako je Home Assistant, a skriptom využívať API. Kľúč odošlite v hlavičke „Authorization: Bearer <KEY>“. Kľúče typu „Read“ môžu čítať hodnoty a spúšťať príkazy, ktoré môžu spúšťať hostia, kľúče typu „Read“ a „Write“ môžu robiť všetko, čo môže robiť správca prostredníctvom API.', // DeepL
+  API_KEYS_TEXT:
+    'Kľúče API umožňujú integráciám, ako je Home Assistant, a skriptom využívať API. Kľúč odošlite v hlavičke „Authorization: Bearer <KEY>“. Kľúče typu „Read“ môžu čítať hodnoty a spúšťať príkazy, ktoré môžu spúšťať hostia, kľúče typu „Read“ a „Write“ môžu robiť všetko, čo môže robiť správca prostredníctvom API.', // DeepL
   API_KEY_ACCESS: 'Prístup',
   API_KEY_READ: 'Prečítajte si', // DeepL
   API_KEY_READ_WRITE: 'Čítanie a Zapisovanie', // DeepL
-  API_KEY_SHOW_ONCE: 'Tento kľúč si teraz skopírujte a uschovajte na bezpečnom mieste. Už sa viac nezobrazí.', // DeepL
+  API_KEY_SHOW_ONCE:
+    'Tento kľúč si teraz skopírujte a uschovajte na bezpečnom mieste. Už sa viac nezobrazí.', // DeepL
   CREATED: 'Vytvorené',
   COPY: 'Text', // DeepL
   COPIED: 'Skopírované',
@@ -218,23 +230,34 @@ const sk: Translation = {
   ERROR: 'Došlo k neočakávanej chybe, skúste to prosím znova', // DeepL
   TIME_SET: 'Nastavený čas',
   MANAGE_USERS: 'Správa používateľov',
-  USER_WARNING: 'Musíte mať nakonfigurovaného aspoň jedného používateľa s oprávneniami správcu', // DeepL
+  USER_WARNING:
+    'Musíte mať nakonfigurovaného aspoň jedného používateľa s oprávneniami správcu', // DeepL
   ADD: 'Pridať',
-  TELNET_ENABLED: 'Konzola Telnet je zapnutá. Telnet nie je šifrovaný, preto ho v nastaveniach aplikácie vypnite, ak ho nepoužívate.', // DeepL
-  TOO_MANY_LOGINS: 'Príliš veľa neúspešných pokusov o prihlásenie, skúste to znovu o pár minút', // DeepL
+  TELNET_ENABLED:
+    'Konzola Telnet je zapnutá. Telnet nie je šifrovaný, preto ho v nastaveniach aplikácie vypnite, ak ho nepoužívate.', // DeepL
+  TOO_MANY_LOGINS:
+    'Príliš veľa neúspešných pokusov o prihlásenie, skúste to znovu o pár minút', // DeepL
   PASSWORD_KEEP: 'Nechajte prázdne, ak chcete zachovať aktuálne heslo', // DeepL
   SETUP_TITLE: 'Nastavte si heslá',
-  SETUP_TEXT: 'Toto zariadenie stále používa továrenské heslá. Pred pokračovaním si nastavte vlastné.', // DeepL
+  SETUP_TEXT:
+    'Toto zariadenie stále používa továrenské heslá. Pred pokračovaním si nastavte vlastné.', // DeepL
   SETUP_ADMIN_PASSWORD: 'Nové heslo pre {name}',
   SETUP_AP_PASSWORD: 'Nové heslo pre prístupový bod', // DeepL
-  SETUP_AP_REQUIRED: 'Zatiaľ nie je nastavená žiadna sieť Wi-Fi, takže prístupovým bodom je vstup. 8–63 znakov, použije sa pri najbližšom spustení prístupového bodu.', // DeepL
-  SETUP_AP_OPTIONAL: 'Odporúčané: 8–63 znakov, použije sa pri najbližšom spustení prístupového bodu. Ak necháte pole prázdne, zachová sa aktuálny text.', // DeepL
-  SETUP_AP_DEFAULT: 'Prístupový bod stále používa továrenské heslo. Nastavte si vlastné v nastaveniach prístupového bodu.', // DeepL
-  SETUP_VIEW_USER: 'Voliteľné: pridajte hosťovského používateľa s právami len na prehliadanie.', // DeepL
-  NETWORK_CORS_ORIGIN_HELP: 'Webová adresa umožňujúca volanie API z prehliadača, napríklad http://homeassistant.local:8123', // DeepL
-  NETWORK_CORS_WILDCARD: 'Pomocou * môže API volať akákoľvek webová stránka otvorená v prehliadači vo vašej sieti. Namiesto toho nastavte presnú adresu.', // DeepL
+  SETUP_AP_REQUIRED:
+    'Zatiaľ nie je nastavená žiadna sieť Wi-Fi, takže prístupovým bodom je vstup. 8–63 znakov, použije sa pri najbližšom spustení prístupového bodu.', // DeepL
+  SETUP_AP_OPTIONAL:
+    'Odporúčané: 8–63 znakov, použije sa pri najbližšom spustení prístupového bodu. Ak necháte pole prázdne, zachová sa aktuálny text.', // DeepL
+  SETUP_AP_DEFAULT:
+    'Prístupový bod stále používa továrenské heslo. Nastavte si vlastné v nastaveniach prístupového bodu.', // DeepL
+  SETUP_VIEW_USER:
+    'Voliteľné: pridajte hosťovského používateľa s právami len na prehliadanie.', // DeepL
+  NETWORK_CORS_ORIGIN_HELP:
+    'Webová adresa umožňujúca volanie API z prehliadača, napríklad http://homeassistant.local:8123', // DeepL
+  NETWORK_CORS_WILDCARD:
+    'Pomocou * môže API volať akákoľvek webová stránka otvorená v prehliadači vo vašej sieti. Namiesto toho nastavte presnú adresu.', // DeepL
   NETWORK_ALLOWED_HOSTS: 'Povolené názvy hostiteľov', // DeepL
-  NETWORK_ALLOWED_HOSTS_HELP: 'Toto zariadenie je možné otvoriť v prehliadači aj pod inými názvami, napríklad EMS-ESP.fritz.box alebo názov reverzného proxy servera. Jeho IP adresa, názov hostiteľa a názov hostiteľa.local vždy fungujú', // DeepL
+  NETWORK_ALLOWED_HOSTS_HELP:
+    'Toto zariadenie je možné otvoriť v prehliadači aj pod inými názvami, napríklad EMS-ESP.fritz.box alebo názov reverzného proxy servera. Jeho IP adresa, názov hostiteľa a názov hostiteľa.local vždy fungujú', // DeepL
   NOT_ENABLED: 'Nie je povolené',
   MQTT_ERRORS: 'Chyby MQTT',
   DISCONNECT_REASON: 'Dôvod odpojenia',
@@ -276,7 +299,8 @@ const sk: Translation = {
   ACTIVE: 'Aktívne',
   UNKNOWN: 'Neznáme',
   SET_TIME: 'Nastaviť Čas',
-  SET_TIME_TEXT: 'Do nižšie uvedeného poľa zadajte miestny dátum a čas, aby ste nastavili čas', // DeepL
+  SET_TIME_TEXT:
+    'Do nižšie uvedeného poľa zadajte miestny dátum a čas, aby ste nastavili čas', // DeepL
   LOCAL_TIME: 'Miestny čas', // DeepL
   UTC_TIME: 'Čas UTC', // DeepL
   ENABLE_NTP: 'Zapnúť NTP', // DeepL
@@ -314,10 +338,12 @@ const sk: Translation = {
   MIN: 'min',
   MAX: 'max',
   BLOCK_NAVIGATE_1: 'Máte neuložené zmeny',
-  BLOCK_NAVIGATE_2: 'Ak prejdete na inú stránku, vaše neuložené zmeny sa stratia. Naozaj chcete opustiť túto stránku?', // DeepL
+  BLOCK_NAVIGATE_2:
+    'Ak prejdete na inú stránku, vaše neuložené zmeny sa stratia. Naozaj chcete opustiť túto stránku?', // DeepL
   UPLOAD_ABORTED: 'Nahrávanie bolo prerušené', // DeepL
   BLOCK_BUSY_1: 'Stále v procese', // DeepL
-  BLOCK_BUSY_2: 'Opustením tejto stránky sa proces zastaví. Naozaj chcete stránku opustiť?', // DeepL
+  BLOCK_BUSY_2:
+    'Opustením tejto stránky sa proces zastaví. Naozaj chcete stránku opustiť?', // DeepL
   DISCARD: 'Zrušiť', // DeepL
   COMMANDS_UPDATED: 'Aktualizované príkazy', // DeepL
   V_REQUIRED: 'Povinné',
@@ -370,7 +396,8 @@ const sk: Translation = {
   DEFAULT_NAME: 'Predvolený názov',
   ALWAYS_OFF: 'Vždy vypnuté',
   ALWAYS_ON: 'Vždy zapnuté',
-  NO_DATA: 'Zatiaľ nie sú žiadne obľúbené entity. Označte ich v sekcii {customizations} alebo si prezrite všetky entity v sekcii {devices}.', // DeepL
+  NO_DATA:
+    'Zatiaľ nie sú žiadne obľúbené entity. Označte ich v sekcii {customizations} alebo si prezrite všetky entity v sekcii {devices}.', // DeepL
   STAY: 'Zostaňte', // DeepL
   LEAVE: 'Nechajte', // DeepL
   MENU: 'Ponuka',
@@ -384,13 +411,15 @@ const sk: Translation = {
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} spotrebované', // DeepL
   MAX_BLOCK: 'Maximálny blok {num} KB', // DeepL
-  MAX_BLOCK_HELP: 'Max block je najväčšia časť pamäte, ktorú je možné naraz alokovať. Pri hodnote nižšej ako 40 KB môže dôjsť k zlyhaniu webového rozhrania a protokolu MQTT.', // DeepL
+  MAX_BLOCK_HELP:
+    'Max block je najväčšia časť pamäte, ktorú je možné naraz alokovať. Pri hodnote nižšej ako 40 KB môže dôjsť k zlyhaniu webového rozhrania a protokolu MQTT.', // DeepL
   FLASH_CHIP: 'Čip Flash', // DeepL
   FILE_SYSTEM: 'Súborový systém',
   DETAILS: 'Podrobnosti',
   RECONNECTS: 'Opätovné pripojenie', // DeepL
   CONNECTS: 'Pripojenia',
-  ACTIVITY_HELP: 'Niekoľko neúspešných pokusov o prijímanie (Rx) je normálne. Mnoho neúspešných pokusov o odosielanie (Tx) zvyčajne znamená, že je pre váš kotol nastavený nesprávny režim odosielania (Tx).', // DeepL
+  ACTIVITY_HELP:
+    'Niekoľko neúspešných pokusov o prijímanie (Rx) je normálne. Mnoho neúspešných pokusov o odosielanie (Tx) zvyčajne znamená, že je pre váš kotol nastavený nesprávny režim odosielania (Tx).', // DeepL
   PAUSE: 'Pauza', // DeepL
   RESUME: 'Zhrnutie', // DeepL
   LOG_PAUSED: 'Pozastavené, nové riadky zadržané: {num}', // DeepL
@@ -406,7 +435,8 @@ const sk: Translation = {
   CONDITION: 'Podmienka',
   SCHEDULE_UPDATED: 'Aktualizovaný harmonogram', // DeepL
   CUSTOM_ENTITIES: 'Vlastné entity',
-  ENTITIES_HELP_1: 'Definujte vlastné entity EMS alebo dynamické užívateľské premenné', // DeepL
+  ENTITIES_HELP_1:
+    'Definujte vlastné entity EMS alebo dynamické užívateľské premenné', // DeepL
   ENTITIES_UPDATED: 'Aktualizované entity',
   WRITEABLE: 'Možnosť zápisu', // DeepL
   SHOWING: 'Zobrazenie',
@@ -417,8 +447,10 @@ const sk: Translation = {
   TLS_CHECK_CA: 'Certifikát CA',
   TLS_CHECK_FINGERPRINT: 'Otlačok certifikátu (SHA-1)', // DeepL
   TLS_CHECK_NONE: 'Nič, nezaškrtnuté', // DeepL
-  TLS_NOT_CHECKED: 'Pripojenie je šifrované, ale sprostredkovateľ nie je overovaný, takže iné zariadenie v sieti by sa mohlo vydávať za neho', // DeepL
-  TLS_CA_NEEDS_TIME: 'Kontrola dátumu certifikátu vyžaduje správny čas zariadenia - zapnite NTP, alebo nastavte čas ručne', // DeepL
+  TLS_NOT_CHECKED:
+    'Pripojenie je šifrované, ale sprostredkovateľ nie je overovaný, takže iné zariadenie v sieti by sa mohlo vydávať za neho', // DeepL
+  TLS_CA_NEEDS_TIME:
+    'Kontrola dátumu certifikátu vyžaduje správny čas zariadenia - zapnite NTP, alebo nastavte čas ručne', // DeepL
   ON: 'Na', // DeepL
   OFF: 'Vypnúť', // DeepL
   POLARITY: 'Polarita',
@@ -457,7 +489,8 @@ const sk: Translation = {
   BYTES: 'Bajty', // DeepL
   BITMASK: 'Bitová maska',
   DUPLICATE: 'Duplikát', // DeepL
-  DASHBOARD_1: 'Nižšie sa zobrazujú všetky aktívne entity EMS označené ako obľúbené, ako aj všetky vlastné entity, časové plány a externé snímače.', // DeepL
+  DASHBOARD_1:
+    'Nižšie sa zobrazujú všetky aktívne entity EMS označené ako obľúbené, ako aj všetky vlastné entity, časové plány a externé snímače.', // DeepL
   NO_GPIO: 'Nenašiel sa žiadny dostupný GPIO', // DeepL
   PLATFORM: 'Platforma',
   RELEASE_TYPE: 'Typ Vydania',
@@ -465,18 +498,24 @@ const sk: Translation = {
   USER_PROFILE: 'Profil používateľa',
   ONLINE_HELP: 'online pomoc',
   UPGRADE_IMPORTANT_MESSAGES: 'Dôležité Správy o Aktualizáciách', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_2: 'Aktualizujete na novú hlavnú verziu. Odporúča sa najskôr vytvoriť zálohu systému. Skontrolujte tiež online pomoc, či neobsahuje žiadne zásadné zmeny.', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_3: 'Verzia 3.10 obsahuje zásadné zmeny týkajúce sa bezpečnosti. Najskôr si vytvorte zálohu systému: po aktualizácii sa heslá ukladajú v hashovanej podobe a staršie verzie ich nedokážu prečítať, takže na návrat k predchádzajúcej verzii budete potrebovať túto zálohu. Každé volanie API potom vyžaduje kľúč API, takže integrácie, ako napríklad Home Assistant, je potrebné aktualizovať. Pred pokračovaním si prečítajte informácie o zásadných zmenách v online nápovede.', // DeepL
-  WARNING_SYSTEM_BACKUP: 'Týmto sa vytvorí záloha vašej kompletnej konfigurácie a nastavení systému. Heslá a kľúče sa do zálohy nezahrnú, pokiaľ ich neuvádzate nižšie; obnovenie zálohy zachová heslá, ktoré sú už v zariadení. Príkazy sú vždy zahrnuté a môžu obsahovať prihlasovacie údaje, preto buďte opatrní pri ich zdieľaní. Chcete pokračovať?', // DeepL
-  BACKUP_INCLUDE_SECRETS: 'Zahrňte heslá a kľúče (potrebné na obnovenie na novom zariadení)', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_2:
+    'Aktualizujete na novú hlavnú verziu. Odporúča sa najskôr vytvoriť zálohu systému. Skontrolujte tiež online pomoc, či neobsahuje žiadne zásadné zmeny.', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_3:
+    'Verzia 3.10 obsahuje zásadné zmeny týkajúce sa bezpečnosti. Najskôr si vytvorte zálohu systému: po aktualizácii sa heslá ukladajú v hashovanej podobe a staršie verzie ich nedokážu prečítať, takže na návrat k predchádzajúcej verzii budete potrebovať túto zálohu. Každé volanie API potom vyžaduje kľúč API, takže integrácie, ako napríklad Home Assistant, je potrebné aktualizovať. Pred pokračovaním si prečítajte informácie o zásadných zmenách v online nápovede.', // DeepL
+  WARNING_SYSTEM_BACKUP:
+    'Týmto sa vytvorí záloha vašej kompletnej konfigurácie a nastavení systému. Heslá a kľúče sa do zálohy nezahrnú, pokiaľ ich neuvádzate nižšie; obnovenie zálohy zachová heslá, ktoré sú už v zariadení. Príkazy sú vždy zahrnuté a môžu obsahovať prihlasovacie údaje, preto buďte opatrní pri ich zdieľaní. Chcete pokračovať?', // DeepL
+  BACKUP_INCLUDE_SECRETS:
+    'Zahrňte heslá a kľúče (potrebné na obnovenie na novom zariadení)', // DeepL
   TEST_EMAIL_SUCCESSFUL: 'Odoslaný testovací e-mail', // DeepL
   SYSTEM_NAME: 'Názov systému',
   COMMANDS: 'Príkazy',
-  COMMANDS_HELP_1: 'Nižšie definujte opakovane použiteľné pomenované príkazy. Tieto príkazy je možné spúšťať z konzoly, cez API/MQTT alebo na ne odkazovať v Plánovači.', // DeepL
+  COMMANDS_HELP_1:
+    'Nižšie definujte opakovane použiteľné pomenované príkazy. Tieto príkazy je možné spúšťať z konzoly, cez API/MQTT alebo na ne odkazovať v Plánovači.', // DeepL
   COMMAND_EXECUTED: 'Príkaz vykonaný', // DeepL
   PROFILES: 'Profily', // DeepL
   PROFILE: 'Profil', // DeepL
-  PROFILES_HELP_1: 'Nižšie definujte pomenované sady nastavení. Plánovač môže profil použiť naraz; každý krok je príkaz s hodnotou', // DeepL
+  PROFILES_HELP_1:
+    'Nižšie definujte pomenované sady nastavení. Plánovač môže profil použiť naraz; každý krok je príkaz s hodnotou', // DeepL
   PROFILES_UPDATED: 'Profily aktualizované', // DeepL
   PROFILE_EXECUTED: 'Profil vykonaný', // DeepL
   PROFILE_GUEST: 'Hostia môžu spustiť tento profil', // DeepL
@@ -491,7 +530,8 @@ const sk: Translation = {
   TARGET: 'Cieľ', // DeepL
   SCHEDULER_NO_PROFILES: 'Najskôr pridajte profil na stránke Profily', // DeepL
   ALERTS: 'Alerts', // DeepL
-  ALERTS_HELP_1: 'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
+  ALERTS_HELP_1:
+    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
   ALERTS_UPDATED: 'Alerts Updated', // DeepL
   ALERT_NONE: 'No Alerts Found', // DeepL
   ADD_ALERT: 'Add Alert', // DeepL
@@ -522,15 +562,19 @@ const sk: Translation = {
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
+  SPOT_PRICE_HELP:
+    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
+  SPOT_PRICE_DISCLAIMER:
+    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
   ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
   PRICE_REGION: 'Region', // DeepL
   PRICE_VAT: 'VAT %', // DeepL
   PRICE_MARKUP: 'Markup (per kWh)', // DeepL
   PRICE_PROVIDER: 'Provider', // DeepL
-  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
+  PRICE_PROVIDER_URL:
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
+  PRICE_PROVIDER_FORMAT:
+    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
   PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
   PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
   PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
@@ -550,7 +594,8 @@ const sk: Translation = {
   AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
   SCENARIOS: 'Scenarios', // DeepL
   SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
+  SCENARIOS_HELP:
+    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
   SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
@@ -570,17 +615,20 @@ const sk: Translation = {
   RUN: 'Spustiť', // DeepL
   INTERNET_CONNECTION_CHECK: 'Online kontrola dostupných verzií', // DeepL
   UPLOAD_BACKUP_TEXT: 'Kliknutím vyberte alebo sem presuňte záložný súbor (.json)', // DeepL
-  UPLOAD_FIRMWARE_TEXT: 'Kliknutím vyberte alebo sem presuňte súbor firmvéru .bin/.md5', // DeepL
+  UPLOAD_FIRMWARE_TEXT:
+    'Kliknutím vyberte alebo sem presuňte súbor firmvéru .bin/.md5', // DeepL
   UPLOAD_MD5_RECEIVED: 'Súhrn prijatý, teraz nahrajte súbor firmvéru .bin', // DeepL
   UPLOAD_MD5_MATCHED: 'Zhoda MD5, inštalácia firmvéru…', // DeepL
-  UPLOAD_NOT_OFFICIAL: 'Toto nie je oficiálna verzia EMS-ESP. Inštalujte iba firmware, ktorému dôverujete.', // DeepL
+  UPLOAD_NOT_OFFICIAL:
+    'Toto nie je oficiálna verzia EMS-ESP. Inštalujte iba firmware, ktorému dôverujete.', // DeepL
   UPLOAD_NOT_OFFICIAL_HELP: 'O oficiálnych a vlastných zostaveniach',
   UPLOAD_INSTALL_ANYWAY: 'Nainštalujte to aj tak', // DeepL
   OFFICIAL_BUILD: 'Oficiálna Verzia', // DeepL
   CUSTOM_BUILD: 'Vlastná Konfigurácia', // DeepL
   USING_CUSTOM_FIRMWARE: 'Používate vlastný firmvér', // DeepL
   PASSWORD_CONFIRM_TITLE: 'Zadajte heslo ešte raz', // DeepL
-  PASSWORD_CONFIRM_TEXT: 'Pre vašu bezpečnosť zadajte heslo pred vykonaním tejto zmeny. Počas nasledujúcich 5 minút nebudete opäť vyzvaní na jeho zadanie.', // DeepL
+  PASSWORD_CONFIRM_TEXT:
+    'Pre vašu bezpečnosť zadajte heslo pred vykonaním tejto zmeny. Počas nasledujúcich 5 minút nebudete opäť vyzvaní na jeho zadanie.', // DeepL
   PASSWORD_CONFIRM_BUTTON: 'Potvrdiť',
   PASSWORD_WRONG: 'Nesprávne heslo',
   PASSWORD_NOT_CONFIRMED: 'Zrušené, heslo nebolo zadané',
@@ -589,7 +637,8 @@ const sk: Translation = {
   RECOVERY_INSTALLED: 'Nainštalovaný obnovovací firmvér', // DeepL
   RESTART_INTO_RECOVERY: 'Reštartujte aplikáciu do režimu obnovenia', // DeepL
   RECOVERY_NOT_FOUND: 'Aplikácia na obnovenie nebola nájdená online', // DeepL
-  RECOVERY_START_FAILED: 'Aplikáciu Recovery App nie je možné spustiť, môže byť zastaraná alebo poškodená. Najskôr nainštalujte najnovšiu verziu', // DeepL
+  RECOVERY_START_FAILED:
+    'Aplikáciu Recovery App nie je možné spustiť, môže byť zastaraná alebo poškodená. Najskôr nainštalujte najnovšiu verziu', // DeepL
   PARTITION_START_FAILED: 'Tento firmvér sa nedá spustiť, môže byť poškodený', // DeepL
   INSTALLED_VERSIONS: 'Inštalované verzie', // DeepL
   EMSESP_APP: 'Aplikácia EMS-ESP',
@@ -599,7 +648,8 @@ const sk: Translation = {
   SWITCH_TO_STABLE: 'Prejsť na stabilnú verziu {0}', // DeepL
   SAVE: 'Uložiť',
   NEEDS_RESTART: 'je potrebné reštartovať', // DeepL
-  CHANGED_SETTINGS: '{num} {{zmenených nastavení|zmenené nastavenie|zmenené nastavenia|zmenené nastavenia|zmenených nastavení|zmeneného nastavenia}}',
+  CHANGED_SETTINGS:
+    '{num} {{zmenených nastavení|zmenené nastavenie|zmenené nastavenia|zmenené nastavenia|zmenených nastavení|zmeneného nastavenia}}',
   SAVED_RESTART: 'Uložené. Na použitie nových nastavení reštartujte EMS-ESP.', // DeepL
   RESTART_NOW: 'Reštartovať teraz',
   COPY_FAILED: 'Kopírovanie sa nepodarilo, vyberte text a skopírujte ho sami', // DeepL
@@ -610,18 +660,23 @@ const sk: Translation = {
   GET_HELP: 'Pomoc', // DeepL
   REPORT_PROBLEM: 'Nahlásiť problém', // DeepL
   REPORT_STEP_1: 'Stiahnite si informácie o systéme', // DeepL
-  REPORT_STEP_1_TEXT: 'verzia, doska, stav zbernice EMS, pripojené zariadenia a nastavenia, bez hesiel', // DeepL
+  REPORT_STEP_1_TEXT:
+    'verzia, doska, stav zbernice EMS, pripojené zariadenia a nastavenia, bez hesiel', // DeepL
   REPORT_STEP_2: 'Uložte posledný protokol', // DeepL
-  REPORT_STEP_2_TEXT: 'ak je problém so zariadením, najskôr nastavte úroveň protokolovania na TRACE', // DeepL
+  REPORT_STEP_2_TEXT:
+    'ak je problém so zariadením, najskôr nastavte úroveň protokolovania na TRACE', // DeepL
   REPORT_STEP_3: 'Otvorte hlásenie alebo sa opýtajte na Discorde', // DeepL
-  REPORT_STEP_3_TEXT: 'priložte oba súbory alebo vložte krátke zhrnutie nižšie do chatu',
+  REPORT_STEP_3_TEXT:
+    'priložte oba súbory alebo vložte krátke zhrnutie nižšie do chatu',
   NEW_ISSUE: 'Nový problém', // DeepL
   SHORT_SUMMARY: 'Stručné zhrnutie', // DeepL
   LICENSE_TEXT: 'otvorený zdroj pod licenciou LGPL-3.0', // DeepL
   ADMIN_ACCESS_TEXT: 'plný prístup k nastaveniam, zariadeniam a API',
-  GUEST_ACCESS_TEXT: 'môžu zobraziť hodnoty a spúšťať príkazy, ktoré môžu spúšťať hostia', // DeepL
+  GUEST_ACCESS_TEXT:
+    'môžu zobraziť hodnoty a spúšťať príkazy, ktoré môžu spúšťať hostia', // DeepL
   LANGUAGE_BROWSER_ONLY: 'toto sa týka len tohto prehliadača', // DeepL
-  LANGUAGE_ENTITIES_HINT: 'Jazyk pre názvy entít zariadení v protokole MQTT a v API sa nastavuje v', // DeepL
+  LANGUAGE_ENTITIES_HINT:
+    'Jazyk pre názvy entít zariadení v protokole MQTT a v API sa nastavuje v', // DeepL
   ADMINISTRATION: 'Správa',
   API_KEYS_SHORT: 'kľúče pre Home Assistant a skripty',
   ADDRESSES: 'Adresy',
@@ -631,8 +686,10 @@ const sk: Translation = {
   BOARD: 'Doska',
   ADVANCED: 'Pokročilé',
   EMS_BUS_DESC: 'Ako EMS-ESP komunikuje s vaším vykurovacím systémom.', // DeepL
-  BOARD_DESC: 'Piny sú prevzaté z profilu dosky. Ak ich chcete nastaviť sami, zapnite režim pre vývojárov a vyberte možnosť Vlastné.', // DeepL
-  FORMAT_DESC: 'Ako hodnoty vyzerajú vo webovom rozhraní a v dátových paketoch MQTT/API.', // DeepL
+  BOARD_DESC:
+    'Piny sú prevzaté z profilu dosky. Ak ich chcete nastaviť sami, zapnite režim pre vývojárov a vyberte možnosť Vlastné.', // DeepL
+  FORMAT_DESC:
+    'Ako hodnoty vyzerajú vo webovom rozhraní a v dátových paketoch MQTT/API.', // DeepL
   BOARD_PINS: 'Piny z profilu',
   ENABLE_EMAIL: 'Zapnite e-mailové upozornenia', // DeepL
   SEND_TEST_EMAIL: 'Odoslať testovací e-mail',
@@ -646,11 +703,13 @@ const sk: Translation = {
   CHANNEL: 'Kanál',
   WIFI_OPEN: 'otvoriť', // DeepL
   WIFI_SAVED: 'uložené', // DeepL
-  NETWORK_ETHERNET_INFO: 'Teraz je zariadenie pripojené cez Ethernet ({ip}). Wi-Fi sa používa len bez kábla.', // DeepL
+  NETWORK_ETHERNET_INFO:
+    'Teraz je zariadenie pripojené cez Ethernet ({ip}). Wi-Fi sa používa len bez kábla.', // DeepL
   HOSTNAME_ACCESS: 'Názov hostiteľa a prístup',
   IP_ADDRESS: 'IP Adresa',
   NETWORK_ETH_10MBIT: 'Vynútiť 10 Mbit poloduplex', // DeepL
-  NETWORK_ETH_10MBIT_HELP: 'len v prípade problémových vypínačov alebo dlhých káblov', // DeepL
+  NETWORK_ETH_10MBIT_HELP:
+    'len v prípade problémových vypínačov alebo dlhých káblov', // DeepL
   NETWORK_DISABLE_SLEEP_HELP: 'spoľahlivejšie, spotrebuje o niečo viac energie', // DeepL
   NETWORK_MDNS_HELP: 'prístup k nemu je cez {host}.local pomocou mDNS', // DeepL
   NETWORK_FIXED_IP_HELP: 'inak sa používa DHCP', // DeepL
@@ -669,13 +728,16 @@ const sk: Translation = {
   MQTT_BEHAVIOUR: 'Správanie',
   MQTT_TOPICS: 'Témy a obsah', // DeepL
   MQTT_DISCOVERY: 'Objavovanie', // DeepL
-  MQTT_INTERVALS_HELP: 'Interval v sekundách medzi publikovaniami, 0 = publikovať pri každej zmene.', // DeepL
+  MQTT_INTERVALS_HELP:
+    'Interval v sekundách medzi publikovaniami, 0 = publikovať pri každej zmene.', // DeepL
   MQTT_SINGLE_NO_DISCOVERY: 'nie je k dispozícii pri vyhľadávaní na', // DeepL
   MQTT_DISCOVERY_NO_SINGLE: 'nie je k dispozícii pri témach s jednou hodnotou na', // DeepL
   MQTT_DISCOVERY_HELP: 'automaticky vytvorí entity v Home Assistant alebo Domoticz',
-  MQTT_ENTITY_FORMAT_WARN: 'Zmena tohto nastavenia premenuje všetky entity v Home Assistant', // DeepL
+  MQTT_ENTITY_FORMAT_WARN:
+    'Zmena tohto nastavenia premenuje všetky entity v Home Assistant', // DeepL
   USERS: 'Používatelia',
-  USERS_TEXT: 'Správcovia môžu meniť všetko. Hostia môžu prehliadať obsah a spúšťať príkazy označené pre hostí.', // DeepL
+  USERS_TEXT:
+    'Správcovia môžu meniť všetko. Hostia môžu prehliadať obsah a spúšťať príkazy označené pre hostí.', // DeepL
   ADD_USER: 'Pridať používateľa',
   EDIT_USER: 'Upraviť používateľa',
   ROLE: 'Úloha', // DeepL
@@ -684,7 +746,8 @@ const sk: Translation = {
   ADMIN: 'Správca',
   YOU: 'vy',
   NEW_PASSWORD: 'Nové heslo',
-  UNSAVED_CHANGES: '{num} {{neuložených zmien|neuložená zmena|neuložené zmeny|neuložené zmeny|neuložených zmien|neuloženej zmeny}}',
+  UNSAVED_CHANGES:
+    '{num} {{neuložených zmien|neuložená zmena|neuložené zmeny|neuložené zmeny|neuložených zmien|neuloženej zmeny}}',
   CREATE_KEY: 'Vytvoriť Kľúč', // DeepL
   NEW_API_KEY: 'Nový Kľúč API',
   NO_API_KEYS: 'Zatiaľ nie sú k dispozícii žiadne kľúče API', // DeepL
@@ -692,7 +755,8 @@ const sk: Translation = {
   REVOKE: 'Zrušiť', // DeepL
   REVOKE_KEY: 'Zrušiť Kľúč API', // DeepL
   REVOKE_KEY_TEXT: 'Všetko, čo obsahuje „{name}“, prestane okamžite fungovať.', // DeepL
-  MODULES_TEXT: 'Voliteľné funkcie zabudované v tomto firmvéri. Tu ich môžete zapnúť alebo vypnúť.', // DeepL
+  MODULES_TEXT:
+    'Voliteľné funkcie zabudované v tomto firmvéri. Tu ich môžete zapnúť alebo vypnúť.', // DeepL
   BY_AUTHOR: 'autor: {name}',
   LICENSE_KEY: 'Licenčný kľúč',
   MODULE_ACTIVATED: 'aktivované',
@@ -702,13 +766,17 @@ const sk: Translation = {
   FW_UPDATES: 'Aktualizácie',
   FW_VERSION_AVAILABLE: 'K dispozícii je verzia {version}', // DeepL
   FW_RELEASE_NOTES: 'Poznámky k vydaniu',
-  FW_UPDATES_OFFLINE: 'Nepodarilo sa overiť dostupnosť nových verzií online. Na tento účel potrebuje EMS-ESP pripojenie k internetu.', // DeepL
+  FW_UPDATES_OFFLINE:
+    'Nepodarilo sa overiť dostupnosť nových verzií online. Na tento účel potrebuje EMS-ESP pripojenie k internetu.', // DeepL
   FW_RESTART_RESET: 'Reštart a Reset', // DeepL
-  FW_RECOVERY_TEXT: 'Reštartovať do aplikácie Recovery? Pripojí sa k vašej sieti a zároveň spustí vlastný prístupový bod, kde môžete nahrať firmvér.', // DeepL
+  FW_RECOVERY_TEXT:
+    'Reštartovať do aplikácie Recovery? Pripojí sa k vašej sieti a zároveň spustí vlastný prístupový bod, kde môžete nahrať firmvér.', // DeepL
   FW_SIZE: 'Veľkosť',
   FW_INSTALL_DATE: 'Inštalované na', // DeepL
-  FW_UPLOAD_FAILED: 'Nahratie sa nepodarilo: nesprávny typ súboru alebo firmware pre inú dosku', // DeepL
-  FILE_TYPE_INVALID: 'Tento typ súboru nie je podporovaný, vyberte súbor typu {types}', // DeepL
+  FW_UPLOAD_FAILED:
+    'Nahratie sa nepodarilo: nesprávny typ súboru alebo firmware pre inú dosku', // DeepL
+  FILE_TYPE_INVALID:
+    'Tento typ súboru nie je podporovaný, vyberte súbor typu {types}', // DeepL
   WHO_CAN_RUN: 'Kto môže spustiť',
   CMD_NONE: 'Nenašli sa žiadne príkazy',
   CMD_NONE_MATCH: 'Vaše vyhľadávanie nezodpovedá žiadnym príkazom', // DeepL
@@ -725,8 +793,10 @@ const sk: Translation = {
   SEARCH_SENSORS: 'Vyhľadávanie podľa názvu, ID alebo GPIO', // DeepL
   NO_SENSORS: 'Nenašli sa žiadne snímače',
   NO_SENSORS_MATCH: 'Žiadne snímače nezodpovedajú vášmu vyhľadávaniu', // DeepL
-  SENSORS_HELP_1: 'Spravujte teplotné a analógové senzory pripojené k tomuto zariadeniu', // DeepL
-  TEMP_SENSORS_HELP: 'Nájdené automaticky. Kliknutím na snímač ho môžete premenovať alebo nastaviť posun', // DeepL
+  SENSORS_HELP_1:
+    'Spravujte teplotné a analógové senzory pripojené k tomuto zariadeniu', // DeepL
+  TEMP_SENSORS_HELP:
+    'Nájdené automaticky. Kliknutím na snímač ho môžete premenovať alebo nastaviť posun', // DeepL
   FREE_GPIOS: 'Voľné GPIO',
   SYSTEM_SENSOR: 'Systémový snímač',
   MASK_FAVORITE: 'Obľúbené',
@@ -737,7 +807,8 @@ const sk: Translation = {
   FILTER_ALL: 'Všetko', // DeepL
   NUM_SELECTED: 'Vybrané: {num}',
   ALL_SHOWN: 'Všetko zobraziť: {num}', // DeepL
-  BULK_HINT: 'Tlačidlá menia zaškrtnuté riadky alebo všetky zobrazené riadky, ak nie je zaškrtnutý žiadny.', // DeepL
+  BULK_HINT:
+    'Tlačidlá menia zaškrtnuté riadky alebo všetky zobrazené riadky, ak nie je zaškrtnutý žiadny.', // DeepL
   CLEAR_SELECTION: 'Jasný výber', // DeepL
   NO_ENTITIES_MATCH: 'Nenašli sa žiadne zodpovedajúce entity', // DeepL
   LIMIT_HELP: 'nechajte prázdne pre prednastavený limit', // DeepL
@@ -747,26 +818,33 @@ const sk: Translation = {
   EVERY_DAY: 'Každý deň',
   SCHEDULER_NO_COMMANDS: 'Najskôr pridajte príkaz na stránke Príkazy', // DeepL
   DU_SETTINGS: 'Nastavenia EMS-ESP',
-  DU_SETTINGS_TEXT: 'Záloha nastavení EMS-ESP: sieť, MQTT, Prispôsobenia, Plánovač, vlastné entity a Moduly. Nahraním súboru s nastaveniami alebo zálohy sa EMS-ESP reštartuje.', // DeepL
+  DU_SETTINGS_TEXT:
+    'Záloha nastavení EMS-ESP: sieť, MQTT, Prispôsobenia, Plánovač, vlastné entity a Moduly. Nahraním súboru s nastaveniami alebo zálohy sa EMS-ESP reštartuje.', // DeepL
   HB_TITLE: 'Nastavenia kúrenia',
-  HB_TEXT: 'Ukladá aktuálne hodnoty vášho kotla, termostatu a ďalších zariadení EMS, aby ste ich mohli neskôr obnoviť, napríklad po výmene zariadenia. Entity a príkazy určené len na čítanie sa pri obnovení nikdy nemenia.', // DeepL
+  HB_TEXT:
+    'Ukladá aktuálne hodnoty vášho kotla, termostatu a ďalších zariadení EMS, aby ste ich mohli neskôr obnoviť, napríklad po výmene zariadenia. Entity a príkazy určené len na čítanie sa pri obnovení nikdy nemenia.', // DeepL
   HB_BACKUP: 'Zálohovať Nastavenia Vykurovania', // DeepL
   HB_RESTORE: 'Obnoviť nastavenia vykurovania', // DeepL
   DATA_EXPORT: 'Export údajov',
-  DATA_EXPORT_TEXT: 'Na účely podpory a analýzy. Tieto súbory nie je možné nahrať späť.', // DeepL
+  DATA_EXPORT_TEXT:
+    'Na účely podpory a analýzy. Tieto súbory nie je možné nahrať späť.', // DeepL
   NUM_VALUES: '{num} {{hodnôt|hodnota|hodnoty|hodnoty|hodnôt|hodnoty}}',
   HB_NOTHING: 'nie je čo zálohovať', // DeepL
   FILE_NAME: 'Názov súboru',
   HB_NOTE: 'Poznámka (voliteľná, zobrazí sa znova pri obnovení)', // DeepL
-  HB_INCOMPLETE: 'Hodnoty, ktoré ešte neboli načítané zo zbernice, sa nezobrazujú. Po reštarte počkajte niekoľko minút, kým sa vytvorí kompletná záloha.', // DeepL
-  HB_RESTORE_TEXT: 'Vyberte si zálohu nastavení vykurovania. Nič sa nezapíše, kým nezkontrolujete zmeny a nepotvrdíte ich.', // DeepL
+  HB_INCOMPLETE:
+    'Hodnoty, ktoré ešte neboli načítané zo zbernice, sa nezobrazujú. Po reštarte počkajte niekoľko minút, kým sa vytvorí kompletná záloha.', // DeepL
+  HB_RESTORE_TEXT:
+    'Vyberte si zálohu nastavení vykurovania. Nič sa nezapíše, kým nezkontrolujete zmeny a nepotvrdíte ich.', // DeepL
   HB_DROP: 'Kliknutím vyberte alebo sem presuňte záložný súbor vykurovania (.json)', // DeepL
   HB_INVALID: 'Toto nie je záloha nastavení vykurovania', // DeepL
   HB_OTHER_FILE: 'Vyberte iný súbor', // DeepL
   HB_SAME_DEVICE: 'rovnaké zariadenie',
   HB_NOT_CONNECTED: 'nie je pripojené', // DeepL
-  HB_OTHER_DEVICE: 'iné zariadenie (ID produktu {backup} v zálohe, {now} pripojené), preskočené', // DeepL
-  HB_UNIT_MISMATCH: 'Táto záloha obsahuje teploty v jednotkách {unit}. Pred obnovením zálohy zmeňte jednotku teploty v nastaveniach aplikácie.', // DeepL
+  HB_OTHER_DEVICE:
+    'iné zariadenie (ID produktu {backup} v zálohe, {now} pripojené), preskočené', // DeepL
+  HB_UNIT_MISMATCH:
+    'Táto záloha obsahuje teploty v jednotkách {unit}. Pred obnovením zálohy zmeňte jednotku teploty v nastaveniach aplikácie.', // DeepL
   HB_CHANGED: 'Zmenené',
   ALL: 'Všetko', // DeepL
   HB_NOW: 'Teraz',
@@ -776,10 +854,14 @@ const sk: Translation = {
   HB_WRITTEN: 'napísané', // DeepL
   HB_RESTORE_NUM: 'Obnoviť {num} {{hodnôt|hodnotu|hodnoty|hodnoty|hodnôt|hodnoty}}',
   RESTORE: 'Obnoviť',
-  HB_CONFIRM: 'Zapísať {num} {{hodnôt|hodnotu|hodnoty|hodnoty|hodnôt|hodnoty}} zo súboru {file} do zariadení EMS?',
-  HB_CONFIRM_TEXT: 'Hodnoty sa odosielajú po jednej. Ak zariadenie jednu odmietne, ostatné sa aj tak odošlú.', // DeepL
-  HB_DONE: '{num} {{hodnôt zapísaných|hodnota zapísaná|hodnoty zapísané|hodnoty zapísané|hodnôt zapísaných|hodnoty zapísanej}}',
-  HB_DONE_FAILED: '{num} zlyhalo. Zariadenia často odmietajú hodnoty na úrovni inštalatéra; podrobnosti nájdete v systémovom protokole.', // DeepL
+  HB_CONFIRM:
+    'Zapísať {num} {{hodnôt|hodnotu|hodnoty|hodnoty|hodnôt|hodnoty}} zo súboru {file} do zariadení EMS?',
+  HB_CONFIRM_TEXT:
+    'Hodnoty sa odosielajú po jednej. Ak zariadenie jednu odmietne, ostatné sa aj tak odošlú.', // DeepL
+  HB_DONE:
+    '{num} {{hodnôt zapísaných|hodnota zapísaná|hodnoty zapísané|hodnoty zapísané|hodnôt zapísaných|hodnoty zapísanej}}',
+  HB_DONE_FAILED:
+    '{num} zlyhalo. Zariadenia často odmietajú hodnoty na úrovni inštalatéra; podrobnosti nájdete v systémovom protokole.', // DeepL
   HB_NO_CHANGES: 'Nič sa nelíši od záložnej kópie', // DeepL
   HB_DIFFERENT_DEVICE: 'rôzne zariadenia', // DeepL
   SELECT_ALL: 'Vybrať všetko',
@@ -801,7 +883,8 @@ const sk: Translation = {
   PARTITION: 'Oddiel',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Domov', // draft, please review
-  SYS_HOME_HELP: 'Rýchly prehľad - ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', // draft, please review
+  SYS_HOME_HELP:
+    'Rýchly prehľad - ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Presuňte na zmenu poradia', // draft, please review
   SYS_TILE_COLLAPSE: 'Zbaliť', // draft, please review
   SYS_TILE_EXPAND: 'Rozbaliť', // draft, please review
@@ -811,19 +894,23 @@ const sk: Translation = {
   SYS_CONFIRM_CHANGE: 'Zmena', // draft, please review
   SYS_CONFIRM_NO_ASK: 'V tomto prehliadači sa už nepýtať', // draft, please review
   SYS_CONFIRM_SEND: 'Odoslať', // draft, please review
-  SYS_CONFIRM_HELP: 'Tlačidlá na domovskej stránke sa pred zmenou kúrenia opýtajú. Ak ste to vypli, tu to môžete znova zapnúť.', // draft, please review
+  SYS_CONFIRM_HELP:
+    'Tlačidlá na domovskej stránke sa pred zmenou kúrenia opýtajú. Ak ste to vypli, tu to môžete znova zapnúť.', // draft, please review
   SYS_CONFIRM_RESET: 'Znova sa pýtať pred zmenami', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Upraviť rozloženie', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Na domovskej stránke Dashboardu ťuknite na Upraviť rozloženie a použite šípky na zmenu poradia (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP:
+    'Na domovskej stránke Dashboardu ťuknite na Upraviť rozloženie a použite šípky na zmenu poradia (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Obnoviť poradie kariet', // draft, please review
   SYS_DASHBOARD_HIDE_CARD: 'Skryť kartu', // draft, please review
   SYS_DASHBOARD_SHOW_CARD: 'Zobraziť kartu', // draft, please review
-  SYS_SENSORS_HELP: 'Senzory pripojené k bráne. Ak ich chcete zmeniť, otvorte Senzory v hlavnej ponuke.', // draft, please review
+  SYS_SENSORS_HELP:
+    'Senzory pripojené k bráne. Ak ich chcete zmeniť, otvorte Senzory v hlavnej ponuke.', // draft, please review
   SYS_MENU: 'Systémová ponuka', // draft, please review
   SYS_MENU_HELP: 'Všetky hodnoty {name} vo vašom systéme.', // draft, please review
   SYS_SEARCH_HELP: 'Zodpovedajúce hodnoty všetkých zariadení.', // draft, please review
-  SYS_FAV_HELP: 'Vaše najdôležitejšie entity zariadení. Hviezdičkou pri hodnote zmeníte tento zoznam.', // draft, please review
+  SYS_FAV_HELP:
+    'Vaše najdôležitejšie entity zariadení. Hviezdičkou pri hodnote zmeníte tento zoznam.', // draft, please review
   SYS_FAV_NONE: 'Zatiaľ žiadne obľúbené. Označte hodnoty hviezdičkou.', // draft, please review
   SYS_FAV_REMOVED: 'Odstránené z obľúbených', // draft, please review
   SYS_GROUP_HEATING: 'Kúrenie', // draft, please review
@@ -846,13 +933,16 @@ const sk: Translation = {
   SYS_ENERGY_TAB_HEATING: 'Vykurovanie', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Plyn', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Stiahnuť históriu (CSV)', // draft, please review
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Zatiaľ nie je čo stiahnuť. Prvý deň sa uloží o polnoci.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Skryť deň', // draft, please review
-  SYS_ENERGY_HIDE_DAY_TEXT: 'Skryť {0} v histórii? Pre skok spôsobený vynulovaným alebo zmeneným počítadlom. Ťuknutím na deň ho znova zobrazíte.', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT:
+    'Skryť {0} v histórii? Pre skok spôsobený vynulovaným alebo zmeneným počítadlom. Ťuknutím na deň ho znova zobrazíte.', // draft, please review
   SYS_ENERGY_SHOW_DAY: 'Zobraziť deň', // draft, please review
   SYS_ENERGY_SHOW_DAY_TEXT: 'Znova zobraziť {0} v histórii?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Skryté', // draft, please review
   SYS_ENERGY_DELETE: 'Vymazať históriu energie', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Týmto sa z brány vymaže {0} dní a {1} mesiacov histórie energie. Túto akciu nie je možné vrátiť. Ak si chcete hodnoty ponechať pre svoje záznamy, najprv si ich stiahnite ako súbor CSV. Nedá sa znova nahrať.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT:
+    'Týmto sa z brány vymaže {0} dní a {1} mesiacov histórie energie. Túto akciu nie je možné vrátiť. Ak si chcete hodnoty ponechať pre svoje záznamy, najprv si ich stiahnite ako súbor CSV. Nedá sa znova nahrať.', // draft, please review
   SYS_ENERGY_DELETED: 'História energie vymazaná', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Prídavný ohrev', // draft, please review
@@ -860,13 +950,15 @@ const sk: Translation = {
   SYS_ENERGY_SOLAR: 'Solár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Dodané teplo', // draft, please review
-  SYS_ENERGY_CUMULATIVE: 'Hodnoty sú kumulatívne od uvedenia do prevádzky alebo resetu regulátora.', // draft, please review
+  SYS_ENERGY_CUMULATIVE:
+    'Hodnoty sú kumulatívne od uvedenia do prevádzky alebo resetu regulátora.', // draft, please review
   SYS_ENERGY_HISTORY: 'História', // draft, please review
   SYS_ENERGY_HISTORY_DAY: 'Deň', // draft, please review
   SYS_ENERGY_HISTORY_MONTH: 'Mesiac', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Dnes', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'História sa začne, keď sú nastavené hodiny a sú hlásené prvé počítadlá energie.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY:
+    'História sa začne, keď sú nastavené hodiny a sú hlásené prvé počítadlá energie.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dňové COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP obdobia {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
@@ -881,6 +973,7 @@ const sk: Translation = {
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Časový program', // draft, please review
+  SYS_SCHEDULE_UNUSED: 'v manuálnom režime sa nepoužíva', // draft, please review
   SYS_SCHEDULE_LOAD: 'Ťuknutím načítať', // draft, please review
   SYS_SCHEDULE_HINT: 'Ťuknite na deň na zobrazenie alebo úpravu časov.', // draft, please review
   SYS_SCHEDULE_INVALID: 'Skontrolujte časy: jedinečné 15-minútové kroky.', // draft, please review
@@ -928,7 +1021,8 @@ const sk: Translation = {
   SYS_AWAY_FROM: 'Od', // draft, please review
   SYS_AWAY_TO: 'Do', // draft, please review
   SYS_AWAY_CLEAR: 'Vymazať', // draft, please review
-  SYS_AWAY_HINT: 'Vyberte dátum začiatku a konca. Termostat ich uloží ako obdobie dovolenky.', // draft, please review
+  SYS_AWAY_HINT:
+    'Vyberte dátum začiatku a konca. Termostat ich uloží ako obdobie dovolenky.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Dátum konca musí byť v deň začiatku alebo neskôr.', // draft, please review
   SYS_VACATION: 'Dovolenka', // draft, please review
   SYS_VACATION_N: 'Dovolenka {0}', // draft, please review
@@ -961,26 +1055,36 @@ const sk: Translation = {
   SYS_FAULT_FALLBACK: 'Zatiaľ neprekladané: toto je text v pôvodnom jazyku.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'Pre toto zariadenie nie je k dispozícii vysvetlenie.', // draft, please review
   SYS_FAULT_SEARCH: 'Vyhľadať kód poruchy', // draft, please review
-  SYS_FAULT_SEARCH_HINT: 'Zadajte kód a doplnkový kód z displeja, napr. H08, 6A 227 alebo 1018.', // draft, please review
+  SYS_FAULT_SEARCH_HINT:
+    'Zadajte kód a doplnkový kód z displeja, napr. H08, 6A 227 alebo 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · verzia {2} · {3} záznamov', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Nie sú nainštalované vysvetlenia pre chybové kódy {0}. Balík nainštalujte na stránke Stiahnuť/Nahrať; uloží sa v bráne a je dostupný v každom prehliadači.', // draft, please review
+  SYS_FAULT_PACK_MISSING:
+    'Nie sú nainštalované vysvetlenia pre chybové kódy {0}. Balík nainštalujte na stránke Stiahnuť/Nahrať; uloží sa v bráne a je dostupný v každom prehliadači.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Vysvetlenie nie je nainštalované', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Odstrániť', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Sťahovanie zlyhalo: {0}', // draft, please review
-  SYS_FAULT_PACK_DISCLAIMER: 'Vysvetlenia pochádzajú z balíčka a sú poskytované bez záruky správnosti a úplnosti. Použitie je na vlastné riziko; riaďte sa dokumentáciou svojho produktu.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Stiahnite si balík pre svojho výrobcu a jazyk a potom ho nainštalujte na stránke Stiahnuť/Nahrať.', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER:
+    'Vysvetlenia pochádzajú z balíčka a sú poskytované bez záruky správnosti a úplnosti. Použitie je na vlastné riziko; riaďte sa dokumentáciou svojho produktu.', // draft, please review
+  SYS_FAULT_PACK_HELP:
+    'Stiahnite si balík pre svojho výrobcu a jazyk a potom ho nainštalujte na stránke Stiahnuť/Nahrať.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Zoznam balíčkov', // draft, please review
   SYS_FAULT_PACK_FILE: 'Prejsť na Stiahnuť/Nahrať', // draft, please review
   SYS_FAULT_PACK_INSTALLED: 'Balík chybových kódov nainštalovaný.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_HINT: 'Vysvetlenia chybových kódov výrobcu: čo kód znamená, možná príčina a čo urobiť. Balík (.json) sa uloží do brány bez reštartu.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_TEXT: 'Kliknite na výber alebo sem presuňte balík chybových kódov (.json)', // draft, please review
-  SYS_FAULT_PACK_NO_DEVICE: 'V tomto systéme nie je žiadne zariadenie {0}, preto sa balík nenainštaloval. Balík sa používa len pre zariadenia svojej značky.', // draft, please review
-  SYS_FAULT_PACK_NO_BRAND: 'Balík sa nenainštaloval: zariadenia bez značky (napríklad {0}) ho nemôžu používať. Nastavte značku v časti Prispôsobenia (vyberte zariadenie, potom Pomenovať) a balík nainštalujte znova.', // draft, please review
-  SYS_FAULT_NO_BRAND: 'Toto zariadenie nehlási žiadnu značku, preto sa jeho chybové kódy nedajú vysvetliť. Nastavte značku v časti Prispôsobenia: vyberte zariadenie, potom Pomenovať.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT:
+    'Vysvetlenia chybových kódov výrobcu: čo kód znamená, možná príčina a čo urobiť. Balík (.json) sa uloží do brány bez reštartu.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT:
+    'Kliknite na výber alebo sem presuňte balík chybových kódov (.json)', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE:
+    'V tomto systéme nie je žiadne zariadenie {0}, preto sa balík nenainštaloval. Balík sa používa len pre zariadenia svojej značky.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND:
+    'Balík sa nenainštaloval: zariadenia bez značky (napríklad {0}) ho nemôžu používať. Nastavte značku v časti Prispôsobenia (vyberte zariadenie, potom Pomenovať) a balík nainštalujte znova.', // draft, please review
+  SYS_FAULT_NO_BRAND:
+    'Toto zariadenie nehlási žiadnu značku, preto sa jeho chybové kódy nedajú vysvetliť. Nastavte značku v časti Prispôsobenia: vyberte zariadenie, potom Pomenovať.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Otvoriť Prispôsobenia', // draft, please review
   CZ_NO_BRAND: 'bez značky', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Balíčky chybových kódov', // draft, please review
-  SYS_FAULT_PACK_UNSUPPORTED: 'Táto brána nemôže ukladať balíčky chybových kódov. Potrebuje novší firmware a flash aspoň 16 MB.', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED:
+    'Táto brána nemôže ukladať balíčky chybových kódov. Potrebuje novší firmware a flash aspoň 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Žiadna uložená porucha.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'do teraz', // draft, please review
   SYS_SEV_INFO: 'Prevádzkové hlásenie', // draft, please review

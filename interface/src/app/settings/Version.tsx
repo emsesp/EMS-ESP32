@@ -758,7 +758,13 @@ const Version = () => {
                 <Button
                   icon="download"
                   disabled={!historyCounts?.days && !historyCounts?.months}
-                  onClick={() => void downloadEnergyHistory().catch(toastError)}
+                  onClick={() =>
+                    void downloadEnergyHistory()
+                      .then((saved) => {
+                        if (!saved) toast.info(LL.SYS_ENERGY_DOWNLOAD_EMPTY());
+                      })
+                      .catch(toastError)
+                  }
                 >
                   {LL.DOWNLOAD()}
                 </Button>

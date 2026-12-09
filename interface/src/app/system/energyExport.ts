@@ -27,16 +27,20 @@ const rows = (h: EnergyHistory, period: EnergyHistoryPeriod): string[] =>
 /**
  * Save all day and month bars as CSV (kWh per bar), as a backup and for spreadsheets.
  * `date` is the last day of the bar, `previous` the sample before it.
+ * Returns false and saves nothing while there is no completed day or month yet.
  */
-export const downloadEnergyHistory = async (): Promise<void> => {
+export const downloadEnergyHistory = async (): Promise<boolean> => {
   const [days, months] = await Promise.all([
     readEnergyHistory('day', 366),
     readEnergyHistory('month', 60)
   ]);
+  const body = [...rows(days, 'day'), ...rows(months, 'month')];
+  if (body.length === 0) return false;
   const header = ['period', 'date', 'previous', 'excluded', ...days.counters];
-  const csv = [header.join(','), ...rows(days, 'day'), ...rows(months, 'month')];
+  const csv = [header.join(','), ...body];
   saveBlob(
     new Blob([csv.join('\n') + '\n'], { type: 'text/csv' }),
     'emsesp_energy_history.csv'
   );
+  return true;
 };
