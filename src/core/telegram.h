@@ -230,8 +230,9 @@ class EMSbus {
     // a poll to our bus id was received, mask is the bus type the poll implies
     // a single poll byte is easily faked by noise on an unconnected Rx line, so it's only trusted
     // when the last few telegrams before it all had a valid CRC, which noise practically never manages
+    // once connected, one valid telegram before the poll is enough, so a single corrupt telegram on a busy bus doesn't drop the connection
     static void poll_received(uint32_t timestamp, uint8_t mask) {
-        if (clean_rx_ < EMS_BUS_MIN_CLEAN_RX) {
+        if (clean_rx_ < (bus_connected() ? 1 : EMS_BUS_MIN_CLEAN_RX)) {
             return;
         }
 
