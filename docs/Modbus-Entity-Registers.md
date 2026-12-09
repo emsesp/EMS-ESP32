@@ -78,6 +78,7 @@ uint16
 | dhw.nrg | energy | uint24 | kWh | false | DHW | 0 | 2 | 1/100 |
 | nrgheat | energy heating | uint24 | kWh | false | DEVICE_DATA | 91 | 2 | 1/100 |
 | nrgcool | energy cooling | uint24 | kWh | false | DEVICE_DATA | 93 | 2 | 1/100 |
+| nrgdefrost | energy defrost | uint24 | kWh | false | DEVICE_DATA | 309 | 2 | 1/100 |
 | metertotal | meter total | uint24 | kWh | false | DEVICE_DATA | 95 | 2 | 1/100 |
 | metercomp | meter compressor | uint24 | kWh | false | DEVICE_DATA | 97 | 2 | 1/100 |
 | metereheat | meter e-heater | uint24 | kWh | false | DEVICE_DATA | 99 | 2 | 1/100 |
@@ -3654,6 +3655,7 @@ uint16
 | dhw.nrg | energy | uint24 | kWh | false | DHW | 0 | 2 | 1/100 |
 | nrgheat | energy heating | uint24 | kWh | false | DEVICE_DATA | 91 | 2 | 1/100 |
 | nrgcool | energy cooling | uint24 | kWh | false | DEVICE_DATA | 93 | 2 | 1/100 |
+| nrgdefrost | energy defrost | uint24 | kWh | false | DEVICE_DATA | 309 | 2 | 1/100 |
 | metertotal | meter total | uint24 | kWh | false | DEVICE_DATA | 95 | 2 | 1/100 |
 | metercomp | meter compressor | uint24 | kWh | false | DEVICE_DATA | 97 | 2 | 1/100 |
 | metereheat | meter e-heater | uint24 | kWh | false | DEVICE_DATA | 99 | 2 | 1/100 |
@@ -3941,6 +3943,7 @@ uint16
 | dhw.nrg | energy | uint24 | kWh | false | DHW | 0 | 2 | 1/100 |
 | nrgheat | energy heating | uint24 | kWh | false | DEVICE_DATA | 91 | 2 | 1/100 |
 | nrgcool | energy cooling | uint24 | kWh | false | DEVICE_DATA | 93 | 2 | 1/100 |
+| nrgdefrost | energy defrost | uint24 | kWh | false | DEVICE_DATA | 309 | 2 | 1/100 |
 | metertotal | meter total | uint24 | kWh | false | DEVICE_DATA | 95 | 2 | 1/100 |
 | metercomp | meter compressor | uint24 | kWh | false | DEVICE_DATA | 97 | 2 | 1/100 |
 | metereheat | meter e-heater | uint24 | kWh | false | DEVICE_DATA | 99 | 2 | 1/100 |
