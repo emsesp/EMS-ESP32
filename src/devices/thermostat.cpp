@@ -2835,6 +2835,14 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
     return true;
 }
 
+void Thermostat::remote_timeout(const uint8_t hc_mask) {
+    for (const auto & hc : heating_circuits_) {
+        if (hc_mask & (1 << hc->hc())) {
+            has_update(hc->remotetemp, HeatingCircuit::REMOTETEMP_OFF);
+        }
+    }
+}
+
 bool Thermostat::set_remotehum(const char * value, const int8_t id) {
     int h;
     if (!Helpers::value2number(value, h)) {

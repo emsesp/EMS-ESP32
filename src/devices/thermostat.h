@@ -253,6 +253,9 @@ class Thermostat : public EMSdevice {
     // (does not change switchday_ / MQTT). hc_id = -1 picks the first circuit with data.
     bool switch_program_toJson(JsonObject output, int8_t hc_id = -1) const;
 
+    // remote room temperature emulation timed out, show remotetemp as off (bit per hc from Roomctrl::take_timeouts)
+    void remote_timeout(const uint8_t hc_mask);
+
   private:
     static uuid::log::Logger logger_;
 

@@ -17,6 +17,7 @@
  */
 
 #include "emsesp.h"
+#include "../devices/thermostat.h"
 
 #ifndef EMSESP_STANDALONE
 #include "esp_ota_ops.h"
@@ -1949,6 +1950,19 @@ void EMSESP::check_device_status() {
     }
 }
 
+void EMSESP::remote_timeouts() {
+    uint8_t hc_mask = Roomctrl::take_timeouts();
+    if (!hc_mask) {
+        return;
+    }
+
+    for (const auto & emsdevice : emsdevices) {
+        if (emsdevice->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
+            static_cast<Thermostat *>(emsdevice.get())->remote_timeout(hc_mask);
+        }
+    }
+}
+
 // fetch devices one by one
 void EMSESP::scheduled_fetch_values() {
     static uint8_t no = 0;
@@ -2255,6 +2269,7 @@ void EMSESP::loop() {
 #ifndef NO_EMSESP_FEATURE_PRICE
         webPriceService.loop(); // spot-price fetch + scenario evaluation
 #endif
+        remote_timeouts();            // show remotetemp as off on thermostats whose remote emulation timed out
         scheduled_fetch_values();     // force a query on the EMS devices to fetch latest data at a set interval (1 min)
         check_device_status();        // publish EMS devices going offline or coming back
         compact_entities_if_stable(); // reclaim over-reserved entity vector capacity once device discovery settles

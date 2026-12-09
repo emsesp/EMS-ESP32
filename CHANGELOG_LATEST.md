@@ -138,6 +138,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Dashboard home: the Notes tile only highlights a fault while it is still active. A finished fault stays in the last fault rows as history [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
 - `thermostat/hc*/remotetemp` is a stateful temperature number (Home Assistant gets state and command topics); `-1` turns remote room-temperature emulation off
 - remote timeout (Application Settings) is measured in minutes; default when enabled is 5 minutes
+- when the remote room temperature times out, `thermostat/hc*/remotetemp` changes to `-1`, so a Scheduler "on change" or condition entry (e.g. `thermostat/hc1/remotetemp < 0`) can run a Profile when Home Assistant stops sending the room temperature. Before, it kept showing the last value
 - Recovery no longer starts the firmware after an upload; use Start on that partition when you are ready. Buttons are disabled while an upload is running
 - remove unused ccache from CI and PlatformIO (the wrap never reached the compilers)
 - Web UI i18n: typesafe-i18n `baseLocale` is English again (was Polish so call sites could pass case indexes for PL). A few English strings use dummy `{{…}}` plurals for that; the build no longer rewrites generated `i18n-util.ts` from `pl` to `en` [#695](https://github.com/emsesp/EMS-ESP32/issues/695)
