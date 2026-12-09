@@ -613,6 +613,31 @@ void switchprog_test() {
     TEST_ASSERT_NOT_NULL(strstr(dhw, "mo 05:30 comfort, 08:00 off, 15:30 eco, 19:30 off"));
 }
 
+// a poll to EMS-ESP needs 3 valid telegrams before it until the bus is connected, then 1 is enough
+// so a single incomplete telegram on a busy bus doesn't drop the connection, see https://github.com/emsesp/EMS-ESP32/issues/3576
+void poll_trust_test() {
+    EMSbus::rx_error();
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(true));
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(false));
+
+    EMSbus::rx_valid();
+    TEST_ASSERT_TRUE(EMSbus::poll_trusted(true));
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(false));
+
+    EMSbus::rx_valid();
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(false));
+
+    EMSbus::rx_valid();
+    TEST_ASSERT_TRUE(EMSbus::poll_trusted(false));
+
+    EMSbus::rx_error();
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(true));
+
+    for (uint8_t i = 0; i < 3; i++) {
+        EMSbus::rx_valid();
+    }
+}
+
 // a polled device that stays silent is reported offline, and is back online with its next telegram
 // moves the clock forward, so must run last
 void device_status_test() {
@@ -742,6 +767,7 @@ int main() {
     run_energy_history_tests();
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     run_security_tests();      // execute the permission tests, last as they change settings
+    RUN_TEST(poll_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
 

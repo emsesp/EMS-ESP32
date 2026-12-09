@@ -133,6 +133,7 @@ std::string Telegram::to_string_message() const {
 // checks if we have an Rx telegram that needs processing
 // pop under lock, process outside - process_telegram may log/MQTT/enqueue Tx
 void RxService::loop() {
+    check_connection();
     check_quality();
 
     for (;;) {
@@ -147,6 +148,21 @@ void RxService::loop() {
         }
         (void)EMSESP::process_telegram(telegram);
         increment_telegram_count();
+    }
+}
+
+// log when the bus is lost and when it's back. Done here and not in bus_connected(), which also runs in the UART task
+void RxService::check_connection() {
+    const bool connected = bus_connected();
+    if (connected == was_connected_) {
+        return;
+    }
+
+    was_connected_ = connected;
+    if (connected) {
+        LOG_INFO("EMS bus connected");
+    } else {
+        LOG_WARNING("EMS bus lost, no poll to EMS-ESP (0x%02X) for %lu seconds", ems_bus_id(), (unsigned long)(EMS_BUS_TIMEOUT / 1000));
     }
 }
 
