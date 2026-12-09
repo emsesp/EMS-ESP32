@@ -969,6 +969,8 @@ const pl: Translation = {
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Oddane ciepło', // draft, please review
+  SYS_ENERGY_DEFROST: 'Energia odszraniania', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'Oddane ciepło jest wartością netto: ciepło pobrane z obiegu grzewczego podczas odszraniania jest już odjęte.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Wartości są skumulowane od uruchomienia lub resetu regulatora.', // draft, please review
   SYS_ENERGY_HISTORY: 'Historia', // draft, please review

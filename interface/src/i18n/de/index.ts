@@ -967,6 +967,8 @@ const de: Translation = {
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Abgegebene Wärme', // draft, please review
+  SYS_ENERGY_DEFROST: 'Abtauenergie', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'Die abgegebene Wärme ist netto: Die beim Abtauen aus dem Heizkreis entnommene Wärme ist darin schon abgezogen.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Werte sind kumulativ seit Inbetriebnahme oder einem Reset des Reglers.', // draft, please review
   SYS_ENERGY_HISTORY: 'Verlauf', // draft, please review

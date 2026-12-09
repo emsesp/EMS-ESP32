@@ -241,6 +241,7 @@ class Boiler : public EMSdevice {
     uint32_t nrgWw2_;
     uint32_t nrgHeat2_;
     uint32_t nrgCool_;
+    uint32_t nrgDefrost_;
     uint32_t meterTotal_;
     uint32_t meterComp_;
     uint32_t meterEHeat_;

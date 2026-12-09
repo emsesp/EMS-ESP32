@@ -946,6 +946,8 @@ const sv: Translation = {
   SYS_ENERGY_SOLAR: 'Sol', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Tillförd värme', // draft, please review
+  SYS_ENERGY_DEFROST: 'Avfrostningsenergi', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'Tillförd värme är netto: värmen som tas från värmekretsen vid avfrostning är redan avdragen.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Värdena är kumulativa sedan idrifttagning eller en återställning av regleringen.', // draft, please review
   SYS_ENERGY_HISTORY: 'Historik', // draft, please review

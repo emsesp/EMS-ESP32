@@ -523,6 +523,12 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
                               FL_(nrgCool),
                               DeviceValueUOM::KWH);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                              &nrgDefrost_,
+                              DeviceValueType::UINT24,
+                              DeviceValueNumOp::DV_NUMOP_DIV100,
+                              FL_(nrgDefrost),
+                              DeviceValueUOM::KWH);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &meterTotal_,
                               DeviceValueType::UINT24,
                               DeviceValueNumOp::DV_NUMOP_DIV100,
@@ -2661,6 +2667,7 @@ void Boiler::process_HpEnergy(const std::shared_ptr<const Telegram> & telegram) 
     has_update(telegram, nrgTotal_, 0);
     has_update(telegram, nrgHeat_, 4);
     has_update(telegram, nrgWw_, 12);
+    has_update(telegram, nrgDefrost_, 8); // counts up only while defrosting
     has_update(telegram, nrgCool_, 20);
 }
 

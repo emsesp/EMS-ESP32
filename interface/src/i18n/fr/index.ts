@@ -967,6 +967,8 @@ const fr: Translation = {
   SYS_ENERGY_SOLAR: 'Solaire', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Chaleur fournie', // draft, please review
+  SYS_ENERGY_DEFROST: 'Énergie de dégivrage', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'La chaleur fournie est nette : la chaleur reprise au circuit de chauffage pour le dégivrage est déjà déduite.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Les valeurs sont cumulatives depuis la mise en service ou une réinitialisation du régulateur.', // draft, please review
   SYS_ENERGY_HISTORY: 'Historique', // draft, please review

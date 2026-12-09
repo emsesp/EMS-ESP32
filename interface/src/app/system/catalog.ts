@@ -136,6 +136,7 @@ const SOURCE = [
   'boiler:ubauptime|energy|1',
   'boiler:nrgtotal|energy|1',
   'boiler:nrgheat|energy|1',
+  'boiler:nrgdefrost|energy|1',
   'boiler:dhw/seltemp|temps|1|30:80:1',
   'boiler:dhw/seltemplow|temps|1|30:80:1',
   'boiler:dhw/seltempsingle|temps|2|30:80:1',

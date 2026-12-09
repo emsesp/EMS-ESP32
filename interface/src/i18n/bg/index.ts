@@ -935,6 +935,8 @@ const bg: Translation = {
   SYS_ENERGY_SOLAR: 'Солар',
   SYS_ENERGY_COP: 'COP',
   SYS_ENERGY_SUPPLIED: 'Отдадена топлина',
+  SYS_ENERGY_DEFROST: 'Енергия за размразяване',
+  SYS_ENERGY_DEFROST_NOTE: 'Отдадената топлина е нетна: топлината, взета от отоплителния кръг за размразяване, вече е извадена.',
   SYS_ENERGY_CUMULATIVE:
     'Стойностите са кумулативни от пускане в експлоатация или нулиране на регулатора.',
   SYS_ENERGY_HISTORY: 'История',

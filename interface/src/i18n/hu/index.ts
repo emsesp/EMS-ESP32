@@ -959,6 +959,8 @@ const hu: Translation = {
   SYS_ENERGY_SOLAR: 'Szolár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Leadott hő', // draft, please review
+  SYS_ENERGY_DEFROST: 'Leolvasztási energia', // draft, please review
+  SYS_ENERGY_DEFROST_NOTE: 'A leadott hő nettó érték: a leolvasztáshoz a fűtőkörből elvont hő már le van vonva.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
     'Az értékek az üzembe helyezés vagy a szabályozó resetje óta kumulatívak.', // draft, please review
   SYS_ENERGY_HISTORY: 'Előzmények', // draft, please review

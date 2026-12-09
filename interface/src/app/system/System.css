@@ -454,6 +454,14 @@
   color: var(--text);
   font-weight: 500;
 }
+/* defrost rows below the supplied heat: secondary, the supplied heat stays the main figure */
+.sys-energy-leg.sub {
+  font-size: 12px;
+}
+.sys-energy-leg.sub .val {
+  font-weight: 400;
+  color: var(--text-3);
+}
 .sys-energy-note {
   margin: 12px 0 0;
   font-size: 12px;
