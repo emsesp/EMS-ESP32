@@ -24,6 +24,14 @@ export interface SystemData {
 
 const POLL_MS = 15000;
 
+// A read the gateway never answers (it restarted while the request was open) would hold the
+// busy flag for good and stop every further reload. Give each read a time limit instead.
+const READ_TIMEOUT_MS = 10000;
+const limited = <M extends { config: { timeout?: number } }>(method: M): M => {
+  method.config.timeout = READ_TIMEOUT_MS;
+  return method;
+};
+
 // Loads all devices one after the other (gentle on the ESP32) and refreshes regularly.
 export const useSystemData = (): SystemData => {
   const [state, setState] = useState<{
@@ -46,20 +54,20 @@ export const useSystemData = (): SystemData => {
     }
     busy.current = true;
     try {
-      const core = await readCoreData();
+      const core = await limited(readCoreData());
       const devices: Device[] = core.devices.filter((d) => TYPE_NAME[d.t]);
       const all: SysItem[] = [];
       for (const d of devices) {
         if (!entities.current.has(d.id)) {
           try {
-            entities.current.set(d.id, await readDeviceEntities(d.id));
+            entities.current.set(d.id, await limited(readDeviceEntities(d.id)));
           } catch {
             // not an administrator or not available: show the values without short names
             entities.current.set(d.id, null);
           }
         }
         try {
-          const data = await readDeviceData(d.id);
+          const data = await limited(readDeviceData(d.id));
           const items = buildItems(
             d,
             data.nodes,
@@ -102,6 +110,15 @@ export const useSystemData = (): SystemData => {
   useInterval(() => {
     if (!document.hidden) void reload();
   }, POLL_MS);
+
+  // a tab that comes back to the front shows current values at once, not after up to 15 s
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden) void reload();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [reload]);
 
   const refreshEntities = useCallback((devId: number) => {
     entities.current.delete(devId);

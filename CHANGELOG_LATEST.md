@@ -131,6 +131,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - telegrams were lost when the echo of EMS-ESP's own poll reply was received as part of the next telegram (`Incomplete Rx` starting with EMS-ESP's bus ID). The extra byte is now removed
 - Dashboard: the boiler `reset` command asks for confirmation before it is sent. The options that can't be undone (history, burner starts, factory) show a stronger warning and always ask, also after "Don't ask again"
 - Dashboard: the Heating tile showed "Burner Off" on heat pumps, which have no burner. The burner status is now only shown for devices that have one [#3590](https://github.com/emsesp/EMS-ESP32/issues/3590)
+- Dashboard home: the values stopped updating until the page was reloaded when the gateway restarted (for example after a firmware update) while a read was open. Each read now has a 10 s time limit, and the values are read again at once when the browser tab comes back to the front
 
 ## Changed
 
