@@ -778,6 +778,12 @@ bool TxService::send_raw(const char * telegram_data) {
 void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const uint8_t length) {
     // have we reached the limit? if so, reset count and give up
     if (++retry_count_ > MAXIMUM_TX_RETRIES) {
+        // a failed write, a read asked for by the user (read command, raw send) or a read that validates a write is an error
+        // a failed background fetch is not, it's read again with the next fetch
+        const uint16_t type_id  = telegram_last_->type_id;
+        const bool     is_error = (operation != Telegram::Operation::TX_READ) || EMSESP::wait_validate()
+                              || (EMSESP::response_id() != 0 && EMSESP::response_id() == type_id) || (EMSESP::read_id() != 0 && EMSESP::read_id() == type_id);
+
         reset_retry_count();      // give up
         EMSESP::wait_validate(0); // do not wait for validation
         if (operation == Telegram::Operation::TX_READ) {
@@ -796,10 +802,14 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
             increment_telegram_write_fail_count(); // another Tx fail
         }
 
-        LOG_ERROR("Last Tx %s operation failed after %d retries. Ignoring request: %s",
-                  (operation == Telegram::Operation::TX_WRITE) ? "Write" : "Read",
-                  MAXIMUM_TX_RETRIES,
-                  telegram_last_->to_string().c_str());
+        if (is_error) {
+            LOG_ERROR("Last Tx %s operation failed after %d retries. Ignoring request: %s",
+                      (operation == Telegram::Operation::TX_WRITE) ? "Write" : "Read",
+                      MAXIMUM_TX_RETRIES,
+                      telegram_last_->to_string().c_str());
+        } else {
+            LOG_TRACE("Last Tx Read operation failed after %d retries. Ignoring request: %s", MAXIMUM_TX_RETRIES, telegram_last_->to_string().c_str());
+        }
 
         if (operation == Telegram::Operation::TX_READ) {
             // add_empty takes the Rx mutex - never hold the Tx mutex here

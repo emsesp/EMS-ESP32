@@ -188,3 +188,4 @@ A full list of breaking changes can be found in this [discussion](https://github
 - EMS1.0 faultCodes with two numbers shown with prefix `A` [faultcodes #10](https://github.com/emsesp/faultcodes/issues/10)
 - `Incomplete Rx` is logged as trace instead of a warning. A warning is logged when more than 5% of the telegrams in 10 minutes are incomplete
 - `Invalid source` is logged as trace instead of a warning, and counted as an incomplete telegram. Tx retries are logged as trace, so they are also in the log of release builds
+- a background read that fails after 3 retries is logged as trace instead of an error, as it is read again with the next fetch. It is still counted in the read quality. Failed writes, reads asked for with `read` or a raw `send`, and reads that check a write are still logged as an error

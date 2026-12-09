@@ -232,6 +232,10 @@ class EMSESP {
         return response_id_;
     }
 
+    static uint16_t read_id() {
+        return read_id_;
+    }
+
     static bool wait_validate() {
         return (wait_validate_ != 0);
     }
