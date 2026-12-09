@@ -31,6 +31,7 @@ import {
   ALL_DAYS,
   DAY_FLAGS,
   SCHEDULE_TYPES,
+  monthNames,
   scheduleType,
   weekdayNames
 } from './schedule';
@@ -56,17 +57,20 @@ const Scheduler = () => {
   const { LL, locale } = useI18nContext();
   const [editing, setEditing] = useState<Editing>();
   const days = useMemo(() => weekdayNames(locale, 'narrow'), [locale]);
+  const months = useMemo(() => monthNames(locale), [locale]);
 
   const list = usePendingList<ScheduleItem>({
     read: readSchedule,
     write: (items) =>
       writeSchedule({
         schedule: items.map(
-          ({ id, active, flags, time, cmd_name, target, name }) => ({
+          ({ id, active, flags, time, months, mday, cmd_name, target, name }) => ({
             id,
             active,
             flags,
             time,
+            ...(flags < ScheduleFlag.SCHEDULE_TIMER && months ? { months } : {}),
+            ...(flags < ScheduleFlag.SCHEDULE_TIMER && mday ? { mday } : {}),
             cmd_name,
             ...(target === 'profile' ? { target } : {}),
             name
@@ -124,6 +128,18 @@ const Scheduler = () => {
               </span>
             ))}
           </span>
+          {!!(si.months || si.mday) && (
+            <span className="muted sch-date">
+              {[
+                si.mday ? `${LL.SCHEDULE_MDAY()} ${si.mday}` : '',
+                si.months
+                  ? months.filter((_, m) => si.months! & (1 << m)).join(', ')
+                  : ''
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          )}
           <b>{si.time}</b>
         </span>
       );

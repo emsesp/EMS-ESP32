@@ -9,18 +9,21 @@ import {
   Switch,
   TextArea,
   TextField,
+  ToggleButton,
+  ToggleGroup,
   cx
 } from 'components/ui';
-import 'components/ui/Chip.css';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import EntityDialog from './EntityDialog';
 import './Scheduler.css';
 import {
   ALL_DAYS,
+  ALL_MONTHS,
   DAY_FLAGS,
   SCHEDULE_TYPES,
   WORK_DAYS,
+  monthNames,
   scheduleType,
   weekdayNames
 } from './schedule';
@@ -59,6 +62,17 @@ const SchedulerDialog = ({
 }: SchedulerDialogProps) => {
   const { LL, locale } = useI18nContext();
   const days = useMemo(() => weekdayNames(locale, 'short'), [locale]);
+  const months = useMemo(() => monthNames(locale), [locale]);
+  const mdayOptions = useMemo(
+    () => [
+      { value: '0', label: LL.EVERY_DAY() },
+      ...Array.from({ length: 31 }, (_, i) => ({
+        value: String(i + 1),
+        label: String(i + 1)
+      }))
+    ],
+    [LL]
+  );
 
   const commandOptions = commands.map((c) => ({
     value: c.name,
@@ -91,6 +105,12 @@ const SchedulerDialog = ({
         const type = scheduleType(flags);
         const daysError = f.errors?.flags?.[0]?.message;
         const toggleDay = (flag: number) => f.set({ flags: flags ^ flag });
+        // 0 = every month, so all months show on and the last one can't be turned off
+        const monthMask = f.values.months || ALL_MONTHS;
+        const toggleMonth = (bit: number) => {
+          const next = monthMask ^ bit;
+          if (next) f.set({ months: next === ALL_MONTHS ? 0 : next });
+        };
         const isProfile = target === 'profile';
         const options = isProfile
           ? cmd_name && !profiles.some((p) => p.name === cmd_name)
@@ -127,37 +147,15 @@ const SchedulerDialog = ({
                 f.set(
                   t === ScheduleFlag.SCHEDULE_DAY
                     ? { flags: ALL_DAYS, time: DEFAULT_TIME }
-                    : { flags: t, time: '' }
+                    : { flags: t, time: '', months: 0, mday: 0 }
                 );
               }}
             />
 
             {type === ScheduleFlag.SCHEDULE_DAY && (
               <div className={cx('field', 'full', daysError && 'invalid')}>
-                <span className="seg-label">{LL.SCHEDULE(1)}</span>
-                <div className="row wrap sch-days-edit">
-                  <span
-                    className="row sch-pills"
-                    role="group"
-                    aria-label={LL.SCHEDULE(1)}
-                  >
-                    {DAY_FLAGS.map((flag, i) => (
-                      <button
-                        key={flag}
-                        type="button"
-                        className={cx(
-                          'chip',
-                          'outline',
-                          'sch-pill',
-                          (flags & flag) === flag && 'on'
-                        )}
-                        aria-pressed={(flags & flag) === flag}
-                        onClick={() => toggleDay(flag)}
-                      >
-                        {days[i]}
-                      </button>
-                    ))}
-                  </span>
+                <div className="row sch-seg-head">
+                  <span className="seg-label">{LL.SCHEDULE(1)}</span>
                   <span className="grow" />
                   <Button
                     size="sm"
@@ -174,8 +172,64 @@ const SchedulerDialog = ({
                     {LL.EVERY_DAY()}
                   </Button>
                 </div>
+                <div className="sch-seg sch-seg-7">
+                  <ToggleGroup label={LL.SCHEDULE(1)}>
+                    {DAY_FLAGS.map((flag, i) => (
+                      <ToggleButton
+                        key={flag}
+                        on={(flags & flag) === flag}
+                        onClick={() => toggleDay(flag)}
+                      >
+                        {days[i]}
+                      </ToggleButton>
+                    ))}
+                  </ToggleGroup>
+                </div>
                 {daysError && <span className="cap err">{daysError}</span>}
               </div>
+            )}
+
+            {type === ScheduleFlag.SCHEDULE_DAY && (
+              <div className="field full">
+                <div className="row sch-seg-head">
+                  <span className="seg-label">{LL.SCHEDULE_MONTHS()}</span>
+                  <span className="grow" />
+                  <Button
+                    size="sm"
+                    color="secondary"
+                    onClick={() => f.set({ months: 0 })}
+                  >
+                    {LL.EVERY_MONTH()}
+                  </Button>
+                </div>
+                {[0, 6].map((start) => (
+                  <div key={start} className="sch-seg sch-seg-6">
+                    <ToggleGroup label={LL.SCHEDULE_MONTHS()}>
+                      {months.slice(start, start + 6).map((m, j) => {
+                        const bit = 1 << (start + j);
+                        return (
+                          <ToggleButton
+                            key={m}
+                            on={(monthMask & bit) !== 0}
+                            onClick={() => toggleMonth(bit)}
+                          >
+                            {m}
+                          </ToggleButton>
+                        );
+                      })}
+                    </ToggleGroup>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {type === ScheduleFlag.SCHEDULE_DAY && (
+              <Listbox
+                label={LL.SCHEDULE_MDAY()}
+                options={mdayOptions}
+                value={String(f.values.mday ?? 0)}
+                onChange={(v) => f.set({ mday: Number(v) })}
+              />
             )}
 
             {type === ScheduleFlag.SCHEDULE_DAY && (

@@ -387,6 +387,8 @@ export interface ScheduleItem {
   deleted?: boolean;
   flags: number;
   time: string; // also used for Condition and On Change
+  months?: number; // weekly only: bit 0 = January .. bit 11 = December, 0 or missing = every month
+  mday?: number; // weekly only: day of the month 1-31, 0 or missing = every day
   cmd_name: string; // references a named Command or Profile
   target?: ScheduleTarget; // omitted / 'command' = Command; 'profile' = Profile
   name: string;

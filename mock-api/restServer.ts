@@ -5434,6 +5434,16 @@ let emsesp_schedule = {
       time: '',
       cmd_name: 'send_message',
       name: 'on_boot'
+    },
+    {
+      id: 8,
+      active: false,
+      flags: 127,
+      time: '00:05',
+      months: 0x400, // November
+      mday: 1,
+      cmd_name: 'send_message',
+      name: 'winter_start'
     }
   ]
 };
