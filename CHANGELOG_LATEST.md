@@ -126,6 +126,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - boiler `lastcode` showed a finished fault as "- now" when the device had stored its end without a date (only its uptime, e.g. after a power cut), and this old entry hid all newer faults. Such an entry now counts as finished and shows "- @uptime <n> min" [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
 - boiler and thermostat `lastcode`: an active fault was replaced by an older, finished entry with the same code, so it showed the old times instead of "- now" [#3554](https://github.com/emsesp/EMS-ESP32/issues/3554)
 - RC300/RC310 and HMC300 `dhw/mode` showed `unknown` when the controller was set to eco+, and eco+ couldn't be set. eco+ is now a DHW mode [#3562](https://github.com/emsesp/EMS-ESP32/issues/3562)
+- A device could show version `00.00` when another gateway on the bus (such as an MB LAN 2) read its version first. EMS-ESP now asks the device for its full version [#3562](https://github.com/emsesp/EMS-ESP32/issues/3562)
 - telegrams were lost when the echo of EMS-ESP's own poll reply was received as part of the next telegram (`Incomplete Rx` starting with EMS-ESP's bus ID). The extra byte is now removed
 
 ## Changed

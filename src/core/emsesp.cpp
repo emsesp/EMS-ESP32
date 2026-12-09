@@ -1197,6 +1197,10 @@ void EMSESP::process_version(const std::shared_ptr<const Telegram> & telegram) {
 
     if (msg_len < 3) {
         (void)add_device(telegram->src, telegram->message_data[0], "00.00", 0);
+        // a short reply to another device's read, ask for the full version ourselves
+        if (telegram->dest != EMSbus::ems_bus_id()) {
+            send_read_request(EMSdevice::EMS_TYPE_VERSION, telegram->src);
+        }
         send_read_request(EMSdevice::EMS_TYPE_NAME, telegram->src, 27);
         return;
     }
