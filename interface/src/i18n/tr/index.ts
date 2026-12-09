@@ -30,7 +30,7 @@ const tr: Translation = {
   TYPE: 'Tür',
   ENTITIES: 'varlıklar',
   EXPORT: 'Dışa aktar', // DeepL
-  FAVORITES: "Favoriler",
+  FAVORITES: 'Favoriler',
   CLIENT_ID: 'İstemci Kimliği',
   DEVICE_ID: 'Cihaz Kimliği',
   PRODUCT_ID: 'Ürün Kimliği',
@@ -71,7 +71,8 @@ const tr: Translation = {
   EDIT: 'Düzenle', // DeepL
   TEMP_SENSORS: 'Sıcaklık Sensörleri',
   WRITE_CMD_SENT: 'Komut gönderildi', // DeepL
-  EMS_BUS_WARNING: 'EMS veriyolu bağlantısı kesildi. Bu uyarı birkaç saniye sonra hala devam ediyorsa lütfen ayarları ve kart profilini kontrol edin', // DeepL
+  EMS_BUS_WARNING:
+    'EMS veriyolu bağlantısı kesildi. Bu uyarı birkaç saniye sonra hala devam ediyorsa lütfen ayarları ve kart profilini kontrol edin', // DeepL
   CONNECTED: 'Bağlı', // DeepL
   TX_ISSUES: 'Tx sorunları - Tx modunu kontrol edin', // DeepL
   DISCONNECTED: 'Bağlantı kesildi',
@@ -110,17 +111,20 @@ const tr: Translation = {
   EMS_BUS_ID: 'EMS Hattı Kimliği',
   HARDWARE: 'Donanım',
   LANGUAGE_ENTITIES: 'Dil (cihaz varlıkları için)',
-  HIDE_LED: 'LED\'i gizle', // DeepL
+  HIDE_LED: "LED'i gizle", // DeepL
   ENABLE_TELNET: 'Telnet konsolunu etkinleştirin', // DeepL
   ENABLE_ANALOG: 'Analog sensörleri etkinleştirin', // DeepL
-  CONVERT_FAHRENHEIT: 'Sıcaklık değerlerini Fahrenheit\'e dönüştürün', // DeepL
-  READONLY: 'Salt okunur modunu etkinleştirin (tüm giden EMS Tx yazma komutlarını engeller)', // DeepL
+  CONVERT_FAHRENHEIT: "Sıcaklık değerlerini Fahrenheit'e dönüştürün", // DeepL
+  READONLY:
+    'Salt okunur modunu etkinleştirin (tüm giden EMS Tx yazma komutlarını engeller)', // DeepL
   WRITE_PROTECTION: 'EMS cihazlarını tekrarlanan ve sık yazma işlemlerinden koruyun', // DeepL
   WRITE_LIMIT: 'Dakikada maksimum yazma sayısı (0 = sınır yok)', // DeepL
-  WRITE_LIMIT_REFUSE: 'Sınırı aşan yazılar reddedilir (aksi takdirde sadece bir uyarı kaydedilir)', // DeepL
+  WRITE_LIMIT_REFUSE:
+    'Sınırı aşan yazılar reddedilir (aksi takdirde sadece bir uyarı kaydedilir)', // DeepL
   UNDERCLOCK_CPU: 'CPU hızını düşürün', // DeepL
   REMOTE_TIMEOUT: 'Uzaktan erişim zaman aşımı', // DeepL
-  REMOTE_TIMEOUT_EN: 'Oda sıcaklığı eksik olduğunda uzaktan kumandayı devre dışı bırakın', // DeepL
+  REMOTE_TIMEOUT_EN:
+    'Oda sıcaklığı eksik olduğunda uzaktan kumandayı devre dışı bırakın', // DeepL
   HEATINGOFF: 'Zorunlu ısıtma kapalıyken kazanı çalıştır', // DeepL
   MIN_DURATION: 'Bekleme süresi', // DeepL
   ENABLE_SHOWER_TIMER: 'Duş zamanlayıcısını etkinleştir', // DeepL
@@ -134,23 +138,26 @@ const tr: Translation = {
   INDEX: 'Dizin', // DeepL
   ENABLE_PARASITE: '1-Wire parazit gücünü etkinleştirin', // DeepL
   LOG_HEX: 'EMS telgraflarını onaltılık olarak kaydedin', // DeepL
-  ENABLE_SYSLOG: 'Syslog\'u etkinleştirin', // DeepL
+  ENABLE_SYSLOG: "Syslog'u etkinleştirin", // DeepL
   LOG_LEVEL: 'Günlük seviyesi', // DeepL
   MARK_INTERVAL: 'Aralık işareti', // DeepL
   SECONDS: 'saniye', // DeepL
   MINUTES: 'dakika', // DeepL
   HOURS: 'saat', // DeepL
   RESTART: 'Yeniden başlat', // DeepL
-  RESTART_TEXT: 'Değiştirilen sistem ayarlarının uygulanması için EMS-ESP\'nin yeniden başlatılması gerekir', // DeepL
-  RESTART_CONFIRM: 'EMS-ESP\'yi yeniden başlatmak istediğinizden emin misiniz?', // DeepL
+  RESTART_TEXT:
+    "Değiştirilen sistem ayarlarının uygulanması için EMS-ESP'nin yeniden başlatılması gerekir", // DeepL
+  RESTART_CONFIRM: "EMS-ESP'yi yeniden başlatmak istediğinizden emin misiniz?", // DeepL
   COMMAND: 'Komutlar', // DeepL
   CUSTOMIZATIONS_RESTART: 'Tüm özelleştirmeler kaldırıldı. Yeniden başlatılıyor…', // DeepL
-  CUSTOMIZATIONS_FULL: 'Seçilen varlıkların sayısı sınırı aştı. Lütfen gruplar halinde kaydedin', // DeepL
+  CUSTOMIZATIONS_FULL:
+    'Seçilen varlıkların sayısı sınırı aştı. Lütfen gruplar halinde kaydedin', // DeepL
   CUSTOMIZATIONS_SAVED: 'Özelleştirmeler güncellendi', // DeepL
-  CUSTOMIZATIONS_HELP_1: 'Bir cihaz seçin ve varlıklar için seçenekleri özelleştirin', // DeepL
+  CUSTOMIZATIONS_HELP_1:
+    'Bir cihaz seçin ve varlıklar için seçenekleri özelleştirin', // DeepL
   CUSTOMIZATIONS_HELP_2: 'Favorilere ekle', // DeepL
   CUSTOMIZATIONS_HELP_3: 'yazma işlemini devre dışı bırak',
-  CUSTOMIZATIONS_HELP_4: 'MQTT ve API\'dan hariç tutun', // DeepL
+  CUSTOMIZATIONS_HELP_4: "MQTT ve API'dan hariç tutun", // DeepL
   CUSTOMIZATIONS_HELP_5: 'Cihazlardan gizle',
   CUSTOMIZATIONS_HELP_6: 'bellekten sil', // DeepL
   SELECT_DEVICE: 'Bir cihaz seçin', // DeepL
@@ -160,11 +167,15 @@ const tr: Translation = {
   NAME: 'Ad', // DeepL
   CUSTOMIZATIONS_RESET: 'Tüm özelleştirmeleri silmek istediğinizden emin misiniz?', // DeepL
   SYSTEM_INFORMATION: 'Sistem Bilgileri',
-  HELP_INFORMATION_1: 'EMS-ESP\'yi nasıl yapılandıracağınızla ilgili talimatlar için çevrimiçi wiki sayfasını ziyaret edin', // DeepL
-  HELP_INFORMATION_2: 'Canlı topluluk sohbetine katılmak için Discord sunucumuza katılın', // DeepL
+  HELP_INFORMATION_1:
+    "EMS-ESP'yi nasıl yapılandıracağınızla ilgili talimatlar için çevrimiçi wiki sayfasını ziyaret edin", // DeepL
+  HELP_INFORMATION_2:
+    'Canlı topluluk sohbetine katılmak için Discord sunucumuza katılın', // DeepL
   HELP_INFORMATION_3: 'Bir özellik talebinde bulunmak veya bir hata bildirmek için', // DeepL
-  HELP_INFORMATION_4: 'Daha hızlı yanıt alabilmek için bir sorun bildirirken sistem bilgilerinizi ekleyin', // DeepL
-  HELP_INFORMATION_5: 'EMS-ESP gönüllüler tarafından geliştiriliyor. Ko-fi üzerinden bir bahşiş proje devamına yardımcı olur',
+  HELP_INFORMATION_4:
+    'Daha hızlı yanıt alabilmek için bir sorun bildirirken sistem bilgilerinizi ekleyin', // DeepL
+  HELP_INFORMATION_5:
+    'EMS-ESP gönüllüler tarafından geliştiriliyor. Ko-fi üzerinden bir bahşiş proje devamına yardımcı olur',
   UPLOAD: 'Yükle', // DeepL
   DOWNLOAD: 'İndirme',
   INSTALL: 'Yükle', // DeepL
@@ -177,19 +188,23 @@ const tr: Translation = {
   DOWNLOAD_UPLOAD: 'İndir/Yükle', // DeepL
   CLOSE: 'Kapat',
   COMMAND_GUEST: 'Konuklar bu komutu çalıştırabilir', // DeepL
-  TOKENS_RESET: 'Bu güncelleme, erişim jetonlarını yeni bir cihaz anahtarıyla imzalar; bu nedenle mevcut API erişim jetonları artık çalışmaz. Home Assistant gibi API\'yi kullanan her entegrasyon için bir API anahtarı oluşturun ve eski jeton yerine bunu kullanın.', // DeepL
+  TOKENS_RESET:
+    "Bu güncelleme, erişim jetonlarını yeni bir cihaz anahtarıyla imzalar; bu nedenle mevcut API erişim jetonları artık çalışmaz. Home Assistant gibi API'yi kullanan her entegrasyon için bir API anahtarı oluşturun ve eski jeton yerine bunu kullanın.", // DeepL
   API_KEYS: 'API Anahtarları',
-  API_KEYS_TEXT: 'API anahtarları, Home Assistant gibi entegrasyonların ve komut dosyalarının API\'yi kullanmasını sağlar. Anahtarı "Authorization: Bearer <ANAHTAR>" başlığında gönderin. Okuma anahtarları, değerleri okuyabilir ve misafirlerin çalıştırabileceği komutları çalıştırabilir; Okuma ve Yazma anahtarları ise bir yöneticinin API aracılığıyla yapabileceği her şeyi yapabilir.', // DeepL
+  API_KEYS_TEXT:
+    'API anahtarları, Home Assistant gibi entegrasyonların ve komut dosyalarının API\'yi kullanmasını sağlar. Anahtarı "Authorization: Bearer <ANAHTAR>" başlığında gönderin. Okuma anahtarları, değerleri okuyabilir ve misafirlerin çalıştırabileceği komutları çalıştırabilir; Okuma ve Yazma anahtarları ise bir yöneticinin API aracılığıyla yapabileceği her şeyi yapabilir.', // DeepL
   API_KEY_ACCESS: 'Erişim',
   API_KEY_READ: 'Oku', // DeepL
   API_KEY_READ_WRITE: 'Okuma ve Yazma', // DeepL
-  API_KEY_SHOW_ONCE: 'Bu anahtarı şimdi kopyalayın ve güvenli bir yerde saklayın. Bir daha gösterilmeyecektir.', // DeepL
+  API_KEY_SHOW_ONCE:
+    'Bu anahtarı şimdi kopyalayın ve güvenli bir yerde saklayın. Bir daha gösterilmeyecektir.', // DeepL
   CREATED: 'Oluşturuldu',
   COPY: 'Metin', // DeepL
   COPIED: 'Kopyalandı',
   USE: 'Kullanım', // DeepL
   FACTORY_RESET: 'Fabrika Ayarlarına Sıfırla', // DeepL
-  SYSTEM_FACTORY_TEXT_DIALOG: 'EMS-ESP\'yi fabrika ayarlarına sıfırlamak istediğinizden emin misiniz?', // DeepL
+  SYSTEM_FACTORY_TEXT_DIALOG:
+    "EMS-ESP'yi fabrika ayarlarına sıfırlamak istediğinizden emin misiniz?", // DeepL
   STABLE: 'Kararlı',
   DEVELOPMENT: 'Geliştirme',
   UPTIME: 'Sistem çalışma süresi',
@@ -220,28 +235,38 @@ const tr: Translation = {
   MANAGE_USERS: 'Kullanıcıları Yönet', // DeepL
   USER_WARNING: 'En az bir yönetici kullanıcısı yapılandırılmış olmalıdır', // DeepL
   ADD: 'Ekle',
-  TELNET_ENABLED: 'Telnet konsolu etkindir. Telnet şifrelenmez; bu nedenle kullanmıyorsanız Uygulama Ayarları\'ndan devre dışı bırakın.', // DeepL
-  TOO_MANY_LOGINS: 'Çok fazla başarısız oturum açma denemesi yapıldı, birkaç dakika sonra tekrar deneyin', // DeepL
+  TELNET_ENABLED:
+    "Telnet konsolu etkindir. Telnet şifrelenmez; bu nedenle kullanmıyorsanız Uygulama Ayarları'ndan devre dışı bırakın.", // DeepL
+  TOO_MANY_LOGINS:
+    'Çok fazla başarısız oturum açma denemesi yapıldı, birkaç dakika sonra tekrar deneyin', // DeepL
   PASSWORD_KEEP: 'Mevcut şifreyi korumak için boş bırakın',
   SETUP_TITLE: 'Şifrelerinizi belirleyin',
-  SETUP_TEXT: 'Bu cihaz hâlâ fabrika şifrelerini kullanmaktadır. Devam etmeden önce kendi şifrenizi belirleyin.', // DeepL
+  SETUP_TEXT:
+    'Bu cihaz hâlâ fabrika şifrelerini kullanmaktadır. Devam etmeden önce kendi şifrenizi belirleyin.', // DeepL
   SETUP_ADMIN_PASSWORD: '{name} için yeni şifre',
   SETUP_AP_PASSWORD: 'Yeni erişim noktası şifresi',
-  SETUP_AP_REQUIRED: 'Henüz bir Wi-Fi ağı kurulmadığından, erişim noktası giriş yoludur. 8-63 karakterden oluşur ve erişim noktası bir sonraki başlatıldığında kullanılır.', // DeepL
-  SETUP_AP_OPTIONAL: 'Önerilen: 8-63 karakter; erişim noktası bir sonraki başlatıldığında kullanılır. Mevcut değeri korumak için boş bırakın.', // DeepL
-  SETUP_AP_DEFAULT: 'Erişim noktası hâlâ fabrika şifresini kullanıyor. Erişim Noktası ayarlarından kendi şifrenizi belirleyin.',
-  SETUP_VIEW_USER: 'İsteğe bağlı: Yalnızca görüntüleme yetkisine sahip bir misafir kullanıcısı ekleyin.', // DeepL
-  NETWORK_CORS_ORIGIN_HELP: 'Tarayıcıdan API\'yi çağırmak için izin verilen web adresi, örneğin http://homeassistant.local:8123', // DeepL
-  NETWORK_CORS_WILDCARD: '* ile ağınızdaki bir tarayıcıda açık olan herhangi bir web sitesi API\'yi çağırabilir. Bunun yerine tam adresi girin.', // DeepL
+  SETUP_AP_REQUIRED:
+    'Henüz bir Wi-Fi ağı kurulmadığından, erişim noktası giriş yoludur. 8-63 karakterden oluşur ve erişim noktası bir sonraki başlatıldığında kullanılır.', // DeepL
+  SETUP_AP_OPTIONAL:
+    'Önerilen: 8-63 karakter; erişim noktası bir sonraki başlatıldığında kullanılır. Mevcut değeri korumak için boş bırakın.', // DeepL
+  SETUP_AP_DEFAULT:
+    'Erişim noktası hâlâ fabrika şifresini kullanıyor. Erişim Noktası ayarlarından kendi şifrenizi belirleyin.',
+  SETUP_VIEW_USER:
+    'İsteğe bağlı: Yalnızca görüntüleme yetkisine sahip bir misafir kullanıcısı ekleyin.', // DeepL
+  NETWORK_CORS_ORIGIN_HELP:
+    "Tarayıcıdan API'yi çağırmak için izin verilen web adresi, örneğin http://homeassistant.local:8123", // DeepL
+  NETWORK_CORS_WILDCARD:
+    "* ile ağınızdaki bir tarayıcıda açık olan herhangi bir web sitesi API'yi çağırabilir. Bunun yerine tam adresi girin.", // DeepL
   NETWORK_ALLOWED_HOSTS: 'İzin verilen ana bilgisayar adları',
-  NETWORK_ALLOWED_HOSTS_HELP: 'Bu cihaz, tarayıcıda EMS-ESP.fritz.box veya bir ters proxy adı gibi farklı adlarla da açılabilir. IP adresi, ana bilgisayar adı ve hostname.local her zaman çalışır.', // DeepL
+  NETWORK_ALLOWED_HOSTS_HELP:
+    'Bu cihaz, tarayıcıda EMS-ESP.fritz.box veya bir ters proxy adı gibi farklı adlarla da açılabilir. IP adresi, ana bilgisayar adı ve hostname.local her zaman çalışır.', // DeepL
   NOT_ENABLED: 'Etkin değil', // DeepL
   MQTT_ERRORS: 'MQTT hataları',
   DISCONNECT_REASON: 'Bağlantı kesilme nedeni', // DeepL
   MQTT_BASE_TOPIC: 'Temel konu',
   LAST_DISCONNECT: 'Son bağlantı kesme', // DeepL
   CONNECTED_SINCE: 'Bağlantı tarihi:', // DeepL
-  ENABLE_MQTT: 'MQTT\'yi etkinleştirin', // DeepL
+  ENABLE_MQTT: "MQTT'yi etkinleştirin", // DeepL
   BROKER: 'Broker', // DeepL
   BASE_TOPIC: 'Temel', // DeepL
   MQTT_FORMAT: 'Konu/içerik biçimi', // DeepL
@@ -279,7 +304,7 @@ const tr: Translation = {
   SET_TIME_TEXT: 'Zamanı ayarlamak için aşağıya yerel tarih ve saati girin', // DeepL
   LOCAL_TIME: 'Yerel saat', // DeepL
   UTC_TIME: 'UTC saati',
-  ENABLE_NTP: 'NTP\'yi etkinleştirin', // DeepL
+  ENABLE_NTP: "NTP'yi etkinleştirin", // DeepL
   NTP_SERVER: 'NTP sunucusu', // DeepL
   TIME_ZONE: 'Saat dilimi',
   ACCESS_POINT: 'Erişim Noktası',
@@ -287,20 +312,20 @@ const tr: Translation = {
   AP_PROVIDE_TEXT_2: 'Ağ bağlantısı bulunamadığında',
   AP_PROVIDE_TEXT_3: 'Asla', // DeepL
   AP_PREFERRED_CHANNEL: 'Tercih edilen kanal',
-  AP_HIDE_SSID: 'SSID\'yi gizle', // DeepL
+  AP_HIDE_SSID: "SSID'yi gizle", // DeepL
   AP_CLIENTS: 'AP istemcileri', // DeepL
   AP_MAX_CLIENTS: 'Maksimum istemci sayısı', // DeepL
   AP_LOCAL_IP: 'Yerel IP',
   IDLE: 'Bekleme', // DeepL
   SCAN_AGAIN: 'Tekrar tarayın', // DeepL
   NETWORK_NO_WIFI: 'Wi-Fi ağı bulunamadı', // DeepL
-  NETWORK_BLANK_BSSID: 'Yalnızca SSID\'yi kullanmak için boş bırakın', // DeepL
+  NETWORK_BLANK_BSSID: "Yalnızca SSID'yi kullanmak için boş bırakın", // DeepL
   TX_POWER: 'Gönderim gücü', // DeepL
   HOSTNAME: 'Ana bilgisayar adı', // DeepL
   NETWORK_DISABLE_SLEEP: 'Wi-Fi uyku modunu devre dışı bırakın', // DeepL
   NETWORK_LOW_BAND: 'Daha düşük Wi-Fi bant genişliği kullanın', // DeepL
   NETWORK_USE_DNS: 'mDNS hizmetini etkinleştirin', // DeepL
-  NETWORK_ENABLE_CORS: 'CORS\'u etkinleştirin', // DeepL
+  NETWORK_ENABLE_CORS: "CORS'u etkinleştirin", // DeepL
   NETWORK_CORS_ORIGIN: 'CORS kaynağı',
   NETWORK_FIXED_IP: 'Sabit IP adresi kullanın', // DeepL
   NETWORK_GATEWAY: 'Ağ Geçidi', // DeepL
@@ -314,10 +339,12 @@ const tr: Translation = {
   MIN: 'min',
   MAX: 'max', // DeepL
   BLOCK_NAVIGATE_1: 'Kaydedilmemiş değişiklikleriniz var', // DeepL
-  BLOCK_NAVIGATE_2: 'Başka bir sayfaya geçerseniz, kaydedilmemiş değişiklikleriniz kaybolacaktır. Bu sayfadan ayrılmak istediğinizden emin misiniz?', // DeepL
+  BLOCK_NAVIGATE_2:
+    'Başka bir sayfaya geçerseniz, kaydedilmemiş değişiklikleriniz kaybolacaktır. Bu sayfadan ayrılmak istediğinizden emin misiniz?', // DeepL
   UPLOAD_ABORTED: 'Yükleme iptal edildi',
   BLOCK_BUSY_1: 'Halen devam ediyor', // DeepL
-  BLOCK_BUSY_2: 'Bu sayfadan şimdi çıkarsanız işlem durdurulur. Çıkmak istediğinizden emin misiniz?', // DeepL
+  BLOCK_BUSY_2:
+    'Bu sayfadan şimdi çıkarsanız işlem durdurulur. Çıkmak istediğinizden emin misiniz?', // DeepL
   DISCARD: 'Sil', // DeepL
   COMMANDS_UPDATED: 'Komutlar güncellendi',
   V_REQUIRED: 'Zorunlu', // DeepL
@@ -346,7 +373,7 @@ const tr: Translation = {
   HOST: 'Ana Bilgisayar', // DeepL
   SMTP_SERVER: 'SMTP sunucusu',
   KEEP_ALIVE: 'Bağlantıyı canlı tutun', // DeepL
-  MQTT_REFRESH: 'MQTT\'yi yenile',
+  MQTT_REFRESH: "MQTT'yi yenile",
   MQTT_REFRESHED: 'MQTT güncellendi', // DeepL
   MQTT_R_USER: 'Kullanıcı tarafından bağlantısı kesildi', // DeepL
   MQTT_R_TCP: 'TCP bağlantısı kapatıldı', // DeepL
@@ -370,7 +397,8 @@ const tr: Translation = {
   DEFAULT_NAME: 'Varsayılan ad',
   ALWAYS_OFF: 'Her zaman kapalı',
   ALWAYS_ON: 'Her zaman açık',
-  NO_DATA: 'Henüz Favorilere eklenmiş varlık yok. Bunları {customizations} içinde işaretleyin veya {devices} içindeki tüm varlıkları görüntüleyin.', // DeepL
+  NO_DATA:
+    'Henüz Favorilere eklenmiş varlık yok. Bunları {customizations} içinde işaretleyin veya {devices} içindeki tüm varlıkları görüntüleyin.', // DeepL
   STAY: 'Devam', // DeepL
   LEAVE: 'Bırakın', // DeepL
   MENU: 'Menü',
@@ -383,21 +411,24 @@ const tr: Translation = {
   LOG_LATEST: 'Son {time}: {text}', // draft, please review
   HEAP: 'Yığın', // DeepL
   METER_USED: '{used} / {total} {unit} kullanıldı', // DeepL
-  MAX_BLOCK: '{num} KB\'lik maksimum blok', // DeepL
-  MAX_BLOCK_HELP: 'Maksimum blok, tek seferde ayrılabilen en büyük yığın parçasıdır. 40 KB\'nin altında kalınmazsa web arayüzü ve MQTT çalışmayabilir.', // DeepL
+  MAX_BLOCK: "{num} KB'lik maksimum blok", // DeepL
+  MAX_BLOCK_HELP:
+    "Maksimum blok, tek seferde ayrılabilen en büyük yığın parçasıdır. 40 KB'nin altında kalınmazsa web arayüzü ve MQTT çalışmayabilir.", // DeepL
   FLASH_CHIP: 'Flash yongası', // DeepL
   FILE_SYSTEM: 'Dosya sistemi',
   DETAILS: 'Ayrıntılar',
   RECONNECTS: 'Yeniden bağlanır', // DeepL
   CONNECTS: 'Bağlantılar',
-  ACTIVITY_HELP: 'Birkaç Rx hatası normaldir. Çok sayıda Tx hatası genellikle kazanınız için yanlış Tx modunun kullanıldığı anlamına gelir.', // DeepL
+  ACTIVITY_HELP:
+    'Birkaç Rx hatası normaldir. Çok sayıda Tx hatası genellikle kazanınız için yanlış Tx modunun kullanıldığı anlamına gelir.', // DeepL
   PAUSE: 'Duraklat',
   RESUME: 'Özet', // DeepL
   LOG_PAUSED: 'Duraklatıldı, yeni satırlar ertelendi: {num}', // DeepL
   CLEAR: 'Temizle',
   FILTER_LINES: 'Satırları filtrele',
   SCHEDULER: 'Zamanlayıcı',
-  SCHEDULER_HELP_1: 'Aşağıya zamanlanmış olaylar ekleyerek komutları otomatikleştirin', // DeepL
+  SCHEDULER_HELP_1:
+    'Aşağıya zamanlanmış olaylar ekleyerek komutları otomatikleştirin', // DeepL
   SCHEDULER_HELP_2: 'başlangıçta',
   SCHEDULE: 'Zamanlama',
   TIME: 'Zaman',
@@ -406,19 +437,22 @@ const tr: Translation = {
   CONDITION: 'Koşul', // DeepL
   SCHEDULE_UPDATED: 'Zaman çizelgesi güncellendi', // DeepL
   CUSTOM_ENTITIES: 'Özel Varlıklar',
-  ENTITIES_HELP_1: 'Özel EMS varlıklarını veya dinamik kullanıcı değişkenlerini tanımlayın', // DeepL
+  ENTITIES_HELP_1:
+    'Özel EMS varlıklarını veya dinamik kullanıcı değişkenlerini tanımlayın', // DeepL
   ENTITIES_UPDATED: 'Güncellenen varlıklar', // DeepL
   WRITEABLE: 'Yazılabilir',
   SHOWING: 'Gösteriliyor', // DeepL
   SEARCH: 'Arama', // DeepL
   CERT: 'CA sertifikası (PEM)',
-  ENABLE_TLS: 'TLS\'yi etkinleştirin', // DeepL
+  ENABLE_TLS: "TLS'yi etkinleştirin", // DeepL
   TLS_CHECK: 'Aracıyı şu adresle kontrol edin:', // DeepL
   TLS_CHECK_CA: 'CA sertifikası',
   TLS_CHECK_FINGERPRINT: 'Sertifika parmak izi (SHA-1)',
   TLS_CHECK_NONE: 'Yok, işaretlenmemiş', // DeepL
-  TLS_NOT_CHECKED: 'Bağlantı şifrelenmiştir, ancak aracı kontrol edilmez; bu nedenle ağdaki başka bir cihaz, aracı gibi davranabilir.', // DeepL
-  TLS_CA_NEEDS_TIME: 'Sertifika tarih denetimleri için doğru cihaz saati gerekir - NTP’yi etkinleştirin veya saati elle ayarlayın', // DeepL
+  TLS_NOT_CHECKED:
+    'Bağlantı şifrelenmiştir, ancak aracı kontrol edilmez; bu nedenle ağdaki başka bir cihaz, aracı gibi davranabilir.', // DeepL
+  TLS_CA_NEEDS_TIME:
+    'Sertifika tarih denetimleri için doğru cihaz saati gerekir - NTP’yi etkinleştirin veya saati elle ayarlayın', // DeepL
   ON: 'On',
   OFF: 'Kapalı', // DeepL
   POLARITY: 'Polarite', // DeepL
@@ -438,7 +472,7 @@ const tr: Translation = {
   MODULES_UPDATED: 'Modüller güncellendi', // DeepL
   MODULES_NONE: 'Harici modül algılanmadı', // DeepL
   RENAME: 'Yeniden adlandırın', // DeepL
-  ENABLE_MODBUS: 'Modbus\'u etkinleştirin', // DeepL
+  ENABLE_MODBUS: "Modbus'u etkinleştirin", // DeepL
   VIEW_LOG: 'Sorunları teşhis etmek için günlüğü görüntüleyin', // DeepL
   SERVICES: 'Hizmetler',
   ALLVALUES: 'Tüm değerler', // DeepL
@@ -457,7 +491,8 @@ const tr: Translation = {
   BYTES: 'Bayt',
   BITMASK: 'Bit maskesi', // DeepL
   DUPLICATE: 'Yinelenen', // DeepL
-  DASHBOARD_1: 'Favoriler olarak işaretlenmiş tüm aktif EMS varlıkları aşağıda gösterilir; buna ek olarak tüm özel varlıklar, zamanlamalar ve harici Sensörler de listelenir.', // DeepL
+  DASHBOARD_1:
+    'Favoriler olarak işaretlenmiş tüm aktif EMS varlıkları aşağıda gösterilir; buna ek olarak tüm özel varlıklar, zamanlamalar ve harici Sensörler de listelenir.', // DeepL
   NO_GPIO: 'Kullanılabilir GPIO bulunamadı',
   PLATFORM: 'Platform', // DeepL
   RELEASE_TYPE: 'Sürüm Türü', // DeepL
@@ -465,18 +500,24 @@ const tr: Translation = {
   USER_PROFILE: 'Kullanıcı Profili',
   ONLINE_HELP: 'çevrimiçi yardım', // DeepL
   UPGRADE_IMPORTANT_MESSAGES: 'Önemli Güncelleme Mesajları', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_2: 'Yeni bir ana sürüme yükseltme yapıyorsunuz. Öncelikle sistem yedeği almanız tavsiye edilir. Ayrıca, önemli değişiklikler olup olmadığını öğrenmek için çevrimiçi yardıma bakın.', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_3: '3.10 sürümünde önemli güvenlik değişiklikleri bulunmaktadır. Öncelikle sistem yedeği alın: yükseltme işleminden sonra şifreler karma olarak saklanır ve eski sürümler bunları okuyamaz; bu nedenle geri dönmek için bu yedeğe ihtiyaç duyulur. Artık her API çağrısı için bir API anahtarı gereklidir; dolayısıyla Home Assistant gibi entegrasyonların güncellenmesi gerekir. Devam etmeden önce çevrimiçi yardım bölümündeki önemli değişiklikleri okuyun.', // DeepL
-  WARNING_SYSTEM_BACKUP: 'Bu işlem, sistem yapılandırmanızın ve ayarlarınızın tam bir yedeğini oluşturur. Aşağıda belirtmediğiniz sürece şifreler ve anahtarlar yedeğe dahil edilmez; yedeği geri yüklediğinizde cihazda zaten bulunan şifreler korunur. Komutlar her zaman yedeğe dahil edilir ve kimlik bilgilerini içerebilir, bu nedenle paylaşırken dikkatli olun. Devam etmek istiyor musunuz?', // DeepL
-  BACKUP_INCLUDE_SECRETS: 'Şifreleri ve anahtarları (yeni bir cihaza geri yüklemek için gerekli olan) ekleyin.', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_2:
+    'Yeni bir ana sürüme yükseltme yapıyorsunuz. Öncelikle sistem yedeği almanız tavsiye edilir. Ayrıca, önemli değişiklikler olup olmadığını öğrenmek için çevrimiçi yardıma bakın.', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_3:
+    '3.10 sürümünde önemli güvenlik değişiklikleri bulunmaktadır. Öncelikle sistem yedeği alın: yükseltme işleminden sonra şifreler karma olarak saklanır ve eski sürümler bunları okuyamaz; bu nedenle geri dönmek için bu yedeğe ihtiyaç duyulur. Artık her API çağrısı için bir API anahtarı gereklidir; dolayısıyla Home Assistant gibi entegrasyonların güncellenmesi gerekir. Devam etmeden önce çevrimiçi yardım bölümündeki önemli değişiklikleri okuyun.', // DeepL
+  WARNING_SYSTEM_BACKUP:
+    'Bu işlem, sistem yapılandırmanızın ve ayarlarınızın tam bir yedeğini oluşturur. Aşağıda belirtmediğiniz sürece şifreler ve anahtarlar yedeğe dahil edilmez; yedeği geri yüklediğinizde cihazda zaten bulunan şifreler korunur. Komutlar her zaman yedeğe dahil edilir ve kimlik bilgilerini içerebilir, bu nedenle paylaşırken dikkatli olun. Devam etmek istiyor musunuz?', // DeepL
+  BACKUP_INCLUDE_SECRETS:
+    'Şifreleri ve anahtarları (yeni bir cihaza geri yüklemek için gerekli olan) ekleyin.', // DeepL
   TEST_EMAIL_SUCCESSFUL: 'Test e-postası gönderildi', // DeepL
   SYSTEM_NAME: 'Sistem adı', // DeepL
   COMMANDS: 'Komutlar',
-  COMMANDS_HELP_1: 'Aşağıda yeniden kullanılabilir, adlandırılmış komutları tanımlayın. Bunlar konsoldan, API/MQTT üzerinden çalıştırılabilir veya Zamanlayıcı tarafından referans alınabilir.', // DeepL
+  COMMANDS_HELP_1:
+    'Aşağıda yeniden kullanılabilir, adlandırılmış komutları tanımlayın. Bunlar konsoldan, API/MQTT üzerinden çalıştırılabilir veya Zamanlayıcı tarafından referans alınabilir.', // DeepL
   COMMAND_EXECUTED: 'Komut yürütüldü', // DeepL
   PROFILES: 'Profiller', // DeepL
   PROFILE: 'Profil', // DeepL
-  PROFILES_HELP_1: 'Aşağıda adlı ayar paketleri tanımlayın. Zamanlayıcı bir profili bir seferde uygulayabilir; her adım bir değer içeren komuttur', // DeepL
+  PROFILES_HELP_1:
+    'Aşağıda adlı ayar paketleri tanımlayın. Zamanlayıcı bir profili bir seferde uygulayabilir; her adım bir değer içeren komuttur', // DeepL
   PROFILES_UPDATED: 'Profiller güncellendi', // DeepL
   PROFILE_EXECUTED: 'Profil yürütüldü', // DeepL
   PROFILE_GUEST: 'Misafirler bu profili çalıştırabilir', // DeepL
@@ -491,7 +532,8 @@ const tr: Translation = {
   TARGET: 'Hedef', // DeepL
   SCHEDULER_NO_PROFILES: 'Önce Profiller sayfasına bir profil ekleyin', // DeepL
   ALERTS: 'Alerts', // DeepL
-  ALERTS_HELP_1: 'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
+  ALERTS_HELP_1:
+    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
   ALERTS_UPDATED: 'Alerts Updated', // DeepL
   ALERT_NONE: 'No Alerts Found', // DeepL
   ADD_ALERT: 'Add Alert', // DeepL
@@ -522,15 +564,19 @@ const tr: Translation = {
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
+  SPOT_PRICE_HELP:
+    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
+  SPOT_PRICE_DISCLAIMER:
+    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
   ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
   PRICE_REGION: 'Region', // DeepL
   PRICE_VAT: 'VAT %', // DeepL
   PRICE_MARKUP: 'Markup (per kWh)', // DeepL
   PRICE_PROVIDER: 'Provider', // DeepL
-  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
+  PRICE_PROVIDER_URL:
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
+  PRICE_PROVIDER_FORMAT:
+    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
   PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
   PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
   PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
@@ -550,7 +596,8 @@ const tr: Translation = {
   AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
   SCENARIOS: 'Scenarios', // DeepL
   SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
+  SCENARIOS_HELP:
+    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
   SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
@@ -569,18 +616,23 @@ const tr: Translation = {
   TEST: 'Test', // DeepL
   RUN: 'Çalıştır', // DeepL
   INTERNET_CONNECTION_CHECK: 'Çevrimiçi olarak mevcut sürümleri kontrol etme', // DeepL
-  UPLOAD_BACKUP_TEXT: 'Seçmek için tıklayın veya bir yedekleme dosyasını (.json) buraya bırakın', // DeepL
-  UPLOAD_FIRMWARE_TEXT: 'Seçmek için tıklayın veya bir firmware .bin/.md5 dosyasını buraya bırakın', // DeepL
-  UPLOAD_MD5_RECEIVED: 'Özet alındı, şimdi .bin formatındaki donanım yazılımı dosyasını yükleyin', // DeepL
+  UPLOAD_BACKUP_TEXT:
+    'Seçmek için tıklayın veya bir yedekleme dosyasını (.json) buraya bırakın', // DeepL
+  UPLOAD_FIRMWARE_TEXT:
+    'Seçmek için tıklayın veya bir firmware .bin/.md5 dosyasını buraya bırakın', // DeepL
+  UPLOAD_MD5_RECEIVED:
+    'Özet alındı, şimdi .bin formatındaki donanım yazılımı dosyasını yükleyin', // DeepL
   UPLOAD_MD5_MATCHED: 'MD5 eşleşmeleri, donanım yazılımı yükleniyor…', // DeepL
-  UPLOAD_NOT_OFFICIAL: 'Bu, resmi bir EMS-ESP sürümü değildir. Yalnızca güvendiğiniz donanım yazılımını yükleyin', // DeepL
+  UPLOAD_NOT_OFFICIAL:
+    'Bu, resmi bir EMS-ESP sürümü değildir. Yalnızca güvendiğiniz donanım yazılımını yükleyin', // DeepL
   UPLOAD_NOT_OFFICIAL_HELP: 'Resmi ve özel sürümler hakkında',
   UPLOAD_INSTALL_ANYWAY: 'Yine de yükleyin', // DeepL
   OFFICIAL_BUILD: 'Resmi Sürüm',
   CUSTOM_BUILD: 'Özel Yapılandırma', // DeepL
   USING_CUSTOM_FIRMWARE: 'Özel yapım bir firmware kullanıyorsunuz', // DeepL
   PASSWORD_CONFIRM_TITLE: 'Şifrenizi tekrar girin',
-  PASSWORD_CONFIRM_TEXT: 'Güvenliğiniz için, bu değişikliği yapmadan önce şifrenizi girin. 5 dakika boyunca tekrar şifre sorulmayacaktır.', // DeepL
+  PASSWORD_CONFIRM_TEXT:
+    'Güvenliğiniz için, bu değişikliği yapmadan önce şifrenizi girin. 5 dakika boyunca tekrar şifre sorulmayacaktır.', // DeepL
   PASSWORD_CONFIRM_BUTTON: 'Onayla',
   PASSWORD_WRONG: 'Yanlış şifre',
   PASSWORD_NOT_CONFIRMED: 'İşlem iptal edildi, şifre girilmedi', // DeepL
@@ -589,18 +641,21 @@ const tr: Translation = {
   RECOVERY_INSTALLED: 'Kurtarma yazılımı yüklendi', // DeepL
   RESTART_INTO_RECOVERY: 'Kurtarma Modunda Yeniden Başlat Uygulaması', // DeepL
   RECOVERY_NOT_FOUND: 'Recovery App çevrimiçi olarak bulunamadı', // DeepL
-  RECOVERY_START_FAILED: 'Recovery Uygulaması başlatılamıyor; uygulama güncel olmayabilir veya bozulmuş olabilir. Önce en son sürümü yükleyin', // DeepL
-  PARTITION_START_FAILED: 'Bu donanım yazılımı başlatılamıyor, hasar görmüş olabilir', // DeepL
+  RECOVERY_START_FAILED:
+    'Recovery Uygulaması başlatılamıyor; uygulama güncel olmayabilir veya bozulmuş olabilir. Önce en son sürümü yükleyin', // DeepL
+  PARTITION_START_FAILED:
+    'Bu donanım yazılımı başlatılamıyor, hasar görmüş olabilir', // DeepL
   INSTALLED_VERSIONS: 'Yüklü Sürümler', // DeepL
   EMSESP_APP: 'EMS-ESP Uygulaması',
   EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'güncelleme yok',
-  SWITCH_TO_DEV: 'dev {0}\'e geçin', // DeepL
+  SWITCH_TO_DEV: "dev {0}'e geçin", // DeepL
   SWITCH_TO_STABLE: '{0} numaralı kararlı sürüme geçin', // DeepL
   SAVE: 'Kaydet',
   NEEDS_RESTART: 'yeniden başlatılması gerekiyor', // DeepL
   CHANGED_SETTINGS: '{num} değiştirilmiş ayar',
-  SAVED_RESTART: 'Kaydedildi. Yeni ayarları kullanmak için EMS-ESP\'yi yeniden başlatın.',
+  SAVED_RESTART:
+    "Kaydedildi. Yeni ayarları kullanmak için EMS-ESP'yi yeniden başlatın.",
   RESTART_NOW: 'Şimdi yeniden başlat',
   COPY_FAILED: 'Kopyalanamadı, metni seçip kendiniz kopyalayın',
   DOCUMENTATION: 'Belgeler',
@@ -610,18 +665,23 @@ const tr: Translation = {
   GET_HELP: 'Yardım Alın', // DeepL
   REPORT_PROBLEM: 'Bir Sorun Bildirin', // DeepL
   REPORT_STEP_1: 'Sistem bilgilerini indirin',
-  REPORT_STEP_1_TEXT: 'sürüm, anakart, EMS veriyolu durumu, bağlı cihazlar ve ayarlar (şifreler hariç)', // DeepL
+  REPORT_STEP_1_TEXT:
+    'sürüm, anakart, EMS veriyolu durumu, bağlı cihazlar ve ayarlar (şifreler hariç)', // DeepL
   REPORT_STEP_2: 'Son günlüğü kaydet', // DeepL
-  REPORT_STEP_2_TEXT: 'Sorun bir cihazla ilgiliyse, önce günlük düzeyini DEBUG olarak ayarlayın', // DeepL
-  REPORT_STEP_3: 'Bir sorun bildir veya Discord\'da soru sor', // DeepL
-  REPORT_STEP_3_TEXT: 'Her iki dosyayı da ekleyin veya aşağıdaki kısa özeti bir sohbet penceresine yapıştırın', // DeepL
+  REPORT_STEP_2_TEXT:
+    'Sorun bir cihazla ilgiliyse, önce günlük düzeyini TRACE olarak ayarlayın', // DeepL
+  REPORT_STEP_3: "Bir sorun bildir veya Discord'da soru sor", // DeepL
+  REPORT_STEP_3_TEXT:
+    'Her iki dosyayı da ekleyin veya aşağıdaki kısa özeti bir sohbet penceresine yapıştırın', // DeepL
   NEW_ISSUE: 'Yeni sorun', // DeepL
   SHORT_SUMMARY: 'Kısa özet',
   LICENSE_TEXT: 'LGPL-3.0 lisansı altında açık kaynak kodlu', // DeepL
-  ADMIN_ACCESS_TEXT: 'ayarlar, cihazlar ve API\'ye tam erişim', // DeepL
-  GUEST_ACCESS_TEXT: 'değerleri görüntüleyebilir ve misafirlerin çalıştırabileceği komutları çalıştırabilir', // DeepL
+  ADMIN_ACCESS_TEXT: "ayarlar, cihazlar ve API'ye tam erişim", // DeepL
+  GUEST_ACCESS_TEXT:
+    'değerleri görüntüleyebilir ve misafirlerin çalıştırabileceği komutları çalıştırabilir', // DeepL
   LANGUAGE_BROWSER_ONLY: 'Bu değişiklik yalnızca bu tarayıcıyı etkiler', // DeepL
-  LANGUAGE_ENTITIES_HINT: 'MQTT ve API\'daki cihaz varlık adları için dil, şu dosyada ayarlanır:', // DeepL
+  LANGUAGE_ENTITIES_HINT:
+    "MQTT ve API'daki cihaz varlık adları için dil, şu dosyada ayarlanır:", // DeepL
   ADMINISTRATION: 'Yönetim',
   API_KEYS_SHORT: 'Home Assistant için tuşlar ve komut dosyaları', // DeepL
   ADDRESSES: 'Adresler',
@@ -631,8 +691,10 @@ const tr: Translation = {
   BOARD: 'Kart',
   ADVANCED: 'Gelişmiş',
   EMS_BUS_DESC: 'EMS-ESP, ısıtma sisteminizle nasıl iletişim kurar?', // DeepL
-  BOARD_DESC: 'Pimler, kart profilinden alınır. Bunları kendiniz ayarlamak için Geliştirici modunu etkinleştirin ve "Özel" seçeneğini seçin.', // DeepL
-  FORMAT_DESC: 'Değerlerin web kullanıcı arayüzünde ve MQTT/API yüklerinde nasıl göründüğü.', // DeepL
+  BOARD_DESC:
+    'Pimler, kart profilinden alınır. Bunları kendiniz ayarlamak için Geliştirici modunu etkinleştirin ve "Özel" seçeneğini seçin.', // DeepL
+  FORMAT_DESC:
+    'Değerlerin web kullanıcı arayüzünde ve MQTT/API yüklerinde nasıl göründüğü.', // DeepL
   BOARD_PINS: 'Profilden alınan pimler', // DeepL
   ENABLE_EMAIL: 'E-posta bildirimlerini etkinleştirin', // DeepL
   SEND_TEST_EMAIL: 'Test e-postası gönder',
@@ -646,7 +708,8 @@ const tr: Translation = {
   CHANNEL: 'Kanal',
   WIFI_OPEN: 'açık',
   WIFI_SAVED: 'kaydedildi', // DeepL
-  NETWORK_ETHERNET_INFO: 'Şu anda Ethernet üzerinden bağlanıyor ({ip}). Wi-Fi yalnızca kablosuz bağlantı için kullanılır.', // DeepL
+  NETWORK_ETHERNET_INFO:
+    'Şu anda Ethernet üzerinden bağlanıyor ({ip}). Wi-Fi yalnızca kablosuz bağlantı için kullanılır.', // DeepL
   HOSTNAME_ACCESS: 'Ana Bilgisayar Adı ve Erişim', // DeepL
   IP_ADDRESS: 'IP Adresi',
   NETWORK_ETH_10MBIT: '10 Mbit yarı çift yönlü zorla', // DeepL
@@ -654,8 +717,8 @@ const tr: Translation = {
   NETWORK_DISABLE_SLEEP_HELP: 'daha güvenilirdir, biraz daha fazla enerji tüketir', // DeepL
   NETWORK_MDNS_HELP: 'mDNS ile {host}.local şeklinde erişin', // DeepL
   NETWORK_FIXED_IP_HELP: 'aksi takdirde DHCP kullanılır', // DeepL
-  NETWORK_CORS_HELP: 'yalnızca başka bir web sayfası API\'yi çağırdığında gereklidir', // DeepL
-  NTP_TIME_ON_DEVICE: 'EMS-ESP\'de geçirilen süre', // DeepL
+  NETWORK_CORS_HELP: "yalnızca başka bir web sayfası API'yi çağırdığında gereklidir", // DeepL
+  NTP_TIME_ON_DEVICE: "EMS-ESP'de geçirilen süre", // DeepL
   NTP_TIME_SERVER: 'Zaman Sunucusu', // DeepL
   NTP_THERMOSTAT_CLOCK: 'Termostat Saati', // DeepL
   NTP_THERMOSTAT_SYNC: 'Termostat saatini ayarlayın', // DeepL
@@ -669,13 +732,17 @@ const tr: Translation = {
   MQTT_BEHAVIOUR: 'Davranış',
   MQTT_TOPICS: 'Konular ve Yükler', // DeepL
   MQTT_DISCOVERY: 'Keşif',
-  MQTT_INTERVALS_HELP: 'Yayınlar arasındaki saniye aralığı, 0 = her değişiklikte yayınla.', // DeepL
+  MQTT_INTERVALS_HELP:
+    'Yayınlar arasındaki saniye aralığı, 0 = her değişiklikte yayınla.', // DeepL
   MQTT_SINGLE_NO_DISCOVERY: 'keşif özelliği ile kullanılamaz', // DeepL
   MQTT_DISCOVERY_NO_SINGLE: 'tek değerli konularla kullanılamaz', // DeepL
-  MQTT_DISCOVERY_HELP: 'Home Assistant veya Domoticz\'de varlıklar otomatik olarak oluşturulur', // DeepL
-  MQTT_ENTITY_FORMAT_WARN: 'Bunu değiştirmek, Home Assistant\'taki tüm varlıkların adını değiştirir', // DeepL
+  MQTT_DISCOVERY_HELP:
+    "Home Assistant veya Domoticz'de varlıklar otomatik olarak oluşturulur", // DeepL
+  MQTT_ENTITY_FORMAT_WARN:
+    "Bunu değiştirmek, Home Assistant'taki tüm varlıkların adını değiştirir", // DeepL
   USERS: 'Kullanıcılar',
-  USERS_TEXT: 'Yöneticiler her şeyi değiştirebilir. Misafirler ise sadece görüntüleyebilir ve misafirler için işaretlenmiş komutları çalıştırabilir.', // DeepL
+  USERS_TEXT:
+    'Yöneticiler her şeyi değiştirebilir. Misafirler ise sadece görüntüleyebilir ve misafirler için işaretlenmiş komutları çalıştırabilir.', // DeepL
   ADD_USER: 'Kullanıcı ekle',
   EDIT_USER: 'Kullanıcıyı düzenle',
   ROLE: 'Görev', // DeepL
@@ -692,7 +759,8 @@ const tr: Translation = {
   REVOKE: 'İptal et',
   REVOKE_KEY: 'API Anahtarını İptal Et',
   REVOKE_KEY_TEXT: '"{name}" ifadesini içeren her şey anında çalışmaz hale gelir.', // DeepL
-  MODULES_TEXT: 'Bu donanım yazılımına entegre edilmiş isteğe bağlı özellikler. Bunları buradan etkinleştirebilir veya devre dışı bırakabilirsiniz.', // DeepL
+  MODULES_TEXT:
+    'Bu donanım yazılımına entegre edilmiş isteğe bağlı özellikler. Bunları buradan etkinleştirebilir veya devre dışı bırakabilirsiniz.', // DeepL
   BY_AUTHOR: '{name} tarafından', // DeepL
   LICENSE_KEY: 'Lisans anahtarı',
   MODULE_ACTIVATED: 'etkinleştirildi',
@@ -702,12 +770,15 @@ const tr: Translation = {
   FW_UPDATES: 'Güncellemeler',
   FW_VERSION_AVAILABLE: '{version} sürümü mevcuttur', // DeepL
   FW_RELEASE_NOTES: 'Sürüm notları',
-  FW_UPDATES_OFFLINE: 'Yeni sürümler için çevrimiçi kontrol yapılamadı. EMS-ESP\'nin bunun için internet bağlantısına ihtiyacı vardır.', // DeepL
+  FW_UPDATES_OFFLINE:
+    "Yeni sürümler için çevrimiçi kontrol yapılamadı. EMS-ESP'nin bunun için internet bağlantısına ihtiyacı vardır.", // DeepL
   FW_RESTART_RESET: 'Yeniden Başlatma ve Sıfırlama',
-  FW_RECOVERY_TEXT: 'Kurtarma Uygulamasına yeniden başlatmak ister misiniz? Uygulama, ağınıza bağlanır ve ayrıca kendi Erişim Noktasını başlatır; buradan yazılım güncellemesini yükleyebilirsiniz.', // DeepL
+  FW_RECOVERY_TEXT:
+    'Kurtarma Uygulamasına yeniden başlatmak ister misiniz? Uygulama, ağınıza bağlanır ve ayrıca kendi Erişim Noktasını başlatır; buradan yazılım güncellemesini yükleyebilirsiniz.', // DeepL
   FW_SIZE: 'Boyut',
   FW_INSTALL_DATE: 'Yüklendiği yer', // DeepL
-  FW_UPLOAD_FAILED: 'Yükleme başarısız: yanlış dosya türü veya başka bir kart için yazılmış donanım yazılımı', // DeepL
+  FW_UPLOAD_FAILED:
+    'Yükleme başarısız: yanlış dosya türü veya başka bir kart için yazılmış donanım yazılımı', // DeepL
   FILE_TYPE_INVALID: 'Bu dosya türü desteklenmiyor, bir {types} dosyası seçin',
   WHO_CAN_RUN: 'Kimler çalıştırabilir', // DeepL
   CMD_NONE: 'Komutlar bulunamadı', // DeepL
@@ -721,13 +792,14 @@ const tr: Translation = {
   CE_EMS_SOURCE: 'cihaz {device} · telgraf {type} · ofset {offset}', // DeepL
   CE_RAM_TEXT: 'yeniden başlatılana kadar korunur', // DeepL
   CE_NVS_TEXT: 'yeniden başlatmalarda korunur', // DeepL
-  CE_EXCLUDED: 'API/MQTT\'de yer almaz', // DeepL
-  SEARCH_SENSORS: 'Ad, kimlik numarası veya GPIO\'ya göre arama yapın', // DeepL
+  CE_EXCLUDED: "API/MQTT'de yer almaz", // DeepL
+  SEARCH_SENSORS: "Ad, kimlik numarası veya GPIO'ya göre arama yapın", // DeepL
   NO_SENSORS: 'Sensör bulunamadı',
   NO_SENSORS_MATCH: 'Aramanızla eşleşen sensör bulunamadı', // DeepL
   SENSORS_HELP_1: 'Bu cihaza bağlı sıcaklık problarını ve analog sensörleri yönetin', // DeepL
-  TEMP_SENSORS_HELP: 'Otomatik olarak bulunur. Bir sensöre tıklayarak adını değiştirebilir veya ofset ayarlayabilirsiniz', // DeepL
-  FREE_GPIOS: 'Boş GPIO\'lar',
+  TEMP_SENSORS_HELP:
+    'Otomatik olarak bulunur. Bir sensöre tıklayarak adını değiştirebilir veya ofset ayarlayabilirsiniz', // DeepL
+  FREE_GPIOS: "Boş GPIO'lar",
   SYSTEM_SENSOR: 'Sistem sensörü',
   MASK_FAVORITE: 'Favoriler', // DeepL
   MASK_READONLY: 'Engelli için yazın', // DeepL
@@ -737,7 +809,8 @@ const tr: Translation = {
   FILTER_ALL: 'Tümü',
   NUM_SELECTED: 'Seçili: {num}',
   ALL_SHOWN: 'Tümünü göster: {num}', // DeepL
-  BULK_HINT: 'Düğmeler, işaretli satırları değiştirir; hiçbir satır işaretli değilse ise görüntülenen tüm satırları değiştirir.', // DeepL
+  BULK_HINT:
+    'Düğmeler, işaretli satırları değiştirir; hiçbir satır işaretli değilse ise görüntülenen tüm satırları değiştirir.', // DeepL
   CLEAR_SELECTION: 'Seçimi netleştirin', // DeepL
   NO_ENTITIES_MATCH: 'Eşleşen varlık yok',
   LIMIT_HELP: 'yerleşik sınır için boş bırakın',
@@ -745,11 +818,16 @@ const tr: Translation = {
   RENAME_DEVICE: 'Cihazın Adını Değiştir', // DeepL
   WEEKLY: 'Haftalık',
   EVERY_DAY: 'Her gün',
+  EVERY_MONTH: 'Her ay',
+  SCHEDULE_MONTHS: 'Aylar',
+  SCHEDULE_MDAY: 'Ayın günü',
   SCHEDULER_NO_COMMANDS: 'Önce Komutlar sayfasına bir komut ekleyin', // DeepL
   DU_SETTINGS: 'EMS-ESP Ayarları', // DeepL
-  DU_SETTINGS_TEXT: 'EMS-ESP ayarlarının yedeklenmesi: ağ, MQTT, Özelleştirme, Zamanlayıcı, Özel Varlıklar ve Modüller. Bir ayar veya yedekleme dosyasının yüklenmesi, EMS-ESP\'yi yeniden başlatır.', // DeepL
+  DU_SETTINGS_TEXT:
+    "EMS-ESP ayarlarının yedeklenmesi: ağ, MQTT, Özelleştirme, Zamanlayıcı, Özel Varlıklar ve Modüller. Bir ayar veya yedekleme dosyasının yüklenmesi, EMS-ESP'yi yeniden başlatır.", // DeepL
   HB_TITLE: 'Isıtma Ayarları', // DeepL
-  HB_TEXT: 'Kazanın, termostatın ve diğer EMS cihazlarının mevcut değerlerini kaydeder; böylece, örneğin bir cihazı değiştirdikten sonra bu değerleri daha sonra geri yükleyebilirsiniz. Salt okunur varlıklar ve komutlar, geri yükleme işlemiyle asla değiştirilmez.', // DeepL
+  HB_TEXT:
+    'Kazanın, termostatın ve diğer EMS cihazlarının mevcut değerlerini kaydeder; böylece, örneğin bir cihazı değiştirdikten sonra bu değerleri daha sonra geri yükleyebilirsiniz. Salt okunur varlıklar ve komutlar, geri yükleme işlemiyle asla değiştirilmez.', // DeepL
   HB_BACKUP: 'Isıtma Ayarlarını Yedekle', // DeepL
   HB_RESTORE: 'Isıtma Ayarlarını Geri Yükle', // DeepL
   DATA_EXPORT: 'Veri Dışa Aktarma', // DeepL
@@ -758,15 +836,20 @@ const tr: Translation = {
   HB_NOTHING: 'destekleyecek bir şey yok', // DeepL
   FILE_NAME: 'Dosya adı',
   HB_NOTE: 'Not (isteğe bağlı, geri yüklediğinizde tekrar gösterilir)', // DeepL
-  HB_INCOMPLETE: 'Henüz veriyolundan okunmamış değerler gösterilmez. Tam bir yedekleme için yeniden başlatmanın ardından birkaç dakika bekleyin.', // DeepL
-  HB_RESTORE_TEXT: 'Bir ısıtma ayarları yedeği seçin. Değişiklikleri kontrol edip onaylayana kadar hiçbir şey kaydedilmez.', // DeepL
-  HB_DROP: 'Seçmek için tıklayın veya bir ısıtma yedekleme dosyasını (.json) buraya bırakın', // DeepL
+  HB_INCOMPLETE:
+    'Henüz veriyolundan okunmamış değerler gösterilmez. Tam bir yedekleme için yeniden başlatmanın ardından birkaç dakika bekleyin.', // DeepL
+  HB_RESTORE_TEXT:
+    'Bir ısıtma ayarları yedeği seçin. Değişiklikleri kontrol edip onaylayana kadar hiçbir şey kaydedilmez.', // DeepL
+  HB_DROP:
+    'Seçmek için tıklayın veya bir ısıtma yedekleme dosyasını (.json) buraya bırakın', // DeepL
   HB_INVALID: 'Bu, ısıtma ayarlarının yedeklenmesi değildir', // DeepL
   HB_OTHER_FILE: 'Başka bir dosya seçin', // DeepL
   HB_SAME_DEVICE: 'aynı cihaz',
   HB_NOT_CONNECTED: 'bağlı değil',
-  HB_OTHER_DEVICE: 'farklı cihaz (yedeklemede ürün kimliği {backup}, {now} bağlı), atlandı', // DeepL
-  HB_UNIT_MISMATCH: 'Bu yedeklemede sıcaklıklar {unit} biriminde belirtilmiştir. Geri yüklemeden önce Uygulama ayarlarından sıcaklık birimini değiştirin.', // DeepL
+  HB_OTHER_DEVICE:
+    'farklı cihaz (yedeklemede ürün kimliği {backup}, {now} bağlı), atlandı', // DeepL
+  HB_UNIT_MISMATCH:
+    'Bu yedeklemede sıcaklıklar {unit} biriminde belirtilmiştir. Geri yüklemeden önce Uygulama ayarlarından sıcaklık birimini değiştirin.', // DeepL
   HB_CHANGED: 'Değiştirildi', // DeepL
   ALL: 'Tümü',
   HB_NOW: 'Şimdi',
@@ -777,9 +860,11 @@ const tr: Translation = {
   HB_RESTORE_NUM: '{num} değeri geri yükle',
   RESTORE: 'Geri yükle',
   HB_CONFIRM: '{file} dosyasındaki {num} değer EMS cihazlarına yazılsın mı?',
-  HB_CONFIRM_TEXT: 'Değerler teker teker gönderilir. Bir cihaz bir değeri reddederse, geri kalanlar yine de gönderilir.', // DeepL
+  HB_CONFIRM_TEXT:
+    'Değerler teker teker gönderilir. Bir cihaz bir değeri reddederse, geri kalanlar yine de gönderilir.', // DeepL
   HB_DONE: '{num} değer yazıldı',
-  HB_DONE_FAILED: '{num} başarısız oldu. Cihazlar genellikle kurulumcu düzeyindeki değerleri kabul etmez; ayrıntılar Sistem Günlüğü\'nde yer almaktadır.', // DeepL
+  HB_DONE_FAILED:
+    "{num} başarısız oldu. Cihazlar genellikle kurulumcu düzeyindeki değerleri kabul etmez; ayrıntılar Sistem Günlüğü'nde yer almaktadır.", // DeepL
   HB_NO_CHANGES: 'Yedeklemeden hiçbir farkı yoktur', // DeepL
   HB_DIFFERENT_DEVICE: 'farklı cihaz',
   SELECT_ALL: 'Tümünü seç',
@@ -797,11 +882,12 @@ const tr: Translation = {
   REMOVE_ANALOG_SENSOR: 'Analog Sensörü Kaldır', // DeepL
   REMOVE_SENSOR_TEXT: '"{name}" sensörü hemen kaldırılır.',
   EDIT_TEMP_SENSOR: 'Sıcaklık Sensörünü Düzenle',
-  INSTALL_FIRMWARE: 'Firmware\'i Yükle ({channel})', // DeepL
+  INSTALL_FIRMWARE: "Firmware'i Yükle ({channel})", // DeepL
   PARTITION: 'Bölüm',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Ev', // draft, please review
-  SYS_HOME_HELP: 'Hızlı bir bakış - kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', // draft, please review
+  SYS_HOME_HELP:
+    'Hızlı bir bakış - kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Sıralamak için sürükleyin', // draft, please review
   SYS_TILE_COLLAPSE: 'Daralt', // draft, please review
   SYS_TILE_EXPAND: 'Genişlet', // draft, please review
@@ -811,23 +897,27 @@ const tr: Translation = {
   SYS_CONFIRM_CHANGE: 'Değişiklik', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Bu tarayıcıda bir daha sorma', // draft, please review
   SYS_CONFIRM_SEND: 'Gönder', // draft, please review
-  SYS_CONFIRM_HELP: 'Ana sayfadaki düğmeler ısıtma sisteminizi değiştirmeden önce sorar. Bunu kapattıysanız buradan tekrar açabilirsiniz.', // draft, please review
+  SYS_CONFIRM_HELP:
+    'Ana sayfadaki düğmeler ısıtma sisteminizi değiştirmeden önce sorar. Bunu kapattıysanız buradan tekrar açabilirsiniz.', // draft, please review
   SYS_CONFIRM_RESET: 'Değişikliklerden önce tekrar sor', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Düzeni düzenle', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Bitti', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Dashboard ana sayfasında Düzeni düzenle’ye dokunun ve sıralamak için okları kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP:
+    'Dashboard ana sayfasında Düzeni düzenle’ye dokunun ve sıralamak için okları kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kart sırasını sıfırla', // draft, please review
   SYS_DASHBOARD_HIDE_CARD: 'Kartı gizle', // draft, please review
   SYS_DASHBOARD_SHOW_CARD: 'Kartı göster', // draft, please review
-  SYS_SENSORS_HELP: 'Ağ geçidine bağlı sensörler. Değiştirmek için ana menüdeki Sensörler sayfasını açın.', // draft, please review
+  SYS_SENSORS_HELP:
+    'Ağ geçidine bağlı sensörler. Değiştirmek için ana menüdeki Sensörler sayfasını açın.', // draft, please review
   SYS_MENU: 'Sistem menüsü', // draft, please review
   SYS_MENU_HELP: 'Sisteminizdeki {name} için tüm değerler.', // draft, please review
   SYS_SEARCH_HELP: 'Tüm cihazlardaki eşleşen değerler.', // draft, please review
-  SYS_FAV_HELP: 'En önemli cihaz varlıklarınız. Bu listeyi değiştirmek için değerin yanındaki yıldızı kullanın.', // draft, please review
+  SYS_FAV_HELP:
+    'En önemli cihaz varlıklarınız. Bu listeyi değiştirmek için değerin yanındaki yıldızı kullanın.', // draft, please review
   SYS_FAV_NONE: 'Henüz favori yok. Değerleri yıldızla işaretleyin.', // draft, please review
   SYS_FAV_REMOVED: 'Favorilerden kaldırıldı', // draft, please review
   SYS_GROUP_HEATING: 'Isıtma', // draft, please review
-  SYS_GROUP_PLANT: 'Tesisat', // draft, please review
+  SYS_GROUP_PLANT: 'Ekipman', // draft, please review
   SYS_GROUP_OVERVIEW: 'Genel bakış', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Yalnızca tüm değerlerde göster', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Temel görünümde göster',
@@ -846,13 +936,16 @@ const tr: Translation = {
   SYS_ENERGY_TAB_HEATING: 'Isıtma', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Geçmişi indir (CSV)', // draft, please review
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Henüz indirilecek bir şey yok. İlk gün gece yarısı kaydedilir.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Günü gizle', // draft, please review
-  SYS_ENERGY_HIDE_DAY_TEXT: '{0} geçmişte gizlensin mi? Sıfırlanan veya değiştirilen bir sayaçtan kaynaklanan sıçrama için. Göstermek için güne tekrar dokunun.', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT:
+    '{0} geçmişte gizlensin mi? Sıfırlanan veya değiştirilen bir sayaçtan kaynaklanan sıçrama için. Göstermek için güne tekrar dokunun.', // draft, please review
   SYS_ENERGY_SHOW_DAY: 'Günü göster', // draft, please review
   SYS_ENERGY_SHOW_DAY_TEXT: '{0} geçmişte tekrar gösterilsin mi?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Gizli', // draft, please review
   SYS_ENERGY_DELETE: 'Enerji geçmişini sil', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Değerleri kayıtlarınız için saklamak istiyorsanız önce CSV dosyası olarak indirin. Dosya geri yüklenemez.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT:
+    'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Değerleri kayıtlarınız için saklamak istiyorsanız önce CSV dosyası olarak indirin. Dosya geri yüklenemez.', // draft, please review
   SYS_ENERGY_DELETED: 'Enerji geçmişi silindi', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresör', // draft, please review
   SYS_ENERGY_BOOSTER: 'Destek ısıtıcı', // draft, please review
@@ -860,13 +953,15 @@ const tr: Translation = {
   SYS_ENERGY_SOLAR: 'Güneş', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Sağlanan ısı', // draft, please review
-  SYS_ENERGY_CUMULATIVE: 'Değerler, devreye alma veya regülatör sıfırlamasından bu yana kümülatiftir.', // draft, please review
+  SYS_ENERGY_CUMULATIVE:
+    'Değerler, devreye alma veya regülatör sıfırlamasından bu yana kümülatiftir.', // draft, please review
   SYS_ENERGY_HISTORY: 'Geçmiş', // draft, please review
   SYS_ENERGY_HISTORY_DAY: 'Gün', // draft, please review
   SYS_ENERGY_HISTORY_MONTH: 'Ay', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Yıl', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Bugün', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Geçmiş, saat ayarlandığında ve ilk enerji sayaçları bildirildiğinde başlar.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY:
+    'Geçmiş, saat ayarlandığında ve ilk enerji sayaçları bildirildiğinde başlar.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 günlük COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Dönem COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Isı pompası', // draft, please review
@@ -881,8 +976,10 @@ const tr: Translation = {
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Konfor', // draft, please review
   SYS_SCHEDULE: 'Zaman programı', // draft, please review
+  SYS_SCHEDULE_UNUSED: 'manuel modda kullanılmaz', // draft, please review
   SYS_SCHEDULE_LOAD: 'Yüklemek için dokunun', // draft, please review
-  SYS_SCHEDULE_HINT: 'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', // draft, please review
+  SYS_SCHEDULE_HINT:
+    'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', // draft, please review
   SYS_SCHEDULE_INVALID: 'Saatleri kontrol edin: benzersiz 15 dakikalık adımlar.', // draft, please review
   SYS_DAY_MO: 'Pzt', // draft, please review
   SYS_DAY_TU: 'Sal', // draft, please review
@@ -928,7 +1025,8 @@ const tr: Translation = {
   SYS_AWAY_FROM: 'Başlangıç', // draft, please review
   SYS_AWAY_TO: 'Bitiş', // draft, please review
   SYS_AWAY_CLEAR: 'Temizle', // draft, please review
-  SYS_AWAY_HINT: 'Başlangıç ve bitiş tarihi seçin. Termostat bunları tatil dönemi olarak saklar.', // draft, please review
+  SYS_AWAY_HINT:
+    'Başlangıç ve bitiş tarihi seçin. Termostat bunları tatil dönemi olarak saklar.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Bitiş tarihi başlangıçla aynı veya sonra olmalıdır.', // draft, please review
   SYS_VACATION: 'Tatil', // draft, please review
   SYS_VACATION_N: 'Tatil {0}', // draft, please review
@@ -961,26 +1059,36 @@ const tr: Translation = {
   SYS_FAULT_FALLBACK: 'Henüz çevrilmedi: bu, özgün dildeki metindir.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'Bu cihaz için açıklama yok.', // draft, please review
   SYS_FAULT_SEARCH: 'Arıza kodu ara', // draft, please review
-  SYS_FAULT_SEARCH_HINT: 'Ekrandaki kodu ve ek kodu girin, örn. H08, 6A 227 veya 1018.', // draft, please review
+  SYS_FAULT_SEARCH_HINT:
+    'Ekrandaki kodu ve ek kodu girin, örn. H08, 6A 227 veya 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · sürüm {2} · {3} kayıt', // draft, please review
-  SYS_FAULT_PACK_MISSING: '{0} hata kodları için yüklü açıklama yok. Paketi İndir/Yükle sayfasında yükleyin; ağ geçidinde saklanır ve her tarayıcıda kullanılabilir.', // draft, please review
+  SYS_FAULT_PACK_MISSING:
+    '{0} hata kodları için yüklü açıklama yok. Paketi İndir/Yükle sayfasında yükleyin; ağ geçidinde saklanır ve her tarayıcıda kullanılabilir.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Açıklama yüklü değil', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Kaldır', // draft, please review
   SYS_FAULT_PACK_ERROR: 'İndirme başarısız: {0}', // draft, please review
-  SYS_FAULT_PACK_DISCLAIMER: 'Açıklamalar paketten gelir ve doğruluk veya eksiksizlik konusunda hiçbir garanti verilmeden sunulur. Kullanım kendi sorumluluğunuzdadır; ürününüzün belgelerine uyun.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Üreticiniz ve diliniz için paketi indirin, ardından İndir/Yükle sayfasında yükleyin.', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER:
+    'Açıklamalar paketten gelir ve doğruluk veya eksiksizlik konusunda hiçbir garanti verilmeden sunulur. Kullanım kendi sorumluluğunuzdadır; ürününüzün belgelerine uyun.', // draft, please review
+  SYS_FAULT_PACK_HELP:
+    'Üreticiniz ve diliniz için paketi indirin, ardından İndir/Yükle sayfasında yükleyin.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Paket listesi', // draft, please review
   SYS_FAULT_PACK_FILE: 'İndir/Yükle sayfasına git', // draft, please review
   SYS_FAULT_PACK_INSTALLED: 'Hata kodu paketi yüklendi.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_HINT: 'Bir üreticinin hata kodlarının açıklamaları: kodun ne anlama geldiği, olası neden ve yapılması gerekenler. Bir paket (.json) yeniden başlatmadan ağ geçidinde saklanır.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_TEXT: 'Seçmek için tıklayın veya bir hata kodu paketini (.json) buraya bırakın', // draft, please review
-  SYS_FAULT_PACK_NO_DEVICE: 'Bu sistemde {0} cihazı yok, bu yüzden paket yüklenmedi. Bir paket yalnızca kendi markasının cihazları için kullanılır.', // draft, please review
-  SYS_FAULT_PACK_NO_BRAND: 'Paket yüklenmedi: markası olmayan cihazlar (örneğin {0}) onu kullanamaz. Markayı Özelleştirme bölümünde ayarlayın (cihazı seçin, sonra Yeniden adlandırın) ve paketi tekrar yükleyin.', // draft, please review
-  SYS_FAULT_NO_BRAND: 'Bu cihaz marka bildirmiyor, bu yüzden hata kodları açıklanamıyor. Markayı Özelleştirme bölümünde ayarlayın: cihazı seçin, sonra Yeniden adlandırın.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT:
+    'Bir üreticinin hata kodlarının açıklamaları: kodun ne anlama geldiği, olası neden ve yapılması gerekenler. Bir paket (.json) yeniden başlatmadan ağ geçidinde saklanır.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT:
+    'Seçmek için tıklayın veya bir hata kodu paketini (.json) buraya bırakın', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE:
+    'Bu sistemde {0} cihazı yok, bu yüzden paket yüklenmedi. Bir paket yalnızca kendi markasının cihazları için kullanılır.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND:
+    'Paket yüklenmedi: markası olmayan cihazlar (örneğin {0}) onu kullanamaz. Markayı Özelleştirme bölümünde ayarlayın (cihazı seçin, sonra Yeniden adlandırın) ve paketi tekrar yükleyin.', // draft, please review
+  SYS_FAULT_NO_BRAND:
+    'Bu cihaz marka bildirmiyor, bu yüzden hata kodları açıklanamıyor. Markayı Özelleştirme bölümünde ayarlayın: cihazı seçin, sonra Yeniden adlandırın.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Özelleştirmeyi aç', // draft, please review
   CZ_NO_BRAND: 'marka yok', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Arıza kodu paketleri', // draft, please review
-  SYS_FAULT_PACK_UNSUPPORTED: 'Bu ağ geçidi arıza kodu paketlerini saklayamaz. Daha yeni bir yazılım ve en az 16 MB flash gerekir.', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED:
+    'Bu ağ geçidi arıza kodu paketlerini saklayamaz. Daha yeni bir yazılım ve en az 16 MB flash gerekir.', // draft, please review
   SYS_FAULT_NONE: 'Kayıtlı arıza yok.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'şimdiye kadar', // draft, please review
   SYS_SEV_INFO: 'Çalışma mesajı', // draft, please review

@@ -394,6 +394,16 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
         ok = true;
     }
 
+    // devices without a brand show the boiler's, see https://github.com/emsesp/EMS-ESP32/discussions/2482
+    if (command == "brand") {
+        shell.printfln("Testing brand of devices without one...");
+        uart_telegram("08 0B 02 00 83 01 1B 4B 04 1F 00 00 00 03"); // GB212, Buderus
+        uart_telegram("10 0B 02 00 9E 0B 09 9E 00 00 00 00 00");    // RC300, no brand
+        uart_telegram("21 0B 02 00 A0 36 03 00 FF 00 00 00 00 00"); // MM100, brand byte 0
+        shell.invoke_command("show devices");
+        ok = true;
+    }
+
     // set the language
     if (command == "locale") {
         shell.printfln("Testing setting locale to %s", id1_s.c_str());

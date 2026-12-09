@@ -30,7 +30,7 @@ const sv: Translation = {
   TYPE: 'Typ',
   ENTITIES: 'entiteter',
   EXPORT: 'Exportera',
-  FAVORITES: "Favoriter",
+  FAVORITES: 'Favoriter',
   CLIENT_ID: 'Klient-ID',
   DEVICE_ID: 'Enhets-ID',
   PRODUCT_ID: 'Produkt-ID',
@@ -71,7 +71,8 @@ const sv: Translation = {
   EDIT: 'Redigera', // DeepL
   TEMP_SENSORS: 'Temperatursensorer',
   WRITE_CMD_SENT: 'Skriv kommando skickat', // DeepL
-  EMS_BUS_WARNING: 'EMS-bussen är frånkopplad. Om denna varning kvarstår efter några sekunder, kontrollera inställningarna och kortprofilen', // DeepL
+  EMS_BUS_WARNING:
+    'EMS-bussen är frånkopplad. Om denna varning kvarstår efter några sekunder, kontrollera inställningarna och kortprofilen', // DeepL
   CONNECTED: 'Ansluten',
   TX_ISSUES: 'Sändningsproblem – kontrollera sändningsläget', // DeepL
   DISCONNECTED: 'Frånkopplad', // DeepL
@@ -114,10 +115,13 @@ const sv: Translation = {
   ENABLE_TELNET: 'Aktivera Telnet-konsolen', // DeepL
   ENABLE_ANALOG: 'Aktivera analoga sensorer', // DeepL
   CONVERT_FAHRENHEIT: 'Omvandla temperaturvärden till Fahrenheit', // DeepL
-  READONLY: 'Aktivera skrivskyddat läge (blockerar alla utgående EMS Tx-skrivkommandon)', // DeepL
-  WRITE_PROTECTION: 'Skydda EMS-enheterna mot upprepade och frekventa skrivoperationer', // DeepL
+  READONLY:
+    'Aktivera skrivskyddat läge (blockerar alla utgående EMS Tx-skrivkommandon)', // DeepL
+  WRITE_PROTECTION:
+    'Skydda EMS-enheterna mot upprepade och frekventa skrivoperationer', // DeepL
   WRITE_LIMIT: 'Max antal skrivningar per minut (0 = ingen gräns)',
-  WRITE_LIMIT_REFUSE: 'Avvisa skrivningar som överskrider gränsen (annars loggas endast en varning)', // DeepL
+  WRITE_LIMIT_REFUSE:
+    'Avvisa skrivningar som överskrider gränsen (annars loggas endast en varning)', // DeepL
   UNDERCLOCK_CPU: 'Sänk CPU-hastigheten', // DeepL
   REMOTE_TIMEOUT: 'Tidsgräns för fjärranslutning', // DeepL
   REMOTE_TIMEOUT_EN: 'Inaktivera fjärrstyrning vid saknad rumstemperatur', // DeepL
@@ -141,11 +145,13 @@ const sv: Translation = {
   MINUTES: 'minuter',
   HOURS: 'timmar',
   RESTART: 'Starta om',
-  RESTART_TEXT: 'EMS-ESP måste startas om för att ändrade systeminställningar ska träda i kraft', // DeepL
+  RESTART_TEXT:
+    'EMS-ESP måste startas om för att ändrade systeminställningar ska träda i kraft', // DeepL
   RESTART_CONFIRM: 'Är du säker på att du vill starta om EMS-ESP?',
   COMMAND: 'Kommando',
   CUSTOMIZATIONS_RESTART: 'Alla anpassningar har tagits bort. Startar om…', // DeepL
-  CUSTOMIZATIONS_FULL: 'Antalet valda entiteter överskrider gränsen. Spara i omgångar', // DeepL
+  CUSTOMIZATIONS_FULL:
+    'Antalet valda entiteter överskrider gränsen. Spara i omgångar', // DeepL
   CUSTOMIZATIONS_SAVED: 'Anpassningar uppdaterade', // DeepL
   CUSTOMIZATIONS_HELP_1: 'Välj en enhet och anpassa inställningarna för entiteterna', // DeepL
   CUSTOMIZATIONS_HELP_2: 'markera som favorit', // DeepL
@@ -160,11 +166,14 @@ const sv: Translation = {
   NAME: 'Namn',
   CUSTOMIZATIONS_RESET: 'Är du säker på att du vill ta bort alla anpassningar?',
   SYSTEM_INFORMATION: 'Systeminformation',
-  HELP_INFORMATION_1: 'Besök online-wikin för att få instruktioner om hur du konfigurerar EMS-ESP', // DeepL
+  HELP_INFORMATION_1:
+    'Besök online-wikin för att få instruktioner om hur du konfigurerar EMS-ESP', // DeepL
   HELP_INFORMATION_2: 'För livechatt med communityn, gå med i vår Discord-server', // DeepL
   HELP_INFORMATION_3: 'För att begära en funktion eller rapportera ett fel', // DeepL
-  HELP_INFORMATION_4: 'Ange din systeminformation när du rapporterar ett problem för att få ett snabbare svar', // DeepL
-  HELP_INFORMATION_5: 'EMS-ESP utvecklas av frivilliga. Ett tips via Ko-fi hjälper projektet att fortsätta',
+  HELP_INFORMATION_4:
+    'Ange din systeminformation när du rapporterar ett problem för att få ett snabbare svar', // DeepL
+  HELP_INFORMATION_5:
+    'EMS-ESP utvecklas av frivilliga. Ett tips via Ko-fi hjälper projektet att fortsätta',
   UPLOAD: 'Ladda upp', // DeepL
   DOWNLOAD: 'Nedladdning',
   INSTALL: 'Installera',
@@ -177,19 +186,23 @@ const sv: Translation = {
   DOWNLOAD_UPLOAD: 'Ladda ner/Ladda upp', // DeepL
   CLOSE: 'Stäng',
   COMMAND_GUEST: 'Gäster kan köra detta kommando', // DeepL
-  TOKENS_RESET: 'Denna uppgradering signerar åtkomsttoken med en ny enhetsnyckel, vilket innebär att befintliga API-åtkomsttoken inte längre fungerar. Skapa en API-nyckel för varje integration som använder API:et, till exempel Home Assistant, och använd den istället för det gamla tokenet.', // DeepL
+  TOKENS_RESET:
+    'Denna uppgradering signerar åtkomsttoken med en ny enhetsnyckel, vilket innebär att befintliga API-åtkomsttoken inte längre fungerar. Skapa en API-nyckel för varje integration som använder API:et, till exempel Home Assistant, och använd den istället för det gamla tokenet.', // DeepL
   API_KEYS: 'API-nycklar',
-  API_KEYS_TEXT: 'API-nycklar gör det möjligt för integrationer som Home Assistant och skript att använda API:et. Skicka nyckeln i rubriken ”Authorization: Bearer <NYCKEL>”. Läsnycklar kan läsa av värden och köra kommandon som gäster kan köra, medan läs- och skrivnycklar kan göra allt som en administratör kan göra via API:et.', // DeepL
+  API_KEYS_TEXT:
+    'API-nycklar gör det möjligt för integrationer som Home Assistant och skript att använda API:et. Skicka nyckeln i rubriken ”Authorization: Bearer <NYCKEL>”. Läsnycklar kan läsa av värden och köra kommandon som gäster kan köra, medan läs- och skrivnycklar kan göra allt som en administratör kan göra via API:et.', // DeepL
   API_KEY_ACCESS: 'Åtkomst',
   API_KEY_READ: 'Läs', // DeepL
   API_KEY_READ_WRITE: 'Läs och Skriv', // DeepL
-  API_KEY_SHOW_ONCE: 'Kopiera den här nyckeln nu och förvara den på ett säkert ställe. Den kommer inte att visas igen.', // DeepL
+  API_KEY_SHOW_ONCE:
+    'Kopiera den här nyckeln nu och förvara den på ett säkert ställe. Den kommer inte att visas igen.', // DeepL
   CREATED: 'Skapad',
   COPY: 'Text', // DeepL
   COPIED: 'Kopierat', // DeepL
   USE: 'Använd',
   FACTORY_RESET: 'Fabriksåterställning', // DeepL
-  SYSTEM_FACTORY_TEXT_DIALOG: 'Är du säker på att du vill återställa EMS-ESP till fabriksinställningarna?', // DeepL
+  SYSTEM_FACTORY_TEXT_DIALOG:
+    'Är du säker på att du vill återställa EMS-ESP till fabriksinställningarna?', // DeepL
   STABLE: 'Stabil',
   DEVELOPMENT: 'Utveckling',
   UPTIME: 'Systemets drifttid', // DeepL
@@ -220,21 +233,30 @@ const sv: Translation = {
   MANAGE_USERS: 'Hantera användare', // DeepL
   USER_WARNING: 'Du måste ha minst en administratörsanvändare konfigurerad', // DeepL
   ADD: 'Lägg till',
-  TELNET_ENABLED: 'Telnet-konsolen är aktiverad. Telnet är inte krypterat, så stäng av det i programinställningarna om du inte använder det.', // DeepL
-  TOO_MANY_LOGINS: 'För många misslyckade inloggningsförsök, försök igen om några minuter', // DeepL
+  TELNET_ENABLED:
+    'Telnet-konsolen är aktiverad. Telnet är inte krypterat, så stäng av det i programinställningarna om du inte använder det.', // DeepL
+  TOO_MANY_LOGINS:
+    'För många misslyckade inloggningsförsök, försök igen om några minuter', // DeepL
   PASSWORD_KEEP: 'Lämna fältet tomt för att behålla det nuvarande lösenordet', // DeepL
   SETUP_TITLE: 'Ställ in dina lösenord', // DeepL
-  SETUP_TEXT: 'Denna enhet använder fortfarande fabriksinställda lösenord. Ställ in ditt eget lösenord innan du fortsätter.', // DeepL
+  SETUP_TEXT:
+    'Denna enhet använder fortfarande fabriksinställda lösenord. Ställ in ditt eget lösenord innan du fortsätter.', // DeepL
   SETUP_ADMIN_PASSWORD: 'Nytt lösenord för {name}',
   SETUP_AP_PASSWORD: 'Nytt lösenord för åtkomstpunkt', // DeepL
-  SETUP_AP_REQUIRED: 'Inget Wi-Fi-nätverk har konfigurerats ännu, så åtkomstpunkten är ingången. 8–63 tecken, används nästa gång åtkomstpunkten startas.', // DeepL
-  SETUP_AP_OPTIONAL: 'Rekommenderat: 8–63 tecken, används nästa gång åtkomstpunkten startas. Lämna fältet tomt för att behålla den nuvarande inställningen.', // DeepL
-  SETUP_AP_DEFAULT: 'Åtkomstpunkten använder fortfarande fabriksinställt lösenord. Ställ in ditt eget i inställningarna för åtkomstpunkten.', // DeepL
+  SETUP_AP_REQUIRED:
+    'Inget Wi-Fi-nätverk har konfigurerats ännu, så åtkomstpunkten är ingången. 8–63 tecken, används nästa gång åtkomstpunkten startas.', // DeepL
+  SETUP_AP_OPTIONAL:
+    'Rekommenderat: 8–63 tecken, används nästa gång åtkomstpunkten startas. Lämna fältet tomt för att behålla den nuvarande inställningen.', // DeepL
+  SETUP_AP_DEFAULT:
+    'Åtkomstpunkten använder fortfarande fabriksinställt lösenord. Ställ in ditt eget i inställningarna för åtkomstpunkten.', // DeepL
   SETUP_VIEW_USER: 'Valfritt: lägg till en gästanvändare med endast läsbehörighet.', // DeepL
-  NETWORK_CORS_ORIGIN_HELP: 'Webbadressen som används för att anropa API:et från en webbläsare, till exempel http://homeassistant.local:8123', // DeepL
-  NETWORK_CORS_WILDCARD: 'Med * kan vilken webbplats som helst som är öppen i en webbläsare i ditt nätverk anropa API:et. Ange istället den exakta adressen.', // DeepL
+  NETWORK_CORS_ORIGIN_HELP:
+    'Webbadressen som används för att anropa API:et från en webbläsare, till exempel http://homeassistant.local:8123', // DeepL
+  NETWORK_CORS_WILDCARD:
+    'Med * kan vilken webbplats som helst som är öppen i en webbläsare i ditt nätverk anropa API:et. Ange istället den exakta adressen.', // DeepL
   NETWORK_ALLOWED_HOSTS: 'Tillåtna värdnamn',
-  NETWORK_ALLOWED_HOSTS_HELP: 'Alternativa namn som enheten kan öppnas med i en webbläsare, till exempel ems-ESP.fritz.box eller ett omvänd proxynamn. Dess IP-adress, värdnamn och värdnamn.local fungerar alltid', // DeepL
+  NETWORK_ALLOWED_HOSTS_HELP:
+    'Alternativa namn som enheten kan öppnas med i en webbläsare, till exempel ems-ESP.fritz.box eller ett omvänd proxynamn. Dess IP-adress, värdnamn och värdnamn.local fungerar alltid', // DeepL
   NOT_ENABLED: 'Inte aktiverat', // DeepL
   MQTT_ERRORS: 'MQTT-fel',
   DISCONNECT_REASON: 'Orsak till frånkoppling', // DeepL
@@ -314,10 +336,12 @@ const sv: Translation = {
   MIN: 'min',
   MAX: 'max',
   BLOCK_NAVIGATE_1: 'Du har osparade ändringar',
-  BLOCK_NAVIGATE_2: 'Om du navigerar till en annan sida kommer dina osparade ändringar att gå förlorade. Är du säker på att du vill lämna denna sida?', // DeepL
+  BLOCK_NAVIGATE_2:
+    'Om du navigerar till en annan sida kommer dina osparade ändringar att gå förlorade. Är du säker på att du vill lämna denna sida?', // DeepL
   UPLOAD_ABORTED: 'Uppladdningen avbröts',
   BLOCK_BUSY_1: 'Arbetet pågår fortfarande', // DeepL
-  BLOCK_BUSY_2: 'Om du lämnar den här sidan nu avbryts processen. Är du säker på att du vill lämna sidan?', // DeepL
+  BLOCK_BUSY_2:
+    'Om du lämnar den här sidan nu avbryts processen. Är du säker på att du vill lämna sidan?', // DeepL
   DISCARD: 'Kasta', // DeepL
   COMMANDS_UPDATED: 'Kommandon uppdaterade',
   V_REQUIRED: 'Obligatoriskt',
@@ -370,7 +394,8 @@ const sv: Translation = {
   DEFAULT_NAME: 'Standardnamn',
   ALWAYS_OFF: 'Alltid av',
   ALWAYS_ON: 'Alltid på',
-  NO_DATA: 'Inga favoriter ännu. Markera dem i {customizations}, eller se alla entiteter i {devices}.', // DeepL
+  NO_DATA:
+    'Inga favoriter ännu. Markera dem i {customizations}, eller se alla entiteter i {devices}.', // DeepL
   STAY: 'Håll dig', // DeepL
   LEAVE: 'Lämna',
   MENU: 'Meny',
@@ -384,20 +409,23 @@ const sv: Translation = {
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} förbrukad', // DeepL
   MAX_BLOCK: '{num} KB max per block', // DeepL
-  MAX_BLOCK_HELP: 'Max block är den största mängd minne som kan allokeras på en gång. Under 40 KB kan webbgränssnittet och MQTT sluta fungera.', // DeepL
+  MAX_BLOCK_HELP:
+    'Max block är den största mängd minne som kan allokeras på en gång. Under 40 KB kan webbgränssnittet och MQTT sluta fungera.', // DeepL
   FLASH_CHIP: 'Flash-chip', // DeepL
   FILE_SYSTEM: 'Filsystem',
   DETAILS: 'Detaljer',
   RECONNECTS: 'Återansluter', // DeepL
   CONNECTS: 'Ansluter', // DeepL
-  ACTIVITY_HELP: 'Några få Rx-fel är normalt. Många Tx-fel innebär oftast att fel Tx-läge har valts för din värmepanna.', // DeepL
+  ACTIVITY_HELP:
+    'Några få Rx-fel är normalt. Många Tx-fel innebär oftast att fel Tx-läge har valts för din värmepanna.', // DeepL
   PAUSE: 'Paus', // DeepL
   RESUME: 'CV', // DeepL
   LOG_PAUSED: 'Pausat, nya rader hålls tillbaka: {num}', // DeepL
   CLEAR: 'Rensa',
   FILTER_LINES: 'Filterrader', // DeepL
   SCHEDULER: 'Schemaläggning',
-  SCHEDULER_HELP_1: 'Automatisera kommandon genom att lägga till schemalagda händelser nedan', // DeepL
+  SCHEDULER_HELP_1:
+    'Automatisera kommandon genom att lägga till schemalagda händelser nedan', // DeepL
   SCHEDULER_HELP_2: 'vid uppstart',
   SCHEDULE: 'Schema', // DeepL
   TIME: 'Tid',
@@ -406,7 +434,8 @@ const sv: Translation = {
   CONDITION: 'Villkor',
   SCHEDULE_UPDATED: 'Schemat har uppdaterats', // DeepL
   CUSTOM_ENTITIES: 'Anpassade enheter', // DeepL
-  ENTITIES_HELP_1: 'Definiera anpassade EMS-entiteter eller dynamiska användarvariabler', // DeepL
+  ENTITIES_HELP_1:
+    'Definiera anpassade EMS-entiteter eller dynamiska användarvariabler', // DeepL
   ENTITIES_UPDATED: 'Uppdaterade entiteter', // DeepL
   WRITEABLE: 'Skrivbar', // DeepL
   SHOWING: 'Visar',
@@ -417,8 +446,10 @@ const sv: Translation = {
   TLS_CHECK_CA: 'CA-certifikat',
   TLS_CHECK_FINGERPRINT: 'Certifikatets fingeravtryck (SHA-1)',
   TLS_CHECK_NONE: 'Inget, inte markerat', // DeepL
-  TLS_NOT_CHECKED: 'Anslutningen är krypterad, men mäklaren kontrolleras inte, vilket innebär att en annan enhet i nätverket skulle kunna utge sig för att vara den.', // DeepL
-  TLS_CA_NEEDS_TIME: 'Kontroll av certifikatdatum kräver korrekt enhetstid - aktivera NTP, eller ställ in tiden manuellt', // DeepL
+  TLS_NOT_CHECKED:
+    'Anslutningen är krypterad, men mäklaren kontrolleras inte, vilket innebär att en annan enhet i nätverket skulle kunna utge sig för att vara den.', // DeepL
+  TLS_CA_NEEDS_TIME:
+    'Kontroll av certifikatdatum kräver korrekt enhetstid - aktivera NTP, eller ställ in tiden manuellt', // DeepL
   ON: 'På',
   OFF: 'Av',
   POLARITY: 'Polaritet',
@@ -457,7 +488,8 @@ const sv: Translation = {
   BYTES: 'Bytes',
   BITMASK: 'Bitmask',
   DUPLICATE: 'Duplikat', // DeepL
-  DASHBOARD_1: 'Alla aktiva EMS-entiteter som är markerade som Favoriter visas nedan, tillsammans med alla anpassade entiteter, scheman och externa sensorer.', // DeepL
+  DASHBOARD_1:
+    'Alla aktiva EMS-entiteter som är markerade som Favoriter visas nedan, tillsammans med alla anpassade entiteter, scheman och externa sensorer.', // DeepL
   NO_GPIO: 'Ingen tillgänglig GPIO hittades', // DeepL
   PLATFORM: 'Plattform',
   RELEASE_TYPE: 'Utgåvetyp', // DeepL
@@ -465,18 +497,24 @@ const sv: Translation = {
   USER_PROFILE: 'Användarprofil',
   ONLINE_HELP: 'onlinehjälp', // DeepL
   UPGRADE_IMPORTANT_MESSAGES: 'Viktiga Uppdateringsmeddelanden', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_2: 'Du uppgraderar till en ny huvudversion. Det rekommenderas att du först gör en säkerhetskopia av systemet. Kontrollera även onlinehjälpen för eventuella avgörande ändringar.', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_3: 'Version 3.10 innehåller säkerhetsändringar som medför bakåtkompatibilitetsproblem. Gör först en säkerhetskopia av systemet: efter uppgraderingen lagras lösenorden i hashform och äldre versioner kan inte läsa dem, så för att återgå till en tidigare version krävs denna säkerhetskopia. Varje API-anrop kräver då en API-nyckel, så integrationer som Home Assistant måste uppdateras. Läs om de bakåtkompatibilitetsproblem som medförs i onlinehjälpen innan du fortsätter.', // DeepL
-  WARNING_SYSTEM_BACKUP: 'Detta skapar en säkerhetskopia av hela din systemkonfiguration och dina inställningar. Lösenord och nycklar utelämnas om du inte anger dem nedan; när säkerhetskopian återställs behålls de lösenord som redan finns på enheten. Kommandon inkluderas alltid och kan innehålla inloggningsuppgifter, så var försiktig med att dela dem. Vill du fortsätta?', // DeepL
-  BACKUP_INCLUDE_SECRETS: 'Inkludera lösenord och nycklar (som behövs för att återställa till en ny enhet)', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_2:
+    'Du uppgraderar till en ny huvudversion. Det rekommenderas att du först gör en säkerhetskopia av systemet. Kontrollera även onlinehjälpen för eventuella avgörande ändringar.', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_3:
+    'Version 3.10 innehåller säkerhetsändringar som medför bakåtkompatibilitetsproblem. Gör först en säkerhetskopia av systemet: efter uppgraderingen lagras lösenorden i hashform och äldre versioner kan inte läsa dem, så för att återgå till en tidigare version krävs denna säkerhetskopia. Varje API-anrop kräver då en API-nyckel, så integrationer som Home Assistant måste uppdateras. Läs om de bakåtkompatibilitetsproblem som medförs i onlinehjälpen innan du fortsätter.', // DeepL
+  WARNING_SYSTEM_BACKUP:
+    'Detta skapar en säkerhetskopia av hela din systemkonfiguration och dina inställningar. Lösenord och nycklar utelämnas om du inte anger dem nedan; när säkerhetskopian återställs behålls de lösenord som redan finns på enheten. Kommandon inkluderas alltid och kan innehålla inloggningsuppgifter, så var försiktig med att dela dem. Vill du fortsätta?', // DeepL
+  BACKUP_INCLUDE_SECRETS:
+    'Inkludera lösenord och nycklar (som behövs för att återställa till en ny enhet)', // DeepL
   TEST_EMAIL_SUCCESSFUL: 'Testmejl skickat', // DeepL
   SYSTEM_NAME: 'Systemnamn',
   COMMANDS: 'Kommandon',
-  COMMANDS_HELP_1: 'Definiera återanvändbara namngivna kommandon nedan. Dessa kan köras från konsolen, via API/MQTT eller refereras till under schemaläggning', // DeepL
+  COMMANDS_HELP_1:
+    'Definiera återanvändbara namngivna kommandon nedan. Dessa kan köras från konsolen, via API/MQTT eller refereras till under schemaläggning', // DeepL
   COMMAND_EXECUTED: 'Kommandon har utförts', // DeepL
   PROFILES: 'Profiler', // DeepL
   PROFILE: 'Profil', // DeepL
-  PROFILES_HELP_1: 'Definiera namngivna paket med inställningar nedan. Schemaläggaren kan tillämpa en profil på en gång; varje steg är ett kommando med ett värde', // DeepL
+  PROFILES_HELP_1:
+    'Definiera namngivna paket med inställningar nedan. Schemaläggaren kan tillämpa en profil på en gång; varje steg är ett kommando med ett värde', // DeepL
   PROFILES_UPDATED: 'Profiler uppdaterade', // DeepL
   PROFILE_EXECUTED: 'Profil utförd', // DeepL
   PROFILE_GUEST: 'Gäster får köra den här profilen', // DeepL
@@ -491,7 +529,8 @@ const sv: Translation = {
   TARGET: 'Mål', // DeepL
   SCHEDULER_NO_PROFILES: 'Lägg först till en profil på sidan Profiler', // DeepL
   ALERTS: 'Alerts', // DeepL
-  ALERTS_HELP_1: 'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
+  ALERTS_HELP_1:
+    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
   ALERTS_UPDATED: 'Alerts Updated', // DeepL
   ALERT_NONE: 'No Alerts Found', // DeepL
   ADD_ALERT: 'Add Alert', // DeepL
@@ -522,15 +561,19 @@ const sv: Translation = {
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
+  SPOT_PRICE_HELP:
+    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
+  SPOT_PRICE_DISCLAIMER:
+    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
   ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
   PRICE_REGION: 'Region', // DeepL
   PRICE_VAT: 'VAT %', // DeepL
   PRICE_MARKUP: 'Markup (per kWh)', // DeepL
   PRICE_PROVIDER: 'Provider', // DeepL
-  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
+  PRICE_PROVIDER_URL:
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
+  PRICE_PROVIDER_FORMAT:
+    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
   PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
   PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
   PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
@@ -550,7 +593,8 @@ const sv: Translation = {
   AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
   SCENARIOS: 'Scenarios', // DeepL
   SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
+  SCENARIOS_HELP:
+    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
   SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
@@ -569,18 +613,22 @@ const sv: Translation = {
   TEST: 'Test', // DeepL
   RUN: 'Kör', // DeepL
   INTERNET_CONNECTION_CHECK: 'Kontrollera tillgängliga versioner online', // DeepL
-  UPLOAD_BACKUP_TEXT: 'Klicka för att välja, eller släpp en säkerhetskopia (.json) här', // DeepL
-  UPLOAD_FIRMWARE_TEXT: 'Klicka för att välja, eller släpp en firmwarefil (.bin/.md5) här', // DeepL
+  UPLOAD_BACKUP_TEXT:
+    'Klicka för att välja, eller släpp en säkerhetskopia (.json) här', // DeepL
+  UPLOAD_FIRMWARE_TEXT:
+    'Klicka för att välja, eller släpp en firmwarefil (.bin/.md5) här', // DeepL
   UPLOAD_MD5_RECEIVED: 'Sammanfattning mottagen, ladda nu upp firmwarefilen (.bin)', // DeepL
   UPLOAD_MD5_MATCHED: 'MD5-matchning, installation av firmware…', // DeepL
-  UPLOAD_NOT_OFFICIAL: 'Detta är inte en officiell version av EMS-ESP. Installera endast firmware som du litar på', // DeepL
+  UPLOAD_NOT_OFFICIAL:
+    'Detta är inte en officiell version av EMS-ESP. Installera endast firmware som du litar på', // DeepL
   UPLOAD_NOT_OFFICIAL_HELP: 'Om officiella och anpassade versioner', // DeepL
   UPLOAD_INSTALL_ANYWAY: 'Installera ändå',
   OFFICIAL_BUILD: 'Officiell Version',
   CUSTOM_BUILD: 'Anpassad Version', // DeepL
   USING_CUSTOM_FIRMWARE: 'Du använder en anpassad firmware', // DeepL
   PASSWORD_CONFIRM_TITLE: 'Ange ditt lösenord igen',
-  PASSWORD_CONFIRM_TEXT: 'För din säkerhet, ange ditt lösenord innan denna ändring. Du kommer inte att bli ombedd att ange det igen på 5 minuter.', // DeepL
+  PASSWORD_CONFIRM_TEXT:
+    'För din säkerhet, ange ditt lösenord innan denna ändring. Du kommer inte att bli ombedd att ange det igen på 5 minuter.', // DeepL
   PASSWORD_CONFIRM_BUTTON: 'Bekräfta',
   PASSWORD_WRONG: 'Felaktigt lösenord', // DeepL
   PASSWORD_NOT_CONFIRMED: 'Avbrutet, lösenordet angavs inte',
@@ -589,7 +637,8 @@ const sv: Translation = {
   RECOVERY_INSTALLED: 'Återställningsfirmware installerad',
   RESTART_INTO_RECOVERY: 'Starta om i återställningsappen',
   RECOVERY_NOT_FOUND: 'Återställningsappen hittades inte online',
-  RECOVERY_START_FAILED: 'Recovery-appen går inte att starta; den kan vara föråldrad eller skadad. Installera först den senaste versionen', // DeepL
+  RECOVERY_START_FAILED:
+    'Recovery-appen går inte att starta; den kan vara föråldrad eller skadad. Installera först den senaste versionen', // DeepL
   PARTITION_START_FAILED: 'Denna firmware kan inte startas, den kan vara skadad', // DeepL
   INSTALLED_VERSIONS: 'Installerade versioner',
   EMSESP_APP: 'EMS-ESP-appen', // DeepL
@@ -610,11 +659,14 @@ const sv: Translation = {
   GET_HELP: 'Få hjälp',
   REPORT_PROBLEM: 'Rapportera ett problem',
   REPORT_STEP_1: 'Ladda ner systeminformationen',
-  REPORT_STEP_1_TEXT: 'version, kretskort, EMS-bussstatus, anslutna enheter och inställningar, utan lösenord', // DeepL
+  REPORT_STEP_1_TEXT:
+    'version, kretskort, EMS-bussstatus, anslutna enheter och inställningar, utan lösenord', // DeepL
   REPORT_STEP_2: 'Spara den senaste loggen',
-  REPORT_STEP_2_TEXT: 'Ställ först in loggnivån på DEBUG om problemet gäller en enhet', // DeepL
+  REPORT_STEP_2_TEXT:
+    'Ställ först in loggnivån på TRACE om problemet gäller en enhet', // DeepL
   REPORT_STEP_3: 'Skapa ett ärende eller ställ en fråga på Discord', // DeepL
-  REPORT_STEP_3_TEXT: 'Bifoga båda filerna, eller klistra in den korta sammanfattningen nedan i chatten', // DeepL
+  REPORT_STEP_3_TEXT:
+    'Bifoga båda filerna, eller klistra in den korta sammanfattningen nedan i chatten', // DeepL
   NEW_ISSUE: 'Nytt ärende',
   SHORT_SUMMARY: 'Kort sammanfattning',
   LICENSE_TEXT: 'Öppen källkod under LGPL-3.0-licensen', // DeepL
@@ -631,7 +683,8 @@ const sv: Translation = {
   BOARD: 'Styrelse', // DeepL
   ADVANCED: 'Avancerat',
   EMS_BUS_DESC: 'Så här kommunicerar EMS-ESP med ditt värmesystem.', // DeepL
-  BOARD_DESC: 'Stiften hämtas från kortprofilen. För att ställa in dem själv, aktivera utvecklarläget och välj Anpassad.', // DeepL
+  BOARD_DESC:
+    'Stiften hämtas från kortprofilen. För att ställa in dem själv, aktivera utvecklarläget och välj Anpassad.', // DeepL
   FORMAT_DESC: 'Hur värdena ser ut i webbgränssnittet och i MQTT/API-payloads.', // DeepL
   BOARD_PINS: 'Pinnar från profilen', // DeepL
   ENABLE_EMAIL: 'Aktivera e-postaviseringar',
@@ -646,7 +699,8 @@ const sv: Translation = {
   CHANNEL: 'Kanal',
   WIFI_OPEN: 'öppen',
   WIFI_SAVED: 'sparat', // DeepL
-  NETWORK_ETHERNET_INFO: 'Ansluten via Ethernet just nu ({ip}). Wi-Fi används endast utan kabel.', // DeepL
+  NETWORK_ETHERNET_INFO:
+    'Ansluten via Ethernet just nu ({ip}). Wi-Fi används endast utan kabel.', // DeepL
   HOSTNAME_ACCESS: 'Värdnamn och åtkomst',
   IP_ADDRESS: 'IP-adress',
   NETWORK_ETH_10MBIT: 'Tvinga 10 Mbit halvduplex', // DeepL
@@ -669,13 +723,18 @@ const sv: Translation = {
   MQTT_BEHAVIOUR: 'Beteende',
   MQTT_TOPICS: 'Ämnen och nyttolaster', // DeepL
   MQTT_DISCOVERY: 'Upptäckt', // DeepL
-  MQTT_INTERVALS_HELP: 'Sekunder mellan publiceringar, 0 = publicera vid varje ändring.',
+  MQTT_INTERVALS_HELP:
+    'Sekunder mellan publiceringar, 0 = publicera vid varje ändring.',
   MQTT_SINGLE_NO_DISCOVERY: 'inte tillgängligt med upptäckt på', // DeepL
-  MQTT_DISCOVERY_NO_SINGLE: 'finns inte tillgängligt med ämnen med ett enda värde på', // DeepL
-  MQTT_DISCOVERY_HELP: 'skapar entiteterna i Home Assistant eller Domoticz automatiskt', // DeepL
-  MQTT_ENTITY_FORMAT_WARN: 'Om du ändrar detta kommer alla entiteter i Home Assistant att byta namn', // DeepL
+  MQTT_DISCOVERY_NO_SINGLE:
+    'finns inte tillgängligt med ämnen med ett enda värde på', // DeepL
+  MQTT_DISCOVERY_HELP:
+    'skapar entiteterna i Home Assistant eller Domoticz automatiskt', // DeepL
+  MQTT_ENTITY_FORMAT_WARN:
+    'Om du ändrar detta kommer alla entiteter i Home Assistant att byta namn', // DeepL
   USERS: 'Användare',
-  USERS_TEXT: 'Administratörer kan ändra allt. Gäster kan titta och utföra kommandon som är markerade för gäster.', // DeepL
+  USERS_TEXT:
+    'Administratörer kan ändra allt. Gäster kan titta och utföra kommandon som är markerade för gäster.', // DeepL
   ADD_USER: 'Lägg till användare',
   EDIT_USER: 'Redigera användare',
   ROLE: 'Roll',
@@ -692,7 +751,8 @@ const sv: Translation = {
   REVOKE: 'Återkalla',
   REVOKE_KEY: 'Återkalla API-nyckel',
   REVOKE_KEY_TEXT: 'Allt som använder ”{name}” slutar fungera omedelbart.', // DeepL
-  MODULES_TEXT: 'Valfria funktioner som är inbyggda i denna firmware. Aktivera eller inaktivera dem här.', // DeepL
+  MODULES_TEXT:
+    'Valfria funktioner som är inbyggda i denna firmware. Aktivera eller inaktivera dem här.', // DeepL
   BY_AUTHOR: 'av {name}',
   LICENSE_KEY: 'Licensnyckel',
   MODULE_ACTIVATED: 'aktiverad',
@@ -702,12 +762,15 @@ const sv: Translation = {
   FW_UPDATES: 'Uppdateringar',
   FW_VERSION_AVAILABLE: '{version} är tillgänglig',
   FW_RELEASE_NOTES: 'Releaseanteckningar', // DeepL
-  FW_UPDATES_OFFLINE: 'Det gick inte att söka efter nya versioner online. EMS-ESP behöver en internetanslutning för detta.', // DeepL
+  FW_UPDATES_OFFLINE:
+    'Det gick inte att söka efter nya versioner online. EMS-ESP behöver en internetanslutning för detta.', // DeepL
   FW_RESTART_RESET: 'Omstart och Återställning',
-  FW_RECOVERY_TEXT: 'Ska du starta om i återställningsappen? Den ansluter till ditt nätverk och startar även en egen åtkomstpunkt, där du kan ladda upp firmware.', // DeepL
+  FW_RECOVERY_TEXT:
+    'Ska du starta om i återställningsappen? Den ansluter till ditt nätverk och startar även en egen åtkomstpunkt, där du kan ladda upp firmware.', // DeepL
   FW_SIZE: 'Storlek',
   FW_INSTALL_DATE: 'Installerad på', // DeepL
-  FW_UPLOAD_FAILED: 'Uppladdningen misslyckades: fel filtyp eller firmware för ett annat kort',
+  FW_UPLOAD_FAILED:
+    'Uppladdningen misslyckades: fel filtyp eller firmware för ett annat kort',
   FILE_TYPE_INVALID: 'Den här filtypen stöds inte, välj en {types}-fil',
   WHO_CAN_RUN: 'Vem kan köra', // DeepL
   CMD_NONE: 'Inga kommandon hittades',
@@ -725,8 +788,10 @@ const sv: Translation = {
   SEARCH_SENSORS: 'Sök på namn, ID eller GPIO', // DeepL
   NO_SENSORS: 'Inga sensorer hittades',
   NO_SENSORS_MATCH: 'Inga sensorer matchar din sökning', // DeepL
-  SENSORS_HELP_1: 'Hantera temperaturgivare och analoga sensorer anslutna till den här enheten', // DeepL
-  TEMP_SENSORS_HELP: 'Hittas automatiskt. Klicka på en Sensor för att byta namn på den eller ställa in en förskjutning', // DeepL
+  SENSORS_HELP_1:
+    'Hantera temperaturgivare och analoga sensorer anslutna till den här enheten', // DeepL
+  TEMP_SENSORS_HELP:
+    'Hittas automatiskt. Klicka på en Sensor för att byta namn på den eller ställa in en förskjutning', // DeepL
   FREE_GPIOS: 'Lediga GPIO-portar', // DeepL
   SYSTEM_SENSOR: 'Systemsensor',
   MASK_FAVORITE: 'Favorit',
@@ -737,7 +802,8 @@ const sv: Translation = {
   FILTER_ALL: 'Alla',
   NUM_SELECTED: 'Valt: {num}', // DeepL
   ALL_SHOWN: 'Alla visas: {num}', // DeepL
-  BULK_HINT: 'Knapparna ändrar de markerade raderna, eller alla rader som visas när ingen är markerad.', // DeepL
+  BULK_HINT:
+    'Knapparna ändrar de markerade raderna, eller alla rader som visas när ingen är markerad.', // DeepL
   CLEAR_SELECTION: 'Tydligt val', // DeepL
   NO_ENTITIES_MATCH: 'Inga entiteter matchar',
   LIMIT_HELP: 'Lämna tomt för det inbyggda gränsvärdet', // DeepL
@@ -745,11 +811,16 @@ const sv: Translation = {
   RENAME_DEVICE: 'Byt Namn på Enheten', // DeepL
   WEEKLY: 'Veckovis',
   EVERY_DAY: 'Varje dag',
+  EVERY_MONTH: 'Varje månad',
+  SCHEDULE_MONTHS: 'Månader',
+  SCHEDULE_MDAY: 'Dag i månaden',
   SCHEDULER_NO_COMMANDS: 'Lägg först till ett kommando på sidan Kommandon',
   DU_SETTINGS: 'EMS-ESP-inställningar',
-  DU_SETTINGS_TEXT: 'Säkerhetskopiering av EMS-ESP-inställningarna: nätverk, MQTT, anpassningar, Schemaläggning, anpassade entiteter och moduler. När du laddar upp en inställnings- eller säkerhetskopieringsfil startas EMS-ESP om.', // DeepL
+  DU_SETTINGS_TEXT:
+    'Säkerhetskopiering av EMS-ESP-inställningarna: nätverk, MQTT, anpassningar, Schemaläggning, anpassade entiteter och moduler. När du laddar upp en inställnings- eller säkerhetskopieringsfil startas EMS-ESP om.', // DeepL
   HB_TITLE: 'Värmeinställningar',
-  HB_TEXT: 'Sparar de aktuella värdena för din värmepanna, termostat och andra EMS-enheter, så att du kan återställa dem senare, till exempel efter att du bytt ut en enhet. Skrivskyddade entiteter och kommandon ändras aldrig vid en återställning.', // DeepL
+  HB_TEXT:
+    'Sparar de aktuella värdena för din värmepanna, termostat och andra EMS-enheter, så att du kan återställa dem senare, till exempel efter att du bytt ut en enhet. Skrivskyddade entiteter och kommandon ändras aldrig vid en återställning.', // DeepL
   HB_BACKUP: 'Säkerhetskopiera Värmeinställningarna', // DeepL
   HB_RESTORE: 'Återställ värmeinställningar',
   DATA_EXPORT: 'Dataexport',
@@ -758,15 +829,20 @@ const sv: Translation = {
   HB_NOTHING: 'inget att säkerhetskopiera',
   FILE_NAME: 'Filnamn',
   HB_NOTE: 'Anmärkning (valfritt, visas igen när du återställer)', // DeepL
-  HB_INCOMPLETE: 'Värden som ännu inte har lästs av från bussen utelämnas. Vänta några minuter efter en omstart för att få en fullständig säkerhetskopia.', // DeepL
-  HB_RESTORE_TEXT: 'Välj en säkerhetskopia för värmeinställningarna. Ingenting skrivs förrän du har granskat ändringarna och bekräftat dem.', // DeepL
-  HB_DROP: 'Klicka för att välja, eller släpp en reservfil för uppvärmningen (.json) här', // DeepL
+  HB_INCOMPLETE:
+    'Värden som ännu inte har lästs av från bussen utelämnas. Vänta några minuter efter en omstart för att få en fullständig säkerhetskopia.', // DeepL
+  HB_RESTORE_TEXT:
+    'Välj en säkerhetskopia för värmeinställningarna. Ingenting skrivs förrän du har granskat ändringarna och bekräftat dem.', // DeepL
+  HB_DROP:
+    'Klicka för att välja, eller släpp en reservfil för uppvärmningen (.json) här', // DeepL
   HB_INVALID: 'Detta är inte en säkerhetskopia av värmeinställningarna', // DeepL
   HB_OTHER_FILE: 'Välj en annan fil',
   HB_SAME_DEVICE: 'samma enhet',
   HB_NOT_CONNECTED: 'inte ansluten',
-  HB_OTHER_DEVICE: 'annan enhet (produkt-ID {backup} i reservsystemet, {now} ansluten), hoppades över', // DeepL
-  HB_UNIT_MISMATCH: 'Denna säkerhetskopia innehåller temperaturer i {unit}. Ändra temperaturenheten i applikationsinställningarna innan du återställer den.', // DeepL
+  HB_OTHER_DEVICE:
+    'annan enhet (produkt-ID {backup} i reservsystemet, {now} ansluten), hoppades över', // DeepL
+  HB_UNIT_MISMATCH:
+    'Denna säkerhetskopia innehåller temperaturer i {unit}. Ändra temperaturenheten i applikationsinställningarna innan du återställer den.', // DeepL
   HB_CHANGED: 'Ändrat', // DeepL
   ALL: 'Alla',
   HB_NOW: 'Nu',
@@ -777,9 +853,11 @@ const sv: Translation = {
   HB_RESTORE_NUM: 'Återställ {num} {{värde|värden}}',
   RESTORE: 'Återställ',
   HB_CONFIRM: 'Skriva {num} {{värde|värden}} från {file} till EMS-enheterna?',
-  HB_CONFIRM_TEXT: 'Värdena skickas ett i taget. Om en enhet avvisar ett värde skickas resten ändå.', // DeepL
+  HB_CONFIRM_TEXT:
+    'Värdena skickas ett i taget. Om en enhet avvisar ett värde skickas resten ändå.', // DeepL
   HB_DONE: '{num} {{värde skrivet|värden skrivna}}',
-  HB_DONE_FAILED: '{num} misslyckades. Enheterna accepterar ofta inte värden på installatörsnivå; detaljerna finns i systemloggen.', // DeepL
+  HB_DONE_FAILED:
+    '{num} misslyckades. Enheterna accepterar ofta inte värden på installatörsnivå; detaljerna finns i systemloggen.', // DeepL
   HB_NO_CHANGES: 'Inget skiljer sig från säkerhetskopian',
   HB_DIFFERENT_DEVICE: 'olika enheter', // DeepL
   SELECT_ALL: 'Markera allt', // DeepL
@@ -801,7 +879,8 @@ const sv: Translation = {
   PARTITION: 'Avsnitt', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Hem', // draft, please review
-  SYS_HOME_HELP: 'En snabb översikt - dra korttitlar för att ändra ordning. Allt annat finns i menyn.', // draft, please review
+  SYS_HOME_HELP:
+    'En snabb översikt - dra korttitlar för att ändra ordning. Allt annat finns i menyn.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Dra för att ändra ordning', // draft, please review
   SYS_TILE_COLLAPSE: 'Fäll ihop', // draft, please review
   SYS_TILE_EXPAND: 'Fäll ut', // draft, please review
@@ -811,23 +890,27 @@ const sv: Translation = {
   SYS_CONFIRM_CHANGE: 'Ändring', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Fråga inte igen i den här webbläsaren', // draft, please review
   SYS_CONFIRM_SEND: 'Skicka', // draft, please review
-  SYS_CONFIRM_HELP: 'Knappar på Hem frågar innan de ändrar ditt värmesystem. Om du har stängt av det kan du slå på det igen här.', // draft, please review
+  SYS_CONFIRM_HELP:
+    'Knappar på Hem frågar innan de ändrar ditt värmesystem. Om du har stängt av det kan du slå på det igen här.', // draft, please review
   SYS_CONFIRM_RESET: 'Fråga igen före ändringar', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Redigera layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Klar', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'På Dashboard-startsidan, tryck Redigera layout och använd pilarna för att ändra ordning (eller dra en titel på dator). Favoriter visas också i sitt kort. Sparras bara i den här webbläsaren.', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP:
+    'På Dashboard-startsidan, tryck Redigera layout och använd pilarna för att ändra ordning (eller dra en titel på dator). Favoriter visas också i sitt kort. Sparras bara i den här webbläsaren.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Återställ kortordning', // draft, please review
   SYS_DASHBOARD_HIDE_CARD: 'Dölj kort', // draft, please review
   SYS_DASHBOARD_SHOW_CARD: 'Visa kort', // draft, please review
-  SYS_SENSORS_HELP: 'Sensorerna som är anslutna till gatewayen. Öppna Sensorer i huvudmenyn för att ändra dem.', // draft, please review
+  SYS_SENSORS_HELP:
+    'Sensorerna som är anslutna till gatewayen. Öppna Sensorer i huvudmenyn för att ändra dem.', // draft, please review
   SYS_MENU: 'Systemmeny', // draft, please review
   SYS_MENU_HELP: 'Alla värden för {name} i din anläggning.', // draft, please review
   SYS_SEARCH_HELP: 'Matchande värden från alla enheter.', // draft, please review
-  SYS_FAV_HELP: 'Dina viktigaste enhetsentiteter. Använd stjärnan vid ett värde för att ändra listan.', // draft, please review
+  SYS_FAV_HELP:
+    'Dina viktigaste enhetsentiteter. Använd stjärnan vid ett värde för att ändra listan.', // draft, please review
   SYS_FAV_NONE: 'Inga favoriter ännu. Markera värden med stjärnan.', // draft, please review
   SYS_FAV_REMOVED: 'Borttagen från favoriter', // draft, please review
   SYS_GROUP_HEATING: 'Värme', // draft, please review
-  SYS_GROUP_PLANT: 'Anläggning', // draft, please review
+  SYS_GROUP_PLANT: 'Utrustning', // draft, please review
   SYS_GROUP_OVERVIEW: 'Översikt', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Visa bara under alla värden', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Visa i den väsentliga vyn',
@@ -846,13 +929,16 @@ const sv: Translation = {
   SYS_ENERGY_TAB_HEATING: 'Uppvärmning', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Ladda ner historik (CSV)', // draft, please review
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Inget att ladda ner ännu. Den första dagen sparas vid midnatt.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Dölj dag', // draft, please review
-  SYS_ENERGY_HIDE_DAY_TEXT: 'Dölja {0} i historiken? För en topp från en nollställd eller ändrad räknare. Tryck på dagen igen för att visa den.', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT:
+    'Dölja {0} i historiken? För en topp från en nollställd eller ändrad räknare. Tryck på dagen igen för att visa den.', // draft, please review
   SYS_ENERGY_SHOW_DAY: 'Visa dag', // draft, please review
   SYS_ENERGY_SHOW_DAY_TEXT: 'Visa {0} i historiken igen?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Dold', // draft, please review
   SYS_ENERGY_DELETE: 'Radera energihistorik', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Detta raderar {0} dagar och {1} månader energihistorik från gatewayen och kan inte ångras. Ladda först ner värdena som en CSV-fil om du vill spara dem. Den kan inte laddas upp igen.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT:
+    'Detta raderar {0} dagar och {1} månader energihistorik från gatewayen och kan inte ångras. Ladda först ner värdena som en CSV-fil om du vill spara dem. Den kan inte laddas upp igen.', // draft, please review
   SYS_ENERGY_DELETED: 'Energihistorik raderad', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Eltillskott', // draft, please review
@@ -860,13 +946,15 @@ const sv: Translation = {
   SYS_ENERGY_SOLAR: 'Sol', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Tillförd värme', // draft, please review
-  SYS_ENERGY_CUMULATIVE: 'Värdena är kumulativa sedan idrifttagning eller en återställning av regleringen.', // draft, please review
+  SYS_ENERGY_CUMULATIVE:
+    'Värdena är kumulativa sedan idrifttagning eller en återställning av regleringen.', // draft, please review
   SYS_ENERGY_HISTORY: 'Historik', // draft, please review
   SYS_ENERGY_HISTORY_DAY: 'Dag', // draft, please review
   SYS_ENERGY_HISTORY_MONTH: 'Månad', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'År', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Idag', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Historiken startar när klockan är inställd och de första energimätarna har rapporterats.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY:
+    'Historiken startar när klockan är inställd och de första energimätarna har rapporterats.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagars COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Period-COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Värmepump', // draft, please review
@@ -881,6 +969,7 @@ const sv: Translation = {
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Tidsprogram', // draft, please review
+  SYS_SCHEDULE_UNUSED: 'används inte i manuellt läge', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tryck för att ladda', // draft, please review
   SYS_SCHEDULE_HINT: 'Tryck på en dag för att visa eller ändra bryttider.', // draft, please review
   SYS_SCHEDULE_INVALID: 'Kontrollera tider: unika 15-minuterssteg.', // draft, please review
@@ -916,7 +1005,8 @@ const sv: Translation = {
   SYS_HUMIDITY: 'Luftfuktighet', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Inga aktiva fel', // draft, please review
   SYS_FAULT_RESET: 'Återställ fel', // draft, please review
-  SYS_FAULT_RESET_SENT: 'Återställning skickad. Om orsaken finns kvar kommer felet tillbaka.', // draft, please review
+  SYS_FAULT_RESET_SENT:
+    'Återställning skickad. Om orsaken finns kvar kommer felet tillbaka.', // draft, please review
   SYS_ACTIVE_FAULT: 'Aktivt fel: {code}', // draft, please review
   SYS_AWAY: 'Borta och helgdagar', // draft, please review
   SYS_AWAY_SET: 'Jag är borta', // draft, please review
@@ -928,7 +1018,8 @@ const sv: Translation = {
   SYS_AWAY_FROM: 'Från', // draft, please review
   SYS_AWAY_TO: 'Till', // draft, please review
   SYS_AWAY_CLEAR: 'Rensa', // draft, please review
-  SYS_AWAY_HINT: 'Välj start- och slutdatum. Termostaten sparar dem som en semesterperiod.', // draft, please review
+  SYS_AWAY_HINT:
+    'Välj start- och slutdatum. Termostaten sparar dem som en semesterperiod.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Slutdatum måste vara samma dag som startdatum eller senare.', // draft, please review
   SYS_VACATION: 'Semester', // draft, please review
   SYS_VACATION_N: 'Semester {0}', // draft, please review
@@ -961,26 +1052,36 @@ const sv: Translation = {
   SYS_FAULT_FALLBACK: 'Inte översatt ännu: det här är texten på originalspråket.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'Ingen förklaring finns för den här enheten.', // draft, please review
   SYS_FAULT_SEARCH: 'Slå upp felkod', // draft, please review
-  SYS_FAULT_SEARCH_HINT: 'Ange koden och tilläggskoden från displayen, t.ex. H08, 6A 227 eller 1018.', // draft, please review
+  SYS_FAULT_SEARCH_HINT:
+    'Ange koden och tilläggskoden från displayen, t.ex. H08, 6A 227 eller 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · version {2} · {3} poster', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Inga förklaringar installerade för {0}-felkoder. Installera paketet på sidan Ladda ner/Ladda upp; det lagras på gatewayen och finns i alla webbläsare.', // draft, please review
+  SYS_FAULT_PACK_MISSING:
+    'Inga förklaringar installerade för {0}-felkoder. Installera paketet på sidan Ladda ner/Ladda upp; det lagras på gatewayen och finns i alla webbläsare.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Förklaring inte installerad', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Ta bort', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Nedladdningen misslyckades: {0}', // draft, please review
-  SYS_FAULT_PACK_DISCLAIMER: 'Förklaringarna kommer från paketet och lämnas utan garanti för att de är korrekta eller fullständiga. Användning sker på egen risk; följ produktens dokumentation.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Ladda ner paketet för din tillverkare och ditt språk och installera det sedan på sidan Ladda ner/Ladda upp.', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER:
+    'Förklaringarna kommer från paketet och lämnas utan garanti för att de är korrekta eller fullständiga. Användning sker på egen risk; följ produktens dokumentation.', // draft, please review
+  SYS_FAULT_PACK_HELP:
+    'Ladda ner paketet för din tillverkare och ditt språk och installera det sedan på sidan Ladda ner/Ladda upp.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Lista över paket', // draft, please review
   SYS_FAULT_PACK_FILE: 'Gå till Ladda ner/Ladda upp', // draft, please review
   SYS_FAULT_PACK_INSTALLED: 'Felkodspaket installerat.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_HINT: 'Förklaringar till en tillverkares felkoder: vad en kod betyder, möjlig orsak och vad som ska göras. Ett paket (.json) lagras på gatewayen utan omstart.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_TEXT: 'Klicka för att välja eller släpp ett felkodspaket (.json) här', // draft, please review
-  SYS_FAULT_PACK_NO_DEVICE: 'Det här systemet har ingen {0}-enhet, så paketet installerades inte. Ett paket används bara för enheter av sitt märke.', // draft, please review
-  SYS_FAULT_PACK_NO_BRAND: 'Paketet installerades inte: enheter utan märke (till exempel {0}) kan inte använda det. Ange märket under Anpassningar (välj enheten, sedan Byt namn) och installera paketet igen.', // draft, please review
-  SYS_FAULT_NO_BRAND: 'Den här enheten anger inget märke, så dess felkoder kan inte förklaras. Ange märket under Anpassningar: välj enheten, sedan Byt namn.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT:
+    'Förklaringar till en tillverkares felkoder: vad en kod betyder, möjlig orsak och vad som ska göras. Ett paket (.json) lagras på gatewayen utan omstart.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT:
+    'Klicka för att välja eller släpp ett felkodspaket (.json) här', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE:
+    'Det här systemet har ingen {0}-enhet, så paketet installerades inte. Ett paket används bara för enheter av sitt märke.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND:
+    'Paketet installerades inte: enheter utan märke (till exempel {0}) kan inte använda det. Ange märket under Anpassningar (välj enheten, sedan Byt namn) och installera paketet igen.', // draft, please review
+  SYS_FAULT_NO_BRAND:
+    'Den här enheten anger inget märke, så dess felkoder kan inte förklaras. Ange märket under Anpassningar: välj enheten, sedan Byt namn.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Öppna Anpassningar', // draft, please review
   CZ_NO_BRAND: 'inget märke', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Felkodspaket', // draft, please review
-  SYS_FAULT_PACK_UNSUPPORTED: 'Den här gatewayen kan inte spara felkodspaket. Den behöver nyare firmware och minst 16 MB flash.', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED:
+    'Den här gatewayen kan inte spara felkodspaket. Den behöver nyare firmware och minst 16 MB flash.', // draft, please review
   SYS_FAULT_NONE: 'Inget lagrat fel.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'tills nu', // draft, please review
   SYS_SEV_INFO: 'Driftmeddelande', // draft, please review

@@ -30,6 +30,8 @@ uint8_t  Roomctrl::sendtype_[HCS]     = {SendType::TEMP, SendType::TEMP, SendTyp
 uint8_t  Roomctrl::type_[HCS]         = {RemoteType::NONE, RemoteType::NONE, RemoteType::NONE, RemoteType::NONE};
 uint32_t Roomctrl::timeout_           = 0;
 
+std::atomic<uint8_t> Roomctrl::timeouts_{0};
+
 /**
   * set the temperature,
   */
@@ -116,6 +118,7 @@ void Roomctrl::send(uint8_t addr) {
         remotetemp_[hc] = EMS_VALUE_INT16_NOTSET;
         switch_off_[hc] = true;
         sendtype_[hc]   = SendType::TEMP;
+        timeouts_.fetch_or(1 << hc);
         EMSESP::logger().warning("remotetemp timeout hc%d, stop sending roomtemperature to thermostat", hc);
     }
 

@@ -137,6 +137,21 @@ const char * EMSdevice::brand_to_cstr() const {
     }
 }
 
+// Most devices other than the boiler don't report a brand, so show the boiler's for them.
+// Only for display: brand_to_cstr() stays the device's own brand for the API, fault code packs and Customizations.
+const char * EMSdevice::shown_brand_cstr() const {
+    const char * own = brand_to_cstr();
+    if (*own || device_type_ == DeviceType::BOILER || device_type_ == DeviceType::CUSTOM) {
+        return own;
+    }
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice && emsdevice->device_type() == DeviceType::BOILER && *emsdevice->brand_to_cstr()) {
+            return emsdevice->brand_to_cstr();
+        }
+    }
+    return own;
+}
+
 // returns the short name of the device, used in MQTT and console commands, all lowercase, no translated
 const char * EMSdevice::device_type_2_device_name(const uint8_t device_type) {
     switch (device_type) {
@@ -381,11 +396,12 @@ std::string EMSdevice::to_string() {
         return name() + " (DeviceID:" + Helpers::hextoa(device_id_) + ")";
     }
 
-    if (brand_ == Brand::NO_BRAND && custom_brand().empty()) {
+    const char * brand = shown_brand_cstr();
+    if (!*brand) {
         return name() + " (DeviceID:" + Helpers::hextoa(device_id_) + ", ProductID:" + Helpers::itoa(product_id_) + ", Version:" + version_ + ")";
     }
 
-    return brand_to_char() + " " + name() + " (DeviceID:" + Helpers::hextoa(device_id_) + ", ProductID:" + Helpers::itoa(product_id_) + ", Version:" + version_
+    return std::string(brand) + " " + name() + " (DeviceID:" + Helpers::hextoa(device_id_) + ", ProductID:" + Helpers::itoa(product_id_) + ", Version:" + version_
            + ")";
 }
 
@@ -398,11 +414,12 @@ std::string EMSdevice::to_string_version() {
 // returns out brand + device name
 // translated
 std::string EMSdevice::to_string_short() {
-    if (brand_ == Brand::NO_BRAND && custom_brand().empty()) {
+    const char * brand = shown_brand_cstr();
+    if (!*brand) {
         return std::string(device_type_2_device_name_translated()) + ": " + name();
     }
 
-    return std::string(device_type_2_device_name_translated()) + ": " + brand_to_char() + " " + name();
+    return std::string(device_type_2_device_name_translated()) + ": " + brand + " " + name();
 }
 
 // for each telegram that has the fetch value set (true) do a read request

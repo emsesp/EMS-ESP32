@@ -43,44 +43,49 @@
 .sch-cmd {
   font-size: 12px;
 }
+.sch-when .sch-date {
+  flex-shrink: 1;
+  white-space: normal;
+  font-size: 12px;
+}
 
-.sch-days-edit {
-  gap: 8px;
+/* weekday and month strips in the dialog: equal cells, several can be on */
+.sch-seg-head {
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
 }
-.sch-pills {
-  gap: 4px;
-  flex-wrap: wrap;
-}
-.chip.sch-pill {
-  min-width: 38px;
-  min-height: 32px;
-  padding: 0 6px;
-}
-.chip.sch-pill:not(.on) {
+.sch-seg-head .seg-label {
+  font-size: 12px;
   color: var(--text-2);
 }
-.field.invalid .chip.sch-pill {
-  border-color: var(--error);
+.sch-seg .toggle-group {
+  display: grid;
+  width: 100%;
 }
-@media (pointer: coarse) {
-  .chip.sch-pill {
-    min-width: var(--touch);
-    min-height: var(--touch);
-  }
+.sch-seg-7 .toggle-group {
+  grid-template-columns: repeat(7, 1fr);
+}
+.sch-seg-6 .toggle-group {
+  grid-template-columns: repeat(6, 1fr);
+}
+.sch-seg-6 + .sch-seg-6 {
+  margin-top: 4px;
+}
+.sch-seg .toggle-group button {
+  min-height: 34px;
+  padding: 5px 2px;
+}
+.sch-seg .toggle-group button.on {
+  background: var(--primary-tint-2);
+  font-weight: 600;
+}
+.field.invalid .sch-seg .toggle-group {
+  border-color: var(--error);
 }
 
 /* phone cards: name and switch on the title line */
 @media (max-width: 599px) {
-  .sch-pills {
-    flex: 1 1 100%;
-    flex-wrap: nowrap;
-    gap: 3px;
-  }
-  .chip.sch-pill {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0;
-  }
   .sch-tbl.stack tbody tr {
     display: flex;
     flex-wrap: wrap;

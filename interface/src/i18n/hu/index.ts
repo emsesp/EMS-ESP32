@@ -71,7 +71,8 @@ const hu: Translation = {
   EDIT: 'Szerkesztés',
   TEMP_SENSORS: 'Hőmérséklet-szenzorok',
   WRITE_CMD_SENT: 'Parancs elküldve', // DeepL
-  EMS_BUS_WARNING: 'Az EMS-busz kapcsolata megszakadt. Ha ez a figyelmeztetés néhány másodperc elteltével is fennáll, kérjük, ellenőrizze a beállításokat és a kártya profilját.', // DeepL
+  EMS_BUS_WARNING:
+    'Az EMS-busz kapcsolata megszakadt. Ha ez a figyelmeztetés néhány másodperc elteltével is fennáll, kérjük, ellenőrizze a beállításokat és a kártya profilját.', // DeepL
   CONNECTED: 'Csatlakoztatva', // DeepL
   TX_ISSUES: 'Adási problémák – ellenőrizze az adási módot', // DeepL
   DISCONNECTED: 'Nincs kapcsolat', // DeepL
@@ -114,10 +115,13 @@ const hu: Translation = {
   ENABLE_TELNET: 'Telnet-konzol engedélyezése', // DeepL
   ENABLE_ANALOG: 'Analóg szenzorok engedélyezése',
   CONVERT_FAHRENHEIT: 'A hőmérsékleti értékeket alakítsa át Fahrenheit-re', // DeepL
-  READONLY: 'Olvasási mód engedélyezése (minden kimenő EMS Tx írási parancsot blokkol)', // DeepL
-  WRITE_PROTECTION: 'Védje az EMS-eszközöket az ismételt és gyakori írási műveletektől', // DeepL
+  READONLY:
+    'Olvasási mód engedélyezése (minden kimenő EMS Tx írási parancsot blokkol)', // DeepL
+  WRITE_PROTECTION:
+    'Védje az EMS-eszközöket az ismételt és gyakori írási műveletektől', // DeepL
   WRITE_LIMIT: 'Maximális írási műveletek száma percenként (0 = nincs korlát)', // DeepL
-  WRITE_LIMIT_REFUSE: 'A korlátot meghaladó szövegek elutasítása (ellenkező esetben csak figyelmeztetés kerül naplózásra)', // DeepL
+  WRITE_LIMIT_REFUSE:
+    'A korlátot meghaladó szövegek elutasítása (ellenkező esetben csak figyelmeztetés kerül naplózásra)', // DeepL
   UNDERCLOCK_CPU: 'A CPU sebességének csökkentése', // DeepL
   REMOTE_TIMEOUT: 'Távoli időkorlát', // DeepL
   REMOTE_TIMEOUT_EN: 'A távvezérlés letiltása hiányzó szobahőmérséklet esetén', // DeepL
@@ -141,13 +145,16 @@ const hu: Translation = {
   MINUTES: 'percek', // DeepL
   HOURS: 'órák', // DeepL
   RESTART: 'Újraindítás',
-  RESTART_TEXT: 'A rendszerbeállítások módosításainak érvénybe lépéséhez az EMS-ESP-t újra kell indítani.', // DeepL
+  RESTART_TEXT:
+    'A rendszerbeállítások módosításainak érvénybe lépéséhez az EMS-ESP-t újra kell indítani.', // DeepL
   RESTART_CONFIRM: 'Biztosan újra szeretné indítani az EMS-ESP-t?', // DeepL
   COMMAND: 'Parancsok', // DeepL
   CUSTOMIZATIONS_RESTART: 'Minden egyedi beállítást eltávolítottunk. Újraindítás…', // DeepL
-  CUSTOMIZATIONS_FULL: 'A kiválasztott entitások száma meghaladta a korlátot. Kérjük, többszörös lépésekben mentse el őket!', // DeepL
+  CUSTOMIZATIONS_FULL:
+    'A kiválasztott entitások száma meghaladta a korlátot. Kérjük, többszörös lépésekben mentse el őket!', // DeepL
   CUSTOMIZATIONS_SAVED: 'Egyedi beállítások frissítve', // DeepL
-  CUSTOMIZATIONS_HELP_1: 'Válasszon ki egy eszközt, és testreszabja az entitások beállításait', // DeepL
+  CUSTOMIZATIONS_HELP_1:
+    'Válasszon ki egy eszközt, és testreszabja az entitások beállításait', // DeepL
   CUSTOMIZATIONS_HELP_2: 'kedvencnek jelölés', // DeepL
   CUSTOMIZATIONS_HELP_3: 'írási művelet letiltása', // DeepL
   CUSTOMIZATIONS_HELP_4: 'kizárás a MQTT-ből és az API-ból', // DeepL
@@ -160,11 +167,15 @@ const hu: Translation = {
   NAME: 'Név',
   CUSTOMIZATIONS_RESET: 'Biztosan el akarja távolítani az összes egyedi beállítást?', // DeepL
   SYSTEM_INFORMATION: 'Rendszerinformációk',
-  HELP_INFORMATION_1: 'Látogasson el az online wikire, ahol megtalálja az EMS-ESP beállításához szükséges utasításokat.', // DeepL
-  HELP_INFORMATION_2: 'Ha élő közösségi csevegésben szeretnél részt venni, csatlakozz a Discord-szerverünkhöz', // DeepL
+  HELP_INFORMATION_1:
+    'Látogasson el az online wikire, ahol megtalálja az EMS-ESP beállításához szükséges utasításokat.', // DeepL
+  HELP_INFORMATION_2:
+    'Ha élő közösségi csevegésben szeretnél részt venni, csatlakozz a Discord-szerverünkhöz', // DeepL
   HELP_INFORMATION_3: 'Funkció igénylése vagy hiba jelentése', // DeepL
-  HELP_INFORMATION_4: 'Probléma bejelentésekor adja meg a rendszer adatait a gyorsabb válasz érdekében', // DeepL
-  HELP_INFORMATION_5: 'Az EMS-ESP-t önkéntesek fejlesztik. Egy borravaló a Ko-fi-n segít a projekt folytatásában',
+  HELP_INFORMATION_4:
+    'Probléma bejelentésekor adja meg a rendszer adatait a gyorsabb válasz érdekében', // DeepL
+  HELP_INFORMATION_5:
+    'Az EMS-ESP-t önkéntesek fejlesztik. Egy borravaló a Ko-fi-n segít a projekt folytatásában',
   UPLOAD: 'Feltöltés',
   DOWNLOAD: 'Letöltés',
   INSTALL: 'Telepítés',
@@ -177,19 +188,23 @@ const hu: Translation = {
   DOWNLOAD_UPLOAD: 'Letöltés/Feltöltés',
   CLOSE: 'Bezárás',
   COMMAND_GUEST: 'A vendégek futtathatják ezt a parancsot', // DeepL
-  TOKENS_RESET: 'Ez a frissítés az hozzáférési tokeneket egy új eszközkulccsal írja alá, így a meglévő API-hozzáférési tokenek már nem működnek. Hozzon létre egy API-kulcsot minden olyan integrációhoz, amely az API-t használja (például a Home Assistant), és azt használja a régi token helyett.', // DeepL
+  TOKENS_RESET:
+    'Ez a frissítés az hozzáférési tokeneket egy új eszközkulccsal írja alá, így a meglévő API-hozzáférési tokenek már nem működnek. Hozzon létre egy API-kulcsot minden olyan integrációhoz, amely az API-t használja (például a Home Assistant), és azt használja a régi token helyett.', // DeepL
   API_KEYS: 'API-kulcsok',
-  API_KEYS_TEXT: 'Az API-kulcsok lehetővé teszik, hogy olyan integrációk, mint a Home Assistant és a szkriptek, használhassák az API-t. A kulcsot az „Authorization: Bearer <KULCS>” fejlécben kell elküldeni. Az olvasási kulcsok értékeket olvashatnak és olyan parancsokat futtathatnak, amelyeket a vendégek is futtathatnak, míg az olvasási és írási kulcsok mindent megtehetnek, amit egy rendszergazda az API-n keresztül megtehet.', // DeepL
+  API_KEYS_TEXT:
+    'Az API-kulcsok lehetővé teszik, hogy olyan integrációk, mint a Home Assistant és a szkriptek, használhassák az API-t. A kulcsot az „Authorization: Bearer <KULCS>” fejlécben kell elküldeni. Az olvasási kulcsok értékeket olvashatnak és olyan parancsokat futtathatnak, amelyeket a vendégek is futtathatnak, míg az olvasási és írási kulcsok mindent megtehetnek, amit egy rendszergazda az API-n keresztül megtehet.', // DeepL
   API_KEY_ACCESS: 'Hozzáférés',
   API_KEY_READ: 'Olvasás',
   API_KEY_READ_WRITE: 'Olvasás és Írás', // DeepL
-  API_KEY_SHOW_ONCE: 'Másolja ki most ezt a kulcsot, és őrizze meg biztonságos helyen. Ezután már nem jelenik meg újra.', // DeepL
+  API_KEY_SHOW_ONCE:
+    'Másolja ki most ezt a kulcsot, és őrizze meg biztonságos helyen. Ezután már nem jelenik meg újra.', // DeepL
   CREATED: 'Létrehozva',
   COPY: 'Szöveg', // DeepL
   COPIED: 'Másolva',
   USE: 'Használja', // DeepL
   FACTORY_RESET: 'Gyári Beállítások', // DeepL
-  SYSTEM_FACTORY_TEXT_DIALOG: 'Biztosan vissza szeretné állítani az EMS-ESP-t a gyári alapbeállításokra?', // DeepL
+  SYSTEM_FACTORY_TEXT_DIALOG:
+    'Biztosan vissza szeretné állítani az EMS-ESP-t a gyári alapbeállításokra?', // DeepL
   STABLE: 'Stabil',
   DEVELOPMENT: 'Fejlesztés', // DeepL
   UPTIME: 'A rendszer rendelkezésre állási ideje', // DeepL
@@ -220,21 +235,31 @@ const hu: Translation = {
   MANAGE_USERS: 'Felhasználók kezelése',
   USER_WARNING: 'Legalább egy rendszergazdai felhasználót kell beállítania', // DeepL
   ADD: 'Hozzáadás',
-  TELNET_ENABLED: 'A Telnet-konzol engedélyezve van. A Telnet nem titkosított, ezért ha nem használja, kapcsolja ki az Alkalmazásbeállítások menüben.', // DeepL
-  TOO_MANY_LOGINS: 'Túl sok sikertelen bejelentkezési kísérlet történt, próbálja meg újra néhány perc múlva', // DeepL
+  TELNET_ENABLED:
+    'A Telnet-konzol engedélyezve van. A Telnet nem titkosított, ezért ha nem használja, kapcsolja ki az Alkalmazásbeállítások menüben.', // DeepL
+  TOO_MANY_LOGINS:
+    'Túl sok sikertelen bejelentkezési kísérlet történt, próbálja meg újra néhány perc múlva', // DeepL
   PASSWORD_KEEP: 'Hagyja üresen, ha meg kívánja tartani a jelenlegi jelszót', // DeepL
   SETUP_TITLE: 'Állítsa be a jelszavait',
-  SETUP_TEXT: 'Ez az eszköz még mindig a gyári jelszavakat használja. Mielőtt továbbmenne, állítsa be a saját jelszavát.', // DeepL
+  SETUP_TEXT:
+    'Ez az eszköz még mindig a gyári jelszavakat használja. Mielőtt továbbmenne, állítsa be a saját jelszavát.', // DeepL
   SETUP_ADMIN_PASSWORD: '{name} új jelszava', // DeepL
   SETUP_AP_PASSWORD: 'Új hozzáférési pont jelszava', // DeepL
-  SETUP_AP_REQUIRED: 'Még nincs beállítva Wi-Fi-hálózat, ezért az hozzáférési ponton keresztül lehet belépni. 8–63 karakter, az hozzáférési pont következő indításakor kerül felhasználásra.', // DeepL
-  SETUP_AP_OPTIONAL: 'Ajánlott. 8–63 karakter, a hozzáférési pont következő indításakor lép érvénybe. Ha üresen hagyja, a jelenlegi beállítás marad érvényben.', // DeepL
-  SETUP_AP_DEFAULT: 'A hozzáférési pont még mindig a gyári jelszót használja. Állítsa be a sajátját a Hozzáférési pont beállításaiban.', // DeepL
-  SETUP_VIEW_USER: 'Opcionális: hozzon létre egy csak olvasási jogosultsággal rendelkező vendégfelhasználót.', // DeepL
-  NETWORK_CORS_ORIGIN_HELP: 'A böngészőből az API-t meghívó webcím, például http://homeassistant.local:8123', // DeepL
-  NETWORK_CORS_WILDCARD: 'A * jel használatával a hálózatodon lévő bármely, böngészőben megnyitott weboldal meghívhatja az API-t. Ehelyett inkább állítsd be a pontos címet.', // DeepL
+  SETUP_AP_REQUIRED:
+    'Még nincs beállítva Wi-Fi-hálózat, ezért az hozzáférési ponton keresztül lehet belépni. 8–63 karakter, az hozzáférési pont következő indításakor kerül felhasználásra.', // DeepL
+  SETUP_AP_OPTIONAL:
+    'Ajánlott. 8–63 karakter, a hozzáférési pont következő indításakor lép érvénybe. Ha üresen hagyja, a jelenlegi beállítás marad érvényben.', // DeepL
+  SETUP_AP_DEFAULT:
+    'A hozzáférési pont még mindig a gyári jelszót használja. Állítsa be a sajátját a Hozzáférési pont beállításaiban.', // DeepL
+  SETUP_VIEW_USER:
+    'Opcionális: hozzon létre egy csak olvasási jogosultsággal rendelkező vendégfelhasználót.', // DeepL
+  NETWORK_CORS_ORIGIN_HELP:
+    'A böngészőből az API-t meghívó webcím, például http://homeassistant.local:8123', // DeepL
+  NETWORK_CORS_WILDCARD:
+    'A * jel használatával a hálózatodon lévő bármely, böngészőben megnyitott weboldal meghívhatja az API-t. Ehelyett inkább állítsd be a pontos címet.', // DeepL
   NETWORK_ALLOWED_HOSTS: 'Megengedett gazdagépnevek', // DeepL
-  NETWORK_ALLOWED_HOSTS_HELP: 'Az eszköz böngészőben megnyitható további nevek, például EMS-ESP.fritz.box vagy egy fordított proxy neve. IP-címe, gazdagépneve és gazdagépnév.local mindig működnek.', // DeepL
+  NETWORK_ALLOWED_HOSTS_HELP:
+    'Az eszköz böngészőben megnyitható további nevek, például EMS-ESP.fritz.box vagy egy fordított proxy neve. IP-címe, gazdagépneve és gazdagépnév.local mindig működnek.', // DeepL
   NOT_ENABLED: 'Nincs engedélyezve',
   MQTT_ERRORS: 'MQTT hibák',
   DISCONNECT_REASON: 'A kapcsolat megszakításának oka', // DeepL
@@ -276,7 +301,8 @@ const hu: Translation = {
   ACTIVE: 'Aktív',
   UNKNOWN: 'Ismeretlen',
   SET_TIME: 'Idő Beállítása',
-  SET_TIME_TEXT: 'Az idő beállításához írja be az alábbi mezőbe a helyi dátumot és időt', // DeepL
+  SET_TIME_TEXT:
+    'Az idő beállításához írja be az alábbi mezőbe a helyi dátumot és időt', // DeepL
   LOCAL_TIME: 'Helyi idő',
   UTC_TIME: 'UTC-idő', // DeepL
   ENABLE_NTP: 'NTP engedélyezése',
@@ -314,10 +340,12 @@ const hu: Translation = {
   MIN: 'min',
   MAX: 'max',
   BLOCK_NAVIGATE_1: 'Vannak mentetlen módosításai', // DeepL
-  BLOCK_NAVIGATE_2: 'Ha másik oldalra lép, a mentetlen módosítások elvesznek. Biztosan el akarja hagyni ezt az oldalt?', // DeepL
+  BLOCK_NAVIGATE_2:
+    'Ha másik oldalra lép, a mentetlen módosítások elvesznek. Biztosan el akarja hagyni ezt az oldalt?', // DeepL
   UPLOAD_ABORTED: 'A feltöltés megszakadt', // DeepL
   BLOCK_BUSY_1: 'Még folyamatban', // DeepL
-  BLOCK_BUSY_2: 'Ha most elhagyja ezt az oldalt, az alkalmazás leáll. Biztosan el akarja hagyni az oldalt?', // DeepL
+  BLOCK_BUSY_2:
+    'Ha most elhagyja ezt az oldalt, az alkalmazás leáll. Biztosan el akarja hagyni az oldalt?', // DeepL
   DISCARD: 'Elvetés',
   COMMANDS_UPDATED: 'Parancsok frissítve',
   V_REQUIRED: 'Kötelező',
@@ -364,13 +392,15 @@ const hu: Translation = {
   AP_LINGERING: 'Várakozás tétlen állapotig', // DeepL
   NONE: 'Nincs',
   LOG_NO_CONNECTION: 'Nincs kapcsolódás a naplózási szolgáltatással', // DeepL
-  CHECK_SYSTEM_LOG: 'Ellenőrizze a rendszer naplóját az esetleges okok felderítése érdekében', // DeepL
+  CHECK_SYSTEM_LOG:
+    'Ellenőrizze a rendszer naplóját az esetleges okok felderítése érdekében', // DeepL
   VALUE_TYPE: 'Értéktípus',
   DEFAULT_VALUE: 'Alapértelmezett érték',
   DEFAULT_NAME: 'Alapértelmezett név',
   ALWAYS_OFF: 'Mindig ki',
   ALWAYS_ON: 'Mindig be van kapcsolva', // DeepL
-  NO_DATA: 'Még nincsenek kedvencek. Jelölje meg őket a {customizations} menüpontban, vagy tekintse meg az összes entitást a {devices} menüpontban.', // DeepL
+  NO_DATA:
+    'Még nincsenek kedvencek. Jelölje meg őket a {customizations} menüpontban, vagy tekintse meg az összes entitást a {devices} menüpontban.', // DeepL
   STAY: 'Maradjon', // DeepL
   LEAVE: 'Hagyja', // DeepL
   MENU: 'Menü',
@@ -384,20 +414,23 @@ const hu: Translation = {
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} felhasználva', // DeepL
   MAX_BLOCK: '{num} KB maximális blokk', // DeepL
-  MAX_BLOCK_HELP: 'A „Max block” az a legnagyobb heap-tömb, amelyet egyszerre lehet allokálni. 40 KB alatt a webes felület és a MQTT meghibásodhat.', // DeepL
+  MAX_BLOCK_HELP:
+    'A „Max block” az a legnagyobb heap-tömb, amelyet egyszerre lehet allokálni. 40 KB alatt a webes felület és a MQTT meghibásodhat.', // DeepL
   FLASH_CHIP: 'Flash-chip', // DeepL
   FILE_SYSTEM: 'Fájlrendszer',
   DETAILS: 'Részletek',
   RECONNECTS: 'Újracsatlakozás', // DeepL
   CONNECTS: 'Csatlakozik', // DeepL
-  ACTIVITY_HELP: 'Néhány Rx-hiba normális. A sok Tx-hiba általában azt jelenti, hogy a kazánhoz nem megfelelő Tx-mód van beállítva.', // DeepL
+  ACTIVITY_HELP:
+    'Néhány Rx-hiba normális. A sok Tx-hiba általában azt jelenti, hogy a kazánhoz nem megfelelő Tx-mód van beállítva.', // DeepL
   PAUSE: 'Szünet',
   RESUME: 'Önéletrajz', // DeepL
   LOG_PAUSED: 'Szüneteltetve, új sorok visszatartva: {num}', // DeepL
   CLEAR: 'Törlés',
   FILTER_LINES: 'Szűrősorok', // DeepL
   SCHEDULER: 'Ütemező',
-  SCHEDULER_HELP_1: 'Parancsokat automatizálhatja az alábbiakban megadott ütemezett események hozzáadásával', // DeepL
+  SCHEDULER_HELP_1:
+    'Parancsokat automatizálhatja az alábbiakban megadott ütemezett események hozzáadásával', // DeepL
   SCHEDULER_HELP_2: 'indításkor',
   SCHEDULE: 'Ütemező', // DeepL
   TIME: 'Idő', // DeepL
@@ -406,7 +439,8 @@ const hu: Translation = {
   CONDITION: 'Feltétel',
   SCHEDULE_UPDATED: 'Ütemező frissült', // DeepL
   CUSTOM_ENTITIES: 'Egyéni entitások', // DeepL
-  ENTITIES_HELP_1: 'Egyéni EMS-entitások vagy dinamikus felhasználói változók definiálása', // DeepL
+  ENTITIES_HELP_1:
+    'Egyéni EMS-entitások vagy dinamikus felhasználói változók definiálása', // DeepL
   ENTITIES_UPDATED: 'Frissített entitások', // DeepL
   WRITEABLE: 'Írható',
   SHOWING: 'Megjelenítés', // DeepL
@@ -417,8 +451,10 @@ const hu: Translation = {
   TLS_CHECK_CA: 'CA-tanúsítvány',
   TLS_CHECK_FINGERPRINT: 'Tanúsítvány ujjlenyomata (SHA-1)',
   TLS_CHECK_NONE: 'Nincs, nem jelölve', // DeepL
-  TLS_NOT_CHECKED: 'A kapcsolat titkosított, de a közvetítő hitelességét nem ellenőrzik, így a hálózaton lévő egy másik eszköz is eljátszhatja a szerepét.', // DeepL
-  TLS_CA_NEEDS_TIME: 'A tanúsítvány dátumellenőrzéséhez helyes eszközidő szükséges - engedélyezze az NTP-t, vagy állítsa be az időt kézzel', // DeepL
+  TLS_NOT_CHECKED:
+    'A kapcsolat titkosított, de a közvetítő hitelességét nem ellenőrzik, így a hálózaton lévő egy másik eszköz is eljátszhatja a szerepét.', // DeepL
+  TLS_CA_NEEDS_TIME:
+    'A tanúsítvány dátumellenőrzéséhez helyes eszközidő szükséges - engedélyezze az NTP-t, vagy állítsa be az időt kézzel', // DeepL
   ON: 'A', // DeepL
   OFF: 'Ki',
   POLARITY: 'Polaritás',
@@ -457,7 +493,8 @@ const hu: Translation = {
   BYTES: 'Bájt', // DeepL
   BITMASK: 'Bitmaszk',
   DUPLICATE: 'Duplikátum', // DeepL
-  DASHBOARD_1: 'Az alábbiakban az összes kedvenceként megjelölt aktív EMS-entitás, valamint az összes egyéni entitás, ütemezés és külső szenzor látható.', // DeepL
+  DASHBOARD_1:
+    'Az alábbiakban az összes kedvenceként megjelölt aktív EMS-entitás, valamint az összes egyéni entitás, ütemezés és külső szenzor látható.', // DeepL
   NO_GPIO: 'Nincs elérhető GPIO', // DeepL
   PLATFORM: 'Platform',
   RELEASE_TYPE: 'Kiadás Típusa',
@@ -465,18 +502,24 @@ const hu: Translation = {
   USER_PROFILE: 'Felhasználói profil',
   ONLINE_HELP: 'online súgó',
   UPGRADE_IMPORTANT_MESSAGES: 'Fontos Frissítési Üzenetek', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_2: 'Új főverzióra frissít. Célszerű először biztonsági másolatot készíteni a rendszerről. Ellenőrizze az online súgót is, hátha vannak olyan változások, amelyek a rendszer működését megzavarhatják.', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_3: 'A 3.10-es verzió jelentős biztonsági változásokat tartalmaz. Először készítsen rendszermentést: a frissítés után a jelszavak hash-elt formában kerülnek tárolásra, és a régebbi verziók nem tudják azokat olvasni, ezért a visszaállításhoz szükség van erre a mentésre. Minden API-híváshoz API-kulcsra lesz szükség, ezért az olyan integrációkat, mint például a Home Assistant, frissíteni kell. Mielőtt továbbmenne, olvassa el a jelentős változásokat az online súgóban.', // DeepL
-  WARNING_SYSTEM_BACKUP: 'Ezzel biztonsági másolatot készít a rendszer teljes konfigurációjáról és beállításairól. A jelszavak és kulcsok nem kerülnek bele, hacsak azokat alább nem adja meg; a biztonsági másolat visszaállítása során az eszközön már meglévő jelszavak megmaradnak. A parancsok mindig benne vannak, és tartalmazhatnak hitelesítő adatokat, ezért legyen óvatos a megosztásukkal. Folytatni szeretné?', // DeepL
-  BACKUP_INCLUDE_SECRETS: 'Foglalja bele a jelszavakat és kulcsokat (amelyek szükségesek az új eszközre való visszaállításhoz)', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_2:
+    'Új főverzióra frissít. Célszerű először biztonsági másolatot készíteni a rendszerről. Ellenőrizze az online súgót is, hátha vannak olyan változások, amelyek a rendszer működését megzavarhatják.', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_3:
+    'A 3.10-es verzió jelentős biztonsági változásokat tartalmaz. Először készítsen rendszermentést: a frissítés után a jelszavak hash-elt formában kerülnek tárolásra, és a régebbi verziók nem tudják azokat olvasni, ezért a visszaállításhoz szükség van erre a mentésre. Minden API-híváshoz API-kulcsra lesz szükség, ezért az olyan integrációkat, mint például a Home Assistant, frissíteni kell. Mielőtt továbbmenne, olvassa el a jelentős változásokat az online súgóban.', // DeepL
+  WARNING_SYSTEM_BACKUP:
+    'Ezzel biztonsági másolatot készít a rendszer teljes konfigurációjáról és beállításairól. A jelszavak és kulcsok nem kerülnek bele, hacsak azokat alább nem adja meg; a biztonsági másolat visszaállítása során az eszközön már meglévő jelszavak megmaradnak. A parancsok mindig benne vannak, és tartalmazhatnak hitelesítő adatokat, ezért legyen óvatos a megosztásukkal. Folytatni szeretné?', // DeepL
+  BACKUP_INCLUDE_SECRETS:
+    'Foglalja bele a jelszavakat és kulcsokat (amelyek szükségesek az új eszközre való visszaállításhoz)', // DeepL
   TEST_EMAIL_SUCCESSFUL: 'Teszt-e-mail elküldve', // DeepL
   SYSTEM_NAME: 'Rendszer neve',
   COMMANDS: 'Parancsok',
-  COMMANDS_HELP_1: 'Az alábbiakban határozza meg az újrafelhasználható, névvel ellátott parancsokat. Ezeket a konzolról, API/MQTT-n keresztül lehet végrehajtani, vagy az Ütemező hivatkozhat rájuk.', // DeepL
+  COMMANDS_HELP_1:
+    'Az alábbiakban határozza meg az újrafelhasználható, névvel ellátott parancsokat. Ezeket a konzolról, API/MQTT-n keresztül lehet végrehajtani, vagy az Ütemező hivatkozhat rájuk.', // DeepL
   COMMAND_EXECUTED: 'Parancsok végrehajtva', // DeepL
   PROFILES: 'Profilok', // DeepL
   PROFILE: 'Profil', // DeepL
-  PROFILES_HELP_1: 'Határozzon meg alább elnevezett beállításcsomagokat. Az ütemező egyszerre alkalmazhat egy profilt; minden lépés egy értékkel rendelkező parancs', // DeepL
+  PROFILES_HELP_1:
+    'Határozzon meg alább elnevezett beállításcsomagokat. Az ütemező egyszerre alkalmazhat egy profilt; minden lépés egy értékkel rendelkező parancs', // DeepL
   PROFILES_UPDATED: 'Profilok frissítve', // DeepL
   PROFILE_EXECUTED: 'Profil végrehajtva', // DeepL
   PROFILE_GUEST: 'Vendégek futtathatják ezt a profilt', // DeepL
@@ -491,7 +534,8 @@ const hu: Translation = {
   TARGET: 'Cél', // DeepL
   SCHEDULER_NO_PROFILES: 'Először adjon hozzá egy profilt a Profilok oldalon', // DeepL
   ALERTS: 'Alerts', // DeepL
-  ALERTS_HELP_1: 'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
+  ALERTS_HELP_1:
+    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
   ALERTS_UPDATED: 'Alerts Updated', // DeepL
   ALERT_NONE: 'No Alerts Found', // DeepL
   ADD_ALERT: 'Add Alert', // DeepL
@@ -522,15 +566,19 @@ const hu: Translation = {
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
+  SPOT_PRICE_HELP:
+    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
+  SPOT_PRICE_DISCLAIMER:
+    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
   ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
   PRICE_REGION: 'Region', // DeepL
   PRICE_VAT: 'VAT %', // DeepL
   PRICE_MARKUP: 'Markup (per kWh)', // DeepL
   PRICE_PROVIDER: 'Provider', // DeepL
-  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
+  PRICE_PROVIDER_URL:
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
+  PRICE_PROVIDER_FORMAT:
+    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
   PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
   PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
   PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
@@ -550,7 +598,8 @@ const hu: Translation = {
   AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
   SCENARIOS: 'Scenarios', // DeepL
   SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
+  SCENARIOS_HELP:
+    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
   SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
@@ -569,18 +618,22 @@ const hu: Translation = {
   TEST: 'Test', // DeepL
   RUN: 'Futtatás',
   INTERNET_CONNECTION_CHECK: 'Az elérhető verziók online ellenőrzése', // DeepL
-  UPLOAD_BACKUP_TEXT: 'Kattintson a kiválasztáshoz, vagy helyezzen el itt egy biztonsági másolatot (.json)', // DeepL
-  UPLOAD_FIRMWARE_TEXT: 'Kattintson a kiválasztáshoz, vagy helyezzen el itt egy .bin/.md5 firmware-fájlt', // DeepL
+  UPLOAD_BACKUP_TEXT:
+    'Kattintson a kiválasztáshoz, vagy helyezzen el itt egy biztonsági másolatot (.json)', // DeepL
+  UPLOAD_FIRMWARE_TEXT:
+    'Kattintson a kiválasztáshoz, vagy helyezzen el itt egy .bin/.md5 firmware-fájlt', // DeepL
   UPLOAD_MD5_RECEIVED: 'A kivonat beérkezett, most töltsd fel a firmware .bin fájlt', // DeepL
   UPLOAD_MD5_MATCHED: 'MD5-egyezés, firmware telepítése…', // DeepL
-  UPLOAD_NOT_OFFICIAL: 'Ez nem egy hivatalos EMS-ESP-verzió. Csak olyan firmware-t telepítsen, amelyben megbízik.', // DeepL
+  UPLOAD_NOT_OFFICIAL:
+    'Ez nem egy hivatalos EMS-ESP-verzió. Csak olyan firmware-t telepítsen, amelyben megbízik.', // DeepL
   UPLOAD_NOT_OFFICIAL_HELP: 'A hivatalos és az egyéni összeállításokról', // DeepL
   UPLOAD_INSTALL_ANYWAY: 'Telepítsd mindenképp', // DeepL
   OFFICIAL_BUILD: 'Hivatalos Kiadás',
   CUSTOM_BUILD: 'Egyedi Kiadás', // DeepL
   USING_CUSTOM_FIRMWARE: 'Egyedi firmware-t használ', // DeepL
   PASSWORD_CONFIRM_TITLE: 'Írja be újra a jelszavát', // DeepL
-  PASSWORD_CONFIRM_TEXT: 'Biztonsági okokból kérjük, adja meg jelszavát a módosítás előtt. 5 percig nem kell újra megadnia.', // DeepL
+  PASSWORD_CONFIRM_TEXT:
+    'Biztonsági okokból kérjük, adja meg jelszavát a módosítás előtt. 5 percig nem kell újra megadnia.', // DeepL
   PASSWORD_CONFIRM_BUTTON: 'Megerősítés',
   PASSWORD_WRONG: 'Helytelen jelszó', // DeepL
   PASSWORD_NOT_CONFIRMED: 'Mégsem, a jelszót nem adták meg', // DeepL
@@ -589,7 +642,8 @@ const hu: Translation = {
   RECOVERY_INSTALLED: 'A helyreállítási firmware telepítve', // DeepL
   RESTART_INTO_RECOVERY: 'Indítsa újra a Recovery App alkalmazást', // DeepL
   RECOVERY_NOT_FOUND: 'A Recovery App nem található az interneten', // DeepL
-  RECOVERY_START_FAILED: 'A Recovery App nem indítható el, lehet, hogy elavult vagy sérült. Először telepítse a legújabb verziót', // DeepL
+  RECOVERY_START_FAILED:
+    'A Recovery App nem indítható el, lehet, hogy elavult vagy sérült. Először telepítse a legújabb verziót', // DeepL
   PARTITION_START_FAILED: 'Ez a firmware nem indítható el, valószínűleg megsérült', // DeepL
   INSTALLED_VERSIONS: 'Telepített verziók',
   EMSESP_APP: 'EMS-ESP alkalmazás',
@@ -600,9 +654,11 @@ const hu: Translation = {
   SAVE: 'Mentés',
   NEEDS_RESTART: 'újraindításra van szükség', // DeepL
   CHANGED_SETTINGS: '{num} módosított beállítás',
-  SAVED_RESTART: 'Mentve. Indítsa újra az EMS-ESP-t az új beállítások alkalmazásához.', // DeepL
+  SAVED_RESTART:
+    'Mentve. Indítsa újra az EMS-ESP-t az új beállítások alkalmazásához.', // DeepL
   RESTART_NOW: 'Indítsa újra most', // DeepL
-  COPY_FAILED: 'A másolás nem sikerült, jelölje ki a szöveget, és másolja át saját maga', // DeepL
+  COPY_FAILED:
+    'A másolás nem sikerült, jelölje ki a szöveget, és másolja át saját maga', // DeepL
   DOCUMENTATION: 'Dokumentáció',
   COMMUNITY_CHAT: 'Közösségi csevegés',
   REPORT_ISSUE: 'Hiba jelentése vagy funkciókérés', // DeepL
@@ -610,18 +666,25 @@ const hu: Translation = {
   GET_HELP: 'Segítség', // DeepL
   REPORT_PROBLEM: 'Probléma jelentése', // DeepL
   REPORT_STEP_1: 'A rendszerinformációk letöltése', // DeepL
-  REPORT_STEP_1_TEXT: 'verzió, alaplap, EMS busz állapota, csatlakoztatott eszközök és beállítások, jelszavak nélkül', // DeepL
+  REPORT_STEP_1_TEXT:
+    'verzió, alaplap, EMS busz állapota, csatlakoztatott eszközök és beállítások, jelszavak nélkül', // DeepL
   REPORT_STEP_2: 'A legutóbbi napló mentése', // DeepL
-  REPORT_STEP_2_TEXT: 'ha a probléma egy eszközzel kapcsolatos, először állítsa a naplószintet DEBUG-ra', // DeepL
-  REPORT_STEP_3: 'Nyisson meg egy hibajelentést, vagy tegyen fel kérdést a Discordon', // DeepL
-  REPORT_STEP_3_TEXT: 'Csatolja mindkét fájlt, vagy illessze be az alábbi rövid összefoglalót a csevegésbe', // DeepL
+  REPORT_STEP_2_TEXT:
+    'ha a probléma egy eszközzel kapcsolatos, először állítsa a naplószintet TRACE-re', // DeepL
+  REPORT_STEP_3:
+    'Nyisson meg egy hibajelentést, vagy tegyen fel kérdést a Discordon', // DeepL
+  REPORT_STEP_3_TEXT:
+    'Csatolja mindkét fájlt, vagy illessze be az alábbi rövid összefoglalót a csevegésbe', // DeepL
   NEW_ISSUE: 'Új probléma', // DeepL
   SHORT_SUMMARY: 'Rövid összefoglaló',
   LICENSE_TEXT: 'nyílt forráskódú, az LGPL-3.0 licenc alapján', // DeepL
-  ADMIN_ACCESS_TEXT: 'teljes hozzáférés a beállításokhoz, az Eszközökhöz és az API-hoz', // DeepL
-  GUEST_ACCESS_TEXT: 'megtekintheti az értékeket és végrehajthatja azokat a parancsokat, amelyeket a vendégek is végrehajthatnak', // DeepL
+  ADMIN_ACCESS_TEXT:
+    'teljes hozzáférés a beállításokhoz, az Eszközökhöz és az API-hoz', // DeepL
+  GUEST_ACCESS_TEXT:
+    'megtekintheti az értékeket és végrehajthatja azokat a parancsokat, amelyeket a vendégek is végrehajthatnak', // DeepL
   LANGUAGE_BROWSER_ONLY: 'csak ebben a böngészőben változik', // DeepL
-  LANGUAGE_ENTITIES_HINT: 'Az MQTT-ben és az API-ban használt eszköznevek nyelvét a következő helyen lehet beállítani:', // DeepL
+  LANGUAGE_ENTITIES_HINT:
+    'Az MQTT-ben és az API-ban használt eszköznevek nyelvét a következő helyen lehet beállítani:', // DeepL
   ADMINISTRATION: 'Adminisztráció',
   API_KEYS_SHORT: 'gombok a Home Assistanthez és szkriptekhez', // DeepL
   ADDRESSES: 'Címek',
@@ -631,8 +694,10 @@ const hu: Translation = {
   BOARD: 'Fórum', // DeepL
   ADVANCED: 'Haladó', // DeepL
   EMS_BUS_DESC: 'Hogyan kommunikál az EMS-ESP a fűtési rendszerével?', // DeepL
-  BOARD_DESC: 'A kimeneti csatlakozók a kártya profiljából származnak. Ha saját magad szeretnéd beállítani őket, kapcsold be a Fejlesztői módot, és válaszd az Egyéni lehetőséget.', // DeepL
-  FORMAT_DESC: 'Hogyan jelennek meg az értékek a webes felhasználói felületen és az MQTT/API adatcsomagokban.', // DeepL
+  BOARD_DESC:
+    'A kimeneti csatlakozók a kártya profiljából származnak. Ha saját magad szeretnéd beállítani őket, kapcsold be a Fejlesztői módot, és válaszd az Egyéni lehetőséget.', // DeepL
+  FORMAT_DESC:
+    'Hogyan jelennek meg az értékek a webes felhasználói felületen és az MQTT/API adatcsomagokban.', // DeepL
   BOARD_PINS: 'A profilból származó címkék', // DeepL
   ENABLE_EMAIL: 'E-mailes értesítések engedélyezése', // DeepL
   SEND_TEST_EMAIL: 'Teszt-e-mail küldése', // DeepL
@@ -646,7 +711,8 @@ const hu: Translation = {
   CHANNEL: 'Csatorna',
   WIFI_OPEN: 'nyitott', // DeepL
   WIFI_SAVED: 'mentve', // DeepL
-  NETWORK_ETHERNET_INFO: 'Jelenleg Ethernet-kapcsolaton keresztül csatlakozik ({ip}). A Wi-Fi-t csak kábel nélkül használjuk.', // DeepL
+  NETWORK_ETHERNET_INFO:
+    'Jelenleg Ethernet-kapcsolaton keresztül csatlakozik ({ip}). A Wi-Fi-t csak kábel nélkül használjuk.', // DeepL
   HOSTNAME_ACCESS: 'Gépnév és hozzáférés', // DeepL
   IP_ADDRESS: 'IP-cím',
   NETWORK_ETH_10MBIT: '10 Mbit-es kényszerített félduplex', // DeepL
@@ -654,7 +720,8 @@ const hu: Translation = {
   NETWORK_DISABLE_SLEEP_HELP: 'megbízhatóbb, valamivel több energiát fogyaszt', // DeepL
   NETWORK_MDNS_HELP: '{host}.local néven érhető el mDNS-en keresztül', // DeepL
   NETWORK_FIXED_IP_HELP: 'ellenkező esetben a DHCP kerül használatra', // DeepL
-  NETWORK_CORS_HELP: 'csak akkor szükséges, ha egy másik weboldal hívja meg az API-t', // DeepL
+  NETWORK_CORS_HELP:
+    'csak akkor szükséges, ha egy másik weboldal hívja meg az API-t', // DeepL
   NTP_TIME_ON_DEVICE: 'idő az EMS-ESP-n',
   NTP_TIME_SERVER: 'Időszerver',
   NTP_THERMOSTAT_CLOCK: 'Termosztát Óra', // DeepL
@@ -669,13 +736,17 @@ const hu: Translation = {
   MQTT_BEHAVIOUR: 'Viselkedés',
   MQTT_TOPICS: 'Témák és hasznos adatok', // DeepL
   MQTT_DISCOVERY: 'Felfedezés', // DeepL
-  MQTT_INTERVALS_HELP: 'A közzétételek közötti idő másodpercben, 0 = minden változáskor közzététel.', // DeepL
+  MQTT_INTERVALS_HELP:
+    'A közzétételek közötti idő másodpercben, 0 = minden változáskor közzététel.', // DeepL
   MQTT_SINGLE_NO_DISCOVERY: 'nem érhető el a felfedezés funkcióval', // DeepL
   MQTT_DISCOVERY_NO_SINGLE: 'nem érhető el egyértékű témáknál a', // DeepL
-  MQTT_DISCOVERY_HELP: 'automatikusan létrehozza az entitásokat a Home Assistantben vagy a Domoticzban', // DeepL
-  MQTT_ENTITY_FORMAT_WARN: 'ennek megváltoztatása a Home Assistant minden entitásának átnevezését eredményezi', // DeepL
+  MQTT_DISCOVERY_HELP:
+    'automatikusan létrehozza az entitásokat a Home Assistantben vagy a Domoticzban', // DeepL
+  MQTT_ENTITY_FORMAT_WARN:
+    'ennek megváltoztatása a Home Assistant minden entitásának átnevezését eredményezi', // DeepL
   USERS: 'Felhasználók',
-  USERS_TEXT: 'A rendszergazdák mindent módosíthatnak. A vendégek csak böngészhetnek, és a vendégek számára kijelölt parancsokat hajthatnak végre.', // DeepL
+  USERS_TEXT:
+    'A rendszergazdák mindent módosíthatnak. A vendégek csak böngészhetnek, és a vendégek számára kijelölt parancsokat hajthatnak végre.', // DeepL
   ADD_USER: 'Felhasználó hozzáadása',
   EDIT_USER: 'Felhasználó szerkesztése',
   ROLE: 'Szerep', // DeepL
@@ -692,7 +763,8 @@ const hu: Translation = {
   REVOKE: 'Visszavonás',
   REVOKE_KEY: 'API-kulcs Visszavonása',
   REVOKE_KEY_TEXT: 'Bármi, ami a „{name}” kifejezést tartalmazza, azonnal leáll.', // DeepL
-  MODULES_TEXT: 'A firmware-be beépített opcionális funkciók. Itt kapcsolhatja be vagy ki őket.', // DeepL
+  MODULES_TEXT:
+    'A firmware-be beépített opcionális funkciók. Itt kapcsolhatja be vagy ki őket.', // DeepL
   BY_AUTHOR: 'szerző: {name}',
   LICENSE_KEY: 'Licenckulcs',
   MODULE_ACTIVATED: 'aktiválva',
@@ -702,12 +774,15 @@ const hu: Translation = {
   FW_UPDATES: 'Frissítések',
   FW_VERSION_AVAILABLE: 'A {version}-es verzió elérhető', // DeepL
   FW_RELEASE_NOTES: 'Kiadási megjegyzések',
-  FW_UPDATES_OFFLINE: 'Nem sikerült online ellenőrizni az új verziókat. Ehhez az EMS-ESP-nek internetkapcsolatra van szüksége.', // DeepL
+  FW_UPDATES_OFFLINE:
+    'Nem sikerült online ellenőrizni az új verziókat. Ehhez az EMS-ESP-nek internetkapcsolatra van szüksége.', // DeepL
   FW_RESTART_RESET: 'Újraindítás és Visszaállítás',
-  FW_RECOVERY_TEXT: 'Újraindítás a Recovery App alkalmazásba? Csatlakozik a hálózatához, és elindítja a saját hozzáférési pontját is, ahová feltöltheti a firmware-t.', // DeepL
+  FW_RECOVERY_TEXT:
+    'Újraindítás a Recovery App alkalmazásba? Csatlakozik a hálózatához, és elindítja a saját hozzáférési pontját is, ahová feltöltheti a firmware-t.', // DeepL
   FW_SIZE: 'Méret',
   FW_INSTALL_DATE: 'Telepítve a', // DeepL
-  FW_UPLOAD_FAILED: 'A feltöltés sikertelen: helytelen fájltípus vagy egy másik kártyához tartozó firmware', // DeepL
+  FW_UPLOAD_FAILED:
+    'A feltöltés sikertelen: helytelen fájltípus vagy egy másik kártyához tartozó firmware', // DeepL
   FILE_TYPE_INVALID: 'Ez a fájltípus nem támogatott, válasszon egy {types} fájlt', // DeepL
   WHO_CAN_RUN: 'Ki futtathatja',
   CMD_NONE: 'Nem található parancs', // DeepL
@@ -725,8 +800,10 @@ const hu: Translation = {
   SEARCH_SENSORS: 'Név, azonosító vagy GPIO keresése', // DeepL
   NO_SENSORS: 'Nem található senkivel sem', // DeepL
   NO_SENSORS_MATCH: 'A keresésnek nem felel meg egyetlen szensor sem', // DeepL
-  SENSORS_HELP_1: 'Kezelje az ehhez az eszközhöz csatlakoztatott hőmérséklet- és analóg érzékelőket', // DeepL
-  TEMP_SENSORS_HELP: 'Automatikusan felismerve. Kattintson egy szenzorra annak átnevezéséhez vagy az eltolás beállításához', // DeepL
+  SENSORS_HELP_1:
+    'Kezelje az ehhez az eszközhöz csatlakoztatott hőmérséklet- és analóg érzékelőket', // DeepL
+  TEMP_SENSORS_HELP:
+    'Automatikusan felismerve. Kattintson egy szenzorra annak átnevezéséhez vagy az eltolás beállításához', // DeepL
   FREE_GPIOS: 'Szabad GPIO-k',
   SYSTEM_SENSOR: 'Rendszer-szenzor', // DeepL
   MASK_FAVORITE: 'Kedvencek', // DeepL
@@ -737,7 +814,8 @@ const hu: Translation = {
   FILTER_ALL: 'Minden', // DeepL
   NUM_SELECTED: 'Kiválasztva: {num}', // DeepL
   ALL_SHOWN: 'Összes megjelenítése: {num}', // DeepL
-  BULK_HINT: 'A gombok a bejelölt sorokat módosítják, illetve ha egyik sem bejelölve, akkor az összes megjelenített sort.', // DeepL
+  BULK_HINT:
+    'A gombok a bejelölt sorokat módosítják, illetve ha egyik sem bejelölve, akkor az összes megjelenített sort.', // DeepL
   CLEAR_SELECTION: 'Egyértelmű kiválasztás', // DeepL
   NO_ENTITIES_MATCH: 'Nincs találat', // DeepL
   LIMIT_HELP: 'hagyja üresen a beépített korlát miatt', // DeepL
@@ -745,28 +823,39 @@ const hu: Translation = {
   RENAME_DEVICE: 'Eszköz Átnevezése',
   WEEKLY: 'Heti',
   EVERY_DAY: 'Minden nap',
+  EVERY_MONTH: 'Minden hónap',
+  SCHEDULE_MONTHS: 'Hónapok',
+  SCHEDULE_MDAY: 'A hónap napja',
   SCHEDULER_NO_COMMANDS: 'Először adjon hozzá egy parancsot a Parancsok oldalon',
   DU_SETTINGS: 'EMS-ESP beállítások',
-  DU_SETTINGS_TEXT: 'Az EMS-ESP beállításainak biztonsági mentése: hálózat, MQTT, egyedi beállítások, Ütemező, egyéni entitások és Modulok. A beállítások vagy a biztonsági mentés fájljának feltöltése újraindítja az EMS-ESP-t.', // DeepL
+  DU_SETTINGS_TEXT:
+    'Az EMS-ESP beállításainak biztonsági mentése: hálózat, MQTT, egyedi beállítások, Ütemező, egyéni entitások és Modulok. A beállítások vagy a biztonsági mentés fájljának feltöltése újraindítja az EMS-ESP-t.', // DeepL
   HB_TITLE: 'Fűtési beállítások',
-  HB_TEXT: 'Elmentek a kazán, a termosztát és más EMS-eszközök aktuális értékeit, így azokat később visszaállíthatja, például egy eszköz cseréje után. Az írásvédett entitások és parancsok soha nem változnak meg egy visszaállítás során.', // DeepL
+  HB_TEXT:
+    'Elmentek a kazán, a termosztát és más EMS-eszközök aktuális értékeit, így azokat később visszaállíthatja, például egy eszköz cseréje után. Az írásvédett entitások és parancsok soha nem változnak meg egy visszaállítás során.', // DeepL
   HB_BACKUP: 'Fűtési Beállítások Mentése', // DeepL
   HB_RESTORE: 'Fűtési beállítások visszaállítása',
   DATA_EXPORT: 'Adatexport', // DeepL
-  DATA_EXPORT_TEXT: 'Támogatás és elemzés céljából. Ezeket a fájlokat nem lehet visszatölteni.', // DeepL
+  DATA_EXPORT_TEXT:
+    'Támogatás és elemzés céljából. Ezeket a fájlokat nem lehet visszatölteni.', // DeepL
   NUM_VALUES: '{num} érték',
   HB_NOTHING: 'nincs mit alátámasztani', // DeepL
   FILE_NAME: 'Fájlnév',
   HB_NOTE: 'Megjegyzés (opcionális, a visszaállításkor újra megjelenik)', // DeepL
-  HB_INCOMPLETE: 'Azok az értékek, amelyeket még nem olvastak ki a buszról, kimaradnak. Újraindítás után várjon néhány percet a teljes biztonsági mentés elkészültéig.', // DeepL
-  HB_RESTORE_TEXT: 'Válasszon egy fűtési beállítások mentést. A változtatások ellenőrzése és megerősítése előtt semmi sem kerül rögzítésre.', // DeepL
-  HB_DROP: 'Kattintson a kiválasztáshoz, vagy helyezzen el itt egy fűtési biztonsági másolatot (.json)', // DeepL
+  HB_INCOMPLETE:
+    'Azok az értékek, amelyeket még nem olvastak ki a buszról, kimaradnak. Újraindítás után várjon néhány percet a teljes biztonsági mentés elkészültéig.', // DeepL
+  HB_RESTORE_TEXT:
+    'Válasszon egy fűtési beállítások mentést. A változtatások ellenőrzése és megerősítése előtt semmi sem kerül rögzítésre.', // DeepL
+  HB_DROP:
+    'Kattintson a kiválasztáshoz, vagy helyezzen el itt egy fűtési biztonsági másolatot (.json)', // DeepL
   HB_INVALID: 'Ez nem a fűtési beállítások biztonsági mentése', // DeepL
   HB_OTHER_FILE: 'Válasszon egy másik fájlt', // DeepL
   HB_SAME_DEVICE: 'ugyanaz az eszköz',
   HB_NOT_CONNECTED: 'nincs csatlakoztatva',
-  HB_OTHER_DEVICE: 'másik eszköz (termékazonosító {backup} a tartalékban, {now} csatlakoztatva), kihagyva', // DeepL
-  HB_UNIT_MISMATCH: 'Ez a biztonsági másolat a hőmérsékleteket {unit} mértékegységben tartalmazza. A visszaállítás előtt módosítsa a hőmérséklet mértékegységét az Alkalmazás beállításaiban.', // DeepL
+  HB_OTHER_DEVICE:
+    'másik eszköz (termékazonosító {backup} a tartalékban, {now} csatlakoztatva), kihagyva', // DeepL
+  HB_UNIT_MISMATCH:
+    'Ez a biztonsági másolat a hőmérsékleteket {unit} mértékegységben tartalmazza. A visszaállítás előtt módosítsa a hőmérséklet mértékegységét az Alkalmazás beállításaiban.', // DeepL
   HB_CHANGED: 'Módosítva', // DeepL
   ALL: 'Minden', // DeepL
   HB_NOW: 'Most',
@@ -777,9 +866,11 @@ const hu: Translation = {
   HB_RESTORE_NUM: '{num} érték visszaállítása',
   RESTORE: 'Visszaállítás',
   HB_CONFIRM: 'Kiírja a(z) {file} fájlból a(z) {num} értéket az EMS-eszközökre?',
-  HB_CONFIRM_TEXT: 'Az értékeket egyenként küldjük el. Ha egy eszköz egy értéket elutasít, a többit akkor is elküldjük.', // DeepL
+  HB_CONFIRM_TEXT:
+    'Az értékeket egyenként küldjük el. Ha egy eszköz egy értéket elutasít, a többit akkor is elküldjük.', // DeepL
   HB_DONE: '{num} érték kiírva',
-  HB_DONE_FAILED: '{num} hiba történt. Az eszközök gyakran elutasítják a telepítői szintű értékeket; a rendszernapló tartalmazza a részleteket.', // DeepL
+  HB_DONE_FAILED:
+    '{num} hiba történt. Az eszközök gyakran elutasítják a telepítői szintű értékeket; a rendszernapló tartalmazza a részleteket.', // DeepL
   HB_NO_CHANGES: 'Semmi sem különbözik a biztonsági másolattól', // DeepL
   HB_DIFFERENT_DEVICE: 'különböző eszközök', // DeepL
   SELECT_ALL: 'Összes kijelölése',
@@ -801,7 +892,8 @@ const hu: Translation = {
   PARTITION: 'Partíció',
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Főoldal', // draft, please review
-  SYS_HOME_HELP: 'Gyors áttekintés - a kártyacímek húzásával rendezheti át. Minden más a menüben van.', // draft, please review
+  SYS_HOME_HELP:
+    'Gyors áttekintés - a kártyacímek húzásával rendezheti át. Minden más a menüben van.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Húzza az átrendezéshez', // draft, please review
   SYS_TILE_COLLAPSE: 'Összecsukás', // draft, please review
   SYS_TILE_EXPAND: 'Kibontás', // draft, please review
@@ -811,23 +903,27 @@ const hu: Translation = {
   SYS_CONFIRM_CHANGE: 'Változás', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Ne kérdezzen újra ebben a böngészőben', // draft, please review
   SYS_CONFIRM_SEND: 'Küldés', // draft, please review
-  SYS_CONFIRM_HELP: 'A Kezdőlap gombjai rákérdeznek, mielőtt módosítják a fűtést. Ha ezt kikapcsolta, itt visszakapcsolhatja.', // draft, please review
+  SYS_CONFIRM_HELP:
+    'A Kezdőlap gombjai rákérdeznek, mielőtt módosítják a fűtést. Ha ezt kikapcsolta, itt visszakapcsolhatja.', // draft, please review
   SYS_CONFIRM_RESET: 'Újra kérdezzen módosítás előtt', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Elrendezés szerkesztése', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Kész', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'A Dashboard kezdőoldalon koppintson az Elrendezés szerkesztése gombra, és a nyilakkal rendezze át (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP:
+    'A Dashboard kezdőoldalon koppintson az Elrendezés szerkesztése gombra, és a nyilakkal rendezze át (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Kártyasorrend visszaállítása', // draft, please review
   SYS_DASHBOARD_HIDE_CARD: 'Kártya elrejtése', // draft, please review
   SYS_DASHBOARD_SHOW_CARD: 'Kártya megjelenítése', // draft, please review
-  SYS_SENSORS_HELP: 'Az átjáróra csatlakoztatott érzékelők. Módosításukhoz nyisd meg az Érzékelők oldalt a főmenüben.', // draft, please review
+  SYS_SENSORS_HELP:
+    'Az átjáróra csatlakoztatott érzékelők. Módosításukhoz nyisd meg az Érzékelők oldalt a főmenüben.', // draft, please review
   SYS_MENU: 'Rendszer menü', // draft, please review
   SYS_MENU_HELP: 'A(z) {name} összes értéke a rendszeredben.', // draft, please review
   SYS_SEARCH_HELP: 'Az összes eszköz egyező értékei.', // draft, please review
-  SYS_FAV_HELP: 'A legfontosabb eszközentitásaid. Az érték melletti csillaggal módosíthatod a listát.', // draft, please review
+  SYS_FAV_HELP:
+    'A legfontosabb eszközentitásaid. Az érték melletti csillaggal módosíthatod a listát.', // draft, please review
   SYS_FAV_NONE: 'Még nincs kedvenc. Jelölj meg értékeket a csillaggal.', // draft, please review
   SYS_FAV_REMOVED: 'Eltávolítva a kedvencek közül', // draft, please review
   SYS_GROUP_HEATING: 'Fűtés', // draft, please review
-  SYS_GROUP_PLANT: 'Berendezés', // draft, please review
+  SYS_GROUP_PLANT: 'Berendezések', // draft, please review
   SYS_GROUP_OVERVIEW: 'Áttekintés', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Csak az összes értéknél jelenjen meg', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Megjelenítés a lényeges nézetben',
@@ -846,13 +942,16 @@ const hu: Translation = {
   SYS_ENERGY_TAB_HEATING: 'Fűtés', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gáz', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Előzmények letöltése (CSV)', // draft, please review
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Még nincs mit letölteni. Az első nap éjfélkor kerül mentésre.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Nap elrejtése', // draft, please review
-  SYS_ENERGY_HIDE_DAY_TEXT: 'Elrejti a(z) {0} napot az előzményekből? Visszaállított vagy módosított számláló okozta kiugrás esetén. Koppintson újra a napra a megjelenítéshez.', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT:
+    'Elrejti a(z) {0} napot az előzményekből? Visszaállított vagy módosított számláló okozta kiugrás esetén. Koppintson újra a napra a megjelenítéshez.', // draft, please review
   SYS_ENERGY_SHOW_DAY: 'Nap megjelenítése', // draft, please review
   SYS_ENERGY_SHOW_DAY_TEXT: 'Újra megjeleníti a(z) {0} napot az előzményekben?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Elrejtve', // draft, please review
   SYS_ENERGY_DELETE: 'Energiaelőzmények törlése', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Ez {0} nap és {1} hónap energiaelőzményt töröl az átjáróról, és nem vonható vissza. Ha meg szeretné őrizni az értékeket a saját nyilvántartásához, előbb töltse le őket CSV-fájlként. Ez nem tölthető vissza.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT:
+    'Ez {0} nap és {1} hónap energiaelőzményt töröl az átjáróról, és nem vonható vissza. Ha meg szeretné őrizni az értékeket a saját nyilvántartásához, előbb töltse le őket CSV-fájlként. Ez nem tölthető vissza.', // draft, please review
   SYS_ENERGY_DELETED: 'Energiaelőzmények törölve', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Kompresszor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Kiegészítő fűtés', // draft, please review
@@ -860,13 +959,15 @@ const hu: Translation = {
   SYS_ENERGY_SOLAR: 'Szolár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Leadott hő', // draft, please review
-  SYS_ENERGY_CUMULATIVE: 'Az értékek az üzembe helyezés vagy a szabályozó resetje óta kumulatívak.', // draft, please review
+  SYS_ENERGY_CUMULATIVE:
+    'Az értékek az üzembe helyezés vagy a szabályozó resetje óta kumulatívak.', // draft, please review
   SYS_ENERGY_HISTORY: 'Előzmények', // draft, please review
   SYS_ENERGY_HISTORY_DAY: 'Nap', // draft, please review
   SYS_ENERGY_HISTORY_MONTH: 'Hónap', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Év', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Ma', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Az előzmények az óra beállítása és az első energiaszámlálók beolvasása után indulnak.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY:
+    'Az előzmények az óra beállítása és az első energiaszámlálók beolvasása után indulnak.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 napos COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Időszak COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review
@@ -881,8 +982,10 @@ const hu: Translation = {
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Időprogram', // draft, please review
+  SYS_SCHEDULE_UNUSED: 'kézi üzemmódban nincs használatban', // draft, please review
   SYS_SCHEDULE_LOAD: 'Érintsd meg a betöltéshez', // draft, please review
-  SYS_SCHEDULE_HINT: 'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', // draft, please review
+  SYS_SCHEDULE_HINT:
+    'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', // draft, please review
   SYS_SCHEDULE_INVALID: 'Ellenőrizze az időket: egyedi 15 perces lépések.', // draft, please review
   SYS_DAY_MO: 'H', // draft, please review
   SYS_DAY_TU: 'K', // draft, please review
@@ -916,7 +1019,8 @@ const hu: Translation = {
   SYS_HUMIDITY: 'Páratartalom', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Nincs aktív hiba', // draft, please review
   SYS_FAULT_RESET: 'Hiba törlése', // draft, please review
-  SYS_FAULT_RESET_SENT: 'Törlés elküldve. Ha az ok továbbra is fennáll, a hiba visszatér.', // draft, please review
+  SYS_FAULT_RESET_SENT:
+    'Törlés elküldve. Ha az ok továbbra is fennáll, a hiba visszatér.', // draft, please review
   SYS_ACTIVE_FAULT: 'Aktív hiba: {code}', // draft, please review
   SYS_AWAY: 'Távollét és ünnepnapok', // draft, please review
   SYS_AWAY_SET: 'Távol vagyok', // draft, please review
@@ -928,7 +1032,8 @@ const hu: Translation = {
   SYS_AWAY_FROM: 'Tól', // draft, please review
   SYS_AWAY_TO: 'Ig', // draft, please review
   SYS_AWAY_CLEAR: 'Törlés', // draft, please review
-  SYS_AWAY_HINT: 'Válasszon kezdő- és végdátumot. A termosztát ünnepi időszakként tárolja.', // draft, please review
+  SYS_AWAY_HINT:
+    'Válasszon kezdő- és végdátumot. A termosztát ünnepi időszakként tárolja.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'A befejezés dátuma a kezdéssel egyező vagy későbbi legyen.', // draft, please review
   SYS_VACATION: 'Szabadság', // draft, please review
   SYS_VACATION_N: 'Szabadság {0}', // draft, please review
@@ -961,26 +1066,36 @@ const hu: Translation = {
   SYS_FAULT_FALLBACK: 'Még nincs lefordítva: ez az eredeti nyelvű szöveg.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'Ehhez a készülékhez nincs elérhető magyarázat.', // draft, please review
   SYS_FAULT_SEARCH: 'Hibakód keresése', // draft, please review
-  SYS_FAULT_SEARCH_HINT: 'Add meg a kijelzőn látható kódot és kiegészítő kódot, pl. H08, 6A 227 vagy 1018.', // draft, please review
+  SYS_FAULT_SEARCH_HINT:
+    'Add meg a kijelzőn látható kódot és kiegészítő kódot, pl. H08, 6A 227 vagy 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · verzió {2} · {3} bejegyzés', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Nincs telepítve magyarázat a(z) {0} hibakódokhoz. Telepítse a csomagot a Letöltés/Feltöltés oldalon; az átjárón tárolódik, és minden böngészőben elérhető.', // draft, please review
+  SYS_FAULT_PACK_MISSING:
+    'Nincs telepítve magyarázat a(z) {0} hibakódokhoz. Telepítse a csomagot a Letöltés/Feltöltés oldalon; az átjárón tárolódik, és minden böngészőben elérhető.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'A magyarázat nincs telepítve', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Eltávolítás', // draft, please review
   SYS_FAULT_PACK_ERROR: 'A letöltés sikertelen: {0}', // draft, please review
-  SYS_FAULT_PACK_DISCLAIMER: 'A magyarázatok a csomagból származnak, és a helyességükre és teljességükre nincs garancia. A felhasználás saját felelősségre történik; kövesse a termék dokumentációját.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Töltse le a gyártójához és nyelvéhez tartozó csomagot, majd telepítse a Letöltés/Feltöltés oldalon.', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER:
+    'A magyarázatok a csomagból származnak, és a helyességükre és teljességükre nincs garancia. A felhasználás saját felelősségre történik; kövesse a termék dokumentációját.', // draft, please review
+  SYS_FAULT_PACK_HELP:
+    'Töltse le a gyártójához és nyelvéhez tartozó csomagot, majd telepítse a Letöltés/Feltöltés oldalon.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Csomagok listája', // draft, please review
   SYS_FAULT_PACK_FILE: 'Ugrás a Letöltés/Feltöltés oldalra', // draft, please review
   SYS_FAULT_PACK_INSTALLED: 'A hibakód-csomag telepítve.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_HINT: 'Magyarázatok egy gyártó hibakódjaihoz: mit jelent a kód, mi lehet az oka és mit kell tenni. A csomag (.json) újraindítás nélkül tárolódik az átjárón.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_TEXT: 'Kattintson a kiválasztáshoz, vagy húzzon ide egy hibakód-csomagot (.json)', // draft, please review
-  SYS_FAULT_PACK_NO_DEVICE: 'Ebben a rendszerben nincs {0} eszköz, ezért a csomag nem települt. A csomagot csak a saját márkájú eszközökhöz használják.', // draft, please review
-  SYS_FAULT_PACK_NO_BRAND: 'A csomag nem települt: a márka nélküli eszközök (például {0}) nem tudják használni. Állítsa be a márkát az Egyedi beállításoknál (válassza ki az eszközt, majd Átnevezés), és telepítse újra a csomagot.', // draft, please review
-  SYS_FAULT_NO_BRAND: 'Ez az eszköz nem jelez márkát, ezért a hibakódjai nem magyarázhatók. Állítsa be a márkát az Egyedi beállításoknál: válassza ki az eszközt, majd Átnevezés.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT:
+    'Magyarázatok egy gyártó hibakódjaihoz: mit jelent a kód, mi lehet az oka és mit kell tenni. A csomag (.json) újraindítás nélkül tárolódik az átjárón.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT:
+    'Kattintson a kiválasztáshoz, vagy húzzon ide egy hibakód-csomagot (.json)', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE:
+    'Ebben a rendszerben nincs {0} eszköz, ezért a csomag nem települt. A csomagot csak a saját márkájú eszközökhöz használják.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND:
+    'A csomag nem települt: a márka nélküli eszközök (például {0}) nem tudják használni. Állítsa be a márkát az Egyedi beállításoknál (válassza ki az eszközt, majd Átnevezés), és telepítse újra a csomagot.', // draft, please review
+  SYS_FAULT_NO_BRAND:
+    'Ez az eszköz nem jelez márkát, ezért a hibakódjai nem magyarázhatók. Állítsa be a márkát az Egyedi beállításoknál: válassza ki az eszközt, majd Átnevezés.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Egyedi beállítások megnyitása', // draft, please review
   CZ_NO_BRAND: 'nincs márka', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Hibakód-csomagok', // draft, please review
-  SYS_FAULT_PACK_UNSUPPORTED: 'Ez az átjáró nem tud hibakód-csomagokat tárolni. Újabb firmware és legalább 16 MB flash szükséges.', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED:
+    'Ez az átjáró nem tud hibakód-csomagokat tárolni. Újabb firmware és legalább 16 MB flash szükséges.', // draft, please review
   SYS_FAULT_NONE: 'Nincs tárolt hiba.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'mostanáig', // draft, please review
   SYS_SEV_INFO: 'Üzemi üzenet', // draft, please review

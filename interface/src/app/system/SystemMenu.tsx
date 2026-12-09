@@ -8,6 +8,7 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { ChangesBar } from '../main/ChangesBar';
+import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { FaultPanel } from './Faults';
 import Home from './Home';
@@ -16,6 +17,7 @@ import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
 import {
   BoilerTile,
+  CustomTile,
   DhwTile,
   HcTile,
   SummaryTile,
@@ -255,6 +257,10 @@ const SystemMenu = memo(() => {
     );
   } else if (current === 'energy' && hasEnergyBreakdown(data.items)) {
     tiles = <EnergyCard items={data.items} />;
+  } else if (current === 'thermostat' && hasAway(data.items)) {
+    tiles = <AwayCard items={data.items} onReload={data.reload} />;
+  } else if (current === 'custom') {
+    tiles = <CustomTile items={data.items} />;
   } else if (hasSummary(current)) {
     tiles = (
       <SummaryTile menu={current} title={menuName(current)} items={data.items} />
@@ -266,7 +272,9 @@ const SystemMenu = memo(() => {
         className={
           heatingCircuits(data.items).includes(current) || current === 'boiler'
             ? 'sys-tiles'
-            : 'sys-tiles sys-tiles-one'
+            : current === 'energy'
+              ? 'sys-tiles sys-tiles-wide'
+              : 'sys-tiles sys-tiles-one'
         }
       >
         {tiles}

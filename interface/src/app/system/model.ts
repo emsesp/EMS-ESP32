@@ -65,6 +65,11 @@ export const cap1 = (s: string): string => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
+// a value in the lists: only plain words (enum texts like "off" or "eco+") are capitalised, so
+// free text such as a switch program, a date or a URL is shown as it is
+export const capValue = (s: string): string =>
+  /^\p{Ll}[\p{L} +-]*$/u.test(s) ? cap1(s) : s;
+
 // user-chosen names (custom entities, renamed entities) keep their spelling
 export const capLabel = (i: SysItem): string =>
   i.devType === 'custom' || i.ent?.cn ? i.label : cap1(i.label);

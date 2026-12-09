@@ -90,6 +90,18 @@ export interface Device {
   url?: string; // lowercase type name used in API URL
 }
 
+// Most devices other than the boiler don't report a brand, so show the boiler's for them.
+// `b` stays the device's own brand: fault code packs and Customizations depend on that.
+// Custom Entities isn't a real device and its `b` is a placeholder ("n/a"), so it shows none.
+export const shownBrand = (d: Device, devices: readonly Device[]): string =>
+  d.t === DeviceType.CUSTOM
+    ? ''
+    : d.b.trim() ||
+      (d.t === DeviceType.BOILER
+        ? ''
+        : (devices.find((x) => x.t === DeviceType.BOILER && x.b.trim())?.b.trim() ??
+          ''));
+
 export interface TemperatureSensor {
   id: string; // id string
   n: string; // name/alias
@@ -375,6 +387,8 @@ export interface ScheduleItem {
   deleted?: boolean;
   flags: number;
   time: string; // also used for Condition and On Change
+  months?: number; // weekly only: bit 0 = January .. bit 11 = December, 0 or missing = every month
+  mday?: number; // weekly only: day of the month 1-31, 0 or missing = every day
   cmd_name: string; // references a named Command or Profile
   target?: ScheduleTarget; // omitted / 'command' = Command; 'profile' = Profile
   name: string;

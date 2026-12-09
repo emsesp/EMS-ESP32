@@ -16,6 +16,7 @@ import {
   type SwitchDay,
   type SwitchPoint,
   findSwitchItem,
+  isHcManual,
   isRc300Switchtime,
   isRc300Thermostat,
   modeLabel,
@@ -256,7 +257,11 @@ export const ScheduleCard = ({
         icon="more_time"
         title={LL.SYS_SCHEDULE()}
         link={to ? { to, label: LL.SYS_HC(tag.slice(2)) } : undefined}
-        sub={LL.SYS_HC(tag.slice(2))}
+        sub={
+          isHcManual(items, tag)
+            ? `${LL.SYS_HC(tag.slice(2))} · ${LL.SYS_SCHEDULE_UNUSED()}`
+            : LL.SYS_HC(tag.slice(2))
+        }
         pinned={pinned}
         drag={drag}
       >

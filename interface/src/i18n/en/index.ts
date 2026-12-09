@@ -30,7 +30,7 @@ const en: BaseTranslation = {
   TYPE: '{{Type|Type|Type}}', // plural arity for PL case forms (baseLocale=en)
   ENTITIES: 'entit{{y|ies}}', // plural arity for PL case forms (baseLocale=en)
   EXPORT: 'Export',
-  FAVORITES: "Favorites",
+  FAVORITES: 'Favorites',
   CLIENT_ID: 'Client ID',
   DEVICE_ID: 'Device ID',
   PRODUCT_ID: 'Product ID',
@@ -71,7 +71,8 @@ const en: BaseTranslation = {
   EDIT: 'Edit',
   TEMP_SENSORS: 'Temperature Sensors',
   WRITE_CMD_SENT: 'Write Command Sent',
-  EMS_BUS_WARNING: 'EMS bus disconnected. If this warning still persists after a few seconds please check settings and board profile',
+  EMS_BUS_WARNING:
+    'EMS bus disconnected. If this warning still persists after a few seconds please check settings and board profile',
   CONNECTED: '{{Connected|Connected|Connected}}', // plural arity for PL case forms (baseLocale=en)
   TX_ISSUES: 'Tx issues - check Tx mode',
   DISCONNECTED: '{{Disconnected|Disconnected|Disconnected}}',
@@ -117,7 +118,8 @@ const en: BaseTranslation = {
   READONLY: 'Enable read-only mode (blocks all outgoing EMS Tx write commands)',
   WRITE_PROTECTION: 'Protect the EMS devices from repeated and frequent writes',
   WRITE_LIMIT: 'Max #writes per minute (0 = no limit)',
-  WRITE_LIMIT_REFUSE: 'Refuse writes over the limit (otherwise only a warning is logged)',
+  WRITE_LIMIT_REFUSE:
+    'Refuse writes over the limit (otherwise only a warning is logged)',
   UNDERCLOCK_CPU: 'Underclock CPU Speed',
   REMOTE_TIMEOUT: 'Remote Timeout',
   REMOTE_TIMEOUT_EN: 'Disable remote on missing room temperature',
@@ -141,7 +143,8 @@ const en: BaseTranslation = {
   MINUTES: 'minutes',
   HOURS: 'hours',
   RESTART: 'Restart',
-  RESTART_TEXT: '{{EMS-ESP needs to be restarted to apply changed system settings|EMS-ESP needs to be restarted to apply changed system settings|EMS-ESP needs to be restarted to apply changed system settings}}', // plural arity for PL case forms (baseLocale=en)
+  RESTART_TEXT:
+    '{{EMS-ESP needs to be restarted to apply changed system settings|EMS-ESP needs to be restarted to apply changed system settings|EMS-ESP needs to be restarted to apply changed system settings}}', // plural arity for PL case forms (baseLocale=en)
   RESTART_CONFIRM: 'Are you sure you want to restart EMS-ESP?',
   COMMAND: '{{Command|Command|Command}}', // plural arity for PL case forms (baseLocale=en)
   CUSTOMIZATIONS_RESTART: 'All customizations have been removed. Restarting…',
@@ -160,11 +163,14 @@ const en: BaseTranslation = {
   NAME: '{{Name|Name|Name}}', // plural arity for PL case forms (baseLocale=en)
   CUSTOMIZATIONS_RESET: 'Are you sure you want remove all the customizations?',
   SYSTEM_INFORMATION: '{{System Information|System Information|System Information}}', // plural arity for PL case forms (baseLocale=en)
-  HELP_INFORMATION_1: 'Visit the online wiki to get instructions on how to configure EMS-ESP',
+  HELP_INFORMATION_1:
+    'Visit the online wiki to get instructions on how to configure EMS-ESP',
   HELP_INFORMATION_2: 'For live community chat join our Discord server',
   HELP_INFORMATION_3: 'To request a feature or report a bug',
-  HELP_INFORMATION_4: 'Include your system information when reporting an issue for a faster response',
-  HELP_INFORMATION_5: 'EMS-ESP is built by volunteers. A tip on Ko-fi helps keep the project going',
+  HELP_INFORMATION_4:
+    'Include your system information when reporting an issue for a faster response',
+  HELP_INFORMATION_5:
+    'EMS-ESP is built by volunteers. A tip on Ko-fi helps keep the project going',
   UPLOAD: 'Upload',
   DOWNLOAD: 'Download',
   INSTALL: 'Install',
@@ -177,19 +183,23 @@ const en: BaseTranslation = {
   DOWNLOAD_UPLOAD: 'Download/Upload',
   CLOSE: 'Close',
   COMMAND_GUEST: 'Guests may run this command',
-  TOKENS_RESET: 'This upgrade signs access tokens with a new device key, so existing API access tokens no longer work. Create an API key for each integration that uses the API, such as Home Assistant, and use it instead of the old token.',
+  TOKENS_RESET:
+    'This upgrade signs access tokens with a new device key, so existing API access tokens no longer work. Create an API key for each integration that uses the API, such as Home Assistant, and use it instead of the old token.',
   API_KEYS: 'API Keys',
-  API_KEYS_TEXT: 'API keys let integrations such as Home Assistant and scripts use the API. Send the key in the header "Authorization: Bearer <key>". Read keys can read values and run commands that guests may run, Read and Write keys can do everything an admin can do through the API.',
+  API_KEYS_TEXT:
+    'API keys let integrations such as Home Assistant and scripts use the API. Send the key in the header "Authorization: Bearer <key>". Read keys can read values and run commands that guests may run, Read and Write keys can do everything an admin can do through the API.',
   API_KEY_ACCESS: 'Access',
   API_KEY_READ: 'Read',
   API_KEY_READ_WRITE: 'Read and Write',
-  API_KEY_SHOW_ONCE: 'Copy this key now and keep it safe. It will not be shown again.',
+  API_KEY_SHOW_ONCE:
+    'Copy this key now and keep it safe. It will not be shown again.',
   CREATED: 'Created',
   COPY: 'Copy',
   COPIED: 'Copied',
   USE: 'Use',
   FACTORY_RESET: 'Factory Reset',
-  SYSTEM_FACTORY_TEXT_DIALOG: 'Are you sure you want to reset EMS-ESP to its factory defaults?',
+  SYSTEM_FACTORY_TEXT_DIALOG:
+    'Are you sure you want to reset EMS-ESP to its factory defaults?',
   STABLE: '{{Stable|Stable|Stable}}',
   DEVELOPMENT: '{{Development|Development|Development}}',
   UPTIME: 'System Uptime',
@@ -220,21 +230,29 @@ const en: BaseTranslation = {
   MANAGE_USERS: 'Manage Users',
   USER_WARNING: 'You must have at least one admin user configured',
   ADD: '{{Add|Add|Add}}', // plural arity for PL case forms (baseLocale=en)
-  TELNET_ENABLED: 'The Telnet console is enabled. Telnet is not encrypted, so turn it off in the Application Settings if you don\'t use it.',
+  TELNET_ENABLED:
+    "The Telnet console is enabled. Telnet is not encrypted, so turn it off in the Application Settings if you don't use it.",
   TOO_MANY_LOGINS: 'Too many failed sign-ins, try again in a few minutes',
   PASSWORD_KEEP: 'Leave empty to keep the current password',
   SETUP_TITLE: 'Set Your Passwords',
-  SETUP_TEXT: 'This device still uses factory passwords. Set your own before continuing.',
+  SETUP_TEXT:
+    'This device still uses factory passwords. Set your own before continuing.',
   SETUP_ADMIN_PASSWORD: 'New Password for {name}',
   SETUP_AP_PASSWORD: 'New Access Point Password',
-  SETUP_AP_REQUIRED: 'No Wi-Fi network is set up yet, so the access point is the way in. 8-63 characters, used the next time the access point starts.',
-  SETUP_AP_OPTIONAL: 'Recommended. 8-63 characters, used the next time the access point starts. Leave empty to keep the current one.',
-  SETUP_AP_DEFAULT: 'The access point still uses the factory password. Set your own in the Access Point settings.',
+  SETUP_AP_REQUIRED:
+    'No Wi-Fi network is set up yet, so the access point is the way in. 8-63 characters, used the next time the access point starts.',
+  SETUP_AP_OPTIONAL:
+    'Recommended. 8-63 characters, used the next time the access point starts. Leave empty to keep the current one.',
+  SETUP_AP_DEFAULT:
+    'The access point still uses the factory password. Set your own in the Access Point settings.',
   SETUP_VIEW_USER: 'Optional: add a view-only guest user.',
-  NETWORK_CORS_ORIGIN_HELP: 'The web address allowed to call the API from a browser, for example http://homeassistant.local:8123',
-  NETWORK_CORS_WILDCARD: 'With * any website open in a browser on your network can call the API. Set the exact address instead.',
+  NETWORK_CORS_ORIGIN_HELP:
+    'The web address allowed to call the API from a browser, for example http://homeassistant.local:8123',
+  NETWORK_CORS_WILDCARD:
+    'With * any website open in a browser on your network can call the API. Set the exact address instead.',
   NETWORK_ALLOWED_HOSTS: 'Allowed Host Names',
-  NETWORK_ALLOWED_HOSTS_HELP: 'Extra names this device may be opened as in a browser, for example ems-esp.fritz.box or a reverse proxy name. Its IP address, hostname and hostname.local always work',
+  NETWORK_ALLOWED_HOSTS_HELP:
+    'Extra names this device may be opened as in a browser, for example ems-esp.fritz.box or a reverse proxy name. Its IP address, hostname and hostname.local always work',
   NOT_ENABLED: '{{Not Enabled|Not Enabled|Not Enabled}}',
   MQTT_ERRORS: 'MQTT Errors',
   DISCONNECT_REASON: 'Disconnect Reason',
@@ -314,7 +332,8 @@ const en: BaseTranslation = {
   MIN: 'min',
   MAX: 'max',
   BLOCK_NAVIGATE_1: 'You Have Unsaved Changes',
-  BLOCK_NAVIGATE_2: 'If you navigate to a different page, your unsaved changes will be lost. Are you sure you want to leave this page?',
+  BLOCK_NAVIGATE_2:
+    'If you navigate to a different page, your unsaved changes will be lost. Are you sure you want to leave this page?',
   UPLOAD_ABORTED: 'Upload Aborted',
   BLOCK_BUSY_1: 'Still in Progress',
   BLOCK_BUSY_2: 'Leaving this page now stops it. Are you sure you want to leave?',
@@ -370,7 +389,8 @@ const en: BaseTranslation = {
   DEFAULT_NAME: 'Default Name',
   ALWAYS_OFF: 'Always Off',
   ALWAYS_ON: 'Always on',
-  NO_DATA: 'No favorite entities yet. Mark them in {customizations}, or see all entities in {devices}.',
+  NO_DATA:
+    'No favorite entities yet. Mark them in {customizations}, or see all entities in {devices}.',
   STAY: 'Stay',
   LEAVE: 'Leave',
   MENU: 'Menu',
@@ -384,13 +404,15 @@ const en: BaseTranslation = {
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} used',
   MAX_BLOCK: '{num} KB max block',
-  MAX_BLOCK_HELP: 'Max block is the largest piece of heap that can be allocated at once. Below 40 KB the web interface and MQTT can fail.',
+  MAX_BLOCK_HELP:
+    'Max block is the largest piece of heap that can be allocated at once. Below 40 KB the web interface and MQTT can fail.',
   FLASH_CHIP: 'Flash Chip',
   FILE_SYSTEM: 'File System',
   DETAILS: 'Details',
   RECONNECTS: 'Reconnects',
   CONNECTS: 'Connects',
-  ACTIVITY_HELP: 'A few Rx fails are normal. Many Tx fails usually mean the wrong Tx mode for your boiler.',
+  ACTIVITY_HELP:
+    'A few Rx fails are normal. Many Tx fails usually mean the wrong Tx mode for your boiler.',
   PAUSE: 'Pause',
   RESUME: 'Resume',
   LOG_PAUSED: 'Paused, new lines held back: {num}',
@@ -417,8 +439,10 @@ const en: BaseTranslation = {
   TLS_CHECK_CA: 'CA Certificate',
   TLS_CHECK_FINGERPRINT: 'Certificate Fingerprint (SHA-1)',
   TLS_CHECK_NONE: 'Nothing, Not Checked',
-  TLS_NOT_CHECKED: "The connection is encrypted, but the broker isn't checked, so another device on the network could pretend to be it",
-  TLS_CA_NEEDS_TIME: 'Certificate date checks need a correct device time - enable NTP, or set the time manually',
+  TLS_NOT_CHECKED:
+    "The connection is encrypted, but the broker isn't checked, so another device on the network could pretend to be it",
+  TLS_CA_NEEDS_TIME:
+    'Certificate date checks need a correct device time - enable NTP, or set the time manually',
   ON: 'On',
   OFF: 'Off',
   POLARITY: 'Polarity',
@@ -457,7 +481,8 @@ const en: BaseTranslation = {
   BYTES: 'Bytes',
   BITMASK: 'Bit Mask',
   DUPLICATE: 'Duplicate',
-  DASHBOARD_1: 'All active EMS entities marked as favorite are shown below, plus all custom entities, schedules and external sensors.',
+  DASHBOARD_1:
+    'All active EMS entities marked as favorite are shown below, plus all custom entities, schedules and external sensors.',
   NO_GPIO: 'No Available GPIO Found',
   PLATFORM: 'Platform',
   RELEASE_TYPE: 'Release Type',
@@ -465,18 +490,24 @@ const en: BaseTranslation = {
   USER_PROFILE: 'User Profile',
   ONLINE_HELP: 'online help',
   UPGRADE_IMPORTANT_MESSAGES: 'Important Upgrade Messages',
-  UPGRADE_IMPORTANT_MESSAGES_2: 'You are upgrading to a new major version. It is advisable to make a system backup first. Also check the online help for any breaking changes.',
-  UPGRADE_IMPORTANT_MESSAGES_3: 'Version 3.10 has breaking security changes. Make a system backup first: after the upgrade the passwords are stored hashed and older versions can\'t read them, so going back needs this backup. Every API call then needs an API key, so integrations such as Home Assistant must be updated. Read the breaking changes in the online help before continuing.',
-  WARNING_SYSTEM_BACKUP: 'This creates a backup of your full system configuration and settings. Passwords and keys are left out unless you include them below; restoring the backup keeps the passwords already on the device. Commands are always included and may contain credentials, so be careful with sharing. Do you want to continue?',
-  BACKUP_INCLUDE_SECRETS: 'Include passwords and keys (needed to restore onto a new device)',
+  UPGRADE_IMPORTANT_MESSAGES_2:
+    'You are upgrading to a new major version. It is advisable to make a system backup first. Also check the online help for any breaking changes.',
+  UPGRADE_IMPORTANT_MESSAGES_3:
+    "Version 3.10 has breaking security changes. Make a system backup first: after the upgrade the passwords are stored hashed and older versions can't read them, so going back needs this backup. Every API call then needs an API key, so integrations such as Home Assistant must be updated. Read the breaking changes in the online help before continuing.",
+  WARNING_SYSTEM_BACKUP:
+    'This creates a backup of your full system configuration and settings. Passwords and keys are left out unless you include them below; restoring the backup keeps the passwords already on the device. Commands are always included and may contain credentials, so be careful with sharing. Do you want to continue?',
+  BACKUP_INCLUDE_SECRETS:
+    'Include passwords and keys (needed to restore onto a new device)',
   TEST_EMAIL_SUCCESSFUL: 'Test Email Sent',
   SYSTEM_NAME: 'System Name',
   COMMANDS: 'Commands',
-  COMMANDS_HELP_1: 'Define reusable named commands below. These can be executed from the console, API/MQTT, or referenced by the Scheduler',
+  COMMANDS_HELP_1:
+    'Define reusable named commands below. These can be executed from the console, API/MQTT, or referenced by the Scheduler',
   COMMAND_EXECUTED: 'Command Executed',
   PROFILES: 'Profiles',
   PROFILE: 'Profile',
-  PROFILES_HELP_1: 'Define named bundles of settings below. The Scheduler can apply a profile in one go, and each step is a command with a value',
+  PROFILES_HELP_1:
+    'Define named bundles of settings below. The Scheduler can apply a profile in one go, and each step is a command with a value',
   PROFILES_UPDATED: 'Profiles Updated',
   PROFILE_EXECUTED: 'Profile Executed',
   PROFILE_GUEST: 'Guests may run this profile',
@@ -491,7 +522,8 @@ const en: BaseTranslation = {
   TARGET: 'Target',
   SCHEDULER_NO_PROFILES: 'Add a profile on the Profiles page first',
   ALERTS: 'Alerts',
-  ALERTS_HELP_1: 'Notify when a value crosses a threshold. Use email, MQTT message or a webhook',
+  ALERTS_HELP_1:
+    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook',
   ALERTS_UPDATED: 'Alerts Updated',
   ALERT_NONE: 'No Alerts Found',
   ADD_ALERT: 'Add Alert',
@@ -522,15 +554,19 @@ const en: BaseTranslation = {
   ENABLE_WEBHOOK: 'Enable Webhook',
 
   SPOT_PRICE: 'Spot Price',
-  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches',
-  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged',
+  SPOT_PRICE_HELP:
+    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches',
+  SPOT_PRICE_DISCLAIMER:
+    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged',
   ENABLE_SPOT_PRICE: 'Enable Spot Price',
   PRICE_REGION: 'Region',
   PRICE_VAT: 'VAT %',
   PRICE_MARKUP: 'Markup (per kWh)',
   PRICE_PROVIDER: 'Provider',
-  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD',
-  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)',
+  PRICE_PROVIDER_URL:
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD',
+  PRICE_PROVIDER_FORMAT:
+    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)',
   PRICE_SHADOW: 'Shadow Mode (log only)',
   PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile',
   PRICE_SETTINGS_UPDATED: 'Price Settings Updated',
@@ -550,7 +586,8 @@ const en: BaseTranslation = {
   AMONG_HIGHEST_N: 'Among Highest N Hours',
   SCENARIOS: 'Scenarios',
   SCENARIO: 'Scenario',
-  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation',
+  SCENARIOS_HELP:
+    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation',
   SCENARIOS_UPDATED: 'Scenarios Updated',
   SCENARIO_NONE: 'No Scenarios Found',
   ADD_SCENARIO: 'Add Scenario',
@@ -573,14 +610,16 @@ const en: BaseTranslation = {
   UPLOAD_FIRMWARE_TEXT: 'Click to select, or drop a firmware .bin/.md5 file here',
   UPLOAD_MD5_RECEIVED: 'Digest received, now upload the firmware .bin file',
   UPLOAD_MD5_MATCHED: 'MD5 Matches, Installing Firmware…',
-  UPLOAD_NOT_OFFICIAL: 'This is not an official EMS-ESP build. Only install firmware you trust',
+  UPLOAD_NOT_OFFICIAL:
+    'This is not an official EMS-ESP build. Only install firmware you trust',
   UPLOAD_NOT_OFFICIAL_HELP: 'About official and custom builds',
   UPLOAD_INSTALL_ANYWAY: 'Install Anyway',
   OFFICIAL_BUILD: 'Official Build',
   CUSTOM_BUILD: 'Custom Build',
   USING_CUSTOM_FIRMWARE: 'You are using a custom built firmware',
   PASSWORD_CONFIRM_TITLE: 'Enter Your Password Again',
-  PASSWORD_CONFIRM_TEXT: "For your security, enter your password before this change. You won't be asked again for 5 minutes.",
+  PASSWORD_CONFIRM_TEXT:
+    "For your security, enter your password before this change. You won't be asked again for 5 minutes.",
   PASSWORD_CONFIRM_BUTTON: 'Confirm',
   PASSWORD_WRONG: 'Wrong Password',
   PASSWORD_NOT_CONFIRMED: 'Cancelled, the password was not entered',
@@ -589,7 +628,8 @@ const en: BaseTranslation = {
   RECOVERY_INSTALLED: 'Recovery Firmware Installed',
   RESTART_INTO_RECOVERY: 'Restart Into Recovery App',
   RECOVERY_NOT_FOUND: 'Recovery App not found online',
-  RECOVERY_START_FAILED: "The Recovery App can't be started, it may be outdated or damaged. Install the latest version first",
+  RECOVERY_START_FAILED:
+    "The Recovery App can't be started, it may be outdated or damaged. Install the latest version first",
   PARTITION_START_FAILED: "This firmware can't be started, it may be damaged",
   INSTALLED_VERSIONS: 'Installed Versions',
   EMSESP_APP: 'EMS-ESP App',
@@ -610,18 +650,22 @@ const en: BaseTranslation = {
   GET_HELP: 'Get Help',
   REPORT_PROBLEM: 'Report a Problem',
   REPORT_STEP_1: 'Download the System Information',
-  REPORT_STEP_1_TEXT: 'version, board, EMS bus status, connected devices and settings, without passwords',
+  REPORT_STEP_1_TEXT:
+    'version, board, EMS bus status, connected devices and settings, without passwords',
   REPORT_STEP_2: 'Save the Recent Log',
-  REPORT_STEP_2_TEXT: 'set the log level to DEBUG first if the problem is with a device',
+  REPORT_STEP_2_TEXT:
+    'set the log level to TRACE first if the problem is with a device',
   REPORT_STEP_3: 'Open an issue or ask on Discord',
-  REPORT_STEP_3_TEXT: 'attach both files, or paste the short summary below into a chat',
+  REPORT_STEP_3_TEXT:
+    'attach both files, or paste the short summary below into a chat',
   NEW_ISSUE: 'New Issue',
   SHORT_SUMMARY: 'Short Summary',
   LICENSE_TEXT: 'open source under the LGPL-3.0 license',
   ADMIN_ACCESS_TEXT: 'full access to settings, devices and the API',
   GUEST_ACCESS_TEXT: 'can view values and run the commands guests may run',
   LANGUAGE_BROWSER_ONLY: 'only changes this browser',
-  LANGUAGE_ENTITIES_HINT: 'The language for device entity names in MQTT and the API is set in',
+  LANGUAGE_ENTITIES_HINT:
+    'The language for device entity names in MQTT and the API is set in',
   ADMINISTRATION: 'Administration',
   API_KEYS_SHORT: 'keys for Home Assistant and scripts',
   ADDRESSES: 'Addresses',
@@ -631,7 +675,8 @@ const en: BaseTranslation = {
   BOARD: 'Board',
   ADVANCED: 'Advanced',
   EMS_BUS_DESC: 'How EMS-ESP talks to your heating system.',
-  BOARD_DESC: 'The pins come from the board profile. To set them yourself, turn on Developer mode and pick Custom.',
+  BOARD_DESC:
+    'The pins come from the board profile. To set them yourself, turn on Developer mode and pick Custom.',
   FORMAT_DESC: 'How values look in the web UI and in MQTT/API payloads.',
   BOARD_PINS: 'Pins from the Profile',
   ENABLE_EMAIL: 'Enable Email Notifications',
@@ -646,7 +691,8 @@ const en: BaseTranslation = {
   CHANNEL: 'Channel',
   WIFI_OPEN: 'open',
   WIFI_SAVED: 'saved',
-  NETWORK_ETHERNET_INFO: 'Connected over Ethernet now ({ip}). Wi-Fi is only used without a cable.',
+  NETWORK_ETHERNET_INFO:
+    'Connected over Ethernet now ({ip}). Wi-Fi is only used without a cable.',
   HOSTNAME_ACCESS: 'Hostname and Access',
   IP_ADDRESS: 'IP Address',
   NETWORK_ETH_10MBIT: 'Force 10 Mbit half duplex',
@@ -672,10 +718,12 @@ const en: BaseTranslation = {
   MQTT_INTERVALS_HELP: 'Seconds between publishes, 0 = publish on every change.',
   MQTT_SINGLE_NO_DISCOVERY: 'not available with discovery on',
   MQTT_DISCOVERY_NO_SINGLE: 'not available with single value topics on',
-  MQTT_DISCOVERY_HELP: 'creates the entities in Home Assistant or Domoticz automatically',
+  MQTT_DISCOVERY_HELP:
+    'creates the entities in Home Assistant or Domoticz automatically',
   MQTT_ENTITY_FORMAT_WARN: 'changing this renames every entity in Home Assistant',
   USERS: 'Users',
-  USERS_TEXT: 'Admins can change everything. Guests can look, and run commands marked for guests.',
+  USERS_TEXT:
+    'Admins can change everything. Guests can look, and run commands marked for guests.',
   ADD_USER: 'Add User',
   EDIT_USER: 'Edit User',
   ROLE: 'Role',
@@ -692,7 +740,8 @@ const en: BaseTranslation = {
   REVOKE: 'Revoke',
   REVOKE_KEY: 'Revoke API Key',
   REVOKE_KEY_TEXT: 'Anything using "{name}" stops working straight away.',
-  MODULES_TEXT: 'Optional features built into this firmware. Turn them on or off here.',
+  MODULES_TEXT:
+    'Optional features built into this firmware. Turn them on or off here.',
   BY_AUTHOR: 'by {name}',
   LICENSE_KEY: 'License Key',
   MODULE_ACTIVATED: 'activated',
@@ -702,9 +751,11 @@ const en: BaseTranslation = {
   FW_UPDATES: 'Updates',
   FW_VERSION_AVAILABLE: '{version} is available',
   FW_RELEASE_NOTES: 'Release Notes',
-  FW_UPDATES_OFFLINE: 'Could not check online for new versions. EMS-ESP needs an internet connection for this.',
+  FW_UPDATES_OFFLINE:
+    'Could not check online for new versions. EMS-ESP needs an internet connection for this.',
   FW_RESTART_RESET: 'Restart and Reset',
-  FW_RECOVERY_TEXT: 'Restart into the Recovery App? It connects to your network and also starts its own Access Point, where you can upload firmware.',
+  FW_RECOVERY_TEXT:
+    'Restart into the Recovery App? It connects to your network and also starts its own Access Point, where you can upload firmware.',
   FW_SIZE: 'Size',
   FW_INSTALL_DATE: 'Installed on',
   FW_UPLOAD_FAILED: 'Upload failed: wrong file type or a firmware for another board',
@@ -725,8 +776,10 @@ const en: BaseTranslation = {
   SEARCH_SENSORS: 'Search name, ID or GPIO',
   NO_SENSORS: 'No Sensors Found',
   NO_SENSORS_MATCH: 'No sensors match your search',
-  SENSORS_HELP_1: 'Manage temperature probes and analog sensors connected to this device',
-  TEMP_SENSORS_HELP: 'Found automatically. Click a sensor to rename it or set an offset',
+  SENSORS_HELP_1:
+    'Manage temperature probes and analog sensors connected to this device',
+  TEMP_SENSORS_HELP:
+    'Found automatically. Click a sensor to rename it or set an offset',
   FREE_GPIOS: 'Free GPIOs',
   SYSTEM_SENSOR: 'System Sensor',
   MASK_FAVORITE: 'Favorite',
@@ -737,7 +790,8 @@ const en: BaseTranslation = {
   FILTER_ALL: 'All',
   NUM_SELECTED: 'Selected: {num}',
   ALL_SHOWN: 'All Shown: {num}',
-  BULK_HINT: 'The buttons change the ticked rows, or every row shown when none are ticked.',
+  BULK_HINT:
+    'The buttons change the ticked rows, or every row shown when none are ticked.',
   CLEAR_SELECTION: 'Clear Selection',
   NO_ENTITIES_MATCH: 'No Entities Match',
   LIMIT_HELP: 'leave empty for the built-in limit',
@@ -745,28 +799,37 @@ const en: BaseTranslation = {
   RENAME_DEVICE: 'Rename Device',
   WEEKLY: 'Weekly',
   EVERY_DAY: 'Every Day',
+  EVERY_MONTH: 'Every Month',
+  SCHEDULE_MONTHS: 'Months',
+  SCHEDULE_MDAY: 'Day of Month',
   SCHEDULER_NO_COMMANDS: 'Add a command on the Commands page first',
   DU_SETTINGS: 'EMS-ESP Settings',
-  DU_SETTINGS_TEXT: 'Backup of the EMS-ESP settings: network, MQTT, customizations, scheduler, custom entities and modules. Uploading a settings or backup file restarts EMS-ESP.',
+  DU_SETTINGS_TEXT:
+    'Backup of the EMS-ESP settings: network, MQTT, customizations, scheduler, custom entities and modules. Uploading a settings or backup file restarts EMS-ESP.',
   HB_TITLE: 'Heating Settings',
-  HB_TEXT: 'Saves the current values of your boiler, thermostat and other EMS devices, so you can put them back later, for example after replacing a device. Read-only entities and commands are never changed by a restore.',
+  HB_TEXT:
+    'Saves the current values of your boiler, thermostat and other EMS devices, so you can put them back later, for example after replacing a device. Read-only entities and commands are never changed by a restore.',
   HB_BACKUP: 'Back Up Heating Settings',
   HB_RESTORE: 'Restore Heating Settings',
   DATA_EXPORT: 'Data Export',
-  DATA_EXPORT_TEXT: 'For support and analysis. These files can\'t be uploaded back.',
+  DATA_EXPORT_TEXT: "For support and analysis. These files can't be uploaded back.",
   NUM_VALUES: '{num} value{{s}}',
   HB_NOTHING: 'nothing to back up',
   FILE_NAME: 'File Name',
   HB_NOTE: 'Note (optional, shown again when you restore)',
-  HB_INCOMPLETE: 'Values that haven\'t been read from the bus yet are left out. Wait a few minutes after a restart for a complete backup.',
-  HB_RESTORE_TEXT: 'Choose a heating settings backup. Nothing is written until you have checked the changes and confirmed.',
+  HB_INCOMPLETE:
+    "Values that haven't been read from the bus yet are left out. Wait a few minutes after a restart for a complete backup.",
+  HB_RESTORE_TEXT:
+    'Choose a heating settings backup. Nothing is written until you have checked the changes and confirmed.',
   HB_DROP: 'Click to select, or drop a heating backup file (.json) here',
   HB_INVALID: 'This is not a heating settings backup',
   HB_OTHER_FILE: 'Choose Another File',
   HB_SAME_DEVICE: 'same device',
   HB_NOT_CONNECTED: 'not connected',
-  HB_OTHER_DEVICE: 'different device (product ID {backup} in the backup, {now} connected), skipped',
-  HB_UNIT_MISMATCH: 'This backup has temperatures in {unit}. Change the temperature unit in the Application settings before restoring it.',
+  HB_OTHER_DEVICE:
+    'different device (product ID {backup} in the backup, {now} connected), skipped',
+  HB_UNIT_MISMATCH:
+    'This backup has temperatures in {unit}. Change the temperature unit in the Application settings before restoring it.',
   HB_CHANGED: 'Changed',
   ALL: 'All',
   HB_NOW: 'Now',
@@ -777,9 +840,11 @@ const en: BaseTranslation = {
   HB_RESTORE_NUM: 'Restore {num} value{{s}}',
   RESTORE: 'Restore',
   HB_CONFIRM: 'Write {num} value{{s}} from {file} to the EMS devices?',
-  HB_CONFIRM_TEXT: 'Values are sent one at a time. If a device rejects one, the rest are still sent.',
+  HB_CONFIRM_TEXT:
+    'Values are sent one at a time. If a device rejects one, the rest are still sent.',
   HB_DONE: '{num} value{{s}} written',
-  HB_DONE_FAILED: '{num} failed. Devices often refuse installer-level values; the System Log has the details.',
+  HB_DONE_FAILED:
+    '{num} failed. Devices often refuse installer-level values; the System Log has the details.',
   HB_NO_CHANGES: 'Nothing differs from the backup',
   HB_DIFFERENT_DEVICE: 'different device',
   SELECT_ALL: 'Select All',
@@ -801,7 +866,8 @@ const en: BaseTranslation = {
   PARTITION: 'Partition',
   PULSE: 'Pulse',
   SYS_HOME: 'Home', // draft, please review
-  SYS_HOME_HELP: 'A quick overview - drag card titles to rearrange. Everything else is in the menu.', // draft, please review
+  SYS_HOME_HELP:
+    'A quick overview - drag card titles to rearrange. Everything else is in the menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Drag to reorder', // draft, please review
   SYS_TILE_COLLAPSE: 'Collapse', // draft, please review
   SYS_TILE_EXPAND: 'Expand', // draft, please review
@@ -811,23 +877,27 @@ const en: BaseTranslation = {
   SYS_CONFIRM_CHANGE: 'Change', // draft, please review
   SYS_CONFIRM_NO_ASK: "Don't ask again in this browser", // draft, please review
   SYS_CONFIRM_SEND: 'Send', // draft, please review
-  SYS_CONFIRM_HELP: 'Buttons on Home ask before they change your heating system. If you chose not to be asked, switch it back on here.', // draft, please review
+  SYS_CONFIRM_HELP:
+    'Buttons on Home ask before they change your heating system. If you chose not to be asked, switch it back on here.', // draft, please review
   SYS_CONFIRM_RESET: 'Ask before changes again', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Edit layout', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Done', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'On the Dashboard home page, tap Edit layout and use the arrows to reorder cards (or drag a title on desktop). Favourites you star also appear pinned inside their card. Stored in this browser only.', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP:
+    'On the Dashboard home page, tap Edit layout and use the arrows to reorder cards (or drag a title on desktop). Favourites you star also appear pinned inside their card. Stored in this browser only.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Reset card order', // draft, please review
   SYS_DASHBOARD_HIDE_CARD: 'Hide card', // draft, please review
   SYS_DASHBOARD_SHOW_CARD: 'Show card', // draft, please review
-  SYS_SENSORS_HELP: 'The sensors connected to the gateway. To change them, open Sensors in the main menu.', // draft, please review
+  SYS_SENSORS_HELP:
+    'The sensors connected to the gateway. To change them, open Sensors in the main menu.', // draft, please review
   SYS_MENU: 'System Menu', // draft, please review
   SYS_MENU_HELP: 'All values of {name} in your system.', // draft, please review
   SYS_SEARCH_HELP: 'Matching values of all devices.', // draft, please review
-  SYS_FAV_HELP: 'Your most important device entities. Use the star next to a value to change this list.', // draft, please review
+  SYS_FAV_HELP:
+    'Your most important device entities. Use the star next to a value to change this list.', // draft, please review
   SYS_FAV_NONE: 'No favorites yet. Mark values with the star.', // draft, please review
   SYS_FAV_REMOVED: 'Removed from Favorites', // draft, please review
   SYS_GROUP_HEATING: 'Heating', // draft, please review
-  SYS_GROUP_PLANT: 'System Parts', // draft, please review
+  SYS_GROUP_PLANT: 'Equipment', // draft, please review
   SYS_GROUP_OVERVIEW: 'Overview', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Show in All Values only', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Show in Essential View',
@@ -846,13 +916,16 @@ const en: BaseTranslation = {
   SYS_ENERGY_TAB_HEATING: 'Heating', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Download history (CSV)', // draft, please review
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Nothing to download yet. The first day is stored at midnight.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Hide day', // draft, please review
-  SYS_ENERGY_HIDE_DAY_TEXT: 'Hide {0} from the history? Use this for a spike from a reset or changed counter. Tap the day again to show it.', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT:
+    'Hide {0} from the history? Use this for a spike from a reset or changed counter. Tap the day again to show it.', // draft, please review
   SYS_ENERGY_SHOW_DAY: 'Show day', // draft, please review
   SYS_ENERGY_SHOW_DAY_TEXT: 'Show {0} in the history again?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Hidden', // draft, please review
   SYS_ENERGY_DELETE: 'Delete energy history', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'This deletes {0} days and {1} months of energy history from the gateway and can\'t be undone. To keep the values for your records, download them first as a CSV file. It can\'t be uploaded back.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT:
+    "This deletes {0} days and {1} months of energy history from the gateway and can't be undone. To keep the values for your records, download them first as a CSV file. It can't be uploaded back.", // draft, please review
   SYS_ENERGY_DELETED: 'Energy history deleted', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
   SYS_ENERGY_BOOSTER: 'Booster', // draft, please review
@@ -860,13 +933,15 @@ const en: BaseTranslation = {
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Heat supplied', // draft, please review
-  SYS_ENERGY_CUMULATIVE: 'Values are cumulative since commissioning or a controller reset.', // draft, please review
+  SYS_ENERGY_CUMULATIVE:
+    'Values are cumulative since commissioning or a controller reset.', // draft, please review
   SYS_ENERGY_HISTORY: 'History', // draft, please review
   SYS_ENERGY_HISTORY_DAY: 'Day', // draft, please review
   SYS_ENERGY_HISTORY_MONTH: 'Month', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Year', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Today', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'History starts once the clock is set and the first energy counters are reported.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY:
+    'History starts once the clock is set and the first energy counters are reported.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-day COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Period COP {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review
@@ -881,6 +956,7 @@ const en: BaseTranslation = {
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Comfort', // draft, please review
   SYS_SCHEDULE: 'Time Program', // draft, please review
+  SYS_SCHEDULE_UNUSED: 'not used in manual mode', // draft, please review
   SYS_SCHEDULE_LOAD: 'Tap to load', // draft, please review
   SYS_SCHEDULE_HINT: 'Tap a day to view or edit its switch times.', // draft, please review
   SYS_SCHEDULE_INVALID: 'Check times: use unique 15-minute steps.', // draft, please review
@@ -916,7 +992,8 @@ const en: BaseTranslation = {
   SYS_HUMIDITY: 'Humidity', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'No active faults', // draft, please review
   SYS_FAULT_RESET: 'Reset fault',
-  SYS_FAULT_RESET_SENT: 'Reset sent. If the cause is still there, the fault comes back.',
+  SYS_FAULT_RESET_SENT:
+    'Reset sent. If the cause is still there, the fault comes back.',
   SYS_ACTIVE_FAULT: 'Active fault: {code}', // draft, please review
   SYS_AWAY: 'Away & Holidays', // draft, please review
   SYS_AWAY_SET: 'I am away', // draft, please review
@@ -928,7 +1005,8 @@ const en: BaseTranslation = {
   SYS_AWAY_FROM: 'From', // draft, please review
   SYS_AWAY_TO: 'To', // draft, please review
   SYS_AWAY_CLEAR: 'Clear', // draft, please review
-  SYS_AWAY_HINT: 'Pick a start and end date. The thermostat stores them as a holiday period.', // draft, please review
+  SYS_AWAY_HINT:
+    'Pick a start and end date. The thermostat stores them as a holiday period.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'The end date must be on or after the start date.', // draft, please review
   SYS_VACATION: 'Vacation', // draft, please review
   SYS_VACATION_N: 'Vacation {0}', // draft, please review
@@ -958,29 +1036,40 @@ const en: BaseTranslation = {
   SYS_FAULT_UNKNOWN: 'Not in the Database', // draft, please review
   SYS_FAULT_SCOPE: 'Only for: {0}', // draft, please review
   SYS_FAULT_MACHINE: 'Machine translated, not reviewed.', // draft, please review
-  SYS_FAULT_FALLBACK: 'Not translated yet: this is the text of the original language.', // draft, please review
+  SYS_FAULT_FALLBACK:
+    'Not translated yet: this is the text of the original language.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'No explanation available for this device.', // draft, please review
   SYS_FAULT_SEARCH: 'Look up a fault code', // draft, please review
-  SYS_FAULT_SEARCH_HINT: 'Enter the code and additional code from the display, e.g. H08, 6A 227 or 1018.', // draft, please review
+  SYS_FAULT_SEARCH_HINT:
+    'Enter the code and additional code from the display, e.g. H08, 6A 227 or 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · version {2} · {3} entries', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'No explanations installed for {0} fault codes. Install the pack on the Download/Upload page; it is stored on the gateway and available in every browser.', // draft, please review
+  SYS_FAULT_PACK_MISSING:
+    'No explanations installed for {0} fault codes. Install the pack on the Download/Upload page; it is stored on the gateway and available in every browser.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Explanation Not Installed', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Remove', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Download Failed: {0}', // draft, please review
-  SYS_FAULT_PACK_DISCLAIMER: 'The explanations come from the pack and are provided without any guarantee that they are correct or complete. Use them at your own risk and follow the documentation of your product.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Download the pack for your manufacturer and language, then install it on the Download/Upload page.', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER:
+    'The explanations come from the pack and are provided without any guarantee that they are correct or complete. Use them at your own risk and follow the documentation of your product.', // draft, please review
+  SYS_FAULT_PACK_HELP:
+    'Download the pack for your manufacturer and language, then install it on the Download/Upload page.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'List of Packs', // draft, please review
   SYS_FAULT_PACK_FILE: 'Go to Download/Upload', // draft, please review
   SYS_FAULT_PACK_INSTALLED: 'Fault code pack installed.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_HINT: 'Explanations for the fault codes of a manufacturer: what a code means, the possible cause and what to do. A pack (.json) is stored on the gateway without a restart.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_TEXT: 'Click to select, or drop a fault code pack (.json) here', // draft, please review
-  SYS_FAULT_PACK_NO_DEVICE: 'This system has no {0} device, so the pack was not installed. A pack is only used for devices of its brand.', // draft, please review
-  SYS_FAULT_PACK_NO_BRAND: 'The pack was not installed: devices without a brand (for example {0}) cannot use it. Set the brand in Customizations (pick the device, then Rename) and install the pack again.', // draft, please review
-  SYS_FAULT_NO_BRAND: 'This device reports no brand, so its fault codes cannot be explained. Set the brand in Customizations: pick the device, then Rename.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT:
+    'Explanations for the fault codes of a manufacturer: what a code means, the possible cause and what to do. A pack (.json) is stored on the gateway without a restart.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT:
+    'Click to select, or drop a fault code pack (.json) here', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE:
+    'This system has no {0} device, so the pack was not installed. A pack is only used for devices of its brand.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND:
+    'The pack was not installed: devices without a brand (for example {0}) cannot use it. Set the brand in Customizations (pick the device, then Rename) and install the pack again.', // draft, please review
+  SYS_FAULT_NO_BRAND:
+    'This device reports no brand, so its fault codes cannot be explained. Set the brand in Customizations: pick the device, then Rename.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Open Customizations', // draft, please review
   CZ_NO_BRAND: 'no brand', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Fault Code Packs', // draft, please review
-  SYS_FAULT_PACK_UNSUPPORTED: 'This gateway can\'t store fault code packs. It needs a newer firmware and a flash of at least 16 MB.', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED:
+    "This gateway can't store fault code packs. It needs a newer firmware and a flash of at least 16 MB.", // draft, please review
   SYS_FAULT_NONE: 'No stored fault.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'until now', // draft, please review
   SYS_SEV_INFO: 'Operating Message', // draft, please review

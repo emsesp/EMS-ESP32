@@ -253,6 +253,9 @@ class Thermostat : public EMSdevice {
     // (does not change switchday_ / MQTT). hc_id = -1 picks the first circuit with data.
     bool switch_program_toJson(JsonObject output, int8_t hc_id = -1) const;
 
+    // remote room temperature emulation timed out, show remotetemp as off (bit per hc from Roomctrl::take_timeouts)
+    void remote_timeout(const uint8_t hc_mask);
+
   private:
     static uuid::log::Logger logger_;
 
@@ -269,6 +272,11 @@ class Thermostat : public EMSdevice {
         return (model() == EMSdevice::EMS_DEVICE_FLAG_RC300 || model() == EMSdevice::EMS_DEVICE_FLAG_R3000 || model() == EMSdevice::EMS_DEVICE_FLAG_BC400
                 || model() == EMSdevice::EMS_DEVICE_FLAG_CR120 || model() == EMSdevice::EMS_DEVICE_FLAG_HMC310 || model() == EMSdevice::EMS_DEVICE_FLAG_UI800
                 || model() == EMSdevice::EMS_DEVICE_FLAG_RC300V11);
+    }
+
+    // RC30 (product 67) and Moduline 400 store only one own program; the RC30 answers RC35Timer2 with an empty payload, see #3573
+    inline bool hasOwn2() const {
+        return !(model() == EMSdevice::EMS_DEVICE_FLAG_RC30 || (model() == EMSdevice::EMS_DEVICE_FLAG_RC30_N && product_id() == 67));
     }
 
     inline uint8_t id2dhw(const int8_t id) const { // returns telegram offset for TAG(id)

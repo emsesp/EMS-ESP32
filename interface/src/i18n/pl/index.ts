@@ -30,7 +30,7 @@ const pl: Translation = {
   TYPE: '{{T|t|}}yp{{|u|}}',
   ENTITIES: 'encj{{i|a|e|e|i}}',
   EXPORT: 'Eksportuj',
-  FAVORITES: "Ulubione",
+  FAVORITES: 'Ulubione',
   CLIENT_ID: 'ID klienta',
   DEVICE_ID: 'ID urządzenia',
   PRODUCT_ID: 'ID produktu',
@@ -71,7 +71,8 @@ const pl: Translation = {
   EDIT: 'Edytuj', // DeepL
   TEMP_SENSORS: 'Czujniki temperatury 1-Wire®',
   WRITE_CMD_SENT: 'Wysłano polecenie', // DeepL
-  EMS_BUS_WARNING: 'Rozłączono magistralę EMS. Jeśli to ostrzeżenie nadal się pojawia po kilku sekundach, sprawdź ustawienia i profil płyty.', // DeepL
+  EMS_BUS_WARNING:
+    'Rozłączono magistralę EMS. Jeśli to ostrzeżenie nadal się pojawia po kilku sekundach, sprawdź ustawienia i profil płyty.', // DeepL
   CONNECTED: '{{połączono|połączenie|połączono}}',
   TX_ISSUES: 'Problemy z transmisją – sprawdź tryb transmisji', // DeepL
   DISCONNECTED: '{{Brak połączenia|Brak połączenia|Brak połączenia}}',
@@ -114,13 +115,17 @@ const pl: Translation = {
   ENABLE_TELNET: 'Włącz konsolę Telnet', // DeepL
   ENABLE_ANALOG: 'Włącz czujniki analogowe', // DeepL
   CONVERT_FAHRENHEIT: 'Przelicz wartości temperatury na stopnie Fahrenheita', // DeepL
-  READONLY: 'Włącz tryb tylko do odczytu (blokuje wszystkie wychodzące komendy zapisu EMS Tx)', // DeepL
-  WRITE_PROTECTION: 'Należy chronić urządzenia EMS przed powtarzającym się i częstym zapisem danych', // DeepL
+  READONLY:
+    'Włącz tryb tylko do odczytu (blokuje wszystkie wychodzące komendy zapisu EMS Tx)', // DeepL
+  WRITE_PROTECTION:
+    'Należy chronić urządzenia EMS przed powtarzającym się i częstym zapisem danych', // DeepL
   WRITE_LIMIT: 'Maksymalna liczba operacji zapisu na minutę (0 = bez ograniczeń)', // DeepL
-  WRITE_LIMIT_REFUSE: 'Odrzucaj wpisy przekraczające limit (w przeciwnym razie rejestrowane jest jedynie ostrzeżenie)', // DeepL
+  WRITE_LIMIT_REFUSE:
+    'Odrzucaj wpisy przekraczające limit (w przeciwnym razie rejestrowane jest jedynie ostrzeżenie)', // DeepL
   UNDERCLOCK_CPU: 'Zmniejsz taktowanie procesora', // DeepL
   REMOTE_TIMEOUT: 'Limit czasu połączenia zdalnego', // DeepL
-  REMOTE_TIMEOUT_EN: 'Wyłącz zdalne sterowanie w przypadku braku danych o temperaturze w pomieszczeniu', // DeepL
+  REMOTE_TIMEOUT_EN:
+    'Wyłącz zdalne sterowanie w przypadku braku danych o temperaturze w pomieszczeniu', // DeepL
   HEATINGOFF: 'Uruchom kocioł przy wyłączonym ogrzewaniu wymuszonym', // DeepL
   MIN_DURATION: 'Czas oczekiwania', // DeepL
   ENABLE_SHOWER_TIMER: 'Włącz licznik czasu prysznica', // DeepL
@@ -141,11 +146,14 @@ const pl: Translation = {
   MINUTES: 'minuty', // DeepL
   HOURS: 'godziny', // DeepL
   RESTART: 'Uruchom ponownie', // DeepL
-  RESTART_TEXT: 'Aby zastosować wprowadzone zmiany, interfejs EMS-ESP {{musi zostać|zostanie|}} uruchomiony ponowni{{e.|e|}}',
+  RESTART_TEXT:
+    'Aby zastosować wprowadzone zmiany, interfejs EMS-ESP {{musi zostać|zostanie|}} uruchomiony ponowni{{e.|e|}}',
   RESTART_CONFIRM: 'Czy na pewno chcesz ponownie uruchomić EMS-ESP?', // DeepL
   COMMAND: '{{Komenda|KOMENDA|}}',
-  CUSTOMIZATIONS_RESTART: 'Wszystka personalizacja została usunięta. Uruchamianie od nowa…', // DeepL
-  CUSTOMIZATIONS_FULL: 'Liczba wybranych elementów przekroczyła limit. Proszę zapisywać partiami.', // DeepL
+  CUSTOMIZATIONS_RESTART:
+    'Wszystka personalizacja została usunięta. Uruchamianie od nowa…', // DeepL
+  CUSTOMIZATIONS_FULL:
+    'Liczba wybranych elementów przekroczyła limit. Proszę zapisywać partiami.', // DeepL
   CUSTOMIZATIONS_SAVED: 'Zaktualizowano personalizację', // DeepL
   CUSTOMIZATIONS_HELP_1: 'Wybierz urządzenie i dostosuj opcje elementów', // DeepL
   CUSTOMIZATIONS_HELP_2: 'dodaj do Ulubionych', // DeepL
@@ -160,11 +168,15 @@ const pl: Translation = {
   NAME: '{{Nazwa|nazwa|}}',
   CUSTOMIZATIONS_RESET: 'Czy na pewno chcesz usunąć wszystkie personalizacje?', // DeepL
   SYSTEM_INFORMATION: '{{I|i|}}nformacj{{e|i|}} o systemie',
-  HELP_INFORMATION_1: 'Odwiedź wiki online, aby uzyskać instrukcje dotyczące konfiguracji EMS-ESP', // DeepL
-  HELP_INFORMATION_2: 'Aby dołączyć do czatu społeczności na żywo, dołącz do naszego serwera Discord', // DeepL
+  HELP_INFORMATION_1:
+    'Odwiedź wiki online, aby uzyskać instrukcje dotyczące konfiguracji EMS-ESP', // DeepL
+  HELP_INFORMATION_2:
+    'Aby dołączyć do czatu społeczności na żywo, dołącz do naszego serwera Discord', // DeepL
   HELP_INFORMATION_3: 'Aby zgłosić prośbę o dodanie funkcji lub zgłosić błąd', // DeepL
-  HELP_INFORMATION_4: 'Podaj informacje o swoim systemie podczas zgłaszania problemu, aby uzyskać szybszą odpowiedź', // DeepL
-  HELP_INFORMATION_5: 'EMS-ESP jest tworzony przez wolontariuszy. Napiwek na Ko-fi pomaga w dalszym rozwoju projektu',
+  HELP_INFORMATION_4:
+    'Podaj informacje o swoim systemie podczas zgłaszania problemu, aby uzyskać szybszą odpowiedź', // DeepL
+  HELP_INFORMATION_5:
+    'EMS-ESP jest tworzony przez wolontariuszy. Napiwek na Ko-fi pomaga w dalszym rozwoju projektu',
   UPLOAD: 'Prześlij', // DeepL
   DOWNLOAD: 'Pobieranie',
   INSTALL: 'Zainstaluj', // DeepL
@@ -177,19 +189,23 @@ const pl: Translation = {
   DOWNLOAD_UPLOAD: 'Pobierz/Prześlij', // DeepL
   CLOSE: 'Zamknij',
   COMMAND_GUEST: 'Goście mogą wykonać tę komendę', // DeepL
-  TOKENS_RESET: 'Ta aktualizacja podpisuje tokeny dostępu nowym kluczem urządzenia, więc dotychczasowe tokeny dostępu do API przestały działać. Utwórz klucz API dla każdej integracji korzystającej z API, takiej jak Home Assistant, i używaj go zamiast starego tokenu.', // DeepL
+  TOKENS_RESET:
+    'Ta aktualizacja podpisuje tokeny dostępu nowym kluczem urządzenia, więc dotychczasowe tokeny dostępu do API przestały działać. Utwórz klucz API dla każdej integracji korzystającej z API, takiej jak Home Assistant, i używaj go zamiast starego tokenu.', // DeepL
   API_KEYS: 'Klucze API',
-  API_KEYS_TEXT: 'Klucze API umożliwiają integrację z takimi rozwiązaniami jak Home Assistant oraz skryptami korzystającym z API. Klucz należy przesłać w nagłówku „Authorization: Bearer <KLUCZ>”. Klucze typu „Read” umożliwiają odczyt wartości i wykonywanie komend, które mogą wykonywać goście, natomiast klucze typu „Read” i „Write” umożliwiają wykonywanie wszystkich czynności, które administrator może wykonać za pośrednictwem API.', // DeepL
+  API_KEYS_TEXT:
+    'Klucze API umożliwiają integrację z takimi rozwiązaniami jak Home Assistant oraz skryptami korzystającym z API. Klucz należy przesłać w nagłówku „Authorization: Bearer <KLUCZ>”. Klucze typu „Read” umożliwiają odczyt wartości i wykonywanie komend, które mogą wykonywać goście, natomiast klucze typu „Read” i „Write” umożliwiają wykonywanie wszystkich czynności, które administrator może wykonać za pośrednictwem API.', // DeepL
   API_KEY_ACCESS: 'Dostęp',
   API_KEY_READ: 'Przeczytaj', // DeepL
   API_KEY_READ_WRITE: 'Odczyt i Zapis', // DeepL
-  API_KEY_SHOW_ONCE: 'Skopiuj ten klucz teraz i przechowuj go w bezpiecznym miejscu. Nie zostanie on ponownie wyświetlony.', // DeepL
+  API_KEY_SHOW_ONCE:
+    'Skopiuj ten klucz teraz i przechowuj go w bezpiecznym miejscu. Nie zostanie on ponownie wyświetlony.', // DeepL
   CREATED: 'Utworzono',
   COPY: 'Tekst', // DeepL
   COPIED: 'Skopiowano',
   USE: 'Używaj', // DeepL
   FACTORY_RESET: 'Reset Fabryczny', // DeepL
-  SYSTEM_FACTORY_TEXT_DIALOG: 'Czy na pewno chcesz przywrócić ustawienia fabryczne EMS-ESP?', // DeepL
+  SYSTEM_FACTORY_TEXT_DIALOG:
+    'Czy na pewno chcesz przywrócić ustawienia fabryczne EMS-ESP?', // DeepL
   STABLE: 'Stabilny', // DeepL
   DEVELOPMENT: 'Rozwój', // DeepL
   UPTIME: 'Czas sprawności systemu', // DeepL
@@ -218,23 +234,34 @@ const pl: Translation = {
   ERROR: 'Wystąpił nieoczekiwany błąd, spróbuj ponownie', // DeepL
   TIME_SET: 'Ustawiony czas', // DeepL
   MANAGE_USERS: 'Zarządzanie użytkownikami',
-  USER_WARNING: 'Należy skonfigurować co najmniej jednego użytkownika z uprawnieniami administratora', // DeepL
+  USER_WARNING:
+    'Należy skonfigurować co najmniej jednego użytkownika z uprawnieniami administratora', // DeepL
   ADD: 'Doda{{j|wanie|}}',
-  TELNET_ENABLED: 'Konsola Telnet jest włączona. Telnet nie jest szyfrowany, więc jeśli go nie używasz, wyłącz go w ustawieniach aplikacji.', // DeepL
-  TOO_MANY_LOGINS: 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za kilka minut.', // DeepL
+  TELNET_ENABLED:
+    'Konsola Telnet jest włączona. Telnet nie jest szyfrowany, więc jeśli go nie używasz, wyłącz go w ustawieniach aplikacji.', // DeepL
+  TOO_MANY_LOGINS:
+    'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie za kilka minut.', // DeepL
   PASSWORD_KEEP: 'Pozostaw puste, aby zachować aktualne hasło', // DeepL
   SETUP_TITLE: 'Ustaw hasła', // DeepL
-  SETUP_TEXT: 'To urządzenie nadal korzysta z haseł fabrycznych. Przed kontynuowaniem należy ustawić własne hasło.', // DeepL
+  SETUP_TEXT:
+    'To urządzenie nadal korzysta z haseł fabrycznych. Przed kontynuowaniem należy ustawić własne hasło.', // DeepL
   SETUP_ADMIN_PASSWORD: 'Nowe hasło dla {name}',
   SETUP_AP_PASSWORD: 'Nowe hasło do punktu dostępowego', // DeepL
-  SETUP_AP_REQUIRED: 'Sieć Wi-Fi nie została jeszcze skonfigurowana, więc dostęp odbywa się poprzez punkt dostępowy. 8–63 znaków; zostanie użyte przy następnym uruchomieniu punktu dostępowego.', // DeepL
-  SETUP_AP_OPTIONAL: 'Zalecane: 8–63 znaków; zostanie zastosowane przy następnym uruchomieniu punktu dostępowego. Pozostaw puste, aby zachować bieżącą wartość.', // DeepL
-  SETUP_AP_DEFAULT: 'Punkt dostępowy nadal korzysta z hasła fabrycznego. Ustaw własne hasło w ustawieniach punktu dostępowego.', // DeepL
-  SETUP_VIEW_USER: 'Opcjonalnie: dodaj użytkownika-gościa z uprawnieniami wyłącznie do przeglądania.', // DeepL
-  NETWORK_CORS_ORIGIN_HELP: 'Adres internetowy umożliwiający wywołanie interfejsu API z poziomu przeglądarki, na przykład http://homeassistant.local:8123', // DeepL
-  NETWORK_CORS_WILDCARD: 'Z * każda strona internetowa otwarta w przeglądarce w Twojej sieci może wywołać API. Zamiast tego ustaw dokładny adres.', // DeepL
+  SETUP_AP_REQUIRED:
+    'Sieć Wi-Fi nie została jeszcze skonfigurowana, więc dostęp odbywa się poprzez punkt dostępowy. 8–63 znaków; zostanie użyte przy następnym uruchomieniu punktu dostępowego.', // DeepL
+  SETUP_AP_OPTIONAL:
+    'Zalecane: 8–63 znaków; zostanie zastosowane przy następnym uruchomieniu punktu dostępowego. Pozostaw puste, aby zachować bieżącą wartość.', // DeepL
+  SETUP_AP_DEFAULT:
+    'Punkt dostępowy nadal korzysta z hasła fabrycznego. Ustaw własne hasło w ustawieniach punktu dostępowego.', // DeepL
+  SETUP_VIEW_USER:
+    'Opcjonalnie: dodaj użytkownika-gościa z uprawnieniami wyłącznie do przeglądania.', // DeepL
+  NETWORK_CORS_ORIGIN_HELP:
+    'Adres internetowy umożliwiający wywołanie interfejsu API z poziomu przeglądarki, na przykład http://homeassistant.local:8123', // DeepL
+  NETWORK_CORS_WILDCARD:
+    'Z * każda strona internetowa otwarta w przeglądarce w Twojej sieci może wywołać API. Zamiast tego ustaw dokładny adres.', // DeepL
   NETWORK_ALLOWED_HOSTS: 'Dopuszczalne nazwy hostów', // DeepL
-  NETWORK_ALLOWED_HOSTS_HELP: 'Dodatkowe nazwy, pod którymi urządzenie to można otworzyć w przeglądarce, to na przykład ems-esp.fritz.box lub nazwa odwrotnego serwera proxy. Jego adres IP, nazwa hosta oraz nazwa hosta.local zawsze działają', // DeepL
+  NETWORK_ALLOWED_HOSTS_HELP:
+    'Dodatkowe nazwy, pod którymi urządzenie to można otworzyć w przeglądarce, to na przykład ems-esp.fritz.box lub nazwa odwrotnego serwera proxy. Jego adres IP, nazwa hosta oraz nazwa hosta.local zawsze działają', // DeepL
   NOT_ENABLED: 'Nie włączono', // DeepL
   MQTT_ERRORS: 'Błędy MQTT',
   DISCONNECT_REASON: 'Przyczyna odłączenia', // DeepL
@@ -248,7 +275,8 @@ const pl: Translation = {
   MQTT_NEST_1: 'Zagnieżdżone w jednym temacie', // DeepL
   MQTT_NEST_2: 'Poszczególne tematy', // DeepL
   MQTT_RESPONSE: 'Publikuj wyniki komend w temacie `response`', // DeepL
-  MQTT_PUBLISH_TEXT_1: 'Publikuj tematy o pojedynczej wartości po wystąpieniu zmiany', // DeepL
+  MQTT_PUBLISH_TEXT_1:
+    'Publikuj tematy o pojedynczej wartości po wystąpieniu zmiany', // DeepL
   MQTT_PUBLISH_TEXT_2: 'Publikuj w tematach komend (ioBroker)', // DeepL
   MQTT_PUBLISH_TEXT_3: 'Włącz wykrywanie urządzeń MQTT', // DeepL
   MQTT_PUBLISH_TEXT_4: 'Prefiks dla tematów wykrywania', // DeepL
@@ -314,10 +342,12 @@ const pl: Translation = {
   MIN: 'min', // DeepL
   MAX: 'max', // DeepL
   BLOCK_NAVIGATE_1: 'Masz niezapisane zmiany', // DeepL
-  BLOCK_NAVIGATE_2: 'Jeśli przejdziesz do innej strony, niezapisane zmiany zostaną utracone. Czy na pewno chcesz opuścić tę stronę?', // DeepL
+  BLOCK_NAVIGATE_2:
+    'Jeśli przejdziesz do innej strony, niezapisane zmiany zostaną utracone. Czy na pewno chcesz opuścić tę stronę?', // DeepL
   UPLOAD_ABORTED: 'Przerwano przesyłanie', // DeepL
   BLOCK_BUSY_1: 'W trakcie opracowywania', // DeepL
-  BLOCK_BUSY_2: 'Opuszczenie tej strony spowoduje jej zamknięcie. Czy na pewno chcesz ją opuścić?', // DeepL
+  BLOCK_BUSY_2:
+    'Opuszczenie tej strony spowoduje jej zamknięcie. Czy na pewno chcesz ją opuścić?', // DeepL
   DISCARD: 'Odrzuć',
   COMMANDS_UPDATED: 'Zaktualizowane komendy', // DeepL
   V_REQUIRED: 'Wymagane',
@@ -370,7 +400,8 @@ const pl: Translation = {
   DEFAULT_NAME: 'Nazwa domyślna',
   ALWAYS_OFF: 'Zawsze wyłączone',
   ALWAYS_ON: 'Zawsze włączone',
-  NO_DATA: 'Nie ma jeszcze żadnych ulubionych elementów. Zaznacz je w sekcji {customizations} lub przejrzyj wszystkie elementy w sekcji {devices}.', // DeepL
+  NO_DATA:
+    'Nie ma jeszcze żadnych ulubionych elementów. Zaznacz je w sekcji {customizations} lub przejrzyj wszystkie elementy w sekcji {devices}.', // DeepL
   STAY: 'Pozostań',
   LEAVE: 'Zostaw', // DeepL
   MENU: 'Menu',
@@ -384,20 +415,23 @@ const pl: Translation = {
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} zużyte', // DeepL
   MAX_BLOCK: 'Maksymalna długość bloku: {num} KB', // DeepL
-  MAX_BLOCK_HELP: 'Max block to największy fragment pamięci dynamicznej, jaki można przydzielić jednorazowo. Przy wartości poniżej 40 KB interfejs internetowy i protokół MQTT mogą przestać działać.', // DeepL
+  MAX_BLOCK_HELP:
+    'Max block to największy fragment pamięci dynamicznej, jaki można przydzielić jednorazowo. Przy wartości poniżej 40 KB interfejs internetowy i protokół MQTT mogą przestać działać.', // DeepL
   FLASH_CHIP: 'Układ Flash', // DeepL
   FILE_SYSTEM: 'System plików',
   DETAILS: 'Szczegóły',
   RECONNECTS: 'Ponowne połączenie', // DeepL
   CONNECTS: 'Łączy', // DeepL
-  ACTIVITY_HELP: 'Kilka nieudanych prób odbioru (Rx) jest normalne. Liczne nieudane próby wysyłania (Tx) zazwyczaj oznaczają, że tryb wysyłania (Tx) jest nieodpowiedni dla danego kotła.', // DeepL
+  ACTIVITY_HELP:
+    'Kilka nieudanych prób odbioru (Rx) jest normalne. Liczne nieudane próby wysyłania (Tx) zazwyczaj oznaczają, że tryb wysyłania (Tx) jest nieodpowiedni dla danego kotła.', // DeepL
   PAUSE: 'Pauza', // DeepL
   RESUME: 'Wznowienie', // DeepL
   LOG_PAUSED: 'Wstrzymane, nowe wiersze wstrzymane: {num}', // DeepL
   CLEAR: 'Wyczyść',
   FILTER_LINES: 'Wiersze filtru', // DeepL
   SCHEDULER: 'Harmonogram',
-  SCHEDULER_HELP_1: 'Zautomatyzuj komendy, dodając poniżej zaplanowane zdarzenia w Harmonogramie', // DeepL
+  SCHEDULER_HELP_1:
+    'Zautomatyzuj komendy, dodając poniżej zaplanowane zdarzenia w Harmonogramie', // DeepL
   SCHEDULER_HELP_2: 'przy uruchomieniu', // DeepL
   SCHEDULE: '{{H|h|}}armonogram{{|u|}}',
   TIME: '{{Czas|Godzina|}}',
@@ -406,7 +440,8 @@ const pl: Translation = {
   CONDITION: 'Warunek', // DeepL
   SCHEDULE_UPDATED: 'Harmonogram zaktualizowany', // DeepL
   CUSTOM_ENTITIES: '{{N|n|}}iestandardowe{{|j|}} encj{{e|i|}}',
-  ENTITIES_HELP_1: 'Zdefiniuj niestandardowe jednostki EMS lub dynamiczne zmienne użytkownika', // DeepL
+  ENTITIES_HELP_1:
+    'Zdefiniuj niestandardowe jednostki EMS lub dynamiczne zmienne użytkownika', // DeepL
   ENTITIES_UPDATED: 'Zaktualizowane elementy', // DeepL
   WRITEABLE: 'Możliwość edycji', // DeepL
   SHOWING: 'Wyświetlanie', // DeepL
@@ -417,8 +452,10 @@ const pl: Translation = {
   TLS_CHECK_CA: 'Certyfikat CA',
   TLS_CHECK_FINGERPRINT: 'Odcisk certyfikatu (SHA-1)',
   TLS_CHECK_NONE: 'Brak, niezaznaczone', // DeepL
-  TLS_NOT_CHECKED: 'Połączenie jest szyfrowane, ale broker nie jest weryfikowany, więc inne urządzenie w sieci mogłoby podszywać się pod niego', // DeepL
-  TLS_CA_NEEDS_TIME: 'Sprawdzanie daty certyfikatu wymaga poprawnego czasu urządzenia - włącz NTP lub ustaw czas ręcznie', // DeepL
+  TLS_NOT_CHECKED:
+    'Połączenie jest szyfrowane, ale broker nie jest weryfikowany, więc inne urządzenie w sieci mogłoby podszywać się pod niego', // DeepL
+  TLS_CA_NEEDS_TIME:
+    'Sprawdzanie daty certyfikatu wymaga poprawnego czasu urządzenia - włącz NTP lub ustaw czas ręcznie', // DeepL
   ON: 'W', // DeepL
   OFF: 'Wyłączone', // DeepL
   POLARITY: 'Polarność', // DeepL
@@ -453,11 +490,13 @@ const pl: Translation = {
   DASHBOARD: 'Pulpit',
   DEVELOPER_MODE: 'Tryb programisty',
   DISABLE_RESET: 'Wyłącz przywracanie ustawień fabrycznych', // DeepL
-  AUTO_FW_CHECK: 'Automatyczne sprawdzanie dostępności aktualizacji oprogramowania sprzętowego', // DeepL
+  AUTO_FW_CHECK:
+    'Automatyczne sprawdzanie dostępności aktualizacji oprogramowania sprzętowego', // DeepL
   BYTES: 'Bajty',
   BITMASK: 'Maska bitowa', // DeepL
   DUPLICATE: 'Duplikat', // DeepL
-  DASHBOARD_1: 'Poniżej wyświetlane są wszystkie aktywne elementy systemu EMS oznaczone jako ulubione, a także wszystkie elementy niestandardowe, harmonogramy i czujniki zewnętrzne.', // DeepL
+  DASHBOARD_1:
+    'Poniżej wyświetlane są wszystkie aktywne elementy systemu EMS oznaczone jako ulubione, a także wszystkie elementy niestandardowe, harmonogramy i czujniki zewnętrzne.', // DeepL
   NO_GPIO: 'Nie znaleziono dostępnych pinów GPIO',
   PLATFORM: 'Platforma',
   RELEASE_TYPE: 'Typ Wydania',
@@ -465,18 +504,24 @@ const pl: Translation = {
   USER_PROFILE: 'Profil użytkownika',
   ONLINE_HELP: 'pomoc online',
   UPGRADE_IMPORTANT_MESSAGES: 'Ważne Komunikaty Aktualizacji', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_2: 'Przeprowadzasz aktualizację do nowej głównej wersji. Zaleca się najpierw wykonać kopię zapasową systemu. Sprawdź również pomoc online pod kątem ewentualnych zmian powodujących niekompatybilność.', // DeepL
-  UPGRADE_IMPORTANT_MESSAGES_3: 'Wersja 3.10 zawiera istotne zmiany dotyczące bezpieczeństwa. Najpierw należy wykonać kopię zapasową systemu: po aktualizacji hasła są przechowywane w postaci zaszyfrowanej, a starsze wersje nie są w stanie ich odczytać, więc powrót do poprzedniej wersji wymaga tej kopii zapasowej. Każde wywołanie API wymaga teraz klucza API, więc integracje takie jak Home Assistant muszą zostać zaktualizowane. Przed kontynuowaniem należy zapoznać się z informacjami o istotnych zmianach w pomocy online.', // DeepL
-  WARNING_SYSTEM_BACKUP: 'Spowoduje to utworzenie kopii zapasowej pełnej konfiguracji i ustawień systemu. Hasła i klucze nie są uwzględniane, chyba że zostaną podane poniżej; przywrócenie kopii zapasowej zachowuje hasła już zapisane w urządzeniu. Komendy są zawsze uwzględniane i mogą zawierać dane uwierzytelniające, dlatego należy zachować ostrożność przy udostępnianiu. Czy chcesz kontynuować?', // DeepL
-  BACKUP_INCLUDE_SECRETS: 'Należy uwzględnić hasła i klucze (niezbędne do przywrócenia ustawień na nowym urządzeniu)', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_2:
+    'Przeprowadzasz aktualizację do nowej głównej wersji. Zaleca się najpierw wykonać kopię zapasową systemu. Sprawdź również pomoc online pod kątem ewentualnych zmian powodujących niekompatybilność.', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES_3:
+    'Wersja 3.10 zawiera istotne zmiany dotyczące bezpieczeństwa. Najpierw należy wykonać kopię zapasową systemu: po aktualizacji hasła są przechowywane w postaci zaszyfrowanej, a starsze wersje nie są w stanie ich odczytać, więc powrót do poprzedniej wersji wymaga tej kopii zapasowej. Każde wywołanie API wymaga teraz klucza API, więc integracje takie jak Home Assistant muszą zostać zaktualizowane. Przed kontynuowaniem należy zapoznać się z informacjami o istotnych zmianach w pomocy online.', // DeepL
+  WARNING_SYSTEM_BACKUP:
+    'Spowoduje to utworzenie kopii zapasowej pełnej konfiguracji i ustawień systemu. Hasła i klucze nie są uwzględniane, chyba że zostaną podane poniżej; przywrócenie kopii zapasowej zachowuje hasła już zapisane w urządzeniu. Komendy są zawsze uwzględniane i mogą zawierać dane uwierzytelniające, dlatego należy zachować ostrożność przy udostępnianiu. Czy chcesz kontynuować?', // DeepL
+  BACKUP_INCLUDE_SECRETS:
+    'Należy uwzględnić hasła i klucze (niezbędne do przywrócenia ustawień na nowym urządzeniu)', // DeepL
   TEST_EMAIL_SUCCESSFUL: 'Wysłano wiadomość e-mail testową', // DeepL
   SYSTEM_NAME: 'Nazwa systemu',
   COMMANDS: 'Komendy',
-  COMMANDS_HELP_1: 'Poniżej zdefiniuj nazwane komendy wielokrotnego użytku. Można je wykonywać z konsoli, za pośrednictwem API/MQTT lub odwoływać się do nich w harmonogramie.', // DeepL
+  COMMANDS_HELP_1:
+    'Poniżej zdefiniuj nazwane komendy wielokrotnego użytku. Można je wykonywać z konsoli, za pośrednictwem API/MQTT lub odwoływać się do nich w harmonogramie.', // DeepL
   COMMAND_EXECUTED: 'Komenda wykonana', // DeepL
   PROFILES: 'Profile', // DeepL
   PROFILE: 'Profil', // DeepL
-  PROFILES_HELP_1: 'Zdefiniuj poniżej nazwane zestawy ustawień. Harmonogram może zastosować profil za jednym razem; każdy krok to polecenie z wartością', // DeepL
+  PROFILES_HELP_1:
+    'Zdefiniuj poniżej nazwane zestawy ustawień. Harmonogram może zastosować profil za jednym razem; każdy krok to polecenie z wartością', // DeepL
   PROFILES_UPDATED: 'Profile zaktualizowane', // DeepL
   PROFILE_EXECUTED: 'Profil wykonany', // DeepL
   PROFILE_GUEST: 'Goście mogą uruchomić ten profil', // DeepL
@@ -491,7 +536,8 @@ const pl: Translation = {
   TARGET: 'Cel', // DeepL
   SCHEDULER_NO_PROFILES: 'Najpierw dodaj profil na stronie Profile', // DeepL
   ALERTS: 'Alerts', // DeepL
-  ALERTS_HELP_1: 'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
+  ALERTS_HELP_1:
+    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
   ALERTS_UPDATED: 'Alerts Updated', // DeepL
   ALERT_NONE: 'No Alerts Found', // DeepL
   ADD_ALERT: 'Add Alert', // DeepL
@@ -522,15 +568,19 @@ const pl: Translation = {
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP: 'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER: 'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
+  SPOT_PRICE_HELP:
+    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
+  SPOT_PRICE_DISCLAIMER:
+    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
   ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
   PRICE_REGION: 'Region', // DeepL
   PRICE_VAT: 'VAT %', // DeepL
   PRICE_MARKUP: 'Markup (per kWh)', // DeepL
   PRICE_PROVIDER: 'Provider', // DeepL
-  PRICE_PROVIDER_URL: 'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT: 'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
+  PRICE_PROVIDER_URL:
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
+  PRICE_PROVIDER_FORMAT:
+    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
   PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
   PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
   PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
@@ -550,7 +600,8 @@ const pl: Translation = {
   AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
   SCENARIOS: 'Scenarios', // DeepL
   SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP: 'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
+  SCENARIOS_HELP:
+    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
   SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
@@ -569,28 +620,36 @@ const pl: Translation = {
   TEST: 'Test', // DeepL
   RUN: 'Uruchom', // DeepL
   INTERNET_CONNECTION_CHECK: 'Sprawdzanie dostępnych wersji online', // DeepL
-  UPLOAD_BACKUP_TEXT: 'Kliknij, aby wybrać, lub przeciągnij tutaj plik kopii zapasowej (.json)', // DeepL
-  UPLOAD_FIRMWARE_TEXT: 'Kliknij, aby wybrać, lub upuść tutaj plik oprogramowania układowego .bin/.md5', // DeepL
-  UPLOAD_MD5_RECEIVED: 'Otrzymano podsumowanie, teraz należy przesłać plik oprogramowania układowego .bin', // DeepL
+  UPLOAD_BACKUP_TEXT:
+    'Kliknij, aby wybrać, lub przeciągnij tutaj plik kopii zapasowej (.json)', // DeepL
+  UPLOAD_FIRMWARE_TEXT:
+    'Kliknij, aby wybrać, lub upuść tutaj plik oprogramowania układowego .bin/.md5', // DeepL
+  UPLOAD_MD5_RECEIVED:
+    'Otrzymano podsumowanie, teraz należy przesłać plik oprogramowania układowego .bin', // DeepL
   UPLOAD_MD5_MATCHED: 'Zgodność MD5, instalacja oprogramowania układowego…', // DeepL
-  UPLOAD_NOT_OFFICIAL: 'To nie jest oficjalna wersja EMS-ESP. Instaluj wyłącznie oprogramowanie, któremu ufasz', // DeepL
+  UPLOAD_NOT_OFFICIAL:
+    'To nie jest oficjalna wersja EMS-ESP. Instaluj wyłącznie oprogramowanie, któremu ufasz', // DeepL
   UPLOAD_NOT_OFFICIAL_HELP: 'Informacje o wersjach oficjalnych i niestandardowych', // DeepL
   UPLOAD_INSTALL_ANYWAY: 'Zainstaluj mimo wszystko', // DeepL
   OFFICIAL_BUILD: 'Oficjalna Kompilacja', // DeepL
   CUSTOM_BUILD: 'Kompilacja Niestandardowa', // DeepL
   USING_CUSTOM_FIRMWARE: 'Używasz niestandardowego oprogramowania układowego', // DeepL
   PASSWORD_CONFIRM_TITLE: 'Wprowadź hasło ponownie', // DeepL
-  PASSWORD_CONFIRM_TEXT: 'Dla własnego bezpieczeństwa wprowadź hasło przed dokonaniem tej zmiany. Przez 5 minut nie będziesz ponownie proszony o jego podanie.', // DeepL
+  PASSWORD_CONFIRM_TEXT:
+    'Dla własnego bezpieczeństwa wprowadź hasło przed dokonaniem tej zmiany. Przez 5 minut nie będziesz ponownie proszony o jego podanie.', // DeepL
   PASSWORD_CONFIRM_BUTTON: 'Potwierdź',
   PASSWORD_WRONG: 'Nieprawidłowe hasło',
-  PASSWORD_NOT_CONFIRMED: 'Operacja została anulowana, hasło nie zostało wprowadzone', // DeepL
+  PASSWORD_NOT_CONFIRMED:
+    'Operacja została anulowana, hasło nie zostało wprowadzone', // DeepL
   RECOVERY_APP: 'Aplikacja do przywracania danych', // DeepL
   RECOVERY_NOT_INSTALLED: 'Nie zainstalowano',
   RECOVERY_INSTALLED: 'Zainstalowano oprogramowanie naprawcze', // DeepL
   RESTART_INTO_RECOVERY: 'Uruchom ponownie aplikację w trybie odzyskiwania', // DeepL
   RECOVERY_NOT_FOUND: 'Nie znaleziono aplikacji Recovery w Internecie', // DeepL
-  RECOVERY_START_FAILED: 'Nie można uruchomić aplikacji Recovery App – może być ona nieaktualna lub uszkodzona. Najpierw zainstaluj najnowszą wersję', // DeepL
-  PARTITION_START_FAILED: 'Nie można uruchomić tego oprogramowania sprzętowego, może być uszkodzone', // DeepL
+  RECOVERY_START_FAILED:
+    'Nie można uruchomić aplikacji Recovery App – może być ona nieaktualna lub uszkodzona. Najpierw zainstaluj najnowszą wersję', // DeepL
+  PARTITION_START_FAILED:
+    'Nie można uruchomić tego oprogramowania sprzętowego, może być uszkodzone', // DeepL
   INSTALLED_VERSIONS: 'Zainstalowane wersje',
   EMSESP_APP: 'Aplikacja EMS-ESP',
   EMSESP_FIRMWARE: 'EMS-ESP Firmware',
@@ -599,8 +658,10 @@ const pl: Translation = {
   SWITCH_TO_STABLE: 'Przejdź do stabilnej wersji {0}', // DeepL
   SAVE: 'Zapisz',
   NEEDS_RESTART: 'wymagane jest ponowne uruchomienie', // DeepL
-  CHANGED_SETTINGS: '{num} {{zmienionych ustawień|zmienione ustawienie|zmienione ustawienia|zmienione ustawienia|zmienionych ustawień|zmienionego ustawienia}}',
-  SAVED_RESTART: 'Zapisano. Uruchom ponownie EMS-ESP, aby zastosować nowe ustawienia.', // DeepL
+  CHANGED_SETTINGS:
+    '{num} {{zmienionych ustawień|zmienione ustawienie|zmienione ustawienia|zmienione ustawienia|zmienionych ustawień|zmienionego ustawienia}}',
+  SAVED_RESTART:
+    'Zapisano. Uruchom ponownie EMS-ESP, aby zastosować nowe ustawienia.', // DeepL
   RESTART_NOW: 'Uruchom ponownie teraz',
   COPY_FAILED: 'Nie udało się skopiować – zaznacz tekst i skopiuj go samodzielnie', // DeepL
   DOCUMENTATION: 'Dokumentacja',
@@ -610,18 +671,23 @@ const pl: Translation = {
   GET_HELP: 'Pomoc', // DeepL
   REPORT_PROBLEM: 'Zgłoś problem', // DeepL
   REPORT_STEP_1: 'Pobierz informacje o systemie',
-  REPORT_STEP_1_TEXT: 'wersja, płyta główna, stan magistrali EMS, podłączone urządzenia i ustawienia, bez haseł', // DeepL
+  REPORT_STEP_1_TEXT:
+    'wersja, płyta główna, stan magistrali EMS, podłączone urządzenia i ustawienia, bez haseł', // DeepL
   REPORT_STEP_2: 'Zapisz ostatni dziennik',
-  REPORT_STEP_2_TEXT: 'jeśli problem dotyczy urządzeń, najpierw ustaw poziom logowania na DEBUG', // DeepL
+  REPORT_STEP_2_TEXT:
+    'jeśli problem dotyczy urządzeń, najpierw ustaw poziom logowania na TRACE', // DeepL
   REPORT_STEP_3: 'Zgłoś problem lub zadaj pytanie na Discordzie', // DeepL
-  REPORT_STEP_3_TEXT: 'załącz oba pliki lub wklej poniższe krótkie streszczenie na czacie', // DeepL
+  REPORT_STEP_3_TEXT:
+    'załącz oba pliki lub wklej poniższe krótkie streszczenie na czacie', // DeepL
   NEW_ISSUE: 'Nowa sprawa', // DeepL
   SHORT_SUMMARY: 'Krótkie podsumowanie',
   LICENSE_TEXT: 'oprogramowanie typu open source na licencji LGPL-3.0', // DeepL
   ADMIN_ACCESS_TEXT: 'pełny dostęp do ustawień, urządzeń i API',
-  GUEST_ACCESS_TEXT: 'można wyświetlać wartości i uruchamiać komendy, które mogą uruchamiać goście', // DeepL
+  GUEST_ACCESS_TEXT:
+    'można wyświetlać wartości i uruchamiać komendy, które mogą uruchamiać goście', // DeepL
   LANGUAGE_BROWSER_ONLY: 'zmiany dotyczą wyłącznie tej przeglądarki', // DeepL
-  LANGUAGE_ENTITIES_HINT: 'Język nazw encji urządzeń w protokole MQTT i interfejsie API jest określony w', // DeepL
+  LANGUAGE_ENTITIES_HINT:
+    'Język nazw encji urządzeń w protokole MQTT i interfejsie API jest określony w', // DeepL
   ADMINISTRATION: 'Administracja',
   API_KEYS_SHORT: 'klucze dla Home Assistant i skryptów',
   ADDRESSES: 'Adresy',
@@ -631,8 +697,10 @@ const pl: Translation = {
   BOARD: 'Płytka drukowana', // DeepL
   ADVANCED: 'Zaawansowane',
   EMS_BUS_DESC: 'W jaki sposób EMS-ESP komunikuje się z Twoim systemem grzewczym.', // DeepL
-  BOARD_DESC: 'Piny pochodzą z profilu płytki. Aby ustawić je samodzielnie, włącz tryb programisty i wybierz opcję „Niestandardowe”.', // DeepL
-  FORMAT_DESC: 'Jak wartości wyglądają w interfejsie użytkownika oraz w danych przesyłanych przez MQTT/API.', // DeepL
+  BOARD_DESC:
+    'Piny pochodzą z profilu płytki. Aby ustawić je samodzielnie, włącz tryb programisty i wybierz opcję „Niestandardowe”.', // DeepL
+  FORMAT_DESC:
+    'Jak wartości wyglądają w interfejsie użytkownika oraz w danych przesyłanych przez MQTT/API.', // DeepL
   BOARD_PINS: 'Pinezki z profilu', // DeepL
   ENABLE_EMAIL: 'Włącz powiadomienia e-mailowe', // DeepL
   SEND_TEST_EMAIL: 'Wyślij e-mail testowy', // DeepL
@@ -646,15 +714,18 @@ const pl: Translation = {
   CHANNEL: 'Kanał',
   WIFI_OPEN: 'otwórz', // DeepL
   WIFI_SAVED: 'zapisano', // DeepL
-  NETWORK_ETHERNET_INFO: 'Obecnie podłączono przez Ethernet ({ip}). Wi-Fi jest używane wyłącznie w przypadku braku kabla.', // DeepL
+  NETWORK_ETHERNET_INFO:
+    'Obecnie podłączono przez Ethernet ({ip}). Wi-Fi jest używane wyłącznie w przypadku braku kabla.', // DeepL
   HOSTNAME_ACCESS: 'Nazwa hosta i dostęp', // DeepL
   IP_ADDRESS: 'Adres IP',
   NETWORK_ETH_10MBIT: 'Wymuszony tryb półdupleksowy 10 Mbit', // DeepL
-  NETWORK_ETH_10MBIT_HELP: 'tylko w przypadku wadliwych przełączników lub długich kabli', // DeepL
+  NETWORK_ETH_10MBIT_HELP:
+    'tylko w przypadku wadliwych przełączników lub długich kabli', // DeepL
   NETWORK_DISABLE_SLEEP_HELP: 'bardziej niezawodny, zużywa nieco więcej energii', // DeepL
   NETWORK_MDNS_HELP: 'dostęp do niej pod adresem {host}.local za pomocą mDNS', // DeepL
   NETWORK_FIXED_IP_HELP: 'w przeciwnym razie wykorzystywany jest protokół DHCP', // DeepL
-  NETWORK_CORS_HELP: 'wymagane tylko wtedy, gdy inna strona internetowa wywołuje API', // DeepL
+  NETWORK_CORS_HELP:
+    'wymagane tylko wtedy, gdy inna strona internetowa wywołuje API', // DeepL
   NTP_TIME_ON_DEVICE: 'czas spędzony w EMS-ESP', // DeepL
   NTP_TIME_SERVER: 'Serwer czasu',
   NTP_THERMOSTAT_CLOCK: 'Zegar termostatu',
@@ -669,13 +740,17 @@ const pl: Translation = {
   MQTT_BEHAVIOUR: 'Zachowanie',
   MQTT_TOPICS: 'Tematy i dane użytkowe', // DeepL
   MQTT_DISCOVERY: 'Odkrycie', // DeepL
-  MQTT_INTERVALS_HELP: 'Liczba sekund między publikacjami, 0 = publikuj przy każdej zmianie.', // DeepL
+  MQTT_INTERVALS_HELP:
+    'Liczba sekund między publikacjami, 0 = publikuj przy każdej zmianie.', // DeepL
   MQTT_SINGLE_NO_DISCOVERY: 'niedostępne przy włączonej funkcji wykrywania', // DeepL
-  MQTT_DISCOVERY_NO_SINGLE: 'niedostępne w przypadku tematów o pojedynczej wartości w', // DeepL
+  MQTT_DISCOVERY_NO_SINGLE:
+    'niedostępne w przypadku tematów o pojedynczej wartości w', // DeepL
   MQTT_DISCOVERY_HELP: 'automatycznie tworzy obiekty w Home Assistant lub Domoticz', // DeepL
-  MQTT_ENTITY_FORMAT_WARN: 'Zmiana tego spowoduje zmianę nazw wszystkich elementów w Home Assistant', // DeepL
+  MQTT_ENTITY_FORMAT_WARN:
+    'Zmiana tego spowoduje zmianę nazw wszystkich elementów w Home Assistant', // DeepL
   USERS: 'Użytkownicy',
-  USERS_TEXT: 'Administratorzy mogą zmieniać wszystko. Goście mogą przeglądać zawartość oraz uruchamiać komendy przeznaczone dla gości.', // DeepL
+  USERS_TEXT:
+    'Administratorzy mogą zmieniać wszystko. Goście mogą przeglądać zawartość oraz uruchamiać komendy przeznaczone dla gości.', // DeepL
   ADD_USER: 'Dodaj użytkownika',
   EDIT_USER: 'Edytuj użytkownika',
   ROLE: 'Rola',
@@ -684,15 +759,18 @@ const pl: Translation = {
   ADMIN: 'Admin', // DeepL
   YOU: 'ty',
   NEW_PASSWORD: 'Nowe hasło',
-  UNSAVED_CHANGES: '{num} {{niezapisanych zmian|niezapisana zmiana|niezapisane zmiany|niezapisane zmiany|niezapisanych zmian|niezapisanej zmiany}}',
+  UNSAVED_CHANGES:
+    '{num} {{niezapisanych zmian|niezapisana zmiana|niezapisane zmiany|niezapisane zmiany|niezapisanych zmian|niezapisanej zmiany}}',
   CREATE_KEY: 'Utwórz Klucz',
   NEW_API_KEY: 'Nowy Klucz API',
   NO_API_KEYS: 'Brak kluczy API',
   API_KEYS_LIMIT: 'Możesz mieć maksymalnie {num} klawiszy.', // DeepL
   REVOKE: 'Cofnij', // DeepL
   REVOKE_KEY: 'Cofnij Klucz API', // DeepL
-  REVOKE_KEY_TEXT: 'Wszelkie fragmenty zawierające „{name}” natychmiast przestają działać.', // DeepL
-  MODULES_TEXT: 'Opcjonalne funkcje wbudowane w to oprogramowanie sprzętowe. Tutaj można je włączyć lub wyłączyć.', // DeepL
+  REVOKE_KEY_TEXT:
+    'Wszelkie fragmenty zawierające „{name}” natychmiast przestają działać.', // DeepL
+  MODULES_TEXT:
+    'Opcjonalne funkcje wbudowane w to oprogramowanie sprzętowe. Tutaj można je włączyć lub wyłączyć.', // DeepL
   BY_AUTHOR: 'autor: {name}',
   LICENSE_KEY: 'Klucz licencyjny',
   MODULE_ACTIVATED: 'aktywowane', // DeepL
@@ -702,18 +780,22 @@ const pl: Translation = {
   FW_UPDATES: 'Aktualizacje',
   FW_VERSION_AVAILABLE: 'Dostępna jest wersja {version}',
   FW_RELEASE_NOTES: 'Informacje o wydaniu',
-  FW_UPDATES_OFFLINE: 'Nie udało się sprawdzić dostępności nowych wersji online. EMS-ESP potrzebuje do tego połączenia z Internetem.', // DeepL
+  FW_UPDATES_OFFLINE:
+    'Nie udało się sprawdzić dostępności nowych wersji online. EMS-ESP potrzebuje do tego połączenia z Internetem.', // DeepL
   FW_RESTART_RESET: 'Ponowne Uruchomienie i Reset', // DeepL
-  FW_RECOVERY_TEXT: 'Czy chcesz uruchomić ponownie w trybie aplikacji odzyskiwania? Aplikacja łączy się z Twoją siecią i uruchamia własny punkt dostępowy, za pomocą którego można wgrać oprogramowanie sprzętowe.', // DeepL
+  FW_RECOVERY_TEXT:
+    'Czy chcesz uruchomić ponownie w trybie aplikacji odzyskiwania? Aplikacja łączy się z Twoją siecią i uruchamia własny punkt dostępowy, za pomocą którego można wgrać oprogramowanie sprzętowe.', // DeepL
   FW_SIZE: 'Rozmiar',
   FW_INSTALL_DATE: 'Zainstalowano na', // DeepL
-  FW_UPLOAD_FAILED: 'Przesyłanie nie powiodło się: nieprawidłowy typ pliku lub oprogramowanie układowe przeznaczone dla innej płytki', // DeepL
+  FW_UPLOAD_FAILED:
+    'Przesyłanie nie powiodło się: nieprawidłowy typ pliku lub oprogramowanie układowe przeznaczone dla innej płytki', // DeepL
   FILE_TYPE_INVALID: 'Ten typ pliku nie jest obsługiwany, wybierz plik {types}',
   WHO_CAN_RUN: 'Kto może uruchomić',
   CMD_NONE: 'Nie znaleziono żadnych komend', // DeepL
   CMD_NONE_MATCH: 'Nie znaleziono komend pasujących do wyszukiwania', // DeepL
   SCHEDULE_NONE: 'Nie znaleziono harmonogramów',
-  SCHEDULE_NONE_MATCH: 'Nie znaleziono harmonogramów pasujących do Twojego wyszukiwania', // DeepL
+  SCHEDULE_NONE_MATCH:
+    'Nie znaleziono harmonogramów pasujących do Twojego wyszukiwania', // DeepL
   CE_NONE: 'Nie znaleziono żadnych elementów', // DeepL
   CE_ALL: 'Wszystkie',
   CE_STORAGE: 'Przechowywanie',
@@ -725,8 +807,10 @@ const pl: Translation = {
   SEARCH_SENSORS: 'Wyszukaj nazwę, identyfikator lub GPIO', // DeepL
   NO_SENSORS: 'Nie znaleziono czujników',
   NO_SENSORS_MATCH: 'Żadne czujniki nie pasują do Twojego wyszukiwania', // DeepL
-  SENSORS_HELP_1: 'Zarządzaj czujnikami temperatury i analogowymi podłączonymi do tego urządzenia', // DeepL
-  TEMP_SENSORS_HELP: 'Wykryto automatycznie. Kliknij czujnik, aby zmienić jego nazwę lub ustawić przesunięcie', // DeepL
+  SENSORS_HELP_1:
+    'Zarządzaj czujnikami temperatury i analogowymi podłączonymi do tego urządzenia', // DeepL
+  TEMP_SENSORS_HELP:
+    'Wykryto automatycznie. Kliknij czujnik, aby zmienić jego nazwę lub ustawić przesunięcie', // DeepL
   FREE_GPIOS: 'Wolne piny GPIO', // DeepL
   SYSTEM_SENSOR: 'Czujnik systemowy',
   MASK_FAVORITE: 'Ulubione',
@@ -737,7 +821,8 @@ const pl: Translation = {
   FILTER_ALL: 'Wszystkie',
   NUM_SELECTED: 'Wybrano: {num}', // DeepL
   ALL_SHOWN: 'Wyświetl wszystkie: {num}', // DeepL
-  BULK_HINT: 'Przyciski powodują zmianę zaznaczonych wierszy lub wyświetlanie wszystkich wierszy, gdy żaden nie jest zaznaczony.', // DeepL
+  BULK_HINT:
+    'Przyciski powodują zmianę zaznaczonych wierszy lub wyświetlanie wszystkich wierszy, gdy żaden nie jest zaznaczony.', // DeepL
   CLEAR_SELECTION: 'Przejrzysty wybór', // DeepL
   NO_ENTITIES_MATCH: 'Nie znaleziono żadnych wyników', // DeepL
   LIMIT_HELP: 'pozostaw puste, aby zachować domyślne ograniczenie', // DeepL
@@ -745,28 +830,39 @@ const pl: Translation = {
   RENAME_DEVICE: 'Zmień Nazwę Urządzenia',
   WEEKLY: 'Co tydzień', // DeepL
   EVERY_DAY: 'Codziennie',
+  EVERY_MONTH: 'Co miesiąc',
+  SCHEDULE_MONTHS: 'Miesiące',
+  SCHEDULE_MDAY: 'Dzień miesiąca',
   SCHEDULER_NO_COMMANDS: 'Najpierw dodaj polecenie na stronie Komendy', // DeepL
   DU_SETTINGS: 'Ustawienia EMS-ESP',
-  DU_SETTINGS_TEXT: 'Kopia zapasowa ustawień EMS-ESP: sieć, MQTT, Personalizacja, Harmonogram, niestandardowe encje i moduły. Przesłanie pliku ustawień lub kopii zapasowej powoduje ponowne uruchomienie EMS-ESP.', // DeepL
+  DU_SETTINGS_TEXT:
+    'Kopia zapasowa ustawień EMS-ESP: sieć, MQTT, Personalizacja, Harmonogram, niestandardowe encje i moduły. Przesłanie pliku ustawień lub kopii zapasowej powoduje ponowne uruchomienie EMS-ESP.', // DeepL
   HB_TITLE: 'Ustawienia ogrzewania',
-  HB_TEXT: 'Zapisuje aktualne wartości kotła, termostatu i innych urządzeń EMS, dzięki czemu można je później przywrócić, na przykład po wymianie urządzenia. Elementy i komendy tylko do odczytu nigdy nie są modyfikowane podczas przywracania.', // DeepL
+  HB_TEXT:
+    'Zapisuje aktualne wartości kotła, termostatu i innych urządzeń EMS, dzięki czemu można je później przywrócić, na przykład po wymianie urządzenia. Elementy i komendy tylko do odczytu nigdy nie są modyfikowane podczas przywracania.', // DeepL
   HB_BACKUP: 'Kopia Zapasowa Ustawień Ogrzewania', // DeepL
   HB_RESTORE: 'Przywróć ustawienia ogrzewania',
   DATA_EXPORT: 'Eksport danych',
-  DATA_EXPORT_TEXT: 'Do celów wsparcia technicznego i analizy. Pliki te nie mogą zostać ponownie przesłane.', // DeepL
+  DATA_EXPORT_TEXT:
+    'Do celów wsparcia technicznego i analizy. Pliki te nie mogą zostać ponownie przesłane.', // DeepL
   NUM_VALUES: '{num} {{wartości|wartość|wartości|wartości|wartości|wartości}}',
   HB_NOTHING: 'nie ma co uzupełniać', // DeepL
   FILE_NAME: 'Nazwa pliku',
   HB_NOTE: 'Uwaga (opcjonalna, wyświetlana ponownie po przywróceniu)', // DeepL
-  HB_INCOMPLETE: 'Wartości, które nie zostały jeszcze odczytane z magistrali, są pomijane. Po ponownym uruchomieniu należy odczekać kilka minut, aby uzyskać pełną kopię zapasową.', // DeepL
-  HB_RESTORE_TEXT: 'Wybierz kopię zapasową ustawień ogrzewania. Żadne zmiany nie zostaną zapisane, dopóki ich nie sprawdzisz i nie potwierdzisz.', // DeepL
-  HB_DROP: 'Kliknij, aby wybrać, lub przeciągnij tutaj plik rezerwowy systemu grzewczego (.json)', // DeepL
+  HB_INCOMPLETE:
+    'Wartości, które nie zostały jeszcze odczytane z magistrali, są pomijane. Po ponownym uruchomieniu należy odczekać kilka minut, aby uzyskać pełną kopię zapasową.', // DeepL
+  HB_RESTORE_TEXT:
+    'Wybierz kopię zapasową ustawień ogrzewania. Żadne zmiany nie zostaną zapisane, dopóki ich nie sprawdzisz i nie potwierdzisz.', // DeepL
+  HB_DROP:
+    'Kliknij, aby wybrać, lub przeciągnij tutaj plik rezerwowy systemu grzewczego (.json)', // DeepL
   HB_INVALID: 'Nie jest to kopia zapasowa ustawień ogrzewania', // DeepL
   HB_OTHER_FILE: 'Wybierz inny plik',
   HB_SAME_DEVICE: 'to samo urządzenie',
   HB_NOT_CONNECTED: 'brak połączenia', // DeepL
-  HB_OTHER_DEVICE: 'inne urządzenie (identyfikator produktu {backup} w trybie rezerwowym, {now} podłączone), pominięto', // DeepL
-  HB_UNIT_MISMATCH: 'Ta kopia zapasowa zawiera temperatury w {unit}. Przed przywróceniem kopii zapasowej zmień jednostkę temperatury w ustawieniach aplikacji.', // DeepL
+  HB_OTHER_DEVICE:
+    'inne urządzenie (identyfikator produktu {backup} w trybie rezerwowym, {now} podłączone), pominięto', // DeepL
+  HB_UNIT_MISMATCH:
+    'Ta kopia zapasowa zawiera temperatury w {unit}. Przed przywróceniem kopii zapasowej zmień jednostkę temperatury w ustawieniach aplikacji.', // DeepL
   HB_CHANGED: 'Zmieniono', // DeepL
   ALL: 'Wszystkie',
   HB_NOW: 'Teraz',
@@ -774,12 +870,17 @@ const pl: Translation = {
   HB_NOT_AVAILABLE: 'niedostępne',
   HB_SENDING: 'wysyłanie',
   HB_WRITTEN: 'napisane', // DeepL
-  HB_RESTORE_NUM: 'Przywróć {num} {{wartości|wartość|wartości|wartości|wartości|wartości}}',
+  HB_RESTORE_NUM:
+    'Przywróć {num} {{wartości|wartość|wartości|wartości|wartości|wartości}}',
   RESTORE: 'Przywróć',
-  HB_CONFIRM: 'Zapisać {num} {{wartości|wartość|wartości|wartości|wartości|wartości}} z {file} do urządzeń EMS?',
-  HB_CONFIRM_TEXT: 'Wartości są wysyłane pojedynczo. Jeśli urządzenie odrzuci jedną z nich, pozostałe nadal zostaną wysłane.', // DeepL
-  HB_DONE: '{num} {{wartości zapisano|wartość zapisana|wartości zapisane|wartości zapisane|wartości zapisano|wartości zapisano}}',
-  HB_DONE_FAILED: 'Wystąpił błąd {num}. Urządzenia często odrzucają wartości ustawione na poziomie instalatora; szczegóły znajdują się w dzienniku systemowym.', // DeepL
+  HB_CONFIRM:
+    'Zapisać {num} {{wartości|wartość|wartości|wartości|wartości|wartości}} z {file} do urządzeń EMS?',
+  HB_CONFIRM_TEXT:
+    'Wartości są wysyłane pojedynczo. Jeśli urządzenie odrzuci jedną z nich, pozostałe nadal zostaną wysłane.', // DeepL
+  HB_DONE:
+    '{num} {{wartości zapisano|wartość zapisana|wartości zapisane|wartości zapisane|wartości zapisano|wartości zapisano}}',
+  HB_DONE_FAILED:
+    'Wystąpił błąd {num}. Urządzenia często odrzucają wartości ustawione na poziomie instalatora; szczegóły znajdują się w dzienniku systemowym.', // DeepL
   HB_NO_CHANGES: 'Nie różni się nic od wersji zapasowej', // DeepL
   HB_DIFFERENT_DEVICE: 'inne urządzenia', // DeepL
   SELECT_ALL: 'Zaznacz wszystko',
@@ -801,7 +902,8 @@ const pl: Translation = {
   PARTITION: 'Podział', // DeepL
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Dom', // draft, please review
-  SYS_HOME_HELP: 'Szybki przegląd - przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', // draft, please review
+  SYS_HOME_HELP:
+    'Szybki przegląd - przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', // draft, please review
   SYS_DASHBOARD_DRAG: 'Przeciągnij, aby zmienić kolejność', // draft, please review
   SYS_TILE_COLLAPSE: 'Zwiń', // draft, please review
   SYS_TILE_EXPAND: 'Rozwiń', // draft, please review
@@ -811,23 +913,27 @@ const pl: Translation = {
   SYS_CONFIRM_CHANGE: 'Zmiana', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Nie pytaj ponownie w tej przeglądarce', // draft, please review
   SYS_CONFIRM_SEND: 'Wyślij', // draft, please review
-  SYS_CONFIRM_HELP: 'Przyciski na stronie głównej pytają przed zmianą ogrzewania. Jeśli to wyłączono, można to tu ponownie włączyć.', // draft, please review
+  SYS_CONFIRM_HELP:
+    'Przyciski na stronie głównej pytają przed zmianą ogrzewania. Jeśli to wyłączono, można to tu ponownie włączyć.', // draft, please review
   SYS_CONFIRM_RESET: 'Ponownie pytaj przed zmianami', // draft, please review
   SYS_DASHBOARD_EDIT_LAYOUT: 'Edytuj układ', // draft, please review
   SYS_DASHBOARD_DONE_LAYOUT: 'Gotowe', // draft, please review
-  SYS_DASHBOARD_ORDER_HELP: 'Na stronie głównej pulpitu wybierz Edytuj układ i użyj strzałek, aby zmienić kolejność (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', // draft, please review
+  SYS_DASHBOARD_ORDER_HELP:
+    'Na stronie głównej pulpitu wybierz Edytuj układ i użyj strzałek, aby zmienić kolejność (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', // draft, please review
   SYS_DASHBOARD_ORDER_RESET: 'Resetuj kolejność kart', // draft, please review
   SYS_DASHBOARD_HIDE_CARD: 'Ukryj kartę', // draft, please review
   SYS_DASHBOARD_SHOW_CARD: 'Pokaż kartę', // draft, please review
-  SYS_SENSORS_HELP: 'Czujniki podłączone do bramy. Aby je zmienić, otwórz Czujniki w menu głównym.', // draft, please review
+  SYS_SENSORS_HELP:
+    'Czujniki podłączone do bramy. Aby je zmienić, otwórz Czujniki w menu głównym.', // draft, please review
   SYS_MENU: 'Menu systemowe', // draft, please review
   SYS_MENU_HELP: 'Wszystkie wartości {name} w Twojej instalacji.', // draft, please review
   SYS_SEARCH_HELP: 'Pasujące wartości ze wszystkich urządzeń.', // draft, please review
-  SYS_FAV_HELP: 'Twoje najważniejsze encje urządzeń. Gwiazdką przy wartości zmienisz tę listę.', // draft, please review
+  SYS_FAV_HELP:
+    'Twoje najważniejsze encje urządzeń. Gwiazdką przy wartości zmienisz tę listę.', // draft, please review
   SYS_FAV_NONE: 'Brak ulubionych. Oznacz wartości gwiazdką.', // draft, please review
   SYS_FAV_REMOVED: 'Usunięto z ulubionych', // draft, please review
   SYS_GROUP_HEATING: 'Ogrzewanie', // draft, please review
-  SYS_GROUP_PLANT: 'Instalacja', // draft, please review
+  SYS_GROUP_PLANT: 'Urządzenia', // draft, please review
   SYS_GROUP_OVERVIEW: 'Przegląd', // draft, please review
   SYS_LEVEL_MOVE_ALL: 'Pokaż tylko we wszystkich wartościach', // draft, please review
   SYS_LEVEL_MOVE_NORMAL: 'Pokaż w widoku istotnym',
@@ -846,13 +952,16 @@ const pl: Translation = {
   SYS_ENERGY_TAB_HEATING: 'Ogrzewanie', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Pobierz historię (CSV)', // draft, please review
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Na razie nie ma nic do pobrania. Pierwszy dzień zostanie zapisany o północy.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Ukryj dzień', // draft, please review
-  SYS_ENERGY_HIDE_DAY_TEXT: 'Ukryć {0} w historii? Dla skoku wartości po zresetowaniu lub zmianie licznika. Dotknij dnia ponownie, aby go pokazać.', // draft, please review
+  SYS_ENERGY_HIDE_DAY_TEXT:
+    'Ukryć {0} w historii? Dla skoku wartości po zresetowaniu lub zmianie licznika. Dotknij dnia ponownie, aby go pokazać.', // draft, please review
   SYS_ENERGY_SHOW_DAY: 'Pokaż dzień', // draft, please review
   SYS_ENERGY_SHOW_DAY_TEXT: 'Pokazać ponownie {0} w historii?', // draft, please review
   SYS_ENERGY_DAY_HIDDEN: 'Ukryty', // draft, please review
   SYS_ENERGY_DELETE: 'Usuń historię energii', // draft, please review
-  SYS_ENERGY_DELETE_TEXT: 'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Aby zachować wartości do własnych zapisów, najpierw pobierz je jako plik CSV. Nie można go ponownie wczytać.', // draft, please review
+  SYS_ENERGY_DELETE_TEXT:
+    'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Aby zachować wartości do własnych zapisów, najpierw pobierz je jako plik CSV. Nie można go ponownie wczytać.', // draft, please review
   SYS_ENERGY_DELETED: 'Historia energii usunięta', // draft, please review
   SYS_ENERGY_COMPRESSOR: 'Sprężarka', // draft, please review
   SYS_ENERGY_BOOSTER: 'Dogrzewacz', // draft, please review
@@ -860,13 +969,15 @@ const pl: Translation = {
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_SUPPLIED: 'Oddane ciepło', // draft, please review
-  SYS_ENERGY_CUMULATIVE: 'Wartości są skumulowane od uruchomienia lub resetu regulatora.', // draft, please review
+  SYS_ENERGY_CUMULATIVE:
+    'Wartości są skumulowane od uruchomienia lub resetu regulatora.', // draft, please review
   SYS_ENERGY_HISTORY: 'Historia', // draft, please review
   SYS_ENERGY_HISTORY_DAY: 'Dzień', // draft, please review
   SYS_ENERGY_HISTORY_MONTH: 'Miesiąc', // draft, please review
   SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
   SYS_ENERGY_HISTORY_TODAY: 'Dziś', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: 'Historia rozpoczyna się, gdy zegar jest ustawiony i zostaną odczytane pierwsze liczniki energii.', // draft, please review
+  SYS_ENERGY_HISTORY_EMPTY:
+    'Historia rozpoczyna się, gdy zegar jest ustawiony i zostaną odczytane pierwsze liczniki energii.', // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP z 7 dni {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP za okres {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa ciepła', // draft, please review
@@ -881,6 +992,7 @@ const pl: Translation = {
   SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
   SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
   SYS_SCHEDULE: 'Program czasowy', // draft, please review
+  SYS_SCHEDULE_UNUSED: 'nieużywany w trybie ręcznym', // draft, please review
   SYS_SCHEDULE_LOAD: 'Dotknij, aby załadować', // draft, please review
   SYS_SCHEDULE_HINT: 'Dotknij dnia, aby zobaczyć lub zmienić czasy przełączeń.', // draft, please review
   SYS_SCHEDULE_INVALID: 'Sprawdź czasy: unikalne kroki co 15 minut.', // draft, please review
@@ -901,7 +1013,8 @@ const pl: Translation = {
   SYS_SEC_MEASURE: 'Wartości pomiarowe', // draft, please review
   SYS_SEC_OTHER: 'Pozostałe wartości', // draft, please review
   SYS_LEVEL_NORMAL: 'Istotne',
-  SYS_NO_RESULTS: 'Nic nie znaleziono. Spróbuj wszystkich wartości lub innego terminu.', // draft, please review
+  SYS_NO_RESULTS:
+    'Nic nie znaleziono. Spróbuj wszystkich wartości lub innego terminu.', // draft, please review
   SYS_SEARCH_PLACES: 'Strony i moduły', // draft, please review
   SYS_NOTHING_HERE: 'Na poziomie Istotne nie ma tu nic do pokazania.',
   SYS_HIDDEN: '{num} ukryte',
@@ -916,7 +1029,8 @@ const pl: Translation = {
   SYS_HUMIDITY: 'Wilgotność', // draft, please review
   SYS_NO_ACTIVE_FAULTS: 'Brak aktywnych usterek', // draft, please review
   SYS_FAULT_RESET: 'Resetuj usterkę', // draft, please review
-  SYS_FAULT_RESET_SENT: 'Reset wysłany. Jeśli przyczyna nadal występuje, usterka powróci.', // draft, please review
+  SYS_FAULT_RESET_SENT:
+    'Reset wysłany. Jeśli przyczyna nadal występuje, usterka powróci.', // draft, please review
   SYS_ACTIVE_FAULT: 'Aktywna usterka: {code}', // draft, please review
   SYS_AWAY: 'Nieobecność i święta', // draft, please review
   SYS_AWAY_SET: 'Jestem nieobecny', // draft, please review
@@ -928,7 +1042,8 @@ const pl: Translation = {
   SYS_AWAY_FROM: 'Od', // draft, please review
   SYS_AWAY_TO: 'Do', // draft, please review
   SYS_AWAY_CLEAR: 'Wyczyść', // draft, please review
-  SYS_AWAY_HINT: 'Wybierz datę początkową i końcową. Termostat zapisze je jako okres urlopu.', // draft, please review
+  SYS_AWAY_HINT:
+    'Wybierz datę początkową i końcową. Termostat zapisze je jako okres urlopu.', // draft, please review
   SYS_AWAY_DATE_ORDER: 'Data końcowa musi wypadać w dniu początkowym lub później.', // draft, please review
   SYS_VACATION: 'Urlop', // draft, please review
   SYS_VACATION_N: 'Urlop {0}', // draft, please review
@@ -961,26 +1076,36 @@ const pl: Translation = {
   SYS_FAULT_FALLBACK: 'Jeszcze nieprzetłumaczone: to tekst w języku oryginału.', // draft, please review
   SYS_FAULT_RAW_ONLY: 'Brak objaśnienia dla tego urządzenia.', // draft, please review
   SYS_FAULT_SEARCH: 'Wyszukaj kod błędu', // draft, please review
-  SYS_FAULT_SEARCH_HINT: 'Wpisz kod i kod dodatkowy z wyświetlacza, np. H08, 6A 227 lub 1018.', // draft, please review
+  SYS_FAULT_SEARCH_HINT:
+    'Wpisz kod i kod dodatkowy z wyświetlacza, np. H08, 6A 227 lub 1018.', // draft, please review
   SYS_FAULT_SOURCE: '{0} · {1} · wersja {2} · {3} wpisów', // draft, please review
-  SYS_FAULT_PACK_MISSING: 'Brak zainstalowanych wyjaśnień dla kodów błędów {0}. Zainstaluj pakiet na stronie Pobierz/Prześlij; jest zapisywany w bramce i dostępny w każdej przeglądarce.', // draft, please review
+  SYS_FAULT_PACK_MISSING:
+    'Brak zainstalowanych wyjaśnień dla kodów błędów {0}. Zainstaluj pakiet na stronie Pobierz/Prześlij; jest zapisywany w bramce i dostępny w każdej przeglądarce.', // draft, please review
   SYS_FAULT_PACK_SHORT: 'Objaśnienie nie jest zainstalowane', // draft, please review
   SYS_FAULT_PACK_REMOVE: 'Usuń', // draft, please review
   SYS_FAULT_PACK_ERROR: 'Pobieranie nie powiodło się: {0}', // draft, please review
-  SYS_FAULT_PACK_DISCLAIMER: 'Objaśnienia pochodzą z pakietu i są udostępniane bez gwarancji poprawności i kompletności. Korzystasz z nich na własne ryzyko; stosuj się do dokumentacji produktu.', // draft, please review
-  SYS_FAULT_PACK_HELP: 'Pobierz pakiet dla swojego producenta i języka, a następnie zainstaluj go na stronie Pobierz/Prześlij.', // draft, please review
+  SYS_FAULT_PACK_DISCLAIMER:
+    'Objaśnienia pochodzą z pakietu i są udostępniane bez gwarancji poprawności i kompletności. Korzystasz z nich na własne ryzyko; stosuj się do dokumentacji produktu.', // draft, please review
+  SYS_FAULT_PACK_HELP:
+    'Pobierz pakiet dla swojego producenta i języka, a następnie zainstaluj go na stronie Pobierz/Prześlij.', // draft, please review
   SYS_FAULT_PACK_DOWNLOAD: 'Lista pakietów', // draft, please review
   SYS_FAULT_PACK_FILE: 'Przejdź do Pobierz/Prześlij', // draft, please review
   SYS_FAULT_PACK_INSTALLED: 'Pakiet kodów błędów zainstalowany.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_HINT: 'Wyjaśnienia kodów błędów producenta: co oznacza kod, możliwa przyczyna i co zrobić. Pakiet (.json) jest zapisywany w bramce bez restartu.', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_TEXT: 'Kliknij, aby wybrać, lub upuść tutaj pakiet kodów błędów (.json)', // draft, please review
-  SYS_FAULT_PACK_NO_DEVICE: 'W tym systemie nie ma urządzenia {0}, więc pakiet nie został zainstalowany. Pakiet jest używany tylko dla urządzeń swojej marki.', // draft, please review
-  SYS_FAULT_PACK_NO_BRAND: 'Pakiet nie został zainstalowany: urządzenia bez marki (na przykład {0}) nie mogą go używać. Ustaw markę w sekcji Personalizacja (wybierz urządzenie, potem Zmień nazwę) i zainstaluj pakiet ponownie.', // draft, please review
-  SYS_FAULT_NO_BRAND: 'To urządzenie nie zgłasza marki, więc jego kodów błędów nie można objaśnić. Ustaw markę w sekcji Personalizacja: wybierz urządzenie, potem Zmień nazwę.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_HINT:
+    'Wyjaśnienia kodów błędów producenta: co oznacza kod, możliwa przyczyna i co zrobić. Pakiet (.json) jest zapisywany w bramce bez restartu.', // draft, please review
+  SYS_FAULT_PACK_UPLOAD_TEXT:
+    'Kliknij, aby wybrać, lub upuść tutaj pakiet kodów błędów (.json)', // draft, please review
+  SYS_FAULT_PACK_NO_DEVICE:
+    'W tym systemie nie ma urządzenia {0}, więc pakiet nie został zainstalowany. Pakiet jest używany tylko dla urządzeń swojej marki.', // draft, please review
+  SYS_FAULT_PACK_NO_BRAND:
+    'Pakiet nie został zainstalowany: urządzenia bez marki (na przykład {0}) nie mogą go używać. Ustaw markę w sekcji Personalizacja (wybierz urządzenie, potem Zmień nazwę) i zainstaluj pakiet ponownie.', // draft, please review
+  SYS_FAULT_NO_BRAND:
+    'To urządzenie nie zgłasza marki, więc jego kodów błędów nie można objaśnić. Ustaw markę w sekcji Personalizacja: wybierz urządzenie, potem Zmień nazwę.', // draft, please review
   SYS_FAULT_SET_BRAND: 'Otwórz Personalizację', // draft, please review
   CZ_NO_BRAND: 'brak marki', // draft, please review
   SYS_FAULT_PACK_TITLE: 'Pakiety kodów błędów', // draft, please review
-  SYS_FAULT_PACK_UNSUPPORTED: 'Ta bramka nie może zapisywać pakietów kodów błędów. Wymaga nowszego firmware i pamięci flash co najmniej 16 MB.', // draft, please review
+  SYS_FAULT_PACK_UNSUPPORTED:
+    'Ta bramka nie może zapisywać pakietów kodów błędów. Wymaga nowszego firmware i pamięci flash co najmniej 16 MB.', // draft, please review
   SYS_FAULT_NONE: 'Brak zapisanych usterek.', // draft, please review
   SYS_FAULT_UNTIL_NOW: 'do teraz', // draft, please review
   SYS_SEV_INFO: 'Komunikat roboczy', // draft, please review

@@ -230,8 +230,9 @@ class EMSbus {
     // a poll to our bus id was received, mask is the bus type the poll implies
     // a single poll byte is easily faked by noise on an unconnected Rx line, so it's only trusted
     // when the last few telegrams before it all had a valid CRC, which noise practically never manages
+    // once connected, one valid telegram before the poll is enough, so a single corrupt telegram on a busy bus doesn't drop the connection
     static void poll_received(uint32_t timestamp, uint8_t mask) {
-        if (clean_rx_ < EMS_BUS_MIN_CLEAN_RX) {
+        if (clean_rx_ < (bus_connected() ? 1 : EMS_BUS_MIN_CLEAN_RX)) {
             return;
         }
 
@@ -335,7 +336,16 @@ class RxService : public EMSbus {
     std::deque<QueuedRxTelegram, AllocatorPSRAM<QueuedRxTelegram>> queue() const;
 
   private:
-    static constexpr uint8_t EMS_BUS_QUALITY_RX_THRESHOLD = 5; // % threshold before reporting quality issues
+    static constexpr uint8_t  EMS_BUS_QUALITY_RX_THRESHOLD  = 5;      // % threshold before reporting quality issues
+    static constexpr uint32_t EMS_BUS_QUALITY_INTERVAL      = 600000; // check the Rx quality every 10 minutes
+    static constexpr uint32_t EMS_BUS_QUALITY_MIN_TELEGRAMS = 50;     // telegrams needed in an interval to judge the quality
+
+    void check_quality();
+
+    uint32_t quality_last_check_  = 0;     // uptime of the last quality check
+    uint32_t quality_last_count_  = 0;     // telegram_count_ at the last quality check
+    uint32_t quality_last_errors_ = 0;     // telegram_error_count_ at the last quality check
+    bool     quality_poor_        = false; // true if the last quality check was above the threshold
 
     uint8_t                         rx_telegram_id_       = 0; // queue counter
     uint32_t                        telegram_count_       = 0; // # Rx received

@@ -133,6 +133,8 @@ std::string Telegram::to_string_message() const {
 // checks if we have an Rx telegram that needs processing
 // pop under lock, process outside - process_telegram may log/MQTT/enqueue Tx
 void RxService::loop() {
+    check_quality();
+
     for (;;) {
         std::shared_ptr<const Telegram> telegram;
         {
@@ -146,6 +148,33 @@ void RxService::loop() {
         (void)EMSESP::process_telegram(telegram);
         increment_telegram_count();
     }
+}
+
+// a single incomplete telegram is harmless and only logged as trace, so warn when there are too many of them
+// looks at the last 10 minutes only, and logs once when the quality drops and once when it's good again
+void RxService::check_quality() {
+    const uint32_t now = uuid::get_uptime();
+    if (now - quality_last_check_ < EMS_BUS_QUALITY_INTERVAL) {
+        return;
+    }
+
+    const uint32_t errors = telegram_error_count_ - quality_last_errors_;
+    const uint32_t total  = telegram_count_ - quality_last_count_ + errors;
+    quality_last_check_   = now;
+    quality_last_errors_  = telegram_error_count_;
+    quality_last_count_   = telegram_count_;
+
+    if (total < EMS_BUS_QUALITY_MIN_TELEGRAMS) {
+        return; // not enough telegrams to judge, e.g. bus disconnected
+    }
+
+    const bool poor = errors * 100 > total * EMS_BUS_QUALITY_RX_THRESHOLD;
+    if (poor && !quality_poor_) {
+        LOG_WARNING("Poor EMS bus Rx quality: %lu of the last %lu telegrams were incomplete", (unsigned long)errors, (unsigned long)total);
+    } else if (!poor && quality_poor_) {
+        LOG_INFO("EMS bus Rx quality is good again");
+    }
+    quality_poor_ = poor;
 }
 
 std::deque<RxService::QueuedRxTelegram, AllocatorPSRAM<RxService::QueuedRxTelegram>> RxService::queue() const {
@@ -178,7 +207,8 @@ void RxService::add(uint8_t * data, uint8_t length) {
     // ignore src==0, https://github.com/emsesp/EMS-ESP32/issues/2378
     if (!(data[0] & 0x7F)) {
         rx_error();
-        LOG_WARNING("Invalid source: %s", Helpers::data_to_hex(data, length).c_str()); // include CRC
+        telegram_error_count_++;
+        LOG_TRACE("Invalid source: %s", Helpers::data_to_hex(data, length).c_str()); // include CRC
         return;
     }
 
@@ -187,9 +217,9 @@ void RxService::add(uint8_t * data, uint8_t length) {
         if (data[0] != EMSuart::last_tx_src()) { // do not count echos as errors
             rx_error();
             telegram_error_count_++;
-            LOG_WARNING("Incomplete Rx: %s (crc: %02X)", Helpers::data_to_hex(data, length).c_str(), crc); // include CRC
-        } else {
             LOG_TRACE("Incomplete Rx: %s (crc: %02X)", Helpers::data_to_hex(data, length).c_str(), crc); // include CRC
+        } else {
+            LOG_TRACE("Incomplete Tx echo: %s (crc: %02X)", Helpers::data_to_hex(data, length).c_str(), crc); // include CRC
         }
 
         return;
@@ -748,11 +778,17 @@ bool TxService::send_raw(const char * telegram_data) {
 void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const uint8_t length) {
     // have we reached the limit? if so, reset count and give up
     if (++retry_count_ > MAXIMUM_TX_RETRIES) {
+        // a failed write, a read asked for by the user (read command, raw send) or a read that validates a write is an error
+        // a failed background fetch is not, it's read again with the next fetch
+        const uint16_t type_id  = telegram_last_->type_id;
+        const bool     is_error = (operation != Telegram::Operation::TX_READ) || EMSESP::wait_validate()
+                              || (EMSESP::response_id() != 0 && EMSESP::response_id() == type_id) || (EMSESP::read_id() != 0 && EMSESP::read_id() == type_id);
+
         reset_retry_count();      // give up
         EMSESP::wait_validate(0); // do not wait for validation
         if (operation == Telegram::Operation::TX_READ) {
             if (telegram_last_->offset > 0) { // ignore errors for higher offsets
-                LOG_DEBUG("Last Tx Read operation failed after %d retries. Ignoring request: %s", MAXIMUM_TX_RETRIES, telegram_last_->to_string().c_str());
+                LOG_TRACE("Last Tx Read operation failed after %d retries. Ignoring request: %s", MAXIMUM_TX_RETRIES, telegram_last_->to_string().c_str());
                 if (EMSESP::response_id()) {
                     EMSESP::set_response_id(0);
                     EMSESP::set_read_id(0);
@@ -766,10 +802,14 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
             increment_telegram_write_fail_count(); // another Tx fail
         }
 
-        LOG_ERROR("Last Tx %s operation failed after %d retries. Ignoring request: %s",
-                  (operation == Telegram::Operation::TX_WRITE) ? "Write" : "Read",
-                  MAXIMUM_TX_RETRIES,
-                  telegram_last_->to_string().c_str());
+        if (is_error) {
+            LOG_ERROR("Last Tx %s operation failed after %d retries. Ignoring request: %s",
+                      (operation == Telegram::Operation::TX_WRITE) ? "Write" : "Read",
+                      MAXIMUM_TX_RETRIES,
+                      telegram_last_->to_string().c_str());
+        } else {
+            LOG_TRACE("Last Tx Read operation failed after %d retries. Ignoring request: %s", MAXIMUM_TX_RETRIES, telegram_last_->to_string().c_str());
+        }
 
         if (operation == Telegram::Operation::TX_READ) {
             // add_empty takes the Rx mutex - never hold the Tx mutex here
@@ -779,7 +819,7 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
         return;
     }
 
-    LOG_DEBUG("Last Tx %s operation failed. Retry #%d. sent message: %s, received: %s",
+    LOG_TRACE("Last Tx %s operation failed. Retry #%d. sent message: %s, received: %s",
               (operation == Telegram::Operation::TX_WRITE) ? "Write" : "Read",
               retry_count_,
               telegram_last_->to_string().c_str(),

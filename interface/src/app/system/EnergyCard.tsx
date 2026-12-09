@@ -760,9 +760,13 @@ export const EnergyCard = ({
   const hasHistory = (history?.points?.length ?? 0) > 0;
 
   const download = () =>
-    downloadEnergyHistory().catch((e: unknown) =>
-      toast.error(e instanceof Error ? e.message : String(e))
-    );
+    downloadEnergyHistory()
+      .then((saved) => {
+        if (!saved) toast.info(LL.SYS_ENERGY_DOWNLOAD_EMPTY());
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof Error ? e.message : String(e))
+      );
 
   const dayDate =
     dayBar?.ymd !== undefined

@@ -2021,8 +2021,12 @@ void Boiler::process_HpPower(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, hpTargetSpd_, 22);
     has_update(telegram, receiverValveVr0_, 15);
     has_update(telegram, expansionValveVr1_, 16);
-    // 0x48D/19 is CUHP.HP1.G3FanSpeed (brine/ground loop). Stays 0 on air/water units. #3505
-    has_update(telegram, fanspd_, 19);
+    // 0x48D/19 is CUHP.HP1.G3FanSpeed. XCU_THH (CS6800) sends the outdoor fan here, older CUHP air/water units (Enviline, WLW196i AR)
+    // always send 0, so on those it stays unset until the fan is seen running. #2702 #3574
+    uint8_t fanspd = 0;
+    if (telegram->read_value(fanspd, 19) && (fanspd || Helpers::hasValue(fanspd_) || model() == EMSdevice::EMS_DEVICE_FLAG_CS6800)) {
+        has_update(fanspd_, fanspd);
+    }
     if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
         has_bitupdate(telegram, hpDefrostPossible_, 20, 5); // CUHP.HP1.DefrostPossible, #3504
     }
