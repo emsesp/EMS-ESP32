@@ -79,6 +79,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - MV200 ventilation module: add read-only `operatingtime` and `filterremainingtime` in minutes, inferred from a Bosch 5000c's bus logs and controller display.
 - Scheduler: a weekly entry can also be limited to certain months and to one day of the month, for example every 1st of the month, or only on 1 November. Both are optional, so existing entries keep running every month [#3577](https://github.com/emsesp/EMS-ESP32/issues/3577)
 - Heat pump defrost energy `nrgdefrost` (0x04AE, offset 8-11, kWh). The counter only rises while defrosting and holds the heat taken back from the heating circuit plus the compressor electricity. The Energy Use tile shows it below the heat supplied in the Total and Heating tabs, with its share in percent; the heat supplied is already net of it [#3579](https://github.com/emsesp/EMS-ESP32/issues/3579)
+- Energy Use tile: Cooling tab on heat pumps that have cooled (`nrgsuppcooling` / `nrgconscompcooling` above 0), with the EER (cooling supplied / compressor) in the centre and day/month/year bars. The energy history stores two more counters (`compr_cool`, `supp_cool`); an existing file is extended on start, cooling bars begin with the update. The supplied line is named per tab (heat supplied, cooling supplied, total energy supplied). Heat pump tile: a Cooling status row on heat pumps that have cooled, and the live badge reads EER instead of COP while cooling
 
 
 ## Fixed

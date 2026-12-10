@@ -77,6 +77,9 @@ static const CounterSrc SOURCES[EnergyHistory::N_COUNTERS] = {
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, "nrg"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "meterheat"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, "meter"},
+    // heat pump cooling
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgconscompcooling"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgsuppcooling"},
 };
 
 // Fallbacks on DeviceType::HEATPUMP (HM200 / HP module) where short names differ.
@@ -116,6 +119,8 @@ static const char * SLOT_ID[EnergyHistory::N_COUNTERS] = {
     "nrg_dhw",
     "meter_heat",
     "meter_dhw",
+    "compr_cool",
+    "supp_cool",
 };
 
 static constexpr uint32_t RETRY_SEC       = 300; // look for counters again while there is no baseline
@@ -430,7 +435,7 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
                 continue;
             }
             // a heat pump boiler registers nrgheat/nrg and meterheat/meter as heat supplied and electricity, not burner energy
-            if (i >= NRG_HEAT && (emsdevice->flags() & EMSdevice::EMS_DEVICE_FLAG_HEATPUMP)) {
+            if (i >= NRG_HEAT && i <= METER_DHW && (emsdevice->flags() & EMSdevice::EMS_DEVICE_FLAG_HEATPUMP)) {
                 continue;
             }
             if (emsdevice->get_value_centi_kwh(src.short_name, src.tag, centi)) {

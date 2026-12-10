@@ -931,6 +931,7 @@ const cs: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Celkem', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Topení', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Plyn', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Chlazení', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Stáhnout historii (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Zatím není co stáhnout. První den se uloží o půlnoci.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Skrýt den', // draft, please review
@@ -948,7 +949,10 @@ const cs: Translation = {
   SYS_ENERGY_ENV: 'Prostředí', // draft, please review
   SYS_ENERGY_SOLAR: 'Solár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Dodané teplo', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Dodaná energie', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Dodané teplo', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Dodaný chlad', // draft, please review
   SYS_ENERGY_DEFROST: 'Energie na odmrazování', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Dodané teplo je čisté: teplo odebrané z topného okruhu při odmrazování je již odečteno.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -962,6 +966,8 @@ const cs: Translation = {
     'Historie začne, jakmile jsou nastaveny hodiny a jsou hlášeny první počítadla energie.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7denní COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP období {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7denní EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'EER období {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
   SYS_HP_MODE_HEAT: 'Topí dle potřeby', // draft, please review
   SYS_HP_MODE_IDLE: 'Pohotovost', // draft, please review

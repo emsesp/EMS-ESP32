@@ -939,6 +939,7 @@ const it: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Totale', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Riscaldamento', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Raffrescamento', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Scarica storico (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Ancora niente da scaricare. Il primo giorno viene salvato a mezzanotte.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Nascondi giorno', // draft, please review
@@ -956,7 +957,10 @@ const it: Translation = {
   SYS_ENERGY_ENV: 'Ambiente', // draft, please review
   SYS_ENERGY_SOLAR: 'Solare', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Calore fornito', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Energia fornita', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Calore fornito', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Freddo fornito', // draft, please review
   SYS_ENERGY_DEFROST: 'Energia di sbrinamento', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Il calore fornito è netto: il calore prelevato dal circuito di riscaldamento per lo sbrinamento è già detratto.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -970,6 +974,8 @@ const it: Translation = {
     "La cronologia inizia quando l'orologio è impostato e vengono letti i primi contatori di energia.", // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP su 7 giorni {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP del periodo {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: 'EER su 7 giorni {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'EER del periodo {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa di calore', // draft, please review
   SYS_HP_MODE_HEAT: 'Riscalda a richiesta', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

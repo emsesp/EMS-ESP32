@@ -936,6 +936,7 @@ const tr: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Toplam', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Isıtma', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Soğutma', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Geçmişi indir (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Henüz indirilecek bir şey yok. İlk gün gece yarısı kaydedilir.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Günü gizle', // draft, please review
@@ -953,7 +954,10 @@ const tr: Translation = {
   SYS_ENERGY_ENV: 'Çevre', // draft, please review
   SYS_ENERGY_SOLAR: 'Güneş', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Sağlanan ısı', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Sağlanan enerji', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Sağlanan ısı', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Sağlanan soğutma', // draft, please review
   SYS_ENERGY_DEFROST: 'Buz çözme enerjisi', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Sağlanan ısı nettir: buz çözme için ısıtma devresinden alınan ısı zaten düşülmüştür.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -967,6 +971,8 @@ const tr: Translation = {
     'Geçmiş, saat ayarlandığında ve ilk enerji sayaçları bildirildiğinde başlar.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 günlük COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Dönem COP {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7 günlük EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Dönem EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Isı pompası', // draft, please review
   SYS_HP_MODE_HEAT: 'İstek üzerine ısıtır', // draft, please review
   SYS_HP_MODE_IDLE: 'Bekleme', // draft, please review

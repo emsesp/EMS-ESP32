@@ -942,6 +942,7 @@ const hu: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Összesen', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Fűtés', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gáz', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Hűtés', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Előzmények letöltése (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Még nincs mit letölteni. Az első nap éjfélkor kerül mentésre.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Nap elrejtése', // draft, please review
@@ -959,7 +960,10 @@ const hu: Translation = {
   SYS_ENERGY_ENV: 'Környezet', // draft, please review
   SYS_ENERGY_SOLAR: 'Szolár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Leadott hő', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Leadott energia', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Leadott hő', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Leadott hűtés', // draft, please review
   SYS_ENERGY_DEFROST: 'Leolvasztási energia', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'A leadott hő nettó érték: a leolvasztáshoz a fűtőkörből elvont hő már le van vonva.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -973,6 +977,8 @@ const hu: Translation = {
     'Az előzmények az óra beállítása és az első energiaszámlálók beolvasása után indulnak.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 napos COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Időszak COP {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7 napos EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Időszak EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review
   SYS_HP_MODE_HEAT: 'Igény szerint fűt', // draft, please review
   SYS_HP_MODE_IDLE: 'Készenlét', // draft, please review

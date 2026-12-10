@@ -938,6 +938,7 @@ const nl: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Totaal', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Verwarming', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Koelen', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Geschiedenis downloaden (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Nog niets om te downloaden. De eerste dag wordt om middernacht opgeslagen.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Dag verbergen', // draft, please review
@@ -955,7 +956,10 @@ const nl: Translation = {
   SYS_ENERGY_ENV: 'Omgeving', // draft, please review
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Geleverde warmte', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Geleverde energie', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Geleverde warmte', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Geleverde koeling', // draft, please review
   SYS_ENERGY_DEFROST: 'Ontdooi-energie', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'De geleverde warmte is netto: de warmte die bij het ontdooien uit het verwarmingscircuit wordt gehaald, is al afgetrokken.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -969,6 +973,8 @@ const nl: Translation = {
     'De geschiedenis begint zodra de klok is gezet en de eerste energietellers zijn gemeld.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagen COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-dagen EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Periode-EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Warmtepomp', // draft, please review
   SYS_HP_MODE_HEAT: 'Verwarmt op aanvraag', // draft, please review
   SYS_HP_MODE_IDLE: 'Stand-by', // draft, please review

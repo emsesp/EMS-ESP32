@@ -952,6 +952,7 @@ const pl: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Razem', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Ogrzewanie', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Chłodzenie', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Pobierz historię (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Na razie nie ma nic do pobrania. Pierwszy dzień zostanie zapisany o północy.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Ukryj dzień', // draft, please review
@@ -969,7 +970,10 @@ const pl: Translation = {
   SYS_ENERGY_ENV: 'Środowisko', // draft, please review
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Oddane ciepło', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Oddana energia', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Oddane ciepło', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Oddany chłód', // draft, please review
   SYS_ENERGY_DEFROST: 'Energia odszraniania', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Oddane ciepło jest wartością netto: ciepło pobrane z obiegu grzewczego podczas odszraniania jest już odjęte.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -983,6 +987,8 @@ const pl: Translation = {
     'Historia rozpoczyna się, gdy zegar jest ustawiony i zostaną odczytane pierwsze liczniki energii.', // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP z 7 dni {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP za okres {0}', // draft, please review
+  SYS_ENERGY_EER_WEEK: 'EER z 7 dni {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'EER za okres {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa ciepła', // draft, please review
   SYS_HP_MODE_HEAT: 'Grzeje na żądanie', // draft, please review
   SYS_HP_MODE_IDLE: 'Czuwanie', // draft, please review
