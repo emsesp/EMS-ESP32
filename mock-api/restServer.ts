@@ -6919,11 +6919,8 @@ router
   })
   .post(EMSESP_PRICE_SETTINGS_ENDPOINT, async (request: any) => {
     const content = await request.json();
-    if (
-      content.enabled &&
-      (!emsesp_price_settings.enabled ||
-        content.region !== emsesp_price_settings.region)
-    ) {
+    // like the firmware: no fetch when the prices of this region are already there
+    if (content.enabled && content.region !== mock_price_region) {
       mockPriceFetch();
     }
     emsesp_price_settings = content;

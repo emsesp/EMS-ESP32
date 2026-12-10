@@ -343,6 +343,10 @@ void WebPriceService::load_cache_() {
 
     strlcpy(cache_.date, doc["date"] | "", sizeof(cache_.date));
     strlcpy(cache_.region, doc["region"] | "", sizeof(cache_.region));
+    if (cache_.region[0] == '\0') {
+        // written by a version that didn't store the region, so keep the prices until the first fetch
+        strlcpy(cache_.region, settings_->region, sizeof(cache_.region));
+    }
     strlcpy(cache_.unit, doc["unit"] | "EUR/MWh", sizeof(cache_.unit));
     cache_.fetched_at = doc["fetched_at"] | 0;
     auto    hours     = doc["hours"].as<JsonArray>();
@@ -410,7 +414,7 @@ bool WebPriceService::fetch_expected_() const {
     if (!settings_ || !settings_->enabled) {
         return false;
     }
-    return fetch_pending_ || fetching_ || settings_changed_() || (!cache_usable_() && last_status_ != PriceStatus::Error);
+    return fetch_pending_ || fetching_ || (settings_changed_() && status() != PriceStatus::Ok) || (!cache_usable_() && last_status_ != PriceStatus::Error);
 }
 
 float WebPriceService::display_price(uint8_t hour) const {
@@ -886,14 +890,21 @@ void WebPriceService::loop() {
         return;
     }
 
-    // get the prices right away when Spot Price was turned on or the region changed
-    if (settings_changed_()) {
-        fetch_pending_ = settings_->enabled;
-        seen_enabled_  = settings_->enabled;
-        strlcpy(seen_region_, settings_->region, sizeof(seen_region_));
-    }
-
     uint32_t now = uuid::get_uptime();
+
+    // get the prices right away when Spot Price was turned on or the region changed, unless today's prices are cached
+    if (settings_changed_()) {
+        seen_enabled_ = settings_->enabled;
+        strlcpy(seen_region_, settings_->region, sizeof(seen_region_));
+        if (status() == PriceStatus::Ok) {
+            last_eval_hour_ = -1; // evaluate the scenarios now
+            if (now >= next_auto_fetch_ms_) {
+                next_auto_fetch_ms_ = now + PRICE_FETCH_INTERVAL; // became due while turned off
+            }
+        } else {
+            fetch_pending_ = settings_->enabled;
+        }
+    }
 
     if (settings_->enabled && (fetch_pending_ || (next_auto_fetch_ms_ && now >= next_auto_fetch_ms_))) {
         fetching_           = true;

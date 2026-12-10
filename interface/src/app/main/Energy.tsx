@@ -218,9 +218,9 @@ const Energy = () => {
   // the gateway fetches in the background, ask again until it is done
   useEffect(() => {
     if (!price?.fetching) return;
-    const timer = setInterval(() => void reloadPrice(), 1000);
+    const timer = setInterval(() => void reloadPrice(), 3000);
     return () => clearInterval(timer);
-  }, [price?.fetching]);
+  }, [price?.fetching, reloadPrice]);
 
   const lastFetch =
     price?.fetched_at && price.fetched_at > 0
