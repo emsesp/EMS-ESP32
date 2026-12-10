@@ -494,6 +494,7 @@ export interface PriceStatusPayload {
   rank?: number | null;
   next?: number | string | null;
   hours?: (number | string)[];
+  fetching?: boolean; // a price fetch is running or about to start
 }
 
 export type ScenarioDays = 'always' | 'weekdays' | 'weekend';

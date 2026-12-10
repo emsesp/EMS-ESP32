@@ -5254,6 +5254,65 @@ const mock_price_hours = [
   0.32, 0.31, 0.35, 0.45, 0.55, 0.5, 0.4, 0.3, 0.25, 0.2
 ];
 
+// each region gets its own level, so a changed region shows other prices. The base prices include 25% VAT
+const mock_region_prices = () => {
+  const { region, vat_percent, markup } = emsesp_price_settings;
+  const level =
+    region === 'NL'
+      ? 1
+      : 0.7 + ([...region].reduce((n, c) => n + c.charCodeAt(0), 0) % 60) / 100;
+  return mock_price_hours.map((p) =>
+    Number(((p * level * (1 + vat_percent / 100)) / 1.25 + markup).toFixed(4))
+  );
+};
+
+// like the firmware: the prices belong to the region they were fetched for, a fetch takes a moment
+const MOCK_PRICE_FETCH_MS = 2000;
+let mock_price_region = 'NL';
+let mock_price_fetch_until = 0;
+
+const mockPriceFetch = () => {
+  mock_price_fetch_until = Date.now() + MOCK_PRICE_FETCH_MS;
+};
+
+const mockPriceFetching = () => {
+  if (!mock_price_fetch_until) return false;
+  if (Date.now() < mock_price_fetch_until) return true;
+  mock_price_fetch_until = 0;
+  mock_price_region = emsesp_price_settings.region;
+  emsesp_price.fetched_at = Math.floor(Date.now() / 1000);
+  return false;
+};
+
+const mockPrice = () => {
+  const fetching = mockPriceFetching();
+  const { enabled, region } = emsesp_price_settings;
+  if (mock_price_region !== region) {
+    const { current, average, min, max, rank, next, hours, ...rest } = emsesp_price;
+    return {
+      ...rest,
+      enabled,
+      status: enabled ? 'stale' : 'disabled',
+      date: '',
+      fetched_at: 0,
+      fetching
+    };
+  }
+  const hours = mock_region_prices();
+  return {
+    ...emsesp_price,
+    enabled,
+    status: enabled ? 'ok' : 'disabled',
+    current: hours[8],
+    average: Number((hours.reduce((a, b) => a + b, 0) / hours.length).toFixed(4)),
+    min: Math.min(...hours),
+    max: Math.max(...hours),
+    next: hours[9],
+    hours,
+    fetching
+  };
+};
+
 let emsesp_price = {
   enabled: false,
   status: 'disabled',
@@ -6860,6 +6919,13 @@ router
   })
   .post(EMSESP_PRICE_SETTINGS_ENDPOINT, async (request: any) => {
     const content = await request.json();
+    if (
+      content.enabled &&
+      (!emsesp_price_settings.enabled ||
+        content.region !== emsesp_price_settings.region)
+    ) {
+      mockPriceFetch();
+    }
     emsesp_price_settings = content;
     emsesp_price = {
       ...emsesp_price,
@@ -6881,28 +6947,22 @@ router
     return status(200);
   })
   .get(EMSESP_SCENARIOS_ENDPOINT, () => emsesp_scenarios)
-  .get(EMSESP_PRICE_ENDPOINT, () => ({
-    ...emsesp_price,
-    enabled: emsesp_price_settings.enabled,
-    status: emsesp_price_settings.enabled ? emsesp_price.status || 'ok' : 'disabled'
-  }))
+  .get(EMSESP_PRICE_ENDPOINT, () => mockPrice())
   .post(EMSESP_PRICE_FETCH_ENDPOINT, async () => {
-    emsesp_price = {
-      ...emsesp_price,
-      status: emsesp_price_settings.enabled ? 'ok' : 'disabled',
-      fetched_at: Math.floor(Date.now() / 1000)
-    };
+    mockPriceFetch();
     console.log('price fetch');
     return status(200);
   })
   .post(EMSESP_SCENARIOS_PREVIEW_ENDPOINT, async () => {
-    const hours = mock_price_hours.map((price, hour) => {
+    const prices = mockPrice().hours ?? [];
+    const avg = prices.reduce((a, b) => a + b, 0) / (prices.length || 1);
+    const hours = prices.map((price, hour) => {
       let scenario = 'baseline';
       let profile = 'baseline';
       if (price < 0.2) {
         scenario = 'cheap';
         profile = 'baseline';
-      } else if (price > 0.31 * 1.4) {
+      } else if (price > avg * 1.4) {
         scenario = 'expensive';
         profile = 'eco_high_price';
       }

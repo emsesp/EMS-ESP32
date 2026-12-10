@@ -86,6 +86,9 @@ void WebPriceService::begin() {
     load_scenarios_();
     load_cache_();
 
+    seen_enabled_ = settings_->enabled;
+    strlcpy(seen_region_, settings_->region, sizeof(seen_region_));
+
     EMSESP::logger().info("Starting Spot Price service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(price));
@@ -339,6 +342,7 @@ void WebPriceService::load_cache_() {
     f.close();
 
     strlcpy(cache_.date, doc["date"] | "", sizeof(cache_.date));
+    strlcpy(cache_.region, doc["region"] | "", sizeof(cache_.region));
     strlcpy(cache_.unit, doc["unit"] | "EUR/MWh", sizeof(cache_.unit));
     cache_.fetched_at = doc["fetched_at"] | 0;
     auto    hours     = doc["hours"].as<JsonArray>();
@@ -360,6 +364,7 @@ void WebPriceService::save_cache_() {
     }
     JsonDocument doc;
     doc["date"]       = (const char *)cache_.date;
+    doc["region"]     = (const char *)cache_.region;
     doc["unit"]       = (const char *)cache_.unit;
     doc["fetched_at"] = cache_.fetched_at;
     JsonArray hours   = doc["hours"].to<JsonArray>();
@@ -390,8 +395,26 @@ void WebPriceService::today_local_(char * buf, size_t len, struct tm * out_tm) {
     strftime(buf, len, "%Y-%m-%d", &tm_buf);
 }
 
+// prices of another region are never shown or used for the scenarios
+bool WebPriceService::cache_usable_() const {
+    return cache_.valid && settings_ && !strcmp(cache_.region, settings_->region);
+}
+
+bool WebPriceService::settings_changed_() const {
+    return settings_ && (settings_->enabled != seen_enabled_ || strcmp(settings_->region, seen_region_) != 0);
+}
+
+// a fetch is queued or running, or there are no prices yet because the first fetch after a restart is still to come.
+// A saved change counts before the next loop has seen it
+bool WebPriceService::fetch_expected_() const {
+    if (!settings_ || !settings_->enabled) {
+        return false;
+    }
+    return fetch_pending_ || fetching_ || settings_changed_() || (!cache_usable_() && last_status_ != PriceStatus::Error);
+}
+
 float WebPriceService::display_price(uint8_t hour) const {
-    if (!cache_.valid || hour >= PRICE_HOURS || !settings_) {
+    if (!cache_usable_() || hour >= PRICE_HOURS) {
         return NAN;
     }
     float kwh = cache_.hours_mwh[hour] / 1000.0f;
@@ -399,7 +422,7 @@ float WebPriceService::display_price(uint8_t hour) const {
 }
 
 float WebPriceService::average_display() const {
-    if (!cache_.valid) {
+    if (!cache_usable_()) {
         return NAN;
     }
     float sum = 0;
@@ -432,7 +455,7 @@ float WebPriceService::max_display() const {
 }
 
 uint8_t WebPriceService::rank_of_hour(uint8_t hour) const {
-    if (!cache_.valid || hour >= PRICE_HOURS) {
+    if (!cache_usable_() || hour >= PRICE_HOURS) {
         return 0;
     }
     float   mine = display_price(hour);
@@ -453,7 +476,7 @@ PriceStatus WebPriceService::status() const {
     if (!settings_ || !settings_->enabled) {
         return PriceStatus::Disabled;
     }
-    if (!cache_.valid) {
+    if (!cache_usable_()) {
         return last_status_ == PriceStatus::Error ? PriceStatus::Error : PriceStatus::Stale;
     }
     char today[12];
@@ -653,6 +676,7 @@ bool WebPriceService::fetch_() {
     char today[12];
     today_local_(today, sizeof(today), nullptr);
     strlcpy(cache_.date, today, sizeof(cache_.date));
+    strlcpy(cache_.region, settings_->region, sizeof(cache_.region));
     strlcpy(cache_.unit, "EUR/MWh", sizeof(cache_.unit));
     cache_.fetched_at = static_cast<uint32_t>(time(nullptr));
     for (uint8_t h = 0; h < PRICE_HOURS; h++) {
@@ -666,8 +690,12 @@ bool WebPriceService::fetch_() {
     char today[12];
     today_local_(today, sizeof(today), nullptr);
 
+    // the region can be changed from the Web UI while the request runs
+    char region[sizeof(cache_.region)];
+    strlcpy(region, settings_->region, sizeof(region));
+
     char url[160];
-    snprintf(url, sizeof(url), "%s/price?bzn=%s&start=%s&end=%s", PRICE_API_HOST, settings_->region, today, today);
+    snprintf(url, sizeof(url), "%s/price?bzn=%s&start=%s&end=%s", PRICE_API_HOST, region, today, today);
 
     std::string  result;
     JsonDocument hdr;
@@ -721,17 +749,20 @@ bool WebPriceService::fetch_() {
             last_status_ = PriceStatus::Error;
             return false;
         }
-        cache_.hours_mwh[h] = sums[h] / counts[h];
     }
 
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        cache_.hours_mwh[h] = sums[h] / counts[h];
+    }
     strlcpy(cache_.date, today, sizeof(cache_.date));
+    strlcpy(cache_.region, region, sizeof(cache_.region));
     const char * unit = doc["unit"] | "EUR/MWh";
     strlcpy(cache_.unit, unit, sizeof(cache_.unit));
     cache_.fetched_at = static_cast<uint32_t>(time(nullptr));
     cache_.valid      = true;
     last_status_      = PriceStatus::Ok;
     save_cache_();
-    EMSESP::logger().info("Spot Price: fetched %s (%s)", cache_.date, settings_->region);
+    EMSESP::logger().info("Spot Price: fetched %s (%s)", cache_.date, region);
     return true;
 #endif
 }
@@ -788,10 +819,10 @@ void WebPriceService::preview(JsonObject out) const {
     char      today[12];
     struct tm tm_now;
     today_local_(today, sizeof(today), &tm_now);
-    out["date"] = (const char *)(cache_.valid ? cache_.date : today);
+    out["date"] = (const char *)(cache_usable_() ? cache_.date : today);
 
     JsonArray hours = out["hours"].to<JsonArray>();
-    if (!cache_.valid) {
+    if (!cache_usable_()) {
         return;
     }
 
@@ -821,13 +852,13 @@ void WebPriceService::fill_price_json_(JsonObject out) const {
     out["currency"]      = settings_ ? (const char *)settings_->currency : "EUR";
     out["provider"]      = settings_ ? (const char *)settings_->provider : "energy-charts";
     out["shadow"]        = settings_ ? settings_->shadow : false;
-    out["date"]          = (const char *)cache_.date;
+    out["date"]          = cache_usable_() ? (const char *)cache_.date : "";
     out["unit"]          = "per_kWh";
-    out["fetched_at"]    = cache_.fetched_at;
+    out["fetched_at"]    = cache_usable_() ? cache_.fetched_at : 0;
     out["last_scenario"] = (const char *)last_scenario_;
     out["last_profile"]  = (const char *)last_profile_;
 
-    if (cache_.valid) {
+    if (cache_usable_()) {
         struct tm tm_now;
         char      today[12];
         char      buf[24];
@@ -855,11 +886,20 @@ void WebPriceService::loop() {
         return;
     }
 
+    // get the prices right away when Spot Price was turned on or the region changed
+    if (settings_changed_()) {
+        fetch_pending_ = settings_->enabled;
+        seen_enabled_  = settings_->enabled;
+        strlcpy(seen_region_, settings_->region, sizeof(seen_region_));
+    }
+
     uint32_t now = uuid::get_uptime();
 
     if (settings_->enabled && (fetch_pending_ || (next_auto_fetch_ms_ && now >= next_auto_fetch_ms_))) {
+        fetching_           = true;
         fetch_pending_      = false;
         bool ok             = fetch_();
+        fetching_           = false;
         next_auto_fetch_ms_ = now + (ok ? PRICE_FETCH_INTERVAL : PRICE_FETCH_INTERVAL / 4);
         if (ok) {
             evaluate_now(false);
@@ -941,6 +981,7 @@ void WebPriceService::handlePriceGet(AsyncWebServerRequest * request) {
     auto *     response = new PsramAsyncJsonResponse(false);
     JsonObject root     = response->getRoot();
     fill_price_json_(root);
+    root["fetching"] = fetch_expected_(); // the Web UI waits for this
     response->setLength();
     request->send(response);
 }
