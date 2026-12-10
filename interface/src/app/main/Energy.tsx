@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker } from 'react-router';
 
 import {
@@ -19,6 +19,7 @@ import {
   Button,
   IconButton,
   Listbox,
+  Loader,
   ProgressBar,
   Section,
   Stat,
@@ -194,9 +195,32 @@ const Energy = () => {
   const [dirtySettings, setDirtySettings] = useState(false);
   const [dirtyScenarios, setDirtyScenarios] = useState(false);
 
+  const { send: doPreview } = useRequest(previewScenarios, { immediate: false })
+    .onSuccess(({ data }) => setPreview(data))
+    .onError((e) => toast.error(String(e.error?.message || e.error)));
+
+  // the hourly prices are loaded with every price update, so they follow a fetch and saved changes
+  const wasFetching = useRef(false);
   const { data: price, send: reloadPrice } = useRequest(readPrice, {
     force: true
+  }).onSuccess(({ data }) => {
+    if (wasFetching.current && !data.fetching && data.status === 'error') {
+      toast.error(LL.PROBLEM_UPDATING());
+    }
+    wasFetching.current = !!data.fetching;
+    if (!data.enabled || !data.hours) {
+      setPreview(undefined);
+    } else if (!data.fetching) {
+      void doPreview();
+    }
   });
+
+  // the gateway fetches in the background, ask again until it is done
+  useEffect(() => {
+    if (!price?.fetching) return;
+    const timer = setInterval(() => void reloadPrice(), 3000);
+    return () => clearInterval(timer);
+  }, [price?.fetching, reloadPrice]);
 
   const lastFetch =
     price?.fetched_at && price.fetched_at > 0
@@ -253,6 +277,7 @@ const Energy = () => {
     .onSuccess(() => {
       setDirtyScenarios(false);
       toast.success(LL.SCENARIOS_UPDATED());
+      void reloadPrice();
     })
     .onError((e) => toast.error(String(e.error?.message || e.error)));
 
@@ -284,12 +309,8 @@ const Energy = () => {
   const { send: doFetch } = useRequest(fetchPrice, { immediate: false })
     .onSuccess(() => {
       toast.success(LL.PRICE_FETCH_QUEUED());
-      setTimeout(() => void reloadPrice(), 1500);
+      void reloadPrice();
     })
-    .onError((e) => toast.error(String(e.error?.message || e.error)));
-
-  const { send: doPreview } = useRequest(previewScenarios, { immediate: false })
-    .onSuccess(({ data }) => setPreview(data))
     .onError((e) => toast.error(String(e.error?.message || e.error)));
 
   const { send: doRun } = useRequest((force: boolean) => runScenarios({ force }), {
@@ -356,7 +377,7 @@ const Energy = () => {
           <Button
             icon="refresh"
             onClick={() => void doFetch()}
-            disabled={!settings?.enabled}
+            disabled={!price?.enabled || price.fetching}
           >
             {LL.PRICE_FETCH_NOW()}
           </Button>
@@ -459,9 +480,6 @@ const Energy = () => {
         desc={`${LL.SCENARIOS_HELP()}.`}
         actions={
           <>
-            <Button icon="preview" onClick={() => void doPreview()}>
-              {LL.SCENARIO_PREVIEW()}
-            </Button>
             <Button icon="play_arrow" onClick={() => void doRun(false)}>
               {LL.RUN()}
             </Button>
@@ -532,6 +550,11 @@ const Energy = () => {
         </div>
       </Section>
 
+      {!preview && price?.fetching && (
+        <Section>
+          <Loader />
+        </Section>
+      )}
       {preview && (
         <Section title={LL.SCENARIO_PREVIEW_TITLE({ date: preview.date })}>
           <PreviewBars preview={preview} />

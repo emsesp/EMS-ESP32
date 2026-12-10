@@ -600,7 +600,6 @@ const sk: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL

@@ -592,7 +592,6 @@ const en: BaseTranslation = {
   SCENARIO_NONE: 'No Scenarios Found',
   ADD_SCENARIO: 'Add Scenario',
   EDIT_SCENARIO: 'Edit Scenario',
-  SCENARIO_PREVIEW: 'Preview Today',
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}',
   SCENARIO_RUN_OK: 'Scenario evaluated',
   SCENARIO_DAYS: 'Days',

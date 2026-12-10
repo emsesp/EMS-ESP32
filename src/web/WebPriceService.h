@@ -92,6 +92,7 @@ class WebPriceSettings {
 class PriceDay {
   public:
     char     date[12]               = {}; // YYYY-MM-DD local
+    char     region[16]             = {}; // bidding zone the prices belong to
     char     unit[16]               = "EUR/MWh";
     uint32_t fetched_at             = 0;
     float    hours_mwh[PRICE_HOURS] = {};
@@ -138,6 +139,9 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     void save_cache_();
 
     bool                 fetch_();
+    bool                 cache_usable_() const;
+    bool                 settings_changed_() const;
+    bool                 fetch_expected_() const;
     void                 fill_price_json_(JsonObject out) const;
     bool                 match_scenario_(const ScenarioItem & sc, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank) const;
     bool                 conditions_ok_(const ScenarioItem & sc) const;
@@ -169,6 +173,9 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     char        last_profile_[20]   = {};
     int8_t      last_eval_hour_     = -1;
     bool        fetch_pending_      = false;
+    bool        fetching_           = false;
+    bool        seen_enabled_       = false; // settings the last loop ran with, to notice a change
+    char        seen_region_[16]    = {};
     uint32_t    next_auto_fetch_ms_ = 0;
 };
 

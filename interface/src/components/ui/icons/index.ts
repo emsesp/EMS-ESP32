@@ -79,7 +79,6 @@ import playlist_add from './playlist_add.svg?raw';
 import playlist_play from './playlist_play.svg?raw';
 import pool from './pool.svg?raw';
 import power_settings_new from './power_settings_new.svg?raw';
-import preview from './preview.svg?raw';
 import refresh from './refresh.svg?raw';
 import restart_alt from './restart_alt.svg?raw';
 import router from './router.svg?raw';
@@ -204,7 +203,6 @@ export const icons = {
   playlist_play,
   pool,
   power_settings_new,
-  preview,
   refresh,
   restart_alt,
   router,
