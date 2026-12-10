@@ -129,6 +129,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - RC300/RC310 and HMC300 `dhw/mode` showed `unknown` when the controller was set to eco+, and eco+ couldn't be set. eco+ is now a DHW mode [#3562](https://github.com/emsesp/EMS-ESP32/issues/3562)
 - A device could show version `00.00` when another gateway on the bus (such as an MB LAN 2) read its version first. EMS-ESP now asks the device for its full version [#3562](https://github.com/emsesp/EMS-ESP32/issues/3562)
 - telegrams were lost when the echo of EMS-ESP's own poll reply was received as part of the next telegram (`Incomplete Rx` starting with EMS-ESP's bus ID). The extra byte is now removed
+- Dashboard: the Heating tile showed "Burner Off" on heat pumps, which have no burner. The burner status is now only shown for devices that have one [#3590](https://github.com/emsesp/EMS-ESP32/issues/3590)
 
 ## Changed
 

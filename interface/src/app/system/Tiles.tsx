@@ -579,7 +579,9 @@ export const BoilerTile = ({
   const f = (key: string) => findItem(items, key);
   const flow = f('boiler:curflowtemp');
   if (!flow) return null;
-  const burning = isOn(f('boiler:burngas'));
+  // heat pumps and HIUs have no burner, so the firmware doesn't send burngas
+  const burner = f('boiler:burngas');
+  const burning = isOn(burner);
   return (
     <Tile
       icon="local_fire_department"
@@ -597,10 +599,10 @@ export const BoilerTile = ({
       pinned={pinned}
       drag={drag}
       sub={
-        burning ? (
-          <Status state="warn">{LL.SYS_BURNER_ON()}</Status>
-        ) : (
-          <Status state="ok">{LL.SYS_BURNER_OFF()}</Status>
+        burner && (
+          <Status state={burning ? 'warn' : 'ok'}>
+            {burning ? LL.SYS_BURNER_ON() : LL.SYS_BURNER_OFF()}
+          </Status>
         )
       }
       summary={
