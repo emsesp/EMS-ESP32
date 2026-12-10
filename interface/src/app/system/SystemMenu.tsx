@@ -22,7 +22,8 @@ import {
   HcTile,
   SummaryTile,
   hasSummary,
-  heatingCircuits
+  heatingCircuits,
+  pendingReset
 } from './Tiles';
 import { ValueRow } from './ValueRow';
 import type { SectionId } from './catalog';
@@ -30,6 +31,7 @@ import { buildMenus, groupItems } from './model';
 import type { SysItem } from './model';
 import { matchEntries, useModuleIndex } from './moduleSearch';
 import type { ModulePage } from './moduleSearch';
+import { useConfirmWrite } from './useConfirmWrite';
 import { useFavorites } from './useFavorites';
 import { useEdits, useSystemData } from './useSystemData';
 import { SystemBar, useSystemView } from './view';
@@ -92,8 +94,19 @@ const SystemMenu = memo(() => {
   const moduleIndex = useModuleIndex(q.trim() !== '', me.admin);
   const data = useSystemData();
   const edits = useEdits(data);
+  const { ask, dialog } = useConfirmWrite();
   const sensors = useSensors();
   const navigate = useNavigate();
+
+  // a reset of the boiler asks first, on every page; the changes stay pending when it is cancelled
+  const save = () => {
+    const send = () => edits.apply(LL.WRITE_CMD_SENT());
+    const reset = pendingReset(data.items, edits.pending);
+    if (reset)
+      ask({ ...reset, title: LL.SYS_CONFIRM_TITLE_RESET(), from: '', send });
+    else void send();
+  };
+
   const menu = useParams()['*'];
   const fav = useFavorites(data);
   const favs = fav.items;
@@ -489,9 +502,10 @@ const SystemMenu = memo(() => {
           message={LL.UNSAVED_CHANGES({ num: edits.pending.size })}
           saving={edits.saving}
           onDiscard={edits.discard}
-          onSave={() => void edits.apply(LL.WRITE_CMD_SENT())}
+          onSave={save}
         />
       )}
+      {dialog}
     </>
   );
 });

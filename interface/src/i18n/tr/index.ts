@@ -892,7 +892,9 @@ const tr: Translation = {
   SYS_TILE_COLLAPSE: 'Daralt', // draft, please review
   SYS_TILE_EXPAND: 'Genişlet', // draft, please review
   SYS_CONFIRM_TITLE: 'Isıtma ayarı değiştirilsin mi?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Sıfırlama gönderilsin mi?', // draft, please review
   SYS_CONFIRM_TEXT: 'Bu, ısıtma sisteminize hemen gönderilir.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Bu işlem geri alınamaz.', // draft, please review
   SYS_CONFIRM_SETTING: 'Ayar', // draft, please review
   SYS_CONFIRM_CHANGE: 'Değişiklik', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Bu tarayıcıda bir daha sorma', // draft, please review

@@ -895,7 +895,9 @@ const it: Translation = {
   SYS_TILE_COLLAPSE: 'Comprimi', // draft, please review
   SYS_TILE_EXPAND: 'Espandi', // draft, please review
   SYS_CONFIRM_TITLE: 'Modificare impostazione riscaldamento?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Inviare il reset?', // draft, please review
   SYS_CONFIRM_TEXT: 'Viene inviato subito al tuo impianto di riscaldamento.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: "L'operazione non può essere annullata.", // draft, please review
   SYS_CONFIRM_SETTING: 'Impostazione', // draft, please review
   SYS_CONFIRM_CHANGE: 'Modifica', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Non chiedere più in questo browser', // draft, please review

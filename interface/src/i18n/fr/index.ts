@@ -906,7 +906,9 @@ const fr: Translation = {
   SYS_TILE_COLLAPSE: 'Réduire', // draft, please review
   SYS_TILE_EXPAND: 'Développer', // draft, please review
   SYS_CONFIRM_TITLE: 'Modifier le réglage du chauffage ?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Envoyer la réinitialisation ?', // draft, please review
   SYS_CONFIRM_TEXT: 'Ceci est envoyé immédiatement à votre chauffage.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Cette action est irréversible.', // draft, please review
   SYS_CONFIRM_SETTING: 'Réglage', // draft, please review
   SYS_CONFIRM_CHANGE: 'Modification', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Ne plus demander dans ce navigateur', // draft, please review

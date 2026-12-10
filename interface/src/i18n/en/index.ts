@@ -872,7 +872,9 @@ const en: BaseTranslation = {
   SYS_TILE_COLLAPSE: 'Collapse', // draft, please review
   SYS_TILE_EXPAND: 'Expand', // draft, please review
   SYS_CONFIRM_TITLE: 'Change heating setting?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Send reset?', // draft, please review
   SYS_CONFIRM_TEXT: 'This is sent to your heating system straight away.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: "This can't be undone.", // draft, please review
   SYS_CONFIRM_SETTING: 'Setting', // draft, please review
   SYS_CONFIRM_CHANGE: 'Change', // draft, please review
   SYS_CONFIRM_NO_ASK: "Don't ask again in this browser", // draft, please review

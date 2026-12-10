@@ -20,7 +20,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { activeFaultText, faultSummary, useFaultCards } from './Faults';
 import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
-import { cap1, capLabel, findItem, rangeOf, str } from './model';
+import { cap1, capLabel, capValue, findItem, rangeOf, str } from './model';
 import type { SysItem } from './model';
 import {
   findSwitchItem,
@@ -633,6 +633,27 @@ const formatMaintenanceLabel = (label: string, locale: string): string =>
 const RESET_ERROR = 2;
 const RESET_MESSAGE = 4;
 const RESET_HP_ERROR = 5;
+// clears the fault memory (3), the burner starts (6) or all settings of the boiler (7): no way back
+const RESET_IRREVERSIBLE = [3, 6, 7];
+
+// a pending boiler reset, which is asked about before it is sent. A system can have two boilers
+// (gas and heat pump), each with its own reset; one that can't be undone is asked about first
+export const pendingReset = (
+  items: readonly SysItem[],
+  pending: ReadonlyMap<string, unknown>
+): { item: SysItem; to: string; irreversible: boolean } | undefined => {
+  const resets = items
+    .filter((i) => i.key === 'boiler:reset' && pending.has(i.uid))
+    .map((item) => {
+      const to = str(pending.get(item.uid));
+      const option = item.dv.l?.indexOf(to) ?? -1;
+      const irreversible = RESET_IRREVERSIBLE.includes(option);
+      return { item, to: capValue(to), option, irreversible };
+    })
+    // option 0 is the dash, the firmware does nothing with it
+    .filter((r) => r.option !== 0);
+  return resets.find((r) => r.irreversible) ?? resets[0];
+};
 
 export const NotesTile = ({
   items,
@@ -753,6 +774,7 @@ export const NotesTile = ({
                 onClick={() =>
                   ask({
                     item: resetItem,
+                    title: LL.SYS_CONFIRM_TITLE_RESET(),
                     setting: `${LL.SYS_LAST_FAULT()} · ${resetItem.label}`,
                     from: lastText,
                     to: resetOptions

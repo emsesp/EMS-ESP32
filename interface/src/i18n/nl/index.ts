@@ -894,7 +894,9 @@ const nl: Translation = {
   SYS_TILE_COLLAPSE: 'Inklappen', // draft, please review
   SYS_TILE_EXPAND: 'Uitklappen', // draft, please review
   SYS_CONFIRM_TITLE: 'Verwarmingsinstelling wijzigen?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Reset versturen?', // draft, please review
   SYS_CONFIRM_TEXT: 'Dit wordt direct naar uw verwarming gestuurd.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Dit kan niet ongedaan worden gemaakt.', // draft, please review
   SYS_CONFIRM_SETTING: 'Instelling', // draft, please review
   SYS_CONFIRM_CHANGE: 'Wijziging', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Niet meer vragen in deze browser', // draft, please review

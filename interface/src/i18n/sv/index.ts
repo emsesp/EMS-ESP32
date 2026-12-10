@@ -885,7 +885,9 @@ const sv: Translation = {
   SYS_TILE_COLLAPSE: 'Fäll ihop', // draft, please review
   SYS_TILE_EXPAND: 'Fäll ut', // draft, please review
   SYS_CONFIRM_TITLE: 'Ändra värmeinställning?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Skicka återställning?', // draft, please review
   SYS_CONFIRM_TEXT: 'Detta skickas direkt till ditt värmesystem.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Detta kan inte ångras.', // draft, please review
   SYS_CONFIRM_SETTING: 'Inställning', // draft, please review
   SYS_CONFIRM_CHANGE: 'Ändring', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Fråga inte igen i den här webbläsaren', // draft, please review

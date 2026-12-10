@@ -908,7 +908,9 @@ const pl: Translation = {
   SYS_TILE_COLLAPSE: 'Zwiń', // draft, please review
   SYS_TILE_EXPAND: 'Rozwiń', // draft, please review
   SYS_CONFIRM_TITLE: 'Zmienić ustawienie ogrzewania?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Wysłać reset?', // draft, please review
   SYS_CONFIRM_TEXT: 'Zostanie to od razu wysłane do systemu grzewczego.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Tej operacji nie można cofnąć.', // draft, please review
   SYS_CONFIRM_SETTING: 'Ustawienie', // draft, please review
   SYS_CONFIRM_CHANGE: 'Zmiana', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Nie pytaj ponownie w tej przeglądarce', // draft, please review
