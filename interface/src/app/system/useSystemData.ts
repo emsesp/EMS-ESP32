@@ -103,6 +103,15 @@ export const useSystemData = (): SystemData => {
     if (!document.hidden) void reload();
   }, POLL_MS);
 
+  // a tab that comes back to the front shows current values at once, not after up to 15 s
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden) void reload();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [reload]);
+
   const refreshEntities = useCallback((devId: number) => {
     entities.current.delete(devId);
   }, []);
