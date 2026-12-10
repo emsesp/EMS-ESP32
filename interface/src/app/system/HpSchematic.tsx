@@ -627,7 +627,7 @@ export const HpSchematic = ({
         compLabel={compSpd?.label ?? ''}
         compFrac={compressorOn && !evuOn ? clamp01((numVal(compSpd) ?? 0) / 100) : 0}
         cop={compressorOn && !evuOn && !defrosting ? cop : ''}
-        copName={cooling ? 'EER' : 'COP'}
+        copName={cooling ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP()}
         copLabel={`${hpItem(items, 'hppower')?.label ?? ''} / ${hpItem(items, 'hpcurrpower')?.label ?? ''}`}
       />
       <div className="sys-hp-stats">

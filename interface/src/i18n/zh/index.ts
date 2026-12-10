@@ -903,7 +903,7 @@ const zh: Translation = {
   SYS_ENERGY_SOLAR: '太阳能', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: '供热量', // draft, please review
+  SYS_ENERGY_SUPPLIED: '供能量', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: '供热量', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: '供冷量', // draft, please review
   SYS_ENERGY_DEFROST: '除霜能量', // draft, please review

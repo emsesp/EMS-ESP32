@@ -956,7 +956,7 @@ const sk: Translation = {
   SYS_ENERGY_SOLAR: 'Solár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Dodané teplo', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Dodaná energia', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: 'Dodané teplo', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: 'Dodaný chlad', // draft, please review
   SYS_ENERGY_DEFROST: 'Energia na odmrazovanie', // draft, please review

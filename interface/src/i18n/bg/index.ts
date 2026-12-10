@@ -938,7 +938,7 @@ const bg: Translation = {
   SYS_ENERGY_SOLAR: 'Солар',
   SYS_ENERGY_COP: 'COP',
   SYS_ENERGY_EER: 'EER',
-  SYS_ENERGY_SUPPLIED: 'Отдадена топлина',
+  SYS_ENERGY_SUPPLIED: 'Отдадена енергия',
   SYS_ENERGY_SUPPLIED_HEAT: 'Отдадена топлина',
   SYS_ENERGY_SUPPLIED_COOL: 'Отдаден студ',
   SYS_ENERGY_DEFROST: 'Енергия за размразяване',

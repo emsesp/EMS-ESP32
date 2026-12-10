@@ -950,7 +950,7 @@ const no: Translation = {
   SYS_ENERGY_SOLAR: 'Sol', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Tilført varme', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Tilført energi', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: 'Tilført varme', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: 'Tilført kjøling', // draft, please review
   SYS_ENERGY_DEFROST: 'Avrimingsenergi', // draft, please review

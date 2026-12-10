@@ -958,7 +958,7 @@ const nl: Translation = {
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Geleverde warmte', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Geleverde energie', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: 'Geleverde warmte', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: 'Geleverde koeling', // draft, please review
   SYS_ENERGY_DEFROST: 'Ontdooi-energie', // draft, please review

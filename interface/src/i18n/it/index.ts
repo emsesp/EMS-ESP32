@@ -959,7 +959,7 @@ const it: Translation = {
   SYS_ENERGY_SOLAR: 'Solare', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Calore fornito', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Energia fornita', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: 'Calore fornito', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: 'Freddo fornito', // draft, please review
   SYS_ENERGY_DEFROST: 'Energia di sbrinamento', // draft, please review

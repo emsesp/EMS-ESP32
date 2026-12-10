@@ -956,7 +956,7 @@ const tr: Translation = {
   SYS_ENERGY_SOLAR: 'Güneş', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Sağlanan ısı', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Sağlanan enerji', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: 'Sağlanan ısı', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: 'Sağlanan soğutma', // draft, please review
   SYS_ENERGY_DEFROST: 'Buz çözme enerjisi', // draft, please review

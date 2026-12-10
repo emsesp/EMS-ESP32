@@ -949,7 +949,7 @@ const sv: Translation = {
   SYS_ENERGY_SOLAR: 'Sol', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Tillförd värme', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Tillförd energi', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: 'Tillförd värme', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: 'Tillförd kyla', // draft, please review
   SYS_ENERGY_DEFROST: 'Avfrostningsenergi', // draft, please review

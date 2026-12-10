@@ -962,7 +962,7 @@ const hu: Translation = {
   SYS_ENERGY_SOLAR: 'Szolár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Leadott hő', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Leadott energia', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: 'Leadott hő', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: 'Leadott hűtés', // draft, please review
   SYS_ENERGY_DEFROST: 'Leolvasztási energia', // draft, please review

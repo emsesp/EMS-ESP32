@@ -970,7 +970,7 @@ const fr: Translation = {
   SYS_ENERGY_SOLAR: 'Solaire', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
   SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Chaleur fournie', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Énergie fournie', // draft, please review
   SYS_ENERGY_SUPPLIED_HEAT: 'Chaleur fournie', // draft, please review
   SYS_ENERGY_SUPPLIED_COOL: 'Froid fourni', // draft, please review
   SYS_ENERGY_DEFROST: 'Énergie de dégivrage', // draft, please review
