@@ -874,7 +874,9 @@ const bg: Translation = {
   SYS_TILE_COLLAPSE: 'Свий',
   SYS_TILE_EXPAND: 'Разгъни',
   SYS_CONFIRM_TITLE: 'Промяна на настройка на отоплението?',
+  SYS_CONFIRM_TITLE_RESET: 'Изпращане на нулиране?', // draft, please review
   SYS_CONFIRM_TEXT: 'Това се изпраща веднага към отоплителната ви система.',
+  SYS_CONFIRM_IRREVERSIBLE: 'Това действие не може да бъде отменено.', // draft, please review
   SYS_CONFIRM_SETTING: 'Настройка',
   SYS_CONFIRM_CHANGE: 'Промяна',
   SYS_CONFIRM_NO_ASK: 'Не питай отново в този браузър',

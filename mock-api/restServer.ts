@@ -3316,7 +3316,16 @@ const emsesp_devicedata_8 = {
       u: 0,
       id: '00reset',
       c: 'reset',
-      l: ['-', 'maintenance', 'error', 'history', 'message']
+      l: [
+        '-',
+        'maintenance',
+        'error',
+        'history',
+        'message',
+        'hp error',
+        'burner starts',
+        'factory'
+      ]
     },
     {
       v: 'off',

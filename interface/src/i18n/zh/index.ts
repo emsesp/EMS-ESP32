@@ -841,7 +841,9 @@ const zh: Translation = {
   SYS_TILE_COLLAPSE: '收起', // draft, please review
   SYS_TILE_EXPAND: '展开', // draft, please review
   SYS_CONFIRM_TITLE: '更改供暖设置？', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: '发送复位？', // draft, please review
   SYS_CONFIRM_TEXT: '此更改将立即发送到您的供暖系统。', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: '此操作无法撤销。', // draft, please review
   SYS_CONFIRM_SETTING: '设置', // draft, please review
   SYS_CONFIRM_CHANGE: '更改', // draft, please review
   SYS_CONFIRM_NO_ASK: '在此浏览器中不再询问', // draft, please review

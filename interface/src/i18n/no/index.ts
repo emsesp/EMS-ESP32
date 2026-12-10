@@ -886,7 +886,9 @@ const no: Translation = {
   SYS_TILE_COLLAPSE: 'Fold sammen', // draft, please review
   SYS_TILE_EXPAND: 'Fold ut', // draft, please review
   SYS_CONFIRM_TITLE: 'Endre varmeinnstilling?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Sende tilbakestilling?', // draft, please review
   SYS_CONFIRM_TEXT: 'Dette sendes til varmeanlegget med en gang.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Dette kan ikke angres.', // draft, please review
   SYS_CONFIRM_SETTING: 'Innstilling', // draft, please review
   SYS_CONFIRM_CHANGE: 'Endring', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Ikke spør igjen i denne nettleseren', // draft, please review

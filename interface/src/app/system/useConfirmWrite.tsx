@@ -8,10 +8,14 @@ import type { SysItem } from './model';
 
 export interface WriteRequest {
   item: SysItem;
+  // the question, defaults to "Change heating setting?"
+  title?: string;
   // defaults to the label of the value
   setting?: string;
   from: string;
   to: string;
+  // can't be undone: a stronger warning, and always asked, also after "Don't ask again"
+  irreversible?: boolean;
   send: () => unknown;
 }
 
@@ -32,7 +36,7 @@ export const useConfirmWrite = (): {
 
   const ask = (r: WriteRequest) => {
     // read on every tap: another card may have just switched it off
-    if (localStorage.getItem(key) === 'true') {
+    if (!r.irreversible && localStorage.getItem(key) === 'true') {
       void r.send();
       return;
     }
@@ -50,15 +54,19 @@ export const useConfirmWrite = (): {
   const dialog = (
     <ConfirmDialog
       open={!!req}
-      title={LL.SYS_CONFIRM_TITLE()}
+      title={req?.title ?? LL.SYS_CONFIRM_TITLE()}
       label={LL.SYS_CONFIRM_SEND()}
       icon="send"
+      color={req?.irreversible ? 'error' : 'primary'}
       onConfirm={confirm}
       onClose={() => setReq(null)}
     >
       {req && (
         <>
-          <Message level="warning">{LL.SYS_CONFIRM_TEXT()}</Message>
+          <Message level={req.irreversible ? 'error' : 'warning'}>
+            {LL.SYS_CONFIRM_TEXT()}
+            {req.irreversible && ` ${LL.SYS_CONFIRM_IRREVERSIBLE()}`}
+          </Message>
           <KeyValueList
             rows={[
               {
@@ -75,12 +83,14 @@ export const useConfirmWrite = (): {
               }
             ]}
           />
-          <Checkbox
-            className="sys-confirm-noask"
-            label={LL.SYS_CONFIRM_NO_ASK()}
-            checked={noAsk}
-            onChange={setNoAsk}
-          />
+          {!req.irreversible && (
+            <Checkbox
+              className="sys-confirm-noask"
+              label={LL.SYS_CONFIRM_NO_ASK()}
+              checked={noAsk}
+              onChange={setNoAsk}
+            />
+          )}
         </>
       )}
     </ConfirmDialog>

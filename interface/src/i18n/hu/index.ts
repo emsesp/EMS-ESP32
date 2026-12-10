@@ -898,7 +898,9 @@ const hu: Translation = {
   SYS_TILE_COLLAPSE: 'Összecsukás', // draft, please review
   SYS_TILE_EXPAND: 'Kibontás', // draft, please review
   SYS_CONFIRM_TITLE: 'Fűtési beállítás módosítása?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Elküldi a visszaállítást?', // draft, please review
   SYS_CONFIRM_TEXT: 'Ez azonnal elküldésre kerül a fűtési rendszerhez.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Ez nem vonható vissza.', // draft, please review
   SYS_CONFIRM_SETTING: 'Beállítás', // draft, please review
   SYS_CONFIRM_CHANGE: 'Változás', // draft, please review
   SYS_CONFIRM_NO_ASK: 'Ne kérdezzen újra ebben a böngészőben', // draft, please review

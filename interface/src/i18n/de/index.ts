@@ -906,7 +906,9 @@ const de: Translation = {
   SYS_TILE_COLLAPSE: 'Einklappen', // draft, please review
   SYS_TILE_EXPAND: 'Ausklappen', // draft, please review
   SYS_CONFIRM_TITLE: 'Heizungseinstellung ändern?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Reset senden?', // draft, please review
   SYS_CONFIRM_TEXT: 'Dies wird sofort an Ihre Heizung gesendet.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Das lässt sich nicht rückgängig machen.', // draft, please review
   SYS_CONFIRM_SETTING: 'Einstellung', // draft, please review
   SYS_CONFIRM_CHANGE: 'Änderung', // draft, please review
   SYS_CONFIRM_NO_ASK: 'In diesem Browser nicht mehr fragen', // draft, please review

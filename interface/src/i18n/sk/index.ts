@@ -892,7 +892,9 @@ const sk: Translation = {
   SYS_TILE_COLLAPSE: 'Zbaliť', // draft, please review
   SYS_TILE_EXPAND: 'Rozbaliť', // draft, please review
   SYS_CONFIRM_TITLE: 'Zmeniť nastavenie kúrenia?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Odoslať reset?', // draft, please review
   SYS_CONFIRM_TEXT: 'Toto sa okamžite odošle do vášho vykurovacieho systému.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Túto akciu nie je možné vrátiť späť.', // draft, please review
   SYS_CONFIRM_SETTING: 'Nastavenie', // draft, please review
   SYS_CONFIRM_CHANGE: 'Zmena', // draft, please review
   SYS_CONFIRM_NO_ASK: 'V tomto prehliadači sa už nepýtať', // draft, please review

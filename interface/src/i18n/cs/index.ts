@@ -887,7 +887,9 @@ const cs: Translation = {
   SYS_TILE_COLLAPSE: 'Sbalit', // draft, please review
   SYS_TILE_EXPAND: 'Rozbalit', // draft, please review
   SYS_CONFIRM_TITLE: 'Změnit nastavení topení?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Odeslat reset?', // draft, please review
   SYS_CONFIRM_TEXT: 'Toto se okamžitě odešle do vašeho topného systému.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Tuto akci nelze vrátit zpět.', // draft, please review
   SYS_CONFIRM_SETTING: 'Nastavení', // draft, please review
   SYS_CONFIRM_CHANGE: 'Změna', // draft, please review
   SYS_CONFIRM_NO_ASK: 'V tomto prohlížeči se již neptat', // draft, please review
