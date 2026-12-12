@@ -1,4 +1,11 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useState
+} from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 
 import { type EnergyHistory, readEnergyHistory } from 'api/app';
@@ -17,6 +24,15 @@ import type { SysItem } from './model';
 // firmware's energy history (sampled since midnight or boot); humidity only when a room unit reports it.
 
 export type DayRange = { min: number; max: number };
+
+// SystemMenu puts an element at the right end of the page title and provides it here; null until it exists
+export const TitleSlotContext = createContext<HTMLElement | null>(null);
+
+// controls of a Dashboard page (Edit layout) next to its title instead of in a row of their own
+export const TitleActions = ({ children }: { children: ReactNode }) => {
+  const slot = useContext(TitleSlotContext);
+  return slot ? createPortal(children, slot) : null;
+};
 
 const numOf = (item: SysItem | undefined): number | undefined => {
   if (!item) return undefined;
@@ -88,14 +104,7 @@ export const useOutdoorToday = (
   return range && r1(range.min) !== r1(range.max) ? range : null;
 };
 
-export const HomeHeader = ({
-  items,
-  action
-}: {
-  items: readonly SysItem[];
-  // a button at the end of the line (Edit layout)
-  action?: ReactNode;
-}) => {
+export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
   const { LL } = useI18nContext();
   const format = useFormat();
   const outdoor =
@@ -112,13 +121,15 @@ export const HomeHeader = ({
     const v = r1(fromC(c, fahrenheit));
     return format(v, outdoor?.dv.u).replace(/\s*°[CF]?$/, '') || String(v);
   };
+  // the error code is only sent once the device reported one, so the last code also says faults are reported
   const show =
     outdoor ||
     humid ||
-    findItem(items, 'boiler:errorcode') ||
-    findItem(items, 'thermostat:errorcode');
-  if (!show)
-    return action ? <div className="sys-home-header end">{action}</div> : null;
+    ['boiler', 'thermostat'].some(
+      (dev) =>
+        findItem(items, `${dev}:errorcode`) || findItem(items, `${dev}:lastcode`)
+    );
+  if (!show) return null;
 
   return (
     <div className="sys-home-header">
@@ -149,16 +160,13 @@ export const HomeHeader = ({
           </span>
         )}
       </div>
-      <span className="sys-home-end">
-        <Link
-          to="/dashboard/service"
-          className={fault ? 'sys-home-ok warn' : 'sys-home-ok ok'}
-        >
-          <StatusDot state={fault ? 'warn' : 'ok'} />
-          {fault ? LL.SYS_ACTIVE_FAULT({ code: fault }) : LL.SYS_NO_ACTIVE_FAULTS()}
-        </Link>
-        {action}
-      </span>
+      <Link
+        to="/dashboard/service"
+        className={fault ? 'sys-home-ok warn' : 'sys-home-ok ok'}
+      >
+        <StatusDot state={fault ? 'warn' : 'ok'} />
+        {fault ? LL.SYS_ACTIVE_FAULT({ code: fault }) : LL.SYS_NO_ACTIVE_FAULTS()}
+      </Link>
     </div>
   );
 };

@@ -14,6 +14,7 @@ import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { FaultPanel } from './Faults';
 import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
 import Home from './Home';
+import { TitleSlotContext } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
@@ -138,6 +139,7 @@ const SystemMenu = memo(() => {
     `dashboard-visits:${me.username}`
   );
   const [knowsHome] = useState(() => homeVisits >= 3);
+  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
   const onHome = current === 'home';
   // once per opening of Home
   useEffect(() => {
@@ -505,9 +507,12 @@ const SystemMenu = memo(() => {
               onChange={go}
             />
           </div>
-          <h1 className="sys-title" style={{ margin: '0 0 2px' }}>
-            {searching ? LL.SYS_SEARCH_RESULTS() : menuName(current)}
-          </h1>
+          <div className="sys-title-row">
+            <h1 className="sys-title" style={{ margin: '0 0 2px' }}>
+              {searching ? LL.SYS_SEARCH_RESULTS() : menuName(current)}
+            </h1>
+            <span ref={setTitleSlot} className="sys-title-actions" />
+          </div>
           {!(current === 'home' && !searching && knowsHome) && (
             <p className="sys-sub" style={{ margin: '0 0 12px' }}>
               {searching
@@ -521,7 +526,9 @@ const SystemMenu = memo(() => {
                       : LL.SYS_MENU_HELP({ name: menuName(current) })}
             </p>
           )}
-          {body}
+          <TitleSlotContext.Provider value={titleSlot}>
+            {body}
+          </TitleSlotContext.Provider>
         </div>
       </div>
       {edits.pending.size > 0 && (

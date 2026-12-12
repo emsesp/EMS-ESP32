@@ -14,7 +14,7 @@ import { usePersistState } from 'utils';
 import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
-import { HomeHeader } from './HomeHeader';
+import { HomeHeader, TitleActions } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import { SensorsTile } from './SensorsOverview';
@@ -412,19 +412,16 @@ const Home = ({
 
   return (
     <>
-      {/* Edit layout sits in the header line, so on a phone the first card isn't pushed down by a row of its own */}
-      <HomeHeader
-        items={items}
-        action={
-          !editing && (
-            <IconButton
-              icon="edit"
-              label={LL.SYS_DASHBOARD_EDIT_LAYOUT()}
-              onClick={toggleEditing}
-            />
-          )
-        }
-      />
+      {!editing && (
+        <TitleActions>
+          <IconButton
+            icon="edit"
+            label={LL.SYS_DASHBOARD_EDIT_LAYOUT()}
+            onClick={toggleEditing}
+          />
+        </TitleActions>
+      )}
+      <HomeHeader items={items} />
       {editing && (
         <div className="sys-layout-bar">
           <Button size="sm" icon="check" onClick={toggleEditing}>

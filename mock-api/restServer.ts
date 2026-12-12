@@ -309,7 +309,8 @@ interface MockData {
   model: string; // BBQKees eFuse model string, '' when not a BBQKees gateway
   board: string; // eFuse board ID (system status board), independent of settings.board_profile
   // 'heatpump': Compress 7000i with a gas meter (hybrid), 'gas': GB125 with gas meter,
-  // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power)
+  // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power),
+  // 'gas-simple': only a Nefit Trendline and a Moduline 200, no outdoor sensor, gas meter or custom entities
   heating: string;
 }
 
@@ -401,6 +402,10 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   {
     name: 'gas boiler without gas meter (calculated energy)',
     values: { heating: 'gas-nrg' }
+  },
+  {
+    name: 'simple gas system: Nefit Trendline + Moduline 200 only, no outdoor sensor',
+    values: { heating: 'gas-simple' }
   }
 ];
 
@@ -1000,7 +1005,7 @@ ${choices('board', boardChoices)}
 <p>Board profile is set in Application settings (not here).</p>
 <h3>Heating system</h3>
 <ul>
-${choices('heating', ['heatpump', 'gas', 'gas-nrg'])}
+${choices('heating', ['heatpump', 'gas', 'gas-nrg', 'gas-simple'])}
 </ul>
 <h3>User</h3>
 <p>Signed in as: <b id="user">?</b> <a href="#" data-token="admin">admin</a> | <a href="#" data-token="guest">guest</a></p>
@@ -1813,6 +1818,18 @@ const emsesp_coredata = {
       v: '12.34',
       e: 0,
       url: 'connect'
+    },
+    {
+      id: 14,
+      t: 7,
+      tn: 'Thermostat',
+      b: 'Nefit',
+      n: 'Moduline 200',
+      d: 23,
+      p: 80,
+      v: '02.01',
+      e: 3,
+      url: 'thermostat'
     }
   ]
 };
@@ -6288,6 +6305,32 @@ router
 //
 
 // Lookup maps to avoid repetitive branching per request
+// 14 - Nefit Moduline 200 thermostat, only in the 'gas-simple' system (with the Nefit Trendline, device 7)
+const emsesp_devicedata_14 = {
+  nodes: [
+    {
+      v: 20.5,
+      u: 1,
+      id: '08hc1 selected room temperature',
+      c: 'hc1/seltemp',
+      m: 5,
+      x: 30,
+      s: 0.5
+    },
+    { v: 20.6, u: 1, id: '08hc1 current room temperature' },
+    {
+      v: 'auto',
+      u: 0,
+      id: '00hc1 mode',
+      c: 'hc1/mode',
+      l: ['off', 'manual', 'auto']
+    }
+  ]
+};
+const emsesp_deviceentities_14 = entitiesFromData(emsesp_devicedata_14, {
+  'hc1 current room temperature': 'hc1/currtemp'
+});
+
 const DEVICE_DATA_MAP: Record<number, any> = {
   1: emsesp_devicedata_1,
   2: emsesp_devicedata_2,
@@ -6300,6 +6343,7 @@ const DEVICE_DATA_MAP: Record<number, any> = {
   9: emsesp_devicedata_9,
   10: emsesp_devicedata_10,
   11: emsesp_devicedata_11,
+  14: emsesp_devicedata_14,
   99: emsesp_devicedata_99
 };
 
@@ -6314,7 +6358,8 @@ const DEVICE_ENTITIES_MAP: Record<number, any> = {
   8: emsesp_deviceentities_8,
   9: emsesp_deviceentities_9,
   10: emsesp_deviceentities_10,
-  11: emsesp_deviceentities_11
+  11: emsesp_deviceentities_11,
+  14: emsesp_deviceentities_14
 };
 
 // energy counters of the GB125 (device 3) when mock_data.heating is 'gas' or 'gas-nrg',
@@ -6338,10 +6383,32 @@ const GAS_SHORT_NAMES: Readonly<Record<string, string>> = {
   'dhw gas meter': 'dhw/gasmeter',
   'energy heating': 'nrgheat',
   'dhw energy': 'dhw/nrg',
-  'nominal Power': 'nompower'
+  'nominal Power': 'nompower',
+  'burner starts heating': 'heatstarts'
 };
-const gasBoilerNodes = () =>
-  GAS_BOILER_NODES[mock_data.heating as keyof typeof GAS_BOILER_NODES] ?? [];
+// the boiler that has them: the GB125 (3), or in the 'gas-simple' system the Nefit Trendline (7), whose
+// energy is calculated from its nominal power and which counts the burner starts for heating too
+const SIMPLE_GAS_NODES = [
+  { v: 1694.2, u: 5, id: '00energy heating' },
+  { v: 258.4, u: 5, id: '00dhw energy' },
+  { v: 30, u: 11, id: '00nominal Power' },
+  { v: 241876, u: 0, id: '00burner starts heating' }
+];
+const gasBoilerNodes = (id: number) =>
+  mock_data.heating === 'gas-simple'
+    ? id === 7
+      ? SIMPLE_GAS_NODES
+      : []
+    : id === 3
+      ? (GAS_BOILER_NODES[mock_data.heating as keyof typeof GAS_BOILER_NODES] ?? [])
+      : [];
+
+// which devices the chosen heating system has: 'gas-simple' is a Nefit Trendline with a Moduline 200
+// and nothing else, the others the full test system, the gas ones without the heat pump
+const deviceShown = (id: number): boolean =>
+  mock_data.heating === 'gas-simple'
+    ? id === 7 || id === 14
+    : id !== 14 && (mock_data.heating === 'heatpump' || id !== 8);
 
 function deviceData(id: number) {
   if (id === 8) {
@@ -6356,19 +6423,18 @@ function deviceData(id: number) {
 // a device without values, like a gateway, has an empty list; it is not an error
 function deviceNodes(id: number) {
   const data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
-  if (id === 3 && gasBoilerNodes().length) {
-    return { nodes: [...data.nodes, ...gasBoilerNodes()] };
+  const extra = gasBoilerNodes(id);
+  if (extra.length) {
+    return { nodes: [...data.nodes, ...extra] };
   }
   return data;
 }
 
 function deviceEntities(id: number) {
   let data = DEVICE_ENTITIES_MAP[id] || emsesp_deviceentities_none;
-  if (id === 3 && gasBoilerNodes().length) {
-    data = [
-      ...data,
-      ...entitiesFromData({ nodes: [...gasBoilerNodes()] }, GAS_SHORT_NAMES)
-    ];
+  const extra = gasBoilerNodes(id);
+  if (extra.length) {
+    data = [...data, ...entitiesFromData({ nodes: [...extra] }, GAS_SHORT_NAMES)];
   }
   return new Response(encoder.encode(data) as BodyInit, { headers });
 }
@@ -6429,11 +6495,13 @@ router
       e: DEVICE_DATA_MAP[d.id] ? deviceNodes(d.id).nodes.length : d.e
     });
     let sorted_devices = emsesp_coredata.devices
-      .filter((d) => mock_data.heating === 'heatpump' || d.id !== 8)
+      .filter((d) => deviceShown(d.id))
       .sort((a, b) => a.t - b.t)
       .map(withCount);
     // append emsesp_coredata to sorted_devices so Custom is always at the end of the list
-    sorted_devices.push(withCount(emsesp_coredata_custom));
+    if (mock_data.heating !== 'gas-simple') {
+      sorted_devices.push(withCount(emsesp_coredata_custom));
+    }
     // return { connected: false, devices: [] }; // uncomment if simulating no devices...
     return { connected: true, devices: sorted_devices };
   })
@@ -6489,7 +6557,7 @@ router
       // pick EMS devices from coredata
       for (const element of emsesp_coredata.devices) {
         const id = element.id;
-        if (id === 8 && mock_data.heating !== 'heatpump') continue;
+        if (!deviceShown(id)) continue;
 
         dashboard_object = {
           id: id,
@@ -6507,7 +6575,7 @@ router
       dashboard_object = {
         id: DeviceTypeUniqueID.CUSTOM_UID, // unique ID for custom entities
         t: DeviceType.CUSTOM,
-        nodes: getDashboardEntityData(99)
+        nodes: mock_data.heating === 'gas-simple' ? [] : getDashboardEntityData(99)
       };
       // only add to dashboard if we have values
       if ((dashboard_object.nodes ?? []).length > 0) {
@@ -6754,18 +6822,23 @@ router
           ]
         : heating === 'gas-nrg'
           ? ['nrg_heat', 'nrg_dhw', ...burnerSlots, ...outdoorSlots]
-          : [
-              ...counters.slice(0, 11),
-              'gas_heat',
-              'gas_dhw',
-              'compr_cool',
-              'supp_cool',
-              'comp_starts',
-              'comp_min',
-              ...outdoorSlots
-            ];
+          : heating === 'gas-simple'
+            ? ['nrg_heat', 'nrg_dhw', ...burnerSlots]
+            : [
+                ...counters.slice(0, 11),
+                'gas_heat',
+                'gas_dhw',
+                'compr_cool',
+                'supp_cool',
+                'comp_starts',
+                'comp_min',
+                ...outdoorSlots
+              ];
     const hp = heating === 'heatpump';
-    const hasMeter = heating !== 'gas-nrg';
+    const hasMeter = heating !== 'gas-nrg' && heating !== 'gas-simple';
+    // like the firmware without an outdoor sensor: no degree days, no temperatures
+    const noOutdoor = heating === 'gas-simple';
+    const NO_TEMPS = [0, null, null, null];
     const defaultN = period === 'month' ? 12 : 14;
     const n =
       nParam > 0 && nParam <= 366 ? Math.min(nParam, defaultN * 2) : defaultN;
@@ -6820,9 +6893,9 @@ router
       } else {
         when.setDate(when.getDate() - (n - i + 1));
       }
-      const temps = tempsOf(i, when);
+      const temps = noOutdoor ? NO_TEMPS : tempsOf(i, when);
       // heating follows the degree days (about 1.1 kWh electricity or 4 kWh gas each), hot water doesn't
-      const hdd = temps[0] ?? 0;
+      const hdd = (noOutdoor ? tempsOf(i, when)[0] : temps[0]) ?? 0;
       const heat_c = r1(hdd * (0.9 + (i % 4) * 0.1));
       const heat_b = r1(i % 4 === 0 ? heat_c * 0.15 : heat_c * 0.03);
       const heat_s = r1(heat_c * (1.8 + (i % 5) * 0.15));
@@ -6883,7 +6956,7 @@ router
         prevWhen.getDate();
       const pt: {
         i: number;
-        v: number[];
+        v: (number | null)[];
         d: number;
         p: number;
         cop?: number;
@@ -6907,12 +6980,9 @@ router
       const live = typeof node?.v === 'number' ? node.v : 5;
       const dayPart = (today.getHours() * 60 + today.getMinutes()) / 1440;
       const tMean = r1(live - 1.5);
-      const todayTemps = [
-        r1(Math.max(0, 15.5 - tMean) * dayPart),
-        tMean,
-        r1(live - 4),
-        r1(live)
-      ];
+      const todayTemps = noOutdoor
+        ? NO_TEMPS
+        : [r1(Math.max(0, 15.5 - tMean) * dayPart), tMean, r1(live - 4), r1(live)];
       const d =
         today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
       const yest = new Date(today);
@@ -7317,6 +7387,12 @@ router
       objIndex = emsesp_devicedata_11.nodes.findIndex((obj) => obj.c == command);
       if (objIndex !== -1) {
         emsesp_devicedata_11.nodes[objIndex].v = value;
+      }
+    }
+    if (id === 14) {
+      objIndex = emsesp_devicedata_14.nodes.findIndex((obj) => obj.c == command);
+      if (objIndex !== -1) {
+        emsesp_devicedata_14.nodes[objIndex].v = value;
       }
     }
     if (id === DeviceTypeUniqueID.CUSTOM_UID) {

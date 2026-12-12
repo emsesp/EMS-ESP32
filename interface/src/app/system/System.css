@@ -28,6 +28,18 @@
   font-size: 22px;
   font-weight: 500;
 }
+/* page title with its controls (Edit layout) at the right end */
+.sys-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sys-title-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 /* help texts have the warning color, like the help of the sections in the rest of the web UI */
 .sys-sub {
   margin: 2px 12px 12px;
@@ -45,13 +57,7 @@
   gap: 6px 20px;
   margin: 0 2px 12px;
 }
-.sys-home-header.end {
-  justify-content: flex-end;
-}
-.sys-home-end {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.sys-home-header > .sys-home-ok {
   margin-left: auto;
 }
 .sys-home-weather {
