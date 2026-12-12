@@ -420,7 +420,6 @@ const Home = ({
             <IconButton
               icon="edit"
               label={LL.SYS_DASHBOARD_EDIT_LAYOUT()}
-              plain
               onClick={toggleEditing}
             />
           )
