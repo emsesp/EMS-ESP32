@@ -1479,3 +1479,6 @@ hppumpflow
 Unshown
 capitalised
 mday
+hpstate
+hpodustate
+hpseqstate
