@@ -894,7 +894,7 @@ const sv: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Hem', 
   SYS_HOME_HELP:
-    'En snabb översikt - dra korttitlar för att ändra ordning. Allt annat finns i menyn.', 
+    'En snabb översikt - tryck på pennan för att ändra ordning eller dölja kort, eller dra en korttitel på dator. Allt annat finns i menyn.', 
   SYS_DASHBOARD_DRAG: 'Dra för att ändra ordning', 
   SYS_TILE_COLLAPSE: 'Fäll ihop', 
   SYS_TILE_EXPAND: 'Fäll ut', 
@@ -912,7 +912,7 @@ const sv: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Redigera layout', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Klar', 
   SYS_DASHBOARD_ORDER_HELP:
-    'På Dashboard-startsidan, tryck Redigera layout och använd pilarna för att ändra ordning (eller dra en titel på dator). Favoriter visas också i sitt kort. Sparras bara i den här webbläsaren.', 
+    'På Dashboard-startsidan, tryck på pennan (Redigera layout), använd pilarna för att ändra ordning och ögat för att dölja (eller dra en titel på dator). Favoriter visas också i sitt kort. Sparas bara i den här webbläsaren.', 
   SYS_DASHBOARD_ORDER_RESET: 'Återställ kortordning', 
   SYS_DASHBOARD_HIDE_CARD: 'Dölj kort', 
   SYS_DASHBOARD_SHOW_CARD: 'Visa kort', 

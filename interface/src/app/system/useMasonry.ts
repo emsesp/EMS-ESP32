@@ -14,7 +14,9 @@ export const useMasonry = () => {
     stop.current?.();
     stop.current = null;
     if (!grid) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const layout = () => {
+      timer = undefined;
       const cards = Array.from(grid.children) as HTMLElement[];
       // a card placed in a column the grid no longer has (it got narrower) would add that column back
       for (const el of cards) el.style.gridColumn = '';
@@ -34,8 +36,13 @@ export const useMasonry = () => {
         heights[col] = (heights[col] ?? 0) + span;
       }
     };
-    // also called for every element it starts to observe, so a new card is placed too
-    const resize = new ResizeObserver(layout);
+    // Placing the cards changes the size of the grid, so not inside the observer's callback (that is the
+    // "ResizeObserver loop" error). A timeout, not an animation frame, so it also runs in a hidden tab.
+    // The observer also calls it for every element it starts to observe, so a new card is placed too.
+    const schedule = () => {
+      timer ??= setTimeout(layout, 0);
+    };
+    const resize = new ResizeObserver(schedule);
     const watch = () => {
       resize.disconnect();
       resize.observe(grid);
@@ -47,6 +54,7 @@ export const useMasonry = () => {
     stop.current = () => {
       resize.disconnect();
       cards.disconnect();
+      clearTimeout(timer);
     };
   }, []);
 };

@@ -896,7 +896,7 @@ const cs: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Domů', 
   SYS_HOME_HELP:
-    'Rychlý přehled - přetažením názvů karet změníte pořadí. Vše ostatní je v nabídce.', 
+    'Rychlý přehled - klepnutím na tužku změníte pořadí karet nebo je skryjete, na počítači můžete přetáhnout název. Vše ostatní je v nabídce.', 
   SYS_DASHBOARD_DRAG: 'Přetáhněte pro změnu pořadí', 
   SYS_TILE_COLLAPSE: 'Sbalit', 
   SYS_TILE_EXPAND: 'Rozbalit', 
@@ -914,7 +914,7 @@ const cs: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Upravit rozvržení', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Na úvodní stránce Dashboardu klepněte na Upravit rozvržení a použijte šipky pro změnu pořadí (nebo na počítači přetáhněte název). Oblíbené se zobrazí i v jejich kartě. Uloženo jen v tomto prohlížeči.', 
+    'Na úvodní stránce Dashboardu klepněte na tužku (Upravit rozvržení), šipkami změníte pořadí a okem kartu skryjete (nebo na počítači přetáhněte název). Oblíbené se zobrazí i v jejich kartě. Uloženo jen v tomto prohlížeči.', 
   SYS_DASHBOARD_ORDER_RESET: 'Obnovit pořadí karet', 
   SYS_DASHBOARD_HIDE_CARD: 'Skrýt kartu', 
   SYS_DASHBOARD_SHOW_CARD: 'Zobrazit kartu', 

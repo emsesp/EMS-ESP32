@@ -895,7 +895,7 @@ const no: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Hjem', 
   SYS_HOME_HELP:
-    'En rask oversikt - dra korttitler for å endre rekkefølgen. Alt annet er i menyen.', 
+    'En rask oversikt - trykk på blyanten for å endre rekkefølge eller skjule kort, eller dra en korttittel på desktop. Alt annet er i menyen.', 
   SYS_DASHBOARD_DRAG: 'Dra for å endre rekkefølge', 
   SYS_TILE_COLLAPSE: 'Fold sammen', 
   SYS_TILE_EXPAND: 'Fold ut', 
@@ -913,7 +913,7 @@ const no: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Rediger layout', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Ferdig', 
   SYS_DASHBOARD_ORDER_HELP:
-    'På Dashboard-startsiden, trykk Rediger layout og bruk pilene for å endre rekkefølge (eller dra en tittel på desktop). Favoritter vises også i sitt kort. Lagres bare i denne nettleseren.', 
+    'På Dashboard-startsiden, trykk på blyanten (Rediger layout), bruk pilene for å endre rekkefølge og øyet for å skjule (eller dra en tittel på desktop). Favoritter vises også i sitt kort. Lagres bare i denne nettleseren.', 
   SYS_DASHBOARD_ORDER_RESET: 'Tilbakestill kortrekkefølge', 
   SYS_DASHBOARD_HIDE_CARD: 'Skjul kort', 
   SYS_DASHBOARD_SHOW_CARD: 'Vis kort', 

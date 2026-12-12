@@ -903,7 +903,7 @@ const nl: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Thuis', 
   SYS_HOME_HELP:
-    'Een snel overzicht - sleep kaarttitels om te herschikken. Al het andere vind je in het menu.', 
+    'Een snel overzicht - tik op het potlood om kaarten te herschikken of te verbergen, of sleep een kaarttitel op desktop. Al het andere vind je in het menu.', 
   SYS_DASHBOARD_DRAG: 'Slepen om te ordenen', 
   SYS_TILE_COLLAPSE: 'Inklappen', 
   SYS_TILE_EXPAND: 'Uitklappen', 
@@ -921,7 +921,7 @@ const nl: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bewerken', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Klaar', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Tik op het Dashboard-startscherm op Layout bewerken en gebruik de pijlen om te ordenen (of sleep een titel op desktop). Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', 
+    'Tik op het Dashboard-startscherm op het potlood (Layout bewerken), gebruik de pijlen om te ordenen en het oog om kaarten te verbergen (of sleep een titel op desktop). Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', 
   SYS_DASHBOARD_ORDER_RESET: 'Kaartvolgorde resetten', 
   SYS_DASHBOARD_HIDE_CARD: 'Kaart verbergen', 
   SYS_DASHBOARD_SHOW_CARD: 'Kaart tonen', 

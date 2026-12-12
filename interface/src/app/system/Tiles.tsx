@@ -17,7 +17,12 @@ import type { IconName, StatusState } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { activeFaultText, faultSummary, useFaultCards } from './Faults';
+import {
+  activeFaultText,
+  faultSummary,
+  maintenanceReminder,
+  useFaultCards
+} from './Faults';
 import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
 import { cap1, capLabel, capValue, findItem, rangeOf, str } from './model';
@@ -673,23 +678,6 @@ export const BoilerTile = ({
   );
 };
 
-// the boiler's maintenance type, enum_off_time_date_manual in the firmware: 0 off, 1 by operating hours,
-// 2 by date, 3 manual. The value comes translated, the position in the option list doesn't
-const maintenanceType = (item: SysItem | undefined): number | undefined => {
-  if (!item) return undefined;
-  if (typeof item.dv.v === 'number') return item.dv.v;
-  const i = item.dv.l?.indexOf(str(item.dv.v)) ?? -1;
-  return i >= 0 ? i : undefined;
-};
-
-// dd.mm.yyyy before today, or not a date at all (the boiler keeps an old date when maintenance isn't by date)
-const pastOrInvalidDate = (item: SysItem): boolean => {
-  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(str(item.dv.v).trim());
-  if (!m) return true;
-  const date = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]) + 1);
-  return date.getTime() < Date.now();
-};
-
 const formatMaintenanceLabel = (label: string, locale: string): string =>
   locale === 'bg' && label
     ? (label[0]?.toLocaleUpperCase(locale) ?? '') + label.slice(1)
@@ -740,16 +728,7 @@ export const NotesTile = ({
   const { ask, dialog } = useConfirmWrite();
   const { cards } = useFaultCards(items);
   const f = (key: string) => findItem(items, key);
-  const maintType = maintenanceType(f('boiler:maintenance'));
-  // only the reminder the boiler uses: the hours by operating hours, the date by date
-  const maintTime =
-    maintType === 0 || maintType === 2 ? undefined : f('boiler:maintenancetime');
-  const dateItem = f('boiler:maintenancedate');
-  const maintDate =
-    dateItem &&
-    (maintType === 2 || (maintType === undefined && !pastOrInvalidDate(dateItem)))
-      ? dateItem
-      : undefined;
+  const { time: maintTime, date: maintDate } = maintenanceReminder(items);
   const maintenance = [f('boiler:maintenance'), maintTime];
   const last = faultSummary(cards, items);
   // with fault data but no active fault, keep the place of the highlighted fault and say so,

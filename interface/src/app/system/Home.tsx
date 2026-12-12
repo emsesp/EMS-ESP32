@@ -206,6 +206,8 @@ const Home = ({
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
     if (hasStarts(items)) ids.push('starts');
+    // a tall card: before the short ones, which then fill up the shorter columns
+    ids.push('notes');
     if (schedTags.length > 0) ids.push('schedule');
     if (curveTags.length > 0) ids.push('curve');
     for (const menu of summaryMenus()) {
@@ -214,7 +216,6 @@ const Home = ({
     if (sensors.temps.length > 0) ids.push('sensors-temps');
     if (sensors.analogs.length > 0) ids.push('sensors-analogs');
     if (items.some((i) => i.devType === 'custom')) ids.push('custom');
-    ids.push('notes');
     return ids;
   }, [items, sensors, hcs, schedTags, curveTags]);
 

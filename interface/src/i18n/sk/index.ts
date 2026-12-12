@@ -901,7 +901,7 @@ const sk: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Domov', 
   SYS_HOME_HELP:
-    'Rýchly prehľad - ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', 
+    'Rýchly prehľad - ťuknutím na ceruzku zmeníte poradie kariet alebo ich skryjete, na počítači môžete ťahať názov. Všetko ostatné je v ponuke.', 
   SYS_DASHBOARD_DRAG: 'Presuňte na zmenu poradia', 
   SYS_TILE_COLLAPSE: 'Zbaliť', 
   SYS_TILE_EXPAND: 'Rozbaliť', 
@@ -919,7 +919,7 @@ const sk: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Upraviť rozloženie', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Na domovskej stránke Dashboardu ťuknite na Upraviť rozloženie a použite šípky na zmenu poradia (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', 
+    'Na domovskej stránke Dashboardu ťuknite na ceruzku (Upraviť rozloženie), šípkami zmeníte poradie a okom kartu skryjete (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', 
   SYS_DASHBOARD_ORDER_RESET: 'Obnoviť poradie kariet', 
   SYS_DASHBOARD_HIDE_CARD: 'Skryť kartu', 
   SYS_DASHBOARD_SHOW_CARD: 'Zobraziť kartu', 

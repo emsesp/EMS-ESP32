@@ -901,7 +901,7 @@ const tr: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Ev', 
   SYS_HOME_HELP:
-    'Hızlı bir bakış - kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', 
+    'Hızlı bir bakış - kartları yeniden sıralamak veya gizlemek için kaleme dokunun, masaüstünde başlığı sürükleyebilirsiniz. Geri kalan her şey menüde.', 
   SYS_DASHBOARD_DRAG: 'Sıralamak için sürükleyin', 
   SYS_TILE_COLLAPSE: 'Daralt', 
   SYS_TILE_EXPAND: 'Genişlet', 
@@ -919,7 +919,7 @@ const tr: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Düzeni düzenle', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Bitti', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Dashboard ana sayfasında Düzeni düzenle’ye dokunun ve sıralamak için okları kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', 
+    'Dashboard ana sayfasında kaleme (Düzeni düzenle) dokunun; sıralamak için okları, gizlemek için gözü kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', 
   SYS_DASHBOARD_ORDER_RESET: 'Kart sırasını sıfırla', 
   SYS_DASHBOARD_HIDE_CARD: 'Kartı gizle', 
   SYS_DASHBOARD_SHOW_CARD: 'Kartı göster', 

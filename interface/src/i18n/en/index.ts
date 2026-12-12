@@ -882,7 +882,7 @@ const en: BaseTranslation = {
   PULSE: 'Pulse',
   SYS_HOME: 'Home', 
   SYS_HOME_HELP:
-    'A quick overview - drag card titles to rearrange. Everything else is in the menu.', 
+    'A quick overview - tap the pencil to rearrange or hide cards, or drag a card title on desktop. Everything else is in the menu.', 
   SYS_DASHBOARD_DRAG: 'Drag to reorder', 
   SYS_TILE_COLLAPSE: 'Collapse', 
   SYS_TILE_EXPAND: 'Expand', 
@@ -900,7 +900,7 @@ const en: BaseTranslation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Edit layout', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Done', 
   SYS_DASHBOARD_ORDER_HELP:
-    'On the Dashboard home page, tap Edit layout and use the arrows to reorder cards (or drag a title on desktop). Favourites you star also appear pinned inside their card. Stored in this browser only.', 
+    'On the Dashboard home page, tap the pencil (Edit layout) and use the arrows to reorder cards and the eye to hide them (or drag a title on desktop). Favourites you star also appear pinned inside their card. Stored in this browser only.', 
   SYS_DASHBOARD_ORDER_RESET: 'Reset card order', 
   SYS_DASHBOARD_HIDE_CARD: 'Hide card', 
   SYS_DASHBOARD_SHOW_CARD: 'Show card', 

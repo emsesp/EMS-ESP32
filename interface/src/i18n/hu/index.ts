@@ -907,7 +907,7 @@ const hu: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Főoldal', 
   SYS_HOME_HELP:
-    'Gyors áttekintés - a kártyacímek húzásával rendezheti át. Minden más a menüben van.', 
+    'Gyors áttekintés - a ceruzára koppintva átrendezheti vagy elrejtheti a kártyákat, asztalin a címet is húzhatja. Minden más a menüben van.', 
   SYS_DASHBOARD_DRAG: 'Húzza az átrendezéshez', 
   SYS_TILE_COLLAPSE: 'Összecsukás', 
   SYS_TILE_EXPAND: 'Kibontás', 
@@ -925,7 +925,7 @@ const hu: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Elrendezés szerkesztése', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Kész', 
   SYS_DASHBOARD_ORDER_HELP:
-    'A Dashboard kezdőoldalon koppintson az Elrendezés szerkesztése gombra, és a nyilakkal rendezze át (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', 
+    'A Dashboard kezdőoldalon koppintson a ceruzára (Elrendezés szerkesztése), a nyilakkal rendezze át, a szemmel rejtse el a kártyákat (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', 
   SYS_DASHBOARD_ORDER_RESET: 'Kártyasorrend visszaállítása', 
   SYS_DASHBOARD_HIDE_CARD: 'Kártya elrejtése', 
   SYS_DASHBOARD_SHOW_CARD: 'Kártya megjelenítése', 

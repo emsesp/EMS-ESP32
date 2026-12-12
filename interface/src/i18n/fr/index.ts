@@ -915,7 +915,7 @@ const fr: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Accueil', 
   SYS_HOME_HELP:
-    'Un aperçu rapide - glissez les titres des cartes pour les réorganiser. Tout le reste est dans le menu.', 
+    'Un aperçu rapide - touchez le crayon pour réorganiser ou masquer les cartes, ou glissez un titre sur ordinateur. Tout le reste est dans le menu.', 
   SYS_DASHBOARD_DRAG: 'Glisser pour réordonner', 
   SYS_TILE_COLLAPSE: 'Réduire', 
   SYS_TILE_EXPAND: 'Développer', 
@@ -933,7 +933,7 @@ const fr: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Modifier la disposition', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Terminé', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Sur l’accueil du tableau de bord, touchez Modifier la disposition et utilisez les flèches pour réordonner (ou glissez un titre sur ordinateur). Les favoris apparaissent aussi dans leur carte. Conservé uniquement dans ce navigateur.', 
+    'Sur l’accueil du tableau de bord, touchez le crayon (Modifier la disposition), utilisez les flèches pour réordonner et l’œil pour masquer (ou glissez un titre sur ordinateur). Les favoris apparaissent aussi dans leur carte. Conservé uniquement dans ce navigateur.', 
   SYS_DASHBOARD_ORDER_RESET: 'Réinitialiser l’ordre des cartes', 
   SYS_DASHBOARD_HIDE_CARD: 'Masquer la carte', 
   SYS_DASHBOARD_SHOW_CARD: 'Afficher la carte', 

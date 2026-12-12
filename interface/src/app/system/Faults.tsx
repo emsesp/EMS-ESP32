@@ -232,18 +232,52 @@ const FaultCard = ({ data }: { data: FaultCardData }) => {
   );
 };
 
+// the boiler's maintenance type, enum_off_time_date_manual in the firmware: 0 off, 1 by operating hours,
+// 2 by date, 3 manual. The value comes translated, the position in the option list doesn't
+const maintenanceType = (item: SysItem | undefined): number | undefined => {
+  if (!item) return undefined;
+  if (typeof item.dv.v === 'number') return item.dv.v;
+  const i = item.dv.l?.indexOf(str(item.dv.v)) ?? -1;
+  return i >= 0 ? i : undefined;
+};
+
+// dd.mm.yyyy before today, or not a date at all (the boiler keeps an old date when maintenance isn't by date)
+const pastOrInvalidDate = (item: SysItem): boolean => {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(str(item.dv.v).trim());
+  if (!m) return true;
+  const date = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]) + 1);
+  return date.getTime() < Date.now();
+};
+
+// only the reminder the boiler uses: the hours when by operating hours (or manual), the date when by date
+export const maintenanceReminder = (
+  items: readonly SysItem[]
+): { time: SysItem | undefined; date: SysItem | undefined } => {
+  const type = maintenanceType(findItem(items, 'boiler:maintenance'));
+  const date = findItem(items, 'boiler:maintenancedate');
+  return {
+    time:
+      type === 0 || type === 2
+        ? undefined
+        : findItem(items, 'boiler:maintenancetime'),
+    date:
+      date && (type === 2 || (type === undefined && !pastOrInvalidDate(date)))
+        ? date
+        : undefined
+  };
+};
+
 // the maintenance values of the boiler on one card
 const MaintenanceCard = ({ items }: { items: readonly SysItem[] }) => {
   const { LL } = useI18nContext();
   const format = useFormat();
+  const reminder = maintenanceReminder(items);
   const rows = [
-    'boiler:maintenancemessage',
-    'boiler:maintenance',
-    'boiler:maintenancetime',
-    'boiler:maintenancedate'
-  ]
-    .map((k) => findItem(items, k))
-    .filter((i): i is SysItem => !!i);
+    findItem(items, 'boiler:maintenancemessage'),
+    findItem(items, 'boiler:maintenance'),
+    reminder.time,
+    reminder.date
+  ].filter((i): i is SysItem => !!i);
   if (rows.length === 0) return null;
   return (
     <div className="sys-fault">

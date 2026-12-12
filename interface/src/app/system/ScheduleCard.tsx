@@ -1,4 +1,11 @@
-import { type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState
+} from 'react';
 
 import { readSwitchProgram, writeDeviceValue } from 'api/app';
 
@@ -125,6 +132,8 @@ export const ScheduleCard = ({
   const [draft, setDraft] = useState<SwitchPoint[]>([]);
   const [saving, setSaving] = useState(false);
   const today = todayCode();
+  const tagRef = useRef(tag);
+  tagRef.current = tag;
 
   const dayName = (code: DayCode): string => {
     switch (code) {
@@ -149,6 +158,8 @@ export const ScheduleCard = ({
     setLoading(true);
     try {
       const data = await readSwitchProgram(hcNumOf(tag));
+      // switched to another circuit while this one loaded
+      if (tagRef.current !== tag) return;
       if (typeof data.rc300 === 'boolean') setRc300(data.rc300);
       if (typeof data.absolute === 'boolean') setAbsolute(data.absolute);
       else setAbsolute(modeAbsolute);

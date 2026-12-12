@@ -904,7 +904,7 @@ const it: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Casa', 
   SYS_HOME_HELP:
-    'Una panoramica rapida - trascina i titoli delle schede per riordinarle. Tutto il resto è nel menu.', 
+    'Una panoramica rapida - tocca la matita per riordinare o nascondere le schede, o trascina un titolo su desktop. Tutto il resto è nel menu.', 
   SYS_DASHBOARD_DRAG: 'Trascina per riordinare', 
   SYS_TILE_COLLAPSE: 'Comprimi', 
   SYS_TILE_EXPAND: 'Espandi', 
@@ -922,7 +922,7 @@ const it: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Modifica layout', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Fatto', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Nella home del Dashboard tocca Modifica layout e usa le frecce per riordinare (o trascina un titolo su desktop). I preferiti compaiono anche nella loro scheda. Salvato solo in questo browser.', 
+    'Nella home del Dashboard tocca la matita (Modifica layout), usa le frecce per riordinare e l’occhio per nascondere (o trascina un titolo su desktop). I preferiti compaiono anche nella loro scheda. Salvato solo in questo browser.', 
   SYS_DASHBOARD_ORDER_RESET: 'Reimposta ordine schede', 
   SYS_DASHBOARD_HIDE_CARD: 'Nascondi scheda', 
   SYS_DASHBOARD_SHOW_CARD: 'Mostra scheda', 

@@ -917,7 +917,7 @@ const pl: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Dom', 
   SYS_HOME_HELP:
-    'Szybki przegląd - przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', 
+    'Szybki przegląd - stuknij ołówek, aby zmienić kolejność kart lub je ukryć, albo przeciągnij tytuł na komputerze. Wszystko inne jest w menu.', 
   SYS_DASHBOARD_DRAG: 'Przeciągnij, aby zmienić kolejność', 
   SYS_TILE_COLLAPSE: 'Zwiń', 
   SYS_TILE_EXPAND: 'Rozwiń', 
@@ -935,7 +935,7 @@ const pl: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Edytuj układ', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Gotowe', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Na stronie głównej pulpitu wybierz Edytuj układ i użyj strzałek, aby zmienić kolejność (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', 
+    'Na stronie głównej pulpitu stuknij ołówek (Edytuj układ), użyj strzałek, aby zmienić kolejność, i oka, aby ukryć kartę (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', 
   SYS_DASHBOARD_ORDER_RESET: 'Resetuj kolejność kart', 
   SYS_DASHBOARD_HIDE_CARD: 'Ukryj kartę', 
   SYS_DASHBOARD_SHOW_CARD: 'Pokaż kartę', 

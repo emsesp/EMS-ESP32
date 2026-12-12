@@ -915,7 +915,7 @@ const de: Translation = {
   PULSE: 'Pulse', // DeepL
   SYS_HOME: 'Zuhause', 
   SYS_HOME_HELP:
-    'Kurzer Überblick - Karten über den Titel verschieben. Alles andere findest du im Menü.', 
+    'Kurzer Überblick - mit dem Stift Karten verschieben oder ausblenden, auf dem Desktop auch über den Titel ziehen. Alles andere findest du im Menü.', 
   SYS_DASHBOARD_DRAG: 'Zum Sortieren ziehen', 
   SYS_TILE_COLLAPSE: 'Einklappen', 
   SYS_TILE_EXPAND: 'Ausklappen', 
@@ -933,7 +933,7 @@ const de: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bearbeiten', 
   SYS_DASHBOARD_DONE_LAYOUT: 'Fertig', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Auf der Dashboard-Startseite auf Layout bearbeiten tippen und mit den Pfeilen sortieren (oder Titel auf dem Desktop ziehen). Markierte Favoriten erscheinen auch in ihrer Karte. Nur in diesem Browser gespeichert.', 
+    'Auf der Dashboard-Startseite auf den Stift (Layout bearbeiten) tippen, mit den Pfeilen sortieren und mit dem Auge ausblenden (oder Titel auf dem Desktop ziehen). Markierte Favoriten erscheinen auch in ihrer Karte. Nur in diesem Browser gespeichert.', 
   SYS_DASHBOARD_ORDER_RESET: 'Kartenreihenfolge zurücksetzen', 
   SYS_DASHBOARD_HIDE_CARD: 'Karte ausblenden', 
   SYS_DASHBOARD_SHOW_CARD: 'Karte einblenden', 

@@ -850,7 +850,7 @@ const zh: Translation = {
   PARTITION: '分区',
   PULSE: '脉冲',
   SYS_HOME: '主页', 
-  SYS_HOME_HELP: '快速概览 - 拖动卡片标题即可重新排序。其他内容请见菜单。', 
+  SYS_HOME_HELP: '快速概览 - 点铅笔可重新排序或隐藏卡片，电脑上也可拖动卡片标题。其他内容请见菜单。', 
   SYS_DASHBOARD_DRAG: '拖动以重新排序', 
   SYS_TILE_COLLAPSE: '收起', 
   SYS_TILE_EXPAND: '展开', 
@@ -868,7 +868,7 @@ const zh: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: '编辑布局', 
   SYS_DASHBOARD_DONE_LAYOUT: '完成', 
   SYS_DASHBOARD_ORDER_HELP:
-    '在仪表盘主页点“编辑布局”，用箭头调整卡片顺序（电脑上也可拖动标题）。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', 
+    '在仪表盘主页点铅笔（编辑布局），用箭头调整卡片顺序，用眼睛图标隐藏卡片（电脑上也可拖动标题）。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', 
   SYS_DASHBOARD_ORDER_RESET: '重置卡片顺序', 
   SYS_DASHBOARD_HIDE_CARD: '隐藏卡片', 
   SYS_DASHBOARD_SHOW_CARD: '显示卡片', 

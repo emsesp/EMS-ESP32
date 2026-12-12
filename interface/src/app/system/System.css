@@ -342,9 +342,10 @@
   gap: 10px;
   margin-bottom: 10px;
 }
+/* one long value (a fault with its date) wraps instead of squeezing every label of the card */
 .sys-kv {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(45%, 1fr) minmax(0, auto);
   row-gap: 6px;
   column-gap: 12px;
   margin-bottom: 12px;
@@ -440,6 +441,7 @@
 .sys-energy-legend {
   flex: 1;
   min-width: 0;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -457,11 +459,17 @@
   height: 10px;
   border-radius: 2px;
 }
-/* label and value on one line when they fit, else the value goes below it; a label is never cut */
+/* label and value on one line; on a narrow card every value goes below its label, so the rows match */
 .sys-energy-leg .grow {
   flex: 1 0 auto;
   line-height: 1.25;
   color: var(--text-3);
+}
+@container (max-width: 200px) {
+  .sys-energy-leg .val {
+    flex-basis: 100%;
+    text-align: right;
+  }
 }
 .sys-energy-leg .val {
   margin-left: auto;
