@@ -150,20 +150,21 @@ export interface ModeStyle {
   color: string;
 }
 
-// cool for lowered, warm for heating; white text on these light fills is unreadable
+// keep clear of the status colours (primary, warning): the starts card next to it uses them for
+// compressor and short cycling. White text on these light fills is unreadable
 const DARK_TEXT = 'rgba(0, 0, 0, 0.87)';
-const OFF: ModeStyle = { background: 'var(--fill)', color: 'var(--text)' };
-const COOL: ModeStyle = { background: '#90caf9', color: DARK_TEXT };
-const MILD: ModeStyle = { background: '#ffcc80', color: DARK_TEXT };
-const WARM: ModeStyle = { background: 'var(--warning)', color: DARK_TEXT };
-const OTHER: ModeStyle = { background: '#ce93d8', color: DARK_TEXT };
+const OFF: ModeStyle = { background: 'var(--off)', color: 'var(--text)' };
+const COOL: ModeStyle = { background: '#9fa8da', color: DARK_TEXT };
+const MILD: ModeStyle = { background: '#ffab91', color: DARK_TEXT };
+const WARM: ModeStyle = { background: '#ff8a65', color: DARK_TEXT };
+const OTHER: ModeStyle = { background: '#b0bec5', color: DARK_TEXT };
 
 export const modeStyle = (mode: string): ModeStyle => {
   const m = mode.toLowerCase();
   if (m === 'off' || m === 'nofrost') return OFF;
   if (m === 'eco' || m === 'eco+') return COOL;
   if (m === 'comfort' || m === 'on' || m === 'heat') return WARM;
-  // absolute temperature: warmer = stronger orange
+  // absolute temperature: below 18 °C counts as lowered, warmer = stronger orange
   const n = Number(m);
   if (Number.isFinite(n)) {
     if (n < 18) return COOL;

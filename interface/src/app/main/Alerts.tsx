@@ -400,7 +400,9 @@ const AlertsPage = () => {
           {(webhook.type === 'pushover' || webhook.type === 'telegram') && (
             <TextField
               label={
-                webhook.type === 'telegram' ? LL.WEBHOOK_CHAT_ID() : LL.WEBHOOK_USER_KEY()
+                webhook.type === 'telegram'
+                  ? LL.WEBHOOK_CHAT_ID()
+                  : LL.WEBHOOK_USER_KEY()
               }
               name="webhook_user"
               type={webhook.type === 'telegram' ? 'text' : 'password'}
