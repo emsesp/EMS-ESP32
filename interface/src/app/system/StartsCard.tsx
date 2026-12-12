@@ -18,7 +18,7 @@ import type { SysItem } from './model';
 
 // Starts and average run length per day/month from the energy history, for the
 // burner of a gas boiler and the compressor of a heat pump. Many short runs
-// (short cycling) wear the burner or compressor, so those bars are drawn amber.
+// (short cycling) wear the burner or compressor, so those bars get an amber top and amber minutes.
 
 type Source = 'burner' | 'compressor';
 type Period = 'day' | 'month';
@@ -325,17 +325,28 @@ export const StartsCard = ({
                       y={h - total}
                       width={barW}
                       height={total}
-                      fill={b.short ? COLORS.short : base}
+                      fill={base}
                       rx={1}
                     />
                   )}
-                  {!b.short && heat >= 0.5 && (
+                  {heat >= 0.5 && (
                     <rect
                       x={x}
                       y={h - heat}
                       width={barW}
                       height={heat}
                       fill={COLORS.heat}
+                      rx={1}
+                    />
+                  )}
+                  {/* short cycling: an amber cap, so the heating / hot water split stays visible */}
+                  {b.short && total >= 0.5 && (
+                    <rect
+                      x={x}
+                      y={h - total}
+                      width={barW}
+                      height={Math.min(total, 4)}
+                      fill={COLORS.short}
                       rx={1}
                     />
                   )}
