@@ -76,7 +76,7 @@ RTC_NOINIT_ATTR static uint32_t crash_count_magic_;
 RTC_NOINIT_ATTR static uint32_t crash_count_;
 
 static constexpr uint32_t       LOOP_STALL_MS    = 120000;     // well above any blocking call in the loop, below the 5 min device offline timeout
-static constexpr uint32_t       LOOP_STALL_MAGIC = 0x53544C4C; // 'STLL'
+static constexpr uint32_t       LOOP_STALL_MAGIC = 0x53544C4C;
 RTC_NOINIT_ATTR static uint32_t loop_stall_magic_;
 static volatile uint32_t        loop_alive_ms_ = 0;
 static esp_timer_handle_t       loop_watch_    = nullptr;
