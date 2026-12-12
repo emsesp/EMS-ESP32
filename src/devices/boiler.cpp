@@ -2706,7 +2706,7 @@ void Boiler::process_HpPower2(const std::shared_ptr<const Telegram> & telegram) 
 
 // 0x4CA, broadcast by the heat pump every minute, see discussion #2965
 // Values seen on a WLW176i AR, meaning inferred from logs:
-// offset 0  operating state: 0 standby, 35 heating, 40 pump kick, 101 defrost, 120 function test
+// offset 0  operating state: 0 standby, 35 heating, 40 pump kick, 101 defrost, 110 air purge, 120 function test
 // offset 1  outdoor unit (compressor) state: 0 idle, 1 starting, 2 heating, 3 cooling (not seen yet), 4 defrost, 6 stopping, 11 seen in function test
 // offset 32 sequence state: 0 init, 1 idle, 2 source init, 3 running, 4 stopping, 5 finished
 void Boiler::process_HpState(const std::shared_ptr<const Telegram> & telegram) {
