@@ -7,7 +7,7 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { ScheduleBar } from './ScheduleBar';
-import { Tile, type TileDrag } from './Tiles';
+import { CircuitSwitch, Tile, type TileDrag } from './Tiles';
 import { findItem, str } from './model';
 import type { SysItem } from './model';
 import {
@@ -91,6 +91,8 @@ const changedSlots = (
 export const ScheduleCard = ({
   items,
   tag: tagProp,
+  tags = [],
+  onTag,
   to,
   onReload,
   pinned,
@@ -98,6 +100,9 @@ export const ScheduleCard = ({
 }: {
   items: readonly SysItem[];
   tag?: string | undefined;
+  // the circuits to switch between (Home has one card for all)
+  tags?: readonly string[];
+  onTag?: ((tag: string) => void) | undefined;
   to?: string | undefined;
   onReload?: (() => Promise<void>) | undefined;
   pinned?: ReactNode;
@@ -169,6 +174,9 @@ export const ScheduleCard = ({
       setLoading(false);
     }
   }, [tag, modeAbsolute]);
+
+  // another circuit: don't show the days of the previous one while its own load
+  useEffect(() => setCache({}), [tag]);
 
   // also reload when the thermostat publishes a new switchtime (MQTT / poll)
   const switchValue = item?.dv?.v;
@@ -265,6 +273,7 @@ export const ScheduleCard = ({
         pinned={pinned}
         drag={drag}
       >
+        {onTag && <CircuitSwitch tags={tags} value={tag} onChange={onTag} />}
         <div className="sys-sched-week">
           {DAY_CODES.map((code) => {
             const d = cache[code];
@@ -273,6 +282,10 @@ export const ScheduleCard = ({
               <button
                 key={code}
                 type="button"
+                aria-label={LL.SYS_SCHEDULE_EDIT_DAY({
+                  day: dayName(code),
+                  circuit: LL.SYS_HC(tag.slice(2))
+                })}
                 className={`sys-sched-row${isToday ? ' today' : ''}`}
                 onClick={() => openEdit(code)}
                 disabled={(loading && !d) || !canWrite || !rc300}

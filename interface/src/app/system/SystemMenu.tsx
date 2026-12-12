@@ -1,4 +1,4 @@
-import { memo, useContext, useEffect, useMemo } from 'react';
+import { memo, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -6,6 +6,7 @@ import { Icon, Listbox, Loader, Message, cx } from 'components/ui';
 import type { IconName } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
+import { usePersistState } from 'utils';
 
 import { ChangesBar } from '../main/ChangesBar';
 import { AwayCard, hasAway } from './AwayCard';
@@ -130,6 +131,18 @@ const SystemMenu = memo(() => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [current]);
+
+  // the help line of Home is for the first visits; after that the cards start higher up
+  const [homeVisits, setHomeVisits] = usePersistState<number>(
+    0,
+    `dashboard-visits:${me.username}`
+  );
+  const [knowsHome] = useState(() => homeVisits >= 3);
+  const onHome = current === 'home';
+  // once per opening of Home
+  useEffect(() => {
+    if (onHome && homeVisits < 3) setHomeVisits(homeVisits + 1);
+  }, [onHome]);
 
   // Menu names: the heating circuits and groups are translated here, the device types
   // (boiler, thermostat, mixer, ...) come translated from the firmware
@@ -495,17 +508,19 @@ const SystemMenu = memo(() => {
           <h1 className="sys-title" style={{ margin: '0 0 2px' }}>
             {searching ? LL.SYS_SEARCH_RESULTS() : menuName(current)}
           </h1>
-          <p className="sys-sub" style={{ margin: '0 0 12px' }}>
-            {searching
-              ? LL.SYS_SEARCH_HELP()
-              : current === 'fav'
-                ? LL.SYS_FAV_HELP()
-                : current === 'home'
-                  ? LL.SYS_HOME_HELP()
-                  : current === 'sensors'
-                    ? LL.SYS_SENSORS_HELP()
-                    : LL.SYS_MENU_HELP({ name: menuName(current) })}
-          </p>
+          {!(current === 'home' && !searching && knowsHome) && (
+            <p className="sys-sub" style={{ margin: '0 0 12px' }}>
+              {searching
+                ? LL.SYS_SEARCH_HELP()
+                : current === 'fav'
+                  ? LL.SYS_FAV_HELP()
+                  : current === 'home'
+                    ? LL.SYS_HOME_HELP()
+                    : current === 'sensors'
+                      ? LL.SYS_SENSORS_HELP()
+                      : LL.SYS_MENU_HELP({ name: menuName(current) })}
+            </p>
+          )}
           {body}
         </div>
       </div>

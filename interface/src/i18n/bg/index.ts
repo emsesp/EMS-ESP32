@@ -130,8 +130,8 @@ const bg: Translation = {
   LOG_HEX: 'Записване на EMS телеграмите в шестнадесетичен формат',
   ENABLE_SYSLOG: 'Активиране на Syslog',
   LOG_LEVEL: 'Ниво на лога',
-  LOG_RECORD_LEVEL: 'Ниво на запис', // draft, please review
-  LOG_SHOW_LEVEL: 'Ниво на показване', // draft, please review
+  LOG_RECORD_LEVEL: 'Ниво на запис', 
+  LOG_SHOW_LEVEL: 'Ниво на показване', 
   MARK_INTERVAL: 'Интервал за MARK съобщения',
   SECONDS: 'секунди',
   MINUTES: 'минути',
@@ -350,7 +350,7 @@ const bg: Translation = {
   V_FINGERPRINT: 'Трябва да е SHA-1 отпечатък (40 шестнадесетични знака)',
   V_EXAMPLE: 'Трябва да изглежда като {example}',
   V_NOT_DEFAULT: 'Изберете различна парола',
-  V_NO_JSON: 'Уеб заявки не са разрешени тук', // draft, please review
+  V_NO_JSON: 'Уеб заявки не са разрешени тук', 
   ZERO_DISABLES: '0 изключва функцията',
   MINUS_ONE_DISABLES: '-1 изключва функцията',
   LED_TYPE: 'Тип на LED индикатора',
@@ -888,9 +888,9 @@ const bg: Translation = {
   SYS_TILE_COLLAPSE: 'Свий',
   SYS_TILE_EXPAND: 'Разгъни',
   SYS_CONFIRM_TITLE: 'Промяна на настройка на отоплението?',
-  SYS_CONFIRM_TITLE_RESET: 'Изпращане на нулиране?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Изпращане на нулиране?', 
   SYS_CONFIRM_TEXT: 'Това се изпраща веднага към отоплителната ви система.',
-  SYS_CONFIRM_IRREVERSIBLE: 'Това действие не може да бъде отменено.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Това действие не може да бъде отменено.', 
   SYS_CONFIRM_SETTING: 'Настройка',
   SYS_CONFIRM_CHANGE: 'Промяна',
   SYS_CONFIRM_NO_ASK: 'Не питай отново в този браузър',
@@ -905,6 +905,11 @@ const bg: Translation = {
   SYS_DASHBOARD_ORDER_RESET: 'Нулиране на реда на картите',
   SYS_DASHBOARD_HIDE_CARD: 'Скриване на картата',
   SYS_DASHBOARD_SHOW_CARD: 'Показване на картата',
+  SYS_OPEN_PAGE: 'Отваряне на страница {0}',
+  SYS_OPEN_PAGE_FROM: 'Отваряне на страница {page} от {card}',
+  SYS_STEP_DOWN: 'Намаляване на {0}',
+  SYS_STEP_UP: 'Увеличаване на {0}',
+  SYS_SCHEDULE_EDIT_DAY: 'Редактиране на {day}, {circuit}',
   SYS_SENSORS_HELP:
     'Сензорите, свързани към изделието. За промяна отворете „Сензори“ в главното меню.',
   SYS_MENU: 'Системно меню',
@@ -981,7 +986,7 @@ const bg: Translation = {
   SYS_STARTS_BAR: '{0}: {1} старта',
   SYS_STARTS_AVG: 'Средна работа {0} мин',
   SYS_STARTS_SHORT: 'Долният ред: средна работа в минути. Оранжево означава под {0} мин (често включване).',
-  SYS_STARTS_LIMIT_HELP: 'Карта Стартове и време на работа: стълбът става оранжев, когато средната работа е по-кратка (често включване)', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Карта Стартове и време на работа: стълбът става оранжев, когато средната работа е по-кратка (често включване)', 
   SYS_CURVE: 'Отоплителна крива',
   SYS_CURVE_NOW: '{flow} подаване при {outdoor} навън',
   SYS_CURVE_ESTIMATE: 'Изчислена приблизително от настройките на кръга; собствената крива на термостата може леко да се различава. Точката е температурата на подаване, която иска в момента.',
@@ -1013,7 +1018,7 @@ const bg: Translation = {
   SYS_DAY_SA: 'съб',
   SYS_DAY_SU: 'нед',
   SYS_OVERRIDE_UNTIL: 'Зададено на {temp}° до {time}',
-  SYS_OVERRIDE_NEXT: 'Зададено на {temp}° до следващата точка на превключване', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Зададено на {temp}° до следващата точка на превключване', 
   SYS_OVERRIDE_STOP: 'Стоп',
   SYS_SEC_MODE: 'Режим на работа',
   SYS_SEC_TEMPS: 'Температури',
@@ -1037,9 +1042,9 @@ const bg: Translation = {
   SYS_OUTDOOR_TODAY: 'Днес {min}° – {max}°',
   SYS_HUMIDITY: 'Влажност',
   SYS_NO_ACTIVE_FAULTS: 'Няма активни повреди',
-  SYS_FAULT_RESET: 'Нулиране на повредата', // draft, please review
+  SYS_FAULT_RESET: 'Нулиране на повредата', 
   SYS_FAULT_RESET_SENT:
-    'Нулирането е изпратено. Ако причината още е налице, повредата ще се появи отново.', // draft, please review
+    'Нулирането е изпратено. Ако причината още е налице, повредата ще се появи отново.', 
   SYS_ACTIVE_FAULT: 'Активна повреда: {code}',
   SYS_AWAY: 'Отсъствие и празници',
   SYS_AWAY_SET: 'Отсъствам',

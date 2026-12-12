@@ -140,8 +140,8 @@ const tr: Translation = {
   LOG_HEX: 'EMS telgraflarını onaltılık olarak kaydedin', // DeepL
   ENABLE_SYSLOG: "Syslog'u etkinleştirin", // DeepL
   LOG_LEVEL: 'Günlük seviyesi', // DeepL
-  LOG_RECORD_LEVEL: 'Kayıt seviyesi', // draft, please review
-  LOG_SHOW_LEVEL: 'Gösterim seviyesi', // draft, please review
+  LOG_RECORD_LEVEL: 'Kayıt seviyesi', 
+  LOG_SHOW_LEVEL: 'Gösterim seviyesi', 
   MARK_INTERVAL: 'Aralık işareti', // DeepL
   SECONDS: 'saniye', // DeepL
   MINUTES: 'dakika', // DeepL
@@ -364,7 +364,7 @@ const tr: Translation = {
   V_FINGERPRINT: 'SHA-1 parmak izi (40 onaltılık basamak) olmalıdır', // DeepL
   V_EXAMPLE: '{example} gibi görünmelidir', // DeepL
   V_NOT_DEFAULT: 'Farklı bir şifre seçin',
-  V_NO_JSON: 'Web istekleri burada kullanılamaz', // draft, please review
+  V_NO_JSON: 'Web istekleri burada kullanılamaz', 
   ZERO_DISABLES: '0, cihazı kapatır', // DeepL
   MINUS_ONE_DISABLES: '-1, cihazı kapatır', // DeepL
   LED_TYPE: 'LED türü',
@@ -899,247 +899,252 @@ const tr: Translation = {
   INSTALL_FIRMWARE: "Firmware'i Yükle ({channel})", // DeepL
   PARTITION: 'Bölüm',
   PULSE: 'Pulse', // DeepL
-  SYS_HOME: 'Ev', // draft, please review
+  SYS_HOME: 'Ev', 
   SYS_HOME_HELP:
-    'Hızlı bir bakış - kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', // draft, please review
-  SYS_DASHBOARD_DRAG: 'Sıralamak için sürükleyin', // draft, please review
-  SYS_TILE_COLLAPSE: 'Daralt', // draft, please review
-  SYS_TILE_EXPAND: 'Genişlet', // draft, please review
-  SYS_CONFIRM_TITLE: 'Isıtma ayarı değiştirilsin mi?', // draft, please review
-  SYS_CONFIRM_TITLE_RESET: 'Sıfırlama gönderilsin mi?', // draft, please review
-  SYS_CONFIRM_TEXT: 'Bu, ısıtma sisteminize hemen gönderilir.', // draft, please review
-  SYS_CONFIRM_IRREVERSIBLE: 'Bu işlem geri alınamaz.', // draft, please review
-  SYS_CONFIRM_SETTING: 'Ayar', // draft, please review
-  SYS_CONFIRM_CHANGE: 'Değişiklik', // draft, please review
-  SYS_CONFIRM_NO_ASK: 'Bu tarayıcıda bir daha sorma', // draft, please review
-  SYS_CONFIRM_SEND: 'Gönder', // draft, please review
+    'Hızlı bir bakış - kart başlıklarını sürükleyerek yeniden sıralayın. Geri kalan her şey menüde.', 
+  SYS_DASHBOARD_DRAG: 'Sıralamak için sürükleyin', 
+  SYS_TILE_COLLAPSE: 'Daralt', 
+  SYS_TILE_EXPAND: 'Genişlet', 
+  SYS_CONFIRM_TITLE: 'Isıtma ayarı değiştirilsin mi?', 
+  SYS_CONFIRM_TITLE_RESET: 'Sıfırlama gönderilsin mi?', 
+  SYS_CONFIRM_TEXT: 'Bu, ısıtma sisteminize hemen gönderilir.', 
+  SYS_CONFIRM_IRREVERSIBLE: 'Bu işlem geri alınamaz.', 
+  SYS_CONFIRM_SETTING: 'Ayar', 
+  SYS_CONFIRM_CHANGE: 'Değişiklik', 
+  SYS_CONFIRM_NO_ASK: 'Bu tarayıcıda bir daha sorma', 
+  SYS_CONFIRM_SEND: 'Gönder', 
   SYS_CONFIRM_HELP:
-    'Ana sayfadaki düğmeler ısıtma sisteminizi değiştirmeden önce sorar. Bunu kapattıysanız buradan tekrar açabilirsiniz.', // draft, please review
-  SYS_CONFIRM_RESET: 'Değişikliklerden önce tekrar sor', // draft, please review
-  SYS_DASHBOARD_EDIT_LAYOUT: 'Düzeni düzenle', // draft, please review
-  SYS_DASHBOARD_DONE_LAYOUT: 'Bitti', // draft, please review
+    'Ana sayfadaki düğmeler ısıtma sisteminizi değiştirmeden önce sorar. Bunu kapattıysanız buradan tekrar açabilirsiniz.', 
+  SYS_CONFIRM_RESET: 'Değişikliklerden önce tekrar sor', 
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Düzeni düzenle', 
+  SYS_DASHBOARD_DONE_LAYOUT: 'Bitti', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Dashboard ana sayfasında Düzeni düzenle’ye dokunun ve sıralamak için okları kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', // draft, please review
-  SYS_DASHBOARD_ORDER_RESET: 'Kart sırasını sıfırla', // draft, please review
-  SYS_DASHBOARD_HIDE_CARD: 'Kartı gizle', // draft, please review
-  SYS_DASHBOARD_SHOW_CARD: 'Kartı göster', // draft, please review
+    'Dashboard ana sayfasında Düzeni düzenle’ye dokunun ve sıralamak için okları kullanın (masaüstünde başlığı sürükleyebilirsiniz). Favoriler kendi kartlarında da görünür. Yalnızca bu tarayıcıda saklanır.', 
+  SYS_DASHBOARD_ORDER_RESET: 'Kart sırasını sıfırla', 
+  SYS_DASHBOARD_HIDE_CARD: 'Kartı gizle', 
+  SYS_DASHBOARD_SHOW_CARD: 'Kartı göster', 
+  SYS_OPEN_PAGE: '{0} sayfasını aç', 
+  SYS_OPEN_PAGE_FROM: '{card} kartından {page} sayfasını aç', 
+  SYS_STEP_DOWN: '{0} azalt', 
+  SYS_STEP_UP: '{0} artır', 
+  SYS_SCHEDULE_EDIT_DAY: '{day} düzenle, {circuit}', 
   SYS_SENSORS_HELP:
-    'Ağ geçidine bağlı sensörler. Değiştirmek için ana menüdeki Sensörler sayfasını açın.', // draft, please review
-  SYS_MENU: 'Sistem menüsü', // draft, please review
-  SYS_MENU_HELP: 'Sisteminizdeki {name} için tüm değerler.', // draft, please review
-  SYS_SEARCH_HELP: 'Tüm cihazlardaki eşleşen değerler.', // draft, please review
+    'Ağ geçidine bağlı sensörler. Değiştirmek için ana menüdeki Sensörler sayfasını açın.', 
+  SYS_MENU: 'Sistem menüsü', 
+  SYS_MENU_HELP: 'Sisteminizdeki {name} için tüm değerler.', 
+  SYS_SEARCH_HELP: 'Tüm cihazlardaki eşleşen değerler.', 
   SYS_FAV_HELP:
-    'En önemli cihaz varlıklarınız. Bu listeyi değiştirmek için değerin yanındaki yıldızı kullanın.', // draft, please review
-  SYS_FAV_NONE: 'Henüz favori yok. Değerleri yıldızla işaretleyin.', // draft, please review
-  SYS_FAV_REMOVED: 'Favorilerden kaldırıldı', // draft, please review
-  SYS_GROUP_HEATING: 'Isıtma', // draft, please review
-  SYS_GROUP_PLANT: 'Ekipman', // draft, please review
-  SYS_GROUP_OVERVIEW: 'Genel bakış', // draft, please review
-  SYS_LEVEL_MOVE_ALL: 'Yalnızca tüm değerlerde göster', // draft, please review
+    'En önemli cihaz varlıklarınız. Bu listeyi değiştirmek için değerin yanındaki yıldızı kullanın.', 
+  SYS_FAV_NONE: 'Henüz favori yok. Değerleri yıldızla işaretleyin.', 
+  SYS_FAV_REMOVED: 'Favorilerden kaldırıldı', 
+  SYS_GROUP_HEATING: 'Isıtma', 
+  SYS_GROUP_PLANT: 'Ekipman', 
+  SYS_GROUP_OVERVIEW: 'Genel bakış', 
+  SYS_LEVEL_MOVE_ALL: 'Yalnızca tüm değerlerde göster', 
   SYS_LEVEL_MOVE_NORMAL: 'Temel görünümde göster',
-  SYS_LEVEL_NOW_ALL: 'Artık yalnızca tüm değerlerde gösteriliyor', // draft, please review
+  SYS_LEVEL_NOW_ALL: 'Artık yalnızca tüm değerlerde gösteriliyor', 
   SYS_LEVEL_NOW_NORMAL: 'Artık temel görünümde de gösteriliyor',
-  SYS_HC: 'Isıtma devresi {0}', // draft, please review
-  SYS_DHW: 'Sıcak su', // draft, please review
-  SYS_AHS: 'Yardımcı ısıtıcı', // draft, please review
-  SYS_HS: 'Isı kaynağı', // draft, please review
-  SYS_SRC: 'Kaynak', // draft, please review
-  SYS_OTHER_DEVICES: 'Diğer cihazlar', // draft, please review
-  SYS_SERVICE: 'Bakım ve arızalar', // draft, please review
-  SYS_ENERGY: 'Enerji ve çalışma süreleri', // draft, please review
-  SYS_ENERGY_USE: 'Enerji kullanımı', // draft, please review
-  SYS_ENERGY_TAB_TOTAL: 'Toplam', // draft, please review
-  SYS_ENERGY_TAB_HEATING: 'Isıtma', // draft, please review
-  SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
-  SYS_ENERGY_TAB_COOLING: 'Soğutma', // draft, please review
-  SYS_ENERGY_DOWNLOAD: 'Geçmişi indir (CSV)', // draft, please review
-  SYS_ENERGY_DOWNLOAD_EMPTY: 'Henüz indirilecek bir şey yok. İlk gün gece yarısı kaydedilir.', // draft, please review
-  SYS_ENERGY_HIDE_DAY: 'Günü gizle', // draft, please review
+  SYS_HC: 'Isıtma devresi {0}', 
+  SYS_DHW: 'Sıcak su', 
+  SYS_AHS: 'Yardımcı ısıtıcı', 
+  SYS_HS: 'Isı kaynağı', 
+  SYS_SRC: 'Kaynak', 
+  SYS_OTHER_DEVICES: 'Diğer cihazlar', 
+  SYS_SERVICE: 'Bakım ve arızalar', 
+  SYS_ENERGY: 'Enerji ve çalışma süreleri', 
+  SYS_ENERGY_USE: 'Enerji kullanımı', 
+  SYS_ENERGY_TAB_TOTAL: 'Toplam', 
+  SYS_ENERGY_TAB_HEATING: 'Isıtma', 
+  SYS_ENERGY_TAB_GAS: 'Gaz', 
+  SYS_ENERGY_TAB_COOLING: 'Soğutma', 
+  SYS_ENERGY_DOWNLOAD: 'Geçmişi indir (CSV)', 
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Henüz indirilecek bir şey yok. İlk gün gece yarısı kaydedilir.', 
+  SYS_ENERGY_HIDE_DAY: 'Günü gizle', 
   SYS_ENERGY_HIDE_DAY_TEXT:
-    '{0} geçmişte gizlensin mi? Sıfırlanan veya değiştirilen bir sayaçtan kaynaklanan sıçrama için. Göstermek için güne tekrar dokunun.', // draft, please review
-  SYS_ENERGY_SHOW_DAY: 'Günü göster', // draft, please review
-  SYS_ENERGY_SHOW_DAY_TEXT: '{0} geçmişte tekrar gösterilsin mi?', // draft, please review
-  SYS_ENERGY_DAY_HIDDEN: 'Gizli', // draft, please review
-  SYS_ENERGY_DELETE: 'Enerji geçmişini sil', // draft, please review
+    '{0} geçmişte gizlensin mi? Sıfırlanan veya değiştirilen bir sayaçtan kaynaklanan sıçrama için. Göstermek için güne tekrar dokunun.', 
+  SYS_ENERGY_SHOW_DAY: 'Günü göster', 
+  SYS_ENERGY_SHOW_DAY_TEXT: '{0} geçmişte tekrar gösterilsin mi?', 
+  SYS_ENERGY_DAY_HIDDEN: 'Gizli', 
+  SYS_ENERGY_DELETE: 'Enerji geçmişini sil', 
   SYS_ENERGY_DELETE_TEXT:
-    'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Değerleri kayıtlarınız için saklamak istiyorsanız önce CSV dosyası olarak indirin. Dosya geri yüklenemez.', // draft, please review
-  SYS_ENERGY_DELETED: 'Enerji geçmişi silindi', // draft, please review
-  SYS_ENERGY_COMPRESSOR: 'Kompresör', // draft, please review
-  SYS_ENERGY_BOOSTER: 'Destek ısıtıcı', // draft, please review
-  SYS_ENERGY_ENV: 'Çevre', // draft, please review
-  SYS_ENERGY_SOLAR: 'Güneş', // draft, please review
-  SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Sağlanan enerji', // draft, please review
-  SYS_ENERGY_SUPPLIED_HEAT: 'Sağlanan ısı', // draft, please review
-  SYS_ENERGY_SUPPLIED_COOL: 'Sağlanan soğutma', // draft, please review
-  SYS_ENERGY_DEFROST: 'Buz çözme enerjisi', // draft, please review
-  SYS_ENERGY_DEFROST_NOTE: 'Sağlanan ısı nettir: buz çözme için ısıtma devresinden alınan ısı zaten düşülmüştür.', // draft, please review
+    'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Değerleri kayıtlarınız için saklamak istiyorsanız önce CSV dosyası olarak indirin. Dosya geri yüklenemez.', 
+  SYS_ENERGY_DELETED: 'Enerji geçmişi silindi', 
+  SYS_ENERGY_COMPRESSOR: 'Kompresör', 
+  SYS_ENERGY_BOOSTER: 'Destek ısıtıcı', 
+  SYS_ENERGY_ENV: 'Çevre', 
+  SYS_ENERGY_SOLAR: 'Güneş', 
+  SYS_ENERGY_COP: 'COP', 
+  SYS_ENERGY_EER: 'EER', 
+  SYS_ENERGY_SUPPLIED: 'Sağlanan enerji', 
+  SYS_ENERGY_SUPPLIED_HEAT: 'Sağlanan ısı', 
+  SYS_ENERGY_SUPPLIED_COOL: 'Sağlanan soğutma', 
+  SYS_ENERGY_DEFROST: 'Buz çözme enerjisi', 
+  SYS_ENERGY_DEFROST_NOTE: 'Sağlanan ısı nettir: buz çözme için ısıtma devresinden alınan ısı zaten düşülmüştür.', 
   SYS_ENERGY_CUMULATIVE:
-    'Değerler, devreye alma veya regülatör sıfırlamasından bu yana kümülatiftir.', // draft, please review
-  SYS_ENERGY_HISTORY: 'Geçmiş', // draft, please review
-  SYS_ENERGY_HISTORY_DAY: 'Gün', // draft, please review
-  SYS_ENERGY_HISTORY_MONTH: 'Ay', // draft, please review
-  SYS_ENERGY_HISTORY_YEAR: 'Yıl', // draft, please review
-  SYS_ENERGY_HISTORY_TODAY: 'Bugün', // draft, please review
+    'Değerler, devreye alma veya regülatör sıfırlamasından bu yana kümülatiftir.', 
+  SYS_ENERGY_HISTORY: 'Geçmiş', 
+  SYS_ENERGY_HISTORY_DAY: 'Gün', 
+  SYS_ENERGY_HISTORY_MONTH: 'Ay', 
+  SYS_ENERGY_HISTORY_YEAR: 'Yıl', 
+  SYS_ENERGY_HISTORY_TODAY: 'Bugün', 
   SYS_ENERGY_HISTORY_EMPTY:
-    'Geçmiş, saat ayarlandığında ve ilk enerji sayaçları bildirildiğinde başlar.', // draft, please review
-  SYS_ENERGY_COP_WEEK: '7 günlük COP {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: 'Dönem COP {0}', // draft, please review
-  SYS_ENERGY_PER_HDD: 'Derece gün başına {0} kWh', // draft, please review
-  SYS_ENERGY_HDD_HINT: 'Isıtma enerjisinin ısıtma derece günlerine bölümü (15,5 °C eksi günlük dış ortalama). Düşük olması iyidir; haftaları veya kışları karşılaştırın.', // draft, please review
-  SYS_STARTS: 'Başlatmalar ve çalışma süresi', // draft, please review
-  SYS_STARTS_BURNER: 'Brülör', // draft, please review
-  SYS_STARTS_TODAY: 'Bugün {0} başlatma', // draft, please review
-  SYS_STARTS_WEEK: '7 gün: {0} başlatma, ortalama çalışma {1} dk', // draft, please review
-  SYS_STARTS_RANGE: '{0} başlatma, ortalama çalışma {1} dk', // draft, please review
-  SYS_STARTS_WEEK_COUNT: '7 gün: {0} başlatma', // draft, please review
-  SYS_STARTS_RANGE_COUNT: '{0} başlatma', // draft, please review
-  SYS_STARTS_EMPTY: 'Geçmiş, saat ayarlandığında ve ilk başlatma sayaçları geldiğinde başlar.', // draft, please review
-  SYS_STARTS_BAR: '{0}: {1} başlatma', // draft, please review
-  SYS_STARTS_AVG: 'Ortalama çalışma {0} dk', // draft, please review
-  SYS_STARTS_SHORT: 'Alt satır: dakika olarak ortalama çalışma. Turuncu, {0} dk altı demektir (kısa çevrim).', // draft, please review
-  SYS_STARTS_LIMIT_HELP: 'Başlatmalar ve çalışma süresi kartı: ortalama çalışma bundan kısaysa çubuk turuncu olur (kısa çevrim)', // draft, please review
-  SYS_CURVE: 'Isıtma Eğrisi', // draft, please review
-  SYS_CURVE_NOW: '{outdoor} dış sıcaklıkta {flow} gidiş', // draft, please review
-  SYS_CURVE_ESTIMATE: 'Devre ayarlarından tahmin edilmiştir; termostatın kendi eğrisi biraz farklı olabilir. Nokta, şu anda istenen gidiş sıcaklığıdır.', // draft, please review
-  SYS_CURVE_LINE: 'Devre ayarlarından: taban noktasından tasarım noktasına düz bir çizgi. Nokta, termostatın şu anda istediği gidiş sıcaklığıdır.', // draft, please review
-  SYS_CURVE_DIFF: 'Termostat bu eğriye göre {0} istiyor, örneğin oda etkisi veya geçici bir değişiklik nedeniyle.', // draft, please review
-  SYS_ENERGY_EER_WEEK: '7 günlük EER {0}', // draft, please review
-  SYS_ENERGY_EER_RANGE: 'Dönem EER {0}', // draft, please review
-  SYS_HP_OVERVIEW: 'Isı pompası', // draft, please review
-  SYS_HP_MODE_HEAT: 'İstek üzerine ısıtır', // draft, please review
-  SYS_HP_MODE_IDLE: 'Bekleme', // draft, please review
-  SYS_HP_ACTIVE: 'Aktif', // draft, please review
-  SYS_HP_OFF: 'Kapalı', // draft, please review
-  SYS_HP_DEFROST: 'Buz çözme', // draft, please review
-  SYS_HP_UTILITY_BLOCK: 'Şebeke bloğu', // draft, please review
-  SYS_HP_BLOCKED: 'Engellendi', // draft, please review
-  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
-  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
-  SYS_SCHED_MODE_COMFORT: 'Konfor', // draft, please review
-  SYS_SCHEDULE: 'Zaman programı', // draft, please review
-  SYS_SCHEDULE_UNUSED: 'manuel modda kullanılmaz', // draft, please review
-  SYS_SCHEDULE_LOAD: 'Yüklemek için dokunun', // draft, please review
+    'Geçmiş, saat ayarlandığında ve ilk enerji sayaçları bildirildiğinde başlar.', 
+  SYS_ENERGY_COP_WEEK: '7 günlük COP {0}', 
+  SYS_ENERGY_COP_RANGE: 'Dönem COP {0}', 
+  SYS_ENERGY_PER_HDD: 'Derece gün başına {0} kWh', 
+  SYS_ENERGY_HDD_HINT: 'Isıtma enerjisinin ısıtma derece günlerine bölümü (15,5 °C eksi günlük dış ortalama). Düşük olması iyidir; haftaları veya kışları karşılaştırın.', 
+  SYS_STARTS: 'Başlatmalar ve çalışma süresi', 
+  SYS_STARTS_BURNER: 'Brülör', 
+  SYS_STARTS_TODAY: 'Bugün {0} başlatma', 
+  SYS_STARTS_WEEK: '7 gün: {0} başlatma, ortalama çalışma {1} dk', 
+  SYS_STARTS_RANGE: '{0} başlatma, ortalama çalışma {1} dk', 
+  SYS_STARTS_WEEK_COUNT: '7 gün: {0} başlatma', 
+  SYS_STARTS_RANGE_COUNT: '{0} başlatma', 
+  SYS_STARTS_EMPTY: 'Geçmiş, saat ayarlandığında ve ilk başlatma sayaçları geldiğinde başlar.', 
+  SYS_STARTS_BAR: '{0}: {1} başlatma', 
+  SYS_STARTS_AVG: 'Ortalama çalışma {0} dk', 
+  SYS_STARTS_SHORT: 'Alt satır: dakika olarak ortalama çalışma. Turuncu, {0} dk altı demektir (kısa çevrim).', 
+  SYS_STARTS_LIMIT_HELP: 'Başlatmalar ve çalışma süresi kartı: ortalama çalışma bundan kısaysa çubuk turuncu olur (kısa çevrim)', 
+  SYS_CURVE: 'Isıtma Eğrisi', 
+  SYS_CURVE_NOW: '{outdoor} dış sıcaklıkta {flow} gidiş', 
+  SYS_CURVE_ESTIMATE: 'Devre ayarlarından tahmin edilmiştir; termostatın kendi eğrisi biraz farklı olabilir. Nokta, şu anda istenen gidiş sıcaklığıdır.', 
+  SYS_CURVE_LINE: 'Devre ayarlarından: taban noktasından tasarım noktasına düz bir çizgi. Nokta, termostatın şu anda istediği gidiş sıcaklığıdır.', 
+  SYS_CURVE_DIFF: 'Termostat bu eğriye göre {0} istiyor, örneğin oda etkisi veya geçici bir değişiklik nedeniyle.', 
+  SYS_ENERGY_EER_WEEK: '7 günlük EER {0}', 
+  SYS_ENERGY_EER_RANGE: 'Dönem EER {0}', 
+  SYS_HP_OVERVIEW: 'Isı pompası', 
+  SYS_HP_MODE_HEAT: 'İstek üzerine ısıtır', 
+  SYS_HP_MODE_IDLE: 'Bekleme', 
+  SYS_HP_ACTIVE: 'Aktif', 
+  SYS_HP_OFF: 'Kapalı', 
+  SYS_HP_DEFROST: 'Buz çözme', 
+  SYS_HP_UTILITY_BLOCK: 'Şebeke bloğu', 
+  SYS_HP_BLOCKED: 'Engellendi', 
+  SYS_SCHED_MODE_ECO: 'Eco', 
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', 
+  SYS_SCHED_MODE_COMFORT: 'Konfor', 
+  SYS_SCHEDULE: 'Zaman programı', 
+  SYS_SCHEDULE_UNUSED: 'manuel modda kullanılmaz', 
+  SYS_SCHEDULE_LOAD: 'Yüklemek için dokunun', 
   SYS_SCHEDULE_HINT:
-    'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', // draft, please review
-  SYS_SCHEDULE_INVALID: 'Saatleri kontrol edin: benzersiz 15 dakikalık adımlar.', // draft, please review
-  SYS_DAY_MO: 'Pzt', // draft, please review
-  SYS_DAY_TU: 'Sal', // draft, please review
-  SYS_DAY_WE: 'Çar', // draft, please review
-  SYS_DAY_TH: 'Per', // draft, please review
-  SYS_DAY_FR: 'Cum', // draft, please review
-  SYS_DAY_SA: 'Cmt', // draft, please review
-  SYS_DAY_SU: 'Paz', // draft, please review
-  SYS_OVERRIDE_UNTIL: '{temp}° olarak {time}’e kadar ayarlandı', // draft, please review
-  SYS_OVERRIDE_NEXT: '{temp}° olarak bir sonraki geçiş noktasına kadar ayarlandı', // draft, please review
-  SYS_OVERRIDE_STOP: 'Durdur', // draft, please review
-  SYS_SEC_MODE: 'Çalışma', // draft, please review
-  SYS_SEC_TEMPS: 'Sıcaklıklar', // draft, please review
-  SYS_SEC_STATUS: 'Durum', // draft, please review
-  SYS_SEC_ADVANCED: 'Isıtma eğrisi ve kurulum', // draft, please review
-  SYS_SEC_MEASURE: 'Ölçülen değerler', // draft, please review
-  SYS_SEC_OTHER: 'Diğer değerler', // draft, please review
+    'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', 
+  SYS_SCHEDULE_INVALID: 'Saatleri kontrol edin: benzersiz 15 dakikalık adımlar.', 
+  SYS_DAY_MO: 'Pzt', 
+  SYS_DAY_TU: 'Sal', 
+  SYS_DAY_WE: 'Çar', 
+  SYS_DAY_TH: 'Per', 
+  SYS_DAY_FR: 'Cum', 
+  SYS_DAY_SA: 'Cmt', 
+  SYS_DAY_SU: 'Paz', 
+  SYS_OVERRIDE_UNTIL: '{temp}° olarak {time}’e kadar ayarlandı', 
+  SYS_OVERRIDE_NEXT: '{temp}° olarak bir sonraki geçiş noktasına kadar ayarlandı', 
+  SYS_OVERRIDE_STOP: 'Durdur', 
+  SYS_SEC_MODE: 'Çalışma', 
+  SYS_SEC_TEMPS: 'Sıcaklıklar', 
+  SYS_SEC_STATUS: 'Durum', 
+  SYS_SEC_ADVANCED: 'Isıtma eğrisi ve kurulum', 
+  SYS_SEC_MEASURE: 'Ölçülen değerler', 
+  SYS_SEC_OTHER: 'Diğer değerler', 
   SYS_LEVEL_NORMAL: 'Temel',
-  SYS_NO_RESULTS: 'Sonuç bulunamadı. Tüm değerleri veya başka bir terimi deneyin.', // draft, please review
-  SYS_SEARCH_PLACES: 'Sayfalar ve modüller', // draft, please review
+  SYS_NO_RESULTS: 'Sonuç bulunamadı. Tüm değerleri veya başka bir terimi deneyin.', 
+  SYS_SEARCH_PLACES: 'Sayfalar ve modüller', 
   SYS_NOTHING_HERE: 'Temel düzeyinde burada gösterilecek bir şey yok.',
   SYS_HIDDEN: '{num} gizli',
-  SYS_SEARCH_RESULTS: 'Arama sonuçları', // draft, please review
-  SYS_CHANGED_WAS: 'değiştirildi (önceki: {0})', // draft, please review
-  SYS_NO_DEVICES: 'Henüz cihaz bulunamadı.', // draft, please review
-  SYS_ROOM_TEMP: 'Oda sıcaklığı', // draft, please review
-  SYS_WISH: 'Hedef', // draft, please review
-  SYS_CURRENT: 'Mevcut sıcaklık', // draft, please review
-  SYS_OUTDOOR: 'Dış sıcaklık', // draft, please review
-  SYS_OUTDOOR_TODAY: 'Bugün {min}° – {max}°', // draft, please review
-  SYS_HUMIDITY: 'Nem', // draft, please review
-  SYS_NO_ACTIVE_FAULTS: 'Aktif arıza yok', // draft, please review
-  SYS_FAULT_RESET: 'Arızayı sıfırla', // draft, please review
-  SYS_FAULT_RESET_SENT: 'Sıfırlama gönderildi. Neden hâlâ varsa arıza geri gelir.', // draft, please review
-  SYS_ACTIVE_FAULT: 'Aktif arıza: {code}', // draft, please review
-  SYS_AWAY: 'Uzakta ve tatiller', // draft, please review
-  SYS_AWAY_SET: 'Ben uzaktayım', // draft, please review
-  SYS_AWAY_BACK: 'Döndüm', // draft, please review
-  SYS_AWAY_ACTIVE: 'Uzakta modu açık', // draft, please review
-  SYS_AWAY_PLANNED: 'Tatil tarihleri ayarlı', // draft, please review
-  SYS_AWAY_NONE: 'Uzakta veya tatil tarihi yok', // draft, please review
-  SYS_AWAY_EMPTY: 'Ayarlanmadı', // draft, please review
-  SYS_AWAY_FROM: 'Başlangıç', // draft, please review
-  SYS_AWAY_TO: 'Bitiş', // draft, please review
-  SYS_AWAY_CLEAR: 'Temizle', // draft, please review
+  SYS_SEARCH_RESULTS: 'Arama sonuçları', 
+  SYS_CHANGED_WAS: 'değiştirildi (önceki: {0})', 
+  SYS_NO_DEVICES: 'Henüz cihaz bulunamadı.', 
+  SYS_ROOM_TEMP: 'Oda sıcaklığı', 
+  SYS_WISH: 'Hedef', 
+  SYS_CURRENT: 'Mevcut sıcaklık', 
+  SYS_OUTDOOR: 'Dış sıcaklık', 
+  SYS_OUTDOOR_TODAY: 'Bugün {min}° – {max}°', 
+  SYS_HUMIDITY: 'Nem', 
+  SYS_NO_ACTIVE_FAULTS: 'Aktif arıza yok', 
+  SYS_FAULT_RESET: 'Arızayı sıfırla', 
+  SYS_FAULT_RESET_SENT: 'Sıfırlama gönderildi. Neden hâlâ varsa arıza geri gelir.', 
+  SYS_ACTIVE_FAULT: 'Aktif arıza: {code}', 
+  SYS_AWAY: 'Uzakta ve tatiller', 
+  SYS_AWAY_SET: 'Ben uzaktayım', 
+  SYS_AWAY_BACK: 'Döndüm', 
+  SYS_AWAY_ACTIVE: 'Uzakta modu açık', 
+  SYS_AWAY_PLANNED: 'Tatil tarihleri ayarlı', 
+  SYS_AWAY_NONE: 'Uzakta veya tatil tarihi yok', 
+  SYS_AWAY_EMPTY: 'Ayarlanmadı', 
+  SYS_AWAY_FROM: 'Başlangıç', 
+  SYS_AWAY_TO: 'Bitiş', 
+  SYS_AWAY_CLEAR: 'Temizle', 
   SYS_AWAY_HINT:
-    'Başlangıç ve bitiş tarihi seçin. Termostat bunları tatil dönemi olarak saklar.', // draft, please review
-  SYS_AWAY_DATE_ORDER: 'Bitiş tarihi başlangıçla aynı veya sonra olmalıdır.', // draft, please review
-  SYS_VACATION: 'Tatil', // draft, please review
-  SYS_VACATION_N: 'Tatil {0}', // draft, please review
-  SYS_HOLIDAY: 'Resmi tatil', // draft, please review
-  SYS_FLOW: 'Gidiş', // draft, please review
-  SYS_RETURN: 'Dönüş', // draft, please review
-  SYS_PRESSURE: 'Sistem basıncı', // draft, please review
-  SYS_POWER: 'Güç', // draft, please review
-  SYS_BURNER_ON: 'Brülör çalışıyor', // draft, please review
-  SYS_BURNER_OFF: 'Brülör kapalı', // draft, please review
-  SYS_DHW_HEATING: 'Isıtılıyor', // draft, please review
-  SYS_READY: 'Hazır', // draft, please review
-  SYS_ONE_TIME: 'Tek seferlik ısıtma', // draft, please review
-  SYS_DHW_CHARGING: 'Isıtılıyor…', // draft, please review
-  SYS_NOTES: 'Notlar', // draft, please review
-  SYS_NOTES_SUB: 'Arızalar ve bakım', // draft, please review
-  SYS_LAST_FAULT: 'Son arıza', // draft, please review
-  SYS_MAINT_MSG: 'Bakım mesajı', // draft, please review
-  SYS_NEXT_MAINT: 'Sonraki bakım', // draft, please review
-  SYS_FAULT_LAST: 'Son arıza / mesaj', // draft, please review
-  SYS_FAULT_CTRL: 'Denetleyicinin son arızası', // draft, please review
-  SYS_FAULT_SERVICE: 'Servis kodu', // draft, please review
-  SYS_FAULT_CAUSE: 'Olası neden', // draft, please review
-  SYS_FAULT_FIX: 'Çözüm', // draft, please review
-  SYS_FAULT_CLASS: 'Arıza sınıfı', // draft, please review
-  SYS_FAULT_ADD: 'Ek kod {0}', // draft, please review
-  SYS_FAULT_UNKNOWN: 'Veritabanında yok', // draft, please review
-  SYS_FAULT_SCOPE: 'Yalnızca şunun için: {0}', // draft, please review
-  SYS_FAULT_MACHINE: 'Makine çevirisi, denetlenmedi.', // draft, please review
-  SYS_FAULT_FALLBACK: 'Henüz çevrilmedi: bu, özgün dildeki metindir.', // draft, please review
-  SYS_FAULT_RAW_ONLY: 'Bu cihaz için açıklama yok.', // draft, please review
-  SYS_FAULT_SEARCH: 'Arıza kodu ara', // draft, please review
+    'Başlangıç ve bitiş tarihi seçin. Termostat bunları tatil dönemi olarak saklar.', 
+  SYS_AWAY_DATE_ORDER: 'Bitiş tarihi başlangıçla aynı veya sonra olmalıdır.', 
+  SYS_VACATION: 'Tatil', 
+  SYS_VACATION_N: 'Tatil {0}', 
+  SYS_HOLIDAY: 'Resmi tatil', 
+  SYS_FLOW: 'Gidiş', 
+  SYS_RETURN: 'Dönüş', 
+  SYS_PRESSURE: 'Sistem basıncı', 
+  SYS_POWER: 'Güç', 
+  SYS_BURNER_ON: 'Brülör çalışıyor', 
+  SYS_BURNER_OFF: 'Brülör kapalı', 
+  SYS_DHW_HEATING: 'Isıtılıyor', 
+  SYS_READY: 'Hazır', 
+  SYS_ONE_TIME: 'Tek seferlik ısıtma', 
+  SYS_DHW_CHARGING: 'Isıtılıyor…', 
+  SYS_NOTES: 'Notlar', 
+  SYS_NOTES_SUB: 'Arızalar ve bakım', 
+  SYS_LAST_FAULT: 'Son arıza', 
+  SYS_MAINT_MSG: 'Bakım mesajı', 
+  SYS_NEXT_MAINT: 'Sonraki bakım', 
+  SYS_FAULT_LAST: 'Son arıza / mesaj', 
+  SYS_FAULT_CTRL: 'Denetleyicinin son arızası', 
+  SYS_FAULT_SERVICE: 'Servis kodu', 
+  SYS_FAULT_CAUSE: 'Olası neden', 
+  SYS_FAULT_FIX: 'Çözüm', 
+  SYS_FAULT_CLASS: 'Arıza sınıfı', 
+  SYS_FAULT_ADD: 'Ek kod {0}', 
+  SYS_FAULT_UNKNOWN: 'Veritabanında yok', 
+  SYS_FAULT_SCOPE: 'Yalnızca şunun için: {0}', 
+  SYS_FAULT_MACHINE: 'Makine çevirisi, denetlenmedi.', 
+  SYS_FAULT_FALLBACK: 'Henüz çevrilmedi: bu, özgün dildeki metindir.', 
+  SYS_FAULT_RAW_ONLY: 'Bu cihaz için açıklama yok.', 
+  SYS_FAULT_SEARCH: 'Arıza kodu ara', 
   SYS_FAULT_SEARCH_HINT:
-    'Ekrandaki kodu ve ek kodu girin, örn. H08, 6A 227 veya 1018.', // draft, please review
-  SYS_FAULT_SOURCE: '{0} · {1} · sürüm {2} · {3} kayıt', // draft, please review
+    'Ekrandaki kodu ve ek kodu girin, örn. H08, 6A 227 veya 1018.', 
+  SYS_FAULT_SOURCE: '{0} · {1} · sürüm {2} · {3} kayıt', 
   SYS_FAULT_PACK_MISSING:
-    '{0} hata kodları için yüklü açıklama yok. Paketi İndir/Yükle sayfasında yükleyin; ağ geçidinde saklanır ve her tarayıcıda kullanılabilir.', // draft, please review
-  SYS_FAULT_PACK_SHORT: 'Açıklama yüklü değil', // draft, please review
-  SYS_FAULT_PACK_REMOVE: 'Kaldır', // draft, please review
-  SYS_FAULT_PACK_ERROR: 'İndirme başarısız: {0}', // draft, please review
+    '{0} hata kodları için yüklü açıklama yok. Paketi İndir/Yükle sayfasında yükleyin; ağ geçidinde saklanır ve her tarayıcıda kullanılabilir.', 
+  SYS_FAULT_PACK_SHORT: 'Açıklama yüklü değil', 
+  SYS_FAULT_PACK_REMOVE: 'Kaldır', 
+  SYS_FAULT_PACK_ERROR: 'İndirme başarısız: {0}', 
   SYS_FAULT_PACK_DISCLAIMER:
-    'Açıklamalar paketten gelir ve doğruluk veya eksiksizlik konusunda hiçbir garanti verilmeden sunulur. Kullanım kendi sorumluluğunuzdadır; ürününüzün belgelerine uyun.', // draft, please review
+    'Açıklamalar paketten gelir ve doğruluk veya eksiksizlik konusunda hiçbir garanti verilmeden sunulur. Kullanım kendi sorumluluğunuzdadır; ürününüzün belgelerine uyun.', 
   SYS_FAULT_PACK_HELP:
-    'Üreticiniz ve diliniz için paketi indirin, ardından İndir/Yükle sayfasında yükleyin.', // draft, please review
-  SYS_FAULT_PACK_DOWNLOAD: 'Paket listesi', // draft, please review
-  SYS_FAULT_PACK_FILE: 'İndir/Yükle sayfasına git', // draft, please review
-  SYS_FAULT_PACK_INSTALLED: 'Hata kodu paketi yüklendi.', // draft, please review
+    'Üreticiniz ve diliniz için paketi indirin, ardından İndir/Yükle sayfasında yükleyin.', 
+  SYS_FAULT_PACK_DOWNLOAD: 'Paket listesi', 
+  SYS_FAULT_PACK_FILE: 'İndir/Yükle sayfasına git', 
+  SYS_FAULT_PACK_INSTALLED: 'Hata kodu paketi yüklendi.', 
   SYS_FAULT_PACK_UPLOAD_HINT:
-    'Bir üreticinin hata kodlarının açıklamaları: kodun ne anlama geldiği, olası neden ve yapılması gerekenler. Bir paket (.json) yeniden başlatmadan ağ geçidinde saklanır.', // draft, please review
+    'Bir üreticinin hata kodlarının açıklamaları: kodun ne anlama geldiği, olası neden ve yapılması gerekenler. Bir paket (.json) yeniden başlatmadan ağ geçidinde saklanır.', 
   SYS_FAULT_PACK_UPLOAD_TEXT:
-    'Seçmek için tıklayın veya bir hata kodu paketini (.json) buraya bırakın', // draft, please review
+    'Seçmek için tıklayın veya bir hata kodu paketini (.json) buraya bırakın', 
   SYS_FAULT_PACK_NO_DEVICE:
-    'Bu sistemde {0} cihazı yok, bu yüzden paket yüklenmedi. Bir paket yalnızca kendi markasının cihazları için kullanılır.', // draft, please review
+    'Bu sistemde {0} cihazı yok, bu yüzden paket yüklenmedi. Bir paket yalnızca kendi markasının cihazları için kullanılır.', 
   SYS_FAULT_PACK_NO_BRAND:
-    'Paket yüklenmedi: markası olmayan cihazlar (örneğin {0}) onu kullanamaz. Markayı Özelleştirme bölümünde ayarlayın (cihazı seçin, sonra Yeniden adlandırın) ve paketi tekrar yükleyin.', // draft, please review
+    'Paket yüklenmedi: markası olmayan cihazlar (örneğin {0}) onu kullanamaz. Markayı Özelleştirme bölümünde ayarlayın (cihazı seçin, sonra Yeniden adlandırın) ve paketi tekrar yükleyin.', 
   SYS_FAULT_NO_BRAND:
-    'Bu cihaz marka bildirmiyor, bu yüzden hata kodları açıklanamıyor. Markayı Özelleştirme bölümünde ayarlayın: cihazı seçin, sonra Yeniden adlandırın.', // draft, please review
-  SYS_FAULT_SET_BRAND: 'Özelleştirmeyi aç', // draft, please review
-  CZ_NO_BRAND: 'marka yok', // draft, please review
-  SYS_FAULT_PACK_TITLE: 'Arıza kodu paketleri', // draft, please review
+    'Bu cihaz marka bildirmiyor, bu yüzden hata kodları açıklanamıyor. Markayı Özelleştirme bölümünde ayarlayın: cihazı seçin, sonra Yeniden adlandırın.', 
+  SYS_FAULT_SET_BRAND: 'Özelleştirmeyi aç', 
+  CZ_NO_BRAND: 'marka yok', 
+  SYS_FAULT_PACK_TITLE: 'Arıza kodu paketleri', 
   SYS_FAULT_PACK_UNSUPPORTED:
-    'Bu ağ geçidi arıza kodu paketlerini saklayamaz. Daha yeni bir yazılım ve en az 16 MB flash gerekir.', // draft, please review
-  SYS_FAULT_NONE: 'Kayıtlı arıza yok.', // draft, please review
-  SYS_FAULT_UNTIL_NOW: 'şimdiye kadar', // draft, please review
-  SYS_SEV_INFO: 'Çalışma mesajı', // draft, please review
-  SYS_SEV_SERVICE: 'Servis / bakım', // draft, please review
-  SYS_SEV_WARN: 'Arıza (sınırlı çalışma)', // draft, please review
-  SYS_SEV_ERROR: 'Ciddi arıza', // draft, please review
-  SYS_SEV_UNKNOWN: 'Bilinmiyor', // draft, please review
-  SYS_MAINTENANCE: 'Bakım', // draft, please review
+    'Bu ağ geçidi arıza kodu paketlerini saklayamaz. Daha yeni bir yazılım ve en az 16 MB flash gerekir.', 
+  SYS_FAULT_NONE: 'Kayıtlı arıza yok.', 
+  SYS_FAULT_UNTIL_NOW: 'şimdiye kadar', 
+  SYS_SEV_INFO: 'Çalışma mesajı', 
+  SYS_SEV_SERVICE: 'Servis / bakım', 
+  SYS_SEV_WARN: 'Arıza (sınırlı çalışma)', 
+  SYS_SEV_ERROR: 'Ciddi arıza', 
+  SYS_SEV_UNKNOWN: 'Bilinmiyor', 
+  SYS_MAINTENANCE: 'Bakım', 
   REQUIRES_HARDWARE: '{0} zorunludur',
   UPLOAD_FIRMWARE: 'Yükle',
   GPIO_RX: 'Rx',

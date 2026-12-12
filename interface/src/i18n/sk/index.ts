@@ -139,8 +139,8 @@ const sk: Translation = {
   LOG_HEX: 'Zaznamenávajte telegramy EMS v hexadecimálnom formáte', // DeepL
   ENABLE_SYSLOG: 'Zapnúť Syslog', // DeepL
   LOG_LEVEL: 'Úroveň protokolovania', // DeepL
-  LOG_RECORD_LEVEL: 'Úroveň záznamu', // draft, please review
-  LOG_SHOW_LEVEL: 'Úroveň zobrazenia', // draft, please review
+  LOG_RECORD_LEVEL: 'Úroveň záznamu', 
+  LOG_SHOW_LEVEL: 'Úroveň zobrazenia', 
   MARK_INTERVAL: 'Označte interval', // DeepL
   SECONDS: 'sekúnd', // DeepL
   MINUTES: 'minúty',
@@ -363,7 +363,7 @@ const sk: Translation = {
   V_FINGERPRINT: 'Musí ísť o SHA-1 odtlačok (40 hexadecimálnych číslic)', // DeepL
   V_EXAMPLE: 'Musia vyzerať takto: {example}', // DeepL
   V_NOT_DEFAULT: 'Zvoľte iné heslo',
-  V_NO_JSON: 'Webové požiadavky tu nie sú povolené', // draft, please review
+  V_NO_JSON: 'Webové požiadavky tu nie sú povolené', 
   ZERO_DISABLES: '0 to vypne', // DeepL
   MINUS_ONE_DISABLES: '-1 vypne zariadenie', // DeepL
   LED_TYPE: 'Typ LED',
@@ -899,246 +899,251 @@ const sk: Translation = {
   INSTALL_FIRMWARE: 'Inštalácia Firmvéru ({channel})', // DeepL
   PARTITION: 'Oddiel',
   PULSE: 'Pulse', // DeepL
-  SYS_HOME: 'Domov', // draft, please review
+  SYS_HOME: 'Domov', 
   SYS_HOME_HELP:
-    'Rýchly prehľad - ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', // draft, please review
-  SYS_DASHBOARD_DRAG: 'Presuňte na zmenu poradia', // draft, please review
-  SYS_TILE_COLLAPSE: 'Zbaliť', // draft, please review
-  SYS_TILE_EXPAND: 'Rozbaliť', // draft, please review
-  SYS_CONFIRM_TITLE: 'Zmeniť nastavenie kúrenia?', // draft, please review
-  SYS_CONFIRM_TITLE_RESET: 'Odoslať reset?', // draft, please review
-  SYS_CONFIRM_TEXT: 'Toto sa okamžite odošle do vášho vykurovacieho systému.', // draft, please review
-  SYS_CONFIRM_IRREVERSIBLE: 'Túto akciu nie je možné vrátiť späť.', // draft, please review
-  SYS_CONFIRM_SETTING: 'Nastavenie', // draft, please review
-  SYS_CONFIRM_CHANGE: 'Zmena', // draft, please review
-  SYS_CONFIRM_NO_ASK: 'V tomto prehliadači sa už nepýtať', // draft, please review
-  SYS_CONFIRM_SEND: 'Odoslať', // draft, please review
+    'Rýchly prehľad - ťahaním titulov kariet zmeníte poradie. Všetko ostatné je v ponuke.', 
+  SYS_DASHBOARD_DRAG: 'Presuňte na zmenu poradia', 
+  SYS_TILE_COLLAPSE: 'Zbaliť', 
+  SYS_TILE_EXPAND: 'Rozbaliť', 
+  SYS_CONFIRM_TITLE: 'Zmeniť nastavenie kúrenia?', 
+  SYS_CONFIRM_TITLE_RESET: 'Odoslať reset?', 
+  SYS_CONFIRM_TEXT: 'Toto sa okamžite odošle do vášho vykurovacieho systému.', 
+  SYS_CONFIRM_IRREVERSIBLE: 'Túto akciu nie je možné vrátiť späť.', 
+  SYS_CONFIRM_SETTING: 'Nastavenie', 
+  SYS_CONFIRM_CHANGE: 'Zmena', 
+  SYS_CONFIRM_NO_ASK: 'V tomto prehliadači sa už nepýtať', 
+  SYS_CONFIRM_SEND: 'Odoslať', 
   SYS_CONFIRM_HELP:
-    'Tlačidlá na domovskej stránke sa pred zmenou kúrenia opýtajú. Ak ste to vypli, tu to môžete znova zapnúť.', // draft, please review
-  SYS_CONFIRM_RESET: 'Znova sa pýtať pred zmenami', // draft, please review
-  SYS_DASHBOARD_EDIT_LAYOUT: 'Upraviť rozloženie', // draft, please review
-  SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', // draft, please review
+    'Tlačidlá na domovskej stránke sa pred zmenou kúrenia opýtajú. Ak ste to vypli, tu to môžete znova zapnúť.', 
+  SYS_CONFIRM_RESET: 'Znova sa pýtať pred zmenami', 
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Upraviť rozloženie', 
+  SYS_DASHBOARD_DONE_LAYOUT: 'Hotovo', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Na domovskej stránke Dashboardu ťuknite na Upraviť rozloženie a použite šípky na zmenu poradia (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', // draft, please review
-  SYS_DASHBOARD_ORDER_RESET: 'Obnoviť poradie kariet', // draft, please review
-  SYS_DASHBOARD_HIDE_CARD: 'Skryť kartu', // draft, please review
-  SYS_DASHBOARD_SHOW_CARD: 'Zobraziť kartu', // draft, please review
+    'Na domovskej stránke Dashboardu ťuknite na Upraviť rozloženie a použite šípky na zmenu poradia (alebo na počítači presuňte názov). Obľúbené sa zobrazia aj v ich karte. Uložené len v tomto prehliadači.', 
+  SYS_DASHBOARD_ORDER_RESET: 'Obnoviť poradie kariet', 
+  SYS_DASHBOARD_HIDE_CARD: 'Skryť kartu', 
+  SYS_DASHBOARD_SHOW_CARD: 'Zobraziť kartu', 
+  SYS_OPEN_PAGE: 'Otvoriť stránku {0}', 
+  SYS_OPEN_PAGE_FROM: 'Otvoriť stránku {page} z karty {card}', 
+  SYS_STEP_DOWN: 'Znížiť {0}', 
+  SYS_STEP_UP: 'Zvýšiť {0}', 
+  SYS_SCHEDULE_EDIT_DAY: 'Upraviť {day}, {circuit}', 
   SYS_SENSORS_HELP:
-    'Senzory pripojené k bráne. Ak ich chcete zmeniť, otvorte Senzory v hlavnej ponuke.', // draft, please review
-  SYS_MENU: 'Systémová ponuka', // draft, please review
-  SYS_MENU_HELP: 'Všetky hodnoty {name} vo vašom systéme.', // draft, please review
-  SYS_SEARCH_HELP: 'Zodpovedajúce hodnoty všetkých zariadení.', // draft, please review
+    'Senzory pripojené k bráne. Ak ich chcete zmeniť, otvorte Senzory v hlavnej ponuke.', 
+  SYS_MENU: 'Systémová ponuka', 
+  SYS_MENU_HELP: 'Všetky hodnoty {name} vo vašom systéme.', 
+  SYS_SEARCH_HELP: 'Zodpovedajúce hodnoty všetkých zariadení.', 
   SYS_FAV_HELP:
-    'Vaše najdôležitejšie entity zariadení. Hviezdičkou pri hodnote zmeníte tento zoznam.', // draft, please review
-  SYS_FAV_NONE: 'Zatiaľ žiadne obľúbené. Označte hodnoty hviezdičkou.', // draft, please review
-  SYS_FAV_REMOVED: 'Odstránené z obľúbených', // draft, please review
-  SYS_GROUP_HEATING: 'Kúrenie', // draft, please review
-  SYS_GROUP_PLANT: 'Zariadenia', // draft, please review
-  SYS_GROUP_OVERVIEW: 'Prehľad', // draft, please review
-  SYS_LEVEL_MOVE_ALL: 'Zobraziť len vo všetkých hodnotách', // draft, please review
+    'Vaše najdôležitejšie entity zariadení. Hviezdičkou pri hodnote zmeníte tento zoznam.', 
+  SYS_FAV_NONE: 'Zatiaľ žiadne obľúbené. Označte hodnoty hviezdičkou.', 
+  SYS_FAV_REMOVED: 'Odstránené z obľúbených', 
+  SYS_GROUP_HEATING: 'Kúrenie', 
+  SYS_GROUP_PLANT: 'Zariadenia', 
+  SYS_GROUP_OVERVIEW: 'Prehľad', 
+  SYS_LEVEL_MOVE_ALL: 'Zobraziť len vo všetkých hodnotách', 
   SYS_LEVEL_MOVE_NORMAL: 'Zobraziť v nevyhnutnom zobrazení',
-  SYS_LEVEL_NOW_ALL: 'Teraz sa zobrazuje len vo všetkých hodnotách', // draft, please review
+  SYS_LEVEL_NOW_ALL: 'Teraz sa zobrazuje len vo všetkých hodnotách', 
   SYS_LEVEL_NOW_NORMAL: 'Teraz sa zobrazuje aj v nevyhnutnom zobrazení',
-  SYS_HC: 'Vykurovací okruh {0}', // draft, please review
-  SYS_DHW: 'Teplá voda', // draft, please review
-  SYS_AHS: 'Prídavné kúrenie', // draft, please review
-  SYS_HS: 'Zdroj tepla', // draft, please review
-  SYS_SRC: 'Zdroj', // draft, please review
-  SYS_OTHER_DEVICES: 'Ďalšie zariadenia', // draft, please review
-  SYS_SERVICE: 'Údržba a poruchy', // draft, please review
-  SYS_ENERGY: 'Energia a prevádzkové časy', // draft, please review
-  SYS_ENERGY_USE: 'Spotreba energie', // draft, please review
-  SYS_ENERGY_TAB_TOTAL: 'Celkom', // draft, please review
-  SYS_ENERGY_TAB_HEATING: 'Vykurovanie', // draft, please review
-  SYS_ENERGY_TAB_GAS: 'Plyn', // draft, please review
-  SYS_ENERGY_TAB_COOLING: 'Chladenie', // draft, please review
-  SYS_ENERGY_DOWNLOAD: 'Stiahnuť históriu (CSV)', // draft, please review
-  SYS_ENERGY_DOWNLOAD_EMPTY: 'Zatiaľ nie je čo stiahnuť. Prvý deň sa uloží o polnoci.', // draft, please review
-  SYS_ENERGY_HIDE_DAY: 'Skryť deň', // draft, please review
+  SYS_HC: 'Vykurovací okruh {0}', 
+  SYS_DHW: 'Teplá voda', 
+  SYS_AHS: 'Prídavné kúrenie', 
+  SYS_HS: 'Zdroj tepla', 
+  SYS_SRC: 'Zdroj', 
+  SYS_OTHER_DEVICES: 'Ďalšie zariadenia', 
+  SYS_SERVICE: 'Údržba a poruchy', 
+  SYS_ENERGY: 'Energia a prevádzkové časy', 
+  SYS_ENERGY_USE: 'Spotreba energie', 
+  SYS_ENERGY_TAB_TOTAL: 'Celkom', 
+  SYS_ENERGY_TAB_HEATING: 'Vykurovanie', 
+  SYS_ENERGY_TAB_GAS: 'Plyn', 
+  SYS_ENERGY_TAB_COOLING: 'Chladenie', 
+  SYS_ENERGY_DOWNLOAD: 'Stiahnuť históriu (CSV)', 
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Zatiaľ nie je čo stiahnuť. Prvý deň sa uloží o polnoci.', 
+  SYS_ENERGY_HIDE_DAY: 'Skryť deň', 
   SYS_ENERGY_HIDE_DAY_TEXT:
-    'Skryť {0} v histórii? Pre skok spôsobený vynulovaným alebo zmeneným počítadlom. Ťuknutím na deň ho znova zobrazíte.', // draft, please review
-  SYS_ENERGY_SHOW_DAY: 'Zobraziť deň', // draft, please review
-  SYS_ENERGY_SHOW_DAY_TEXT: 'Znova zobraziť {0} v histórii?', // draft, please review
-  SYS_ENERGY_DAY_HIDDEN: 'Skryté', // draft, please review
-  SYS_ENERGY_DELETE: 'Vymazať históriu energie', // draft, please review
+    'Skryť {0} v histórii? Pre skok spôsobený vynulovaným alebo zmeneným počítadlom. Ťuknutím na deň ho znova zobrazíte.', 
+  SYS_ENERGY_SHOW_DAY: 'Zobraziť deň', 
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Znova zobraziť {0} v histórii?', 
+  SYS_ENERGY_DAY_HIDDEN: 'Skryté', 
+  SYS_ENERGY_DELETE: 'Vymazať históriu energie', 
   SYS_ENERGY_DELETE_TEXT:
-    'Týmto sa z brány vymaže {0} dní a {1} mesiacov histórie energie. Túto akciu nie je možné vrátiť. Ak si chcete hodnoty ponechať pre svoje záznamy, najprv si ich stiahnite ako súbor CSV. Nedá sa znova nahrať.', // draft, please review
-  SYS_ENERGY_DELETED: 'História energie vymazaná', // draft, please review
-  SYS_ENERGY_COMPRESSOR: 'Kompresor', // draft, please review
-  SYS_ENERGY_BOOSTER: 'Prídavný ohrev', // draft, please review
-  SYS_ENERGY_ENV: 'Prostredie', // draft, please review
-  SYS_ENERGY_SOLAR: 'Solár', // draft, please review
-  SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Dodaná energia', // draft, please review
-  SYS_ENERGY_SUPPLIED_HEAT: 'Dodané teplo', // draft, please review
-  SYS_ENERGY_SUPPLIED_COOL: 'Dodaný chlad', // draft, please review
-  SYS_ENERGY_DEFROST: 'Energia na odmrazovanie', // draft, please review
-  SYS_ENERGY_DEFROST_NOTE: 'Dodané teplo je čisté: teplo odobraté z vykurovacieho okruhu pri odmrazovaní je už odpočítané.', // draft, please review
+    'Týmto sa z brány vymaže {0} dní a {1} mesiacov histórie energie. Túto akciu nie je možné vrátiť. Ak si chcete hodnoty ponechať pre svoje záznamy, najprv si ich stiahnite ako súbor CSV. Nedá sa znova nahrať.', 
+  SYS_ENERGY_DELETED: 'História energie vymazaná', 
+  SYS_ENERGY_COMPRESSOR: 'Kompresor', 
+  SYS_ENERGY_BOOSTER: 'Prídavný ohrev', 
+  SYS_ENERGY_ENV: 'Prostredie', 
+  SYS_ENERGY_SOLAR: 'Solár', 
+  SYS_ENERGY_COP: 'COP', 
+  SYS_ENERGY_EER: 'EER', 
+  SYS_ENERGY_SUPPLIED: 'Dodaná energia', 
+  SYS_ENERGY_SUPPLIED_HEAT: 'Dodané teplo', 
+  SYS_ENERGY_SUPPLIED_COOL: 'Dodaný chlad', 
+  SYS_ENERGY_DEFROST: 'Energia na odmrazovanie', 
+  SYS_ENERGY_DEFROST_NOTE: 'Dodané teplo je čisté: teplo odobraté z vykurovacieho okruhu pri odmrazovaní je už odpočítané.', 
   SYS_ENERGY_CUMULATIVE:
-    'Hodnoty sú kumulatívne od uvedenia do prevádzky alebo resetu regulátora.', // draft, please review
-  SYS_ENERGY_HISTORY: 'História', // draft, please review
-  SYS_ENERGY_HISTORY_DAY: 'Deň', // draft, please review
-  SYS_ENERGY_HISTORY_MONTH: 'Mesiac', // draft, please review
-  SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
-  SYS_ENERGY_HISTORY_TODAY: 'Dnes', // draft, please review
+    'Hodnoty sú kumulatívne od uvedenia do prevádzky alebo resetu regulátora.', 
+  SYS_ENERGY_HISTORY: 'História', 
+  SYS_ENERGY_HISTORY_DAY: 'Deň', 
+  SYS_ENERGY_HISTORY_MONTH: 'Mesiac', 
+  SYS_ENERGY_HISTORY_YEAR: 'Rok', 
+  SYS_ENERGY_HISTORY_TODAY: 'Dnes', 
   SYS_ENERGY_HISTORY_EMPTY:
-    'História sa začne, keď sú nastavené hodiny a sú hlásené prvé počítadlá energie.', // draft, please review
-  SYS_ENERGY_COP_WEEK: '7-dňové COP {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: 'COP obdobia {0}', // draft, please review
-  SYS_ENERGY_PER_HDD: '{0} kWh na dennostupeň', // draft, please review
-  SYS_ENERGY_HDD_HINT: 'Energia na kúrenie delená dennostupňami (15,5 °C mínus denný priemer vonku). Nižšie je lepšie; porovnajte týždne alebo zimy.', // draft, please review
-  SYS_STARTS: 'Štarty a doba chodu', // draft, please review
-  SYS_STARTS_BURNER: 'Horák', // draft, please review
-  SYS_STARTS_TODAY: '{0} štartov dnes', // draft, please review
-  SYS_STARTS_WEEK: '7 dní: {0} štartov, priemerný chod {1} min', // draft, please review
-  SYS_STARTS_RANGE: '{0} štartov, priemerný chod {1} min', // draft, please review
-  SYS_STARTS_WEEK_COUNT: '7 dní: {0} štartov', // draft, please review
-  SYS_STARTS_RANGE_COUNT: '{0} štartov', // draft, please review
-  SYS_STARTS_EMPTY: 'História začne, keď sú nastavené hodiny a prídu prvé počítadlá štartov.', // draft, please review
-  SYS_STARTS_BAR: '{0}: {1} štartov', // draft, please review
-  SYS_STARTS_AVG: 'Priemerný chod {0} min', // draft, please review
-  SYS_STARTS_SHORT: 'Spodný riadok: priemerný chod v minútach. Oranžová znamená pod {0} min (krátke cykly).', // draft, please review
-  SYS_STARTS_LIMIT_HELP: 'Karta Štarty a doba chodu: stĺpec sa sfarbí na oranžovo, keď je priemerný chod kratší (krátke cykly)', // draft, please review
-  SYS_CURVE: 'Vykurovacia krivka', // draft, please review
-  SYS_CURVE_NOW: '{flow} prívod pri {outdoor} vonku', // draft, please review
-  SYS_CURVE_ESTIMATE: 'Odhadnutá z nastavení okruhu; vlastná krivka termostatu sa môže mierne líšiť. Bodka je teplota prívodu, ktorú práve požaduje.', // draft, please review
-  SYS_CURVE_LINE: 'Z nastavení okruhu: priamka od základného bodu k návrhovému bodu. Bodka je teplota prívodu, ktorú termostat práve požaduje.', // draft, please review
-  SYS_CURVE_DIFF: 'Termostat požaduje {0} oproti tejto krivke, napr. kvôli vplyvu miestnosti alebo dočasnej zmene.', // draft, please review
-  SYS_ENERGY_EER_WEEK: '7-dňové EER {0}', // draft, please review
-  SYS_ENERGY_EER_RANGE: 'EER obdobia {0}', // draft, please review
-  SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
-  SYS_HP_MODE_HEAT: 'Kúri podľa potreby', // draft, please review
-  SYS_HP_MODE_IDLE: 'Pohotovosť', // draft, please review
-  SYS_HP_ACTIVE: 'Aktívne', // draft, please review
-  SYS_HP_OFF: 'Vyp', // draft, please review
-  SYS_HP_DEFROST: 'Odmrazovanie', // draft, please review
-  SYS_HP_UTILITY_BLOCK: 'Blokáda EVU', // draft, please review
-  SYS_HP_BLOCKED: 'Blokované', // draft, please review
-  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
-  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
-  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
-  SYS_SCHEDULE: 'Časový program', // draft, please review
-  SYS_SCHEDULE_UNUSED: 'v manuálnom režime sa nepoužíva', // draft, please review
-  SYS_SCHEDULE_LOAD: 'Ťuknutím načítať', // draft, please review
-  SYS_SCHEDULE_HINT: 'Ťuknite na deň na zobrazenie alebo úpravu časov.', // draft, please review
-  SYS_SCHEDULE_INVALID: 'Skontrolujte časy: jedinečné 15-minútové kroky.', // draft, please review
-  SYS_DAY_MO: 'po', // draft, please review
-  SYS_DAY_TU: 'ut', // draft, please review
-  SYS_DAY_WE: 'st', // draft, please review
-  SYS_DAY_TH: 'št', // draft, please review
-  SYS_DAY_FR: 'pi', // draft, please review
-  SYS_DAY_SA: 'so', // draft, please review
-  SYS_DAY_SU: 'ne', // draft, please review
-  SYS_OVERRIDE_UNTIL: 'Nastavené na {temp}° do {time}', // draft, please review
-  SYS_OVERRIDE_NEXT: 'Nastavené na {temp}° do ďalšieho spínacieho bodu', // draft, please review
-  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
-  SYS_SEC_MODE: 'Prevádzka', // draft, please review
-  SYS_SEC_TEMPS: 'Teploty', // draft, please review
-  SYS_SEC_STATUS: 'Stav', // draft, please review
-  SYS_SEC_ADVANCED: 'Vykurovacia krivka a inštalácia', // draft, please review
-  SYS_SEC_MEASURE: 'Namerané hodnoty', // draft, please review
-  SYS_SEC_OTHER: 'Ďalšie hodnoty', // draft, please review
+    'História sa začne, keď sú nastavené hodiny a sú hlásené prvé počítadlá energie.', 
+  SYS_ENERGY_COP_WEEK: '7-dňové COP {0}', 
+  SYS_ENERGY_COP_RANGE: 'COP obdobia {0}', 
+  SYS_ENERGY_PER_HDD: '{0} kWh na dennostupeň', 
+  SYS_ENERGY_HDD_HINT: 'Energia na kúrenie delená dennostupňami (15,5 °C mínus denný priemer vonku). Nižšie je lepšie; porovnajte týždne alebo zimy.', 
+  SYS_STARTS: 'Štarty a doba chodu', 
+  SYS_STARTS_BURNER: 'Horák', 
+  SYS_STARTS_TODAY: '{0} štartov dnes', 
+  SYS_STARTS_WEEK: '7 dní: {0} štartov, priemerný chod {1} min', 
+  SYS_STARTS_RANGE: '{0} štartov, priemerný chod {1} min', 
+  SYS_STARTS_WEEK_COUNT: '7 dní: {0} štartov', 
+  SYS_STARTS_RANGE_COUNT: '{0} štartov', 
+  SYS_STARTS_EMPTY: 'História začne, keď sú nastavené hodiny a prídu prvé počítadlá štartov.', 
+  SYS_STARTS_BAR: '{0}: {1} štartov', 
+  SYS_STARTS_AVG: 'Priemerný chod {0} min', 
+  SYS_STARTS_SHORT: 'Spodný riadok: priemerný chod v minútach. Oranžová znamená pod {0} min (krátke cykly).', 
+  SYS_STARTS_LIMIT_HELP: 'Karta Štarty a doba chodu: stĺpec sa sfarbí na oranžovo, keď je priemerný chod kratší (krátke cykly)', 
+  SYS_CURVE: 'Vykurovacia krivka', 
+  SYS_CURVE_NOW: '{flow} prívod pri {outdoor} vonku', 
+  SYS_CURVE_ESTIMATE: 'Odhadnutá z nastavení okruhu; vlastná krivka termostatu sa môže mierne líšiť. Bodka je teplota prívodu, ktorú práve požaduje.', 
+  SYS_CURVE_LINE: 'Z nastavení okruhu: priamka od základného bodu k návrhovému bodu. Bodka je teplota prívodu, ktorú termostat práve požaduje.', 
+  SYS_CURVE_DIFF: 'Termostat požaduje {0} oproti tejto krivke, napr. kvôli vplyvu miestnosti alebo dočasnej zmene.', 
+  SYS_ENERGY_EER_WEEK: '7-dňové EER {0}', 
+  SYS_ENERGY_EER_RANGE: 'EER obdobia {0}', 
+  SYS_HP_OVERVIEW: 'Tepelné čerpadlo', 
+  SYS_HP_MODE_HEAT: 'Kúri podľa potreby', 
+  SYS_HP_MODE_IDLE: 'Pohotovosť', 
+  SYS_HP_ACTIVE: 'Aktívne', 
+  SYS_HP_OFF: 'Vyp', 
+  SYS_HP_DEFROST: 'Odmrazovanie', 
+  SYS_HP_UTILITY_BLOCK: 'Blokáda EVU', 
+  SYS_HP_BLOCKED: 'Blokované', 
+  SYS_SCHED_MODE_ECO: 'Eco', 
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', 
+  SYS_SCHED_MODE_COMFORT: 'Komfort', 
+  SYS_SCHEDULE: 'Časový program', 
+  SYS_SCHEDULE_UNUSED: 'v manuálnom režime sa nepoužíva', 
+  SYS_SCHEDULE_LOAD: 'Ťuknutím načítať', 
+  SYS_SCHEDULE_HINT: 'Ťuknite na deň na zobrazenie alebo úpravu časov.', 
+  SYS_SCHEDULE_INVALID: 'Skontrolujte časy: jedinečné 15-minútové kroky.', 
+  SYS_DAY_MO: 'po', 
+  SYS_DAY_TU: 'ut', 
+  SYS_DAY_WE: 'st', 
+  SYS_DAY_TH: 'št', 
+  SYS_DAY_FR: 'pi', 
+  SYS_DAY_SA: 'so', 
+  SYS_DAY_SU: 'ne', 
+  SYS_OVERRIDE_UNTIL: 'Nastavené na {temp}° do {time}', 
+  SYS_OVERRIDE_NEXT: 'Nastavené na {temp}° do ďalšieho spínacieho bodu', 
+  SYS_OVERRIDE_STOP: 'Stop', 
+  SYS_SEC_MODE: 'Prevádzka', 
+  SYS_SEC_TEMPS: 'Teploty', 
+  SYS_SEC_STATUS: 'Stav', 
+  SYS_SEC_ADVANCED: 'Vykurovacia krivka a inštalácia', 
+  SYS_SEC_MEASURE: 'Namerané hodnoty', 
+  SYS_SEC_OTHER: 'Ďalšie hodnoty', 
   SYS_LEVEL_NORMAL: 'Nevyhnutné',
-  SYS_NO_RESULTS: 'Nič sa nenašlo. Skúste všetky hodnoty alebo iný výraz.', // draft, please review
-  SYS_SEARCH_PLACES: 'Stránky a moduly', // draft, please review
+  SYS_NO_RESULTS: 'Nič sa nenašlo. Skúste všetky hodnoty alebo iný výraz.', 
+  SYS_SEARCH_PLACES: 'Stránky a moduly', 
   SYS_NOTHING_HERE: 'V úrovni Nevyhnutné sa tu nič nezobrazuje.',
   SYS_HIDDEN: '{num} skryté',
-  SYS_SEARCH_RESULTS: 'Výsledky vyhľadávania', // draft, please review
-  SYS_CHANGED_WAS: 'zmenené (predtým: {0})', // draft, please review
-  SYS_NO_DEVICES: 'Zatiaľ sa nenašli žiadne zariadenia.', // draft, please review
-  SYS_ROOM_TEMP: 'Izbová teplota', // draft, please review
-  SYS_WISH: 'Cieľová', // draft, please review
-  SYS_CURRENT: 'Aktuálna teplota', // draft, please review
-  SYS_OUTDOOR: 'Vonkajšia teplota', // draft, please review
-  SYS_OUTDOOR_TODAY: 'Dnes {min}° – {max}°', // draft, please review
-  SYS_HUMIDITY: 'Vlhkosť', // draft, please review
-  SYS_NO_ACTIVE_FAULTS: 'Žiadne aktívne poruchy', // draft, please review
-  SYS_FAULT_RESET: 'Resetovať poruchu', // draft, please review
-  SYS_FAULT_RESET_SENT: 'Reset odoslaný. Ak príčina pretrváva, porucha sa vráti.', // draft, please review
-  SYS_ACTIVE_FAULT: 'Aktívna porucha: {code}', // draft, please review
-  SYS_AWAY: 'Neprítomnosť a sviatky', // draft, please review
-  SYS_AWAY_SET: 'Som preč', // draft, please review
-  SYS_AWAY_BACK: 'Som späť', // draft, please review
-  SYS_AWAY_ACTIVE: 'Režim neprítomnosti je zapnutý', // draft, please review
-  SYS_AWAY_PLANNED: 'Termíny dovolenky sú nastavené', // draft, please review
-  SYS_AWAY_NONE: 'Žiadne termíny neprítomnosti ani sviatkov', // draft, please review
-  SYS_AWAY_EMPTY: 'Nenastavené', // draft, please review
-  SYS_AWAY_FROM: 'Od', // draft, please review
-  SYS_AWAY_TO: 'Do', // draft, please review
-  SYS_AWAY_CLEAR: 'Vymazať', // draft, please review
+  SYS_SEARCH_RESULTS: 'Výsledky vyhľadávania', 
+  SYS_CHANGED_WAS: 'zmenené (predtým: {0})', 
+  SYS_NO_DEVICES: 'Zatiaľ sa nenašli žiadne zariadenia.', 
+  SYS_ROOM_TEMP: 'Izbová teplota', 
+  SYS_WISH: 'Cieľová', 
+  SYS_CURRENT: 'Aktuálna teplota', 
+  SYS_OUTDOOR: 'Vonkajšia teplota', 
+  SYS_OUTDOOR_TODAY: 'Dnes {min}° – {max}°', 
+  SYS_HUMIDITY: 'Vlhkosť', 
+  SYS_NO_ACTIVE_FAULTS: 'Žiadne aktívne poruchy', 
+  SYS_FAULT_RESET: 'Resetovať poruchu', 
+  SYS_FAULT_RESET_SENT: 'Reset odoslaný. Ak príčina pretrváva, porucha sa vráti.', 
+  SYS_ACTIVE_FAULT: 'Aktívna porucha: {code}', 
+  SYS_AWAY: 'Neprítomnosť a sviatky', 
+  SYS_AWAY_SET: 'Som preč', 
+  SYS_AWAY_BACK: 'Som späť', 
+  SYS_AWAY_ACTIVE: 'Režim neprítomnosti je zapnutý', 
+  SYS_AWAY_PLANNED: 'Termíny dovolenky sú nastavené', 
+  SYS_AWAY_NONE: 'Žiadne termíny neprítomnosti ani sviatkov', 
+  SYS_AWAY_EMPTY: 'Nenastavené', 
+  SYS_AWAY_FROM: 'Od', 
+  SYS_AWAY_TO: 'Do', 
+  SYS_AWAY_CLEAR: 'Vymazať', 
   SYS_AWAY_HINT:
-    'Vyberte dátum začiatku a konca. Termostat ich uloží ako obdobie dovolenky.', // draft, please review
-  SYS_AWAY_DATE_ORDER: 'Dátum konca musí byť v deň začiatku alebo neskôr.', // draft, please review
-  SYS_VACATION: 'Dovolenka', // draft, please review
-  SYS_VACATION_N: 'Dovolenka {0}', // draft, please review
-  SYS_HOLIDAY: 'Sviatok', // draft, please review
-  SYS_FLOW: 'Prívod', // draft, please review
-  SYS_RETURN: 'Spiatočka', // draft, please review
-  SYS_PRESSURE: 'Tlak v systéme', // draft, please review
-  SYS_POWER: 'Výkon', // draft, please review
-  SYS_BURNER_ON: 'Horák beží', // draft, please review
-  SYS_BURNER_OFF: 'Horák vypnutý', // draft, please review
-  SYS_DHW_HEATING: 'Prebieha ohrev', // draft, please review
-  SYS_READY: 'Pripravené', // draft, please review
-  SYS_ONE_TIME: 'Jednorazový ohrev', // draft, please review
-  SYS_DHW_CHARGING: 'Nabíja…', // draft, please review
-  SYS_NOTES: 'Upozornenia', // draft, please review
-  SYS_NOTES_SUB: 'Poruchy a údržba', // draft, please review
-  SYS_LAST_FAULT: 'Posledná porucha', // draft, please review
-  SYS_MAINT_MSG: 'Hlásenie údržby', // draft, please review
-  SYS_NEXT_MAINT: 'Ďalšia údržba', // draft, please review
-  SYS_FAULT_LAST: 'Posledná porucha / hlásenie', // draft, please review
-  SYS_FAULT_CTRL: 'Posledná porucha regulátora', // draft, please review
-  SYS_FAULT_SERVICE: 'Servisný kód', // draft, please review
-  SYS_FAULT_CAUSE: 'Možná príčina', // draft, please review
-  SYS_FAULT_FIX: 'Opatrenie', // draft, please review
-  SYS_FAULT_CLASS: 'Trieda poruchy', // draft, please review
-  SYS_FAULT_ADD: 'Doplnkový kód {0}', // draft, please review
-  SYS_FAULT_UNKNOWN: 'Nie je v databáze', // draft, please review
-  SYS_FAULT_SCOPE: 'Iba pre: {0}', // draft, please review
-  SYS_FAULT_MACHINE: 'Strojový preklad, neoverený.', // draft, please review
-  SYS_FAULT_FALLBACK: 'Zatiaľ neprekladané: toto je text v pôvodnom jazyku.', // draft, please review
-  SYS_FAULT_RAW_ONLY: 'Pre toto zariadenie nie je k dispozícii vysvetlenie.', // draft, please review
-  SYS_FAULT_SEARCH: 'Vyhľadať kód poruchy', // draft, please review
+    'Vyberte dátum začiatku a konca. Termostat ich uloží ako obdobie dovolenky.', 
+  SYS_AWAY_DATE_ORDER: 'Dátum konca musí byť v deň začiatku alebo neskôr.', 
+  SYS_VACATION: 'Dovolenka', 
+  SYS_VACATION_N: 'Dovolenka {0}', 
+  SYS_HOLIDAY: 'Sviatok', 
+  SYS_FLOW: 'Prívod', 
+  SYS_RETURN: 'Spiatočka', 
+  SYS_PRESSURE: 'Tlak v systéme', 
+  SYS_POWER: 'Výkon', 
+  SYS_BURNER_ON: 'Horák beží', 
+  SYS_BURNER_OFF: 'Horák vypnutý', 
+  SYS_DHW_HEATING: 'Prebieha ohrev', 
+  SYS_READY: 'Pripravené', 
+  SYS_ONE_TIME: 'Jednorazový ohrev', 
+  SYS_DHW_CHARGING: 'Nabíja…', 
+  SYS_NOTES: 'Upozornenia', 
+  SYS_NOTES_SUB: 'Poruchy a údržba', 
+  SYS_LAST_FAULT: 'Posledná porucha', 
+  SYS_MAINT_MSG: 'Hlásenie údržby', 
+  SYS_NEXT_MAINT: 'Ďalšia údržba', 
+  SYS_FAULT_LAST: 'Posledná porucha / hlásenie', 
+  SYS_FAULT_CTRL: 'Posledná porucha regulátora', 
+  SYS_FAULT_SERVICE: 'Servisný kód', 
+  SYS_FAULT_CAUSE: 'Možná príčina', 
+  SYS_FAULT_FIX: 'Opatrenie', 
+  SYS_FAULT_CLASS: 'Trieda poruchy', 
+  SYS_FAULT_ADD: 'Doplnkový kód {0}', 
+  SYS_FAULT_UNKNOWN: 'Nie je v databáze', 
+  SYS_FAULT_SCOPE: 'Iba pre: {0}', 
+  SYS_FAULT_MACHINE: 'Strojový preklad, neoverený.', 
+  SYS_FAULT_FALLBACK: 'Zatiaľ neprekladané: toto je text v pôvodnom jazyku.', 
+  SYS_FAULT_RAW_ONLY: 'Pre toto zariadenie nie je k dispozícii vysvetlenie.', 
+  SYS_FAULT_SEARCH: 'Vyhľadať kód poruchy', 
   SYS_FAULT_SEARCH_HINT:
-    'Zadajte kód a doplnkový kód z displeja, napr. H08, 6A 227 alebo 1018.', // draft, please review
-  SYS_FAULT_SOURCE: '{0} · {1} · verzia {2} · {3} záznamov', // draft, please review
+    'Zadajte kód a doplnkový kód z displeja, napr. H08, 6A 227 alebo 1018.', 
+  SYS_FAULT_SOURCE: '{0} · {1} · verzia {2} · {3} záznamov', 
   SYS_FAULT_PACK_MISSING:
-    'Nie sú nainštalované vysvetlenia pre chybové kódy {0}. Balík nainštalujte na stránke Stiahnuť/Nahrať; uloží sa v bráne a je dostupný v každom prehliadači.', // draft, please review
-  SYS_FAULT_PACK_SHORT: 'Vysvetlenie nie je nainštalované', // draft, please review
-  SYS_FAULT_PACK_REMOVE: 'Odstrániť', // draft, please review
-  SYS_FAULT_PACK_ERROR: 'Sťahovanie zlyhalo: {0}', // draft, please review
+    'Nie sú nainštalované vysvetlenia pre chybové kódy {0}. Balík nainštalujte na stránke Stiahnuť/Nahrať; uloží sa v bráne a je dostupný v každom prehliadači.', 
+  SYS_FAULT_PACK_SHORT: 'Vysvetlenie nie je nainštalované', 
+  SYS_FAULT_PACK_REMOVE: 'Odstrániť', 
+  SYS_FAULT_PACK_ERROR: 'Sťahovanie zlyhalo: {0}', 
   SYS_FAULT_PACK_DISCLAIMER:
-    'Vysvetlenia pochádzajú z balíčka a sú poskytované bez záruky správnosti a úplnosti. Použitie je na vlastné riziko; riaďte sa dokumentáciou svojho produktu.', // draft, please review
+    'Vysvetlenia pochádzajú z balíčka a sú poskytované bez záruky správnosti a úplnosti. Použitie je na vlastné riziko; riaďte sa dokumentáciou svojho produktu.', 
   SYS_FAULT_PACK_HELP:
-    'Stiahnite si balík pre svojho výrobcu a jazyk a potom ho nainštalujte na stránke Stiahnuť/Nahrať.', // draft, please review
-  SYS_FAULT_PACK_DOWNLOAD: 'Zoznam balíčkov', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Prejsť na Stiahnuť/Nahrať', // draft, please review
-  SYS_FAULT_PACK_INSTALLED: 'Balík chybových kódov nainštalovaný.', // draft, please review
+    'Stiahnite si balík pre svojho výrobcu a jazyk a potom ho nainštalujte na stránke Stiahnuť/Nahrať.', 
+  SYS_FAULT_PACK_DOWNLOAD: 'Zoznam balíčkov', 
+  SYS_FAULT_PACK_FILE: 'Prejsť na Stiahnuť/Nahrať', 
+  SYS_FAULT_PACK_INSTALLED: 'Balík chybových kódov nainštalovaný.', 
   SYS_FAULT_PACK_UPLOAD_HINT:
-    'Vysvetlenia chybových kódov výrobcu: čo kód znamená, možná príčina a čo urobiť. Balík (.json) sa uloží do brány bez reštartu.', // draft, please review
+    'Vysvetlenia chybových kódov výrobcu: čo kód znamená, možná príčina a čo urobiť. Balík (.json) sa uloží do brány bez reštartu.', 
   SYS_FAULT_PACK_UPLOAD_TEXT:
-    'Kliknite na výber alebo sem presuňte balík chybových kódov (.json)', // draft, please review
+    'Kliknite na výber alebo sem presuňte balík chybových kódov (.json)', 
   SYS_FAULT_PACK_NO_DEVICE:
-    'V tomto systéme nie je žiadne zariadenie {0}, preto sa balík nenainštaloval. Balík sa používa len pre zariadenia svojej značky.', // draft, please review
+    'V tomto systéme nie je žiadne zariadenie {0}, preto sa balík nenainštaloval. Balík sa používa len pre zariadenia svojej značky.', 
   SYS_FAULT_PACK_NO_BRAND:
-    'Balík sa nenainštaloval: zariadenia bez značky (napríklad {0}) ho nemôžu používať. Nastavte značku v časti Prispôsobenia (vyberte zariadenie, potom Pomenovať) a balík nainštalujte znova.', // draft, please review
+    'Balík sa nenainštaloval: zariadenia bez značky (napríklad {0}) ho nemôžu používať. Nastavte značku v časti Prispôsobenia (vyberte zariadenie, potom Pomenovať) a balík nainštalujte znova.', 
   SYS_FAULT_NO_BRAND:
-    'Toto zariadenie nehlási žiadnu značku, preto sa jeho chybové kódy nedajú vysvetliť. Nastavte značku v časti Prispôsobenia: vyberte zariadenie, potom Pomenovať.', // draft, please review
-  SYS_FAULT_SET_BRAND: 'Otvoriť Prispôsobenia', // draft, please review
-  CZ_NO_BRAND: 'bez značky', // draft, please review
-  SYS_FAULT_PACK_TITLE: 'Balíčky chybových kódov', // draft, please review
+    'Toto zariadenie nehlási žiadnu značku, preto sa jeho chybové kódy nedajú vysvetliť. Nastavte značku v časti Prispôsobenia: vyberte zariadenie, potom Pomenovať.', 
+  SYS_FAULT_SET_BRAND: 'Otvoriť Prispôsobenia', 
+  CZ_NO_BRAND: 'bez značky', 
+  SYS_FAULT_PACK_TITLE: 'Balíčky chybových kódov', 
   SYS_FAULT_PACK_UNSUPPORTED:
-    'Táto brána nemôže ukladať balíčky chybových kódov. Potrebuje novší firmware a flash aspoň 16 MB.', // draft, please review
-  SYS_FAULT_NONE: 'Žiadna uložená porucha.', // draft, please review
-  SYS_FAULT_UNTIL_NOW: 'do teraz', // draft, please review
-  SYS_SEV_INFO: 'Prevádzkové hlásenie', // draft, please review
-  SYS_SEV_SERVICE: 'Servis / údržba', // draft, please review
-  SYS_SEV_WARN: 'Porucha (obmedzená prevádzka)', // draft, please review
-  SYS_SEV_ERROR: 'Závažná porucha', // draft, please review
-  SYS_SEV_UNKNOWN: 'Neznáme', // draft, please review
-  SYS_MAINTENANCE: 'Údržba', // draft, please review
+    'Táto brána nemôže ukladať balíčky chybových kódov. Potrebuje novší firmware a flash aspoň 16 MB.', 
+  SYS_FAULT_NONE: 'Žiadna uložená porucha.', 
+  SYS_FAULT_UNTIL_NOW: 'do teraz', 
+  SYS_SEV_INFO: 'Prevádzkové hlásenie', 
+  SYS_SEV_SERVICE: 'Servis / údržba', 
+  SYS_SEV_WARN: 'Porucha (obmedzená prevádzka)', 
+  SYS_SEV_ERROR: 'Závažná porucha', 
+  SYS_SEV_UNKNOWN: 'Neznáme', 
+  SYS_MAINTENANCE: 'Údržba', 
   REQUIRES_HARDWARE: '{0} je povinné',
   UPLOAD_FIRMWARE: 'Nahrať',
   GPIO_RX: 'Rx',

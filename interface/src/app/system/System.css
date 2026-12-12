@@ -40,10 +40,19 @@
 .sys-home-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 6px 20px;
   margin: 0 2px 12px;
+}
+.sys-home-header.end {
+  justify-content: flex-end;
+}
+.sys-home-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 .sys-home-weather {
   display: flex;
@@ -363,6 +372,16 @@
 .sys-note .t {
   font-size: 12px;
 }
+/* the actions of a command on a tile, e.g. the two resets */
+.sys-cmd-btns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.sys-hc-switch {
+  margin-bottom: 12px;
+}
 .sys-note-action {
   margin-top: 6px;
 }
@@ -379,7 +398,12 @@
 .sys-energy-tabs {
   margin-bottom: 12px;
 }
-/* donut and legend side by side, also on a narrow tile (labels shorten before they wrap) */
+/* up to four tabs on a narrow card: keep "Hot water" on one line */
+.sys-energy-tabs .toggle-group button {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+/* donut and legend side by side, also on a narrow tile (long labels wrap) */
 .sys-energy-body {
   display: flex;
   align-items: center;
@@ -422,8 +446,9 @@
 }
 .sys-energy-leg {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   font-size: 13px;
 }
 .sys-energy-leg .swatch {
@@ -432,15 +457,14 @@
   height: 10px;
   border-radius: 2px;
 }
+/* label and value on one line when they fit, else the value goes below it; a label is never cut */
 .sys-energy-leg .grow {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap; /* the value keeps its room, a long label is cut */
+  flex: 1 0 auto;
+  line-height: 1.25;
   color: var(--text-3);
 }
 .sys-energy-leg .val {
+  margin-left: auto;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap; /* number and kWh on one line */
@@ -584,9 +608,10 @@
   stroke: var(--paper);
   stroke-width: 1.5;
 }
+/* the x-axis title, at its end; the y-axis title is at the top of the chart */
 .sys-curve-axis {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-top: 2px;
   font-size: 10px;
   color: var(--text-3);
@@ -1076,10 +1101,8 @@
   margin-top: 12px;
 }
 
-@media (max-width: 860px) {
-  .sys-bar .search {
-    min-width: 0;
-  }
+/* below this the side menu would leave the cards one narrow column: the picker of phones instead */
+@media (max-width: 1199px) {
   .sys-layout {
     flex-direction: column;
     align-items: stretch;
@@ -1089,6 +1112,15 @@
   }
   .sys-nav-select {
     display: block;
+    max-width: 420px;
+  }
+}
+@media (max-width: 860px) {
+  .sys-bar .search {
+    min-width: 0;
+  }
+  .sys-nav-select {
+    max-width: none;
   }
   .sys-row {
     grid-template-columns: 1fr;

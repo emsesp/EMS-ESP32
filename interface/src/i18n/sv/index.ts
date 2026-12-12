@@ -140,8 +140,8 @@ const sv: Translation = {
   LOG_HEX: 'Logga EMS-telegram i hexadecimal form', // DeepL
   ENABLE_SYSLOG: 'Aktivera Syslog',
   LOG_LEVEL: 'Logg nivå', // DeepL
-  LOG_RECORD_LEVEL: 'Registreringsnivå', // draft, please review
-  LOG_SHOW_LEVEL: 'Visningsnivå', // draft, please review
+  LOG_RECORD_LEVEL: 'Registreringsnivå', 
+  LOG_SHOW_LEVEL: 'Visningsnivå', 
   MARK_INTERVAL: 'Markera intervall', // DeepL
   SECONDS: 'sekunder',
   MINUTES: 'minuter',
@@ -361,7 +361,7 @@ const sv: Translation = {
   V_FINGERPRINT: 'Måste vara ett SHA-1-fingeravtryck (40 hexadecimala siffror)',
   V_EXAMPLE: 'Ska se ut som {example}', // DeepL
   V_NOT_DEFAULT: 'Välj ett annat lösenord',
-  V_NO_JSON: 'Webbanrop är inte tillåtna här', // draft, please review
+  V_NO_JSON: 'Webbanrop är inte tillåtna här', 
   ZERO_DISABLES: '0 stänger av den', // DeepL
   MINUS_ONE_DISABLES: '-1 stänger av den', // DeepL
   LED_TYPE: 'LED-typ',
@@ -892,247 +892,252 @@ const sv: Translation = {
   INSTALL_FIRMWARE: 'Installera Firmware ({channel})',
   PARTITION: 'Avsnitt', // DeepL
   PULSE: 'Pulse', // DeepL
-  SYS_HOME: 'Hem', // draft, please review
+  SYS_HOME: 'Hem', 
   SYS_HOME_HELP:
-    'En snabb översikt - dra korttitlar för att ändra ordning. Allt annat finns i menyn.', // draft, please review
-  SYS_DASHBOARD_DRAG: 'Dra för att ändra ordning', // draft, please review
-  SYS_TILE_COLLAPSE: 'Fäll ihop', // draft, please review
-  SYS_TILE_EXPAND: 'Fäll ut', // draft, please review
-  SYS_CONFIRM_TITLE: 'Ändra värmeinställning?', // draft, please review
-  SYS_CONFIRM_TITLE_RESET: 'Skicka återställning?', // draft, please review
-  SYS_CONFIRM_TEXT: 'Detta skickas direkt till ditt värmesystem.', // draft, please review
-  SYS_CONFIRM_IRREVERSIBLE: 'Detta kan inte ångras.', // draft, please review
-  SYS_CONFIRM_SETTING: 'Inställning', // draft, please review
-  SYS_CONFIRM_CHANGE: 'Ändring', // draft, please review
-  SYS_CONFIRM_NO_ASK: 'Fråga inte igen i den här webbläsaren', // draft, please review
-  SYS_CONFIRM_SEND: 'Skicka', // draft, please review
+    'En snabb översikt - dra korttitlar för att ändra ordning. Allt annat finns i menyn.', 
+  SYS_DASHBOARD_DRAG: 'Dra för att ändra ordning', 
+  SYS_TILE_COLLAPSE: 'Fäll ihop', 
+  SYS_TILE_EXPAND: 'Fäll ut', 
+  SYS_CONFIRM_TITLE: 'Ändra värmeinställning?', 
+  SYS_CONFIRM_TITLE_RESET: 'Skicka återställning?', 
+  SYS_CONFIRM_TEXT: 'Detta skickas direkt till ditt värmesystem.', 
+  SYS_CONFIRM_IRREVERSIBLE: 'Detta kan inte ångras.', 
+  SYS_CONFIRM_SETTING: 'Inställning', 
+  SYS_CONFIRM_CHANGE: 'Ändring', 
+  SYS_CONFIRM_NO_ASK: 'Fråga inte igen i den här webbläsaren', 
+  SYS_CONFIRM_SEND: 'Skicka', 
   SYS_CONFIRM_HELP:
-    'Knappar på Hem frågar innan de ändrar ditt värmesystem. Om du har stängt av det kan du slå på det igen här.', // draft, please review
-  SYS_CONFIRM_RESET: 'Fråga igen före ändringar', // draft, please review
-  SYS_DASHBOARD_EDIT_LAYOUT: 'Redigera layout', // draft, please review
-  SYS_DASHBOARD_DONE_LAYOUT: 'Klar', // draft, please review
+    'Knappar på Hem frågar innan de ändrar ditt värmesystem. Om du har stängt av det kan du slå på det igen här.', 
+  SYS_CONFIRM_RESET: 'Fråga igen före ändringar', 
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Redigera layout', 
+  SYS_DASHBOARD_DONE_LAYOUT: 'Klar', 
   SYS_DASHBOARD_ORDER_HELP:
-    'På Dashboard-startsidan, tryck Redigera layout och använd pilarna för att ändra ordning (eller dra en titel på dator). Favoriter visas också i sitt kort. Sparras bara i den här webbläsaren.', // draft, please review
-  SYS_DASHBOARD_ORDER_RESET: 'Återställ kortordning', // draft, please review
-  SYS_DASHBOARD_HIDE_CARD: 'Dölj kort', // draft, please review
-  SYS_DASHBOARD_SHOW_CARD: 'Visa kort', // draft, please review
+    'På Dashboard-startsidan, tryck Redigera layout och använd pilarna för att ändra ordning (eller dra en titel på dator). Favoriter visas också i sitt kort. Sparras bara i den här webbläsaren.', 
+  SYS_DASHBOARD_ORDER_RESET: 'Återställ kortordning', 
+  SYS_DASHBOARD_HIDE_CARD: 'Dölj kort', 
+  SYS_DASHBOARD_SHOW_CARD: 'Visa kort', 
+  SYS_OPEN_PAGE: 'Öppna sidan {0}', 
+  SYS_OPEN_PAGE_FROM: 'Öppna sidan {page} från {card}', 
+  SYS_STEP_DOWN: 'Sänk {0}', 
+  SYS_STEP_UP: 'Höj {0}', 
+  SYS_SCHEDULE_EDIT_DAY: 'Redigera {day}, {circuit}', 
   SYS_SENSORS_HELP:
-    'Sensorerna som är anslutna till gatewayen. Öppna Sensorer i huvudmenyn för att ändra dem.', // draft, please review
-  SYS_MENU: 'Systemmeny', // draft, please review
-  SYS_MENU_HELP: 'Alla värden för {name} i din anläggning.', // draft, please review
-  SYS_SEARCH_HELP: 'Matchande värden från alla enheter.', // draft, please review
+    'Sensorerna som är anslutna till gatewayen. Öppna Sensorer i huvudmenyn för att ändra dem.', 
+  SYS_MENU: 'Systemmeny', 
+  SYS_MENU_HELP: 'Alla värden för {name} i din anläggning.', 
+  SYS_SEARCH_HELP: 'Matchande värden från alla enheter.', 
   SYS_FAV_HELP:
-    'Dina viktigaste enhetsentiteter. Använd stjärnan vid ett värde för att ändra listan.', // draft, please review
-  SYS_FAV_NONE: 'Inga favoriter ännu. Markera värden med stjärnan.', // draft, please review
-  SYS_FAV_REMOVED: 'Borttagen från favoriter', // draft, please review
-  SYS_GROUP_HEATING: 'Värme', // draft, please review
-  SYS_GROUP_PLANT: 'Utrustning', // draft, please review
-  SYS_GROUP_OVERVIEW: 'Översikt', // draft, please review
-  SYS_LEVEL_MOVE_ALL: 'Visa bara under alla värden', // draft, please review
+    'Dina viktigaste enhetsentiteter. Använd stjärnan vid ett värde för att ändra listan.', 
+  SYS_FAV_NONE: 'Inga favoriter ännu. Markera värden med stjärnan.', 
+  SYS_FAV_REMOVED: 'Borttagen från favoriter', 
+  SYS_GROUP_HEATING: 'Värme', 
+  SYS_GROUP_PLANT: 'Utrustning', 
+  SYS_GROUP_OVERVIEW: 'Översikt', 
+  SYS_LEVEL_MOVE_ALL: 'Visa bara under alla värden', 
   SYS_LEVEL_MOVE_NORMAL: 'Visa i den väsentliga vyn',
-  SYS_LEVEL_NOW_ALL: 'Visas nu bara under alla värden', // draft, please review
+  SYS_LEVEL_NOW_ALL: 'Visas nu bara under alla värden', 
   SYS_LEVEL_NOW_NORMAL: 'Visas nu även i den väsentliga vyn',
-  SYS_HC: 'Värmekrets {0}', // draft, please review
-  SYS_DHW: 'Varmvatten', // draft, please review
-  SYS_AHS: 'Tillsatsvärme', // draft, please review
-  SYS_HS: 'Värmekälla', // draft, please review
-  SYS_SRC: 'Källa', // draft, please review
-  SYS_OTHER_DEVICES: 'Övriga enheter', // draft, please review
-  SYS_SERVICE: 'Underhåll och fel', // draft, please review
-  SYS_ENERGY: 'Energi och drifttider', // draft, please review
-  SYS_ENERGY_USE: 'Energianvändning', // draft, please review
-  SYS_ENERGY_TAB_TOTAL: 'Totalt', // draft, please review
-  SYS_ENERGY_TAB_HEATING: 'Uppvärmning', // draft, please review
-  SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
-  SYS_ENERGY_TAB_COOLING: 'Kyla', // draft, please review
-  SYS_ENERGY_DOWNLOAD: 'Ladda ner historik (CSV)', // draft, please review
-  SYS_ENERGY_DOWNLOAD_EMPTY: 'Inget att ladda ner ännu. Den första dagen sparas vid midnatt.', // draft, please review
-  SYS_ENERGY_HIDE_DAY: 'Dölj dag', // draft, please review
+  SYS_HC: 'Värmekrets {0}', 
+  SYS_DHW: 'Varmvatten', 
+  SYS_AHS: 'Tillsatsvärme', 
+  SYS_HS: 'Värmekälla', 
+  SYS_SRC: 'Källa', 
+  SYS_OTHER_DEVICES: 'Övriga enheter', 
+  SYS_SERVICE: 'Underhåll och fel', 
+  SYS_ENERGY: 'Energi och drifttider', 
+  SYS_ENERGY_USE: 'Energianvändning', 
+  SYS_ENERGY_TAB_TOTAL: 'Totalt', 
+  SYS_ENERGY_TAB_HEATING: 'Uppvärmning', 
+  SYS_ENERGY_TAB_GAS: 'Gas', 
+  SYS_ENERGY_TAB_COOLING: 'Kyla', 
+  SYS_ENERGY_DOWNLOAD: 'Ladda ner historik (CSV)', 
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Inget att ladda ner ännu. Den första dagen sparas vid midnatt.', 
+  SYS_ENERGY_HIDE_DAY: 'Dölj dag', 
   SYS_ENERGY_HIDE_DAY_TEXT:
-    'Dölja {0} i historiken? För en topp från en nollställd eller ändrad räknare. Tryck på dagen igen för att visa den.', // draft, please review
-  SYS_ENERGY_SHOW_DAY: 'Visa dag', // draft, please review
-  SYS_ENERGY_SHOW_DAY_TEXT: 'Visa {0} i historiken igen?', // draft, please review
-  SYS_ENERGY_DAY_HIDDEN: 'Dold', // draft, please review
-  SYS_ENERGY_DELETE: 'Radera energihistorik', // draft, please review
+    'Dölja {0} i historiken? För en topp från en nollställd eller ändrad räknare. Tryck på dagen igen för att visa den.', 
+  SYS_ENERGY_SHOW_DAY: 'Visa dag', 
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Visa {0} i historiken igen?', 
+  SYS_ENERGY_DAY_HIDDEN: 'Dold', 
+  SYS_ENERGY_DELETE: 'Radera energihistorik', 
   SYS_ENERGY_DELETE_TEXT:
-    'Detta raderar {0} dagar och {1} månader energihistorik från gatewayen och kan inte ångras. Ladda först ner värdena som en CSV-fil om du vill spara dem. Den kan inte laddas upp igen.', // draft, please review
-  SYS_ENERGY_DELETED: 'Energihistorik raderad', // draft, please review
-  SYS_ENERGY_COMPRESSOR: 'Kompressor', // draft, please review
-  SYS_ENERGY_BOOSTER: 'Eltillskott', // draft, please review
-  SYS_ENERGY_ENV: 'Miljö', // draft, please review
-  SYS_ENERGY_SOLAR: 'Sol', // draft, please review
-  SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Tillförd energi', // draft, please review
-  SYS_ENERGY_SUPPLIED_HEAT: 'Tillförd värme', // draft, please review
-  SYS_ENERGY_SUPPLIED_COOL: 'Tillförd kyla', // draft, please review
-  SYS_ENERGY_DEFROST: 'Avfrostningsenergi', // draft, please review
-  SYS_ENERGY_DEFROST_NOTE: 'Tillförd värme är netto: värmen som tas från värmekretsen vid avfrostning är redan avdragen.', // draft, please review
+    'Detta raderar {0} dagar och {1} månader energihistorik från gatewayen och kan inte ångras. Ladda först ner värdena som en CSV-fil om du vill spara dem. Den kan inte laddas upp igen.', 
+  SYS_ENERGY_DELETED: 'Energihistorik raderad', 
+  SYS_ENERGY_COMPRESSOR: 'Kompressor', 
+  SYS_ENERGY_BOOSTER: 'Eltillskott', 
+  SYS_ENERGY_ENV: 'Miljö', 
+  SYS_ENERGY_SOLAR: 'Sol', 
+  SYS_ENERGY_COP: 'COP', 
+  SYS_ENERGY_EER: 'EER', 
+  SYS_ENERGY_SUPPLIED: 'Tillförd energi', 
+  SYS_ENERGY_SUPPLIED_HEAT: 'Tillförd värme', 
+  SYS_ENERGY_SUPPLIED_COOL: 'Tillförd kyla', 
+  SYS_ENERGY_DEFROST: 'Avfrostningsenergi', 
+  SYS_ENERGY_DEFROST_NOTE: 'Tillförd värme är netto: värmen som tas från värmekretsen vid avfrostning är redan avdragen.', 
   SYS_ENERGY_CUMULATIVE:
-    'Värdena är kumulativa sedan idrifttagning eller en återställning av regleringen.', // draft, please review
-  SYS_ENERGY_HISTORY: 'Historik', // draft, please review
-  SYS_ENERGY_HISTORY_DAY: 'Dag', // draft, please review
-  SYS_ENERGY_HISTORY_MONTH: 'Månad', // draft, please review
-  SYS_ENERGY_HISTORY_YEAR: 'År', // draft, please review
-  SYS_ENERGY_HISTORY_TODAY: 'Idag', // draft, please review
+    'Värdena är kumulativa sedan idrifttagning eller en återställning av regleringen.', 
+  SYS_ENERGY_HISTORY: 'Historik', 
+  SYS_ENERGY_HISTORY_DAY: 'Dag', 
+  SYS_ENERGY_HISTORY_MONTH: 'Månad', 
+  SYS_ENERGY_HISTORY_YEAR: 'År', 
+  SYS_ENERGY_HISTORY_TODAY: 'Idag', 
   SYS_ENERGY_HISTORY_EMPTY:
-    'Historiken startar när klockan är inställd och de första energimätarna har rapporterats.', // draft, please review
-  SYS_ENERGY_COP_WEEK: '7-dagars COP {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: 'Period-COP {0}', // draft, please review
-  SYS_ENERGY_PER_HDD: '{0} kWh per graddag', // draft, please review
-  SYS_ENERGY_HDD_HINT: 'Värmeenergi delad med graddagar (15,5 °C minus dygnsmedel ute). Lägre är bättre; jämför veckor eller vintrar.', // draft, please review
-  SYS_STARTS: 'Starter och drifttid', // draft, please review
-  SYS_STARTS_BURNER: 'Brännare', // draft, please review
-  SYS_STARTS_TODAY: '{0} starter i dag', // draft, please review
-  SYS_STARTS_WEEK: '7 dagar: {0} starter, snittdrifttid {1} min', // draft, please review
-  SYS_STARTS_RANGE: '{0} starter, snittdrifttid {1} min', // draft, please review
-  SYS_STARTS_WEEK_COUNT: '7 dagar: {0} starter', // draft, please review
-  SYS_STARTS_RANGE_COUNT: '{0} starter', // draft, please review
-  SYS_STARTS_EMPTY: 'Historiken börjar när klockan är ställd och de första startmätarna rapporteras.', // draft, please review
-  SYS_STARTS_BAR: '{0}: {1} starter', // draft, please review
-  SYS_STARTS_AVG: 'Snittdrifttid {0} min', // draft, please review
-  SYS_STARTS_SHORT: 'Nedre raden: snittdrifttid i minuter. Orange betyder under {0} min (korta cykler).', // draft, please review
-  SYS_STARTS_LIMIT_HELP: 'Kortet Starter och drifttid: en stapel blir orange när snittdrifttiden är kortare (korta cykler)', // draft, please review
-  SYS_CURVE: 'Värmekurva', // draft, please review
-  SYS_CURVE_NOW: '{flow} framledning vid {outdoor} ute', // draft, please review
-  SYS_CURVE_ESTIMATE: 'Uppskattad från kretsens inställningar; termostatens egen kurva kan avvika något. Punkten är framledningstemperaturen den begär nu.', // draft, please review
-  SYS_CURVE_LINE: 'Från kretsens inställningar: en rät linje från baspunkten till dimensioneringspunkten. Punkten är framledningstemperaturen termostaten begär nu.', // draft, please review
-  SYS_CURVE_DIFF: 'Termostaten begär {0} jämfört med kurvan, t.ex. på grund av rumspåverkan eller en tillfällig ändring.', // draft, please review
-  SYS_ENERGY_EER_WEEK: '7-dagars EER {0}', // draft, please review
-  SYS_ENERGY_EER_RANGE: 'Period-EER {0}', // draft, please review
-  SYS_HP_OVERVIEW: 'Värmepump', // draft, please review
-  SYS_HP_MODE_HEAT: 'Värmer vid behov', // draft, please review
-  SYS_HP_MODE_IDLE: 'Standby', // draft, please review
-  SYS_HP_ACTIVE: 'Aktiv', // draft, please review
-  SYS_HP_OFF: 'Av', // draft, please review
-  SYS_HP_DEFROST: 'Avfrostning', // draft, please review
-  SYS_HP_UTILITY_BLOCK: 'Elnätsblockering', // draft, please review
-  SYS_HP_BLOCKED: 'Blockerad', // draft, please review
-  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
-  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
-  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
-  SYS_SCHEDULE: 'Tidsprogram', // draft, please review
-  SYS_SCHEDULE_UNUSED: 'används inte i manuellt läge', // draft, please review
-  SYS_SCHEDULE_LOAD: 'Tryck för att ladda', // draft, please review
-  SYS_SCHEDULE_HINT: 'Tryck på en dag för att visa eller ändra bryttider.', // draft, please review
-  SYS_SCHEDULE_INVALID: 'Kontrollera tider: unika 15-minuterssteg.', // draft, please review
-  SYS_DAY_MO: 'mån', // draft, please review
-  SYS_DAY_TU: 'tis', // draft, please review
-  SYS_DAY_WE: 'ons', // draft, please review
-  SYS_DAY_TH: 'tor', // draft, please review
-  SYS_DAY_FR: 'fre', // draft, please review
-  SYS_DAY_SA: 'lör', // draft, please review
-  SYS_DAY_SU: 'sön', // draft, please review
-  SYS_OVERRIDE_UNTIL: 'Inställt på {temp}° till {time}', // draft, please review
-  SYS_OVERRIDE_NEXT: 'Inställt på {temp}° till nästa kopplingspunkt', // draft, please review
-  SYS_OVERRIDE_STOP: 'Stopp', // draft, please review
-  SYS_SEC_MODE: 'Drift', // draft, please review
-  SYS_SEC_TEMPS: 'Temperaturer', // draft, please review
-  SYS_SEC_STATUS: 'Status', // draft, please review
-  SYS_SEC_ADVANCED: 'Värmekurva och installation', // draft, please review
-  SYS_SEC_MEASURE: 'Mätvärden', // draft, please review
-  SYS_SEC_OTHER: 'Övriga värden', // draft, please review
+    'Historiken startar när klockan är inställd och de första energimätarna har rapporterats.', 
+  SYS_ENERGY_COP_WEEK: '7-dagars COP {0}', 
+  SYS_ENERGY_COP_RANGE: 'Period-COP {0}', 
+  SYS_ENERGY_PER_HDD: '{0} kWh per graddag', 
+  SYS_ENERGY_HDD_HINT: 'Värmeenergi delad med graddagar (15,5 °C minus dygnsmedel ute). Lägre är bättre; jämför veckor eller vintrar.', 
+  SYS_STARTS: 'Starter och drifttid', 
+  SYS_STARTS_BURNER: 'Brännare', 
+  SYS_STARTS_TODAY: '{0} starter i dag', 
+  SYS_STARTS_WEEK: '7 dagar: {0} starter, snittdrifttid {1} min', 
+  SYS_STARTS_RANGE: '{0} starter, snittdrifttid {1} min', 
+  SYS_STARTS_WEEK_COUNT: '7 dagar: {0} starter', 
+  SYS_STARTS_RANGE_COUNT: '{0} starter', 
+  SYS_STARTS_EMPTY: 'Historiken börjar när klockan är ställd och de första startmätarna rapporteras.', 
+  SYS_STARTS_BAR: '{0}: {1} starter', 
+  SYS_STARTS_AVG: 'Snittdrifttid {0} min', 
+  SYS_STARTS_SHORT: 'Nedre raden: snittdrifttid i minuter. Orange betyder under {0} min (korta cykler).', 
+  SYS_STARTS_LIMIT_HELP: 'Kortet Starter och drifttid: en stapel blir orange när snittdrifttiden är kortare (korta cykler)', 
+  SYS_CURVE: 'Värmekurva', 
+  SYS_CURVE_NOW: '{flow} framledning vid {outdoor} ute', 
+  SYS_CURVE_ESTIMATE: 'Uppskattad från kretsens inställningar; termostatens egen kurva kan avvika något. Punkten är framledningstemperaturen den begär nu.', 
+  SYS_CURVE_LINE: 'Från kretsens inställningar: en rät linje från baspunkten till dimensioneringspunkten. Punkten är framledningstemperaturen termostaten begär nu.', 
+  SYS_CURVE_DIFF: 'Termostaten begär {0} jämfört med kurvan, t.ex. på grund av rumspåverkan eller en tillfällig ändring.', 
+  SYS_ENERGY_EER_WEEK: '7-dagars EER {0}', 
+  SYS_ENERGY_EER_RANGE: 'Period-EER {0}', 
+  SYS_HP_OVERVIEW: 'Värmepump', 
+  SYS_HP_MODE_HEAT: 'Värmer vid behov', 
+  SYS_HP_MODE_IDLE: 'Standby', 
+  SYS_HP_ACTIVE: 'Aktiv', 
+  SYS_HP_OFF: 'Av', 
+  SYS_HP_DEFROST: 'Avfrostning', 
+  SYS_HP_UTILITY_BLOCK: 'Elnätsblockering', 
+  SYS_HP_BLOCKED: 'Blockerad', 
+  SYS_SCHED_MODE_ECO: 'Eco', 
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', 
+  SYS_SCHED_MODE_COMFORT: 'Komfort', 
+  SYS_SCHEDULE: 'Tidsprogram', 
+  SYS_SCHEDULE_UNUSED: 'används inte i manuellt läge', 
+  SYS_SCHEDULE_LOAD: 'Tryck för att ladda', 
+  SYS_SCHEDULE_HINT: 'Tryck på en dag för att visa eller ändra bryttider.', 
+  SYS_SCHEDULE_INVALID: 'Kontrollera tider: unika 15-minuterssteg.', 
+  SYS_DAY_MO: 'mån', 
+  SYS_DAY_TU: 'tis', 
+  SYS_DAY_WE: 'ons', 
+  SYS_DAY_TH: 'tor', 
+  SYS_DAY_FR: 'fre', 
+  SYS_DAY_SA: 'lör', 
+  SYS_DAY_SU: 'sön', 
+  SYS_OVERRIDE_UNTIL: 'Inställt på {temp}° till {time}', 
+  SYS_OVERRIDE_NEXT: 'Inställt på {temp}° till nästa kopplingspunkt', 
+  SYS_OVERRIDE_STOP: 'Stopp', 
+  SYS_SEC_MODE: 'Drift', 
+  SYS_SEC_TEMPS: 'Temperaturer', 
+  SYS_SEC_STATUS: 'Status', 
+  SYS_SEC_ADVANCED: 'Värmekurva och installation', 
+  SYS_SEC_MEASURE: 'Mätvärden', 
+  SYS_SEC_OTHER: 'Övriga värden', 
   SYS_LEVEL_NORMAL: 'Väsentligt',
-  SYS_NO_RESULTS: 'Inget hittades. Prova alla värden eller ett annat sökord.', // draft, please review
-  SYS_SEARCH_PLACES: 'Sidor och moduler', // draft, please review
+  SYS_NO_RESULTS: 'Inget hittades. Prova alla värden eller ett annat sökord.', 
+  SYS_SEARCH_PLACES: 'Sidor och moduler', 
   SYS_NOTHING_HERE: 'Inget att visa här på nivån Väsentligt.',
   SYS_HIDDEN: '{num} dolda',
-  SYS_SEARCH_RESULTS: 'Sökresultat', // draft, please review
-  SYS_CHANGED_WAS: 'ändrat (var: {0})', // draft, please review
-  SYS_NO_DEVICES: 'Inga enheter hittades ännu.', // draft, please review
-  SYS_ROOM_TEMP: 'Rumstemperatur', // draft, please review
-  SYS_WISH: 'Önskad', // draft, please review
-  SYS_CURRENT: 'Aktuell temperatur', // draft, please review
-  SYS_OUTDOOR: 'Utetemperatur', // draft, please review
-  SYS_OUTDOOR_TODAY: 'Idag {min}° – {max}°', // draft, please review
-  SYS_HUMIDITY: 'Luftfuktighet', // draft, please review
-  SYS_NO_ACTIVE_FAULTS: 'Inga aktiva fel', // draft, please review
-  SYS_FAULT_RESET: 'Återställ fel', // draft, please review
+  SYS_SEARCH_RESULTS: 'Sökresultat', 
+  SYS_CHANGED_WAS: 'ändrat (var: {0})', 
+  SYS_NO_DEVICES: 'Inga enheter hittades ännu.', 
+  SYS_ROOM_TEMP: 'Rumstemperatur', 
+  SYS_WISH: 'Önskad', 
+  SYS_CURRENT: 'Aktuell temperatur', 
+  SYS_OUTDOOR: 'Utetemperatur', 
+  SYS_OUTDOOR_TODAY: 'Idag {min}° – {max}°', 
+  SYS_HUMIDITY: 'Luftfuktighet', 
+  SYS_NO_ACTIVE_FAULTS: 'Inga aktiva fel', 
+  SYS_FAULT_RESET: 'Återställ fel', 
   SYS_FAULT_RESET_SENT:
-    'Återställning skickad. Om orsaken finns kvar kommer felet tillbaka.', // draft, please review
-  SYS_ACTIVE_FAULT: 'Aktivt fel: {code}', // draft, please review
-  SYS_AWAY: 'Borta och helgdagar', // draft, please review
-  SYS_AWAY_SET: 'Jag är borta', // draft, please review
-  SYS_AWAY_BACK: 'Jag är tillbaka', // draft, please review
-  SYS_AWAY_ACTIVE: 'Bortaläge är på', // draft, please review
-  SYS_AWAY_PLANNED: 'Semesterdatum är satta', // draft, please review
-  SYS_AWAY_NONE: 'Inga borta- eller helgdatum', // draft, please review
-  SYS_AWAY_EMPTY: 'Inte satt', // draft, please review
-  SYS_AWAY_FROM: 'Från', // draft, please review
-  SYS_AWAY_TO: 'Till', // draft, please review
-  SYS_AWAY_CLEAR: 'Rensa', // draft, please review
+    'Återställning skickad. Om orsaken finns kvar kommer felet tillbaka.', 
+  SYS_ACTIVE_FAULT: 'Aktivt fel: {code}', 
+  SYS_AWAY: 'Borta och helgdagar', 
+  SYS_AWAY_SET: 'Jag är borta', 
+  SYS_AWAY_BACK: 'Jag är tillbaka', 
+  SYS_AWAY_ACTIVE: 'Bortaläge är på', 
+  SYS_AWAY_PLANNED: 'Semesterdatum är satta', 
+  SYS_AWAY_NONE: 'Inga borta- eller helgdatum', 
+  SYS_AWAY_EMPTY: 'Inte satt', 
+  SYS_AWAY_FROM: 'Från', 
+  SYS_AWAY_TO: 'Till', 
+  SYS_AWAY_CLEAR: 'Rensa', 
   SYS_AWAY_HINT:
-    'Välj start- och slutdatum. Termostaten sparar dem som en semesterperiod.', // draft, please review
-  SYS_AWAY_DATE_ORDER: 'Slutdatum måste vara samma dag som startdatum eller senare.', // draft, please review
-  SYS_VACATION: 'Semester', // draft, please review
-  SYS_VACATION_N: 'Semester {0}', // draft, please review
-  SYS_HOLIDAY: 'Helgdag', // draft, please review
-  SYS_FLOW: 'Framledning', // draft, please review
-  SYS_RETURN: 'Retur', // draft, please review
-  SYS_PRESSURE: 'Systemtryck', // draft, please review
-  SYS_POWER: 'Effekt', // draft, please review
-  SYS_BURNER_ON: 'Brännaren går', // draft, please review
-  SYS_BURNER_OFF: 'Brännaren av', // draft, please review
-  SYS_DHW_HEATING: 'Värms upp', // draft, please review
-  SYS_READY: 'Redo', // draft, please review
-  SYS_ONE_TIME: 'Engångsladdning', // draft, please review
-  SYS_DHW_CHARGING: 'Laddar…', // draft, please review
-  SYS_NOTES: 'Anmärkningar', // draft, please review
-  SYS_NOTES_SUB: 'Fel och underhåll', // draft, please review
-  SYS_LAST_FAULT: 'Senaste fel', // draft, please review
-  SYS_MAINT_MSG: 'Underhållsmeddelande', // draft, please review
-  SYS_NEXT_MAINT: 'Nästa underhåll', // draft, please review
-  SYS_FAULT_LAST: 'Senaste fel / meddelande', // draft, please review
-  SYS_FAULT_CTRL: 'Senaste regulatorfel', // draft, please review
-  SYS_FAULT_SERVICE: 'Servicekod', // draft, please review
-  SYS_FAULT_CAUSE: 'Möjlig orsak', // draft, please review
-  SYS_FAULT_FIX: 'Åtgärd', // draft, please review
-  SYS_FAULT_CLASS: 'Felklass', // draft, please review
-  SYS_FAULT_ADD: 'Tilläggskod {0}', // draft, please review
-  SYS_FAULT_UNKNOWN: 'Finns inte i databasen', // draft, please review
-  SYS_FAULT_SCOPE: 'Endast för: {0}', // draft, please review
-  SYS_FAULT_MACHINE: 'Maskinöversatt, inte kontrollerad.', // draft, please review
-  SYS_FAULT_FALLBACK: 'Inte översatt ännu: det här är texten på originalspråket.', // draft, please review
-  SYS_FAULT_RAW_ONLY: 'Ingen förklaring finns för den här enheten.', // draft, please review
-  SYS_FAULT_SEARCH: 'Slå upp felkod', // draft, please review
+    'Välj start- och slutdatum. Termostaten sparar dem som en semesterperiod.', 
+  SYS_AWAY_DATE_ORDER: 'Slutdatum måste vara samma dag som startdatum eller senare.', 
+  SYS_VACATION: 'Semester', 
+  SYS_VACATION_N: 'Semester {0}', 
+  SYS_HOLIDAY: 'Helgdag', 
+  SYS_FLOW: 'Framledning', 
+  SYS_RETURN: 'Retur', 
+  SYS_PRESSURE: 'Systemtryck', 
+  SYS_POWER: 'Effekt', 
+  SYS_BURNER_ON: 'Brännaren går', 
+  SYS_BURNER_OFF: 'Brännaren av', 
+  SYS_DHW_HEATING: 'Värms upp', 
+  SYS_READY: 'Redo', 
+  SYS_ONE_TIME: 'Engångsladdning', 
+  SYS_DHW_CHARGING: 'Laddar…', 
+  SYS_NOTES: 'Anmärkningar', 
+  SYS_NOTES_SUB: 'Fel och underhåll', 
+  SYS_LAST_FAULT: 'Senaste fel', 
+  SYS_MAINT_MSG: 'Underhållsmeddelande', 
+  SYS_NEXT_MAINT: 'Nästa underhåll', 
+  SYS_FAULT_LAST: 'Senaste fel / meddelande', 
+  SYS_FAULT_CTRL: 'Senaste regulatorfel', 
+  SYS_FAULT_SERVICE: 'Servicekod', 
+  SYS_FAULT_CAUSE: 'Möjlig orsak', 
+  SYS_FAULT_FIX: 'Åtgärd', 
+  SYS_FAULT_CLASS: 'Felklass', 
+  SYS_FAULT_ADD: 'Tilläggskod {0}', 
+  SYS_FAULT_UNKNOWN: 'Finns inte i databasen', 
+  SYS_FAULT_SCOPE: 'Endast för: {0}', 
+  SYS_FAULT_MACHINE: 'Maskinöversatt, inte kontrollerad.', 
+  SYS_FAULT_FALLBACK: 'Inte översatt ännu: det här är texten på originalspråket.', 
+  SYS_FAULT_RAW_ONLY: 'Ingen förklaring finns för den här enheten.', 
+  SYS_FAULT_SEARCH: 'Slå upp felkod', 
   SYS_FAULT_SEARCH_HINT:
-    'Ange koden och tilläggskoden från displayen, t.ex. H08, 6A 227 eller 1018.', // draft, please review
-  SYS_FAULT_SOURCE: '{0} · {1} · version {2} · {3} poster', // draft, please review
+    'Ange koden och tilläggskoden från displayen, t.ex. H08, 6A 227 eller 1018.', 
+  SYS_FAULT_SOURCE: '{0} · {1} · version {2} · {3} poster', 
   SYS_FAULT_PACK_MISSING:
-    'Inga förklaringar installerade för {0}-felkoder. Installera paketet på sidan Ladda ner/Ladda upp; det lagras på gatewayen och finns i alla webbläsare.', // draft, please review
-  SYS_FAULT_PACK_SHORT: 'Förklaring inte installerad', // draft, please review
-  SYS_FAULT_PACK_REMOVE: 'Ta bort', // draft, please review
-  SYS_FAULT_PACK_ERROR: 'Nedladdningen misslyckades: {0}', // draft, please review
+    'Inga förklaringar installerade för {0}-felkoder. Installera paketet på sidan Ladda ner/Ladda upp; det lagras på gatewayen och finns i alla webbläsare.', 
+  SYS_FAULT_PACK_SHORT: 'Förklaring inte installerad', 
+  SYS_FAULT_PACK_REMOVE: 'Ta bort', 
+  SYS_FAULT_PACK_ERROR: 'Nedladdningen misslyckades: {0}', 
   SYS_FAULT_PACK_DISCLAIMER:
-    'Förklaringarna kommer från paketet och lämnas utan garanti för att de är korrekta eller fullständiga. Användning sker på egen risk; följ produktens dokumentation.', // draft, please review
+    'Förklaringarna kommer från paketet och lämnas utan garanti för att de är korrekta eller fullständiga. Användning sker på egen risk; följ produktens dokumentation.', 
   SYS_FAULT_PACK_HELP:
-    'Ladda ner paketet för din tillverkare och ditt språk och installera det sedan på sidan Ladda ner/Ladda upp.', // draft, please review
-  SYS_FAULT_PACK_DOWNLOAD: 'Lista över paket', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Gå till Ladda ner/Ladda upp', // draft, please review
-  SYS_FAULT_PACK_INSTALLED: 'Felkodspaket installerat.', // draft, please review
+    'Ladda ner paketet för din tillverkare och ditt språk och installera det sedan på sidan Ladda ner/Ladda upp.', 
+  SYS_FAULT_PACK_DOWNLOAD: 'Lista över paket', 
+  SYS_FAULT_PACK_FILE: 'Gå till Ladda ner/Ladda upp', 
+  SYS_FAULT_PACK_INSTALLED: 'Felkodspaket installerat.', 
   SYS_FAULT_PACK_UPLOAD_HINT:
-    'Förklaringar till en tillverkares felkoder: vad en kod betyder, möjlig orsak och vad som ska göras. Ett paket (.json) lagras på gatewayen utan omstart.', // draft, please review
+    'Förklaringar till en tillverkares felkoder: vad en kod betyder, möjlig orsak och vad som ska göras. Ett paket (.json) lagras på gatewayen utan omstart.', 
   SYS_FAULT_PACK_UPLOAD_TEXT:
-    'Klicka för att välja eller släpp ett felkodspaket (.json) här', // draft, please review
+    'Klicka för att välja eller släpp ett felkodspaket (.json) här', 
   SYS_FAULT_PACK_NO_DEVICE:
-    'Det här systemet har ingen {0}-enhet, så paketet installerades inte. Ett paket används bara för enheter av sitt märke.', // draft, please review
+    'Det här systemet har ingen {0}-enhet, så paketet installerades inte. Ett paket används bara för enheter av sitt märke.', 
   SYS_FAULT_PACK_NO_BRAND:
-    'Paketet installerades inte: enheter utan märke (till exempel {0}) kan inte använda det. Ange märket under Anpassningar (välj enheten, sedan Byt namn) och installera paketet igen.', // draft, please review
+    'Paketet installerades inte: enheter utan märke (till exempel {0}) kan inte använda det. Ange märket under Anpassningar (välj enheten, sedan Byt namn) och installera paketet igen.', 
   SYS_FAULT_NO_BRAND:
-    'Den här enheten anger inget märke, så dess felkoder kan inte förklaras. Ange märket under Anpassningar: välj enheten, sedan Byt namn.', // draft, please review
-  SYS_FAULT_SET_BRAND: 'Öppna Anpassningar', // draft, please review
-  CZ_NO_BRAND: 'inget märke', // draft, please review
-  SYS_FAULT_PACK_TITLE: 'Felkodspaket', // draft, please review
+    'Den här enheten anger inget märke, så dess felkoder kan inte förklaras. Ange märket under Anpassningar: välj enheten, sedan Byt namn.', 
+  SYS_FAULT_SET_BRAND: 'Öppna Anpassningar', 
+  CZ_NO_BRAND: 'inget märke', 
+  SYS_FAULT_PACK_TITLE: 'Felkodspaket', 
   SYS_FAULT_PACK_UNSUPPORTED:
-    'Den här gatewayen kan inte spara felkodspaket. Den behöver nyare firmware och minst 16 MB flash.', // draft, please review
-  SYS_FAULT_NONE: 'Inget lagrat fel.', // draft, please review
-  SYS_FAULT_UNTIL_NOW: 'tills nu', // draft, please review
-  SYS_SEV_INFO: 'Driftmeddelande', // draft, please review
-  SYS_SEV_SERVICE: 'Service / underhåll', // draft, please review
-  SYS_SEV_WARN: 'Fel (begränsad drift)', // draft, please review
-  SYS_SEV_ERROR: 'Allvarligt fel', // draft, please review
-  SYS_SEV_UNKNOWN: 'Okänd', // draft, please review
-  SYS_MAINTENANCE: 'Underhåll', // draft, please review
+    'Den här gatewayen kan inte spara felkodspaket. Den behöver nyare firmware och minst 16 MB flash.', 
+  SYS_FAULT_NONE: 'Inget lagrat fel.', 
+  SYS_FAULT_UNTIL_NOW: 'tills nu', 
+  SYS_SEV_INFO: 'Driftmeddelande', 
+  SYS_SEV_SERVICE: 'Service / underhåll', 
+  SYS_SEV_WARN: 'Fel (begränsad drift)', 
+  SYS_SEV_ERROR: 'Allvarligt fel', 
+  SYS_SEV_UNKNOWN: 'Okänd', 
+  SYS_MAINTENANCE: 'Underhåll', 
   REQUIRES_HARDWARE: '{0} är obligatoriskt',
   UPLOAD_FIRMWARE: 'Ladda upp',
   GPIO_RX: 'Rx',

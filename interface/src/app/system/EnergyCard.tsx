@@ -201,6 +201,9 @@ const shortYmd = (
 /** More bars than this get the short axis labels. */
 const MAX_LONG_LABELS = 6;
 
+/** More bars than this show the COP under every second bar only. */
+const MAX_COP_LABELS = 9;
+
 /** Fewer bars than this keep the width of this many, so a single bar doesn't fill the card. */
 const MIN_COLS = 7;
 
@@ -607,6 +610,7 @@ const HistoryChart = ({
   const colW = `${(barW / (width - x0)) * 100}%`;
   const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
   const compact = bars.length > MAX_LONG_LABELS;
+  const thinCops = n > MAX_COP_LABELS;
 
   return (
     <div className="sys-energy-hist-chart" role="img" aria-hidden>
@@ -696,13 +700,16 @@ const HistoryChart = ({
       </div>
       {showCops && (
         <div className="sys-energy-hist-cops" style={rowPad}>
-          {bars.map((b) => (
+          {bars.map((b, i) => (
             <span
               key={b.key}
               style={{ flex: `0 1 ${colW}` }}
               title={b.cop !== undefined ? `${metric} ${fmtCop(b.cop, locale)}` : ''}
             >
-              {b.cop !== undefined ? fmtCop(b.cop, locale) : ''}
+              {/* too narrow for "3.2" under every bar: every second one, counted from the latest */}
+              {b.cop !== undefined && (!thinCops || (n - 1 - i) % 2 === 0)
+                ? fmtCop(b.cop, locale)
+                : ''}
             </span>
           ))}
         </div>

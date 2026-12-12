@@ -33,6 +33,8 @@ interface ControlProps {
   onRun: () => void;
   // tile: a tile of the Home page, full width and without the slider
   variant?: 'row' | 'tile';
+  // what screen readers call the value, when the label alone is ambiguous (e.g. the target of which circuit)
+  name?: string | undefined;
 }
 
 // the control that fits the kind of value: read-only text, command button, choice,
@@ -42,14 +44,15 @@ export const ValueControl = ({
   value,
   onChange,
   onRun,
-  variant = 'row'
+  variant = 'row',
+  name
 }: ControlProps) => {
   const { me } = useContext(AuthenticatedContext);
   const { LL } = useI18nContext();
   const format = useFormat();
   const { dv } = item;
   const tile = variant === 'tile';
-  const label = capLabel(item);
+  const label = name ?? capLabel(item);
 
   if (!dv.c || !me.admin) {
     const text = capValue(format(value ?? dv.v, dv.u));
@@ -67,6 +70,26 @@ export const ValueControl = ({
   if (dv.l && dv.l.length > 0) {
     const current = str(value);
     const options = dv.l.map((o) => ({ value: o, label: capValue(o) }));
+    // a command such as reset on a tile: one button per action, the dash (does nothing) left out
+    if (tile && (dv.v === undefined || dv.v === '')) {
+      return (
+        <span className="sys-cmd-btns">
+          {options
+            .filter((o) => o.value !== '' && o.value !== '-')
+            .map((o) => (
+              <Button
+                key={o.value}
+                size="sm"
+                color={o.value === current ? 'primary' : 'neutral'}
+                aria-pressed={o.value === current}
+                onClick={() => onChange(o.value)}
+              >
+                {o.label}
+              </Button>
+            ))}
+        </span>
+      );
+    }
     if (dv.l.length <= 3 || (tile && dv.l.length <= 6)) {
       return (
         <Segmented
@@ -111,7 +134,7 @@ export const ValueControl = ({
         <span className="sys-step">
           <button
             type="button"
-            aria-label="−"
+            aria-label={LL.SYS_STEP_DOWN(label)}
             onClick={() => set(value - range.step)}
           >
             −
@@ -119,7 +142,7 @@ export const ValueControl = ({
           <span>{format(value, dv.u)}</span>
           <button
             type="button"
-            aria-label="+"
+            aria-label={LL.SYS_STEP_UP(label)}
             onClick={() => set(value + range.step)}
           >
             +

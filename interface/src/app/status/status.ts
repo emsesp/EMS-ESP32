@@ -206,6 +206,7 @@ export const formatResetReason = (reason: string, LL: LL): string => {
 // avatar colours of the status tiles, by state
 export const STATE_COLORS: Record<StatusState, string> = {
   ok: '#43a047',
+  on: '#f4511e',
   warn: '#ef6c00',
   err: '#c62828',
   off: '#616161'

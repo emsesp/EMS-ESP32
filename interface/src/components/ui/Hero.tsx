@@ -6,7 +6,8 @@ import './Section.css';
 import { cx } from './cx';
 import type { IconName } from './icons';
 
-export type StatusState = 'ok' | 'warn' | 'err' | 'off';
+// on: running (burner, pump), not a problem
+export type StatusState = 'ok' | 'on' | 'warn' | 'err' | 'off';
 
 export interface HeroProps {
   state: StatusState;

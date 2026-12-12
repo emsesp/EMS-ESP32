@@ -16,6 +16,9 @@
 .dot.err {
   background: var(--error);
 }
+.dot.on {
+  background: var(--active);
+}
 .dot.off {
   background: var(--off);
 }

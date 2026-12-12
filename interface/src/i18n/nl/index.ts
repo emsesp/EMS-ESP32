@@ -141,8 +141,8 @@ const nl: Translation = {
   LOG_HEX: 'Log EMS-telegrammen in hexadecimaal', // DeepL
   ENABLE_SYSLOG: 'Syslog inschakelen', // DeepL
   LOG_LEVEL: 'Logboekniveau', // DeepL
-  LOG_RECORD_LEVEL: 'Opnameniveau', // draft, please review
-  LOG_SHOW_LEVEL: 'Weergaveniveau', // draft, please review
+  LOG_RECORD_LEVEL: 'Opnameniveau', 
+  LOG_SHOW_LEVEL: 'Weergaveniveau', 
   MARK_INTERVAL: 'Markeer interval', // DeepL
   SECONDS: 'seconden',
   MINUTES: 'minuten',
@@ -363,7 +363,7 @@ const nl: Translation = {
   V_FINGERPRINT: 'Moet een SHA-1-vingerafdruk zijn (40 hexadecimale cijfers)',
   V_EXAMPLE: 'Moet er zo uitzien: {example}', // DeepL
   V_NOT_DEFAULT: 'Kies een ander wachtwoord',
-  V_NO_JSON: 'Webverzoeken zijn hier niet toegestaan', // draft, please review
+  V_NO_JSON: 'Webverzoeken zijn hier niet toegestaan', 
   ZERO_DISABLES: '0 schakelt het uit',
   MINUS_ONE_DISABLES: '-1 schakelt het uit',
   LED_TYPE: 'Type LED', // DeepL
@@ -901,249 +901,254 @@ const nl: Translation = {
   INSTALL_FIRMWARE: 'Firmware Installeren ({channel})',
   PARTITION: 'Sectie', // DeepL
   PULSE: 'Pulse', // DeepL
-  SYS_HOME: 'Thuis', // draft, please review
+  SYS_HOME: 'Thuis', 
   SYS_HOME_HELP:
-    'Een snel overzicht - sleep kaarttitels om te herschikken. Al het andere vind je in het menu.', // draft, please review
-  SYS_DASHBOARD_DRAG: 'Slepen om te ordenen', // draft, please review
-  SYS_TILE_COLLAPSE: 'Inklappen', // draft, please review
-  SYS_TILE_EXPAND: 'Uitklappen', // draft, please review
-  SYS_CONFIRM_TITLE: 'Verwarmingsinstelling wijzigen?', // draft, please review
-  SYS_CONFIRM_TITLE_RESET: 'Reset versturen?', // draft, please review
-  SYS_CONFIRM_TEXT: 'Dit wordt direct naar uw verwarming gestuurd.', // draft, please review
-  SYS_CONFIRM_IRREVERSIBLE: 'Dit kan niet ongedaan worden gemaakt.', // draft, please review
-  SYS_CONFIRM_SETTING: 'Instelling', // draft, please review
-  SYS_CONFIRM_CHANGE: 'Wijziging', // draft, please review
-  SYS_CONFIRM_NO_ASK: 'Niet meer vragen in deze browser', // draft, please review
-  SYS_CONFIRM_SEND: 'Versturen', // draft, please review
+    'Een snel overzicht - sleep kaarttitels om te herschikken. Al het andere vind je in het menu.', 
+  SYS_DASHBOARD_DRAG: 'Slepen om te ordenen', 
+  SYS_TILE_COLLAPSE: 'Inklappen', 
+  SYS_TILE_EXPAND: 'Uitklappen', 
+  SYS_CONFIRM_TITLE: 'Verwarmingsinstelling wijzigen?', 
+  SYS_CONFIRM_TITLE_RESET: 'Reset versturen?', 
+  SYS_CONFIRM_TEXT: 'Dit wordt direct naar uw verwarming gestuurd.', 
+  SYS_CONFIRM_IRREVERSIBLE: 'Dit kan niet ongedaan worden gemaakt.', 
+  SYS_CONFIRM_SETTING: 'Instelling', 
+  SYS_CONFIRM_CHANGE: 'Wijziging', 
+  SYS_CONFIRM_NO_ASK: 'Niet meer vragen in deze browser', 
+  SYS_CONFIRM_SEND: 'Versturen', 
   SYS_CONFIRM_HELP:
-    'Knoppen op Home vragen eerst voordat ze uw verwarming wijzigen. Als u dat hebt uitgezet, zet het hier weer aan.', // draft, please review
-  SYS_CONFIRM_RESET: 'Weer vragen voor wijzigingen', // draft, please review
-  SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bewerken', // draft, please review
-  SYS_DASHBOARD_DONE_LAYOUT: 'Klaar', // draft, please review
+    'Knoppen op Home vragen eerst voordat ze uw verwarming wijzigen. Als u dat hebt uitgezet, zet het hier weer aan.', 
+  SYS_CONFIRM_RESET: 'Weer vragen voor wijzigingen', 
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Layout bewerken', 
+  SYS_DASHBOARD_DONE_LAYOUT: 'Klaar', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Tik op het Dashboard-startscherm op Layout bewerken en gebruik de pijlen om te ordenen (of sleep een titel op desktop). Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', // draft, please review
-  SYS_DASHBOARD_ORDER_RESET: 'Kaartvolgorde resetten', // draft, please review
-  SYS_DASHBOARD_HIDE_CARD: 'Kaart verbergen', // draft, please review
-  SYS_DASHBOARD_SHOW_CARD: 'Kaart tonen', // draft, please review
+    'Tik op het Dashboard-startscherm op Layout bewerken en gebruik de pijlen om te ordenen (of sleep een titel op desktop). Favorieten die je markeert verschijnen ook in hun kaart. Alleen in deze browser opgeslagen.', 
+  SYS_DASHBOARD_ORDER_RESET: 'Kaartvolgorde resetten', 
+  SYS_DASHBOARD_HIDE_CARD: 'Kaart verbergen', 
+  SYS_DASHBOARD_SHOW_CARD: 'Kaart tonen', 
+  SYS_OPEN_PAGE: '{0} openen', 
+  SYS_OPEN_PAGE_FROM: '{page} openen vanuit {card}', 
+  SYS_STEP_DOWN: '{0} verlagen', 
+  SYS_STEP_UP: '{0} verhogen', 
+  SYS_SCHEDULE_EDIT_DAY: '{day} bewerken, {circuit}', 
   SYS_SENSORS_HELP:
-    'De sensoren die op de gateway zijn aangesloten. Om ze te wijzigen, open Sensoren in het hoofdmenu.', // draft, please review
-  SYS_MENU: 'Systeemmenu', // draft, please review
-  SYS_MENU_HELP: 'Alle waarden van {name} in je installatie.', // draft, please review
-  SYS_SEARCH_HELP: 'Overeenkomende waarden van alle apparaten.', // draft, please review
+    'De sensoren die op de gateway zijn aangesloten. Om ze te wijzigen, open Sensoren in het hoofdmenu.', 
+  SYS_MENU: 'Systeemmenu', 
+  SYS_MENU_HELP: 'Alle waarden van {name} in je installatie.', 
+  SYS_SEARCH_HELP: 'Overeenkomende waarden van alle apparaten.', 
   SYS_FAV_HELP:
-    'Je belangrijkste apparaat-entiteiten. Met de ster bij een waarde pas je deze lijst aan.', // draft, please review
-  SYS_FAV_NONE: 'Nog geen favorieten. Markeer waarden met de ster.', // draft, please review
-  SYS_FAV_REMOVED: 'Verwijderd uit favorieten', // draft, please review
-  SYS_GROUP_HEATING: 'Verwarming', // draft, please review
-  SYS_GROUP_PLANT: 'Apparatuur', // draft, please review
-  SYS_GROUP_OVERVIEW: 'Overzicht', // draft, please review
-  SYS_LEVEL_MOVE_ALL: 'Alleen bij alle waarden tonen', // draft, please review
+    'Je belangrijkste apparaat-entiteiten. Met de ster bij een waarde pas je deze lijst aan.', 
+  SYS_FAV_NONE: 'Nog geen favorieten. Markeer waarden met de ster.', 
+  SYS_FAV_REMOVED: 'Verwijderd uit favorieten', 
+  SYS_GROUP_HEATING: 'Verwarming', 
+  SYS_GROUP_PLANT: 'Apparatuur', 
+  SYS_GROUP_OVERVIEW: 'Overzicht', 
+  SYS_LEVEL_MOVE_ALL: 'Alleen bij alle waarden tonen', 
   SYS_LEVEL_MOVE_NORMAL: 'Tonen in de essentiële weergave',
-  SYS_LEVEL_NOW_ALL: 'Wordt nu alleen bij alle waarden getoond', // draft, please review
+  SYS_LEVEL_NOW_ALL: 'Wordt nu alleen bij alle waarden getoond', 
   SYS_LEVEL_NOW_NORMAL: 'Wordt nu ook in de essentiële weergave getoond',
-  SYS_HC: 'Verwarmingskring {0}', // draft, please review
-  SYS_DHW: 'Warm water', // draft, please review
-  SYS_AHS: 'Bijverwarming', // draft, please review
-  SYS_HS: 'Warmtebron', // draft, please review
-  SYS_SRC: 'Bron', // draft, please review
-  SYS_OTHER_DEVICES: 'Overige apparaten', // draft, please review
-  SYS_SERVICE: 'Onderhoud & storingen', // draft, please review
-  SYS_ENERGY: 'Energie & looptijden', // draft, please review
-  SYS_ENERGY_USE: 'Energieverbruik', // draft, please review
-  SYS_ENERGY_TAB_TOTAL: 'Totaal', // draft, please review
-  SYS_ENERGY_TAB_HEATING: 'Verwarming', // draft, please review
-  SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
-  SYS_ENERGY_TAB_COOLING: 'Koelen', // draft, please review
-  SYS_ENERGY_DOWNLOAD: 'Geschiedenis downloaden (CSV)', // draft, please review
-  SYS_ENERGY_DOWNLOAD_EMPTY: 'Nog niets om te downloaden. De eerste dag wordt om middernacht opgeslagen.', // draft, please review
-  SYS_ENERGY_HIDE_DAY: 'Dag verbergen', // draft, please review
+  SYS_HC: 'Verwarmingskring {0}', 
+  SYS_DHW: 'Warm water', 
+  SYS_AHS: 'Bijverwarming', 
+  SYS_HS: 'Warmtebron', 
+  SYS_SRC: 'Bron', 
+  SYS_OTHER_DEVICES: 'Overige apparaten', 
+  SYS_SERVICE: 'Onderhoud & storingen', 
+  SYS_ENERGY: 'Energie & looptijden', 
+  SYS_ENERGY_USE: 'Energieverbruik', 
+  SYS_ENERGY_TAB_TOTAL: 'Totaal', 
+  SYS_ENERGY_TAB_HEATING: 'Verwarming', 
+  SYS_ENERGY_TAB_GAS: 'Gas', 
+  SYS_ENERGY_TAB_COOLING: 'Koelen', 
+  SYS_ENERGY_DOWNLOAD: 'Geschiedenis downloaden (CSV)', 
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Nog niets om te downloaden. De eerste dag wordt om middernacht opgeslagen.', 
+  SYS_ENERGY_HIDE_DAY: 'Dag verbergen', 
   SYS_ENERGY_HIDE_DAY_TEXT:
-    '{0} in de geschiedenis verbergen? Voor een piek door een gereset of gewijzigde teller. Tik nogmaals op de dag om hem weer te tonen.', // draft, please review
-  SYS_ENERGY_SHOW_DAY: 'Dag tonen', // draft, please review
-  SYS_ENERGY_SHOW_DAY_TEXT: '{0} weer in de geschiedenis tonen?', // draft, please review
-  SYS_ENERGY_DAY_HIDDEN: 'Verborgen', // draft, please review
-  SYS_ENERGY_DELETE: 'Energiegeschiedenis verwijderen', // draft, please review
+    '{0} in de geschiedenis verbergen? Voor een piek door een gereset of gewijzigde teller. Tik nogmaals op de dag om hem weer te tonen.', 
+  SYS_ENERGY_SHOW_DAY: 'Dag tonen', 
+  SYS_ENERGY_SHOW_DAY_TEXT: '{0} weer in de geschiedenis tonen?', 
+  SYS_ENERGY_DAY_HIDDEN: 'Verborgen', 
+  SYS_ENERGY_DELETE: 'Energiegeschiedenis verwijderen', 
   SYS_ENERGY_DELETE_TEXT:
-    'Hiermee worden {0} dagen en {1} maanden energiegeschiedenis van de gateway verwijderd. Dit kan niet ongedaan worden gemaakt. Download de waarden eerst als CSV-bestand als je ze voor je administratie wilt bewaren. Het kan niet terug worden geüpload.', // draft, please review
-  SYS_ENERGY_DELETED: 'Energiegeschiedenis verwijderd', // draft, please review
-  SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
-  SYS_ENERGY_BOOSTER: 'Bijverwarming', // draft, please review
-  SYS_ENERGY_ENV: 'Omgeving', // draft, please review
-  SYS_ENERGY_SOLAR: 'Solar', // draft, please review
-  SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Geleverde energie', // draft, please review
-  SYS_ENERGY_SUPPLIED_HEAT: 'Geleverde warmte', // draft, please review
-  SYS_ENERGY_SUPPLIED_COOL: 'Geleverde koeling', // draft, please review
-  SYS_ENERGY_DEFROST: 'Ontdooi-energie', // draft, please review
-  SYS_ENERGY_DEFROST_NOTE: 'De geleverde warmte is netto: de warmte die bij het ontdooien uit het verwarmingscircuit wordt gehaald, is al afgetrokken.', // draft, please review
+    'Hiermee worden {0} dagen en {1} maanden energiegeschiedenis van de gateway verwijderd. Dit kan niet ongedaan worden gemaakt. Download de waarden eerst als CSV-bestand als je ze voor je administratie wilt bewaren. Het kan niet terug worden geüpload.', 
+  SYS_ENERGY_DELETED: 'Energiegeschiedenis verwijderd', 
+  SYS_ENERGY_COMPRESSOR: 'Compressor', 
+  SYS_ENERGY_BOOSTER: 'Bijverwarming', 
+  SYS_ENERGY_ENV: 'Omgeving', 
+  SYS_ENERGY_SOLAR: 'Solar', 
+  SYS_ENERGY_COP: 'COP', 
+  SYS_ENERGY_EER: 'EER', 
+  SYS_ENERGY_SUPPLIED: 'Geleverde energie', 
+  SYS_ENERGY_SUPPLIED_HEAT: 'Geleverde warmte', 
+  SYS_ENERGY_SUPPLIED_COOL: 'Geleverde koeling', 
+  SYS_ENERGY_DEFROST: 'Ontdooi-energie', 
+  SYS_ENERGY_DEFROST_NOTE: 'De geleverde warmte is netto: de warmte die bij het ontdooien uit het verwarmingscircuit wordt gehaald, is al afgetrokken.', 
   SYS_ENERGY_CUMULATIVE:
-    'Waarden zijn cumulatief sinds indienststelling of een reset van de regelaar.', // draft, please review
-  SYS_ENERGY_HISTORY: 'Geschiedenis', // draft, please review
-  SYS_ENERGY_HISTORY_DAY: 'Dag', // draft, please review
-  SYS_ENERGY_HISTORY_MONTH: 'Maand', // draft, please review
-  SYS_ENERGY_HISTORY_YEAR: 'Jaar', // draft, please review
-  SYS_ENERGY_HISTORY_TODAY: 'Vandaag', // draft, please review
+    'Waarden zijn cumulatief sinds indienststelling of een reset van de regelaar.', 
+  SYS_ENERGY_HISTORY: 'Geschiedenis', 
+  SYS_ENERGY_HISTORY_DAY: 'Dag', 
+  SYS_ENERGY_HISTORY_MONTH: 'Maand', 
+  SYS_ENERGY_HISTORY_YEAR: 'Jaar', 
+  SYS_ENERGY_HISTORY_TODAY: 'Vandaag', 
   SYS_ENERGY_HISTORY_EMPTY:
-    'De geschiedenis begint zodra de klok is gezet en de eerste energietellers zijn gemeld.', // draft, please review
-  SYS_ENERGY_COP_WEEK: '7-dagen COP {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
-  SYS_ENERGY_PER_HDD: '{0} kWh per graaddag', // draft, please review
-  SYS_ENERGY_HDD_HINT: 'Verwarmingsenergie gedeeld door graaddagen (15,5 °C min het daggemiddelde buiten). Lager is beter; vergelijk weken of winters.', // draft, please review
-  SYS_STARTS: 'Starts & looptijd', // draft, please review
-  SYS_STARTS_BURNER: 'Brander', // draft, please review
-  SYS_STARTS_TODAY: '{0} starts vandaag', // draft, please review
-  SYS_STARTS_WEEK: '7 dagen: {0} starts, gemiddelde looptijd {1} min', // draft, please review
-  SYS_STARTS_RANGE: '{0} starts, gemiddelde looptijd {1} min', // draft, please review
-  SYS_STARTS_WEEK_COUNT: '7 dagen: {0} starts', // draft, please review
-  SYS_STARTS_RANGE_COUNT: '{0} starts', // draft, please review
-  SYS_STARTS_EMPTY: 'De geschiedenis begint zodra de klok is ingesteld en de eerste starttellers worden gemeld.', // draft, please review
-  SYS_STARTS_BAR: '{0}: {1} starts', // draft, please review
-  SYS_STARTS_AVG: 'Gemiddelde looptijd {0} min', // draft, please review
-  SYS_STARTS_SHORT: 'Onderste rij: gemiddelde looptijd in minuten. Oranje betekent korter dan {0} min (pendelen).', // draft, please review
-  SYS_STARTS_LIMIT_HELP: 'Kaart Starts & looptijd: een balk wordt oranje als de gemiddelde looptijd korter is (pendelen)', // draft, please review
-  SYS_CURVE: 'Stooklijn', // draft, please review
-  SYS_CURVE_NOW: '{flow} aanvoer bij {outdoor} buiten', // draft, please review
-  SYS_CURVE_ESTIMATE: 'Geschat uit de instellingen van de verwarmingskring; de eigen curve van de thermostaat kan iets afwijken. De stip is de aanvoertemperatuur die hij nu vraagt.', // draft, please review
-  SYS_CURVE_LINE: 'Uit de instellingen van de verwarmingskring: een rechte lijn van het voetpunt naar het ontwerppunt. De stip is de aanvoertemperatuur die de thermostaat nu vraagt.', // draft, please review
-  SYS_CURVE_DIFF: 'De thermostaat vraagt {0} ten opzichte van deze curve, bijvoorbeeld door ruimte-invloed of een tijdelijke wijziging.', // draft, please review
-  SYS_ENERGY_EER_WEEK: '7-dagen EER {0}', // draft, please review
-  SYS_ENERGY_EER_RANGE: 'Periode-EER {0}', // draft, please review
-  SYS_HP_OVERVIEW: 'Warmtepomp', // draft, please review
-  SYS_HP_MODE_HEAT: 'Verwarmt op aanvraag', // draft, please review
-  SYS_HP_MODE_IDLE: 'Stand-by', // draft, please review
-  SYS_HP_ACTIVE: 'Actief', // draft, please review
-  SYS_HP_OFF: 'Uit', // draft, please review
-  SYS_HP_DEFROST: 'Ontdooien', // draft, please review
-  SYS_HP_UTILITY_BLOCK: 'Nutsblokkade', // draft, please review
-  SYS_HP_BLOCKED: 'Geblokkeerd', // draft, please review
-  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
-  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
-  SYS_SCHED_MODE_COMFORT: 'Comfort', // draft, please review
-  SYS_SCHEDULE: 'Tijdprogramma', // draft, please review
-  SYS_SCHEDULE_UNUSED: 'niet actief in handbediening', // draft, please review
-  SYS_SCHEDULE_LOAD: 'Tik om te laden', // draft, please review
+    'De geschiedenis begint zodra de klok is gezet en de eerste energietellers zijn gemeld.', 
+  SYS_ENERGY_COP_WEEK: '7-dagen COP {0}', 
+  SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', 
+  SYS_ENERGY_PER_HDD: '{0} kWh per graaddag', 
+  SYS_ENERGY_HDD_HINT: 'Verwarmingsenergie gedeeld door graaddagen (15,5 °C min het daggemiddelde buiten). Lager is beter; vergelijk weken of winters.', 
+  SYS_STARTS: 'Starts & looptijd', 
+  SYS_STARTS_BURNER: 'Brander', 
+  SYS_STARTS_TODAY: '{0} starts vandaag', 
+  SYS_STARTS_WEEK: '7 dagen: {0} starts, gemiddelde looptijd {1} min', 
+  SYS_STARTS_RANGE: '{0} starts, gemiddelde looptijd {1} min', 
+  SYS_STARTS_WEEK_COUNT: '7 dagen: {0} starts', 
+  SYS_STARTS_RANGE_COUNT: '{0} starts', 
+  SYS_STARTS_EMPTY: 'De geschiedenis begint zodra de klok is ingesteld en de eerste starttellers worden gemeld.', 
+  SYS_STARTS_BAR: '{0}: {1} starts', 
+  SYS_STARTS_AVG: 'Gemiddelde looptijd {0} min', 
+  SYS_STARTS_SHORT: 'Onderste rij: gemiddelde looptijd in minuten. Oranje betekent korter dan {0} min (pendelen).', 
+  SYS_STARTS_LIMIT_HELP: 'Kaart Starts & looptijd: een balk wordt oranje als de gemiddelde looptijd korter is (pendelen)', 
+  SYS_CURVE: 'Stooklijn', 
+  SYS_CURVE_NOW: '{flow} aanvoer bij {outdoor} buiten', 
+  SYS_CURVE_ESTIMATE: 'Geschat uit de instellingen van de verwarmingskring; de eigen curve van de thermostaat kan iets afwijken. De stip is de aanvoertemperatuur die hij nu vraagt.', 
+  SYS_CURVE_LINE: 'Uit de instellingen van de verwarmingskring: een rechte lijn van het voetpunt naar het ontwerppunt. De stip is de aanvoertemperatuur die de thermostaat nu vraagt.', 
+  SYS_CURVE_DIFF: 'De thermostaat vraagt {0} ten opzichte van deze curve, bijvoorbeeld door ruimte-invloed of een tijdelijke wijziging.', 
+  SYS_ENERGY_EER_WEEK: '7-dagen EER {0}', 
+  SYS_ENERGY_EER_RANGE: 'Periode-EER {0}', 
+  SYS_HP_OVERVIEW: 'Warmtepomp', 
+  SYS_HP_MODE_HEAT: 'Verwarmt op aanvraag', 
+  SYS_HP_MODE_IDLE: 'Stand-by', 
+  SYS_HP_ACTIVE: 'Actief', 
+  SYS_HP_OFF: 'Uit', 
+  SYS_HP_DEFROST: 'Ontdooien', 
+  SYS_HP_UTILITY_BLOCK: 'Nutsblokkade', 
+  SYS_HP_BLOCKED: 'Geblokkeerd', 
+  SYS_SCHED_MODE_ECO: 'Eco', 
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', 
+  SYS_SCHED_MODE_COMFORT: 'Comfort', 
+  SYS_SCHEDULE: 'Tijdprogramma', 
+  SYS_SCHEDULE_UNUSED: 'niet actief in handbediening', 
+  SYS_SCHEDULE_LOAD: 'Tik om te laden', 
   SYS_SCHEDULE_HINT:
-    'Tik op een dag om de schakeltijden te bekijken of te wijzigen.', // draft, please review
-  SYS_SCHEDULE_INVALID: 'Controleer tijden: unieke stappen van 15 minuten.', // draft, please review
-  SYS_DAY_MO: 'ma', // draft, please review
-  SYS_DAY_TU: 'di', // draft, please review
-  SYS_DAY_WE: 'wo', // draft, please review
-  SYS_DAY_TH: 'do', // draft, please review
-  SYS_DAY_FR: 'vr', // draft, please review
-  SYS_DAY_SA: 'za', // draft, please review
-  SYS_DAY_SU: 'zo', // draft, please review
-  SYS_OVERRIDE_UNTIL: 'Gezet op {temp}° tot {time}', // draft, please review
-  SYS_OVERRIDE_NEXT: 'Gezet op {temp}° tot het volgende schakelpunt', // draft, please review
-  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
-  SYS_SEC_MODE: 'Bedrijf', // draft, please review
-  SYS_SEC_TEMPS: 'Temperaturen', // draft, please review
-  SYS_SEC_STATUS: 'Status', // draft, please review
-  SYS_SEC_ADVANCED: 'Stooklijn & installatie', // draft, please review
-  SYS_SEC_MEASURE: 'Meetwaarden', // draft, please review
-  SYS_SEC_OTHER: 'Overige waarden', // draft, please review
+    'Tik op een dag om de schakeltijden te bekijken of te wijzigen.', 
+  SYS_SCHEDULE_INVALID: 'Controleer tijden: unieke stappen van 15 minuten.', 
+  SYS_DAY_MO: 'ma', 
+  SYS_DAY_TU: 'di', 
+  SYS_DAY_WE: 'wo', 
+  SYS_DAY_TH: 'do', 
+  SYS_DAY_FR: 'vr', 
+  SYS_DAY_SA: 'za', 
+  SYS_DAY_SU: 'zo', 
+  SYS_OVERRIDE_UNTIL: 'Gezet op {temp}° tot {time}', 
+  SYS_OVERRIDE_NEXT: 'Gezet op {temp}° tot het volgende schakelpunt', 
+  SYS_OVERRIDE_STOP: 'Stop', 
+  SYS_SEC_MODE: 'Bedrijf', 
+  SYS_SEC_TEMPS: 'Temperaturen', 
+  SYS_SEC_STATUS: 'Status', 
+  SYS_SEC_ADVANCED: 'Stooklijn & installatie', 
+  SYS_SEC_MEASURE: 'Meetwaarden', 
+  SYS_SEC_OTHER: 'Overige waarden', 
   SYS_LEVEL_NORMAL: 'Essentieel',
-  SYS_NO_RESULTS: 'Niets gevonden. Probeer alle waarden of een andere term.', // draft, please review
-  SYS_SEARCH_PLACES: "Pagina's en modules", // draft, please review
+  SYS_NO_RESULTS: 'Niets gevonden. Probeer alle waarden of een andere term.', 
+  SYS_SEARCH_PLACES: "Pagina's en modules", 
   SYS_NOTHING_HERE: 'Op niveau Essentieel is hier niets te tonen.',
   SYS_HIDDEN: '{num} verborgen',
-  SYS_SEARCH_RESULTS: 'Zoekresultaten', // draft, please review
-  SYS_CHANGED_WAS: 'gewijzigd (was: {0})', // draft, please review
-  SYS_NO_DEVICES: 'Nog geen apparaten gevonden.', // draft, please review
-  SYS_ROOM_TEMP: 'Kamertemperatuur', // draft, please review
-  SYS_WISH: 'Gewenst', // draft, please review
-  SYS_CURRENT: 'Huidige temperatuur', // draft, please review
-  SYS_OUTDOOR: 'Buitentemperatuur', // draft, please review
-  SYS_OUTDOOR_TODAY: 'Vandaag {min}° – {max}°', // draft, please review
-  SYS_HUMIDITY: 'Luchtvochtigheid', // draft, please review
-  SYS_NO_ACTIVE_FAULTS: 'Geen actieve storingen', // draft, please review
-  SYS_FAULT_RESET: 'Storing resetten', // draft, please review
+  SYS_SEARCH_RESULTS: 'Zoekresultaten', 
+  SYS_CHANGED_WAS: 'gewijzigd (was: {0})', 
+  SYS_NO_DEVICES: 'Nog geen apparaten gevonden.', 
+  SYS_ROOM_TEMP: 'Kamertemperatuur', 
+  SYS_WISH: 'Gewenst', 
+  SYS_CURRENT: 'Huidige temperatuur', 
+  SYS_OUTDOOR: 'Buitentemperatuur', 
+  SYS_OUTDOOR_TODAY: 'Vandaag {min}° – {max}°', 
+  SYS_HUMIDITY: 'Luchtvochtigheid', 
+  SYS_NO_ACTIVE_FAULTS: 'Geen actieve storingen', 
+  SYS_FAULT_RESET: 'Storing resetten', 
   SYS_FAULT_RESET_SENT:
-    'Reset verstuurd. Als de oorzaak er nog is, komt de storing terug.', // draft, please review
-  SYS_ACTIVE_FAULT: 'Actieve storing: {code}', // draft, please review
-  SYS_AWAY: 'Afwezig & feestdagen', // draft, please review
-  SYS_AWAY_SET: 'Ik ben weg', // draft, please review
-  SYS_AWAY_BACK: 'Ik ben terug', // draft, please review
-  SYS_AWAY_ACTIVE: 'Afwezig-modus staat aan', // draft, please review
-  SYS_AWAY_PLANNED: 'Vakantiedata zijn ingesteld', // draft, please review
-  SYS_AWAY_NONE: 'Geen afwezig- of feestdagen', // draft, please review
-  SYS_AWAY_EMPTY: 'Niet ingesteld', // draft, please review
-  SYS_AWAY_FROM: 'Van', // draft, please review
-  SYS_AWAY_TO: 'Tot', // draft, please review
-  SYS_AWAY_CLEAR: 'Wissen', // draft, please review
+    'Reset verstuurd. Als de oorzaak er nog is, komt de storing terug.', 
+  SYS_ACTIVE_FAULT: 'Actieve storing: {code}', 
+  SYS_AWAY: 'Afwezig & feestdagen', 
+  SYS_AWAY_SET: 'Ik ben weg', 
+  SYS_AWAY_BACK: 'Ik ben terug', 
+  SYS_AWAY_ACTIVE: 'Afwezig-modus staat aan', 
+  SYS_AWAY_PLANNED: 'Vakantiedata zijn ingesteld', 
+  SYS_AWAY_NONE: 'Geen afwezig- of feestdagen', 
+  SYS_AWAY_EMPTY: 'Niet ingesteld', 
+  SYS_AWAY_FROM: 'Van', 
+  SYS_AWAY_TO: 'Tot', 
+  SYS_AWAY_CLEAR: 'Wissen', 
   SYS_AWAY_HINT:
-    'Kies een begin- en einddatum. De thermostaat bewaart ze als vakantieperiode.', // draft, please review
-  SYS_AWAY_DATE_ORDER: 'De einddatum moet op of na de startdatum liggen.', // draft, please review
-  SYS_VACATION: 'Vakantie', // draft, please review
-  SYS_VACATION_N: 'Vakantie {0}', // draft, please review
-  SYS_HOLIDAY: 'Feestdag', // draft, please review
-  SYS_FLOW: 'Aanvoer', // draft, please review
-  SYS_RETURN: 'Retour', // draft, please review
-  SYS_PRESSURE: 'Systeemdruk', // draft, please review
-  SYS_POWER: 'Vermogen', // draft, please review
-  SYS_BURNER_ON: 'Brander draait', // draft, please review
-  SYS_BURNER_OFF: 'Brander uit', // draft, please review
-  SYS_DHW_HEATING: 'Wordt opgewarmd', // draft, please review
-  SYS_READY: 'Gereed', // draft, please review
-  SYS_ONE_TIME: 'Eenmalig laden', // draft, please review
-  SYS_DHW_CHARGING: 'Bezig met laden…', // draft, please review
-  SYS_NOTES: 'Meldingen', // draft, please review
-  SYS_NOTES_SUB: 'Storingen en onderhoud', // draft, please review
-  SYS_LAST_FAULT: 'Laatste storing', // draft, please review
-  SYS_MAINT_MSG: 'Onderhoudsmelding', // draft, please review
-  SYS_NEXT_MAINT: 'Volgend onderhoud', // draft, please review
-  SYS_FAULT_LAST: 'Laatste storing / melding', // draft, please review
-  SYS_FAULT_CTRL: 'Laatste regelaarstoring', // draft, please review
-  SYS_FAULT_SERVICE: 'Servicecode', // draft, please review
-  SYS_FAULT_CAUSE: 'Mogelijke oorzaak', // draft, please review
-  SYS_FAULT_FIX: 'Maatregel', // draft, please review
-  SYS_FAULT_CLASS: 'Storingsklasse', // draft, please review
-  SYS_FAULT_ADD: 'Aanvullende code {0}', // draft, please review
-  SYS_FAULT_UNKNOWN: 'Niet in de database', // draft, please review
-  SYS_FAULT_SCOPE: 'Alleen voor: {0}', // draft, please review
-  SYS_FAULT_MACHINE: 'Machinaal vertaald, niet gecontroleerd.', // draft, please review
+    'Kies een begin- en einddatum. De thermostaat bewaart ze als vakantieperiode.', 
+  SYS_AWAY_DATE_ORDER: 'De einddatum moet op of na de startdatum liggen.', 
+  SYS_VACATION: 'Vakantie', 
+  SYS_VACATION_N: 'Vakantie {0}', 
+  SYS_HOLIDAY: 'Feestdag', 
+  SYS_FLOW: 'Aanvoer', 
+  SYS_RETURN: 'Retour', 
+  SYS_PRESSURE: 'Systeemdruk', 
+  SYS_POWER: 'Vermogen', 
+  SYS_BURNER_ON: 'Brander draait', 
+  SYS_BURNER_OFF: 'Brander uit', 
+  SYS_DHW_HEATING: 'Wordt opgewarmd', 
+  SYS_READY: 'Gereed', 
+  SYS_ONE_TIME: 'Eenmalig laden', 
+  SYS_DHW_CHARGING: 'Bezig met laden…', 
+  SYS_NOTES: 'Meldingen', 
+  SYS_NOTES_SUB: 'Storingen en onderhoud', 
+  SYS_LAST_FAULT: 'Laatste storing', 
+  SYS_MAINT_MSG: 'Onderhoudsmelding', 
+  SYS_NEXT_MAINT: 'Volgend onderhoud', 
+  SYS_FAULT_LAST: 'Laatste storing / melding', 
+  SYS_FAULT_CTRL: 'Laatste regelaarstoring', 
+  SYS_FAULT_SERVICE: 'Servicecode', 
+  SYS_FAULT_CAUSE: 'Mogelijke oorzaak', 
+  SYS_FAULT_FIX: 'Maatregel', 
+  SYS_FAULT_CLASS: 'Storingsklasse', 
+  SYS_FAULT_ADD: 'Aanvullende code {0}', 
+  SYS_FAULT_UNKNOWN: 'Niet in de database', 
+  SYS_FAULT_SCOPE: 'Alleen voor: {0}', 
+  SYS_FAULT_MACHINE: 'Machinaal vertaald, niet gecontroleerd.', 
   SYS_FAULT_FALLBACK:
-    'Nog niet vertaald: dit is de tekst in de oorspronkelijke taal.', // draft, please review
-  SYS_FAULT_RAW_ONLY: 'Geen uitleg beschikbaar voor dit apparaat.', // draft, please review
-  SYS_FAULT_SEARCH: 'Storingscode opzoeken', // draft, please review
+    'Nog niet vertaald: dit is de tekst in de oorspronkelijke taal.', 
+  SYS_FAULT_RAW_ONLY: 'Geen uitleg beschikbaar voor dit apparaat.', 
+  SYS_FAULT_SEARCH: 'Storingscode opzoeken', 
   SYS_FAULT_SEARCH_HINT:
-    'Voer de code en aanvullende code van het display in, bijv. H08, 6A 227 of 1018.', // draft, please review
-  SYS_FAULT_SOURCE: '{0} · {1} · versie {2} · {3} items', // draft, please review
+    'Voer de code en aanvullende code van het display in, bijv. H08, 6A 227 of 1018.', 
+  SYS_FAULT_SOURCE: '{0} · {1} · versie {2} · {3} items', 
   SYS_FAULT_PACK_MISSING:
-    'Geen uitleg geïnstalleerd voor {0}-storingscodes. Installeer het pakket op de pagina Downloaden/Uploaden; het wordt op de gateway opgeslagen en is in elke browser beschikbaar.', // draft, please review
-  SYS_FAULT_PACK_SHORT: 'Uitleg niet geïnstalleerd', // draft, please review
-  SYS_FAULT_PACK_REMOVE: 'Verwijderen', // draft, please review
-  SYS_FAULT_PACK_ERROR: 'Downloaden mislukt: {0}', // draft, please review
+    'Geen uitleg geïnstalleerd voor {0}-storingscodes. Installeer het pakket op de pagina Downloaden/Uploaden; het wordt op de gateway opgeslagen en is in elke browser beschikbaar.', 
+  SYS_FAULT_PACK_SHORT: 'Uitleg niet geïnstalleerd', 
+  SYS_FAULT_PACK_REMOVE: 'Verwijderen', 
+  SYS_FAULT_PACK_ERROR: 'Downloaden mislukt: {0}', 
   SYS_FAULT_PACK_DISCLAIMER:
-    'De uitleg komt uit het pakket en wordt zonder enige garantie op juistheid of volledigheid geleverd. Gebruik is op eigen risico; volg de documentatie van je product.', // draft, please review
+    'De uitleg komt uit het pakket en wordt zonder enige garantie op juistheid of volledigheid geleverd. Gebruik is op eigen risico; volg de documentatie van je product.', 
   SYS_FAULT_PACK_HELP:
-    'Download het pakket voor je fabrikant en taal en installeer het daarna op de pagina Downloaden/Uploaden.', // draft, please review
-  SYS_FAULT_PACK_DOWNLOAD: 'Lijst met pakketten', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Naar Downloaden/Uploaden', // draft, please review
-  SYS_FAULT_PACK_INSTALLED: 'Storingscodepakket geïnstalleerd.', // draft, please review
+    'Download het pakket voor je fabrikant en taal en installeer het daarna op de pagina Downloaden/Uploaden.', 
+  SYS_FAULT_PACK_DOWNLOAD: 'Lijst met pakketten', 
+  SYS_FAULT_PACK_FILE: 'Naar Downloaden/Uploaden', 
+  SYS_FAULT_PACK_INSTALLED: 'Storingscodepakket geïnstalleerd.', 
   SYS_FAULT_PACK_UPLOAD_HINT:
-    'Uitleg bij de storingscodes van een fabrikant: wat een code betekent, de mogelijke oorzaak en wat te doen. Een pakket (.json) wordt zonder herstart op de gateway opgeslagen.', // draft, please review
+    'Uitleg bij de storingscodes van een fabrikant: wat een code betekent, de mogelijke oorzaak en wat te doen. Een pakket (.json) wordt zonder herstart op de gateway opgeslagen.', 
   SYS_FAULT_PACK_UPLOAD_TEXT:
-    'Klik om te selecteren of sleep een storingscodepakket (.json) hierheen', // draft, please review
+    'Klik om te selecteren of sleep een storingscodepakket (.json) hierheen', 
   SYS_FAULT_PACK_NO_DEVICE:
-    'In dit systeem is geen {0}-apparaat, daarom is het pakket niet geïnstalleerd. Een pakket wordt alleen gebruikt voor apparaten van zijn merk.', // draft, please review
+    'In dit systeem is geen {0}-apparaat, daarom is het pakket niet geïnstalleerd. Een pakket wordt alleen gebruikt voor apparaten van zijn merk.', 
   SYS_FAULT_PACK_NO_BRAND:
-    'Het pakket is niet geïnstalleerd: apparaten zonder merk (bijvoorbeeld {0}) kunnen het niet gebruiken. Stel het merk in bij Aanpassingen (kies het apparaat, dan Hernoemen) en installeer het pakket opnieuw.', // draft, please review
+    'Het pakket is niet geïnstalleerd: apparaten zonder merk (bijvoorbeeld {0}) kunnen het niet gebruiken. Stel het merk in bij Aanpassingen (kies het apparaat, dan Hernoemen) en installeer het pakket opnieuw.', 
   SYS_FAULT_NO_BRAND:
-    'Dit apparaat meldt geen merk, daarom kunnen de foutcodes niet worden uitgelegd. Stel het merk in bij Aanpassingen: kies het apparaat, dan Hernoemen.', // draft, please review
-  SYS_FAULT_SET_BRAND: 'Aanpassingen openen', // draft, please review
-  CZ_NO_BRAND: 'geen merk', // draft, please review
-  SYS_FAULT_PACK_TITLE: 'Storingscodepakketten', // draft, please review
+    'Dit apparaat meldt geen merk, daarom kunnen de foutcodes niet worden uitgelegd. Stel het merk in bij Aanpassingen: kies het apparaat, dan Hernoemen.', 
+  SYS_FAULT_SET_BRAND: 'Aanpassingen openen', 
+  CZ_NO_BRAND: 'geen merk', 
+  SYS_FAULT_PACK_TITLE: 'Storingscodepakketten', 
   SYS_FAULT_PACK_UNSUPPORTED:
-    'Deze gateway kan geen storingscodepakketten opslaan. Er is nieuwere firmware en minstens 16 MB flash nodig.', // draft, please review
-  SYS_FAULT_NONE: 'Geen opgeslagen storing.', // draft, please review
-  SYS_FAULT_UNTIL_NOW: 'tot nu', // draft, please review
-  SYS_SEV_INFO: 'Bedrijfsmelding', // draft, please review
-  SYS_SEV_SERVICE: 'Service / onderhoud', // draft, please review
-  SYS_SEV_WARN: 'Storing (beperkt bedrijf)', // draft, please review
-  SYS_SEV_ERROR: 'Ernstige storing', // draft, please review
-  SYS_SEV_UNKNOWN: 'Onbekend', // draft, please review
-  SYS_MAINTENANCE: 'Onderhoud', // draft, please review
+    'Deze gateway kan geen storingscodepakketten opslaan. Er is nieuwere firmware en minstens 16 MB flash nodig.', 
+  SYS_FAULT_NONE: 'Geen opgeslagen storing.', 
+  SYS_FAULT_UNTIL_NOW: 'tot nu', 
+  SYS_SEV_INFO: 'Bedrijfsmelding', 
+  SYS_SEV_SERVICE: 'Service / onderhoud', 
+  SYS_SEV_WARN: 'Storing (beperkt bedrijf)', 
+  SYS_SEV_ERROR: 'Ernstige storing', 
+  SYS_SEV_UNKNOWN: 'Onbekend', 
+  SYS_MAINTENANCE: 'Onderhoud', 
   REQUIRES_HARDWARE: '{0} is verplicht',
   UPLOAD_FIRMWARE: 'Uploaden',
   GPIO_RX: 'Rx',

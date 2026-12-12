@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import { type EnergyHistory, readEnergyHistory } from 'api/app';
@@ -88,7 +88,14 @@ export const useOutdoorToday = (
   return range && r1(range.min) !== r1(range.max) ? range : null;
 };
 
-export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
+export const HomeHeader = ({
+  items,
+  action
+}: {
+  items: readonly SysItem[];
+  // a button at the end of the line (Edit layout)
+  action?: ReactNode;
+}) => {
   const { LL } = useI18nContext();
   const format = useFormat();
   const outdoor =
@@ -110,7 +117,8 @@ export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
     humid ||
     findItem(items, 'boiler:errorcode') ||
     findItem(items, 'thermostat:errorcode');
-  if (!show) return null;
+  if (!show)
+    return action ? <div className="sys-home-header end">{action}</div> : null;
 
   return (
     <div className="sys-home-header">
@@ -141,13 +149,16 @@ export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
           </span>
         )}
       </div>
-      <Link
-        to="/dashboard/service"
-        className={fault ? 'sys-home-ok warn' : 'sys-home-ok ok'}
-      >
-        <StatusDot state={fault ? 'warn' : 'ok'} />
-        {fault ? LL.SYS_ACTIVE_FAULT({ code: fault }) : LL.SYS_NO_ACTIVE_FAULTS()}
-      </Link>
+      <span className="sys-home-end">
+        <Link
+          to="/dashboard/service"
+          className={fault ? 'sys-home-ok warn' : 'sys-home-ok ok'}
+        >
+          <StatusDot state={fault ? 'warn' : 'ok'} />
+          {fault ? LL.SYS_ACTIVE_FAULT({ code: fault }) : LL.SYS_NO_ACTIVE_FAULTS()}
+        </Link>
+        {action}
+      </span>
     </div>
   );
 };

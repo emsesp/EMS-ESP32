@@ -141,8 +141,8 @@ const pl: Translation = {
   LOG_HEX: 'Rejestruj telegramy EMS w formacie szesnastkowym', // DeepL
   ENABLE_SYSLOG: 'Włącz Syslog', // DeepL
   LOG_LEVEL: 'Poziom logowania',
-  LOG_RECORD_LEVEL: 'Poziom zapisu', // draft, please review
-  LOG_SHOW_LEVEL: 'Poziom wyświetlania', // draft, please review
+  LOG_RECORD_LEVEL: 'Poziom zapisu', 
+  LOG_SHOW_LEVEL: 'Poziom wyświetlania', 
   MARK_INTERVAL: 'Zaznacz przedział', // DeepL
   SECONDS: 'sekund',
   MINUTES: 'minuty', // DeepL
@@ -367,7 +367,7 @@ const pl: Translation = {
   V_FINGERPRINT: 'Musi to być odcisk SHA-1 (40 cyfr szesnastkowych)', // DeepL
   V_EXAMPLE: 'Powinny wyglądać tak: {example}', // DeepL
   V_NOT_DEFAULT: 'Wybierz inne hasło',
-  V_NO_JSON: 'Zapytania sieciowe nie są tu dozwolone', // draft, please review
+  V_NO_JSON: 'Zapytania sieciowe nie są tu dozwolone', 
   ZERO_DISABLES: '0 wyłącza urządzenie', // DeepL
   MINUS_ONE_DISABLES: '-1 wyłącza urządzenie', // DeepL
   LED_TYPE: 'Typ diody LED', // DeepL
@@ -915,248 +915,253 @@ const pl: Translation = {
   INSTALL_FIRMWARE: 'Zainstaluj Oprogramowanie ({channel})', // DeepL
   PARTITION: 'Podział', // DeepL
   PULSE: 'Pulse', // DeepL
-  SYS_HOME: 'Dom', // draft, please review
+  SYS_HOME: 'Dom', 
   SYS_HOME_HELP:
-    'Szybki przegląd - przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', // draft, please review
-  SYS_DASHBOARD_DRAG: 'Przeciągnij, aby zmienić kolejność', // draft, please review
-  SYS_TILE_COLLAPSE: 'Zwiń', // draft, please review
-  SYS_TILE_EXPAND: 'Rozwiń', // draft, please review
-  SYS_CONFIRM_TITLE: 'Zmienić ustawienie ogrzewania?', // draft, please review
-  SYS_CONFIRM_TITLE_RESET: 'Wysłać reset?', // draft, please review
-  SYS_CONFIRM_TEXT: 'Zostanie to od razu wysłane do systemu grzewczego.', // draft, please review
-  SYS_CONFIRM_IRREVERSIBLE: 'Tej operacji nie można cofnąć.', // draft, please review
-  SYS_CONFIRM_SETTING: 'Ustawienie', // draft, please review
-  SYS_CONFIRM_CHANGE: 'Zmiana', // draft, please review
-  SYS_CONFIRM_NO_ASK: 'Nie pytaj ponownie w tej przeglądarce', // draft, please review
-  SYS_CONFIRM_SEND: 'Wyślij', // draft, please review
+    'Szybki przegląd - przeciągnij tytuły kart, by zmienić kolejność. Wszystko inne jest w menu.', 
+  SYS_DASHBOARD_DRAG: 'Przeciągnij, aby zmienić kolejność', 
+  SYS_TILE_COLLAPSE: 'Zwiń', 
+  SYS_TILE_EXPAND: 'Rozwiń', 
+  SYS_CONFIRM_TITLE: 'Zmienić ustawienie ogrzewania?', 
+  SYS_CONFIRM_TITLE_RESET: 'Wysłać reset?', 
+  SYS_CONFIRM_TEXT: 'Zostanie to od razu wysłane do systemu grzewczego.', 
+  SYS_CONFIRM_IRREVERSIBLE: 'Tej operacji nie można cofnąć.', 
+  SYS_CONFIRM_SETTING: 'Ustawienie', 
+  SYS_CONFIRM_CHANGE: 'Zmiana', 
+  SYS_CONFIRM_NO_ASK: 'Nie pytaj ponownie w tej przeglądarce', 
+  SYS_CONFIRM_SEND: 'Wyślij', 
   SYS_CONFIRM_HELP:
-    'Przyciski na stronie głównej pytają przed zmianą ogrzewania. Jeśli to wyłączono, można to tu ponownie włączyć.', // draft, please review
-  SYS_CONFIRM_RESET: 'Ponownie pytaj przed zmianami', // draft, please review
-  SYS_DASHBOARD_EDIT_LAYOUT: 'Edytuj układ', // draft, please review
-  SYS_DASHBOARD_DONE_LAYOUT: 'Gotowe', // draft, please review
+    'Przyciski na stronie głównej pytają przed zmianą ogrzewania. Jeśli to wyłączono, można to tu ponownie włączyć.', 
+  SYS_CONFIRM_RESET: 'Ponownie pytaj przed zmianami', 
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Edytuj układ', 
+  SYS_DASHBOARD_DONE_LAYOUT: 'Gotowe', 
   SYS_DASHBOARD_ORDER_HELP:
-    'Na stronie głównej pulpitu wybierz Edytuj układ i użyj strzałek, aby zmienić kolejność (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', // draft, please review
-  SYS_DASHBOARD_ORDER_RESET: 'Resetuj kolejność kart', // draft, please review
-  SYS_DASHBOARD_HIDE_CARD: 'Ukryj kartę', // draft, please review
-  SYS_DASHBOARD_SHOW_CARD: 'Pokaż kartę', // draft, please review
+    'Na stronie głównej pulpitu wybierz Edytuj układ i użyj strzałek, aby zmienić kolejność (lub przeciągnij tytuł na komputerze). Ulubione pojawiają się też w swojej karcie. Zapisane tylko w tej przeglądarce.', 
+  SYS_DASHBOARD_ORDER_RESET: 'Resetuj kolejność kart', 
+  SYS_DASHBOARD_HIDE_CARD: 'Ukryj kartę', 
+  SYS_DASHBOARD_SHOW_CARD: 'Pokaż kartę', 
+  SYS_OPEN_PAGE: 'Otwórz stronę {0}', 
+  SYS_OPEN_PAGE_FROM: 'Otwórz stronę {page} z karty {card}', 
+  SYS_STEP_DOWN: 'Zmniejsz {0}', 
+  SYS_STEP_UP: 'Zwiększ {0}', 
+  SYS_SCHEDULE_EDIT_DAY: 'Edytuj {day}, {circuit}', 
   SYS_SENSORS_HELP:
-    'Czujniki podłączone do bramy. Aby je zmienić, otwórz Czujniki w menu głównym.', // draft, please review
-  SYS_MENU: 'Menu systemowe', // draft, please review
-  SYS_MENU_HELP: 'Wszystkie wartości {name} w Twojej instalacji.', // draft, please review
-  SYS_SEARCH_HELP: 'Pasujące wartości ze wszystkich urządzeń.', // draft, please review
+    'Czujniki podłączone do bramy. Aby je zmienić, otwórz Czujniki w menu głównym.', 
+  SYS_MENU: 'Menu systemowe', 
+  SYS_MENU_HELP: 'Wszystkie wartości {name} w Twojej instalacji.', 
+  SYS_SEARCH_HELP: 'Pasujące wartości ze wszystkich urządzeń.', 
   SYS_FAV_HELP:
-    'Twoje najważniejsze encje urządzeń. Gwiazdką przy wartości zmienisz tę listę.', // draft, please review
-  SYS_FAV_NONE: 'Brak ulubionych. Oznacz wartości gwiazdką.', // draft, please review
-  SYS_FAV_REMOVED: 'Usunięto z ulubionych', // draft, please review
-  SYS_GROUP_HEATING: 'Ogrzewanie', // draft, please review
-  SYS_GROUP_PLANT: 'Urządzenia', // draft, please review
-  SYS_GROUP_OVERVIEW: 'Przegląd', // draft, please review
-  SYS_LEVEL_MOVE_ALL: 'Pokaż tylko we wszystkich wartościach', // draft, please review
+    'Twoje najważniejsze encje urządzeń. Gwiazdką przy wartości zmienisz tę listę.', 
+  SYS_FAV_NONE: 'Brak ulubionych. Oznacz wartości gwiazdką.', 
+  SYS_FAV_REMOVED: 'Usunięto z ulubionych', 
+  SYS_GROUP_HEATING: 'Ogrzewanie', 
+  SYS_GROUP_PLANT: 'Urządzenia', 
+  SYS_GROUP_OVERVIEW: 'Przegląd', 
+  SYS_LEVEL_MOVE_ALL: 'Pokaż tylko we wszystkich wartościach', 
   SYS_LEVEL_MOVE_NORMAL: 'Pokaż w widoku istotnym',
-  SYS_LEVEL_NOW_ALL: 'Teraz tylko we wszystkich wartościach', // draft, please review
+  SYS_LEVEL_NOW_ALL: 'Teraz tylko we wszystkich wartościach', 
   SYS_LEVEL_NOW_NORMAL: 'Teraz także w widoku istotnym',
-  SYS_HC: 'Obieg grzewczy {0}', // draft, please review
-  SYS_DHW: 'Ciepła woda', // draft, please review
-  SYS_AHS: 'Ogrzewanie dodatkowe', // draft, please review
-  SYS_HS: 'Źródło ciepła', // draft, please review
-  SYS_SRC: 'Źródło', // draft, please review
-  SYS_OTHER_DEVICES: 'Pozostałe urządzenia', // draft, please review
-  SYS_SERVICE: 'Konserwacja i błędy', // draft, please review
-  SYS_ENERGY: 'Energia i czasy pracy', // draft, please review
-  SYS_ENERGY_USE: 'Zużycie energii', // draft, please review
-  SYS_ENERGY_TAB_TOTAL: 'Razem', // draft, please review
-  SYS_ENERGY_TAB_HEATING: 'Ogrzewanie', // draft, please review
-  SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
-  SYS_ENERGY_TAB_COOLING: 'Chłodzenie', // draft, please review
-  SYS_ENERGY_DOWNLOAD: 'Pobierz historię (CSV)', // draft, please review
-  SYS_ENERGY_DOWNLOAD_EMPTY: 'Na razie nie ma nic do pobrania. Pierwszy dzień zostanie zapisany o północy.', // draft, please review
-  SYS_ENERGY_HIDE_DAY: 'Ukryj dzień', // draft, please review
+  SYS_HC: 'Obieg grzewczy {0}', 
+  SYS_DHW: 'Ciepła woda', 
+  SYS_AHS: 'Ogrzewanie dodatkowe', 
+  SYS_HS: 'Źródło ciepła', 
+  SYS_SRC: 'Źródło', 
+  SYS_OTHER_DEVICES: 'Pozostałe urządzenia', 
+  SYS_SERVICE: 'Konserwacja i błędy', 
+  SYS_ENERGY: 'Energia i czasy pracy', 
+  SYS_ENERGY_USE: 'Zużycie energii', 
+  SYS_ENERGY_TAB_TOTAL: 'Razem', 
+  SYS_ENERGY_TAB_HEATING: 'Ogrzewanie', 
+  SYS_ENERGY_TAB_GAS: 'Gaz', 
+  SYS_ENERGY_TAB_COOLING: 'Chłodzenie', 
+  SYS_ENERGY_DOWNLOAD: 'Pobierz historię (CSV)', 
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Na razie nie ma nic do pobrania. Pierwszy dzień zostanie zapisany o północy.', 
+  SYS_ENERGY_HIDE_DAY: 'Ukryj dzień', 
   SYS_ENERGY_HIDE_DAY_TEXT:
-    'Ukryć {0} w historii? Dla skoku wartości po zresetowaniu lub zmianie licznika. Dotknij dnia ponownie, aby go pokazać.', // draft, please review
-  SYS_ENERGY_SHOW_DAY: 'Pokaż dzień', // draft, please review
-  SYS_ENERGY_SHOW_DAY_TEXT: 'Pokazać ponownie {0} w historii?', // draft, please review
-  SYS_ENERGY_DAY_HIDDEN: 'Ukryty', // draft, please review
-  SYS_ENERGY_DELETE: 'Usuń historię energii', // draft, please review
+    'Ukryć {0} w historii? Dla skoku wartości po zresetowaniu lub zmianie licznika. Dotknij dnia ponownie, aby go pokazać.', 
+  SYS_ENERGY_SHOW_DAY: 'Pokaż dzień', 
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Pokazać ponownie {0} w historii?', 
+  SYS_ENERGY_DAY_HIDDEN: 'Ukryty', 
+  SYS_ENERGY_DELETE: 'Usuń historię energii', 
   SYS_ENERGY_DELETE_TEXT:
-    'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Aby zachować wartości do własnych zapisów, najpierw pobierz je jako plik CSV. Nie można go ponownie wczytać.', // draft, please review
-  SYS_ENERGY_DELETED: 'Historia energii usunięta', // draft, please review
-  SYS_ENERGY_COMPRESSOR: 'Sprężarka', // draft, please review
-  SYS_ENERGY_BOOSTER: 'Dogrzewacz', // draft, please review
-  SYS_ENERGY_ENV: 'Środowisko', // draft, please review
-  SYS_ENERGY_SOLAR: 'Solar', // draft, please review
-  SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Oddana energia', // draft, please review
-  SYS_ENERGY_SUPPLIED_HEAT: 'Oddane ciepło', // draft, please review
-  SYS_ENERGY_SUPPLIED_COOL: 'Oddany chłód', // draft, please review
-  SYS_ENERGY_DEFROST: 'Energia odszraniania', // draft, please review
-  SYS_ENERGY_DEFROST_NOTE: 'Oddane ciepło jest wartością netto: ciepło pobrane z obiegu grzewczego podczas odszraniania jest już odjęte.', // draft, please review
+    'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Aby zachować wartości do własnych zapisów, najpierw pobierz je jako plik CSV. Nie można go ponownie wczytać.', 
+  SYS_ENERGY_DELETED: 'Historia energii usunięta', 
+  SYS_ENERGY_COMPRESSOR: 'Sprężarka', 
+  SYS_ENERGY_BOOSTER: 'Dogrzewacz', 
+  SYS_ENERGY_ENV: 'Środowisko', 
+  SYS_ENERGY_SOLAR: 'Solar', 
+  SYS_ENERGY_COP: 'COP', 
+  SYS_ENERGY_EER: 'EER', 
+  SYS_ENERGY_SUPPLIED: 'Oddana energia', 
+  SYS_ENERGY_SUPPLIED_HEAT: 'Oddane ciepło', 
+  SYS_ENERGY_SUPPLIED_COOL: 'Oddany chłód', 
+  SYS_ENERGY_DEFROST: 'Energia odszraniania', 
+  SYS_ENERGY_DEFROST_NOTE: 'Oddane ciepło jest wartością netto: ciepło pobrane z obiegu grzewczego podczas odszraniania jest już odjęte.', 
   SYS_ENERGY_CUMULATIVE:
-    'Wartości są skumulowane od uruchomienia lub resetu regulatora.', // draft, please review
-  SYS_ENERGY_HISTORY: 'Historia', // draft, please review
-  SYS_ENERGY_HISTORY_DAY: 'Dzień', // draft, please review
-  SYS_ENERGY_HISTORY_MONTH: 'Miesiąc', // draft, please review
-  SYS_ENERGY_HISTORY_YEAR: 'Rok', // draft, please review
-  SYS_ENERGY_HISTORY_TODAY: 'Dziś', // draft, please review
+    'Wartości są skumulowane od uruchomienia lub resetu regulatora.', 
+  SYS_ENERGY_HISTORY: 'Historia', 
+  SYS_ENERGY_HISTORY_DAY: 'Dzień', 
+  SYS_ENERGY_HISTORY_MONTH: 'Miesiąc', 
+  SYS_ENERGY_HISTORY_YEAR: 'Rok', 
+  SYS_ENERGY_HISTORY_TODAY: 'Dziś', 
   SYS_ENERGY_HISTORY_EMPTY:
-    'Historia rozpoczyna się, gdy zegar jest ustawiony i zostaną odczytane pierwsze liczniki energii.', // draft, please review
-  SYS_ENERGY_COP_WEEK: 'COP z 7 dni {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: 'COP za okres {0}', // draft, please review
-  SYS_ENERGY_PER_HDD: '{0} kWh na stopniodzień', // draft, please review
-  SYS_ENERGY_HDD_HINT: 'Energia grzewcza podzielona przez stopniodni (15,5 °C minus średnia dobowa temperatura zewnętrzna). Mniej znaczy lepiej; porównuj tygodnie lub zimy.', // draft, please review
-  SYS_STARTS: 'Starty i czas pracy', // draft, please review
-  SYS_STARTS_BURNER: 'Palnik', // draft, please review
-  SYS_STARTS_TODAY: '{0} startów dziś', // draft, please review
-  SYS_STARTS_WEEK: '7 dni: {0} startów, średni czas pracy {1} min', // draft, please review
-  SYS_STARTS_RANGE: '{0} startów, średni czas pracy {1} min', // draft, please review
-  SYS_STARTS_WEEK_COUNT: '7 dni: {0} startów', // draft, please review
-  SYS_STARTS_RANGE_COUNT: '{0} startów', // draft, please review
-  SYS_STARTS_EMPTY: 'Historia zaczyna się, gdy zegar jest ustawiony i pojawią się pierwsze liczniki startów.', // draft, please review
-  SYS_STARTS_BAR: '{0}: {1} startów', // draft, please review
-  SYS_STARTS_AVG: 'Średni czas pracy {0} min', // draft, please review
-  SYS_STARTS_SHORT: 'Dolny wiersz: średni czas pracy w minutach. Pomarańczowy oznacza poniżej {0} min (taktowanie).', // draft, please review
-  SYS_STARTS_LIMIT_HELP: 'Karta Starty i czas pracy: słupek zmienia kolor na pomarańczowy, gdy średni czas pracy jest krótszy (taktowanie)', // draft, please review
-  SYS_CURVE: 'Krzywa grzewcza', // draft, please review
-  SYS_CURVE_NOW: '{flow} zasilania przy {outdoor} na zewnątrz', // draft, please review
-  SYS_CURVE_ESTIMATE: 'Oszacowana na podstawie ustawień obiegu; własna krzywa termostatu może się nieco różnić. Kropka to temperatura zasilania, której teraz żąda.', // draft, please review
-  SYS_CURVE_LINE: 'Z ustawień obiegu: prosta od punktu bazowego do punktu projektowego. Kropka to temperatura zasilania, której termostat teraz żąda.', // draft, please review
-  SYS_CURVE_DIFF: 'Termostat żąda {0} względem tej krzywej, np. z powodu wpływu pomieszczenia lub tymczasowej zmiany.', // draft, please review
-  SYS_ENERGY_EER_WEEK: 'EER z 7 dni {0}', // draft, please review
-  SYS_ENERGY_EER_RANGE: 'EER za okres {0}', // draft, please review
-  SYS_HP_OVERVIEW: 'Pompa ciepła', // draft, please review
-  SYS_HP_MODE_HEAT: 'Grzeje na żądanie', // draft, please review
-  SYS_HP_MODE_IDLE: 'Czuwanie', // draft, please review
-  SYS_HP_ACTIVE: 'Aktywna', // draft, please review
-  SYS_HP_OFF: 'Wył.', // draft, please review
-  SYS_HP_DEFROST: 'Odszranianie', // draft, please review
-  SYS_HP_UTILITY_BLOCK: 'Blokada EVU', // draft, please review
-  SYS_HP_BLOCKED: 'Zablokowany', // draft, please review
-  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
-  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
-  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
-  SYS_SCHEDULE: 'Program czasowy', // draft, please review
-  SYS_SCHEDULE_UNUSED: 'nieużywany w trybie ręcznym', // draft, please review
-  SYS_SCHEDULE_LOAD: 'Dotknij, aby załadować', // draft, please review
-  SYS_SCHEDULE_HINT: 'Dotknij dnia, aby zobaczyć lub zmienić czasy przełączeń.', // draft, please review
-  SYS_SCHEDULE_INVALID: 'Sprawdź czasy: unikalne kroki co 15 minut.', // draft, please review
-  SYS_DAY_MO: 'pon', // draft, please review
-  SYS_DAY_TU: 'wt', // draft, please review
-  SYS_DAY_WE: 'śr', // draft, please review
-  SYS_DAY_TH: 'czw', // draft, please review
-  SYS_DAY_FR: 'pt', // draft, please review
-  SYS_DAY_SA: 'sob', // draft, please review
-  SYS_DAY_SU: 'niedz', // draft, please review
-  SYS_OVERRIDE_UNTIL: 'Ustawiono {temp}° do {time}', // draft, please review
-  SYS_OVERRIDE_NEXT: 'Ustawiono {temp}° do następnego punktu przełączenia', // draft, please review
-  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
-  SYS_SEC_MODE: 'Praca', // draft, please review
-  SYS_SEC_TEMPS: 'Temperatury', // draft, please review
-  SYS_SEC_STATUS: 'Stan', // draft, please review
-  SYS_SEC_ADVANCED: 'Krzywa grzewcza i instalacja', // draft, please review
-  SYS_SEC_MEASURE: 'Wartości pomiarowe', // draft, please review
-  SYS_SEC_OTHER: 'Pozostałe wartości', // draft, please review
+    'Historia rozpoczyna się, gdy zegar jest ustawiony i zostaną odczytane pierwsze liczniki energii.', 
+  SYS_ENERGY_COP_WEEK: 'COP z 7 dni {0}', 
+  SYS_ENERGY_COP_RANGE: 'COP za okres {0}', 
+  SYS_ENERGY_PER_HDD: '{0} kWh na stopniodzień', 
+  SYS_ENERGY_HDD_HINT: 'Energia grzewcza podzielona przez stopniodni (15,5 °C minus średnia dobowa temperatura zewnętrzna). Mniej znaczy lepiej; porównuj tygodnie lub zimy.', 
+  SYS_STARTS: 'Starty i czas pracy', 
+  SYS_STARTS_BURNER: 'Palnik', 
+  SYS_STARTS_TODAY: '{0} startów dziś', 
+  SYS_STARTS_WEEK: '7 dni: {0} startów, średni czas pracy {1} min', 
+  SYS_STARTS_RANGE: '{0} startów, średni czas pracy {1} min', 
+  SYS_STARTS_WEEK_COUNT: '7 dni: {0} startów', 
+  SYS_STARTS_RANGE_COUNT: '{0} startów', 
+  SYS_STARTS_EMPTY: 'Historia zaczyna się, gdy zegar jest ustawiony i pojawią się pierwsze liczniki startów.', 
+  SYS_STARTS_BAR: '{0}: {1} startów', 
+  SYS_STARTS_AVG: 'Średni czas pracy {0} min', 
+  SYS_STARTS_SHORT: 'Dolny wiersz: średni czas pracy w minutach. Pomarańczowy oznacza poniżej {0} min (taktowanie).', 
+  SYS_STARTS_LIMIT_HELP: 'Karta Starty i czas pracy: słupek zmienia kolor na pomarańczowy, gdy średni czas pracy jest krótszy (taktowanie)', 
+  SYS_CURVE: 'Krzywa grzewcza', 
+  SYS_CURVE_NOW: '{flow} zasilania przy {outdoor} na zewnątrz', 
+  SYS_CURVE_ESTIMATE: 'Oszacowana na podstawie ustawień obiegu; własna krzywa termostatu może się nieco różnić. Kropka to temperatura zasilania, której teraz żąda.', 
+  SYS_CURVE_LINE: 'Z ustawień obiegu: prosta od punktu bazowego do punktu projektowego. Kropka to temperatura zasilania, której termostat teraz żąda.', 
+  SYS_CURVE_DIFF: 'Termostat żąda {0} względem tej krzywej, np. z powodu wpływu pomieszczenia lub tymczasowej zmiany.', 
+  SYS_ENERGY_EER_WEEK: 'EER z 7 dni {0}', 
+  SYS_ENERGY_EER_RANGE: 'EER za okres {0}', 
+  SYS_HP_OVERVIEW: 'Pompa ciepła', 
+  SYS_HP_MODE_HEAT: 'Grzeje na żądanie', 
+  SYS_HP_MODE_IDLE: 'Czuwanie', 
+  SYS_HP_ACTIVE: 'Aktywna', 
+  SYS_HP_OFF: 'Wył.', 
+  SYS_HP_DEFROST: 'Odszranianie', 
+  SYS_HP_UTILITY_BLOCK: 'Blokada EVU', 
+  SYS_HP_BLOCKED: 'Zablokowany', 
+  SYS_SCHED_MODE_ECO: 'Eco', 
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', 
+  SYS_SCHED_MODE_COMFORT: 'Komfort', 
+  SYS_SCHEDULE: 'Program czasowy', 
+  SYS_SCHEDULE_UNUSED: 'nieużywany w trybie ręcznym', 
+  SYS_SCHEDULE_LOAD: 'Dotknij, aby załadować', 
+  SYS_SCHEDULE_HINT: 'Dotknij dnia, aby zobaczyć lub zmienić czasy przełączeń.', 
+  SYS_SCHEDULE_INVALID: 'Sprawdź czasy: unikalne kroki co 15 minut.', 
+  SYS_DAY_MO: 'pon', 
+  SYS_DAY_TU: 'wt', 
+  SYS_DAY_WE: 'śr', 
+  SYS_DAY_TH: 'czw', 
+  SYS_DAY_FR: 'pt', 
+  SYS_DAY_SA: 'sob', 
+  SYS_DAY_SU: 'niedz', 
+  SYS_OVERRIDE_UNTIL: 'Ustawiono {temp}° do {time}', 
+  SYS_OVERRIDE_NEXT: 'Ustawiono {temp}° do następnego punktu przełączenia', 
+  SYS_OVERRIDE_STOP: 'Stop', 
+  SYS_SEC_MODE: 'Praca', 
+  SYS_SEC_TEMPS: 'Temperatury', 
+  SYS_SEC_STATUS: 'Stan', 
+  SYS_SEC_ADVANCED: 'Krzywa grzewcza i instalacja', 
+  SYS_SEC_MEASURE: 'Wartości pomiarowe', 
+  SYS_SEC_OTHER: 'Pozostałe wartości', 
   SYS_LEVEL_NORMAL: 'Istotne',
   SYS_NO_RESULTS:
-    'Nic nie znaleziono. Spróbuj wszystkich wartości lub innego terminu.', // draft, please review
-  SYS_SEARCH_PLACES: 'Strony i moduły', // draft, please review
+    'Nic nie znaleziono. Spróbuj wszystkich wartości lub innego terminu.', 
+  SYS_SEARCH_PLACES: 'Strony i moduły', 
   SYS_NOTHING_HERE: 'Na poziomie Istotne nie ma tu nic do pokazania.',
   SYS_HIDDEN: '{num} ukryte',
-  SYS_SEARCH_RESULTS: 'Wyniki wyszukiwania', // draft, please review
-  SYS_CHANGED_WAS: 'zmieniono (było: {0})', // draft, please review
-  SYS_NO_DEVICES: 'Nie znaleziono jeszcze urządzeń.', // draft, please review
-  SYS_ROOM_TEMP: 'Temperatura pokojowa', // draft, please review
-  SYS_WISH: 'Zadana', // draft, please review
-  SYS_CURRENT: 'Temperatura bieżąca', // draft, please review
-  SYS_OUTDOOR: 'Temperatura zewnętrzna', // draft, please review
-  SYS_OUTDOOR_TODAY: 'Dziś {min}° – {max}°', // draft, please review
-  SYS_HUMIDITY: 'Wilgotność', // draft, please review
-  SYS_NO_ACTIVE_FAULTS: 'Brak aktywnych usterek', // draft, please review
-  SYS_FAULT_RESET: 'Resetuj usterkę', // draft, please review
+  SYS_SEARCH_RESULTS: 'Wyniki wyszukiwania', 
+  SYS_CHANGED_WAS: 'zmieniono (było: {0})', 
+  SYS_NO_DEVICES: 'Nie znaleziono jeszcze urządzeń.', 
+  SYS_ROOM_TEMP: 'Temperatura pokojowa', 
+  SYS_WISH: 'Zadana', 
+  SYS_CURRENT: 'Temperatura bieżąca', 
+  SYS_OUTDOOR: 'Temperatura zewnętrzna', 
+  SYS_OUTDOOR_TODAY: 'Dziś {min}° – {max}°', 
+  SYS_HUMIDITY: 'Wilgotność', 
+  SYS_NO_ACTIVE_FAULTS: 'Brak aktywnych usterek', 
+  SYS_FAULT_RESET: 'Resetuj usterkę', 
   SYS_FAULT_RESET_SENT:
-    'Reset wysłany. Jeśli przyczyna nadal występuje, usterka powróci.', // draft, please review
-  SYS_ACTIVE_FAULT: 'Aktywna usterka: {code}', // draft, please review
-  SYS_AWAY: 'Nieobecność i święta', // draft, please review
-  SYS_AWAY_SET: 'Jestem nieobecny', // draft, please review
-  SYS_AWAY_BACK: 'Jestem z powrotem', // draft, please review
-  SYS_AWAY_ACTIVE: 'Tryb nieobecności włączony', // draft, please review
-  SYS_AWAY_PLANNED: 'Ustawiono daty urlopu', // draft, please review
-  SYS_AWAY_NONE: 'Brak dat nieobecności lub świąt', // draft, please review
-  SYS_AWAY_EMPTY: 'Nie ustawiono', // draft, please review
-  SYS_AWAY_FROM: 'Od', // draft, please review
-  SYS_AWAY_TO: 'Do', // draft, please review
-  SYS_AWAY_CLEAR: 'Wyczyść', // draft, please review
+    'Reset wysłany. Jeśli przyczyna nadal występuje, usterka powróci.', 
+  SYS_ACTIVE_FAULT: 'Aktywna usterka: {code}', 
+  SYS_AWAY: 'Nieobecność i święta', 
+  SYS_AWAY_SET: 'Jestem nieobecny', 
+  SYS_AWAY_BACK: 'Jestem z powrotem', 
+  SYS_AWAY_ACTIVE: 'Tryb nieobecności włączony', 
+  SYS_AWAY_PLANNED: 'Ustawiono daty urlopu', 
+  SYS_AWAY_NONE: 'Brak dat nieobecności lub świąt', 
+  SYS_AWAY_EMPTY: 'Nie ustawiono', 
+  SYS_AWAY_FROM: 'Od', 
+  SYS_AWAY_TO: 'Do', 
+  SYS_AWAY_CLEAR: 'Wyczyść', 
   SYS_AWAY_HINT:
-    'Wybierz datę początkową i końcową. Termostat zapisze je jako okres urlopu.', // draft, please review
-  SYS_AWAY_DATE_ORDER: 'Data końcowa musi wypadać w dniu początkowym lub później.', // draft, please review
-  SYS_VACATION: 'Urlop', // draft, please review
-  SYS_VACATION_N: 'Urlop {0}', // draft, please review
-  SYS_HOLIDAY: 'Święto', // draft, please review
-  SYS_FLOW: 'Zasilanie', // draft, please review
-  SYS_RETURN: 'Powrót', // draft, please review
-  SYS_PRESSURE: 'Ciśnienie w instalacji', // draft, please review
-  SYS_POWER: 'Moc', // draft, please review
-  SYS_BURNER_ON: 'Palnik pracuje', // draft, please review
-  SYS_BURNER_OFF: 'Palnik wyłączony', // draft, please review
-  SYS_DHW_HEATING: 'Trwa podgrzewanie', // draft, please review
-  SYS_READY: 'Gotowe', // draft, please review
-  SYS_ONE_TIME: 'Jednorazowe ładowanie', // draft, please review
-  SYS_DHW_CHARGING: 'Ładowanie…', // draft, please review
-  SYS_NOTES: 'Uwagi', // draft, please review
-  SYS_NOTES_SUB: 'Błędy i konserwacja', // draft, please review
-  SYS_LAST_FAULT: 'Ostatni błąd', // draft, please review
-  SYS_MAINT_MSG: 'Komunikat konserwacyjny', // draft, please review
-  SYS_NEXT_MAINT: 'Następna konserwacja', // draft, please review
-  SYS_FAULT_LAST: 'Ostatnia usterka / komunikat', // draft, please review
-  SYS_FAULT_CTRL: 'Ostatni błąd regulatora', // draft, please review
-  SYS_FAULT_SERVICE: 'Kod serwisowy', // draft, please review
-  SYS_FAULT_CAUSE: 'Możliwa przyczyna', // draft, please review
-  SYS_FAULT_FIX: 'Środek zaradczy', // draft, please review
-  SYS_FAULT_CLASS: 'Klasa błędu', // draft, please review
-  SYS_FAULT_ADD: 'Kod dodatkowy {0}', // draft, please review
-  SYS_FAULT_UNKNOWN: 'Brak w bazie danych', // draft, please review
-  SYS_FAULT_SCOPE: 'Tylko dla: {0}', // draft, please review
-  SYS_FAULT_MACHINE: 'Tłumaczenie maszynowe, niesprawdzone.', // draft, please review
-  SYS_FAULT_FALLBACK: 'Jeszcze nieprzetłumaczone: to tekst w języku oryginału.', // draft, please review
-  SYS_FAULT_RAW_ONLY: 'Brak objaśnienia dla tego urządzenia.', // draft, please review
-  SYS_FAULT_SEARCH: 'Wyszukaj kod błędu', // draft, please review
+    'Wybierz datę początkową i końcową. Termostat zapisze je jako okres urlopu.', 
+  SYS_AWAY_DATE_ORDER: 'Data końcowa musi wypadać w dniu początkowym lub później.', 
+  SYS_VACATION: 'Urlop', 
+  SYS_VACATION_N: 'Urlop {0}', 
+  SYS_HOLIDAY: 'Święto', 
+  SYS_FLOW: 'Zasilanie', 
+  SYS_RETURN: 'Powrót', 
+  SYS_PRESSURE: 'Ciśnienie w instalacji', 
+  SYS_POWER: 'Moc', 
+  SYS_BURNER_ON: 'Palnik pracuje', 
+  SYS_BURNER_OFF: 'Palnik wyłączony', 
+  SYS_DHW_HEATING: 'Trwa podgrzewanie', 
+  SYS_READY: 'Gotowe', 
+  SYS_ONE_TIME: 'Jednorazowe ładowanie', 
+  SYS_DHW_CHARGING: 'Ładowanie…', 
+  SYS_NOTES: 'Uwagi', 
+  SYS_NOTES_SUB: 'Błędy i konserwacja', 
+  SYS_LAST_FAULT: 'Ostatni błąd', 
+  SYS_MAINT_MSG: 'Komunikat konserwacyjny', 
+  SYS_NEXT_MAINT: 'Następna konserwacja', 
+  SYS_FAULT_LAST: 'Ostatnia usterka / komunikat', 
+  SYS_FAULT_CTRL: 'Ostatni błąd regulatora', 
+  SYS_FAULT_SERVICE: 'Kod serwisowy', 
+  SYS_FAULT_CAUSE: 'Możliwa przyczyna', 
+  SYS_FAULT_FIX: 'Środek zaradczy', 
+  SYS_FAULT_CLASS: 'Klasa błędu', 
+  SYS_FAULT_ADD: 'Kod dodatkowy {0}', 
+  SYS_FAULT_UNKNOWN: 'Brak w bazie danych', 
+  SYS_FAULT_SCOPE: 'Tylko dla: {0}', 
+  SYS_FAULT_MACHINE: 'Tłumaczenie maszynowe, niesprawdzone.', 
+  SYS_FAULT_FALLBACK: 'Jeszcze nieprzetłumaczone: to tekst w języku oryginału.', 
+  SYS_FAULT_RAW_ONLY: 'Brak objaśnienia dla tego urządzenia.', 
+  SYS_FAULT_SEARCH: 'Wyszukaj kod błędu', 
   SYS_FAULT_SEARCH_HINT:
-    'Wpisz kod i kod dodatkowy z wyświetlacza, np. H08, 6A 227 lub 1018.', // draft, please review
-  SYS_FAULT_SOURCE: '{0} · {1} · wersja {2} · {3} wpisów', // draft, please review
+    'Wpisz kod i kod dodatkowy z wyświetlacza, np. H08, 6A 227 lub 1018.', 
+  SYS_FAULT_SOURCE: '{0} · {1} · wersja {2} · {3} wpisów', 
   SYS_FAULT_PACK_MISSING:
-    'Brak zainstalowanych wyjaśnień dla kodów błędów {0}. Zainstaluj pakiet na stronie Pobierz/Prześlij; jest zapisywany w bramce i dostępny w każdej przeglądarce.', // draft, please review
-  SYS_FAULT_PACK_SHORT: 'Objaśnienie nie jest zainstalowane', // draft, please review
-  SYS_FAULT_PACK_REMOVE: 'Usuń', // draft, please review
-  SYS_FAULT_PACK_ERROR: 'Pobieranie nie powiodło się: {0}', // draft, please review
+    'Brak zainstalowanych wyjaśnień dla kodów błędów {0}. Zainstaluj pakiet na stronie Pobierz/Prześlij; jest zapisywany w bramce i dostępny w każdej przeglądarce.', 
+  SYS_FAULT_PACK_SHORT: 'Objaśnienie nie jest zainstalowane', 
+  SYS_FAULT_PACK_REMOVE: 'Usuń', 
+  SYS_FAULT_PACK_ERROR: 'Pobieranie nie powiodło się: {0}', 
   SYS_FAULT_PACK_DISCLAIMER:
-    'Objaśnienia pochodzą z pakietu i są udostępniane bez gwarancji poprawności i kompletności. Korzystasz z nich na własne ryzyko; stosuj się do dokumentacji produktu.', // draft, please review
+    'Objaśnienia pochodzą z pakietu i są udostępniane bez gwarancji poprawności i kompletności. Korzystasz z nich na własne ryzyko; stosuj się do dokumentacji produktu.', 
   SYS_FAULT_PACK_HELP:
-    'Pobierz pakiet dla swojego producenta i języka, a następnie zainstaluj go na stronie Pobierz/Prześlij.', // draft, please review
-  SYS_FAULT_PACK_DOWNLOAD: 'Lista pakietów', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Przejdź do Pobierz/Prześlij', // draft, please review
-  SYS_FAULT_PACK_INSTALLED: 'Pakiet kodów błędów zainstalowany.', // draft, please review
+    'Pobierz pakiet dla swojego producenta i języka, a następnie zainstaluj go na stronie Pobierz/Prześlij.', 
+  SYS_FAULT_PACK_DOWNLOAD: 'Lista pakietów', 
+  SYS_FAULT_PACK_FILE: 'Przejdź do Pobierz/Prześlij', 
+  SYS_FAULT_PACK_INSTALLED: 'Pakiet kodów błędów zainstalowany.', 
   SYS_FAULT_PACK_UPLOAD_HINT:
-    'Wyjaśnienia kodów błędów producenta: co oznacza kod, możliwa przyczyna i co zrobić. Pakiet (.json) jest zapisywany w bramce bez restartu.', // draft, please review
+    'Wyjaśnienia kodów błędów producenta: co oznacza kod, możliwa przyczyna i co zrobić. Pakiet (.json) jest zapisywany w bramce bez restartu.', 
   SYS_FAULT_PACK_UPLOAD_TEXT:
-    'Kliknij, aby wybrać, lub upuść tutaj pakiet kodów błędów (.json)', // draft, please review
+    'Kliknij, aby wybrać, lub upuść tutaj pakiet kodów błędów (.json)', 
   SYS_FAULT_PACK_NO_DEVICE:
-    'W tym systemie nie ma urządzenia {0}, więc pakiet nie został zainstalowany. Pakiet jest używany tylko dla urządzeń swojej marki.', // draft, please review
+    'W tym systemie nie ma urządzenia {0}, więc pakiet nie został zainstalowany. Pakiet jest używany tylko dla urządzeń swojej marki.', 
   SYS_FAULT_PACK_NO_BRAND:
-    'Pakiet nie został zainstalowany: urządzenia bez marki (na przykład {0}) nie mogą go używać. Ustaw markę w sekcji Personalizacja (wybierz urządzenie, potem Zmień nazwę) i zainstaluj pakiet ponownie.', // draft, please review
+    'Pakiet nie został zainstalowany: urządzenia bez marki (na przykład {0}) nie mogą go używać. Ustaw markę w sekcji Personalizacja (wybierz urządzenie, potem Zmień nazwę) i zainstaluj pakiet ponownie.', 
   SYS_FAULT_NO_BRAND:
-    'To urządzenie nie zgłasza marki, więc jego kodów błędów nie można objaśnić. Ustaw markę w sekcji Personalizacja: wybierz urządzenie, potem Zmień nazwę.', // draft, please review
-  SYS_FAULT_SET_BRAND: 'Otwórz Personalizację', // draft, please review
-  CZ_NO_BRAND: 'brak marki', // draft, please review
-  SYS_FAULT_PACK_TITLE: 'Pakiety kodów błędów', // draft, please review
+    'To urządzenie nie zgłasza marki, więc jego kodów błędów nie można objaśnić. Ustaw markę w sekcji Personalizacja: wybierz urządzenie, potem Zmień nazwę.', 
+  SYS_FAULT_SET_BRAND: 'Otwórz Personalizację', 
+  CZ_NO_BRAND: 'brak marki', 
+  SYS_FAULT_PACK_TITLE: 'Pakiety kodów błędów', 
   SYS_FAULT_PACK_UNSUPPORTED:
-    'Ta bramka nie może zapisywać pakietów kodów błędów. Wymaga nowszego firmware i pamięci flash co najmniej 16 MB.', // draft, please review
-  SYS_FAULT_NONE: 'Brak zapisanych usterek.', // draft, please review
-  SYS_FAULT_UNTIL_NOW: 'do teraz', // draft, please review
-  SYS_SEV_INFO: 'Komunikat roboczy', // draft, please review
-  SYS_SEV_SERVICE: 'Serwis / konserwacja', // draft, please review
-  SYS_SEV_WARN: 'Usterka (praca ograniczona)', // draft, please review
-  SYS_SEV_ERROR: 'Poważna usterka', // draft, please review
-  SYS_SEV_UNKNOWN: 'Nieznane', // draft, please review
-  SYS_MAINTENANCE: 'Konserwacja', // draft, please review
+    'Ta bramka nie może zapisywać pakietów kodów błędów. Wymaga nowszego firmware i pamięci flash co najmniej 16 MB.', 
+  SYS_FAULT_NONE: 'Brak zapisanych usterek.', 
+  SYS_FAULT_UNTIL_NOW: 'do teraz', 
+  SYS_SEV_INFO: 'Komunikat roboczy', 
+  SYS_SEV_SERVICE: 'Serwis / konserwacja', 
+  SYS_SEV_WARN: 'Usterka (praca ograniczona)', 
+  SYS_SEV_ERROR: 'Poważna usterka', 
+  SYS_SEV_UNKNOWN: 'Nieznane', 
+  SYS_MAINTENANCE: 'Konserwacja', 
   REQUIRES_HARDWARE: 'Pole {0} jest obowiązkowe',
   UPLOAD_FIRMWARE: 'Prześlij',
   GPIO_RX: 'Rx',

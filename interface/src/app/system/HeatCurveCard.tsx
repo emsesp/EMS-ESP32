@@ -3,7 +3,7 @@ import { type ReactNode, useMemo } from 'react';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { useOutdoorToday } from './HomeHeader';
-import { Tile, type TileDrag } from './Tiles';
+import { CircuitSwitch, Tile, type TileDrag } from './Tiles';
 import {
   CURVE_DIFF_NOTE,
   CURVE_FROM,
@@ -23,21 +23,26 @@ export { hasHeatCurve } from './heatcurve';
 // settings, with the flow temperature the thermostat asks for right now as a dot.
 
 const W = 300;
-const H = 150;
+const H = 160;
 const PAD_L = 26;
 const PAD_B = 16;
-const PAD_T = 6;
+const PAD_T = 18; // room for the y-axis title
 const PAD_R = 6;
 
 export const HeatCurveCard = ({
   items,
   tag,
+  tags = [],
+  onTag,
   to,
   pinned,
   drag
 }: {
   items: readonly SysItem[];
   tag: string;
+  // the circuits to switch between (Home has one card for all)
+  tags?: readonly string[];
+  onTag?: ((tag: string) => void) | undefined;
   to?: string | undefined;
   pinned?: ReactNode;
   drag?: TileDrag | undefined;
@@ -94,8 +99,16 @@ export const HeatCurveCard = ({
       pinned={pinned}
       drag={drag}
     >
-      <div className="sys-curve" role="img" aria-label={LL.SYS_CURVE()}>
+      {onTag && <CircuitSwitch tags={tags} value={tag} onChange={onTag} />}
+      <div
+        className="sys-curve"
+        role="img"
+        aria-label={`${LL.SYS_CURVE()} · ${LL.SYS_HC(tag.slice(2))}`}
+      >
         <svg viewBox={`0 0 ${W} ${H}`} width="100%">
+          <text className="sys-curve-label" x={2} y={10} textAnchor="start">
+            {LL.SYS_FLOW()} {unit}
+          </text>
           {today && (
             <rect
               className="sys-curve-today"
@@ -164,9 +177,6 @@ export const HeatCurveCard = ({
           )}
         </svg>
         <div className="sys-curve-axis">
-          <span>
-            {LL.SYS_FLOW()} {unit}
-          </span>
           <span>
             {LL.SYS_OUTDOOR()} {unit}
           </span>

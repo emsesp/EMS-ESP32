@@ -12,7 +12,7 @@ import { Link } from 'react-router';
 
 import { writeDeviceValue } from 'api/app';
 
-import { Button, Icon, StatusDot, Tag, cx, toast } from 'components/ui';
+import { Button, Icon, Segmented, StatusDot, Tag, cx, toast } from 'components/ui';
 import type { IconName, StatusState } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
@@ -143,7 +143,11 @@ export const Tile = ({
           <Link
             to={link.to}
             className="sys-sec-link"
-            aria-label={link.label}
+            aria-label={
+              link.label === title
+                ? LL.SYS_OPEN_PAGE(link.label)
+                : LL.SYS_OPEN_PAGE_FROM({ page: link.label, card: title })
+            }
             title={link.label}
           >
             <Icon name="open_in_new" size="xs" />
@@ -223,8 +227,8 @@ const Kv = ({
 const isCommand = (i: SysItem): boolean =>
   !!i.dv.c && (i.dv.v === undefined || i.dv.v === '');
 
-// multiDev: device types the system has more than one of, e.g. a gas boiler and a heat pump;
-// their pinned values name the device, as the tile itself shows the first one
+// multiDev: device types the system has more than one of, e.g. a gas boiler and a heat pump. A pinned
+// value names its device only when another pinned value of that type has the same label
 export const PinnedFavs = ({
   items,
   edits,
@@ -239,6 +243,14 @@ export const PinnedFavs = ({
   const canRun = me.admin && !!edits;
   const shown = items.filter((i) => canRun || !isCommand(i));
   if (shown.length === 0) return null;
+  const labelCount = new Map<string, number>();
+  for (const i of shown) {
+    const k = `${i.devType}|${i.label}`;
+    labelCount.set(k, (labelCount.get(k) ?? 0) + 1);
+  }
+  const showDev = (i: SysItem): boolean =>
+    !!multiDev?.has(i.devType) &&
+    (labelCount.get(`${i.devType}|${i.label}`) ?? 0) > 1;
   return (
     <div className="sys-pinned">
       <div className="sys-kv">
@@ -247,21 +259,18 @@ export const PinnedFavs = ({
             <Fragment key={i.uid}>
               <span>
                 {capLabel(i)}
-                {multiDev?.has(i.devType) && (
-                  <small className="sys-kv-dev">{i.devName}</small>
-                )}
+                {showDev(i) && <small className="sys-kv-dev">{i.devName}</small>}
               </span>
               <span>
-                <Control item={i} edits={edits} />
+                <Control
+                  item={i}
+                  edits={edits}
+                  name={showDev(i) ? `${capLabel(i)} · ${i.devName}` : undefined}
+                />
               </span>
             </Fragment>
           ) : (
-            <Kv
-              key={i.uid}
-              label={i.label}
-              item={i}
-              dev={multiDev?.has(i.devType)}
-            />
+            <Kv key={i.uid} label={i.label} item={i} dev={showDev(i)} />
           )
         )}
       </div>
@@ -269,12 +278,21 @@ export const PinnedFavs = ({
   );
 };
 
-const Control = ({ item, edits }: { item: SysItem | undefined; edits: Edits }) => {
+const Control = ({
+  item,
+  edits,
+  name
+}: {
+  item: SysItem | undefined;
+  edits: Edits;
+  name?: string | undefined;
+}) => {
   const { LL } = useI18nContext();
   return item ? (
     <ValueControl
       variant="tile"
       item={item}
+      name={name}
       value={edits.value(item)}
       onChange={(v) => edits.set(item, v)}
       onRun={() => void edits.run(item, LL.WRITE_CMD_SENT())}
@@ -307,6 +325,32 @@ export const heatingCircuits = (items: readonly SysItem[]): string[] =>
         .map((i) => i.tag)
     )
   ].sort();
+
+// picks the circuit of a card that shows one circuit at a time (time program, heat curve)
+export const CircuitSwitch = ({
+  tags,
+  value,
+  onChange
+}: {
+  tags: readonly string[];
+  value: string;
+  onChange: (tag: string) => void;
+}) => {
+  const { LL } = useI18nContext();
+  if (tags.length < 2) return null;
+  return (
+    <div className="sys-hc-switch">
+      <Segmented
+        hideLabel
+        fullWidth
+        label={LL.SYS_HC('').trim()}
+        options={tags.map((t) => ({ value: t, label: LL.SYS_HC(t.slice(2)) }))}
+        value={value}
+        onChange={onChange}
+      />
+    </div>
+  );
+};
 
 export const HcTile = ({
   tag,
@@ -388,12 +432,10 @@ export const HcTile = ({
         title={LL.SYS_HC(tag.slice(2))}
         pinned={pinned}
         drag={drag}
-        summary={
-          headTemp && <Status state={eco ? 'off' : 'warn'}>{headTemp}</Status>
-        }
+        summary={headTemp && <Status state={eco ? 'off' : 'on'}>{headTemp}</Status>}
         sub={
           modeType && (
-            <Status state={eco ? 'off' : 'warn'}>{cap1(str(modeType.dv.v))}</Status>
+            <Status state={eco ? 'off' : 'on'}>{cap1(str(modeType.dv.v))}</Status>
           )
         }
       >
@@ -429,10 +471,18 @@ export const HcTile = ({
         <div className="sys-cap">{LL.SYS_ROOM_TEMP()}</div>
         {sel && (
           <Line label={LL.SYS_WISH()}>
-            <Control item={sel} edits={edits} />
+            <Control
+              item={sel}
+              edits={edits}
+              name={`${LL.SYS_HC(tag.slice(2))} · ${LL.SYS_WISH()}`}
+            />
           </Line>
         )}
-        <Control item={f('thermostat:hc/mode')} edits={edits} />
+        <Control
+          item={f('thermostat:hc/mode')}
+          edits={edits}
+          name={`${LL.SYS_HC(tag.slice(2))} · ${LL.SYS_SEC_MODE()}`}
+        />
         {schedule && schedule.day === today && schedule.points.length > 0 && (
           <div className="sys-sched-today">
             <ScheduleBar day={schedule} nowMinutes={nowMinutes} showLabels />
@@ -534,7 +584,7 @@ export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
         }
         sub={
           heating ? (
-            <Status state="warn">
+            <Status state="on">
               {charging ? LL.SYS_DHW_CHARGING() : LL.SYS_DHW_HEATING()}
             </Status>
           ) : (
@@ -543,7 +593,7 @@ export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
         }
         summary={
           shown && (
-            <Status state={heating ? 'warn' : 'ok'}>
+            <Status state={heating ? 'on' : 'ok'}>
               {format(shown.dv.v, shown.dv.u)}
             </Status>
           )
@@ -553,10 +603,18 @@ export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
         <div className="sys-cap">{LL.SYS_CURRENT()}</div>
         {dhwSet && (
           <Line label={LL.SYS_WISH()}>
-            <Control item={dhwSet} edits={edits} />
+            <Control
+              item={dhwSet}
+              edits={edits}
+              name={`${LL.SYS_DHW()} · ${LL.SYS_WISH()}`}
+            />
           </Line>
         )}
-        <Control item={dhwMode} edits={edits} />
+        <Control
+          item={dhwMode}
+          edits={edits}
+          name={`${LL.SYS_DHW()} · ${LL.SYS_SEC_MODE()}`}
+        />
       </Tile>
       {dialog}
     </>
@@ -582,37 +640,30 @@ export const BoilerTile = ({
   // heat pumps and HIUs have no burner, so the firmware doesn't send burngas
   const burner = f('boiler:burngas');
   const burning = isOn(burner);
+  // the name of its page in the menu
+  const name = typeNameOf(items, 'boiler') || LL.SYS_GROUP_HEATING();
   return (
     <Tile
       icon="local_fire_department"
-      link={
-        to
-          ? {
-              to,
-              label:
-                items.find((i) => i.menu === 'boiler')?.typeName ??
-                LL.SYS_GROUP_HEATING()
-            }
-          : undefined
-      }
-      title={LL.SYS_GROUP_HEATING()}
+      link={to ? { to, label: name } : undefined}
+      title={name}
       pinned={pinned}
       drag={drag}
       sub={
         burner && (
-          <Status state={burning ? 'warn' : 'ok'}>
+          <Status state={burning ? 'on' : 'ok'}>
             {burning ? LL.SYS_BURNER_ON() : LL.SYS_BURNER_OFF()}
           </Status>
         )
       }
       summary={
-        <Status state={burning ? 'warn' : 'ok'}>
+        <Status state={burning ? 'on' : 'ok'}>
           {LL.SYS_FLOW()} {format(flow.dv.v, flow.dv.u)}
         </Status>
       }
     >
+      {/* no outdoor temperature: Home has it in its header */}
       <div className="sys-kv">
-        <Kv label={LL.SYS_OUTDOOR()} item={f('boiler:outdoortemp')} />
         <Kv label={LL.SYS_FLOW()} item={flow} />
         <Kv label={LL.SYS_RETURN()} item={f('boiler:rettemp')} />
         <Kv label={LL.SYS_PRESSURE()} item={f('boiler:syspress')} />
@@ -620,6 +671,23 @@ export const BoilerTile = ({
       </div>
     </Tile>
   );
+};
+
+// the boiler's maintenance type, enum_off_time_date_manual in the firmware: 0 off, 1 by operating hours,
+// 2 by date, 3 manual. The value comes translated, the position in the option list doesn't
+const maintenanceType = (item: SysItem | undefined): number | undefined => {
+  if (!item) return undefined;
+  if (typeof item.dv.v === 'number') return item.dv.v;
+  const i = item.dv.l?.indexOf(str(item.dv.v)) ?? -1;
+  return i >= 0 ? i : undefined;
+};
+
+// dd.mm.yyyy before today, or not a date at all (the boiler keeps an old date when maintenance isn't by date)
+const pastOrInvalidDate = (item: SysItem): boolean => {
+  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(str(item.dv.v).trim());
+  if (!m) return true;
+  const date = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]) + 1);
+  return date.getTime() < Date.now();
 };
 
 const formatMaintenanceLabel = (label: string, locale: string): string =>
@@ -672,9 +740,17 @@ export const NotesTile = ({
   const { ask, dialog } = useConfirmWrite();
   const { cards } = useFaultCards(items);
   const f = (key: string) => findItem(items, key);
-  const maintenance = ['boiler:maintenance', 'boiler:maintenancetime'].map((k) =>
-    f(k)
-  );
+  const maintType = maintenanceType(f('boiler:maintenance'));
+  // only the reminder the boiler uses: the hours by operating hours, the date by date
+  const maintTime =
+    maintType === 0 || maintType === 2 ? undefined : f('boiler:maintenancetime');
+  const dateItem = f('boiler:maintenancedate');
+  const maintDate =
+    dateItem &&
+    (maintType === 2 || (maintType === undefined && !pastOrInvalidDate(dateItem)))
+      ? dateItem
+      : undefined;
+  const maintenance = [f('boiler:maintenance'), maintTime];
   const last = faultSummary(cards, items);
   // with fault data but no active fault, keep the place of the highlighted fault and say so,
   // so a finished "last fault" below is not read as an active one. An active errorcode that
@@ -732,7 +808,6 @@ export const NotesTile = ({
       >
         {noActiveFault && (
           <div className="sys-note sys-note-ok">
-            <strong>--</strong>
             <div className="t">{LL.SYS_NO_ACTIVE_FAULTS()}</div>
           </div>
         )}
@@ -801,7 +876,7 @@ export const NotesTile = ({
               item={i}
             />
           ))}
-          <Kv label={LL.SYS_NEXT_MAINT()} item={f('boiler:maintenancedate')} />
+          <Kv label={LL.SYS_NEXT_MAINT()} item={maintDate} />
         </div>
       </Tile>
       {dialog}
@@ -943,7 +1018,7 @@ export const SummaryTile = ({
       drag={drag}
       sub={
         status && (
-          <Status state={isOn(status) ? 'warn' : 'off'}>
+          <Status state={isOn(status) ? 'on' : 'off'}>
             {capLabel(status)}: {cap1(format(status.dv.v, status.dv.u))}
           </Status>
         )

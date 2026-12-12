@@ -433,8 +433,8 @@ const HouseSvg = ({
         width="38"
         height="26"
         rx="3"
-        fill={boosterOn ? 'var(--warning-soft)' : 'var(--paper)'}
-        stroke={boosterOn ? 'var(--warning)' : 'var(--border)'}
+        fill={boosterOn ? 'rgba(255, 138, 101, 0.1)' : 'var(--paper)'}
+        stroke={boosterOn ? 'var(--active)' : 'var(--border)'}
         strokeWidth={boosterOn ? 2 : 1}
       />
       <text x="131" y="156" textAnchor="middle" className="sys-hp-lbl sys-hp-small">
@@ -582,7 +582,7 @@ export const HpSchematic = ({
       ? LL.SYS_HP_MODE_HEAT()
       : LL.SYS_HP_MODE_IDLE();
 
-  const stateOf = (on: boolean): StatusState => (on ? 'warn' : 'off');
+  const stateOf = (on: boolean): StatusState => (on ? 'on' : 'off');
 
   // utility block takes priority over PV in the status row
   const inputLabel =
@@ -656,7 +656,7 @@ export const HpSchematic = ({
         />
         <TileStat
           label={inputLabel}
-          state={stateOf(inputActive)}
+          state={evuOn ? 'warn' : stateOf(inputActive)}
           value={inputValue}
         />
         <TileStat
@@ -681,7 +681,7 @@ export const HpSchematic = ({
         {activity && (
           <TileStat
             label={LL.SYS_HP_DEFROST()}
-            state={defrosting ? 'warn' : 'off'}
+            state={stateOf(defrosting)}
             value={defrosting ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
           />
         )}

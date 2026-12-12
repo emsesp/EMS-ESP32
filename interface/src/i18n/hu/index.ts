@@ -140,8 +140,8 @@ const hu: Translation = {
   LOG_HEX: 'Az EMS-telegramok hexadecimális formátumban történő naplózása', // DeepL
   ENABLE_SYSLOG: 'Syslog engedélyezése',
   LOG_LEVEL: 'Naplózási szint',
-  LOG_RECORD_LEVEL: 'Rögzítési szint', // draft, please review
-  LOG_SHOW_LEVEL: 'Megjelenítési szint', // draft, please review
+  LOG_RECORD_LEVEL: 'Rögzítési szint', 
+  LOG_SHOW_LEVEL: 'Megjelenítési szint', 
   MARK_INTERVAL: 'Jelölje meg az intervallumot', // DeepL
   SECONDS: 'másodperc',
   MINUTES: 'percek', // DeepL
@@ -365,7 +365,7 @@ const hu: Translation = {
   V_FINGERPRINT: 'SHA-1 ujjlenyomatnak kell lennie (40 hexadecimális számjegy)',
   V_EXAMPLE: 'Így kell kinéznie: {example}',
   V_NOT_DEFAULT: 'Válasszon másik jelszót', // DeepL
-  V_NO_JSON: 'Webes lekérések itt nem engedélyezettek', // draft, please review
+  V_NO_JSON: 'Webes lekérések itt nem engedélyezettek', 
   ZERO_DISABLES: 'A 0 kikapcsolja', // DeepL
   MINUS_ONE_DISABLES: '-1 kikapcsolja',
   LED_TYPE: 'LED-típus', // DeepL
@@ -905,248 +905,253 @@ const hu: Translation = {
   INSTALL_FIRMWARE: 'Firmware Telepítése ({channel})',
   PARTITION: 'Partíció',
   PULSE: 'Pulse', // DeepL
-  SYS_HOME: 'Főoldal', // draft, please review
+  SYS_HOME: 'Főoldal', 
   SYS_HOME_HELP:
-    'Gyors áttekintés - a kártyacímek húzásával rendezheti át. Minden más a menüben van.', // draft, please review
-  SYS_DASHBOARD_DRAG: 'Húzza az átrendezéshez', // draft, please review
-  SYS_TILE_COLLAPSE: 'Összecsukás', // draft, please review
-  SYS_TILE_EXPAND: 'Kibontás', // draft, please review
-  SYS_CONFIRM_TITLE: 'Fűtési beállítás módosítása?', // draft, please review
-  SYS_CONFIRM_TITLE_RESET: 'Elküldi a visszaállítást?', // draft, please review
-  SYS_CONFIRM_TEXT: 'Ez azonnal elküldésre kerül a fűtési rendszerhez.', // draft, please review
-  SYS_CONFIRM_IRREVERSIBLE: 'Ez nem vonható vissza.', // draft, please review
-  SYS_CONFIRM_SETTING: 'Beállítás', // draft, please review
-  SYS_CONFIRM_CHANGE: 'Változás', // draft, please review
-  SYS_CONFIRM_NO_ASK: 'Ne kérdezzen újra ebben a böngészőben', // draft, please review
-  SYS_CONFIRM_SEND: 'Küldés', // draft, please review
+    'Gyors áttekintés - a kártyacímek húzásával rendezheti át. Minden más a menüben van.', 
+  SYS_DASHBOARD_DRAG: 'Húzza az átrendezéshez', 
+  SYS_TILE_COLLAPSE: 'Összecsukás', 
+  SYS_TILE_EXPAND: 'Kibontás', 
+  SYS_CONFIRM_TITLE: 'Fűtési beállítás módosítása?', 
+  SYS_CONFIRM_TITLE_RESET: 'Elküldi a visszaállítást?', 
+  SYS_CONFIRM_TEXT: 'Ez azonnal elküldésre kerül a fűtési rendszerhez.', 
+  SYS_CONFIRM_IRREVERSIBLE: 'Ez nem vonható vissza.', 
+  SYS_CONFIRM_SETTING: 'Beállítás', 
+  SYS_CONFIRM_CHANGE: 'Változás', 
+  SYS_CONFIRM_NO_ASK: 'Ne kérdezzen újra ebben a böngészőben', 
+  SYS_CONFIRM_SEND: 'Küldés', 
   SYS_CONFIRM_HELP:
-    'A Kezdőlap gombjai rákérdeznek, mielőtt módosítják a fűtést. Ha ezt kikapcsolta, itt visszakapcsolhatja.', // draft, please review
-  SYS_CONFIRM_RESET: 'Újra kérdezzen módosítás előtt', // draft, please review
-  SYS_DASHBOARD_EDIT_LAYOUT: 'Elrendezés szerkesztése', // draft, please review
-  SYS_DASHBOARD_DONE_LAYOUT: 'Kész', // draft, please review
+    'A Kezdőlap gombjai rákérdeznek, mielőtt módosítják a fűtést. Ha ezt kikapcsolta, itt visszakapcsolhatja.', 
+  SYS_CONFIRM_RESET: 'Újra kérdezzen módosítás előtt', 
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Elrendezés szerkesztése', 
+  SYS_DASHBOARD_DONE_LAYOUT: 'Kész', 
   SYS_DASHBOARD_ORDER_HELP:
-    'A Dashboard kezdőoldalon koppintson az Elrendezés szerkesztése gombra, és a nyilakkal rendezze át (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', // draft, please review
-  SYS_DASHBOARD_ORDER_RESET: 'Kártyasorrend visszaállítása', // draft, please review
-  SYS_DASHBOARD_HIDE_CARD: 'Kártya elrejtése', // draft, please review
-  SYS_DASHBOARD_SHOW_CARD: 'Kártya megjelenítése', // draft, please review
+    'A Dashboard kezdőoldalon koppintson az Elrendezés szerkesztése gombra, és a nyilakkal rendezze át (asztalin a címet is húzhatja). A kedvencek a saját kártyájukban is megjelennek. Csak ebben a böngészőben tárolva.', 
+  SYS_DASHBOARD_ORDER_RESET: 'Kártyasorrend visszaállítása', 
+  SYS_DASHBOARD_HIDE_CARD: 'Kártya elrejtése', 
+  SYS_DASHBOARD_SHOW_CARD: 'Kártya megjelenítése', 
+  SYS_OPEN_PAGE: '{0} oldal megnyitása', 
+  SYS_OPEN_PAGE_FROM: '{page} oldal megnyitása innen: {card}', 
+  SYS_STEP_DOWN: '{0} csökkentése', 
+  SYS_STEP_UP: '{0} növelése', 
+  SYS_SCHEDULE_EDIT_DAY: '{day} szerkesztése, {circuit}', 
   SYS_SENSORS_HELP:
-    'Az átjáróra csatlakoztatott érzékelők. Módosításukhoz nyisd meg az Érzékelők oldalt a főmenüben.', // draft, please review
-  SYS_MENU: 'Rendszer menü', // draft, please review
-  SYS_MENU_HELP: 'A(z) {name} összes értéke a rendszeredben.', // draft, please review
-  SYS_SEARCH_HELP: 'Az összes eszköz egyező értékei.', // draft, please review
+    'Az átjáróra csatlakoztatott érzékelők. Módosításukhoz nyisd meg az Érzékelők oldalt a főmenüben.', 
+  SYS_MENU: 'Rendszer menü', 
+  SYS_MENU_HELP: 'A(z) {name} összes értéke a rendszeredben.', 
+  SYS_SEARCH_HELP: 'Az összes eszköz egyező értékei.', 
   SYS_FAV_HELP:
-    'A legfontosabb eszközentitásaid. Az érték melletti csillaggal módosíthatod a listát.', // draft, please review
-  SYS_FAV_NONE: 'Még nincs kedvenc. Jelölj meg értékeket a csillaggal.', // draft, please review
-  SYS_FAV_REMOVED: 'Eltávolítva a kedvencek közül', // draft, please review
-  SYS_GROUP_HEATING: 'Fűtés', // draft, please review
-  SYS_GROUP_PLANT: 'Berendezések', // draft, please review
-  SYS_GROUP_OVERVIEW: 'Áttekintés', // draft, please review
-  SYS_LEVEL_MOVE_ALL: 'Csak az összes értéknél jelenjen meg', // draft, please review
+    'A legfontosabb eszközentitásaid. Az érték melletti csillaggal módosíthatod a listát.', 
+  SYS_FAV_NONE: 'Még nincs kedvenc. Jelölj meg értékeket a csillaggal.', 
+  SYS_FAV_REMOVED: 'Eltávolítva a kedvencek közül', 
+  SYS_GROUP_HEATING: 'Fűtés', 
+  SYS_GROUP_PLANT: 'Berendezések', 
+  SYS_GROUP_OVERVIEW: 'Áttekintés', 
+  SYS_LEVEL_MOVE_ALL: 'Csak az összes értéknél jelenjen meg', 
   SYS_LEVEL_MOVE_NORMAL: 'Megjelenítés a lényeges nézetben',
-  SYS_LEVEL_NOW_ALL: 'Mostantól csak az összes értéknél jelenik meg', // draft, please review
+  SYS_LEVEL_NOW_ALL: 'Mostantól csak az összes értéknél jelenik meg', 
   SYS_LEVEL_NOW_NORMAL: 'Mostantól a lényeges nézetben is megjelenik',
-  SYS_HC: 'Fűtési kör {0}', // draft, please review
-  SYS_DHW: 'Melegvíz', // draft, please review
-  SYS_AHS: 'Kiegészítő fűtés', // draft, please review
-  SYS_HS: 'Hőforrás', // draft, please review
-  SYS_SRC: 'Forrás', // draft, please review
-  SYS_OTHER_DEVICES: 'További eszközök', // draft, please review
-  SYS_SERVICE: 'Karbantartás és hibák', // draft, please review
-  SYS_ENERGY: 'Energia és üzemidők', // draft, please review
-  SYS_ENERGY_USE: 'Energiafelhasználás', // draft, please review
-  SYS_ENERGY_TAB_TOTAL: 'Összesen', // draft, please review
-  SYS_ENERGY_TAB_HEATING: 'Fűtés', // draft, please review
-  SYS_ENERGY_TAB_GAS: 'Gáz', // draft, please review
-  SYS_ENERGY_TAB_COOLING: 'Hűtés', // draft, please review
-  SYS_ENERGY_DOWNLOAD: 'Előzmények letöltése (CSV)', // draft, please review
-  SYS_ENERGY_DOWNLOAD_EMPTY: 'Még nincs mit letölteni. Az első nap éjfélkor kerül mentésre.', // draft, please review
-  SYS_ENERGY_HIDE_DAY: 'Nap elrejtése', // draft, please review
+  SYS_HC: 'Fűtési kör {0}', 
+  SYS_DHW: 'Melegvíz', 
+  SYS_AHS: 'Kiegészítő fűtés', 
+  SYS_HS: 'Hőforrás', 
+  SYS_SRC: 'Forrás', 
+  SYS_OTHER_DEVICES: 'További eszközök', 
+  SYS_SERVICE: 'Karbantartás és hibák', 
+  SYS_ENERGY: 'Energia és üzemidők', 
+  SYS_ENERGY_USE: 'Energiafelhasználás', 
+  SYS_ENERGY_TAB_TOTAL: 'Összesen', 
+  SYS_ENERGY_TAB_HEATING: 'Fűtés', 
+  SYS_ENERGY_TAB_GAS: 'Gáz', 
+  SYS_ENERGY_TAB_COOLING: 'Hűtés', 
+  SYS_ENERGY_DOWNLOAD: 'Előzmények letöltése (CSV)', 
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Még nincs mit letölteni. Az első nap éjfélkor kerül mentésre.', 
+  SYS_ENERGY_HIDE_DAY: 'Nap elrejtése', 
   SYS_ENERGY_HIDE_DAY_TEXT:
-    'Elrejti a(z) {0} napot az előzményekből? Visszaállított vagy módosított számláló okozta kiugrás esetén. Koppintson újra a napra a megjelenítéshez.', // draft, please review
-  SYS_ENERGY_SHOW_DAY: 'Nap megjelenítése', // draft, please review
-  SYS_ENERGY_SHOW_DAY_TEXT: 'Újra megjeleníti a(z) {0} napot az előzményekben?', // draft, please review
-  SYS_ENERGY_DAY_HIDDEN: 'Elrejtve', // draft, please review
-  SYS_ENERGY_DELETE: 'Energiaelőzmények törlése', // draft, please review
+    'Elrejti a(z) {0} napot az előzményekből? Visszaállított vagy módosított számláló okozta kiugrás esetén. Koppintson újra a napra a megjelenítéshez.', 
+  SYS_ENERGY_SHOW_DAY: 'Nap megjelenítése', 
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Újra megjeleníti a(z) {0} napot az előzményekben?', 
+  SYS_ENERGY_DAY_HIDDEN: 'Elrejtve', 
+  SYS_ENERGY_DELETE: 'Energiaelőzmények törlése', 
   SYS_ENERGY_DELETE_TEXT:
-    'Ez {0} nap és {1} hónap energiaelőzményt töröl az átjáróról, és nem vonható vissza. Ha meg szeretné őrizni az értékeket a saját nyilvántartásához, előbb töltse le őket CSV-fájlként. Ez nem tölthető vissza.', // draft, please review
-  SYS_ENERGY_DELETED: 'Energiaelőzmények törölve', // draft, please review
-  SYS_ENERGY_COMPRESSOR: 'Kompresszor', // draft, please review
-  SYS_ENERGY_BOOSTER: 'Kiegészítő fűtés', // draft, please review
-  SYS_ENERGY_ENV: 'Környezet', // draft, please review
-  SYS_ENERGY_SOLAR: 'Szolár', // draft, please review
-  SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Leadott energia', // draft, please review
-  SYS_ENERGY_SUPPLIED_HEAT: 'Leadott hő', // draft, please review
-  SYS_ENERGY_SUPPLIED_COOL: 'Leadott hűtés', // draft, please review
-  SYS_ENERGY_DEFROST: 'Leolvasztási energia', // draft, please review
-  SYS_ENERGY_DEFROST_NOTE: 'A leadott hő nettó érték: a leolvasztáshoz a fűtőkörből elvont hő már le van vonva.', // draft, please review
+    'Ez {0} nap és {1} hónap energiaelőzményt töröl az átjáróról, és nem vonható vissza. Ha meg szeretné őrizni az értékeket a saját nyilvántartásához, előbb töltse le őket CSV-fájlként. Ez nem tölthető vissza.', 
+  SYS_ENERGY_DELETED: 'Energiaelőzmények törölve', 
+  SYS_ENERGY_COMPRESSOR: 'Kompresszor', 
+  SYS_ENERGY_BOOSTER: 'Kiegészítő fűtés', 
+  SYS_ENERGY_ENV: 'Környezet', 
+  SYS_ENERGY_SOLAR: 'Szolár', 
+  SYS_ENERGY_COP: 'COP', 
+  SYS_ENERGY_EER: 'EER', 
+  SYS_ENERGY_SUPPLIED: 'Leadott energia', 
+  SYS_ENERGY_SUPPLIED_HEAT: 'Leadott hő', 
+  SYS_ENERGY_SUPPLIED_COOL: 'Leadott hűtés', 
+  SYS_ENERGY_DEFROST: 'Leolvasztási energia', 
+  SYS_ENERGY_DEFROST_NOTE: 'A leadott hő nettó érték: a leolvasztáshoz a fűtőkörből elvont hő már le van vonva.', 
   SYS_ENERGY_CUMULATIVE:
-    'Az értékek az üzembe helyezés vagy a szabályozó resetje óta kumulatívak.', // draft, please review
-  SYS_ENERGY_HISTORY: 'Előzmények', // draft, please review
-  SYS_ENERGY_HISTORY_DAY: 'Nap', // draft, please review
-  SYS_ENERGY_HISTORY_MONTH: 'Hónap', // draft, please review
-  SYS_ENERGY_HISTORY_YEAR: 'Év', // draft, please review
-  SYS_ENERGY_HISTORY_TODAY: 'Ma', // draft, please review
+    'Az értékek az üzembe helyezés vagy a szabályozó resetje óta kumulatívak.', 
+  SYS_ENERGY_HISTORY: 'Előzmények', 
+  SYS_ENERGY_HISTORY_DAY: 'Nap', 
+  SYS_ENERGY_HISTORY_MONTH: 'Hónap', 
+  SYS_ENERGY_HISTORY_YEAR: 'Év', 
+  SYS_ENERGY_HISTORY_TODAY: 'Ma', 
   SYS_ENERGY_HISTORY_EMPTY:
-    'Az előzmények az óra beállítása és az első energiaszámlálók beolvasása után indulnak.', // draft, please review
-  SYS_ENERGY_COP_WEEK: '7 napos COP {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: 'Időszak COP {0}', // draft, please review
-  SYS_ENERGY_PER_HDD: '{0} kWh fokonként naponta', // draft, please review
-  SYS_ENERGY_HDD_HINT: 'Fűtési energia osztva a fűtési foknapokkal (15,5 °C mínusz a napi külső átlag). Az alacsonyabb jobb; hasonlítsd össze a heteket vagy teleket.', // draft, please review
-  SYS_STARTS: 'Indítások és üzemidő', // draft, please review
-  SYS_STARTS_BURNER: 'Égő', // draft, please review
-  SYS_STARTS_TODAY: 'Ma {0} indítás', // draft, please review
-  SYS_STARTS_WEEK: '7 nap: {0} indítás, átlagos üzemidő {1} perc', // draft, please review
-  SYS_STARTS_RANGE: '{0} indítás, átlagos üzemidő {1} perc', // draft, please review
-  SYS_STARTS_WEEK_COUNT: '7 nap: {0} indítás', // draft, please review
-  SYS_STARTS_RANGE_COUNT: '{0} indítás', // draft, please review
-  SYS_STARTS_EMPTY: 'Az előzmények akkor indulnak, amikor az óra be van állítva és megérkeznek az első indításszámlálók.', // draft, please review
-  SYS_STARTS_BAR: '{0}: {1} indítás', // draft, please review
-  SYS_STARTS_AVG: 'Átlagos üzemidő {0} perc', // draft, please review
-  SYS_STARTS_SHORT: 'Alsó sor: átlagos üzemidő percben. Narancs: {0} percnél rövidebb (gyakori ki-be kapcsolás).', // draft, please review
-  SYS_STARTS_LIMIT_HELP: 'Indítások és üzemidő kártya: az oszlop narancssárga, ha az átlagos üzemidő ennél rövidebb (gyakori ki-be kapcsolás)', // draft, please review
-  SYS_CURVE: 'Fűtési görbe', // draft, please review
-  SYS_CURVE_NOW: '{flow} előremenő {outdoor} külső hőmérsékletnél', // draft, please review
-  SYS_CURVE_ESTIMATE: 'A kör beállításaiból becsülve; a termosztát saját görbéje kissé eltérhet. A pont az éppen kért előremenő hőmérséklet.', // draft, please review
-  SYS_CURVE_LINE: 'A kör beállításaiból: egyenes az alappontból a méretezési pontig. A pont a termosztát által éppen kért előremenő hőmérséklet.', // draft, please review
-  SYS_CURVE_DIFF: 'A termosztát {0} értéket kér ehhez a görbéhez képest, pl. a helyiség befolyása vagy ideiglenes módosítás miatt.', // draft, please review
-  SYS_ENERGY_EER_WEEK: '7 napos EER {0}', // draft, please review
-  SYS_ENERGY_EER_RANGE: 'Időszak EER {0}', // draft, please review
-  SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review
-  SYS_HP_MODE_HEAT: 'Igény szerint fűt', // draft, please review
-  SYS_HP_MODE_IDLE: 'Készenlét', // draft, please review
-  SYS_HP_ACTIVE: 'Aktív', // draft, please review
-  SYS_HP_OFF: 'Ki', // draft, please review
-  SYS_HP_DEFROST: 'Leolvasztás', // draft, please review
-  SYS_HP_UTILITY_BLOCK: 'EVU tiltás', // draft, please review
-  SYS_HP_BLOCKED: 'Blokkolva', // draft, please review
-  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
-  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
-  SYS_SCHED_MODE_COMFORT: 'Komfort', // draft, please review
-  SYS_SCHEDULE: 'Időprogram', // draft, please review
-  SYS_SCHEDULE_UNUSED: 'kézi üzemmódban nincs használatban', // draft, please review
-  SYS_SCHEDULE_LOAD: 'Érintsd meg a betöltéshez', // draft, please review
+    'Az előzmények az óra beállítása és az első energiaszámlálók beolvasása után indulnak.', 
+  SYS_ENERGY_COP_WEEK: '7 napos COP {0}', 
+  SYS_ENERGY_COP_RANGE: 'Időszak COP {0}', 
+  SYS_ENERGY_PER_HDD: '{0} kWh fokonként naponta', 
+  SYS_ENERGY_HDD_HINT: 'Fűtési energia osztva a fűtési foknapokkal (15,5 °C mínusz a napi külső átlag). Az alacsonyabb jobb; hasonlítsd össze a heteket vagy teleket.', 
+  SYS_STARTS: 'Indítások és üzemidő', 
+  SYS_STARTS_BURNER: 'Égő', 
+  SYS_STARTS_TODAY: 'Ma {0} indítás', 
+  SYS_STARTS_WEEK: '7 nap: {0} indítás, átlagos üzemidő {1} perc', 
+  SYS_STARTS_RANGE: '{0} indítás, átlagos üzemidő {1} perc', 
+  SYS_STARTS_WEEK_COUNT: '7 nap: {0} indítás', 
+  SYS_STARTS_RANGE_COUNT: '{0} indítás', 
+  SYS_STARTS_EMPTY: 'Az előzmények akkor indulnak, amikor az óra be van állítva és megérkeznek az első indításszámlálók.', 
+  SYS_STARTS_BAR: '{0}: {1} indítás', 
+  SYS_STARTS_AVG: 'Átlagos üzemidő {0} perc', 
+  SYS_STARTS_SHORT: 'Alsó sor: átlagos üzemidő percben. Narancs: {0} percnél rövidebb (gyakori ki-be kapcsolás).', 
+  SYS_STARTS_LIMIT_HELP: 'Indítások és üzemidő kártya: az oszlop narancssárga, ha az átlagos üzemidő ennél rövidebb (gyakori ki-be kapcsolás)', 
+  SYS_CURVE: 'Fűtési görbe', 
+  SYS_CURVE_NOW: '{flow} előremenő {outdoor} külső hőmérsékletnél', 
+  SYS_CURVE_ESTIMATE: 'A kör beállításaiból becsülve; a termosztát saját görbéje kissé eltérhet. A pont az éppen kért előremenő hőmérséklet.', 
+  SYS_CURVE_LINE: 'A kör beállításaiból: egyenes az alappontból a méretezési pontig. A pont a termosztát által éppen kért előremenő hőmérséklet.', 
+  SYS_CURVE_DIFF: 'A termosztát {0} értéket kér ehhez a görbéhez képest, pl. a helyiség befolyása vagy ideiglenes módosítás miatt.', 
+  SYS_ENERGY_EER_WEEK: '7 napos EER {0}', 
+  SYS_ENERGY_EER_RANGE: 'Időszak EER {0}', 
+  SYS_HP_OVERVIEW: 'Hőszivattyú', 
+  SYS_HP_MODE_HEAT: 'Igény szerint fűt', 
+  SYS_HP_MODE_IDLE: 'Készenlét', 
+  SYS_HP_ACTIVE: 'Aktív', 
+  SYS_HP_OFF: 'Ki', 
+  SYS_HP_DEFROST: 'Leolvasztás', 
+  SYS_HP_UTILITY_BLOCK: 'EVU tiltás', 
+  SYS_HP_BLOCKED: 'Blokkolva', 
+  SYS_SCHED_MODE_ECO: 'Eco', 
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', 
+  SYS_SCHED_MODE_COMFORT: 'Komfort', 
+  SYS_SCHEDULE: 'Időprogram', 
+  SYS_SCHEDULE_UNUSED: 'kézi üzemmódban nincs használatban', 
+  SYS_SCHEDULE_LOAD: 'Érintsd meg a betöltéshez', 
   SYS_SCHEDULE_HINT:
-    'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', // draft, please review
-  SYS_SCHEDULE_INVALID: 'Ellenőrizze az időket: egyedi 15 perces lépések.', // draft, please review
-  SYS_DAY_MO: 'H', // draft, please review
-  SYS_DAY_TU: 'K', // draft, please review
-  SYS_DAY_WE: 'Sze', // draft, please review
-  SYS_DAY_TH: 'Cs', // draft, please review
-  SYS_DAY_FR: 'P', // draft, please review
-  SYS_DAY_SA: 'Szo', // draft, please review
-  SYS_DAY_SU: 'V', // draft, please review
-  SYS_OVERRIDE_UNTIL: '{temp}°-ra állítva {time}-ig', // draft, please review
-  SYS_OVERRIDE_NEXT: '{temp}°-ra állítva a következő kapcsolási pontig', // draft, please review
-  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
-  SYS_SEC_MODE: 'Üzemmód', // draft, please review
-  SYS_SEC_TEMPS: 'Hőmérsékletek', // draft, please review
-  SYS_SEC_STATUS: 'Állapot', // draft, please review
-  SYS_SEC_ADVANCED: 'Fűtési görbe és telepítés', // draft, please review
-  SYS_SEC_MEASURE: 'Mért értékek', // draft, please review
-  SYS_SEC_OTHER: 'További értékek', // draft, please review
+    'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', 
+  SYS_SCHEDULE_INVALID: 'Ellenőrizze az időket: egyedi 15 perces lépések.', 
+  SYS_DAY_MO: 'H', 
+  SYS_DAY_TU: 'K', 
+  SYS_DAY_WE: 'Sze', 
+  SYS_DAY_TH: 'Cs', 
+  SYS_DAY_FR: 'P', 
+  SYS_DAY_SA: 'Szo', 
+  SYS_DAY_SU: 'V', 
+  SYS_OVERRIDE_UNTIL: '{temp}°-ra állítva {time}-ig', 
+  SYS_OVERRIDE_NEXT: '{temp}°-ra állítva a következő kapcsolási pontig', 
+  SYS_OVERRIDE_STOP: 'Stop', 
+  SYS_SEC_MODE: 'Üzemmód', 
+  SYS_SEC_TEMPS: 'Hőmérsékletek', 
+  SYS_SEC_STATUS: 'Állapot', 
+  SYS_SEC_ADVANCED: 'Fűtési görbe és telepítés', 
+  SYS_SEC_MEASURE: 'Mért értékek', 
+  SYS_SEC_OTHER: 'További értékek', 
   SYS_LEVEL_NORMAL: 'Lényeges',
-  SYS_NO_RESULTS: 'Nincs találat. Próbáld az összes értéket vagy másik kifejezést.', // draft, please review
-  SYS_SEARCH_PLACES: 'Oldalak és modulok', // draft, please review
+  SYS_NO_RESULTS: 'Nincs találat. Próbáld az összes értéket vagy másik kifejezést.', 
+  SYS_SEARCH_PLACES: 'Oldalak és modulok', 
   SYS_NOTHING_HERE: 'Lényeges szinten itt nincs megjeleníthető elem.',
   SYS_HIDDEN: '{num} elrejtve',
-  SYS_SEARCH_RESULTS: 'Keresési találatok', // draft, please review
-  SYS_CHANGED_WAS: 'módosítva (előtte: {0})', // draft, please review
-  SYS_NO_DEVICES: 'Még nem található eszköz.', // draft, please review
-  SYS_ROOM_TEMP: 'Szobahőmérséklet', // draft, please review
-  SYS_WISH: 'Kívánt', // draft, please review
-  SYS_CURRENT: 'Aktuális hőmérséklet', // draft, please review
-  SYS_OUTDOOR: 'Külső hőmérséklet', // draft, please review
-  SYS_OUTDOOR_TODAY: 'Ma {min}° – {max}°', // draft, please review
-  SYS_HUMIDITY: 'Páratartalom', // draft, please review
-  SYS_NO_ACTIVE_FAULTS: 'Nincs aktív hiba', // draft, please review
-  SYS_FAULT_RESET: 'Hiba törlése', // draft, please review
+  SYS_SEARCH_RESULTS: 'Keresési találatok', 
+  SYS_CHANGED_WAS: 'módosítva (előtte: {0})', 
+  SYS_NO_DEVICES: 'Még nem található eszköz.', 
+  SYS_ROOM_TEMP: 'Szobahőmérséklet', 
+  SYS_WISH: 'Kívánt', 
+  SYS_CURRENT: 'Aktuális hőmérséklet', 
+  SYS_OUTDOOR: 'Külső hőmérséklet', 
+  SYS_OUTDOOR_TODAY: 'Ma {min}° – {max}°', 
+  SYS_HUMIDITY: 'Páratartalom', 
+  SYS_NO_ACTIVE_FAULTS: 'Nincs aktív hiba', 
+  SYS_FAULT_RESET: 'Hiba törlése', 
   SYS_FAULT_RESET_SENT:
-    'Törlés elküldve. Ha az ok továbbra is fennáll, a hiba visszatér.', // draft, please review
-  SYS_ACTIVE_FAULT: 'Aktív hiba: {code}', // draft, please review
-  SYS_AWAY: 'Távollét és ünnepnapok', // draft, please review
-  SYS_AWAY_SET: 'Távol vagyok', // draft, please review
-  SYS_AWAY_BACK: 'Visszatértem', // draft, please review
-  SYS_AWAY_ACTIVE: 'Távollét mód be van kapcsolva', // draft, please review
-  SYS_AWAY_PLANNED: 'Szabadság dátumok beállítva', // draft, please review
-  SYS_AWAY_NONE: 'Nincs távollét vagy ünnepnap', // draft, please review
-  SYS_AWAY_EMPTY: 'Nincs beállítva', // draft, please review
-  SYS_AWAY_FROM: 'Tól', // draft, please review
-  SYS_AWAY_TO: 'Ig', // draft, please review
-  SYS_AWAY_CLEAR: 'Törlés', // draft, please review
+    'Törlés elküldve. Ha az ok továbbra is fennáll, a hiba visszatér.', 
+  SYS_ACTIVE_FAULT: 'Aktív hiba: {code}', 
+  SYS_AWAY: 'Távollét és ünnepnapok', 
+  SYS_AWAY_SET: 'Távol vagyok', 
+  SYS_AWAY_BACK: 'Visszatértem', 
+  SYS_AWAY_ACTIVE: 'Távollét mód be van kapcsolva', 
+  SYS_AWAY_PLANNED: 'Szabadság dátumok beállítva', 
+  SYS_AWAY_NONE: 'Nincs távollét vagy ünnepnap', 
+  SYS_AWAY_EMPTY: 'Nincs beállítva', 
+  SYS_AWAY_FROM: 'Tól', 
+  SYS_AWAY_TO: 'Ig', 
+  SYS_AWAY_CLEAR: 'Törlés', 
   SYS_AWAY_HINT:
-    'Válasszon kezdő- és végdátumot. A termosztát ünnepi időszakként tárolja.', // draft, please review
-  SYS_AWAY_DATE_ORDER: 'A befejezés dátuma a kezdéssel egyező vagy későbbi legyen.', // draft, please review
-  SYS_VACATION: 'Szabadság', // draft, please review
-  SYS_VACATION_N: 'Szabadság {0}', // draft, please review
-  SYS_HOLIDAY: 'Ünnepnap', // draft, please review
-  SYS_FLOW: 'Előremenő', // draft, please review
-  SYS_RETURN: 'Visszatérő', // draft, please review
-  SYS_PRESSURE: 'Rendszernyomás', // draft, please review
-  SYS_POWER: 'Teljesítmény', // draft, please review
-  SYS_BURNER_ON: 'Az égő működik', // draft, please review
-  SYS_BURNER_OFF: 'Az égő ki van kapcsolva', // draft, please review
-  SYS_DHW_HEATING: 'Fűtés alatt', // draft, please review
-  SYS_READY: 'Kész', // draft, please review
-  SYS_ONE_TIME: 'Egyszeri töltés', // draft, please review
-  SYS_DHW_CHARGING: 'Töltés…', // draft, please review
-  SYS_NOTES: 'Megjegyzések', // draft, please review
-  SYS_NOTES_SUB: 'Hibák és karbantartás', // draft, please review
-  SYS_LAST_FAULT: 'Utolsó hiba', // draft, please review
-  SYS_MAINT_MSG: 'Karbantartási üzenet', // draft, please review
-  SYS_NEXT_MAINT: 'Következő karbantartás', // draft, please review
-  SYS_FAULT_LAST: 'Utolsó hiba / üzenet', // draft, please review
-  SYS_FAULT_CTRL: 'A szabályozó utolsó hibája', // draft, please review
-  SYS_FAULT_SERVICE: 'Szervizkód', // draft, please review
-  SYS_FAULT_CAUSE: 'Lehetséges ok', // draft, please review
-  SYS_FAULT_FIX: 'Teendő', // draft, please review
-  SYS_FAULT_CLASS: 'Hibaosztály', // draft, please review
-  SYS_FAULT_ADD: 'Kiegészítő kód {0}', // draft, please review
-  SYS_FAULT_UNKNOWN: 'Nincs az adatbázisban', // draft, please review
-  SYS_FAULT_SCOPE: 'Csak ehhez: {0}', // draft, please review
-  SYS_FAULT_MACHINE: 'Gépi fordítás, nem ellenőrzött.', // draft, please review
-  SYS_FAULT_FALLBACK: 'Még nincs lefordítva: ez az eredeti nyelvű szöveg.', // draft, please review
-  SYS_FAULT_RAW_ONLY: 'Ehhez a készülékhez nincs elérhető magyarázat.', // draft, please review
-  SYS_FAULT_SEARCH: 'Hibakód keresése', // draft, please review
+    'Válasszon kezdő- és végdátumot. A termosztát ünnepi időszakként tárolja.', 
+  SYS_AWAY_DATE_ORDER: 'A befejezés dátuma a kezdéssel egyező vagy későbbi legyen.', 
+  SYS_VACATION: 'Szabadság', 
+  SYS_VACATION_N: 'Szabadság {0}', 
+  SYS_HOLIDAY: 'Ünnepnap', 
+  SYS_FLOW: 'Előremenő', 
+  SYS_RETURN: 'Visszatérő', 
+  SYS_PRESSURE: 'Rendszernyomás', 
+  SYS_POWER: 'Teljesítmény', 
+  SYS_BURNER_ON: 'Az égő működik', 
+  SYS_BURNER_OFF: 'Az égő ki van kapcsolva', 
+  SYS_DHW_HEATING: 'Fűtés alatt', 
+  SYS_READY: 'Kész', 
+  SYS_ONE_TIME: 'Egyszeri töltés', 
+  SYS_DHW_CHARGING: 'Töltés…', 
+  SYS_NOTES: 'Megjegyzések', 
+  SYS_NOTES_SUB: 'Hibák és karbantartás', 
+  SYS_LAST_FAULT: 'Utolsó hiba', 
+  SYS_MAINT_MSG: 'Karbantartási üzenet', 
+  SYS_NEXT_MAINT: 'Következő karbantartás', 
+  SYS_FAULT_LAST: 'Utolsó hiba / üzenet', 
+  SYS_FAULT_CTRL: 'A szabályozó utolsó hibája', 
+  SYS_FAULT_SERVICE: 'Szervizkód', 
+  SYS_FAULT_CAUSE: 'Lehetséges ok', 
+  SYS_FAULT_FIX: 'Teendő', 
+  SYS_FAULT_CLASS: 'Hibaosztály', 
+  SYS_FAULT_ADD: 'Kiegészítő kód {0}', 
+  SYS_FAULT_UNKNOWN: 'Nincs az adatbázisban', 
+  SYS_FAULT_SCOPE: 'Csak ehhez: {0}', 
+  SYS_FAULT_MACHINE: 'Gépi fordítás, nem ellenőrzött.', 
+  SYS_FAULT_FALLBACK: 'Még nincs lefordítva: ez az eredeti nyelvű szöveg.', 
+  SYS_FAULT_RAW_ONLY: 'Ehhez a készülékhez nincs elérhető magyarázat.', 
+  SYS_FAULT_SEARCH: 'Hibakód keresése', 
   SYS_FAULT_SEARCH_HINT:
-    'Add meg a kijelzőn látható kódot és kiegészítő kódot, pl. H08, 6A 227 vagy 1018.', // draft, please review
-  SYS_FAULT_SOURCE: '{0} · {1} · verzió {2} · {3} bejegyzés', // draft, please review
+    'Add meg a kijelzőn látható kódot és kiegészítő kódot, pl. H08, 6A 227 vagy 1018.', 
+  SYS_FAULT_SOURCE: '{0} · {1} · verzió {2} · {3} bejegyzés', 
   SYS_FAULT_PACK_MISSING:
-    'Nincs telepítve magyarázat a(z) {0} hibakódokhoz. Telepítse a csomagot a Letöltés/Feltöltés oldalon; az átjárón tárolódik, és minden böngészőben elérhető.', // draft, please review
-  SYS_FAULT_PACK_SHORT: 'A magyarázat nincs telepítve', // draft, please review
-  SYS_FAULT_PACK_REMOVE: 'Eltávolítás', // draft, please review
-  SYS_FAULT_PACK_ERROR: 'A letöltés sikertelen: {0}', // draft, please review
+    'Nincs telepítve magyarázat a(z) {0} hibakódokhoz. Telepítse a csomagot a Letöltés/Feltöltés oldalon; az átjárón tárolódik, és minden böngészőben elérhető.', 
+  SYS_FAULT_PACK_SHORT: 'A magyarázat nincs telepítve', 
+  SYS_FAULT_PACK_REMOVE: 'Eltávolítás', 
+  SYS_FAULT_PACK_ERROR: 'A letöltés sikertelen: {0}', 
   SYS_FAULT_PACK_DISCLAIMER:
-    'A magyarázatok a csomagból származnak, és a helyességükre és teljességükre nincs garancia. A felhasználás saját felelősségre történik; kövesse a termék dokumentációját.', // draft, please review
+    'A magyarázatok a csomagból származnak, és a helyességükre és teljességükre nincs garancia. A felhasználás saját felelősségre történik; kövesse a termék dokumentációját.', 
   SYS_FAULT_PACK_HELP:
-    'Töltse le a gyártójához és nyelvéhez tartozó csomagot, majd telepítse a Letöltés/Feltöltés oldalon.', // draft, please review
-  SYS_FAULT_PACK_DOWNLOAD: 'Csomagok listája', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Ugrás a Letöltés/Feltöltés oldalra', // draft, please review
-  SYS_FAULT_PACK_INSTALLED: 'A hibakód-csomag telepítve.', // draft, please review
+    'Töltse le a gyártójához és nyelvéhez tartozó csomagot, majd telepítse a Letöltés/Feltöltés oldalon.', 
+  SYS_FAULT_PACK_DOWNLOAD: 'Csomagok listája', 
+  SYS_FAULT_PACK_FILE: 'Ugrás a Letöltés/Feltöltés oldalra', 
+  SYS_FAULT_PACK_INSTALLED: 'A hibakód-csomag telepítve.', 
   SYS_FAULT_PACK_UPLOAD_HINT:
-    'Magyarázatok egy gyártó hibakódjaihoz: mit jelent a kód, mi lehet az oka és mit kell tenni. A csomag (.json) újraindítás nélkül tárolódik az átjárón.', // draft, please review
+    'Magyarázatok egy gyártó hibakódjaihoz: mit jelent a kód, mi lehet az oka és mit kell tenni. A csomag (.json) újraindítás nélkül tárolódik az átjárón.', 
   SYS_FAULT_PACK_UPLOAD_TEXT:
-    'Kattintson a kiválasztáshoz, vagy húzzon ide egy hibakód-csomagot (.json)', // draft, please review
+    'Kattintson a kiválasztáshoz, vagy húzzon ide egy hibakód-csomagot (.json)', 
   SYS_FAULT_PACK_NO_DEVICE:
-    'Ebben a rendszerben nincs {0} eszköz, ezért a csomag nem települt. A csomagot csak a saját márkájú eszközökhöz használják.', // draft, please review
+    'Ebben a rendszerben nincs {0} eszköz, ezért a csomag nem települt. A csomagot csak a saját márkájú eszközökhöz használják.', 
   SYS_FAULT_PACK_NO_BRAND:
-    'A csomag nem települt: a márka nélküli eszközök (például {0}) nem tudják használni. Állítsa be a márkát az Egyedi beállításoknál (válassza ki az eszközt, majd Átnevezés), és telepítse újra a csomagot.', // draft, please review
+    'A csomag nem települt: a márka nélküli eszközök (például {0}) nem tudják használni. Állítsa be a márkát az Egyedi beállításoknál (válassza ki az eszközt, majd Átnevezés), és telepítse újra a csomagot.', 
   SYS_FAULT_NO_BRAND:
-    'Ez az eszköz nem jelez márkát, ezért a hibakódjai nem magyarázhatók. Állítsa be a márkát az Egyedi beállításoknál: válassza ki az eszközt, majd Átnevezés.', // draft, please review
-  SYS_FAULT_SET_BRAND: 'Egyedi beállítások megnyitása', // draft, please review
-  CZ_NO_BRAND: 'nincs márka', // draft, please review
-  SYS_FAULT_PACK_TITLE: 'Hibakód-csomagok', // draft, please review
+    'Ez az eszköz nem jelez márkát, ezért a hibakódjai nem magyarázhatók. Állítsa be a márkát az Egyedi beállításoknál: válassza ki az eszközt, majd Átnevezés.', 
+  SYS_FAULT_SET_BRAND: 'Egyedi beállítások megnyitása', 
+  CZ_NO_BRAND: 'nincs márka', 
+  SYS_FAULT_PACK_TITLE: 'Hibakód-csomagok', 
   SYS_FAULT_PACK_UNSUPPORTED:
-    'Ez az átjáró nem tud hibakód-csomagokat tárolni. Újabb firmware és legalább 16 MB flash szükséges.', // draft, please review
-  SYS_FAULT_NONE: 'Nincs tárolt hiba.', // draft, please review
-  SYS_FAULT_UNTIL_NOW: 'mostanáig', // draft, please review
-  SYS_SEV_INFO: 'Üzemi üzenet', // draft, please review
-  SYS_SEV_SERVICE: 'Szerviz / karbantartás', // draft, please review
-  SYS_SEV_WARN: 'Hiba (korlátozott működés)', // draft, please review
-  SYS_SEV_ERROR: 'Súlyos hiba', // draft, please review
-  SYS_SEV_UNKNOWN: 'Ismeretlen', // draft, please review
-  SYS_MAINTENANCE: 'Karbantartás', // draft, please review
+    'Ez az átjáró nem tud hibakód-csomagokat tárolni. Újabb firmware és legalább 16 MB flash szükséges.', 
+  SYS_FAULT_NONE: 'Nincs tárolt hiba.', 
+  SYS_FAULT_UNTIL_NOW: 'mostanáig', 
+  SYS_SEV_INFO: 'Üzemi üzenet', 
+  SYS_SEV_SERVICE: 'Szerviz / karbantartás', 
+  SYS_SEV_WARN: 'Hiba (korlátozott működés)', 
+  SYS_SEV_ERROR: 'Súlyos hiba', 
+  SYS_SEV_UNKNOWN: 'Ismeretlen', 
+  SYS_MAINTENANCE: 'Karbantartás', 
   REQUIRES_HARDWARE: 'A {0} mező kitöltése kötelező',
   UPLOAD_FIRMWARE: 'Feltöltés',
   GPIO_RX: 'Rx',
