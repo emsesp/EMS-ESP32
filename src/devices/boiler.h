@@ -213,6 +213,9 @@ class Boiler : public EMSdevice {
     uint8_t  hpCompSpd_;
     uint8_t  hpCircSpd_;
     uint8_t  hpDefrostPossible_; // 0x48D/20 bit 5, #3504
+    uint8_t  hpState_;           // 0x4CA/0 operating state, discussion #2965
+    uint8_t  hpOduState_;        // 0x4CA/1 outdoor unit (compressor) state
+    uint8_t  hpSeqState_;        // 0x4CA/32 sequence state
     uint16_t hpBrineIn_;
     uint16_t hpBrineOut_;
     uint8_t  hpSwitchValve_;
@@ -433,6 +436,7 @@ class Boiler : public EMSdevice {
     void process_WeatherComp(const std::shared_ptr<const Telegram> & telegram);
     void process_HpFan(const std::shared_ptr<const Telegram> & telegram);
     void process_HpPower2(const std::shared_ptr<const Telegram> & telegram);
+    void process_HpState(const std::shared_ptr<const Telegram> & telegram);
     void process_HpPowerLimit(const std::shared_ptr<const Telegram> & telegram);
     void process_EebusPowerLimit(const std::shared_ptr<const Telegram> & telegram);
     void process_PumpKick(const std::shared_ptr<const Telegram> & telegram);

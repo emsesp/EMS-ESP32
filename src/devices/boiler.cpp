@@ -102,6 +102,7 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0x4AF, "HPMeters", true, MAKE_PF_CB(process_HpMeters), 56);
         register_telegram_type(0x4A5, "HPFan", true, MAKE_PF_CB(process_HpFan), 15);
         register_telegram_type(0x4AA, "HPPower2", true, MAKE_PF_CB(process_HpPower2), 2);
+        register_telegram_type(0x4CA, "HPState", false, MAKE_PF_CB(process_HpState)); // broadcast every minute, #2965
         register_telegram_type(0x4A7, "HPPowerLimit", true, MAKE_PF_CB(process_HpPowerLimit), 2);
         register_telegram_type(0x4D8, "EebusPowerLimit", false, MAKE_PF_CB(process_EebusPowerLimit), 2);
         register_telegram_type(0x2D6, "HPPump2", true, MAKE_PF_CB(process_HpPump2), 11);
@@ -674,6 +675,9 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpCompSpd_, DeviceValueType::UINT8, FL_(hpCompSpd), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpTargetSpd_, DeviceValueType::UINT8, FL_(hpTargetSpd), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpCircSpd_, DeviceValueType::UINT8, FL_(hpCircSpd), DeviceValueUOM::PERCENT);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpState_, DeviceValueType::UINT8, FL_(hpState), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpOduState_, DeviceValueType::UINT8, FL_(hpOduState), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpSeqState_, DeviceValueType::UINT8, FL_(hpSeqState), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &receiverValveVr0_, DeviceValueType::UINT8, FL_(receiverValveVr0), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &expansionValveVr1_, DeviceValueType::UINT8, FL_(expansionValveVr1), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
@@ -2698,6 +2702,17 @@ void Boiler::process_HpFan(const std::shared_ptr<const Telegram> & telegram) {
 // 0x4AA
 void Boiler::process_HpPower2(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, hpCurrPower_, 0);
+}
+
+// 0x4CA, broadcast by the heat pump every minute, see discussion #2965
+// Values seen on a WLW176i AR, meaning inferred from logs:
+// offset 0  operating state: 0 standby, 35 heating, 40 pump kick, 101 defrost, 110 air purge, 120 function test
+// offset 1  outdoor unit (compressor) state: 0 idle, 1 starting, 2 heating, 3 cooling (not seen yet), 4 defrost, 6 stopping, 11 seen in function test
+// offset 32 sequence state: 0 init, 1 idle, 2 source init, 3 running, 4 stopping, 5 finished
+void Boiler::process_HpState(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, hpState_, 0);
+    has_update(telegram, hpOduState_, 1);
+    has_update(telegram, hpSeqState_, 32);
 }
 
 // 0x4A7
