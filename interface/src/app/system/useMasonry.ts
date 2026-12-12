@@ -17,7 +17,16 @@ export const useMasonry = () => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const layout = () => {
       timer = undefined;
-      const cards = Array.from(grid.children) as HTMLElement[];
+      // not the dialogs some cards render next to themselves: closed they would take a gap each,
+      // open they float above the page
+      const cards = (Array.from(grid.children) as HTMLElement[]).filter((el) => {
+        const css = getComputedStyle(el);
+        return (
+          css.display !== 'none' &&
+          css.position !== 'fixed' &&
+          css.position !== 'absolute'
+        );
+      });
       // a card placed in a column the grid no longer has (it got narrower) would add that column back
       for (const el of cards) el.style.gridColumn = '';
       const cols = Math.max(
