@@ -5,16 +5,17 @@
 #include "../core/mqtt_tls.h"
 
 MqttSettingsService::MqttSettingsService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
-    : _httpEndpoint(MqttSettings::read, MqttSettings::update, this, server, MQTT_SETTINGS_SERVICE_PATH, securityManager)
+    : _httpEndpoint(MqttSettings::readForWeb, MqttSettings::updateFromWeb, this, server, MQTT_SETTINGS_SERVICE_PATH, securityManager)
     , _fsPersistence(MqttSettings::read, MqttSettings::update, this, fs, MQTT_SETTINGS_FILE)
     , _reconfigureMqtt(false)
+    , _restartClient(false)
     , _disconnectedAt(0)
     , _disconnectReason(espMqttClientTypes::DisconnectReason::USER_OK)
     , _connectedAt(0)
     , _lastDisconnectAt(0)
     , _lastDisconnectReason(espMqttClientTypes::DisconnectReason::USER_OK)
     , _mqttClient(nullptr) {
-    addUpdateHandler([this] { onConfigUpdated(); }, false);
+    addUpdateHandler([this] { onConfigUpdated(); });
 
     // letting MQTT do more
     _httpEndpoint.requirePassword([](JsonObject json, MqttSettings & current) { return MqttSettings::commands(json) > current.mqtt_commands; });
@@ -101,6 +102,13 @@ void MqttSettingsService::startClient() {
 }
 
 void MqttSettingsService::loop() {
+    if (_restartClient) {
+        _restartClient   = false;
+        _reconfigureMqtt = true;
+        startClient();
+        emsesp::EMSESP::mqtt_.start(); // reload EMS-ESP MQTT settings
+    }
+
     if (_state.enabled && _mqttClient && _mqttClient->connected() && !emsesp::EMSESP::network_.network_connected()) {
         // emsesp::EMSESP::logger().info("Network connection dropped, stopping MQTT client");
         _mqttClient->disconnect(true);
@@ -192,12 +200,10 @@ void MqttSettingsService::onMqttDisconnect(espMqttClientTypes::DisconnectReason 
     }
 }
 
+// runs on the web server task, so the client is replaced in loop(), where Mqtt uses it
 void MqttSettingsService::onConfigUpdated() {
-    _reconfigureMqtt = true;
-    _disconnectedAt  = 0;
-
-    startClient();
-    emsesp::EMSESP::mqtt_.start(); // reload EMS-ESP MQTT settings
+    _disconnectedAt = 0;
+    _restartClient  = true;
 }
 
 bool MqttSettingsService::configureMqtt() {
