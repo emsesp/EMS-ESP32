@@ -24,7 +24,7 @@ namespace emsesp {
 uint16_t WebSettings::flags_ = 0;
 
 WebSettingsService::WebSettingsService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
-    : _httpEndpoint(WebSettings::read, WebSettings::update, this, server, EMSESP_SETTINGS_SERVICE_PATH, securityManager)
+    : _httpEndpoint(WebSettings::readForWeb, WebSettings::updateFromWeb, this, server, EMSESP_SETTINGS_SERVICE_PATH, securityManager)
     , _fsPersistence(WebSettings::read, WebSettings::update, this, fs, EMSESP_SETTINGS_FILE) {
     securityManager->addEndpoint(server, EMSESP_BOARD_PROFILE_SERVICE_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
         board_profile(request);
@@ -108,6 +108,20 @@ void WebSettings::read(WebSettings & settings, JsonObject root) {
     root["email_sender"]          = settings.email_sender;
     root["email_recp"]            = settings.email_recp;
     root["email_subject"]         = settings.email_subject;
+}
+
+// the web UI never gets the stored mail password. An empty one from it keeps the current password for the same server and login
+void WebSettings::readForWeb(WebSettings & settings, JsonObject root) {
+    read(settings, root);
+    root["email_pass"] = "";
+}
+
+StateUpdateResult WebSettings::updateFromWeb(JsonObject root, WebSettings & settings) {
+    const char * pass = root["email_pass"] | "";
+    if (!pass[0] && !strcmp(root["email_server"] | "", settings.email_server.c_str()) && !strcmp(root["email_login"] | "", settings.email_login.c_str())) {
+        root["email_pass"] = settings.email_pass.c_str();
+    }
+    return update(root, settings);
 }
 
 // call on initialization and also when settings are updated/saved via web or console
@@ -581,9 +595,6 @@ void WebSettings::set_board_profile(WebSettings & settings) {
 bool WebSettings::check_flag(int prev_v, int new_v, uint16_t flag) {
     if (prev_v != new_v) {
         add_flags(flag);
-#if defined(EMSESP_DEBUG)
-        // EMSESP::logger().debug("check_flag: flag %d, prev_v=%d, new_v=%d", flag, prev_v, new_v);
-#endif
         return true;
     }
 
