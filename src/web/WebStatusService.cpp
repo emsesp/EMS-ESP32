@@ -829,12 +829,11 @@ bool WebStatusService::getCustomSupport(JsonObject root) {
 
     // read the contents of the file into a json doc. We can't do this direct to object since 7.2.1
     DeserializationError error = deserializeJson(doc, file);
+    file.close();
     if (error) {
         EMSESP::logger().err("Failed to read custom support file");
         return false;
     }
-
-    file.close();
 #endif
 
 #if defined(EMSESP_DEBUG)
