@@ -15,6 +15,7 @@
 #include "origin_check.h"
 #include "host_check.h"
 #include "shuntingYard.h"
+#include "../../src/ESP32React/ArduinoJsonJWT.h"
 
 // Permission tests. Run last, they change settings and identity.
 
@@ -596,6 +597,44 @@ void security_test_password_hash() {
     TEST_ASSERT_FALSE(PasswordHash::verify("admin", "admin2"));
 }
 
+// the Web UI access token: only one signed with the device key is accepted
+void security_test_jwt() {
+    static constexpr const char * TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFkbWluIiwiYWRtaW4iOnRydWUsInZlciI6N30."
+                                          "KxDzPOAOKKt1zh_tvuXd0YYMpmF_j7nh-zjql663bck"; // HS256, key "secret"
+    ArduinoJsonJWT jwt("secret");
+    JsonDocument   doc;
+
+    JsonDocument payload;
+    payload["username"] = "admin";
+    payload["admin"]    = true;
+    payload["ver"]      = 7;
+    TEST_ASSERT_EQUAL_STRING(TOKEN, jwt.buildJWT(payload.as<JsonObject>()).c_str());
+
+    jwt.parseJWT(TOKEN, doc);
+    TEST_ASSERT_EQUAL_STRING("admin", doc["username"]);
+    TEST_ASSERT_EQUAL(7, doc["ver"].as<int>());
+
+    // a changed payload, signature or key, and tokens without a signature are refused
+    std::string tampered = TOKEN;
+    tampered[40]         = tampered[40] == 'A' ? 'B' : 'A';
+    jwt.parseJWT(tampered.c_str(), doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+
+    tampered          = TOKEN;
+    tampered.back()   = tampered.back() == 'k' ? 'j' : 'k';
+    jwt.parseJWT(tampered.c_str(), doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+
+    jwt.parseJWT((std::string(TOKEN, strrchr(TOKEN, '.') - TOKEN) + ".").c_str(), doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+    jwt.parseJWT("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+
+    ArduinoJsonJWT other("other");
+    other.parseJWT(TOKEN, doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+}
+
 // failed logins from one source lock it out with a growing wait, others are not affected
 void security_test_login_limiter() {
     LoginLimiter limiter;
@@ -1006,6 +1045,7 @@ void run_security_tests() {
     RUN_TEST(security_test_private_nvs_keys);
     RUN_TEST(security_test_pbkdf2_vectors);
     RUN_TEST(security_test_password_hash);
+    RUN_TEST(security_test_jwt);
     RUN_TEST(security_test_login_limiter);
     RUN_TEST(security_test_login_limiter_global);
     RUN_TEST(security_test_console_login);
