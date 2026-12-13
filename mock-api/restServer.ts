@@ -447,6 +447,25 @@ const MOCK_BOARD_PROFILES = [
   'CUSTOM'
 ];
 
+// from System::load_board_profile in src/core/system.cpp, in its order:
+// led, dallas, rx, tx, button, phy_type, eth_power, eth_phy_addr, eth_clock_mode, led_type
+const BOARD_GPIOS: Record<string, number[]> = {
+  S32: [2, 18, 23, 5, 0, 0, 0, 0, 0, 0],
+  E32: [2, 4, 5, 17, 33, 1, 16, 1, 0, 0],
+  E32V2: [2, 14, 4, 5, 34, 1, 15, 0, 1, 0],
+  E32V2_2: [32, 14, 4, 5, 34, 1, 15, 0, 1, 1],
+  'MH-ET': [2, 18, 23, 5, 0, 0, 0, 0, 0, 0],
+  NODEMCU: [2, 18, 23, 5, 0, 0, 0, 0, 0, 0],
+  LOLIN: [2, 18, 17, 16, 0, 0, 0, 0, 0, 0],
+  OLIMEX: [0, 0, 36, 4, 34, 1, -1, 0, 0, 0],
+  OLIMEXPOE: [0, 0, 36, 4, 34, 1, 12, 0, 3, 0],
+  OLIMEXPOEW: [0, 0, 36, 4, 34, 1, 12, 0, 1, 0],
+  C3MINI: [7, 1, 4, 5, 9, 0, 0, 0, 0, 1],
+  S2MINI: [15, 7, 11, 12, 0, 0, 0, 0, 0, 0],
+  S3MINI: [17, 18, 8, 5, 0, 0, 0, 0, 0, 0],
+  S32S3: [2, 18, 5, 17, 0, 0, 0, 0, 0, 0]
+};
+
 // sizes in KB from the partitions/esp32_partition_*.csv files
 const MOCK_FLASH_LAYOUTS: Record<
   string,
@@ -809,34 +828,30 @@ function executeProfile(name: string) {
   return status(200);
 }
 
-// called by Action endpoint upgradeImportantMessages
-// 0 is do nothing
-// 1 is a special upgrade and needs an export->factory reset->import
-// 2 is a major upgrade
+// called by Action endpoint upgradeImportantMessages, like WebStatusService::upgradeImportantMessages
+// 0 = no message, 2 = major version upgrade, 3 = upgrade across the 3.10 security changes
+// version is like 3.9.0 or a file name like EMS-ESP-3_8_2-dev_13-ESP32-16MB+.bin
 function upgradeImportantMessages(version: string) {
-  let upgradeImportantMessageType_n = 0;
-
-  // check file extensions first
-  if (version.endsWith('.md5') || version.endsWith('.json')) {
-    upgradeImportantMessageType_n = 0; // digest / backup restore: no upgrade warning
-  } else if (version.endsWith('.bin')) {
-    // extract the version number from the filename and if its going from 3.8.x to 3.9.x, then set upgradeImportantMessageType_n to 1
-    const versionNumber = version.split('.');
-    if (versionNumber[0] === '3' && versionNumber[1] === '8') {
-      upgradeImportantMessageType_n = 2; // major upgrade
-    }
-  } else {
-    // the parameter is a version string like "3.9.0"
-    upgradeImportantMessageType_n = 2; // major upgrade
+  let latest = version;
+  if (version.includes('.bin') || version.includes('.md')) {
+    const m = /EMS-ESP-(\d+)_(\d+)_(\d+)-/.exec(version);
+    latest = m ? `${m[1]}.${m[2]}.${m[3]}` : '';
+  } else if (version.includes('.json')) {
+    latest = '';
   }
-
-  console.log(
-    'upgradeImportantMessageType: version=' +
-      version +
-      ' type=' +
-      upgradeImportantMessageType_n
-  );
-  return { upgradeImportantMessageType: upgradeImportantMessageType_n };
+  const current = mock_data.current;
+  const security = '3.10.0-dev.0';
+  const major = (v: string) => Number.parseInt(v, 10);
+  const type =
+    !latest || !isNewerVersion(latest, current)
+      ? 0
+      : major(current) < major(latest)
+        ? 2
+        : isNewerVersion(security, current) && !isNewerVersion(security, latest)
+          ? 3
+          : 0;
+  console.log('upgradeImportantMessageType: version=' + version + ' type=' + type);
+  return { upgradeImportantMessageType: type };
 }
 
 // called by Action endpoint getVersions, using mock_data
@@ -6038,7 +6053,12 @@ const DEMO_IGNORED_SAVES = new Set([
   EMSESP_CUSTOMENTITIES_ENDPOINT,
   EMSESP_WRITE_DEVICEVALUE_ENDPOINT,
   EMSESP_WRITE_TEMPSENSOR_ENDPOINT,
-  EMSESP_WRITE_ANALOGSENSOR_ENDPOINT
+  EMSESP_WRITE_ANALOGSENSOR_ENDPOINT,
+  EMSESP_PRICE_SETTINGS_ENDPOINT,
+  EMSESP_SCENARIOS_ENDPOINT,
+  EMSESP_VIEWLEVELS_ENDPOINT,
+  EMSESP_FAULTPACK_UPLOAD_ENDPOINT,
+  EMSESP_FAULTPACK_DELETE_ENDPOINT
 ]);
 
 // LOG
@@ -6462,16 +6482,18 @@ router
   .post(EMSESP_SETTINGS_ENDPOINT, async (request: any) => {
     const new_settings = await request.json();
     // like WebSettings::update, these set ChangeFlags::RESTART
-    const restart = [
-      'board_profile',
-      'phy_type',
-      'eth_power',
-      'eth_phy_addr',
-      'eth_clock_mode',
-      'ems_bus_id',
-      'telnet_enabled',
-      'low_clock'
-    ].some((k) => new_settings[k] !== settings[k]);
+    const restart = (
+      [
+        'board_profile',
+        'phy_type',
+        'eth_power',
+        'eth_phy_addr',
+        'eth_clock_mode',
+        'ems_bus_id',
+        'telnet_enabled',
+        'low_clock'
+      ] as const
+    ).some((k) => new_settings[k] !== settings[k]);
     settings = new_settings;
     console.log('application settings saved', settings);
     system_status.developer_mode = settings.developer_mode;
@@ -7074,32 +7096,10 @@ router
   .post(EMSESP_CUSTOMIZATION_ENTITIES_ENDPOINT, async (request: any) => {
     const content = await request.json();
     const id = content.id;
-    for (const entity of content.entity_ids) {
-      if (id === 1) {
-        updateMask(entity, emsesp_deviceentities_1, emsesp_devicedata_1);
-      } else if (id === 2) {
-        updateMask(entity, emsesp_deviceentities_2, emsesp_devicedata_2);
-      } else if (id === 3) {
-        updateMask(entity, emsesp_deviceentities_3, emsesp_devicedata_3);
-      } else if (id === 4) {
-        updateMask(entity, emsesp_deviceentities_4, emsesp_devicedata_4);
-      } else if (id === 5) {
-        updateMask(entity, emsesp_deviceentities_5, emsesp_devicedata_5);
-      } else if (id === 6) {
-        updateMask(entity, emsesp_deviceentities_6, emsesp_devicedata_6);
-      } else if (id === 7) {
-        updateMask(entity, emsesp_deviceentities_7, emsesp_devicedata_7);
-      } else if (id === 8) {
-        updateMask(entity, emsesp_deviceentities_8, emsesp_devicedata_8);
-      } else if (id === 9) {
-        updateMask(entity, emsesp_deviceentities_9, emsesp_devicedata_9);
-      } else if (id === 10) {
-        updateMask(entity, emsesp_deviceentities_10, emsesp_devicedata_10);
-      } else if (id === 11) {
-        updateMask(entity, emsesp_deviceentities_11, emsesp_devicedata_11);
-      } else if (id === 14) {
-        updateMask(entity, emsesp_deviceentities_14, emsesp_devicedata_14);
-      }
+    const de = DEVICE_ENTITIES_MAP[id];
+    const dd = DEVICE_DATA_MAP[id];
+    if (de && dd) {
+      for (const entity of content.entity_ids) updateMask(entity, de, dd);
     }
     console.log('customization saved', content);
     // like the firmware: removing an entity (mask 0x80) needs a restart
@@ -7183,7 +7183,8 @@ router
     return status(200);
   })
   .post(EMSESP_SCENARIOS_PREVIEW_ENDPOINT, async () => {
-    const prices = mockPrice().hours ?? [];
+    const price = mockPrice();
+    const prices = 'hours' in price ? price.hours : [];
     const avg = prices.reduce((a, b) => a + b, 0) / (prices.length || 1);
     const hours = prices.map((price, hour) => {
       let scenario = 'baseline';
@@ -7297,7 +7298,14 @@ router
     if (data.length < 2 || data[0] !== 0x1f || data[1] !== 0x8b) {
       return status(415);
     }
-    faultPacks.set(`${brand}.${lang}`, {
+    const key = `${brand}.${lang}`;
+    const others = [...faultPacks]
+      .filter(([k]) => k !== key)
+      .reduce((sum, [, p]) => sum + p.data.length, 0);
+    if (others + data.length > FAULTPACK_FS_FREE) {
+      return status(507);
+    }
+    faultPacks.set(key, {
       brand,
       lang,
       version,
@@ -7336,71 +7344,14 @@ router
       'write device value, id: ' + id + ' command: ' + command + ' value: ' + value
     );
 
-    var objIndex;
-    if (id === 1) {
-      objIndex = emsesp_devicedata_1.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_1.nodes[objIndex].v = value;
-    }
-    if (id === 2) {
-      objIndex = emsesp_devicedata_2.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_2.nodes[objIndex].v = value;
-    }
-    if (id === 3) {
-      objIndex = emsesp_devicedata_3.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_3.nodes[objIndex].v = value;
-    }
-    if (id === 4) {
-      objIndex = emsesp_devicedata_4.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_4.nodes[objIndex].v = value;
-    }
-    if (id === 5) {
-      objIndex = emsesp_devicedata_5.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_5.nodes[objIndex].v = value;
-    }
-    if (id === 6) {
-      objIndex = emsesp_devicedata_6.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_6.nodes[objIndex].v = value;
-    }
-    if (id === 7) {
-      objIndex = emsesp_devicedata_7.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_7.nodes[objIndex].v = value;
-    }
-    if (id === 8) {
-      objIndex = emsesp_devicedata_8.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_8.nodes[objIndex].v = value;
-    }
-    if (id === 9) {
-      objIndex = emsesp_devicedata_9.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_9.nodes[objIndex].v = value;
-    }
-    if (id === 10) {
-      objIndex = emsesp_devicedata_10.nodes.findIndex((obj) => obj.c == command);
-      if (objIndex !== -1) {
-        // RC300 switchtime: selecting a day ("mo") or writing a point updates the week store
-        if (command === 'hc1/switchtime' && typeof value === 'string') {
-          applyHc1SwitchtimeWrite(value);
-          objIndex = emsesp_devicedata_10.nodes.findIndex((obj) => obj.c == command);
-        } else {
-          emsesp_devicedata_10.nodes[objIndex].v = value;
-        }
+    const node = DEVICE_DATA_MAP[id]?.nodes.find((obj: any) => obj.c == command);
+    if (node) {
+      // RC300 switchtime: selecting a day ("mo") or writing a point updates the week store
+      if (id === 10 && command === 'hc1/switchtime' && typeof value === 'string') {
+        applyHc1SwitchtimeWrite(value);
+      } else {
+        node.v = value;
       }
-    }
-    if (id === 11) {
-      objIndex = emsesp_devicedata_11.nodes.findIndex((obj) => obj.c == command);
-      if (objIndex !== -1) {
-        emsesp_devicedata_11.nodes[objIndex].v = value;
-      }
-    }
-    if (id === 14) {
-      objIndex = emsesp_devicedata_14.nodes.findIndex((obj) => obj.c == command);
-      if (objIndex !== -1) {
-        emsesp_devicedata_14.nodes[objIndex].v = value;
-      }
-    }
-    if (id === DeviceTypeUniqueID.CUSTOM_UID) {
-      // custom entities
-      objIndex = emsesp_devicedata_99.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_99.nodes[objIndex].v = value;
     }
     if (id === DeviceTypeUniqueID.SCHEDULER_UID) {
       // toggle scheduler
@@ -7492,150 +7443,21 @@ router
       led_type: settings.led_type
     };
 
-    if (board_profile == 'S32') {
-      // BBQKees Gateway S32
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 23;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'S32S3') {
-      // BBQKees Gateway S3
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 5;
-      data.tx_gpio = 17;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'E32') {
-      // BBQKees Gateway E32
-      data.led_gpio = 2;
-      data.dallas_gpio = 4;
-      data.rx_gpio = 5;
-      data.tx_gpio = 17;
-      data.pbutton_gpio = 33;
-      data.phy_type = 1;
-      data.eth_power = 16;
-      data.eth_phy_addr = 1;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'E32V2') {
-      // BBQKees Gateway E32 V2
-      data.led_gpio = 2;
-      data.dallas_gpio = 14;
-      data.rx_gpio = 4;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 34;
-      data.phy_type = 1;
-      data.eth_power = 15;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 1;
-      data.led_type = 0;
-    } else if (board_profile == 'MH-ET') {
-      // MH-ET Live D1 Mini
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 23;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'NODEMCU') {
-      // NodeMCU 32S
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 23;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'LOLIN') {
-      // Lolin D32
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 17;
-      data.tx_gpio = 16;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'OLIMEX') {
-      // Olimex ESP32-EVB (uses U1TXD/U1RXD/BUTTON, no LED or Dallas)
-      data.led_gpio = 0;
-      data.dallas_gpio = 0;
-      data.rx_gpio = 36;
-      data.tx_gpio = 4;
-      data.pbutton_gpio = 34;
-      data.phy_type = 1;
-      data.eth_power = -1;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'OLIMEXPOE') {
-      // Olimex ESP32-POE
-      data.led_gpio = 0;
-      data.dallas_gpio = 0;
-      data.rx_gpio = 36;
-      data.tx_gpio = 4;
-      data.pbutton_gpio = 34;
-      data.phy_type = 1;
-      data.eth_power = 12;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 3;
-      data.led_type = 0;
-    } else if (board_profile == 'C3MINI') {
-      // Lolin C3 mini
-      data.led_gpio = 7;
-      data.dallas_gpio = 1;
-      data.rx_gpio = 4;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 9;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'S2MINI') {
-      // Lolin C3 mini
-      data.led_gpio = 15;
-      data.dallas_gpio = 7;
-      data.rx_gpio = 11;
-      data.tx_gpio = 12;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'S3MINI') {
-      // Liligo S3 mini
-      data.led_gpio = 17;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 8;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
+    const gpios =
+      typeof board_profile === 'string' ? BOARD_GPIOS[board_profile] : undefined;
+    if (gpios) {
+      [
+        data.led_gpio,
+        data.dallas_gpio,
+        data.rx_gpio,
+        data.tx_gpio,
+        data.pbutton_gpio,
+        data.phy_type,
+        data.eth_power,
+        data.eth_phy_addr,
+        data.eth_clock_mode,
+        data.led_type
+      ] = gpios;
     }
 
     data.board_profile =
@@ -7733,13 +7555,16 @@ router
         const value = String(data.data ?? data.value ?? '');
         if (value === 'reset') {
           console.log('energy history deleted');
-          energyHistoryCleared = true;
-          energyExcludedDays.clear();
+          if (!DEMO) {
+            energyHistoryCleared = true;
+            energyExcludedDays.clear();
+          }
           return { result: 'reset' };
         }
         if (value.startsWith('exclude')) {
           const ymd = Number(value.slice(7).trim());
           if (!ymd || energyHistoryCleared) return { message: 'day not found' };
+          if (DEMO) return { ymd, excluded: !energyExcludedDays.has(ymd) };
           if (energyExcludedDays.has(ymd)) energyExcludedDays.delete(ymd);
           else energyExcludedDays.add(ymd);
           return { ymd, excluded: energyExcludedDays.has(ymd) };
