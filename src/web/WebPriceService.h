@@ -18,6 +18,8 @@
 
 #include <esp32-psram.h>
 
+#include <mutex>
+
 #ifndef WebPriceService_h
 #define WebPriceService_h
 
@@ -75,6 +77,8 @@ class ScenarioItem {
     char                                                            profile[20] = {};
 };
 
+using ScenarioList = std::list<ScenarioItem, AllocatorPSRAM<ScenarioItem>>;
+
 class WebPriceSettings {
   public:
     bool  enabled      = false;
@@ -116,13 +120,11 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     PriceStatus  status() const;
     const char * status_string() const;
 
-    bool request_fetch();
     bool evaluate_now(bool force_apply);
     void preview(JsonObject out) const;
 
-    const PriceDay & cache() const {
-        return cache_;
-    }
+    void        download(const char * region); // runs in the command worker task
+    static bool fold_hours(JsonArrayConst prices, JsonArrayConst times, float * hours_mwh);
 
   private:
     void handleScenarios(AsyncWebServerRequest * request, JsonVariant json);
@@ -138,7 +140,10 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     void load_cache_();
     void save_cache_();
 
-    bool                 fetch_();
+    void                 start_fetch_(uint32_t now);
+    void                 finish_fetch_(bool ok, const PriceDay & day, uint32_t now);
+    static bool          download_(const char * region, PriceDay & day);
+    ScenarioList         scenarios_copy_() const;
     bool                 cache_usable_() const;
     bool                 settings_changed_() const;
     bool                 fetch_expected_() const;
@@ -148,7 +153,7 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     std::string          resolve_entity_(const char * entity) const;
     bool                 day_ok_(ScenarioDays days, int wday) const;
     bool                 hour_ok_(const ScenarioItem & sc, uint8_t hour) const;
-    const ScenarioItem * pick_winner_(uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const;
+    const ScenarioItem * pick_winner_(const ScenarioList & scenarios, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const;
 
     static bool            parse_optional_float_(const stringPSRAM & s, float & out);
     static bool            parse_optional_int_(const stringPSRAM & s, int & out);
@@ -164,8 +169,15 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     FS * _fs;
 #endif
 
-    WebPriceSettings *                                    settings_ = nullptr;
-    std::list<ScenarioItem, AllocatorPSRAM<ScenarioItem>> scenarioItems_;
+    WebPriceSettings * settings_ = nullptr;
+    ScenarioList       scenarioItems_;
+    mutable std::mutex scenarios_mutex_; // saved on the web task, used by the main loop
+
+    // a download in the command worker hands its result to the main loop
+    std::mutex download_mutex_;
+    bool       download_done_ = false;
+    bool       download_ok_   = false;
+    PriceDay   download_day_;
 
     PriceDay    cache_;
     PriceStatus last_status_        = PriceStatus::Disabled;
@@ -176,6 +188,7 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     bool        fetching_           = false;
     bool        seen_enabled_       = false; // settings the last loop ran with, to notice a change
     char        seen_region_[16]    = {};
+    char        fetch_date_[12]     = {}; // local day of the last fetch attempt
     uint32_t    next_auto_fetch_ms_ = 0;
 };
 
