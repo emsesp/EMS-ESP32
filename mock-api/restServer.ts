@@ -175,7 +175,7 @@ let settings = {
   email_server: 'smtp.gmail.com',
   email_port: 587,
   email_login: 'test@emsesp.org',
-  email_pass: 'password',
+  email_pass: '', // the device never sends the stored password
   email_sender: 'test@emsesp.org',
   email_recp: 'test@emsesp.org',
   email_subject: 'ems-esp notification'
