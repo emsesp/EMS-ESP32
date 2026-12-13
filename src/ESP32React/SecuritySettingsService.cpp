@@ -34,7 +34,7 @@ SecuritySettingsService::SecuritySettingsService(AsyncWebServer * server, FS * f
     , _fsPersistence(SecuritySettings::read, SecuritySettings::update, this, fs, SECURITY_SETTINGS_FILE)
     , _jwtHandler("")
     , _fs(fs) {
-    addUpdateHandler([this] { onSettingsUpdated(); }, false);
+    addUpdateHandler([this] { onSettingsUpdated(); });
 
     // adding, changing or removing users and passwords
     _httpEndpoint.requirePassword([](JsonObject, SecuritySettings &) { return true; });
