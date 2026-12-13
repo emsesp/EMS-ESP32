@@ -24,21 +24,9 @@ import { usePendingList } from 'utils';
 import type { PendingState } from 'utils';
 
 import EntityDialog from './EntityDialog';
-import ListPage, { PendingTag, pendingClass } from './ListPage';
+import ListPage, { PendingTag, newId, pendingClass } from './ListPage';
 import type { CommandItem } from './types';
 import { commandItemValidation } from './validators';
-
-const MIN_ID = -100;
-const MAX_ID = 100;
-
-// a random id in the range the firmware expects, not used by another row
-const newId = (items: CommandItem[]) => {
-  let id: number;
-  do {
-    id = Math.floor(Math.random() * (MAX_ID - MIN_ID) + MIN_ID);
-  } while (items.some((ci) => ci.id === id));
-  return id;
-};
 
 interface Editing {
   // undefined while adding

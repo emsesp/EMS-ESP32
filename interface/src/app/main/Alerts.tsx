@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import * as MqttApi from 'api/mqtt';
 import {
@@ -34,12 +34,9 @@ import { usePendingList } from 'utils';
 import type { PendingState } from 'utils';
 
 import EntityDialog from './EntityDialog';
-import ListPage, { PendingTag, pendingClass } from './ListPage';
+import ListPage, { PendingTag, newId, pendingClass } from './ListPage';
 import type { AlertItem, AlertNotifyOn, AlertOp, WebhookType } from './types';
 import { alertItemValidation } from './validators';
-
-const MIN_ID = -100;
-const MAX_ID = 100;
 
 const OP_OPTIONS: { value: AlertOp; label: string }[] = [
   { value: '<', label: '<' },
@@ -49,14 +46,6 @@ const OP_OPTIONS: { value: AlertOp; label: string }[] = [
   { value: '==', label: '==' },
   { value: '!=', label: '!=' }
 ];
-
-const newId = (items: AlertItem[]) => {
-  let id: number;
-  do {
-    id = Math.floor(Math.random() * (MAX_ID - MIN_ID) + MIN_ID);
-  } while (items.some((a) => a.id === id));
-  return id;
-};
 
 const emptyAlert = (id: number, channels: AlertItem['channels']): AlertItem => ({
   id,
@@ -105,8 +94,11 @@ const AlertsPage = () => {
   const setHook = (patch: Partial<Webhook>) =>
     setWebhook((w) => ({ ...w, ...patch }));
 
+  // the alert list and the webhook are written together; until the webhook is known, a save would erase it
+  const webhookLoaded = useRef(false);
+
   const toPayload = useCallback(
-    (items: AlertItem[]) => ({
+    (items: AlertItem[], hook: Webhook) => ({
       alerts: items.map(
         ({
           id,
@@ -136,13 +128,13 @@ const AlertsPage = () => {
           message_rest
         })
       ),
-      webhook_url: webhook.url,
-      webhook_enabled: webhook.enabled,
-      webhook_type: webhook.type,
-      webhook_token: webhook.token,
-      webhook_user: webhook.user
+      webhook_url: hook.url,
+      webhook_enabled: hook.enabled,
+      webhook_type: hook.type,
+      webhook_token: hook.token,
+      webhook_user: hook.user
     }),
-    [webhook]
+    []
   );
 
   useRequest(readAlerts, { force: true }).onSuccess(({ data }) => {
@@ -155,6 +147,7 @@ const AlertsPage = () => {
     };
     setWebhook(w);
     setSavedWebhook(w);
+    webhookLoaded.current = true;
   });
 
   const { data: settings } = useRequest(readSettings, { force: true });
@@ -169,7 +162,11 @@ const AlertsPage = () => {
 
   const list = usePendingList<AlertItem>({
     read: readAlertItems,
-    write: (items) => writeAlerts(toPayload(items)),
+    // the webhook as saved on the gateway; its own form has its own Update button
+    write: (items) => {
+      if (!webhookLoaded.current) throw new Error(LL.PROBLEM_LOADING());
+      return writeAlerts(toPayload(items, savedWebhook));
+    },
     pollMs: 30000,
     savedText: LL.ALERTS_UPDATED()
   });
@@ -181,8 +178,9 @@ const AlertsPage = () => {
     .onSuccess(() => toast.success(LL.ALERT_TEST_SENT()))
     .onError((e) => toast.error(String(e.error?.message || e.error)));
 
+  // the alerts as saved on the gateway, not the pending edits, which have their own Save
   const { send: saveWebhook } = useRequest(
-    () => writeAlerts(toPayload(list.items)),
+    () => writeAlerts(toPayload(list.data ?? [], webhook)),
     { immediate: false }
   )
     .onSuccess(() => {
@@ -327,7 +325,7 @@ const AlertsPage = () => {
             </Button>
             <Button
               icon="check"
-              disabled={!webhookDirty}
+              disabled={!webhookDirty || !list.data}
               onClick={() => void saveWebhook()}
             >
               {LL.UPDATE()}

@@ -15,8 +15,8 @@ import { StatusDot } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { activeFaultText } from './Faults';
-import { parseLastCode } from './faultLookup';
 import { useFormat } from './ValueRow';
+import { parseLastCode } from './faultLookup';
 import { fromC, numOf, tempOf } from './heatcurve';
 import { capLabel, findItem } from './model';
 import type { SysItem } from './model';
@@ -107,7 +107,8 @@ export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
   const open = ['boiler:lastcode', 'thermostat:lastcode']
     .map((key) => parseLastCode(findItem(items, key)?.dv.v))
     .find((p) => p !== null && /-\s*now$/i.test(p.span));
-  const fault = activeFaultText(items) ?? (open ? `${open.code}(${open.add})` : null);
+  const fault =
+    activeFaultText(items) ?? (open ? `${open.code}(${open.add})` : null);
   // the history is in °C, the live value in the unit set on the gateway
   const fahrenheit = outdoor?.dv.u === DeviceValueUOM.FAHRENHEIT;
   const today = useOutdoorToday(tempOf(outdoor), !!outdoor);

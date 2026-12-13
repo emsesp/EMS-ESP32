@@ -883,6 +883,7 @@ const pl: Translation = {
   HB_NOW: 'Teraz',
   HB_BACKUP_VALUE: 'Kopia zapasowa', // DeepL
   HB_NOT_AVAILABLE: 'niedostępne',
+  HB_AMBIGUOUS: 'kilka urządzeń',
   HB_SENDING: 'wysyłanie',
   HB_WRITTEN: 'napisane', // DeepL
   HB_RESTORE_NUM:

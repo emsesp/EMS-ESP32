@@ -851,6 +851,7 @@ const bg: Translation = {
   HB_NOW: 'Сега',
   HB_BACKUP_VALUE: 'Архив',
   HB_NOT_AVAILABLE: 'не е наличен',
+  HB_AMBIGUOUS: 'няколко устройства',
   HB_SENDING: 'изпращане',
   HB_WRITTEN: 'записано',
   HB_RESTORE_NUM: 'Възстанови {num} {{стойност|стойности}}',

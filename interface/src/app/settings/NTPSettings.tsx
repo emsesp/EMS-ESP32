@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import * as NTPApi from 'api/ntp';
 
@@ -22,12 +22,7 @@ import { createNTPSettingsValidator } from 'validators/ntp';
 
 import FormPage, { useFormPage } from './FormPage';
 import './NTPSettings.css';
-import {
-  TIME_ZONES,
-  TIME_ZONE_OPTIONS,
-  migrateNtpTimeZones,
-  selectedTimeZone
-} from './TZ';
+import { TIME_ZONES, TIME_ZONE_OPTIONS, selectedTimeZone } from './TZ';
 
 const parseLocal = (status: NTPStatusType) => ({
   base: Date.parse(status.local_time.substring(0, 19)),
@@ -138,32 +133,7 @@ const NTPSettings = () => {
     update: NTPApi.updateNTPSettings,
     validator: createNTPSettingsValidator
   });
-  const { data: settings, dirtyFlags, setOrigData, updateDataValue } = form;
-  const migratingTz = useRef(false);
-
-  // If firmware has not yet rewritten tz_format from the label (or the user
-  // landed here before reboot), persist the current TIME_ZONES values quietly.
-  useEffect(() => {
-    if (!settings || migratingTz.current || dirtyFlags.length > 0) {
-      return;
-    }
-    const migrated = migrateNtpTimeZones(settings);
-    if (!migrated) {
-      return;
-    }
-    migratingTz.current = true;
-    void (async () => {
-      try {
-        updateDataValue(migrated);
-        await NTPApi.updateNTPSettings(migrated);
-        setOrigData(migrated);
-      } catch {
-        // Boot-time firmware migration still applies on the next restart.
-      } finally {
-        migratingTz.current = false;
-      }
-    })();
-  }, [settings, dirtyFlags.length, setOrigData, updateDataValue]);
+  const { data: settings, dirtyFlags } = form;
 
   // the POSIX format follows the label, so it doesn't count as a second change
   const timeZone = ([label, format]: TzKeys) => {

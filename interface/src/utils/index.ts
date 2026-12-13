@@ -8,6 +8,7 @@ export * from './idleLogout';
 export * from './useIdleLogout';
 export * from './props';
 export * from './file';
+export * from './upload';
 export * from './usePersistState';
 export * from './versions';
 export * from './formFields';

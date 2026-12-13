@@ -24,21 +24,11 @@ import { usePendingList } from 'utils';
 import type { PendingState } from 'utils';
 
 import EntityDialog from './EntityDialog';
-import ListPage, { PendingTag, pendingClass } from './ListPage';
+import ListPage, { PendingTag, newId, pendingClass } from './ListPage';
 import type { ProfileItem, ProfileStep } from './types';
 import { profileItemValidation } from './validators';
 
-const MIN_ID = -100;
-const MAX_ID = 100;
 const MAX_STEPS = 8;
-
-const newId = (items: ProfileItem[]) => {
-  let id: number;
-  do {
-    id = Math.floor(Math.random() * (MAX_ID - MIN_ID) + MIN_ID);
-  } while (items.some((pi) => pi.id === id));
-  return id;
-};
 
 const emptyStep = (): ProfileStep => ({ cmd: '', value: '' });
 

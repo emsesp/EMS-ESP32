@@ -884,6 +884,7 @@ const de: Translation = {
   HB_NOW: 'Nun', // DeepL
   HB_BACKUP_VALUE: 'Sicherung',
   HB_NOT_AVAILABLE: 'nicht verfügbar',
+  HB_AMBIGUOUS: 'mehrere Geräte',
   HB_SENDING: 'Senden', // DeepL
   HB_WRITTEN: 'geschrieben',
   HB_RESTORE_NUM: '{num} Wert{{e}} wiederherstellen',

@@ -851,6 +851,7 @@ const en: BaseTranslation = {
   HB_NOW: 'Now',
   HB_BACKUP_VALUE: 'Backup',
   HB_NOT_AVAILABLE: 'not available',
+  HB_AMBIGUOUS: 'several devices',
   HB_SENDING: 'sending',
   HB_WRITTEN: 'written',
   HB_RESTORE_NUM: 'Restore {num} value{{s}}',

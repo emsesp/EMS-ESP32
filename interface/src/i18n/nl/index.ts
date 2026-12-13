@@ -872,6 +872,7 @@ const nl: Translation = {
   HB_NOW: 'Nu',
   HB_BACKUP_VALUE: 'Back-up',
   HB_NOT_AVAILABLE: 'niet beschikbaar',
+  HB_AMBIGUOUS: 'meerdere apparaten',
   HB_SENDING: 'verzenden',
   HB_WRITTEN: 'geschreven',
   HB_RESTORE_NUM: '{num} waarde{{n}} herstellen',

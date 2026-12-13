@@ -35,6 +35,7 @@ import { formFields, formatDateTimeMinutes } from 'utils';
 import { ChangesBar } from './ChangesBar';
 import './Energy.css';
 import EntityDialog from './EntityDialog';
+import { newId } from './ListPage';
 import type {
   PricePreview,
   PriceSettings,
@@ -486,12 +487,7 @@ const Energy = () => {
             <Button
               icon="add"
               onClick={() =>
-                setEditing(
-                  emptyScenario(
-                    Math.floor(Math.random() * 200) - 100,
-                    scenarios.length
-                  )
-                )
+                setEditing(emptyScenario(newId(scenarios), scenarios.length))
               }
             >
               {LL.ADD(0)}

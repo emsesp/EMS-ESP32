@@ -34,56 +34,19 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import './DownloadUpload.css';
 import {
-  type BackupValue,
   type HeatingBackup,
-  type HeatingBackupDevice,
+  type Row,
+  buildRows,
+  connectedDevice,
   isHeatingBackup,
-  readHeatingBackup
+  readHeatingBackup,
+  backupText as text
 } from './heatingBackup';
-
-type RowStatus = 'ok' | 'disconnected' | 'mismatch' | 'unit' | 'missing';
-
-interface Row {
-  key: string;
-  device: HeatingBackupDevice;
-  cmd: string;
-  backup: BackupValue;
-  now: BackupValue | undefined;
-  status: RowStatus;
-}
 
 interface Result {
   state: 'pending' | 'ok' | 'err';
   message?: string;
 }
-
-const connectedDevice = (current: HeatingBackup, d: HeatingBackupDevice) =>
-  current.devices.find((c) => c.type === d.type && c.deviceId === d.deviceId);
-
-const buildRows = (backup: HeatingBackup, current: HeatingBackup): Row[] =>
-  backup.devices.flatMap((d, i) => {
-    const connected = connectedDevice(current, d);
-    const deviceStatus: RowStatus = !connected
-      ? 'disconnected'
-      : connected.productId !== d.productId
-        ? 'mismatch'
-        : !!backup.fahrenheit !== !!current.fahrenheit
-          ? 'unit'
-          : 'ok';
-    return Object.entries(d.values).map(([cmd, backupValue]) => {
-      const now = connected?.values[cmd];
-      return {
-        key: `${i}/${cmd}`,
-        device: d,
-        cmd,
-        backup: backupValue,
-        now,
-        status: deviceStatus === 'ok' && now === undefined ? 'missing' : deviceStatus
-      };
-    });
-  });
-
-const text = (v: BackupValue | undefined) => (v === undefined ? '-' : String(v));
 
 const HeatingRestore = () => {
   const { LL } = useI18nContext();
@@ -112,8 +75,9 @@ const HeatingRestore = () => {
 
   // the value on the device: what was just written, else what the export reported
   const nowOf = (r: Row) => (results[r.key]?.state === 'ok' ? r.backup : r.now);
-  const isChanged = (r: Row) =>
-    r.now === undefined || text(nowOf(r)) !== text(r.backup);
+  const differs = (r: Row, now: Row['now']) =>
+    r.now === undefined || text(now) !== text(r.backup);
+  const isChanged = (r: Row) => differs(r, nowOf(r));
   const canSelect = (r: Row) => r.status === 'ok' && isChanged(r) && !running;
 
   const open = async (f: File | undefined) => {
@@ -136,9 +100,7 @@ const HeatingRestore = () => {
     setRows(all);
     setChecked(
       new Set(
-        all
-          .filter((r) => r.status === 'ok' && text(r.now) !== text(r.backup))
-          .map((r) => r.key)
+        all.filter((r) => r.status === 'ok' && differs(r, r.now)).map((r) => r.key)
       )
     );
     setResults({});
@@ -276,6 +238,7 @@ const HeatingRestore = () => {
       return <Tag kind="warn">{LL.HB_DIFFERENT_DEVICE()}</Tag>;
     if (r.status === 'unit') return <Tag kind="warn">{unit}</Tag>;
     if (r.status === 'missing') return <Tag>{LL.HB_NOT_AVAILABLE()}</Tag>;
+    if (r.status === 'ambiguous') return <Tag kind="warn">{LL.HB_AMBIGUOUS()}</Tag>;
     if (!isChanged(r)) return <span className="cap">{LL.UNCHANGED()}</span>;
     return null;
   };

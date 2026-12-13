@@ -25,15 +25,7 @@ import {
 } from './Faults';
 import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
-import {
-  cap1,
-  capLabel,
-  capValue,
-  findItem,
-  isOn,
-  rangeOf,
-  str
-} from './model';
+import { cap1, capLabel, capValue, findItem, isOn, rangeOf, str } from './model';
 import type { SysItem } from './model';
 import {
   findSwitchItem,

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 
 import BlockNavigation from 'components/routing/BlockNavigation';
-
 import { Icon, Listbox, Loader, Message, cx } from 'components/ui';
 import type { IconName } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';

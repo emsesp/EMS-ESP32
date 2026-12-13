@@ -53,7 +53,7 @@ const ApiKeys = () => {
 
   const create = async () => {
     if (!label.trim() || sending) return;
-    await sendAction({ action: 'create', label, write })
+    await sendAction({ action: 'create', label: label.trim(), write })
       .then((response) => {
         setNewKey((response as { key: string }).key);
         setCreating(false);

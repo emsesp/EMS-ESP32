@@ -868,6 +868,7 @@ const sk: Translation = {
   HB_NOW: 'Teraz',
   HB_BACKUP_VALUE: 'Záloha',
   HB_NOT_AVAILABLE: 'nie je k dispozícii', // DeepL
+  HB_AMBIGUOUS: 'viac zariadení',
   HB_SENDING: 'odosielanie', // DeepL
   HB_WRITTEN: 'napísané', // DeepL
   HB_RESTORE_NUM: 'Obnoviť {num} {{hodnôt|hodnotu|hodnoty|hodnoty|hodnôt|hodnoty}}',

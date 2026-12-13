@@ -863,6 +863,7 @@ const sv: Translation = {
   HB_NOW: 'Nu',
   HB_BACKUP_VALUE: 'Säkerhetskopia',
   HB_NOT_AVAILABLE: 'ej tillgängligt', // DeepL
+  HB_AMBIGUOUS: 'flera enheter',
   HB_SENDING: 'sändning', // DeepL
   HB_WRITTEN: 'skrivet',
   HB_RESTORE_NUM: 'Återställ {num} {{värde|värden}}',

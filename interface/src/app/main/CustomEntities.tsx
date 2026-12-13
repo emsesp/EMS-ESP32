@@ -28,13 +28,10 @@ import { formatNumber, usePendingList } from 'utils';
 
 import './CustomEntities.css';
 import EntityDialog from './EntityDialog';
-import ListPage, { PendingTag, pendingClass } from './ListPage';
+import ListPage, { PendingTag, newId, pendingClass } from './ListPage';
 import { DeviceValueType, DeviceValueTypeNames, DeviceValueUOM_s } from './types';
 import type { EntityItem } from './types';
 import { entityItemValidation } from './validators';
-
-const MIN_ID = -100;
-const MAX_ID = 100;
 
 const STORAGE: { ram: number; label: string; icon: IconName }[] = [
   { ram: 0, label: 'EMS', icon: 'swap_horiz' },
@@ -58,15 +55,6 @@ const UOM_OPTIONS = DeviceValueUOM_s.map((u, i) => ({
   value: String(i),
   label: u || '-'
 }));
-
-// a random id in the range the firmware expects, not used by another row
-const newId = (items: EntityItem[]) => {
-  let id: number;
-  do {
-    id = Math.floor(Math.random() * (MAX_ID - MIN_ID) + MIN_ID);
-  } while (items.some((ei) => ei.id === id));
-  return id;
-};
 
 const showHex = (value: number | string, digits: number) =>
   `0x${Number(value).toString(16).toUpperCase().padStart(digits, '0')}`;

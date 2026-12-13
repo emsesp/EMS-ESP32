@@ -863,6 +863,7 @@ const cs: Translation = {
   HB_NOW: 'Nyní',
   HB_BACKUP_VALUE: 'Záloha',
   HB_NOT_AVAILABLE: 'není k dispozici', // DeepL
+  HB_AMBIGUOUS: 'více zařízení',
   HB_SENDING: 'odesílání', // DeepL
   HB_WRITTEN: 'napsáno', // DeepL
   HB_RESTORE_NUM: 'Obnovit {num} {{hodnot|hodnotu|hodnoty|hodnoty|hodnot|hodnoty}}',

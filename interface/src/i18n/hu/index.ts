@@ -876,6 +876,7 @@ const hu: Translation = {
   HB_NOW: 'Most',
   HB_BACKUP_VALUE: 'Biztonsági másolat', // DeepL
   HB_NOT_AVAILABLE: 'nem elérhető',
+  HB_AMBIGUOUS: 'több eszköz',
   HB_SENDING: 'küldés',
   HB_WRITTEN: 'írva', // DeepL
   HB_RESTORE_NUM: '{num} érték visszaállítása',

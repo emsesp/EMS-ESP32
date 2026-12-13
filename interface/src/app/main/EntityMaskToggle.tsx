@@ -82,8 +82,10 @@ export const createMaskedEntityId = (de: DeviceEntity): string => {
   // mi/ma are the effective limits; only the custom ones are written back
   const mi = (de.cl ?? 0) & 1 ? de.mi : undefined;
   const ma = (de.cl ?? 0) & 2 ? de.ma : undefined;
-  const hasCustomizations = !!(de.cn || mi || ma);
-  const customizations = [de.cn || '', mi ? `>${mi}` : '', ma ? `<${ma}` : '']
+  const hasMi = typeof mi === 'number';
+  const hasMa = typeof ma === 'number';
+  const hasCustomizations = !!de.cn || hasMi || hasMa;
+  const customizations = [de.cn || '', hasMi ? `>${mi}` : '', hasMa ? `<${ma}` : '']
     .filter(Boolean)
     .join('');
 

@@ -820,6 +820,7 @@ const zh: Translation = {
   HB_NOW: '当前',
   HB_BACKUP_VALUE: '备份',
   HB_NOT_AVAILABLE: '不可用',
+  HB_AMBIGUOUS: '多个设备',
   HB_SENDING: '正在发送',
   HB_WRITTEN: '已写入',
   HB_RESTORE_NUM: '恢复 {num} 个数值',

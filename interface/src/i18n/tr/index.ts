@@ -870,6 +870,7 @@ const tr: Translation = {
   HB_NOW: 'Şimdi',
   HB_BACKUP_VALUE: 'Yedekleme', // DeepL
   HB_NOT_AVAILABLE: 'mevcut değil', // DeepL
+  HB_AMBIGUOUS: 'birden fazla cihaz',
   HB_SENDING: 'gönderme', // DeepL
   HB_WRITTEN: 'yazılmış', // DeepL
   HB_RESTORE_NUM: '{num} değeri geri yükle',

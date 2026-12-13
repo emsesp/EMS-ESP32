@@ -22,6 +22,7 @@ import {
   writeAnalogSensor,
   writeTemperatureSensor
 } from '../../api/app';
+import { newId } from './ListPage';
 import './Sensors.css';
 import SensorsAnalogDialog from './SensorsAnalogDialog';
 import SensorsTemperatureDialog from './SensorsTemperatureDialog';
@@ -33,9 +34,6 @@ import {
   DeviceValueUOM_s
 } from './types';
 import type { AnalogSensor, TemperatureSensor } from './types';
-
-const MIN_ID = -100;
-const MAX_ID = 100;
 
 const num = (v: unknown) => {
   const n = Number(v);
@@ -126,7 +124,7 @@ const Sensors = () => {
     }
     setCreating(true);
     setAnalog({
-      id: Math.floor(Math.random() * (MAX_ID - MIN_ID) + MIN_ID),
+      id: newId(data.as),
       n: '',
       g: gpio,
       u: DeviceValueUOM.NONE,

@@ -864,6 +864,7 @@ const no: Translation = {
   HB_NOW: 'Nå',
   HB_BACKUP_VALUE: 'Sikkerhetskopi',
   HB_NOT_AVAILABLE: 'ikke tilgjengelig',
+  HB_AMBIGUOUS: 'flere enheter',
   HB_SENDING: 'sending', // DeepL
   HB_WRITTEN: 'skrevet',
   HB_RESTORE_NUM: 'Gjenopprett {num} {{verdi|verdier}}',

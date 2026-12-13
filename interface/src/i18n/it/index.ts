@@ -873,6 +873,7 @@ const it: Translation = {
   HB_NOW: 'Ora', // DeepL
   HB_BACKUP_VALUE: 'Backup',
   HB_NOT_AVAILABLE: 'non disponibile',
+  HB_AMBIGUOUS: 'più dispositivi',
   HB_SENDING: 'invio',
   HB_WRITTEN: 'scritto',
   HB_RESTORE_NUM: 'Ripristina {num} valor{{e|i}}',

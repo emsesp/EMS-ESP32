@@ -3,8 +3,6 @@ import { Link, useBlocker } from 'react-router';
 
 import * as SystemApi from 'api/system';
 import { API, callAction } from 'api/app';
-import { askPassword, passwordCancelledMessage } from 'api/passwordPrompt';
-import { readPasswordConfirmed } from 'api/security';
 
 import { useRequest } from 'alova/client';
 import type { APIcall } from 'app/main/types';
@@ -29,17 +27,10 @@ import {
   toast
 } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
-import { saveBlob, saveFile } from 'utils';
+import { confirmPasswordForUpload, saveBlob, saveFile, uploadPercent } from 'utils';
 
 import './DownloadUpload.css';
 import HeatingBackupDialog from './HeatingBackupDialog';
-
-const uploadPercent = ({ loaded, total }: { loaded: number; total: number }) =>
-  total === 0 || loaded === 0
-    ? 0
-    : loaded <= total
-      ? Math.round((loaded * 100) / total)
-      : Math.round((total * 100) / loaded);
 
 const DownloadUpload = () => {
   const { LL, locale } = useI18nContext();
@@ -102,22 +93,13 @@ const DownloadUpload = () => {
     }
   };
 
-  // asked before sending, otherwise the whole file is sent first
-  const confirmPassword = async () => {
-    const confirmed = await readPasswordConfirmed()
-      .then((state) => state.confirmed || askPassword())
-      .catch(() => false);
-    if (!confirmed) toast.warning(passwordCancelledMessage());
-    return confirmed;
-  };
-
   // a fault code pack is stored on the gateway, without a restart
   const uploadPack = async (file: File) => {
     if (packsUnsupported) {
       toast.error(LL.SYS_FAULT_PACK_UNSUPPORTED());
       return;
     }
-    if (!(await confirmPassword())) return;
+    if (!(await confirmPasswordForUpload())) return;
     setUnbranded(undefined);
     try {
       await installPackFile(file);
@@ -143,7 +125,7 @@ const DownloadUpload = () => {
       await uploadPack(file);
       return;
     }
-    if (!(await confirmPassword())) return;
+    if (!(await confirmPasswordForUpload())) return;
     try {
       await sendUpload(file);
       toast.success(LL.UPLOAD_SUCCESSFUL());
