@@ -100,7 +100,7 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
             entityItem.writeable  = ei["writeable"];
             entityItem.hide       = ei["hide"] | false;
             entityItem.data       = ei["value"].as<std::string>().c_str();
-            strlcpy(entityItem.name, ei["name"].as<const char *>(), sizeof(entityItem.name));
+            strlcpy(entityItem.name, ei["name"] | "", sizeof(entityItem.name));
             if (entityItem.ram > 0) {
                 entityItem.device_id  = 0;
                 entityItem.type_id    = 0;
@@ -168,12 +168,16 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
 // set value by api command
 // false for entities that only live in RAM or NVS
 bool WebCustomEntityService::writes_to_bus(const char * name) {
-    for (const CustomEntityItem & entityItem : *customEntityItems_) {
-        if (Helpers::toLower(entityItem.name) == Helpers::toLower(name)) {
-            return entityItem.ram == 0;
+    bool to_bus = false;
+    read([&](WebCustomEntity & webEntity) {
+        for (const CustomEntityItem & entityItem : webEntity.customEntityItems) {
+            if (Helpers::toLower(entityItem.name) == Helpers::toLower(name)) {
+                to_bus = entityItem.ram == 0;
+                return;
+            }
         }
-    }
-    return false;
+    });
+    return to_bus;
 }
 
 // unscaled range of a numeric bus entity, limited to what command_setvalue can write (max 3 bytes)
@@ -235,7 +239,18 @@ bool WebCustomEntityService::command_setvalue(const char * value, const int8_t i
         return false;
     }
 
-    for (CustomEntityItem & entityItem : *customEntityItems_) {
+    // the scheduler is told after the lock is released, so the locks are never taken in opposite orders
+    char changed[COMMAND_MAX_LENGTH] = "";
+    bool ok                          = false;
+    read([&](WebCustomEntity & webEntity) { ok = setvalue_(webEntity, value, name, changed, sizeof(changed)); });
+    if (changed[0]) {
+        EMSESP::webSchedulerService.onChange(changed);
+    }
+    return ok;
+}
+
+bool WebCustomEntityService::setvalue_(WebCustomEntity & webEntity, const char * value, const char * name, char * changed, size_t changed_len) {
+    for (CustomEntityItem & entityItem : webEntity.customEntityItems) {
         if (Helpers::toLower(entityItem.name) == Helpers::toLower(name)) {
             // data only holds the current value for RAM/NVS entities, bus entities must always be written
             if (entityItem.ram > 0 && entityItem.data == value) {
@@ -315,9 +330,7 @@ bool WebCustomEntityService::command_setvalue(const char * value, const int8_t i
                     publish();
                 }
 
-                char cmd[COMMAND_MAX_LENGTH];
-                snprintf(cmd, sizeof(cmd), "%s/%s", F_(custom), entityItem.name);
-                EMSESP::webSchedulerService.onChange(cmd);
+                snprintf(changed, changed_len, "%s/%s", F_(custom), entityItem.name);
             }
 
             return true;
@@ -395,6 +408,7 @@ void WebCustomEntityService::render_value(JsonObject output, CustomEntityItem co
 // display all custom entities
 // adding each one, with UOM to a json object string
 void WebCustomEntityService::show_values(JsonObject output) {
+    Lock lock(*this);
     for (CustomEntityItem & entity : *customEntityItems_) {
         render_value(output, entity, false, false, true); // with add_uom
     }
@@ -402,6 +416,7 @@ void WebCustomEntityService::show_values(JsonObject output) {
 
 // process json output for info/commands and value_info
 bool WebCustomEntityService::get_value_info(JsonObject output, const char * cmd) {
+    Lock lock(*this);
     if (cmd == nullptr || strlen(cmd) == 0) {
         return false;
     }
@@ -459,6 +474,7 @@ bool WebCustomEntityService::get_value_info(JsonObject output, const char * cmd)
 
 // generate Prometheus metrics format from custom entities
 std::string WebCustomEntityService::get_metrics_prometheus() {
+    Lock lock(*this);
     std::string result;
     result.reserve(customEntityItems_->size() * 140);
     char val[32];
@@ -563,6 +579,7 @@ void WebCustomEntityService::publish_single(CustomEntityItem & entity) {
 
 // publish to Mqtt
 void WebCustomEntityService::publish(const bool force) {
+    Lock lock(*this);
     if (!Mqtt::enabled() || customEntityItems_->empty()) {
         return;
     }
@@ -670,12 +687,11 @@ void WebCustomEntityService::publish(const bool force) {
         snprintf(topic, sizeof(topic), "%s_data", F_(custom));
         Mqtt::queue_publish(topic, output);
     }
-
-    // EMSESP::logger().debug("publish %d custom entities", output.size());
 }
 
 // count only entities with valid value or command to show in dashboard
 uint8_t WebCustomEntityService::count_entities() {
+    Lock lock(*this);
     if (customEntityItems_->empty()) {
         return 0;
     }
@@ -696,6 +712,7 @@ uint8_t WebCustomEntityService::count_entities() {
 
 // send to dashboard, msgpack don't like serialized, use number
 void WebCustomEntityService::generate_value_web(JsonObject output, const bool is_dashboard) {
+    Lock lock(*this);
     JsonArray nodes = output["nodes"].to<JsonArray>();
     uint8_t   index = 0;
 
@@ -806,6 +823,7 @@ void WebCustomEntityService::generate_value_web(JsonObject output, const bool is
 
 // fetch telegram, called from emsesp::fetch
 void WebCustomEntityService::fetch() {
+    Lock lock(*this);
     const uint8_t len[] = {1, 1, 1, 2, 2, 3, 3, 4};
 
     for (auto const & entity : *customEntityItems_) {
@@ -840,7 +858,16 @@ bool WebCustomEntityService::get_value(const std::shared_ptr<const Telegram> & t
     const bool publish_change = is_validate || EMSESP::mqtt_.get_publish_onchange(EMSdevice::DeviceType::SYSTEM);
     // read-length of BOOL, INT8, UINT8, INT16, UINT16, UINT24, TIME, UINT32
     const uint8_t len[] = {1, 1, 1, 2, 2, 3, 3, 4};
-    for (auto & entity : *customEntityItems_) {
+    // the scheduler is told after the lock is released, so the locks are never taken in opposite orders
+    std::vector<std::string> changed;
+    auto                     add_changed = [&changed](const CustomEntityItem & entity) {
+        char cmd[COMMAND_MAX_LENGTH];
+        snprintf(cmd, sizeof(cmd), "%s/%s", F_(custom), entity.name);
+        changed.emplace_back(cmd);
+    };
+
+    beginTransaction();
+    for (auto & entity : _state.customEntityItems) {
         if (entity.value_type == DeviceValueType::STRING && entity.raw && telegram->type_id == entity.type_id && telegram->src == entity.device_id
             && (telegram->offset >= entity.offset || entity.offset < telegram->offset + telegram->message_length)) {
             auto message_length = telegram->message_length;
@@ -865,9 +892,7 @@ bool WebCustomEntityService::get_value(const std::shared_ptr<const Telegram> & t
                         has_change = true;
                     }
 
-                    char cmd[COMMAND_MAX_LENGTH];
-                    snprintf(cmd, sizeof(cmd), "%s/%s", F_(custom), entity.name);
-                    EMSESP::webSchedulerService.onChange(cmd);
+                    add_changed(entity);
                 }
             }
         } else if (entity.value_type != DeviceValueType::STRING && telegram->type_id == entity.type_id && telegram->src == entity.device_id
@@ -890,21 +915,21 @@ bool WebCustomEntityService::get_value(const std::shared_ptr<const Telegram> & t
                     has_change = true;
                 }
 
-                char cmd[COMMAND_MAX_LENGTH];
-                snprintf(cmd, sizeof(cmd), "%s/%s", F_(custom), entity.name);
-                EMSESP::webSchedulerService.onChange(cmd);
+                add_changed(entity);
             }
-
-            // EMSESP::logger().debug("custom entity %s received with value %d", entity.name, (int)entity.val);
         }
     }
 
     if (has_change) {
         publish();
-        return true;
+    }
+    endTransaction();
+
+    for (const std::string & cmd : changed) {
+        EMSESP::webSchedulerService.onChange(cmd.c_str());
     }
 
-    return false;
+    return has_change;
 }
 
 // hard coded tests
