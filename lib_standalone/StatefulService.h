@@ -124,6 +124,23 @@ class StatefulService {
   protected:
     T _state;
 
+    // holds the lock until the end of the scope
+    class Lock {
+      public:
+        explicit Lock(StatefulService & service)
+            : service_(service) {
+            service_.beginTransaction();
+        }
+        ~Lock() {
+            service_.endTransaction();
+        }
+        Lock(const Lock &)             = delete;
+        Lock & operator=(const Lock &) = delete;
+
+      private:
+        StatefulService & service_;
+    };
+
     inline void beginTransaction() {
 #ifdef ESP32
         xSemaphoreTakeRecursive(_accessMutex, portMAX_DELAY);
