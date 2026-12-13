@@ -20,6 +20,7 @@
 #define EMSESP_COMMAND_H_
 
 #include <map>
+#include <mutex>
 
 #include "emsesp_console.h"
 #include <esp32-psram.h>
@@ -103,9 +104,7 @@ class Command {
         }
     };
 
-    static const std::vector<CmdFunction, AllocatorPSRAM<CmdFunction>> & commands() {
-        return cmdfunctions_;
-    }
+    static std::vector<std::string> cmd_names(const uint8_t device_type);
 
     // is_user: caller is logged in, which allows ADMIN_ONLY commands flagged GUEST
     static uint8_t
@@ -131,17 +130,18 @@ class Command {
                          uint8_t                flags = CommandFlag::CMD_FLAG_DEFAULT);
 
     static void reserve(size_t num) {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
         cmdfunctions_.reserve(num);
     }
 
     // release any reserved-but-unused capacity once commands have settled
     static void compact() {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
         cmdfunctions_.shrink_to_fit();
     }
 
-    static void                   show_all(uuid::console::Shell & shell);
-    static Command::CmdFunction * find_command(const uint8_t device_type, const uint8_t device_id, const char * cmd, const uint8_t flag);
-    static std::string            tagged_cmd(const std::string & cmd, const uint8_t flag);
+    static void        show_all(uuid::console::Shell & shell);
+    static std::string tagged_cmd(const std::string & cmd, const uint8_t flag);
 
     static void erase_device_commands(const uint8_t device_type);
     static void erase_command(const uint8_t device_type, const char * cmd, uint8_t flag = CommandFlag::CMD_FLAG_DEFAULT);
@@ -247,6 +247,11 @@ class Command {
     static thread_local const char * caller_source_;
 
     static std::vector<CmdFunction, AllocatorPSRAM<CmdFunction>> cmdfunctions_; // the list of commands
+    // guards cmdfunctions_: saving a Web UI page re-registers its commands on the web task while
+    // the main loop and the command worker look commands up. Never held while a command runs
+    static std::recursive_mutex mutex_;
+
+    static CmdFunction * find_command(const uint8_t device_type, const uint8_t device_id, const char * cmd, const uint8_t flag); // caller holds mutex_
 
     static uint8_t json_message(uint8_t error_code, const char * message, JsonObject output, const char * object = nullptr);
     static bool    caller_may(const uint8_t device_type, const char * cmd);
