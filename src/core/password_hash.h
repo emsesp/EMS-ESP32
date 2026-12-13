@@ -109,6 +109,19 @@ class PasswordHash {
         return out;
     }
 
+    // HMAC-SHA256
+    static Digest hmac(const uint8_t * key, size_t key_len, const uint8_t * data, size_t len) {
+        Digest out{};
+#ifdef EMSESP_STANDALONE
+        Hmac h(key, key_len);
+        h.update(data, len);
+        h.finish(out.data());
+#else
+        mbedtls_md_hmac(mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), key, key_len, data, len, out.data());
+#endif
+        return out;
+    }
+
     static void pbkdf2(const String & password, const uint8_t * salt, size_t salt_len, uint32_t iterations, uint8_t * out) {
 #ifdef EMSESP_STANDALONE
         Hmac base(reinterpret_cast<const uint8_t *>(password.c_str()), password.length());
