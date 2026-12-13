@@ -12,9 +12,8 @@ class FSPersistence {
         , _stateUpdater(stateUpdater)
         , _statefulService(statefulService)
         , _fs(fs)
-        , _filePath(filePath)
-        , _updateHandlerId(0) {
-        enableUpdateHandler();
+        , _filePath(filePath) {
+        _statefulService->addUpdateHandler([this] { writeToFS(); });
     }
 
     void readFromFS() {
@@ -26,12 +25,6 @@ class FSPersistence {
             if (error == DeserializationError::Ok && jsonDocument.is<JsonObject>()) {
                 JsonObject jsonObject = jsonDocument.as<JsonObject>();
                 _statefulService->updateWithoutPropagation(jsonObject, _stateUpdater);
-#if defined(EMSESP_DEBUG)
-                // Serial.println();
-                // Serial.printf("Reading settings from %s ", _filePath);
-                // serializeJson(jsonDocument, Serial);
-                // Serial.println();
-#endif
                 settingsFile.close();
                 return;
             }
@@ -39,13 +32,8 @@ class FSPersistence {
             settingsFile.close();
         }
 
-// If we reach here we have not been successful in loading the config,
-// hard-coded emergency defaults are now applied.
-#if defined(EMSESP_DEBUG)
-        // Serial.println();
-        // Serial.printf("Applying defaults to %s", _filePath);
-        // Serial.println();
-#endif
+        // If we reach here we have not been successful in loading the config,
+        // hard-coded emergency defaults are now applied.
         applyDefaults();
         writeToFS(); // added to make sure the initial file is created
     }
@@ -78,29 +66,9 @@ class FSPersistence {
             return false;
         }
 
-        // serialize the data to the file
-#if defined(EMSESP_DEBUG)
-        // Serial.println();
-        // Serial.printf("Writing settings to %s ", _filePath);
-        // serializeJson(jsonDocument, Serial);
-        // Serial.println();
-#endif
         serializeJson(jsonDocument, settingsFile);
         settingsFile.close();
         return true;
-    }
-
-    void disableUpdateHandler() {
-        if (_updateHandlerId) {
-            _statefulService->removeUpdateHandler(_updateHandlerId);
-            _updateHandlerId = 0;
-        }
-    }
-
-    void enableUpdateHandler() {
-        if (!_updateHandlerId) {
-            _updateHandlerId = _statefulService->addUpdateHandler([&] { writeToFS(); });
-        }
     }
 
   private:
@@ -109,7 +77,6 @@ class FSPersistence {
     StatefulService<T> * _statefulService;
     FS *                 _fs;
     const char *         _filePath;
-    update_handler_id_t  _updateHandlerId;
 
   protected:
     // We assume the updater supplies sensible defaults if an empty object
