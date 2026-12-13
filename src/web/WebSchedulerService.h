@@ -54,6 +54,7 @@ class ScheduleItem {
 class WebScheduler {
   public:
     std::list<ScheduleItem, AllocatorPSRAM<ScheduleItem>> scheduleItems;
+    uint32_t                                              version = 0; // bumped each time the list is rebuilt
 
     static void              read(WebScheduler & webScheduler, JsonObject root);
     static StateUpdateResult update(JsonObject root, WebScheduler & webScheduler);
@@ -88,14 +89,13 @@ class WebSchedulerService : public StatefulService<WebScheduler> {
   private:
 #endif
     bool runScheduleCommand(const ScheduleItem & si);
-    void condition();
 
     HttpEndpoint<WebScheduler>  _httpEndpoint;
     FSPersistence<WebScheduler> _fsPersistence;
     bool                        ha_configdone_ = false;
 
-    std::list<ScheduleItem, AllocatorPSRAM<ScheduleItem>> *   scheduleItems_; // pointer to the list of schedule events
-    std::list<ScheduleItem *, AllocatorPSRAM<ScheduleItem *>> cmd_changed_;   // pointer to commands in list that are triggered by change
+    std::list<ScheduleItem, AllocatorPSRAM<ScheduleItem>> * scheduleItems_; // pointer to the list of schedule events
+    std::vector<std::string>                                cmd_changed_;   // lower-case entity paths that changed, guarded by the lock
 };
 
 } // namespace emsesp
