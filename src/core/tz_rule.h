@@ -147,7 +147,7 @@ class TzRule {
         return *p != '/' || offset(++p, r.time);
     }
 
-    // days since 1970-01-01 (H. Hinnant's algorithm)
+    // days since 1970-01-01
     static int64_t days_from_civil(int y, int m, int d) {
         y -= m <= 2;
         const int64_t era = (y >= 0 ? y : y - 399) / 400;

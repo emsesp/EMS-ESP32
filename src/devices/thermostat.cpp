@@ -1115,7 +1115,7 @@ void Thermostat::process_RC35wwTimer(const std::shared_ptr<const Telegram> & tel
         return;
     }
 
-    if (telegram->message_length + telegram->offset >= 92 && telegram->offset <= 87) {
+    if (telegram->message_length + telegram->offset > 92 && telegram->offset <= 87) {
         char data[sizeof(dhw->wwVacation_) + 4]; // avoid compiler warning
         snprintf(data,
                  sizeof(data),
@@ -1129,7 +1129,7 @@ void Thermostat::process_RC35wwTimer(const std::shared_ptr<const Telegram> & tel
         has_update(dhw->wwVacation_, data, sizeof(dhw->wwVacation_));
     }
 
-    if (telegram->message_length + telegram->offset >= 98 && telegram->offset <= 93) {
+    if (telegram->message_length + telegram->offset > 98 && telegram->offset <= 93) {
         char data[sizeof(dhw->wwHoliday_) + 4]; // avoid compiler warning
         snprintf(data,
                  sizeof(data),

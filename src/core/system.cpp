@@ -1669,7 +1669,7 @@ void System::show_system(uuid::console::Shell & shell) {
         shell.printfln(" BSSID: %s", WiFi.BSSIDstr().c_str());
         shell.printfln(" RSSI: %d dBm (%d %%)", WiFi.RSSI(), wifi_quality(WiFi.RSSI()));
         char result[10];
-        shell.printfln(" TxPower: %s dBm", Helpers::render_value(result, WiFi.getTxPower() / 4.0, 1));
+        shell.printfln(" TxPower: %s dBm", Helpers::render_value(result, static_cast<int>(WiFi.getTxPower()) / 4.0, 1));
         shell.printfln(" MAC address: %s", WiFi.macAddress().c_str());
         shell.printfln(" Hostname: %s", WiFi.getHostname());
         show_addresses(shell, WiFi.STA);

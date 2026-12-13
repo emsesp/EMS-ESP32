@@ -368,13 +368,11 @@ char * Helpers::render_value(char * result, const uint32_t value, const int8_t f
     const unsigned long v = new_value;
     if (!format) {
         snprintf(result, sizeof(s), "%lu", v);
+    } else if (format == 100) {
+        snprintf(result, sizeof(s), "%lu.%02lu", v / 100, v % 100);
     } else if (format > 0) {
         const unsigned long f = format;
         snprintf(result, sizeof(s), "%lu.%lu", v / f, ((v % f) * 10) / f);
-        if (format == 100) {
-            snprintf(s, sizeof(s), "%lu", v % 10);
-            strlcat(result, s, sizeof(s));
-        }
     } else {
         snprintf(result, sizeof(s), "%lu", v * static_cast<unsigned long>(-format));
     }

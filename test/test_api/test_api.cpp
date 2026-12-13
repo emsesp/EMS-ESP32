@@ -822,6 +822,17 @@ void holiday_parse_test() {
     TEST_ASSERT_FALSE(Thermostat::parse_holiday("01.05.2026-10.05.2999", d)); // year doesn't fit its byte
 }
 
+// a Roomschedule telegram placed past the end of the 126-byte copy must be ignored, not written outside it
+// the overflow shows with PLATFORMIO_BUILD_FLAGS="-fsanitize=address,undefined", without it the test only must not crash
+void connect_schedule_offset_test() {
+    add_device(0x50, 17);                                       // MX400 wireless base
+    // type 0x0B65 is sent as 0A 65, EMS+ types are sent minus 256
+    uart_telegram("50 00 FF C8 0A 65 01 02 03 04 05 06 07 08"); // offset 200
+    uart_telegram("50 00 FF 7C 0A 65 01 02 03 04 05 06 07 08"); // offset 124, only 2 bytes fit
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_TRUE(true);
+}
+
 // a console "call" without a value passes nullptr, a setter must refuse it rather than crash
 void null_value_test() {
     TEST_ASSERT_FALSE(EMSESP::webCustomEntityService.command_setvalue(nullptr, 0, "test_custom"));
@@ -986,6 +997,7 @@ int main() {
     RUN_TEST(null_value_test);
     RUN_TEST(tz_rule_test);
     RUN_TEST(ems_datetime_test);
+    RUN_TEST(connect_schedule_offset_test);
     RUN_TEST(command_keeps_caller_limits_test);
     RUN_TEST(empty_version_test);
     run_echo_split_tests();

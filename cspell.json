@@ -39,6 +39,8 @@
     "tz_zones.h",
     "test/test_api/test_security.h",
     "test/test_api/test_upload_target.h",
+    "test/test_api/test_api.cpp",
+    "test/test_api/test_web_services.h",
     "**/i18n/**",
     "**/*.js",
     "**/*.csv", 

@@ -245,7 +245,7 @@ void settings_first_load_gpio_test() {
     boot["board_profile"] = "CUSTOM";
     boot["led_gpio"]      = 200;
     boot["syslog_level"]  = 5;
-    WebSettings fresh; // nothing loaded yet
+    WebSettings fresh{}; // nothing loaded yet, zeroed like the global one on the device
     TEST_ASSERT_TRUE(WebSettings::update(boot.as<JsonObject>(), fresh) != StateUpdateResult::ERROR);
     TEST_ASSERT_EQUAL(200, fresh.led_gpio);
     TEST_ASSERT_EQUAL(5, fresh.syslog_level);
