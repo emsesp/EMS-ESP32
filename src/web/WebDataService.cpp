@@ -179,13 +179,6 @@ void WebDataService::device_data(AsyncWebServerRequest * request) {
 
         auto * response = new PsramAsyncMessagePackResponse();
 
-        // check size
-        // while (!response) {
-        //     delete response;
-        //     buffer -= 1024;
-        //     response = new MsgpackAsyncJsonResponse(false, buffer);
-        // }
-
         for (const auto & emsdevice : EMSESP::emsdevices) {
             if (emsdevice->unique_id() == id) {
                 // wait max 2.5 sec for updated data (post_send_delay is 2 sec)
@@ -232,9 +225,9 @@ void WebDataService::device_data(AsyncWebServerRequest * request) {
 // assumes the service has been checked for admin authentication
 void WebDataService::write_device_value(AsyncWebServerRequest * request, JsonVariant json) {
     if (json.is<JsonObject>()) {
-        uint8_t      unique_id = json["id"]; // unique ID
-        const char * cmd       = json["c"];  // the command
-        JsonVariant  data      = json["v"];  // the value in any format
+        uint8_t      unique_id = json["id"];     // unique ID
+        const char * cmd       = json["c"] | ""; // the command
+        JsonVariant  data      = json["v"];      // the value in any format
 
         // quit on bad values
         if (strlen(cmd) == 0 || data.isNull()) {
@@ -313,15 +306,12 @@ void WebDataService::write_device_value(AsyncWebServerRequest * request, JsonVar
             return_code = Command::call(device_type, cmd, data.as<bool>() ? "true" : "false", true, id, output);
         }
 
-        // write log
-        if (return_code != CommandRet::OK) {
-            // is already logged by command and message contains code
-            // EMSESP::logger().err("Write command failed %s (%s)", (const char *)output["message"], Command::return_code_string(return_code));
-        } else {
+        // a failure is already logged by the command
 #if defined(EMSESP_DEBUG)
+        if (return_code == CommandRet::OK) {
             EMSESP::logger().debug("Write command successful");
-#endif
         }
+#endif
 
         response->setCode(return_code == CommandRet::OK ? 200 : return_code == CommandRet::TOO_MANY_WRITES ? 429 : 400);
         response->setLength();
@@ -343,8 +333,8 @@ void WebDataService::write_temperature_sensor(AsyncWebServerRequest * request, J
     if (json.is<JsonObject>()) {
         JsonObject sensor = json;
 
-        const char * id   = sensor["id"]; // this is the key
-        const char * name = sensor["name"];
+        const char * id   = sensor["id"] | ""; // this is the key
+        const char * name = sensor["name"] | "";
 
         // calculate offset. We'll convert it to an int and * 10
         float   offset   = sensor["offset"];
@@ -369,7 +359,7 @@ void WebDataService::write_analog_sensor(AsyncWebServerRequest * request, JsonVa
         JsonObject analog = json;
 
         uint8_t      gpio      = analog["gpio"];
-        const char * name      = analog["name"];
+        const char * name      = analog["name"] | "";
         double       factor    = analog["factor"];
         double       offset    = analog["offset"];
         uint8_t      uom       = analog["uom"];
@@ -474,11 +464,11 @@ void WebDataService::dashboard_data(AsyncWebServerRequest * request) {
             dv["id"]      = std::string("00") + sensor.name();
 #if CONFIG_IDF_TARGET_ESP32
             if (sensor.type() == AnalogSensor::AnalogType::DIGITAL_OUT && (sensor.gpio() == 25 || sensor.gpio() == 26)) {
-                obj["v"] = Helpers::transformNumFloat(sensor.value());
+                dv["v"] = Helpers::transformNumFloat(sensor.value());
             } else
 #elif CONFIG_IDF_TARGET_ESP32S2
             if (sensor.type() == AnalogSensor::AnalogType::DIGITAL_OUT && (sensor.gpio() == 17 || sensor.gpio() == 18)) {
-                obj["v"] = Helpers::transformNumFloat(sensor.value());
+                dv["v"] = Helpers::transformNumFloat(sensor.value());
             } else
 #endif
                 if (sensor.type() == AnalogSensor::AnalogType::DIGITAL_OUT || sensor.type() == AnalogSensor::AnalogType::DIGITAL_IN
