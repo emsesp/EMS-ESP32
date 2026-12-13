@@ -32,6 +32,7 @@ thread_local bool            Command::caller_password_confirmed_ = true;
 thread_local const char *    Command::caller_source_             = nullptr;
 
 std::vector<Command::CmdFunction, AllocatorPSRAM<Command::CmdFunction>> Command::cmdfunctions_;
+std::recursive_mutex                                                     Command::mutex_;
 
 // takes a URI path and a json body, parses the data and calls the command
 // the path is leading so if duplicate keys are in the input JSON it will be ignored
@@ -498,8 +499,11 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
         flag = CommandFlag::CMD_FLAG_SRC;
     }
 
-    // see if there is a command registered for this EMS device
-    auto cf = find_command(device_type, device_id, cmd, flag);
+    // see if there is a command registered for this EMS device. A command can register new commands
+    // while running (e.g. system/test adds devices) and a web save rebuilds them on another task,
+    // so cf is only used while holding the lock and the command runs from a copy
+    std::unique_lock<std::recursive_mutex> lock(mutex_);
+    auto                                   cf = find_command(device_type, device_id, cmd, flag);
     if (!cf) {
         // if we don't already have a message set, set it to invalid command
         if (output["message"].is<const char *>()) {
@@ -554,21 +558,21 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
     char     reason[40]  = "";
     int16_t  min         = 0;
     uint32_t max         = 0;
-    // a command can register new commands while running (e.g. system/test adds devices), which
-    // reallocates cmdfunctions_ and leaves cf dangling, so cf must not be used after the call
     const auto cmd_description = cf->description_;
     const auto cmd_function    = cf->cmdfunction_;
+    const bool has_json_output = cf->has_json_output_;
+    lock.unlock();
     if (cmd_function) {
         // JSON-output commands bypass the readonly check; for the rest, reject a write to a read-only entity
-        if (!cf->has_json_output_ && !single_command && EMSESP::cmd_is_readonly(device_type, device_id, cmd, id)) {
+        if (!has_json_output && !single_command && EMSESP::cmd_is_readonly(device_type, device_id, cmd, id)) {
             return_code = CommandRet::INVALID; // error on readonly or invalid hc
-        } else if (!cf->has_json_output_ && !single_command && !EMSESP::cmd_value_in_range(device_type, device_id, cmd, id, value, min, max)) {
+        } else if (!has_json_output && !single_command && !EMSESP::cmd_value_in_range(device_type, device_id, cmd, id, value, min, max)) {
             return_code = CommandRet::INVALID;
             snprintf(reason, sizeof(reason), "out of range %d to %lu", min, static_cast<unsigned long>(max));
         } else {
             char       entity[64]  = "";
             char       written[24] = "";
-            const bool limited     = !cf->has_json_output_ && !single_command
+            const bool limited     = !has_json_output && !single_command
                                  && write_limit_key(device_type, device_id, cmd, id, value, entity, sizeof(entity), written, sizeof(written));
             const char * limited_entity = entity[0] ? entity : nullptr;
             if (limited) {
@@ -673,6 +677,7 @@ uint8_t Command::access_refused(const char * dname, const char * cmd, JsonObject
 
 // add a command to the list, which does not return json
 void Command::add(const uint8_t device_type, const uint8_t device_id, const char * cmd, const cmd_function_p & cb, const char * const * description, uint8_t flags) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     // if the command already exists for that device type don't add it
     if (find_command(device_type, device_id, cmd, flags) != nullptr) {
         return;
@@ -695,6 +700,7 @@ void Command::add(const uint8_t device_type, const char * cmd, const cmd_functio
 // add a command to the list, which does return a json object as output
 // these commands bypass the readonly check (they are actions, not entity setters)
 void Command::add_json(const uint8_t device_type, const char * cmd, const cmd_function_p & cb, const char * const * description, uint8_t flags) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     // if the command already exists for that device type don't add it
     if (find_command(device_type, 0, cmd, flags) != nullptr) {
         return;
@@ -722,6 +728,7 @@ Command::CmdFunction * Command::find_command(const uint8_t device_type, const ui
 }
 
 void Command::erase_device_commands(const uint8_t device_type) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     cmdfunctions_.erase(std::remove_if(cmdfunctions_.begin(),
                                        cmdfunctions_.end(),
                                        [device_type](const CmdFunction & cf) { return cf.device_type_ == device_type; }),
@@ -729,9 +736,11 @@ void Command::erase_device_commands(const uint8_t device_type) {
 }
 
 void Command::erase_command(const uint8_t device_type, const char * cmd, uint8_t flag) {
-    if ((cmd == nullptr) || (strlen(cmd) == 0) || (cmdfunctions_.empty())) {
+    if ((cmd == nullptr) || (strlen(cmd) == 0)) {
         return;
     }
+
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
 
     const std::string cmd_lower = Helpers::toLower(cmd);
     auto              it        = cmdfunctions_.begin();
@@ -783,7 +792,8 @@ bool Command::list(const uint8_t device_type, JsonObject output) {
     }
 
     // create a list of commands we have registered, and sort them
-    std::list<std::string> sorted_cmds;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    std::list<std::string>                sorted_cmds;
     for (const auto & cf : cmdfunctions_) {
         if ((cf.device_type_ == device_type) && !cf.has_flags(CommandFlag::HIDDEN)) {
             sorted_cmds.push_back(tagged_cmd(cf.cmd_, cf.flags_));
@@ -806,7 +816,8 @@ bool Command::list(const uint8_t device_type, JsonObject output) {
 // output list of all commands to console for a specific DeviceType
 void Command::show(uuid::console::Shell & shell, uint8_t device_type, bool verbose) {
     // create list of commands we have registered
-    std::list<std::string> sorted_cmds;
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    std::list<std::string>                sorted_cmds;
     for (const auto & cf : cmdfunctions_) {
         if ((cf.device_type_ == device_type) && !cf.has_flags(CommandFlag::HIDDEN)) {
             sorted_cmds.push_back(tagged_cmd(cf.cmd_, cf.flags_));
@@ -886,6 +897,18 @@ void Command::show(uuid::console::Shell & shell, uint8_t device_type, bool verbo
             }
         }
     }
+}
+
+// names of the commands registered for a device type
+std::vector<std::string> Command::cmd_names(const uint8_t device_type) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    std::vector<std::string>              names;
+    for (const auto & cf : cmdfunctions_) {
+        if (cf.device_type_ == device_type) {
+            names.emplace_back(cf.cmd_);
+        }
+    }
+    return names;
 }
 
 // see if a device_type is active and has associated commands
