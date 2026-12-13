@@ -4,6 +4,7 @@
 #include "StatefulService.h"
 #include "HttpEndpoint.h"
 #include "FSPersistence.h"
+#include "JsonUtils.h"
 
 #include <espMqttClient.h>
 
@@ -108,6 +109,17 @@ class MqttSettings {
     static uint8_t           commands(JsonObject root);
     static void              read(MqttSettings & settings, JsonObject root);
     static StateUpdateResult update(JsonObject root, MqttSettings & settings);
+
+    static void readForWeb(MqttSettings & settings, JsonObject root) {
+        read(settings, root);
+        root["password"] = "";
+    }
+
+    static StateUpdateResult updateFromWeb(JsonObject root, MqttSettings & settings) {
+        const bool same = String(root["host"] | "") == settings.host && String(root["username"] | "") == settings.username;
+        JsonUtils::keepPassword(root, settings.password, same);
+        return update(root, settings);
+    }
 };
 
 class MqttSettingsService : public StatefulService<MqttSettings> {
@@ -138,6 +150,7 @@ class MqttSettingsService : public StatefulService<MqttSettings> {
 
     // variable to help manage connection
     volatile bool          _reconfigureMqtt;
+    volatile bool          _restartClient; // settings changed, startClient() and Mqtt::start() run in loop()
     volatile unsigned long _disconnectedAt;
 
     // connection status
