@@ -242,7 +242,7 @@ const ApplicationSettings = () => {
   const txt = (
     key: K,
     label: string,
-    extra: { mono?: boolean; type?: string } = {}
+    extra: { mono?: boolean; type?: string; helperText?: string } = {}
   ) => ({
     key,
     label,
@@ -535,7 +535,11 @@ const ApplicationSettings = () => {
               opts([LL.OFF(), 'SSL', 'StartTLS'])
             ),
           mailOn && txt('email_login', LL.USERNAME(0)),
-          mailOn && txt('email_pass', LL.PASSWORD(), { type: 'password' }),
+          mailOn &&
+            txt('email_pass', LL.PASSWORD(), {
+              type: 'password',
+              helperText: LL.PASSWORD_KEEP()
+            }),
           mailOn && txt('email_sender', LL.EMAIL_FROM()),
           mailOn && txt('email_recp', LL.EMAIL_TO()),
           mailOn && txt('email_subject', LL.EMAIL_SUBJECT()),
