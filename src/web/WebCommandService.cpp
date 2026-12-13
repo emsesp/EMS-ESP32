@@ -141,6 +141,29 @@ bool WebCommandService::queueWebhook(const char * url, const char * body, JsonOb
     return false; // no worker - caller runs HttpClient inline
 }
 
+bool WebCommandService::queuePriceFetch(const char * region) {
+#if !defined(EMSESP_STANDALONE) && !defined(NO_EMSESP_FEATURE_PRICE)
+    if (commandQueue_ != nullptr) {
+        CommandJob * job = new CommandJob();
+        if (job == nullptr) {
+            return false;
+        }
+
+        job->kind = CommandJob::Kind::PriceFetch;
+        job->name = region ? region : "";
+        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+            delete job;
+            return false;
+        }
+
+        return true;
+    }
+#else
+    (void)region;
+#endif
+    return false;
+}
+
 // true if the command definition is a HTTP/URL command (JSON with a http(s):// url),
 // i.e. one that will do a blocking TCP/TLS request when executed
 bool WebCommandService::isUrlCommand(const std::string & command) {
@@ -201,17 +224,16 @@ bool WebCommandService::valueContainsUrl(const std::string & value) {
 bool WebCommandService::dispatchCommand(const char * name, const char * value) {
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
-        const CommandItem * ci = find(name);
-        if (ci != nullptr) {
-            if (isUrlCommand(ci->cmd.c_str())) {
+        std::string item_cmd, item_value;
+        if (copy_(name, nullptr, &item_cmd, &item_value)) {
+            if (isUrlCommand(item_cmd)) {
                 return queueCommand(name, value);
             }
 
             // internal command whose value embeds a {url} fetch (e.g. system/message) - the value is
             // resolved by compute() at execution time and would block, so offload it to the worker task
             // the effective value is the override if given, else the command's stored default
-            const std::string effective_value = value ? value : std::string(ci->value.c_str());
-            if (valueContainsUrl(effective_value)) {
+            if (valueContainsUrl(value ? std::string(value) : item_value)) {
                 return queueCommand(name, value);
             }
         }
@@ -238,6 +260,10 @@ void WebCommandService::command_task(void * pvParameters) {
                 if (code < 200 || code >= 300) {
                     EMSESP::logger().warning("Alert webhook failed with http code %d", code);
                 }
+#ifndef NO_EMSESP_FEATURE_PRICE
+            } else if (job->kind == CommandJob::Kind::PriceFetch) {
+                EMSESP::webPriceService.download(job->name.c_str());
+#endif
             } else {
                 EMSESP::webCommandService.executeCommand(job->name.c_str(), job->has_value ? job->value.c_str() : nullptr);
             }
@@ -270,7 +296,7 @@ StateUpdateResult WebCommands::update(JsonObject root, WebCommands & webCommands
         auto ci  = CommandItem();
         ci.cmd   = item["cmd"].as<std::string>();
         ci.value = item["value"].as<std::string>();
-        strlcpy(ci.name, item["name"].as<const char *>(), sizeof(ci.name));
+        strlcpy(ci.name, item["name"] | "", sizeof(ci.name));
         ci.guest = item["guest"] | true; // commands saved before the flag existed stay available to guests
 
         webCommands.commandItems.push_back(ci);
@@ -303,22 +329,46 @@ const CommandItem * WebCommandService::find(const char * name) {
     return nullptr;
 }
 
+// copies a command's fields while holding the lock, a web save may rebuild the list at any time
+bool WebCommandService::copy_(const char * name, std::string * item_name, std::string * item_cmd, std::string * item_value, bool * guest) {
+    bool found = false;
+    read([&](WebCommands &) {
+        const CommandItem * ci = find(name);
+        if (ci == nullptr) {
+            return;
+        }
+        found = true;
+        if (item_name) {
+            *item_name = ci->name;
+        }
+        if (item_cmd) {
+            *item_cmd = ci->cmd.c_str();
+        }
+        if (item_value) {
+            *item_value = ci->value.c_str();
+        }
+        if (guest) {
+            *guest = ci->guest;
+        }
+    });
+    return found;
+}
+
 bool WebCommandService::guest_allowed(const char * name) {
-    const CommandItem * ci = find(name);
-    return ci != nullptr && ci->guest;
+    bool guest = false;
+    return copy_(name, nullptr, nullptr, nullptr, &guest) && guest;
 }
 
 // execute a named command - looks up by name and runs it
 bool WebCommandService::executeCommand(const char * name, const char * value) {
-    const CommandItem * ci = find(name);
-    if (!ci) {
+    std::string item_name, item_cmd, item_value;
+    if (!copy_(name, &item_name, &item_cmd, &item_value)) {
         EMSESP::logger().warning("Command '%s' not found", name ? name : "");
         return false;
     }
 
     // if there is a value use it, otherwise use the command's default value
-    std::string cmd_value = value ? value : ci->value.c_str();
-    return executeCommand(ci->name, std::string(ci->cmd.c_str()), cmd_value);
+    return executeCommand(item_name.c_str(), item_cmd, value ? std::string(value) : item_value);
 }
 
 // execute a command with explicit cmd and value strings
@@ -418,6 +468,7 @@ bool WebCommandService::executeCommand(const char * name, const std::string & co
 }
 
 bool WebCommandService::get_value_info(JsonObject output, const char * cmd) {
+    Lock lock(*this);
     if (commandItems_->empty()) {
         return true;
     }
@@ -475,6 +526,7 @@ bool WebCommandService::get_value_info(JsonObject output, const char * cmd) {
 }
 
 std::string WebCommandService::get_metrics_prometheus() {
+    Lock lock(*this);
     std::string result;
     result.reserve(commandItems_->size() * 100);
     for (const CommandItem & ci : *commandItems_) {
@@ -502,6 +554,7 @@ void WebCommandService::get_value_json(JsonObject output, const CommandItem & ci
 }
 
 void WebCommandService::publish(const bool force) {
+    Lock lock(*this);
     if (!Mqtt::enabled() || commandItems_->empty()) {
         return;
     }
