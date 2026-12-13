@@ -42,7 +42,7 @@ static void trim_ends(std::string & s) {
 }
 
 WebAlertService::WebAlertService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
-    : _httpEndpoint(WebAlerts::read, WebAlerts::update, this, server, EMSESP_ALERTS_SERVICE_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
+    : _httpEndpoint(WebAlerts::readForWeb, WebAlerts::updateFromWeb, this, server, EMSESP_ALERTS_SERVICE_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
     , _fsPersistence(WebAlerts::read, WebAlerts::update, this, fs, EMSESP_ALERTS_FILE) {
     securityManager->addEndpoint(
         server,
@@ -55,14 +55,7 @@ WebAlertService::WebAlertService(AsyncWebServer * server, FS * fs, SecurityManag
 void WebAlertService::begin() {
     _fsPersistence.readFromFS();
 
-    EMSESP::webAlertService.read([&](WebAlerts & webAlerts) {
-        alertItems_      = &webAlerts.alertItems;
-        webhook_url_     = &webAlerts.webhook_url;
-        webhook_enabled_ = &webAlerts.webhook_enabled;
-        webhook_type_    = &webAlerts.webhook_type;
-        webhook_token_   = &webAlerts.webhook_token;
-        webhook_user_    = &webAlerts.webhook_user;
-    });
+    EMSESP::webAlertService.read([&](WebAlerts & webAlerts) { alertItems_ = &webAlerts.alertItems; });
 
     EMSESP::logger().info("Starting Alerts service");
 }
@@ -188,6 +181,32 @@ void WebAlerts::read(WebAlerts & webAlerts, JsonObject root) {
     root["webhook_type"]    = WebAlertService::webhook_type_to_string(webAlerts.webhook_type);
     root["webhook_token"]   = webAlerts.webhook_token;
     root["webhook_user"]    = webAlerts.webhook_user;
+}
+
+// the web UI never gets the stored webhook token or Pushover user key (a Telegram chat id isn't secret).
+// An empty one from it keeps the current value for the same webhook type and URL
+void WebAlerts::readForWeb(WebAlerts & webAlerts, JsonObject root) {
+    read(webAlerts, root);
+    root["webhook_token"] = "";
+    if (webAlerts.webhook_type == WebhookType::Pushover) {
+        root["webhook_user"] = "";
+    }
+}
+
+StateUpdateResult WebAlerts::updateFromWeb(JsonObject root, WebAlerts & webAlerts) {
+    const bool same = WebAlertService::parse_webhook_type(root["webhook_type"] | "generic") == webAlerts.webhook_type
+                      && !strcmp(root["webhook_url"] | "", webAlerts.webhook_url.c_str());
+    if (same) {
+        const char * token = root["webhook_token"] | "";
+        if (!token[0]) {
+            root["webhook_token"] = webAlerts.webhook_token.c_str();
+        }
+        const char * user = root["webhook_user"] | "";
+        if (!user[0] && webAlerts.webhook_type == WebhookType::Pushover) {
+            root["webhook_user"] = webAlerts.webhook_user.c_str();
+        }
+    }
+    return update(root, webAlerts);
 }
 
 StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
@@ -338,20 +357,29 @@ void WebAlertService::send_mqtt_message_(const std::string & message) {
 }
 
 void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, const std::string & value, const std::string & message) {
-    if (!webhook_enabled_ || !*webhook_enabled_ || !webhook_url_ || !webhook_type_) {
+    bool        enabled = false;
+    WebhookType type    = WebhookType::Generic;
+    std::string webhook_url, webhook_token, webhook_user;
+    read([&](WebAlerts & webAlerts) {
+        enabled       = webAlerts.webhook_enabled;
+        type          = webAlerts.webhook_type;
+        webhook_url   = webAlerts.webhook_url.c_str();
+        webhook_token = webAlerts.webhook_token.c_str();
+        webhook_user  = webAlerts.webhook_user.c_str();
+    });
+    if (!enabled) {
         return;
     }
 
-    const WebhookType type = *webhook_type_;
     // the bot token lives in the path; built here so it is not stored next to the URL
     std::string  telegram_url;
     std::string  telegram_chat;
-    const char * url = webhook_url_->c_str();
+    const char * url = webhook_url.c_str();
     if (type == WebhookType::Pushover) {
         url = "https://api.pushover.net/1/messages.json";
     } else if (type == WebhookType::Telegram) {
-        std::string token = webhook_token_->c_str();
-        telegram_chat     = webhook_user_->c_str();
+        std::string token = webhook_token;
+        telegram_chat     = webhook_user;
         trim_ends(token);
         trim_ends(telegram_chat);
         if (token.empty() || telegram_chat.empty() || token.find_first_of("\r\n") != std::string::npos) {
@@ -379,14 +407,14 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
         headers["Title"]        = title;
         headers["Priority"]     = triggered ? "high" : "default";
         headers["Tags"]         = triggered ? "warning" : "white_check_mark";
-        if (!webhook_token_->empty()) {
-            headers["Authorization"] = std::string("Bearer ") + webhook_token_->c_str();
+        if (!webhook_token.empty()) {
+            headers["Authorization"] = "Bearer " + webhook_token;
         }
     } else {
         JsonDocument body;
         if (type == WebhookType::Pushover) {
-            body["token"]    = webhook_token_->c_str();
-            body["user"]     = webhook_user_->c_str();
+            body["token"]    = webhook_token;
+            body["user"]     = webhook_user;
             body["title"]    = title;
             body["message"]  = message;
             body["priority"] = triggered ? 1 : 0;
@@ -420,7 +448,7 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
     }
 }
 
-void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::string & value) {
+void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::string & value, std::vector<AlertNotice> & notices) {
     if (triggered && (alert.notify_on == AlertNotifyOn::Restored)) {
         return;
     }
@@ -428,7 +456,13 @@ void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::stri
         return;
     }
 
-    std::string message = build_message_(alert, triggered, value);
+    alert.last_notify_ms = uuid::get_uptime();
+    notices.push_back({alert, triggered, value});
+}
+
+void WebAlertService::send_(const AlertNotice & notice) {
+    const AlertItem & alert   = notice.alert;
+    std::string       message = build_message_(alert, notice.triggered, notice.value);
     EMSESP::logger().info("%s", message.c_str());
 
     if (alert.channels.email) {
@@ -438,13 +472,11 @@ void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::stri
         send_mqtt_message_(message);
     }
     if (alert.channels.webhook) {
-        send_webhook_(alert, triggered, value, message);
+        send_webhook_(alert, notice.triggered, notice.value, message);
     }
-
-    alert.last_notify_ms = uuid::get_uptime();
 }
 
-void WebAlertService::evaluate_(AlertItem & alert, bool force_test) {
+void WebAlertService::evaluate_(AlertItem & alert, std::vector<AlertNotice> & notices, bool force_test) {
     if (!alert.active && !force_test) {
         return;
     }
@@ -477,7 +509,7 @@ void WebAlertService::evaluate_(AlertItem & alert, bool force_test) {
     bool now_triggered;
 
     if (force_test) {
-        notify_(alert, true, value_s);
+        notify_(alert, true, value_s, notices);
         return;
     }
 
@@ -493,18 +525,18 @@ void WebAlertService::evaluate_(AlertItem & alert, bool force_test) {
         if (!Mqtt::publish_single()) {
             publish();
         }
-        notify_(alert, true, value_s);
+        notify_(alert, true, value_s, notices);
     } else if (!now_triggered && was_triggered) {
         alert.state = AlertState::Idle;
         publish_single(alert.name, false);
         if (!Mqtt::publish_single()) {
             publish();
         }
-        notify_(alert, false, value_s);
+        notify_(alert, false, value_s, notices);
     } else if (now_triggered && was_triggered && alert.cooldown_min > 0) {
         uint32_t cooldown_ms = static_cast<uint32_t>(alert.cooldown_min) * 60000UL;
         if (uuid::get_uptime() - alert.last_notify_ms >= cooldown_ms) {
-            notify_(alert, true, value_s);
+            notify_(alert, true, value_s, notices);
         }
     }
 }
@@ -526,6 +558,7 @@ void WebAlertService::publish_single(const char * name, const bool triggered) {
 }
 
 void WebAlertService::publish(const bool force) {
+    Lock lock(*this);
     if (!Mqtt::enabled() || !alertItems_ || alertItems_->empty()) {
         return;
     }
@@ -613,40 +646,52 @@ void WebAlertService::onChange(const char * cmd) {
     }
 
     auto lower = Helpers::toLower(cmd);
-    for (AlertItem & alert : *alertItems_) {
-        if (alert.active && Helpers::toLower(alert.entity.c_str()) == lower) {
-            pending_.push_back(&alert);
+    read([&](WebAlerts & webAlerts) {
+        for (const AlertItem & alert : webAlerts.alertItems) {
+            if (alert.active && Helpers::toLower(alert.entity.c_str()) == lower) {
+                if (std::find(pending_.begin(), pending_.end(), lower) == pending_.end()) {
+                    pending_.push_back(lower);
+                }
+                return;
+            }
         }
-    }
+    });
 }
 
 void WebAlertService::loop() {
-    if (!alertItems_ || alertItems_->empty()) {
+    if (!alertItems_ || uuid::get_uptime_sec() < 60) {
         return;
     }
 
-    if (uuid::get_uptime_sec() < 60) {
-        return;
-    }
-
-    while (!pending_.empty()) {
-        AlertItem * ai = pending_.front();
-        pending_.pop_front();
-        if (ai) {
-            evaluate_(*ai);
-        }
-    }
-
-    // periodic sweep every 10 seconds
     static uint32_t last_sec10 = 0;
     uint32_t        sec10      = uuid::get_uptime_sec() / 10;
-    if (sec10 != last_sec10 && sec10 > 5) {
+    const bool      sweep      = sec10 != last_sec10 && sec10 > 5; // periodic sweep every 10 seconds
+    if (sweep) {
         last_sec10 = sec10;
-        for (AlertItem & alert : *alertItems_) {
-            if (alert.active) {
-                evaluate_(alert);
+    }
+
+    std::vector<AlertNotice> notices;
+    read([&](WebAlerts & webAlerts) {
+        for (const std::string & entity : pending_) {
+            for (AlertItem & alert : webAlerts.alertItems) {
+                if (alert.active && Helpers::toLower(alert.entity.c_str()) == entity) {
+                    evaluate_(alert, notices);
+                }
             }
         }
+        pending_.clear();
+
+        if (sweep) {
+            for (AlertItem & alert : webAlerts.alertItems) {
+                if (alert.active) {
+                    evaluate_(alert, notices);
+                }
+            }
+        }
+    });
+
+    for (const AlertNotice & notice : notices) {
+        send_(notice);
     }
 }
 
@@ -655,15 +700,24 @@ bool WebAlertService::testAlert(const char * name) {
         return false;
     }
 
-    auto lower = Helpers::toLower(name);
-    for (AlertItem & alert : *alertItems_) {
-        if (Helpers::toLower(alert.name) == lower) {
-            evaluate_(alert, true);
-            return true;
+    auto                     lower = Helpers::toLower(name);
+    bool                     found = false;
+    std::vector<AlertNotice> notices;
+    read([&](WebAlerts & webAlerts) {
+        for (AlertItem & alert : webAlerts.alertItems) {
+            if (Helpers::toLower(alert.name) == lower) {
+                evaluate_(alert, notices, true);
+                found = true;
+                return;
+            }
         }
+    });
+
+    for (const AlertNotice & notice : notices) {
+        send_(notice);
     }
 
-    return false;
+    return found;
 }
 
 bool WebAlertService::testChannel(const char * channel) {
