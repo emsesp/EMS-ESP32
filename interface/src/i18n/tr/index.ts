@@ -791,6 +791,7 @@ const tr: Translation = {
     'Kurtarma Uygulamasına yeniden başlatmak ister misiniz? Uygulama, ağınıza bağlanır ve ayrıca kendi Erişim Noktasını başlatır; buradan yazılım güncellemesini yükleyebilirsiniz.', // DeepL
   FW_SIZE: 'Boyut',
   FW_INSTALL_DATE: 'Yüklendiği yer', // DeepL
+  UPLOAD_FAILED: 'Yükleme başarısız',
   FW_UPLOAD_FAILED:
     'Yükleme başarısız: yanlış dosya türü veya başka bir kart için yazılmış donanım yazılımı', // DeepL
   FILE_TYPE_INVALID: 'Bu dosya türü desteklenmiyor, bir {types} dosyası seçin',

@@ -799,6 +799,7 @@ const de: Translation = {
     'In die Recovery-App neu starten? Diese verbindet sich mit Ihrem Netzwerk und richtet zudem einen eigenen Zugangspunkt ein, über den Sie Firmware hochladen können.', // DeepL
   FW_SIZE: 'Größe',
   FW_INSTALL_DATE: 'Installiert auf', // DeepL
+  UPLOAD_FAILED: 'Upload fehlgeschlagen',
   FW_UPLOAD_FAILED:
     'Upload fehlgeschlagen: falscher Dateityp oder Firmware für eine andere Platine', // DeepL
   FILE_TYPE_INVALID:

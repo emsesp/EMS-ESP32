@@ -801,6 +801,7 @@ const pl: Translation = {
     'Czy chcesz uruchomić ponownie w trybie aplikacji odzyskiwania? Aplikacja łączy się z Twoją siecią i uruchamia własny punkt dostępowy, za pomocą którego można wgrać oprogramowanie sprzętowe.', // DeepL
   FW_SIZE: 'Rozmiar',
   FW_INSTALL_DATE: 'Zainstalowano na', // DeepL
+  UPLOAD_FAILED: 'Przesyłanie nie powiodło się',
   FW_UPLOAD_FAILED:
     'Przesyłanie nie powiodło się: nieprawidłowy typ pliku lub oprogramowanie układowe przeznaczone dla innej płytki', // DeepL
   FILE_TYPE_INVALID: 'Ten typ pliku nie jest obsługiwany, wybierz plik {types}',

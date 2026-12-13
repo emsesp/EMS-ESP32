@@ -783,6 +783,7 @@ const cs: Translation = {
     'Restartovat do aplikace Recovery? Aplikace se připojí k vaší síti a zároveň spustí vlastní přístupový bod, do kterého můžete nahrát firmware.', // DeepL
   FW_SIZE: 'Velikost',
   FW_INSTALL_DATE: 'Nainstalováno na', // DeepL
+  UPLOAD_FAILED: 'Nahrání se nezdařilo',
   FW_UPLOAD_FAILED:
     'Nahrání se nezdařilo: nesprávný typ souboru nebo firmware pro jinou desku', // DeepL
   FILE_TYPE_INVALID:

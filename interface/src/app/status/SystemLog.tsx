@@ -31,6 +31,7 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { LogEntry, LogSettings } from 'types';
 import { LogLevel } from 'types';
+import { saveBlob } from 'utils';
 
 import './SystemLog.css';
 
@@ -132,20 +133,31 @@ const SystemLog = () => {
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const consoleRef = useRef<HTMLDivElement>(null);
+  // the browser retries a lost stream every few seconds; one message until it is back
+  const connectionLost = useRef(false);
 
   useSSE(fetchLogES, { immediate: true, interceptByGlobalResponded: false })
     .onMessage((message: { data: string }) => {
+      connectionLost.current = false;
       const entry = JSON.parse(message.data) as LogEntry;
       setEntries((log) => {
         const last = log[log.length - 1];
         if (last && entry.i <= last.i) {
-          return log;
+          // the gateway sends its whole buffer again whenever a page opens the log
+          const same = log.find((e) => e.i === entry.i);
+          if (same && same.t === entry.t && same.m === entry.m) {
+            return log;
+          }
+          // the gateway restarted and counts from 1 again
+          return [entry];
         }
         const next = [...log, entry];
         return next.length > MAX_LINES ? next.slice(-MAX_LINES) : next;
       });
     })
     .onError(() => {
+      if (connectionLost.current) return;
+      connectionLost.current = true;
       toast.error(LL.LOG_NO_CONNECTION());
     });
 
@@ -223,12 +235,7 @@ const SystemLog = () => {
     const text = entries
       .map((e) => `${e.t} ${levelLabel(e.l)} ${e.i}: [${e.n}] ${e.m}`)
       .join('\n');
-    const a = document.createElement('a');
-    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
-    a.download = 'log.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    saveBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'log.txt');
   };
 
   const runCommand = async () => {

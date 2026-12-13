@@ -801,6 +801,7 @@ const fr: Translation = {
     'Redémarrer dans l’application de récupération ? Elle se connecte à votre réseau et lance également son propre point d’accès, sur lequel vous pouvez téléverser le micrologiciel.',
   FW_SIZE: 'Taille',
   FW_INSTALL_DATE: 'Installé sur', // DeepL
+  UPLOAD_FAILED: 'Échec du téléversement',
   FW_UPLOAD_FAILED:
     'Échec du téléversement : type de fichier incorrect ou micrologiciel destiné à une autre carte',
   FILE_TYPE_INVALID:

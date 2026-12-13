@@ -791,6 +791,7 @@ const it: Translation = {
     'Riavviare nell’app di ripristino? Si connette alla tua rete e avvia anche un proprio punto di accesso, da cui puoi caricare il firmware.', // DeepL
   FW_SIZE: 'Dimensioni', // DeepL
   FW_INSTALL_DATE: 'Installato su', // DeepL
+  UPLOAD_FAILED: 'Caricamento non riuscito',
   FW_UPLOAD_FAILED:
     "Caricamento non riuscito: tipo di file errato o firmware per un'altra scheda",
   FILE_TYPE_INVALID: 'Questo tipo di file non è supportato, scegli un file {types}',

@@ -783,6 +783,7 @@ const no: Translation = {
     'Skal du starte på nytt i Recovery-appen? Den kobler seg til nettverket ditt og starter også sitt eget tilgangspunkt, der du kan laste opp fastvare.', // DeepL
   FW_SIZE: 'Størrelse',
   FW_INSTALL_DATE: 'Installert på', // DeepL
+  UPLOAD_FAILED: 'Opplastingen mislyktes',
   FW_UPLOAD_FAILED:
     'Opplastingen mislyktes: feil filtype eller firmware for et annet kort', // DeepL
   FILE_TYPE_INVALID: 'Denne filtypen støttes ikke, velg en {types}-fil',

@@ -773,6 +773,7 @@ const en: BaseTranslation = {
     'Restart into the Recovery App? It connects to your network and also starts its own Access Point, where you can upload firmware.',
   FW_SIZE: 'Size',
   FW_INSTALL_DATE: 'Installed on',
+  UPLOAD_FAILED: 'Upload failed',
   FW_UPLOAD_FAILED: 'Upload failed: wrong file type or a firmware for another board',
   FILE_TYPE_INVALID: 'This file type is not supported, choose a {types} file',
   WHO_CAN_RUN: 'Who Can Run',

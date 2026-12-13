@@ -747,6 +747,7 @@ const zh: Translation = {
     '重启进入恢复应用？它会连接到您的网络，并启动自己的接入点，您可以在那里上传固件。',
   FW_SIZE: '大小',
   FW_INSTALL_DATE: '安装于',
+  UPLOAD_FAILED: '上传失败',
   FW_UPLOAD_FAILED: '上传失败：文件类型错误或固件不适用于此板卡',
   FILE_TYPE_INVALID: '不支持此文件类型，请选择 {types} 文件',
   WHO_CAN_RUN: '谁可以运行',

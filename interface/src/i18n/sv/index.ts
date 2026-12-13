@@ -783,6 +783,7 @@ const sv: Translation = {
     'Ska du starta om i återställningsappen? Den ansluter till ditt nätverk och startar även en egen åtkomstpunkt, där du kan ladda upp firmware.', // DeepL
   FW_SIZE: 'Storlek',
   FW_INSTALL_DATE: 'Installerad på', // DeepL
+  UPLOAD_FAILED: 'Uppladdningen misslyckades',
   FW_UPLOAD_FAILED:
     'Uppladdningen misslyckades: fel filtyp eller firmware för ett annat kort',
   FILE_TYPE_INVALID: 'Den här filtypen stöds inte, välj en {types}-fil',

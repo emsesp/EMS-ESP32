@@ -789,6 +789,7 @@ const nl: Translation = {
     'Opnieuw opstarten via de Recovery-app? Deze maakt verbinding met je netwerk en start ook een eigen toegangspunt, waar je firmware kunt uploaden.', // DeepL
   FW_SIZE: 'Grootte',
   FW_INSTALL_DATE: 'Geïnstalleerd op',
+  UPLOAD_FAILED: 'Uploaden mislukt',
   FW_UPLOAD_FAILED:
     'Uploaden mislukt: verkeerd bestandstype of firmware voor een ander bord', // DeepL
   FILE_TYPE_INVALID:

@@ -795,6 +795,7 @@ const hu: Translation = {
     'Újraindítás a Recovery App alkalmazásba? Csatlakozik a hálózatához, és elindítja a saját hozzáférési pontját is, ahová feltöltheti a firmware-t.', // DeepL
   FW_SIZE: 'Méret',
   FW_INSTALL_DATE: 'Telepítve a', // DeepL
+  UPLOAD_FAILED: 'A feltöltés sikertelen',
   FW_UPLOAD_FAILED:
     'A feltöltés sikertelen: helytelen fájltípus vagy egy másik kártyához tartozó firmware', // DeepL
   FILE_TYPE_INVALID: 'Ez a fájltípus nem támogatott, válasszon egy {types} fájlt', // DeepL

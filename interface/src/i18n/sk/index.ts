@@ -787,6 +787,7 @@ const sk: Translation = {
     'Reštartovať do aplikácie Recovery? Pripojí sa k vašej sieti a zároveň spustí vlastný prístupový bod, kde môžete nahrať firmvér.', // DeepL
   FW_SIZE: 'Veľkosť',
   FW_INSTALL_DATE: 'Inštalované na', // DeepL
+  UPLOAD_FAILED: 'Nahratie sa nepodarilo',
   FW_UPLOAD_FAILED:
     'Nahratie sa nepodarilo: nesprávny typ súboru alebo firmware pre inú dosku', // DeepL
   FILE_TYPE_INVALID:
