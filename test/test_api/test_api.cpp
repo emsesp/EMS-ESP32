@@ -755,6 +755,7 @@ void tx_write_order_test() {
 #include "test_upload_target.h"
 #include "test_energy_history.h"
 #include "test_echo_split.h"
+#include "test_web_services.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -803,6 +804,7 @@ int main() {
     run_firmware_signature_tests();
     run_upload_target_tests();
     run_energy_history_tests();
+    run_web_services_tests();
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);
