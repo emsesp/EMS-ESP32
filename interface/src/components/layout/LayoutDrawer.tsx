@@ -79,7 +79,8 @@ const LayoutDrawerComponent = ({ active }: LayoutDrawerProps) => {
           <div>{PROJECT_NAME}</div>
           {systemName && <div className="sub">{systemName}</div>}
         </div>
-        {import.meta.env.DEV && (
+        {/* hidden in automated browsers so it stays out of the README screenshots */}
+        {import.meta.env.DEV && !navigator.webdriver && (
           <a
             href="/rest/mockData"
             target="_blank"
