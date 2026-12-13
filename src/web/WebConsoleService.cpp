@@ -111,14 +111,6 @@ void WebConsoleService::runCommand(AsyncWebServerRequest * request, JsonVariant 
         return;
     }
 
-    // only one command at a time, the shell output isn't shared between requests
-    static bool busy = false;
-    if (busy) {
-        request->send(429);
-        return;
-    }
-    busy = true;
-
     Authentication authentication = securityManager_->authenticateRequest(request);
     EMSESP::logger().notice("Web console command '%s' from user '%s'", command, authentication.user ? authentication.user->username.c_str() : "?");
 
@@ -133,8 +125,6 @@ void WebConsoleService::runCommand(AsyncWebServerRequest * request, JsonVariant 
     }
     response->setLength();
     request->send(response);
-
-    busy = false;
 }
 
 } // namespace emsesp
