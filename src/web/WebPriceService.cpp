@@ -35,6 +35,7 @@ static constexpr char PRICE_API_HOST[] = "https://api.energy-charts.info";
 #endif
 static constexpr uint32_t PRICE_FETCH_INTERVAL = 3600000; // 1 h
 static constexpr uint32_t PRICE_BOOT_DELAY_MS  = 60000;
+static constexpr uint32_t PRICE_QUEUE_RETRY_MS = 10000;
 
 WebPriceService::WebPriceService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
     : _httpEndpoint(WebPriceSettings::read, WebPriceSettings::update, this, server, EMSESP_PRICE_SETTINGS_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
@@ -160,9 +161,15 @@ const char * WebPriceService::on_match_to_string_(ScenarioOnMatch m) {
     return m == ScenarioOnMatch::Continue ? "continue" : "stop";
 }
 
+ScenarioList WebPriceService::scenarios_copy_() const {
+    std::lock_guard<std::mutex> lock(scenarios_mutex_);
+    return scenarioItems_;
+}
+
 void WebPriceService::scenarios_to_json_(JsonObject root) const {
-    JsonArray items   = root["scenarios"].to<JsonArray>();
-    uint8_t   counter = 1;
+    std::lock_guard<std::mutex> lock(scenarios_mutex_);
+    JsonArray                   items   = root["scenarios"].to<JsonArray>();
+    uint8_t                     counter = 1;
     for (const ScenarioItem & sc : scenarioItems_) {
         JsonObject obj  = items.add<JsonObject>();
         obj["id"]       = counter++;
@@ -207,14 +214,10 @@ void WebPriceService::scenarios_to_json_(JsonObject root) const {
 }
 
 bool WebPriceService::scenarios_from_json_(JsonObject root) {
-    scenarioItems_.clear();
-    auto items = root["scenarios"].as<JsonArray>();
-    if (items.isNull()) {
-        return true;
-    }
-
+    ScenarioList scenarios;
+    auto         items = root["scenarios"].as<JsonArray>();
     for (const JsonObject item : items) {
-        if (scenarioItems_.size() >= MAX_SCENARIOS) {
+        if (scenarios.size() >= MAX_SCENARIOS) {
             break;
         }
 
@@ -275,17 +278,26 @@ bool WebPriceService::scenarios_from_json_(JsonObject root) {
             cond.entity = c["entity"] | "";
             cond.op     = c["op"] | ">=";
             cond.value  = c["value"] | "";
-            if (!cond.entity.empty()) {
-                sc.conditions.push_back(cond);
+            if (cond.entity.empty()) {
+                continue;
             }
+            // compute() would resolve a {"url": ...} entity with a blocking request on every check
+            if (cond.entity.find('{') != std::string::npos) {
+                EMSESP::logger().warning("Scenario %s: condition dropped, web requests ({...}) aren't allowed in scenarios", sc.name);
+                continue;
+            }
+            sc.conditions.push_back(cond);
         }
 
         strlcpy(sc.profile, item["profile"] | "", sizeof(sc.profile));
-        scenarioItems_.push_back(sc);
+        scenarios.push_back(sc);
     }
 
     // keep priority order
-    scenarioItems_.sort([](const ScenarioItem & a, const ScenarioItem & b) { return a.priority < b.priority; });
+    scenarios.sort([](const ScenarioItem & a, const ScenarioItem & b) { return a.priority < b.priority; });
+
+    std::lock_guard<std::mutex> lock(scenarios_mutex_);
+    scenarioItems_.swap(scenarios);
     return true;
 }
 
@@ -316,12 +328,24 @@ void WebPriceService::save_scenarios_() {
     JsonDocument doc(PSRAM_DOC);
     JsonObject   root = doc.to<JsonObject>();
     scenarios_to_json_(root);
-    File f = _fs->open(EMSESP_SCENARIOS_FILE, "w");
+
+    // a power cut while writing must not lose the stored scenarios
+    const char * temp = EMSESP_SCENARIOS_FILE ".tmp";
+    File         f    = _fs->open(temp, "w");
     if (!f) {
         return;
     }
-    serializeJson(doc, f);
+    const size_t written = serializeJson(doc, f);
     f.close();
+    if (written == 0) {
+        _fs->remove(temp);
+        return;
+    }
+    _fs->remove(EMSESP_SCENARIOS_FILE); // rename doesn't replace an existing file
+    if (!_fs->rename(temp, EMSESP_SCENARIOS_FILE)) {
+        _fs->remove(temp);
+        EMSESP::logger().err("Failed to store the scenarios");
+    }
 #endif
 }
 
@@ -645,9 +669,9 @@ bool WebPriceService::match_scenario_(const ScenarioItem & sc, uint8_t hour, flo
     return conditions_ok_(sc);
 }
 
-const ScenarioItem * WebPriceService::pick_winner_(uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const {
+const ScenarioItem * WebPriceService::pick_winner_(const ScenarioList & scenarios, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const {
     const ScenarioItem * winner = nullptr;
-    for (const ScenarioItem & sc : scenarioItems_) {
+    for (const ScenarioItem & sc : scenarios) {
         if (!sc.active) {
             continue;
         }
@@ -665,67 +689,9 @@ const ScenarioItem * WebPriceService::pick_winner_(uint8_t hour, float price_kwh
     return winner;
 }
 
-bool WebPriceService::request_fetch() {
-    fetch_pending_ = true;
-    return true;
-}
-
-bool WebPriceService::fetch_() {
-    if (!settings_ || !settings_->enabled) {
-        return false;
-    }
-
-#ifdef EMSESP_STANDALONE
-    // deterministic fixture for native builds
-    char today[12];
-    today_local_(today, sizeof(today), nullptr);
-    strlcpy(cache_.date, today, sizeof(cache_.date));
-    strlcpy(cache_.region, settings_->region, sizeof(cache_.region));
-    strlcpy(cache_.unit, "EUR/MWh", sizeof(cache_.unit));
-    cache_.fetched_at = static_cast<uint32_t>(time(nullptr));
-    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
-        cache_.hours_mwh[h] = 20.0f + static_cast<float>((h * 7) % 40);
-    }
-    cache_.valid = true;
-    last_status_ = PriceStatus::Ok;
-    save_cache_();
-    return true;
-#else
-    char today[12];
-    today_local_(today, sizeof(today), nullptr);
-
-    // the region can be changed from the Web UI while the request runs
-    char region[sizeof(cache_.region)];
-    strlcpy(region, settings_->region, sizeof(region));
-
-    char url[160];
-    snprintf(url, sizeof(url), "%s/price?bzn=%s&start=%s&end=%s", PRICE_API_HOST, region, today, today);
-
-    std::string  result;
-    JsonDocument hdr;
-    auto         http_code = HttpClient::request(url, "GET", "", hdr.as<JsonObjectConst>(), result);
-    if (http_code != 200) {
-        EMSESP::logger().warning("Spot Price fetch failed (HTTP %d)", http_code);
-        last_status_ = PriceStatus::Error;
-        return false;
-    }
-
-    JsonDocument doc(PSRAM_DOC);
-    if (deserializeJson(doc, result)) {
-        EMSESP::logger().warning("Spot Price fetch: JSON parse error");
-        last_status_ = PriceStatus::Error;
-        return false;
-    }
-
-    JsonArrayConst prices = doc["price"].as<JsonArrayConst>();
-    JsonArrayConst times  = doc["unix_seconds"].as<JsonArrayConst>();
-    if (prices.isNull() || prices.size() == 0) {
-        EMSESP::logger().warning("Spot Price fetch: empty price array");
-        last_status_ = PriceStatus::Error;
-        return false;
-    }
-
-    // fold to 24 hourly averages (supports 15-min markets)
+// 24 hourly averages by local hour, so 15-min markets work too. The day the clocks go forward has no
+// prices for one hour, which then takes the price of the hour before
+bool WebPriceService::fold_hours(JsonArrayConst prices, JsonArrayConst times, float * hours_mwh) {
     float   sums[PRICE_HOURS]   = {};
     uint8_t counts[PRICE_HOURS] = {};
     size_t  n                   = prices.size();
@@ -747,28 +713,116 @@ bool WebPriceService::fetch_() {
         counts[hour]++;
     }
 
+    int missing = -1;
     for (uint8_t h = 0; h < PRICE_HOURS; h++) {
         if (counts[h] == 0) {
-            EMSESP::logger().warning("Spot Price fetch: missing hour %u", h);
-            last_status_ = PriceStatus::Error;
-            return false;
+            if (missing >= 0) {
+                return false;
+            }
+            missing = h;
+            continue;
         }
+        hours_mwh[h] = sums[h] / counts[h];
+    }
+    if (missing >= 0) {
+        hours_mwh[missing] = hours_mwh[missing > 0 ? missing - 1 : 1];
+    }
+    return true;
+}
+
+// gets today's prices for the region into day. Writes nothing else, so it can run in the command worker task
+bool WebPriceService::download_(const char * region, PriceDay & day) {
+    char today[12];
+    today_local_(today, sizeof(today), nullptr);
+
+#ifdef EMSESP_STANDALONE
+    // deterministic fixture for native builds
+    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
+        day.hours_mwh[h] = 20.0f + static_cast<float>((h * 7) % 40);
+    }
+    strlcpy(day.unit, "EUR/MWh", sizeof(day.unit));
+#else
+    char url[160];
+    snprintf(url, sizeof(url), "%s/price?bzn=%s&start=%s&end=%s", PRICE_API_HOST, region, today, today);
+
+    std::string  result;
+    JsonDocument hdr;
+    auto         http_code = HttpClient::request(url, "GET", "", hdr.as<JsonObjectConst>(), result);
+    if (http_code != 200) {
+        EMSESP::logger().warning("Spot Price fetch failed (HTTP %d)", http_code);
+        return false;
     }
 
-    for (uint8_t h = 0; h < PRICE_HOURS; h++) {
-        cache_.hours_mwh[h] = sums[h] / counts[h];
+    JsonDocument doc(PSRAM_DOC);
+    if (deserializeJson(doc, result)) {
+        EMSESP::logger().warning("Spot Price fetch: JSON parse error");
+        return false;
     }
-    strlcpy(cache_.date, today, sizeof(cache_.date));
-    strlcpy(cache_.region, region, sizeof(cache_.region));
-    const char * unit = doc["unit"] | "EUR/MWh";
-    strlcpy(cache_.unit, unit, sizeof(cache_.unit));
-    cache_.fetched_at = static_cast<uint32_t>(time(nullptr));
-    cache_.valid      = true;
-    last_status_      = PriceStatus::Ok;
-    save_cache_();
-    EMSESP::logger().info("Spot Price: fetched %s (%s)", cache_.date, region);
-    return true;
+
+    JsonArrayConst prices = doc["price"].as<JsonArrayConst>();
+    if (prices.isNull() || prices.size() == 0) {
+        EMSESP::logger().warning("Spot Price fetch: empty price array");
+        return false;
+    }
+
+    if (!fold_hours(prices, doc["unix_seconds"].as<JsonArrayConst>(), day.hours_mwh)) {
+        EMSESP::logger().warning("Spot Price fetch: hours are missing");
+        return false;
+    }
+    strlcpy(day.unit, doc["unit"] | "EUR/MWh", sizeof(day.unit));
 #endif
+    strlcpy(day.date, today, sizeof(day.date));
+    strlcpy(day.region, region, sizeof(day.region));
+    day.fetched_at = static_cast<uint32_t>(time(nullptr));
+    day.valid      = true;
+    return true;
+}
+
+void WebPriceService::download(const char * region) {
+    PriceDay day;
+    bool     ok = download_(region, day);
+
+    std::lock_guard<std::mutex> lock(download_mutex_);
+    download_day_  = day;
+    download_ok_   = ok;
+    download_done_ = true;
+}
+
+// the download blocks for up to the HTTP timeouts, so it runs in the command worker task when there is one
+void WebPriceService::start_fetch_(uint32_t now) {
+    // the region can be changed from the Web UI while the request runs
+    char region[sizeof(cache_.region)];
+    strlcpy(region, settings_->region, sizeof(region));
+    today_local_(fetch_date_, sizeof(fetch_date_), nullptr);
+
+    if (!WebCommandService::hasWorker()) {
+        PriceDay day;
+        bool     ok = download_(region, day);
+        finish_fetch_(ok, day, now);
+        return;
+    }
+
+    if (EMSESP::webCommandService.queuePriceFetch(region)) {
+        fetching_ = true;
+    } else {
+        next_auto_fetch_ms_ = now + PRICE_QUEUE_RETRY_MS; // the worker's queue is full
+    }
+}
+
+void WebPriceService::finish_fetch_(bool ok, const PriceDay & day, uint32_t now) {
+    fetching_           = false;
+    next_auto_fetch_ms_ = now + (ok ? PRICE_FETCH_INTERVAL : PRICE_FETCH_INTERVAL / 4);
+    if (!ok) {
+        last_status_ = PriceStatus::Error;
+        return;
+    }
+
+    cache_       = day;
+    last_status_ = PriceStatus::Ok;
+    save_cache_();
+    EMSESP::logger().info("Spot Price: fetched %s (%s)", cache_.date, cache_.region);
+    evaluate_now(false);
+    publish();
 }
 
 bool WebPriceService::evaluate_now(bool force_apply) {
@@ -787,7 +841,9 @@ bool WebPriceService::evaluate_now(bool force_apply) {
     float   avg   = average_display();
     uint8_t rank  = rank_of_hour(hour);
 
-    const ScenarioItem * winner = pick_winner_(hour, price, avg, rank, tm_now.tm_wday);
+    // a copy, as the conditions may resolve entities slowly and the web task may save the scenarios meanwhile
+    const ScenarioList   scenarios = scenarios_copy_();
+    const ScenarioItem * winner    = pick_winner_(scenarios, hour, price, avg, rank, tm_now.tm_wday);
     if (!winner) {
         // nothing matched: the check itself succeeded, there is nothing to apply
         return true;
@@ -809,7 +865,7 @@ bool WebPriceService::evaluate_now(bool force_apply) {
     }
 
     if (apply && winner->profile[0]) {
-        if (!EMSESP::webProfileService.find(winner->profile)) {
+        if (!EMSESP::webProfileService.exists(winner->profile)) {
             EMSESP::logger().warning("Spot Price: scenario '%s' profile '%s' not found", winner->name, winner->profile);
             return true;
         }
@@ -830,11 +886,12 @@ void WebPriceService::preview(JsonObject out) const {
         return;
     }
 
-    float avg = average_display();
+    float              avg       = average_display();
+    const ScenarioList scenarios = scenarios_copy_();
     for (uint8_t h = 0; h < PRICE_HOURS; h++) {
         float                price  = display_price(h);
         uint8_t              rank   = rank_of_hour(h);
-        const ScenarioItem * winner = pick_winner_(h, price, avg, rank, tm_now.tm_wday);
+        const ScenarioItem * winner = pick_winner_(scenarios, h, price, avg, rank, tm_now.tm_wday);
         JsonObject           row    = hours.add<JsonObject>();
         char                 buf[24];
         row["hour"]  = h;
@@ -906,25 +963,39 @@ void WebPriceService::loop() {
         }
     }
 
-    if (settings_->enabled && (fetch_pending_ || (next_auto_fetch_ms_ && now >= next_auto_fetch_ms_))) {
-        fetching_           = true;
-        fetch_pending_      = false;
-        bool ok             = fetch_();
-        fetching_           = false;
-        next_auto_fetch_ms_ = now + (ok ? PRICE_FETCH_INTERVAL : PRICE_FETCH_INTERVAL / 4);
-        if (ok) {
-            evaluate_now(false);
-            publish();
+    // a download in the command worker has finished
+    bool     done = false, ok = false;
+    PriceDay day;
+    {
+        std::lock_guard<std::mutex> lock(download_mutex_);
+        if (download_done_) {
+            done           = true;
+            ok             = download_ok_;
+            day            = download_day_;
+            download_done_ = false;
         }
+    }
+    if (done) {
+        finish_fetch_(ok, day, now);
+    }
+
+    // a new day: get its prices now rather than when the hourly fetch is next due
+    struct tm tm_now;
+    char      today[12];
+    today_local_(today, sizeof(today), &tm_now);
+    if (settings_->enabled && cache_usable_() && strcmp(cache_.date, today) != 0 && strcmp(fetch_date_, today) != 0 && now >= PRICE_BOOT_DELAY_MS) {
+        fetch_pending_ = true;
+    }
+
+    if (settings_->enabled && !fetching_ && (fetch_pending_ || (next_auto_fetch_ms_ && now >= next_auto_fetch_ms_))) {
+        fetch_pending_ = false;
+        start_fetch_(now);
     }
 
     if (!settings_->enabled || status() != PriceStatus::Ok) {
         return;
     }
 
-    struct tm tm_now;
-    char      today[12];
-    today_local_(today, sizeof(today), &tm_now);
     if (tm_now.tm_hour != last_eval_hour_) {
         last_eval_hour_ = static_cast<int8_t>(tm_now.tm_hour); // gate before evaluate so a miss doesn't re-publish every loop
         evaluate_now(false);
@@ -998,7 +1069,7 @@ void WebPriceService::handlePriceGet(AsyncWebServerRequest * request) {
 }
 
 void WebPriceService::handleFetch(AsyncWebServerRequest * request, JsonVariant) {
-    request_fetch();
+    fetch_pending_ = true;
     request->send(200);
 }
 
