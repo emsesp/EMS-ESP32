@@ -78,7 +78,7 @@ void WebActivityService::webActivityService(AsyncWebServerRequest * request) {
 
     statJson       = statsJson.add<JsonObject>();
     statJson["id"] = 6;
-    statJson["s"]  = WebAPIService::api_count(); // + WebAPIService::api_fails();
+    statJson["s"]  = WebAPIService::api_count();
     statJson["f"]  = WebAPIService::api_fails();
     statJson["q"]  = (WebAPIService::api_count() + WebAPIService::api_fails()) == 0
                          ? 100
