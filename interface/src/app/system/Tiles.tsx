@@ -25,7 +25,15 @@ import {
 } from './Faults';
 import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
-import { cap1, capLabel, capValue, findItem, rangeOf, str } from './model';
+import {
+  cap1,
+  capLabel,
+  capValue,
+  findItem,
+  isOn,
+  rangeOf,
+  str
+} from './model';
 import type { SysItem } from './model';
 import {
   findSwitchItem,
@@ -39,25 +47,6 @@ import type { Edits } from './useSystemData';
 
 // The tiles: the most important things of a heating circuit, hot water, the boiler and the notes. They are
 // shown on the Dashboard overview and at the top of the page of the same name in the menu.
-
-// the "on" rendering of a boolean in every language of the firmware (see BOOL_PAIRS in the old Dashboard)
-const ON = new Set([
-  'on',
-  'an',
-  'aan',
-  'på',
-  'włączono',
-  'wł.',
-  'açık',
-  'zap',
-  'be',
-  'вкл.',
-  'true',
-  '1'
-]);
-
-const isOn = (item: SysItem | undefined): boolean =>
-  !!item && ON.has(str(item.dv.v).trim().toLowerCase());
 
 // a tile; with `link` it has the icon at the top right that leads to the page of its topic (on Home), the same
 // icon the sections of the pages have for the Devices page
@@ -518,7 +507,14 @@ const chargeOffValue = (item: SysItem): unknown => {
   return 'off';
 };
 
-export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
+export const DhwTile = ({
+  items,
+  edits,
+  to,
+  pinned,
+  drag,
+  onReload
+}: TileProps & { onReload?: (() => Promise<void>) | undefined }) => {
   const { LL } = useI18nContext();
   const { me } = useContext(AuthenticatedContext);
   const format = useFormat();
@@ -546,6 +542,7 @@ export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
     try {
       await writeDeviceValue({ id: item.devId, c: item.dv.c, v });
       toast.success(LL.WRITE_CMD_SENT());
+      await onReload?.();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {

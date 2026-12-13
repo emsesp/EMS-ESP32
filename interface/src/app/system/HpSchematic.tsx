@@ -7,35 +7,19 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { DeviceValueUOM } from '../main/types';
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
-import { cap1, capLabel, findItem, str } from './model';
+import { cap1, capLabel, findItem, isOn as isOnValue, str } from './model';
 import type { SysItem } from './model';
 
 // Heat-pump system overview: a simple house schematic driven by live boiler:hp* /
 // heatpump:* values (water flowing through the pipes, radiator / underfloor / cylinder lit by
 // what is being heated, live COP), plus a 2-column status grid. Own artwork - not a copy of Buderus.
 
-const ON = new Set([
-  'on',
-  'an',
-  'aan',
-  'på',
-  'włączono',
-  'wł.',
-  'açık',
-  'zap',
-  'be',
-  'вкл.',
-  'true',
-  '1',
-  'aktiv',
-  'active'
-]);
-
 const isOn = (item: SysItem | undefined): boolean => {
   if (!item) return false;
   const v = item.dv.v;
   if (typeof v === 'number') return v > 0;
-  return ON.has(str(v).trim().toLowerCase());
+  const s = str(v).trim().toLowerCase();
+  return s === 'aktiv' || s === 'active' || isOnValue(item);
 };
 
 const num = (item: SysItem | undefined): string => {

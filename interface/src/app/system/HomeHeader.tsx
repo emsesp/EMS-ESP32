@@ -17,7 +17,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { activeFaultText } from './Faults';
 import { parseLastCode } from './faultLookup';
 import { useFormat } from './ValueRow';
-import { fromC, tempOf } from './heatcurve';
+import { fromC, numOf, tempOf } from './heatcurve';
 import { capLabel, findItem } from './model';
 import type { SysItem } from './model';
 
@@ -33,17 +33,6 @@ export const TitleSlotContext = createContext<HTMLElement | null>(null);
 export const TitleActions = ({ children }: { children: ReactNode }) => {
   const slot = useContext(TitleSlotContext);
   return slot ? createPortal(children, slot) : null;
-};
-
-const numOf = (item: SysItem | undefined): number | undefined => {
-  if (!item) return undefined;
-  const v = item.dv.v;
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v === 'string') {
-    const n = Number(v.replace(',', '.'));
-    return Number.isFinite(n) ? n : undefined;
-  }
-  return undefined;
 };
 
 // one decimal like the other temperatures (some sensors send 30.29)

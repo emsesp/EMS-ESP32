@@ -55,6 +55,30 @@ export const str = (v: unknown): string =>
       ? String(v)
       : '';
 
+// "on" of a boolean in every language of the firmware (on and ON in locale_translations.h), lower case
+export const ON_WORDS: ReadonlySet<string> = new Set([
+  'on',
+  'an',
+  'aan',
+  'på',
+  'włączono',
+  'wł.',
+  'açık',
+  'zap',
+  'be',
+  '开',
+  'вкл.',
+  'true',
+  '1'
+]);
+
+export const isOn = (item: SysItem | undefined): boolean => {
+  if (!item) return false;
+  const v = item.dv.v;
+  if (typeof v === 'boolean') return v;
+  return ON_WORDS.has(str(v).trim().toLowerCase());
+};
+
 // lower-case acronyms in the firmware's names, optionally numbered (hc1, dhw2)
 const ACRONYMS = /\b(dhw|hc|wwc|ahs|hs|hp|pv|cop|voc|mqtt|ems|sg)(\d*)\b/g;
 

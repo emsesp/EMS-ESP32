@@ -288,6 +288,7 @@ const Home = ({
             to="/dashboard/dhw"
             pinned={pin(favsFor(favs, (i) => i.menu === 'dhw', DHW_EXCLUDE))}
             drag={drag}
+            onReload={onReload}
           />
         );
       case 'away':

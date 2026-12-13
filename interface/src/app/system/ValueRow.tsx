@@ -157,7 +157,7 @@ export const ValueControl = ({
       className="input"
       aria-label={label}
       defaultValue={str(value)}
-      key={str(item.dv.v)}
+      key={str(value)}
       title={dv.h ?? ''}
       onBlur={(e) => {
         if (e.target.value !== str(item.dv.v)) onChange(e.target.value);

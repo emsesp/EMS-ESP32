@@ -1,6 +1,8 @@
 import { memo, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useBlocker, useNavigate, useParams } from 'react-router';
+
+import BlockNavigation from 'components/routing/BlockNavigation';
 
 import { Icon, Listbox, Loader, Message, cx } from 'components/ui';
 import type { IconName } from 'components/ui';
@@ -103,6 +105,11 @@ const SystemMenu = memo(() => {
   const sensors = useSensors();
   const navigate = useNavigate();
   const masonry = useMasonry();
+  // the pending changes stay while moving between the pages of the Dashboard
+  const blocker = useBlocker(
+    ({ nextLocation }) =>
+      edits.pending.size > 0 && !nextLocation.pathname.startsWith('/dashboard')
+  );
 
   // a reset of the boiler asks first, on every page; the changes stay pending when it is cancelled
   const save = () => {
@@ -282,7 +289,7 @@ const SystemMenu = memo(() => {
       </>
     );
   } else if (current === 'dhw') {
-    tiles = <DhwTile items={data.items} edits={edits} />;
+    tiles = <DhwTile items={data.items} edits={edits} onReload={data.reload} />;
   } else if (current === 'boiler') {
     tiles = (
       <>
@@ -540,6 +547,7 @@ const SystemMenu = memo(() => {
         />
       )}
       {dialog}
+      <BlockNavigation blocker={blocker} />
     </>
   );
 });

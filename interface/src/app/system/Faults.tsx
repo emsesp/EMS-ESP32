@@ -336,8 +336,8 @@ export const FaultPanel = ({ items }: { items: readonly SysItem[] }) => {
             {LL.SYS_FAULT_SEARCH_HINT()}
           </p>
           <div className="sys-search-res">
-            {results.map(({ brand, e }) => (
-              <div key={`${brand}-${e.code}-${e.add}`}>
+            {results.map(({ brand, e }, i) => (
+              <div key={`${brand}-${e.code}-${e.add}-${e.scope ?? ''}-${i}`}>
                 {loaded.length > 1 && <p className="sys-sub">{brandName(brand)}</p>}
                 <FaultCard
                   data={{

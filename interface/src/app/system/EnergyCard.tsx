@@ -15,6 +15,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import { Tile, type TileDrag } from './Tiles';
 import { downloadEnergyHistory } from './energyExport';
+import { numOf } from './heatcurve';
 import { findItem } from './model';
 import type { SysItem } from './model';
 
@@ -125,17 +126,6 @@ const COLORS = {
   gasDhw: '#4fc3f7',
   cooling: '#4dd0e1'
 } as const;
-
-const numOf = (item: SysItem | undefined): number | undefined => {
-  if (!item) return undefined;
-  const v = item.dv.v;
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v === 'string') {
-    const n = Number(v.replace(',', '.'));
-    return Number.isFinite(n) ? n : undefined;
-  }
-  return undefined;
-};
 
 /** Share as percent with one decimal, e.g. 3,6 %. */
 const fmtPct = (share: number, locale: string): string =>
