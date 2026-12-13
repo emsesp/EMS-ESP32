@@ -1,6 +1,10 @@
 #include "ArduinoJsonJWT.h"
 
-#include <array>
+#include "../core/password_hash.h"
+
+#include <string>
+
+static constexpr char BASE64URL[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 ArduinoJsonJWT::ArduinoJsonJWT(String secret)
     : _secret(std::move(secret)) {
@@ -15,119 +19,91 @@ String ArduinoJsonJWT::getSecret() {
 }
 
 String ArduinoJsonJWT::buildJWT(JsonObject payload) {
-    // serialize, then encode payload
-    String jwt;
-    serializeJson(payload, jwt);
-    jwt = encode(jwt.c_str(), static_cast<int>(jwt.length()));
+    std::string json;
+    serializeJson(payload, json);
 
-    // add the header to payload
-    jwt = getJWTHeader() + '.' + jwt;
-
-    // add signature
-    jwt += '.' + sign(jwt);
-
-    return jwt;
+    std::string jwt = getJWTHeader().c_str();
+    jwt += '.';
+    jwt += encode(reinterpret_cast<const uint8_t *>(json.data()), json.size()).c_str();
+    const String signature = sign(String(jwt.c_str()));
+    jwt += '.';
+    jwt += signature.c_str();
+    return String(jwt.c_str());
 }
 
+// jsonDocument is null unless the token has our header, a valid signature and a JSON object as payload
 void ArduinoJsonJWT::parseJWT(String jwt, JsonDocument & jsonDocument) {
-    // clear json document before we begin, jsonDocument wil be null on failure
     jsonDocument.clear();
 
-    const String &     jwt_header      = getJWTHeader();
-    const unsigned int jwt_header_size = jwt_header.length();
-
-    // must have the correct header and delimiter
-    if (!jwt.startsWith(jwt_header) || jwt.indexOf('.') != static_cast<int>(jwt_header_size)) {
+    const std::string token  = jwt.c_str();
+    const std::string header = getJWTHeader().c_str();
+    if (token.compare(0, header.size(), header) != 0 || token.find('.') != header.size()) {
         return;
     }
 
-    // check there is a signature delimieter
-    const int signatureDelimiterIndex = jwt.lastIndexOf('.');
-    if (signatureDelimiterIndex == static_cast<int>(jwt_header_size)) {
+    const size_t signatureDelimiter = token.rfind('.');
+    if (signatureDelimiter == header.size()) {
         return;
     }
 
-    // check the signature is valid
-    const String signature = jwt.substring(static_cast<unsigned int>(signatureDelimiterIndex) + 1);
-    jwt                    = jwt.substring(0, static_cast<unsigned int>(signatureDelimiterIndex));
-    if (sign(jwt) != signature) {
+    const std::string signed_part = token.substr(0, signatureDelimiter);
+    const std::string signature   = token.substr(signatureDelimiter + 1);
+    const String      expected    = sign(String(signed_part.c_str()));
+    if (signature.size() != expected.length()
+        || !PasswordHash::equal(reinterpret_cast<const uint8_t *>(signature.data()), reinterpret_cast<const uint8_t *>(expected.c_str()), signature.size())) {
         return;
     }
 
-    // decode payload
-    jwt = jwt.substring(jwt_header_size + 1);
-    jwt = decode(jwt);
-
-    // parse payload, clearing json document after failure
-    const DeserializationError error = deserializeJson(jsonDocument, jwt);
-    if (error != DeserializationError::Ok || !jsonDocument.is<JsonObject>()) {
+    const String payload = decode(String(signed_part.substr(header.size() + 1).c_str()));
+    if (deserializeJson(jsonDocument, payload.c_str()) != DeserializationError::Ok || !jsonDocument.is<JsonObject>()) {
         jsonDocument.clear();
     }
 }
 
-/*
- * HMAC-SHA256 using mbedtls
- */
-String ArduinoJsonJWT::sign(String & payload) {
-    std::array<unsigned char, 32> hmacResult{};
-    mbedtls_md_hmac(mbedtls_md_info_from_type(MBEDTLS_MD_SHA256),
-                    reinterpret_cast<const unsigned char *>(_secret.c_str()),
-                    _secret.length(),
-                    reinterpret_cast<const unsigned char *>(payload.c_str()),
-                    payload.length(),
-                    hmacResult.data());
-    return encode(reinterpret_cast<const char *>(hmacResult.data()), hmacResult.size());
+String ArduinoJsonJWT::sign(const String & payload) {
+    const auto mac = PasswordHash::hmac(reinterpret_cast<const uint8_t *>(_secret.c_str()),
+                                        _secret.length(),
+                                        reinterpret_cast<const uint8_t *>(payload.c_str()),
+                                        payload.length());
+    return encode(mac.data(), mac.size());
 }
 
-String ArduinoJsonJWT::encode(const char * cstr, int inputLen) {
-    // prepare encoder
-    base64_encodestate _state;
-    base64_init_encodestate(&_state);
-
-    // prepare buffer of correct length
-    const auto bufferLength = static_cast<std::size_t>(base64_encode_expected_len(inputLen)) + 1;
-    auto *     buffer       = new char[bufferLength];
-
-    // encode to buffer
-    int len = base64_encode_block(cstr, inputLen, &buffer[0], &_state);
-    len += base64_encode_blockend(&buffer[len], &_state);
-    buffer[len] = '\0';
-
-    // convert to arduino string, freeing buffer
-    auto result = String(buffer);
-    delete[] buffer;
-    buffer = nullptr;
-
-    // remove padding and convert to URL safe form
-    while (result.length() > 0 && result.charAt(result.length() - 1) == '=') {
-        result.remove(result.length() - 1);
+// base64url without padding
+String ArduinoJsonJWT::encode(const uint8_t * data, size_t len) {
+    std::string out;
+    out.reserve((len + 2) / 3 * 4);
+    uint32_t bits  = 0;
+    int      nbits = 0;
+    for (size_t i = 0; i < len; i++) {
+        bits = (bits << 8) | data[i];
+        nbits += 8;
+        while (nbits >= 6) {
+            nbits -= 6;
+            out += BASE64URL[(bits >> nbits) & 0x3F];
+        }
     }
-
-    result.replace('+', '-');
-    result.replace('/', '_');
-
-    // return as string
-    return result;
+    if (nbits > 0) {
+        out += BASE64URL[(bits << (6 - nbits)) & 0x3F];
+    }
+    return String(out.c_str());
 }
 
-String ArduinoJsonJWT::decode(String value) {
-    // convert to standard base64
-    value.replace('-', '+');
-    value.replace('_', '/');
-
-    // prepare buffer of correct length
-    const auto bufferLength = static_cast<std::size_t>(base64_decode_expected_len(value.length()) + 1);
-    auto *     buffer       = new char[bufferLength];
-
-    // decode
-    const int len = base64_decode_chars(value.c_str(), static_cast<int>(value.length()), &buffer[0]);
-    buffer[len]   = '\0';
-
-    // convert to arduino string, freeing buffer
-    auto result = String(buffer);
-    delete[] buffer;
-    buffer = nullptr;
-
-    // return as string
-    return result;
+// empty on a character outside base64url
+String ArduinoJsonJWT::decode(const String & value) {
+    std::string out;
+    uint32_t    bits  = 0;
+    int         nbits = 0;
+    for (const char * p = value.c_str(); *p; p++) {
+        const char * found = strchr(BASE64URL, *p);
+        if (found == nullptr) {
+            return "";
+        }
+        bits = (bits << 6) | static_cast<uint32_t>(found - BASE64URL);
+        nbits += 6;
+        if (nbits >= 8) {
+            nbits -= 8;
+            out += static_cast<char>((bits >> nbits) & 0xFF);
+        }
+    }
+    return String(out.c_str());
 }
