@@ -90,7 +90,7 @@ void WebActivityService::webActivityService(AsyncWebServerRequest * request) {
         statJson["id"]                   = 7;
         const unsigned long syslog_count = EMSESP::system_.syslog_count();
         const unsigned long syslog_fails = EMSESP::system_.syslog_fails();
-        statJson["s"]                    = syslog_count;
+        statJson["s"]                    = syslog_count - syslog_fails; // the count includes the dropped messages
         statJson["f"]                    = syslog_fails;
         // Round to the nearest percent. Integer division alone stays on the truncated value
         // (8.7% dropped still displays as 92%) until the ratio crosses the next whole percent.
