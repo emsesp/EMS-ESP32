@@ -201,12 +201,23 @@ class EMSbus {
         ems_bus_id_ = ems_bus_id;
     }
 
+    // live ms clock: uuid::get_uptime() only moves once per main loop, so polls the UART task stamps while the loop hangs
+    // would all look 30 seconds old when it resumes, and the bus would be reported lost
+    static uint32_t now_ms() {
+#if defined(EMSESP_STANDALONE)
+        return uuid::get_uptime();
+#else
+        return static_cast<uint32_t>(esp_timer_get_time() / 1000);
+#endif
+    }
+
     // checks every 30 seconds if the EMS bus is still alive
     static bool bus_connected() {
 #if defined(EMSESP_STANDALONE)
         return true;
 #else
-        if ((uuid::get_uptime() - last_bus_activity_) > EMS_BUS_TIMEOUT) {
+        // signed: the UART task on the other core can stamp a poll just after now_ms() was read, which must not wrap to "ages ago"
+        if (static_cast<int32_t>(now_ms() - last_bus_activity_) > static_cast<int32_t>(EMS_BUS_TIMEOUT)) {
             bus_connected_ = false;
         }
 
@@ -273,7 +284,7 @@ class EMSbus {
             return 0; // not yet initialized
         }
 
-        return (uint32_t)((uuid::get_uptime() - bus_uptime_start_) / 1000ULL);
+        return (now_ms() - bus_uptime_start_) / 1000;
     }
 
     static uint8_t tx_state() {

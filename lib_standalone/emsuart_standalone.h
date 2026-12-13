@@ -49,12 +49,6 @@ class EMSuart {
     static uint8_t  last_tx_len() {
         return last_tx_len_;
     }
-    static uint32_t brk_repeats() {
-        return 0;
-    }
-    static uint32_t brk_failed() {
-        return 0;
-    }
 
   private:
     static char *  hextoa(char * result, const uint8_t value);

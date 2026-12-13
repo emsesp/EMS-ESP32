@@ -90,6 +90,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- "EMS bus lost, no poll to EMS-ESP" was logged when the main loop was busy for 30 seconds while the bus was fine, polls are now timed with the live clock
 - a Connect (Roomschedule 0x0B65) telegram with an offset past 126 wrote past a buffer, which could crash the gateway
 - the RC35 dhw vacation and holiday dates could show a wrong year when the telegram ended one byte before it
 - with Ethernet off, the gateway drove GPIO 0 (the button on most boards) low at boot as if it were the Ethernet power pin. Only a Custom board with an Ethernet power pin set now holds that pin low, and the pin can still be used for something else
