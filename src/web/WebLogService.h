@@ -31,7 +31,6 @@ namespace emsesp {
 class WebLogService : public uuid::log::Handler {
   public:
     static constexpr size_t MAX_LOG_MESSAGES = 25;
-    // static constexpr size_t REFRESH_SYNC     = 30;
 
     WebLogService(AsyncWebServer * server, SecurityManager * securityManager);
 
@@ -77,8 +76,7 @@ class WebLogService : public uuid::log::Handler {
 
         ~QueuedLogMessage() = default;
 
-        unsigned long    id_;   // Sequential identifier for this log message
-        struct timeval   time_; // Time message was received
+        unsigned long    id_; // Sequential identifier for this log message
         uint64_t         uptime_;
         uuid::log::Level level_;
         const char *     name_;
