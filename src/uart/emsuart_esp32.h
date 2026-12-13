@@ -86,12 +86,22 @@ class EMSuart {
     static uint8_t last_tx_len() {
         return last_tx_len_;
     }
+    static uint32_t brk_repeats() {
+        return brk_repeats_;
+    }
+    static uint32_t brk_failed() {
+        return brk_failed_;
+    }
 
   private:
-    static void IRAM_ATTR uart_gen_break(uint32_t length_us);
+    static bool IRAM_ATTR uart_gen_break(uint32_t length_us);
+    static void           send_break(uint32_t length_us);
     static void           uart_event_task(void * pvParameters);
     static uint8_t        last_tx_src_;
     static uint8_t        last_tx_len_;
+    static uint8_t        rx_gpio_;
+    static uint32_t       brk_repeats_;
+    static uint32_t       brk_failed_;
 };
 
 } // namespace emsesp

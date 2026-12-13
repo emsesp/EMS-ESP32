@@ -1860,6 +1860,17 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 #ifdef EMSESP_UART_DEBUG
     static uint32_t rx_time_ = 0;
 #endif
+    static uint32_t brk_repeats = 0;
+    static uint32_t brk_failed  = 0;
+    if (EMSuart::brk_repeats() != brk_repeats) {
+        brk_repeats = EMSuart::brk_repeats();
+        LOG_TRACE("Tx <BRK> not echoed, sent again%s (repeats: %u, failed: %u)",
+                  EMSuart::brk_failed() != brk_failed ? " and still not echoed" : "",
+                  brk_repeats,
+                  EMSuart::brk_failed());
+        brk_failed = EMSuart::brk_failed();
+    }
+
     if (split_own_echo(data, length)) {
         return;
     }

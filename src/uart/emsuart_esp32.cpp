@@ -31,7 +31,10 @@
 
 namespace emsesp {
 uint8_t EMSuart::last_tx_src_ = 0;
-uint8_t EMSuart::last_tx_len_ = 0;
+uint8_t  EMSuart::last_tx_len_ = 0;
+uint8_t  EMSuart::rx_gpio_     = 0;
+uint32_t EMSuart::brk_repeats_ = 0;
+uint32_t EMSuart::brk_failed_  = 0;
 
 static TaskHandle_t  xHandle;
 static QueueHandle_t uart_queue;
@@ -126,6 +129,7 @@ void EMSuart::start(const uint8_t tx_mode, const uint8_t rx_gpio, const uint8_t 
     }
 
     tx_mode_ = tx_mode;
+    rx_gpio_ = rx_gpio;
     uart_enable_intr_mask(EMSUART_NUM, UART_BRK_DET_INT_ENA | UART_RXFIFO_FULL_INT_ENA);
 }
 
@@ -137,14 +141,30 @@ void EMSuart::stop() {
     }
 };
 
-// generate <BRK> by inverting tx
-void IRAM_ATTR EMSuart::uart_gen_break(uint32_t length_us) {
+// generate <BRK> by inverting tx, returns false if the bus master did not echo it on Rx
+// Rx is sampled one bit time before the end, giving the master's echo the rest of the <BRK> to arrive
+bool IRAM_ATTR EMSuart::uart_gen_break(uint32_t length_us) {
     portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
     portENTER_CRITICAL(&mux);
     uart_set_line_inverse(EMSUART_NUM, UART_SIGNAL_TXD_INV ^ inverse_mask);
-    delayMicroseconds(length_us);
+    delayMicroseconds(length_us - EMSUART_TX_BIT_TIME);
+    bool echoed = gpio_get_level((gpio_num_t)rx_gpio_) == ((inverse_mask & UART_SIGNAL_RXD_INV) ? 1 : 0);
+    delayMicroseconds(EMSUART_TX_BIT_TIME);
     uart_set_line_inverse(EMSUART_NUM, inverse_mask);
     portEXIT_CRITICAL(&mux);
+    return echoed;
+}
+
+// when the bus master misses our <BRK>, no device on the bus sees the end of our telegram and the next broadcast is skipped (#3549)
+void EMSuart::send_break(uint32_t length_us) {
+    if (uart_gen_break(length_us)) {
+        return;
+    }
+    brk_repeats_++;
+    delayMicroseconds(EMSUART_TX_BRK_GAP);
+    if (!uart_gen_break(length_us)) {
+        brk_failed_++;
+    }
 }
 
 // Sends a 1-byte poll, ending with a <BRK>
@@ -173,7 +193,7 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
         uart_write_bytes(EMSUART_NUM, buf, len);
         uart_wait_tx_done(EMSUART_NUM, pdMS_TO_TICKS(50));
         delayMicroseconds(EMSUART_TX_BRK_GAP);
-        uart_gen_break(EMSUART_TX_BRK_EMS);
+        send_break(EMSUART_TX_BRK_EMS);
         return EMS_TX_STATUS_OK;
     }
 
@@ -188,7 +208,7 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
             delayMicroseconds(EMSUART_TX_WAIT_PLUS);
         }
 
-        uart_gen_break(EMSUART_TX_BRK_PLUS);
+        send_break(EMSUART_TX_BRK_PLUS);
         return EMS_TX_STATUS_OK;
     }
 
@@ -216,7 +236,7 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
     }
 
     delayMicroseconds(EMSUART_TX_BRK_GAP);
-    uart_gen_break(EMSUART_TX_BRK_EMS);
+    send_break(EMSUART_TX_BRK_EMS);
     return EMS_TX_STATUS_OK;
 }
 
