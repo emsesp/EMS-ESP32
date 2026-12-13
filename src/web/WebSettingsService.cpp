@@ -30,7 +30,7 @@ WebSettingsService::WebSettingsService(AsyncWebServer * server, FS * fs, Securit
         board_profile(request);
     });
 
-    addUpdateHandler([this] { onUpdate(); }, false);
+    addUpdateHandler([this] { onUpdate(); });
 
     // turning on the unencrypted telnet console, or turning off read-only mode or write protection
     _httpEndpoint.requirePassword([](JsonObject json, WebSettings & current) {
