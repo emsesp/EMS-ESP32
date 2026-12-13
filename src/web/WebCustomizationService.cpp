@@ -100,8 +100,8 @@ StateUpdateResult WebCustomization::update(JsonObject root, WebCustomization & c
         for (const JsonObject sensorJson : sensorsJsons) {
             // create each of the sensor, overwriting any previous settings
             auto sensor = SensorCustomization();
-            strlcpy(sensor.id, sensorJson["id"].as<const char *>(), sizeof(sensor.id));
-            strlcpy(sensor.name, sensorJson["name"].as<const char *>(), sizeof(sensor.name));
+            strlcpy(sensor.id, sensorJson["id"] | "", sizeof(sensor.id));
+            strlcpy(sensor.name, sensorJson["name"] | "", sizeof(sensor.name));
             sensor.offset    = sensorJson["offset"];
             sensor.is_system = sensorJson["is_system"] | false;
             // change old ids to v3.7 style
@@ -122,14 +122,14 @@ StateUpdateResult WebCustomization::update(JsonObject root, WebCustomization & c
         for (const JsonObject analogJson : analogJsons) {
             // create each of the sensor, overwriting any previous settings
             // if the gpio is invalid skip the sensor
-            auto analog_sensor_name = analogJson["name"].as<const char *>();
+            auto analog_sensor_name = analogJson["name"] | "";
             if (!EMSESP::system_.add_gpio(analogJson["gpio"].as<uint8_t>(), analog_sensor_name)) {
                 EMSESP::logger().warning("Analog sensor: Invalid GPIO %d for %s. Skipping.", analogJson["gpio"].as<uint8_t>(), analog_sensor_name);
                 continue;
             }
 
             auto analog = AnalogCustomization();
-            strlcpy(analog.name, analogJson["name"].as<const char *>(), sizeof(analog.name));
+            strlcpy(analog.name, analog_sensor_name, sizeof(analog.name));
             analog.gpio      = analogJson["gpio"];
             analog.offset    = analogJson["offset"];
             analog.factor    = analogJson["factor"];
