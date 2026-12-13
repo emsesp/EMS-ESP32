@@ -56,10 +56,10 @@ class CommandItem {
 // a single unit of work handed to the command worker task
 class CommandJob {
   public:
-    enum class Kind : uint8_t { Command, Profile, Webhook };
+    enum class Kind : uint8_t { Command, Profile, Webhook, PriceFetch };
 
     Kind        kind = Kind::Command;
-    std::string name;    // command/profile name, or webhook URL
+    std::string name;    // command/profile name, webhook URL, or price region
     std::string value;   // command value, or webhook body
     std::string headers; // webhook headers as a JSON object, empty if none
     bool        has_value = false;
@@ -88,14 +88,22 @@ class WebCommandService : public StatefulService<WebCommands> {
     bool queueCommand(const char * name, const char * value = nullptr);
     bool queueProfile(const char * name);
     bool queueWebhook(const char * url, const char * body, JsonObjectConst headers); // returns false if no worker (caller should run inline)
+    bool queuePriceFetch(const char * region);                                         // returns false if no worker or the queue is full
     bool dispatchCommand(const char * name, const char * value = nullptr);
+
+    static bool hasWorker() {
+#ifndef EMSESP_STANDALONE
+        return commandQueue_ != nullptr;
+#else
+        return false;
+#endif
+    }
 
     static bool isUrlCommand(const std::string & command);   // true if the command definition is a HTTP/URL command
     static bool valueContainsUrl(const std::string & value); // true if a value embeds a {"url":...} compute() will fetch
     static bool computesOwnValue(const std::string & cmd);   // true if the command runs the shunting-yard itself
 
-    const CommandItem * find(const char * name);
-    bool                guest_allowed(const char * name);
+    bool guest_allowed(const char * name);
 
     uint8_t count_entities();
 
@@ -106,6 +114,9 @@ class WebCommandService : public StatefulService<WebCommands> {
 #endif
 
   private:
+    const CommandItem * find(const char * name); // caller must hold the lock
+    bool copy_(const char * name, std::string * item_name, std::string * item_cmd, std::string * item_value, bool * guest = nullptr);
+
 #ifndef EMSESP_STANDALONE
     static void          command_task(void * pvParameters);
     static QueueHandle_t commandQueue_;
