@@ -390,6 +390,7 @@ const AlertsPage = () => {
               autoComplete="new-password"
               mono
               fullWidth
+              helperText={LL.PASSWORD_KEEP()}
               value={webhook.token}
               disabled={!webhook.enabled}
               onChange={(e) => setHook({ token: e.target.value })}
@@ -408,6 +409,9 @@ const AlertsPage = () => {
               mono
               fullWidth
               placeholder={webhook.type === 'telegram' ? '123456789' : undefined}
+              helperText={
+                webhook.type === 'pushover' ? LL.PASSWORD_KEEP() : undefined
+              }
               value={webhook.user}
               disabled={!webhook.enabled}
               onChange={(e) => setHook({ user: e.target.value })}
