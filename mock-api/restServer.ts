@@ -7097,6 +7097,8 @@ router
         updateMask(entity, emsesp_deviceentities_10, emsesp_devicedata_10);
       } else if (id === 11) {
         updateMask(entity, emsesp_deviceentities_11, emsesp_devicedata_11);
+      } else if (id === 14) {
+        updateMask(entity, emsesp_deviceentities_14, emsesp_devicedata_14);
       }
     }
     console.log('customization saved', content);
