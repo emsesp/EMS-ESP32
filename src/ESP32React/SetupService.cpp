@@ -69,7 +69,11 @@ void SetupService::saveSetup(AsyncWebServerRequest * request, JsonVariant json) 
     const String view_username = json["view_username"] | "";
     const String view_password = json["view_password"] | "";
 
+    // only what is still on factory settings, other changes go through the settings pages that ask for the password again
     bool valid = true;
+    if ((!password.isEmpty() && !s.admin) || (!ap_password.isEmpty() && !s.ap) || (!view_username.isEmpty() && !s.admin && !s.ap_required)) {
+        valid = false;
+    }
     if (s.admin && (password.isEmpty() || password == FACTORY_ADMIN_PASSWORD)) {
         valid = false;
     }
