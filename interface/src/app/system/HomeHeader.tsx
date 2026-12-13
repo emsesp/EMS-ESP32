@@ -15,6 +15,7 @@ import { StatusDot } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { activeFaultText } from './Faults';
+import { parseLastCode } from './faultLookup';
 import { useFormat } from './ValueRow';
 import { fromC, tempOf } from './heatcurve';
 import { capLabel, findItem } from './model';
@@ -113,7 +114,11 @@ export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
     findItem(items, 'boiler:hptl2');
   const outdoorN = numOf(outdoor);
   const humid = humidityItem(items);
-  const fault = activeFaultText(items);
+  // the error code can be missing while the fault history still has an open one ("- now")
+  const open = ['boiler:lastcode', 'thermostat:lastcode']
+    .map((key) => parseLastCode(findItem(items, key)?.dv.v))
+    .find((p) => p !== null && /-\s*now$/i.test(p.span));
+  const fault = activeFaultText(items) ?? (open ? `${open.code}(${open.add})` : null);
   // the history is in °C, the live value in the unit set on the gateway
   const fahrenheit = outdoor?.dv.u === DeviceValueUOM.FAHRENHEIT;
   const today = useOutdoorToday(tempOf(outdoor), !!outdoor);
