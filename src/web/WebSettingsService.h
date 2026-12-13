@@ -128,6 +128,8 @@ class WebSettings {
 
     static void              read(WebSettings & settings, JsonObject root);
     static StateUpdateResult update(JsonObject root, WebSettings & settings);
+    static void              readForWeb(WebSettings & settings, JsonObject root);
+    static StateUpdateResult updateFromWeb(JsonObject root, WebSettings & settings);
 
     enum ChangeFlags : uint16_t {
         NONE               = 0,
