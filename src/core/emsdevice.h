@@ -80,7 +80,6 @@ class EMSdevice {
     const char * brand_to_cstr() const;
     const char * shown_brand_cstr() const;
     std::string  to_string();
-    std::string  to_string_short();
     std::string  to_string_version();
     std::string  name(); // returns either default or custom name of a device (if defined)
 
@@ -122,16 +121,8 @@ class EMSdevice {
     }
 
     // flags
-    inline void add_flags(uint8_t flags) {
-        flags_ |= flags;
-    }
-
     inline bool has_flags(uint8_t flags) const {
         return (flags_ & flags) == flags;
-    }
-
-    inline void remove_flags(uint8_t flags) {
-        flags_ &= ~flags;
     }
 
     inline uint8_t flags() const {
@@ -292,7 +283,6 @@ class EMSdevice {
     enum Handlers : uint8_t { ALL, RECEIVED, FETCHED, PENDING, IGNORED };
     void   show_telegram_handlers(uuid::console::Shell & shell) const;
     char * show_telegram_handlers(char * result, const size_t len, const uint8_t handlers);
-    void   show_mqtt_handlers(uuid::console::Shell & shell) const;
     void   add_handlers_ignored(const uint16_t handler);
 
     void set_climate_minmax(int8_t tag, int16_t min, uint32_t max);
@@ -311,7 +301,6 @@ class EMSdevice {
     // energy history: signed value in tenths (e.g. 0.1 °C), applying the entity's numeric operator
     bool        get_value_deci(const char * short_name, int8_t tag, int16_t & deci) const;
     std::string get_metrics_prometheus(const int8_t tag = -1);
-    void        get_dv_info(JsonObject json);
 
     enum OUTPUT_TARGET : uint8_t { API_VERBOSE, API_SHORTNAMES, MQTT, CONSOLE };
     bool generate_values(JsonObject output, const int8_t tag_filter, const bool nested, const uint8_t output_target);
@@ -409,7 +398,6 @@ class EMSdevice {
     // Copy the higher register max from either entity onto both (min of each is kept).
     void         harmonize_max(const void * value_a, const void * value_b);
     void         publish_value(void * value_p) const;
-    void         publish_all_values();
     void         mqtt_ha_entity_config_create();
     const char * telegram_type_name(const std::shared_ptr<const Telegram> & telegram);
     void         fetch_values(const bool scheduled = false);
@@ -479,7 +467,6 @@ class EMSdevice {
         UNKNOWN
     };
 
-    static constexpr uint8_t EMS_DEVICES_MAX_TELEGRAMS = 20;
 
     // keep fetching telegrams the bus master doesn't recognise for this long after boot, then give up (in seconds) - 10 minutes
     static constexpr uint32_t FETCH_RETRY_DURATION_SEC = 600;
@@ -585,9 +572,8 @@ class EMSdevice {
     static constexpr uint8_t EMS_DEVICE_FLAG_UI800            = 19;
     static constexpr uint8_t EMS_DEVICE_FLAG_RC300V11         = 20;
 
-    uint8_t count_entities();
-    uint8_t count_entities_fav();
-    bool    has_entities() const;
+    uint16_t count_entities();
+    uint16_t count_entities_fav();
 
     // Pre-allocate vector capacity to avoid realloc storms during device
     // construction. Realloc here is especially expensive because each entry
@@ -624,7 +610,7 @@ class EMSdevice {
 #endif
 
   private:
-    uint8_t      unique_id_;
+    uint8_t      unique_id_   = 0;
     uint8_t      device_type_ = DeviceType::SYSTEM;
     uint8_t      device_id_   = 0;
     uint8_t      product_id_  = 0;
@@ -671,7 +657,7 @@ class EMSdevice {
         }
     };
 
-    std::vector<uint16_t, AllocatorPSRAM<uint16_t>> handlers_ignored_, handlers_broadcasted_, handlers_config_;
+    std::vector<uint16_t, AllocatorPSRAM<uint16_t>> handlers_ignored_;
 #if defined(EMSESP_STANDALONE) || defined(EMSESP_TEST)
   public: // so we can call it from WebCustomizationService::load_test_data() and EMSESP::dump_all_entities()
 #endif

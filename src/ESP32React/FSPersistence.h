@@ -17,6 +17,12 @@ class FSPersistence {
     }
 
     void readFromFS() {
+        // a save that was cut off between removing the file and renaming its new copy
+        const String temp = String(_filePath) + ".tmp";
+        if (!_fs->exists(_filePath) && _fs->exists(temp)) {
+            _fs->rename(temp, _filePath);
+        }
+
         File settingsFile = _fs->open(_filePath, "r");
 
         if (settingsFile) {
@@ -54,11 +60,21 @@ class FSPersistence {
             }
         }
 
-        // serialize it to filesystem
-        File settingsFile = _fs->open(_filePath, "w");
+        if (!jsonObject.size()) {
+            return false;
+        }
 
-        // failed to open file, return false
-        if (!settingsFile || !jsonObject.size()) {
+        // written to a copy first: a full filesystem or a power cut must never leave a half file, which loads as the
+        // factory defaults (admin/admin, no WiFi)
+        const String temp         = String(_filePath) + ".tmp";
+        File         settingsFile = _fs->open(temp, "w");
+        if (!settingsFile) {
+            return false;
+        }
+        const size_t written = serializeJson(jsonDocument, settingsFile);
+        settingsFile.close();
+        if (written != measureJson(jsonDocument)) {
+            _fs->remove(temp);
 #if defined(EMSESP_DEBUG)
             Serial.printf("Failed to write file %s", _filePath);
             Serial.println();
@@ -66,8 +82,10 @@ class FSPersistence {
             return false;
         }
 
-        serializeJson(jsonDocument, settingsFile);
-        settingsFile.close();
+        _fs->remove(_filePath); // rename doesn't replace an existing file
+        if (!_fs->rename(temp, _filePath)) {
+            return false; // readFromFS() renames the copy on the next boot
+        }
         return true;
     }
 

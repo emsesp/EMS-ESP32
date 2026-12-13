@@ -3,6 +3,7 @@
 #include <emsesp.h>
 
 #include "../core/mqtt_tls.h"
+#include "../core/emsesp_http_client.h"
 
 MqttSettingsService::MqttSettingsService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
     : _httpEndpoint(MqttSettings::readForWeb, MqttSettings::updateFromWeb, this, server, MQTT_SETTINGS_SERVICE_PATH, securityManager)
@@ -45,19 +46,57 @@ void MqttSettingsService::begin() {
     _reconfigureMqtt = true;
 }
 
-void MqttSettingsService::startClient() {
+// false while the old client is still stopping, loop() calls again
+bool MqttSettingsService::startClient() {
     static bool     isSecure  = false;
     static uint32_t stackSize = EMC_TASK_STACK_SIZE;
     // only verifying a CA chain needs the larger stack, a fingerprint, insecure TLS and plain MQTT fit in the default
     const uint32_t wantStack = (_state.enableTLS && MqttTls::check(_state.rootCA.c_str()) == MqttTls::Check::CA) ? EMSESP_MQTT_STACKSIZE_CA : EMC_TASK_STACK_SIZE;
     if (_mqttClient) {
         // do we need to change the client?
-        if (isSecure == _state.enableTLS && stackSize == wantStack) {
-            return;
+        if (!_stopping && isSecure == _state.enableTLS && stackSize == wantStack) {
+            return true;
         }
 
-        delete _mqttClient;
-        _mqttClient = nullptr;
+        // the client's own task may be in a blocking connect or in a callback holding our locks, it must stop before it is deleted.
+        // It is done once it is disconnected and onMqttDisconnect() has set _disconnectedAt, its last write
+        if (!_stopping && !_mqttClient->disconnected()) {
+            _stopping       = true;
+            _stoppingAt     = millis();
+            _disconnectedAt = 0;
+        }
+        if (_stopping) {
+            // one step per call, a blocking connect in the client's task can take seconds
+            _mqttClient->disconnect(true); // again each time, a connect that returns overwrites the state
+            if (emsesp::EMSESP::system_.PSram() == 0) {
+                _mqttClient->loop();
+            }
+            if (!_mqttClient->disconnected() || !_disconnectedAt) {
+                if (millis() - _stoppingAt > 30000) {
+                    emsesp::EMSESP::logger().warning("MQTT: old client still stopping");
+                    _stoppingAt = millis();
+                }
+                return false;
+            }
+            _stopping = false;
+        }
+        // clear the pointers first, the web task reads them for the status pages
+        MqttClient * old = _mqttClient;
+        _mqttClient      = nullptr;
+        emsesp::Mqtt::forget_client();
+        {
+            // the old client's events mean nothing for the new one (a late CONNECT would skip its subscriptions),
+            // and its task may still be in a callback that takes this lock, it must not be deleted there
+            std::lock_guard<std::mutex> lock(_eventsMutex);
+            _events.clear();
+            _queuedMessages = 0;
+            delete old;
+        }
+        _connectedAt = 0;
+        // whatever events were lost, Mqtt must start the next session afresh
+        if (emsesp::Mqtt::session_open()) {
+            emsesp::Mqtt::on_disconnect(espMqttClientTypes::DisconnectReason::USER_OK);
+        }
     }
 
     stackSize = wantStack;
@@ -70,11 +109,6 @@ void MqttSettingsService::startClient() {
             _mqttClient = new espMqttClientSecure(EMSESP_MQTT_PRIORITY, EMSESP_MQTT_RUNNING_CORE, wantStack);
         }
 
-        if (!_mqttClient) {
-            emsesp::EMSESP::logger().warning("MQTT Client alloc failed");
-            return;
-        }
-
         static_cast<espMqttClientSecure *>(_mqttClient)->onConnect([this](bool sessionPresent) { onMqttConnect(sessionPresent); });
         static_cast<espMqttClientSecure *>(_mqttClient)->onDisconnect([this](espMqttClientTypes::DisconnectReason reason) { onMqttDisconnect(reason); });
         static_cast<espMqttClientSecure *>(_mqttClient)
@@ -82,7 +116,7 @@ void MqttSettingsService::startClient() {
                 [this](const espMqttClientTypes::MessageProperties & properties, const char * topic, const uint8_t * payload, size_t len, size_t index, size_t total) {
                     onMqttMessage(properties, topic, payload, len, index, total);
                 });
-        return;
+        return true;
     }
 
     isSecure = false;
@@ -99,13 +133,16 @@ void MqttSettingsService::startClient() {
             [this](const espMqttClientTypes::MessageProperties & properties, const char * topic, const uint8_t * payload, size_t len, size_t index, size_t total) {
                 onMqttMessage(properties, topic, payload, len, index, total);
             });
+    return true;
 }
 
 void MqttSettingsService::loop() {
     if (_restartClient) {
+        if (!startClient()) {
+            return; // the old client is still stopping
+        }
         _restartClient   = false;
         _reconfigureMqtt = true;
-        startClient();
         emsesp::EMSESP::mqtt_.start(); // reload EMS-ESP MQTT settings
     }
 
@@ -130,6 +167,44 @@ void MqttSettingsService::loop() {
     if (emsesp::EMSESP::system_.PSram() == 0) {
         _mqttClient->loop();
     }
+
+    processEvents();
+}
+
+void MqttSettingsService::processEvents() {
+    std::deque<Event> events;
+    size_t            dropped;
+    size_t            too_big;
+    {
+        std::lock_guard<std::mutex> lock(_eventsMutex);
+        events.swap(_events);
+        _queuedMessages  = 0;
+        dropped          = _droppedMessages;
+        _droppedMessages = 0;
+        too_big          = _tooBigMessages;
+        _tooBigMessages  = 0;
+    }
+
+    if (dropped) {
+        emsesp::EMSESP::logger().warning("MQTT: %u incoming messages dropped, too many at once", (unsigned)dropped);
+    }
+    if (too_big) {
+        emsesp::EMSESP::logger().warning("MQTT: %u incoming messages over %u bytes dropped", (unsigned)too_big, (unsigned)MAX_MESSAGE_SIZE);
+    }
+
+    for (const auto & e : events) {
+        switch (e.kind) {
+        case EventKind::CONNECT:
+            emsesp::EMSESP::mqtt_.on_connect();
+            break;
+        case EventKind::DISCONNECT:
+            emsesp::EMSESP::mqtt_.on_disconnect(e.reason);
+            break;
+        case EventKind::MESSAGE:
+            emsesp::EMSESP::mqtt_.on_message(e.topic.c_str(), reinterpret_cast<const uint8_t *>(e.payload.data()), e.payload.size(), e.retain);
+            break;
+        }
+    }
 }
 
 bool MqttSettingsService::isEnabled() {
@@ -150,9 +225,48 @@ void MqttSettingsService::onMqttMessage(const espMqttClientTypes::MessagePropert
                                         size_t                                        len,
                                         size_t                                        index,
                                         size_t                                        total) {
-    (void)index;
-    (void)total;
-    emsesp::EMSESP::mqtt_.on_message(topic, payload, len, properties.retain);
+    const char * data = reinterpret_cast<const char *>(payload);
+    std::string  whole;
+    // the client hands over a payload larger than its buffer in pieces, each must not run as a message of its own
+    if (total > len && properties.retain && index) {
+        return; // the first piece is all a retained message needs
+    }
+    if (total > len && !properties.retain) {
+        switch (_pieces.add(data, len, index, total)) {
+        case emsesp::MqttPieces::Result::MORE:
+            return;
+        case emsesp::MqttPieces::Result::TOO_BIG: {
+            std::lock_guard<std::mutex> lock(_eventsMutex);
+            _tooBigMessages++;
+            return;
+        }
+        case emsesp::MqttPieces::Result::DONE:
+            whole = _pieces.take();
+            data  = whole.data();
+            len   = whole.size();
+            break;
+        }
+    }
+    if (emsesp::Mqtt::own_echo(topic, data, len)) {
+        return; // our own echoes must not fill the queue
+    }
+    std::lock_guard<std::mutex> lock(_eventsMutex);
+    // the broker sends all retained messages after a reconnect: they're never run, only an empty one matters for the discovery
+    // cleanup, so they keep one byte and don't take the place of commands
+    if (properties.retain) {
+        if (_events.size() >= MAX_QUEUED_RETAINED) {
+            _droppedMessages++;
+            return;
+        }
+        _events.push_back({EventKind::MESSAGE, espMqttClientTypes::DisconnectReason::USER_OK, true, topic, std::string(data, len ? 1 : 0)});
+        return;
+    }
+    if (_queuedMessages >= MAX_QUEUED_MESSAGES) {
+        _droppedMessages++;
+        return;
+    }
+    _queuedMessages++;
+    _events.push_back({EventKind::MESSAGE, espMqttClientTypes::DisconnectReason::USER_OK, false, topic, whole.empty() ? std::string(data, len) : std::move(whole)});
 }
 
 espMqttClientTypes::DisconnectReason MqttSettingsService::getDisconnectReason() {
@@ -177,7 +291,10 @@ MqttClient * MqttSettingsService::getMqttClient() {
 
 void MqttSettingsService::onMqttConnect(bool sessionPresent) {
     (void)sessionPresent;
-    emsesp::EMSESP::mqtt_.on_connect();
+    {
+        std::lock_guard<std::mutex> lock(_eventsMutex);
+        _events.push_back({EventKind::CONNECT, espMqttClientTypes::DisconnectReason::USER_OK, false, {}, {}});
+    }
     _disconnectReason = espMqttClientTypes::DisconnectReason::USER_OK;
     _connectedAt      = uuid::get_uptime_sec() | 1; // never 0
 }
@@ -191,7 +308,10 @@ void MqttSettingsService::onMqttDisconnect(espMqttClientTypes::DisconnectReason 
     }
 
     if (reason != _disconnectReason) {
-        emsesp::EMSESP::mqtt_.on_disconnect(reason);
+        {
+            std::lock_guard<std::mutex> lock(_eventsMutex);
+            _events.push_back({EventKind::DISCONNECT, reason, false, {}, {}});
+        }
         _disconnectReason = reason;
     }
 
@@ -202,8 +322,7 @@ void MqttSettingsService::onMqttDisconnect(espMqttClientTypes::DisconnectReason 
 
 // runs on the web server task, so the client is replaced in loop(), where Mqtt uses it
 void MqttSettingsService::onConfigUpdated() {
-    _disconnectedAt = 0;
-    _restartClient  = true;
+    _restartClient = true;
 }
 
 bool MqttSettingsService::configureMqtt() {
@@ -314,12 +433,14 @@ void MqttSettings::read(MqttSettings & settings, JsonObject root) {
 
 StateUpdateResult MqttSettings::update(JsonObject root, MqttSettings & settings) {
     MqttSettings newSettings;
-    bool         changed = false;
 
     newSettings.enableTLS = root["enableTLS"];
     newSettings.rootCA    = root["rootCA"] | "";
     newSettings.enabled   = root["enabled"] | FACTORY_MQTT_ENABLED;
     newSettings.host      = root["host"] | FACTORY_MQTT_HOST;
+    if (newSettings.enableTLS && newSettings.host.length() > emsesp::HttpClient::MAX_HOSTNAME_LENGTH) {
+        return StateUpdateResult::ERROR; // ESP_SSLClient strcpy()s the host into a char[64]
+    }
     newSettings.port      = static_cast<uint16_t>(root["port"] | FACTORY_MQTT_PORT);
     newSettings.base      = root["base"] | FACTORY_MQTT_BASE;
     newSettings.username  = root["username"] | FACTORY_MQTT_USERNAME;
@@ -341,10 +462,16 @@ StateUpdateResult MqttSettings::update(JsonObject root, MqttSettings & settings)
     newSettings.publish_time_other      = static_cast<uint16_t>(root["publish_time_other"] | EMSESP_DEFAULT_PUBLISH_TIME_OTHER);
     newSettings.publish_time_sensor     = static_cast<uint16_t>(root["publish_time_sensor"] | EMSESP_DEFAULT_PUBLISH_TIME);
     newSettings.publish_time_heartbeat  = static_cast<uint16_t>(root["publish_time_heartbeat"] | EMSESP_DEFAULT_PUBLISH_HEARTBEAT);
+    if (newSettings.publish_time_heartbeat < 10) {
+        newSettings.publish_time_heartbeat = 10; // as the Web UI, 0 would publish on every loop
+    }
 
     newSettings.ha_enabled         = root["ha_enabled"] | EMSESP_DEFAULT_HA_ENABLED;
     newSettings.nested_format      = static_cast<uint8_t>(root["nested_format"] | EMSESP_DEFAULT_NESTED_FORMAT);
     newSettings.discovery_prefix   = root["discovery_prefix"] | EMSESP_DEFAULT_DISCOVERY_PREFIX;
+    if (newSettings.discovery_prefix.isEmpty()) {
+        newSettings.discovery_prefix = EMSESP_DEFAULT_DISCOVERY_PREFIX; // an empty prefix matches every topic
+    }
     newSettings.discovery_type     = static_cast<uint8_t>(root["discovery_type"] | EMSESP_DEFAULT_DISCOVERY_TYPE);
     newSettings.ha_number_mode     = static_cast<uint8_t>(root["ha_number_mode"] | EMSESP_DEFAULT_HA_NUMBER_MODE);
     newSettings.publish_single     = root["publish_single"] | EMSESP_DEFAULT_PUBLISH_SINGLE;
@@ -353,104 +480,17 @@ StateUpdateResult MqttSettings::update(JsonObject root, MqttSettings & settings)
     newSettings.mqtt_commands      = MqttSettings::commands(root);
     newSettings.entity_format      = static_cast<uint8_t>(root["entity_format"] | EMSESP_DEFAULT_ENTITY_FORMAT);
 
-    if (newSettings.enabled != settings.enabled) {
-        changed = true;
-    }
-
-    if (newSettings.mqtt_qos != settings.mqtt_qos) {
-        emsesp::EMSESP::mqtt_.set_qos(newSettings.mqtt_qos);
-        changed = true;
-    }
-
-    if (newSettings.nested_format != settings.nested_format) {
-        changed = true;
-    }
-
-    if (newSettings.discovery_prefix != settings.discovery_prefix) {
-        changed = true;
-    }
-
-    if (newSettings.discovery_type != settings.discovery_type) {
-        changed = true;
-    }
-
-    if (newSettings.ha_number_mode != settings.ha_number_mode) {
-        changed = true;
-    }
-
-    if (newSettings.entity_format != settings.entity_format) {
-        changed = true;
-    }
-
     //  if both settings are stored from older version, HA has priority
     if (newSettings.ha_enabled && newSettings.publish_single) {
         newSettings.publish_single = false;
     }
 
-    if (newSettings.publish_single != settings.publish_single) {
-        if (newSettings.publish_single) {
-            newSettings.ha_enabled = false;
-        }
-
-        changed = true;
+    if (newSettings.publish_single != settings.publish_single && newSettings.publish_single) {
+        newSettings.ha_enabled = false;
     }
 
-    if (newSettings.publish_single2cmd != settings.publish_single2cmd) {
-        changed = true;
-    }
-
-    if (newSettings.send_response != settings.send_response) {
-        changed = true;
-    }
-
-    if (newSettings.mqtt_commands != settings.mqtt_commands) {
-        changed = true;
-    }
-
-    if (newSettings.ha_enabled != settings.ha_enabled) {
-        emsesp::EMSESP::mqtt_.ha_enabled(newSettings.ha_enabled);
-        if (newSettings.ha_enabled) {
-            newSettings.publish_single = false;
-        }
-
-        changed = true;
-    }
-
-    if (newSettings.mqtt_retain != settings.mqtt_retain) {
-        emsesp::EMSESP::mqtt_.set_retain(newSettings.mqtt_retain);
-        changed = true;
-    }
-
-    if (newSettings.publish_time_boiler != settings.publish_time_boiler) {
-        emsesp::EMSESP::mqtt_.set_publish_time_boiler(newSettings.publish_time_boiler);
-    }
-
-    if (newSettings.publish_time_thermostat != settings.publish_time_thermostat) {
-        emsesp::EMSESP::mqtt_.set_publish_time_thermostat(newSettings.publish_time_thermostat);
-    }
-
-    if (newSettings.publish_time_solar != settings.publish_time_solar) {
-        emsesp::EMSESP::mqtt_.set_publish_time_solar(newSettings.publish_time_solar);
-    }
-
-    if (newSettings.publish_time_mixer != settings.publish_time_mixer) {
-        emsesp::EMSESP::mqtt_.set_publish_time_mixer(newSettings.publish_time_mixer);
-    }
-
-    if (newSettings.publish_time_water != settings.publish_time_water) {
-        emsesp::EMSESP::mqtt_.set_publish_time_water(newSettings.publish_time_water);
-    }
-
-    if (newSettings.publish_time_other != settings.publish_time_other) {
-        emsesp::EMSESP::mqtt_.set_publish_time_other(newSettings.publish_time_other);
-    }
-
-    if (newSettings.publish_time_sensor != settings.publish_time_sensor) {
-        emsesp::EMSESP::mqtt_.set_publish_time_sensor(newSettings.publish_time_sensor);
-    }
-
-    if (newSettings.publish_time_heartbeat != settings.publish_time_heartbeat) {
-        emsesp::EMSESP::mqtt_.set_publish_time_heartbeat(newSettings.publish_time_heartbeat);
+    if (newSettings.ha_enabled != settings.ha_enabled && newSettings.ha_enabled) {
+        newSettings.publish_single = false;
     }
 
     // strip down to certificate only
@@ -467,16 +507,8 @@ StateUpdateResult MqttSettings::update(JsonObject root, MqttSettings & settings)
         newSettings.rootCA = "insecure";
     }
 
-    if (newSettings.enableTLS != settings.enableTLS || newSettings.rootCA != settings.rootCA) {
-        changed = true;
-    }
-
-    // save the new settings
+    // save the new settings, the update handler restarts the client and reloads Mqtt's settings from the main loop
     settings = newSettings;
-
-    if (changed) {
-        emsesp::EMSESP::mqtt_.reset_mqtt();
-    }
 
     return StateUpdateResult::CHANGED;
 }

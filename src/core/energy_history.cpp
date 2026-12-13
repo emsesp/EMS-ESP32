@@ -174,7 +174,8 @@ struct OutdoorDay {
 static constexpr uint32_t OUTDOOR_MAGIC = 0x4F445452; // 'ODTR'
 
 #if defined(EMSESP_TEST)
-static int16_t test_minute_ = -1; // minute of the day for Today's degree days, -1 = the clock
+static int16_t  test_minute_   = -1; // minute of the day for Today's degree days, -1 = the clock
+static uint32_t test_today_ym_ = 0;  // month of the clock for test_rollup(), 0 = the clock
 #endif
 
 #ifndef EMSESP_STANDALONE
@@ -240,14 +241,40 @@ void EnergyHistory::start() {
         tm *   tm_ = localtime(&now);
         if (tm_) {
             last_mday_ = tm_->tm_mday;
+            close_missed_day();
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-            restore_outdoor(ymd_today());
+            if (!missed_day()) {
+                restore_outdoor(ymd_today()); // else yesterday's readings are kept for close_missed_day()
+            }
 #endif
             if (header_.has_baseline == 0) {
                 take_snapshot(false);
             }
         }
     }
+}
+
+// a midnight that passed while EMS-ESP was off or restarting is closed now, so the day and on the 1st the month are stored
+// Only once a device reports its counters, as read_counters() otherwise returns the old baseline and the day would show 0
+bool EnergyHistory::missed_day() {
+    return header_.has_baseline && header_.last_ymd && header_.last_ymd < ymd_yesterday();
+}
+
+void EnergyHistory::close_missed_day() {
+    if (!missed_day()) {
+        return;
+    }
+    Sample probe{};
+    if (!read_counters(probe)) {
+        return;
+    }
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    restore_outdoor(ymd_yesterday()); // only yesterday's readings, not those of an older day
+#endif
+    take_snapshot(true);
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    restore_outdoor(ymd_today());
+#endif
 }
 
 void EnergyHistory::loop() {
@@ -261,6 +288,7 @@ void EnergyHistory::loop() {
         return;
     }
     last_check_sec_ = now_sec;
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the Energy page and the history command run on other tasks
 
     time_t now = time(nullptr);
     tm *   tm_ = localtime(&now);
@@ -271,8 +299,11 @@ void EnergyHistory::loop() {
     if (last_mday_ == 255) {
         last_mday_      = tm_->tm_mday;
         last_retry_sec_ = now_sec;
+        close_missed_day();
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-        restore_outdoor(ymd_today());
+        if (!missed_day()) {
+            restore_outdoor(ymd_today());
+        }
 #endif
         if (header_.has_baseline == 0) {
             take_snapshot(false);
@@ -281,7 +312,14 @@ void EnergyHistory::loop() {
     }
 
     if ((uint8_t)tm_->tm_mday != last_mday_) {
+        if (day_already_stored(ymd_yesterday())) {
+            last_mday_ = tm_->tm_mday;
+            return;
+        }
         // local date rolled over → close the previous day
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+        restore_outdoor(ymd_yesterday()); // drops readings of an older day kept for a missed day that wasn't closed yet
+#endif
         take_snapshot(true);
         last_mday_ = tm_->tm_mday;
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
@@ -291,16 +329,22 @@ void EnergyHistory::loop() {
     }
 
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-    if (last_outdoor_sec_ == 0 || now_sec - last_outdoor_sec_ >= OUTDOOR_SEC) {
+    // not while the readings of a missed day wait to be stored
+    if (!missed_day() && (last_outdoor_sec_ == 0 || now_sec - last_outdoor_sec_ >= OUTDOOR_SEC)) {
         last_outdoor_sec_ = now_sec;
         sample_outdoor();
     }
 #endif
 
     // devices may not be known yet at boot, so keep looking for counters until there is a baseline
-    if (header_.has_baseline == 0 && now_sec - last_retry_sec_ >= RETRY_SEC) {
+    // and to close a day missed during a restart; after the midnight check above, so it can't store the same day twice
+    if (now_sec - last_retry_sec_ >= RETRY_SEC) {
         last_retry_sec_ = now_sec;
-        take_snapshot(false);
+        if (header_.has_baseline == 0) {
+            take_snapshot(false);
+        } else {
+            close_missed_day();
+        }
     }
 }
 
@@ -805,6 +849,11 @@ uint32_t EnergyHistory::ymd_yesterday() {
 }
 
 uint32_t EnergyHistory::ym_today() {
+#if defined(EMSESP_TEST)
+    if (test_today_ym_) {
+        return test_today_ym_;
+    }
+#endif
     return ymd_today() / 100u;
 }
 
@@ -884,6 +933,32 @@ void EnergyHistory::append_day(const Sample & end_of_day) {
     eh_log().info("Energy history day %u stored (%u days kept)", completed, header_.day_count);
 }
 
+// a clock stepped back over midnight (a fast clock corrected, a new time zone) would store a day again.
+// Days dated after yesterday were stored by a clock that was ahead, they go: the counters are running
+// totals, so the next day close covers their use
+bool EnergyHistory::day_already_stored(uint32_t yesterday) {
+    if (!yesterday) {
+        return false;
+    }
+    // a clock far behind (a thermostat that lost its time) must not wipe the history: nothing is stored until it is right
+    if (header_.last_ymd && ymd_day_diff(yesterday, header_.last_ymd) > 62) {
+        eh_log().warning("Energy history: day %u not stored, days up to %u are already stored. Check the clock", yesterday, header_.last_ymd);
+        return true;
+    }
+    const uint16_t had = header_.day_count;
+    Sample         d{};
+    while (header_.day_count > 0 && read_day((header_.day_head + N_DAYS - 1) % N_DAYS, d) && ymd_of(d.ymd) > yesterday) {
+        header_.day_head = (header_.day_head + N_DAYS - 1) % N_DAYS;
+        header_.day_count--;
+    }
+    if (header_.day_count != had) {
+        header_.last_ymd = header_.day_count && read_day((header_.day_head + N_DAYS - 1) % N_DAYS, d) ? ymd_of(d.ymd) : 0;
+        eh_log().warning("Energy history: %u days dated after %u dropped, the clock was ahead", had - header_.day_count, yesterday);
+        save_header();
+    }
+    return header_.last_ymd == yesterday;
+}
+
 // write a sample as the end of day ymd into the next day slot
 bool EnergyHistory::store_day(const Sample & s, uint32_t ymd) {
     Sample stored = s;
@@ -900,31 +975,56 @@ bool EnergyHistory::store_day(const Sample & s, uint32_t ymd) {
     return true;
 }
 
-void EnergyHistory::maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day) {
+bool EnergyHistory::maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day) {
     const uint32_t completed_ym = completed_ymd / 100u;
     const uint32_t today_ym     = ym_today();
     if (header_.last_ym == 0) {
         header_.last_ym = completed_ym; // no return: a history started on the last day of a month still closes it
     }
-    // roll up on the night of the 1st (today's month ≠ the day that just ended),
-    // not on the 2nd - otherwise each month runs 2nd–1st
-    if (today_ym == completed_ym) {
-        return;
+    if (header_.last_ym > today_ym) {
+        header_.last_ym     = completed_ym; // set by a clock that was ahead, it must not hold back the next months
+        header_.reopened_ym = completed_ym;
+    }
+    // roll up on the night of the 1st (today's month ≠ the day that just ended), not on the 2nd - otherwise each month runs 2nd–1st
+    // A restart in the middle of the month after its 1st was missed closes the month still open (last_ym).
+    // The sample is dated the day its counters were read, so a month closed late shows as a gap
+    Sample stored = end_of_day;
+    stored.ymd    = completed_ymd;
+    uint32_t close_ym;
+    if (completed_ym < today_ym) {
+        close_ym = completed_ym;
+    } else if (header_.last_ym < today_ym) {
+        close_ym = header_.last_ym;
+    } else {
+        return false;
     }
     // local midnight crossed into a new month: store end-of-previous-month cumulative, with the month's outdoor temperatures
-    Sample stored = end_of_day;
-    stored.ymd    = completed_ymd; // last calendar day of the month that just ended
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-    month_temps(completed_ym, stored);
+    month_temps(close_ym, stored);
 #endif
-    if (!write_month(header_.month_head, stored)) {
-        return;
+    // a month already closed by a clock that was ahead is replaced, not stored twice. Only that one: a clock set back
+    // by years or a month closed late after an outage leave the stored months alone
+    uint16_t       slot   = header_.month_head;
+    const uint16_t newest = (header_.month_head + N_MONTHS - 1) % N_MONTHS;
+    Sample         last{};
+    const uint32_t next_ym = close_ym % 100u == 12 ? close_ym + 89 : close_ym + 1; // the early close is dated in the month after
+    const bool     replace = header_.reopened_ym == close_ym && header_.month_count > 0 && read_month(newest, last)
+                         && (ymd_of(last.ymd) / 100u == close_ym || ymd_of(last.ymd) / 100u == next_ym);
+    header_.reopened_ym    = 0;
+    if (replace) {
+        slot = newest;
     }
-    header_.month_head = (header_.month_head + 1) % N_MONTHS;
-    if (header_.month_count < N_MONTHS) {
-        header_.month_count++;
+    if (!write_month(slot, stored)) {
+        return false;
+    }
+    if (!replace) {
+        header_.month_head = (header_.month_head + 1) % N_MONTHS;
+        if (header_.month_count < N_MONTHS) {
+            header_.month_count++;
+        }
     }
     header_.last_ym = today_ym;
+    return true;
 }
 
 double EnergyHistory::centi_to_kwh(uint32_t c) {
@@ -1128,9 +1228,31 @@ void EnergyHistory::test_set(const Sample * days, uint16_t n_days, const Sample 
     }
     save_header();
 }
+
+bool EnergyHistory::test_day_stored(uint32_t yesterday, uint16_t * day_count) {
+    const bool stored = day_already_stored(yesterday);
+    *day_count        = header_.day_count;
+    return stored;
+}
+
+uint32_t EnergyHistory::test_rollup(uint32_t completed_ymd, uint32_t last_ym, const Sample & end_of_day, uint16_t * month_count, uint32_t today_ym) {
+    header_.last_ym    = last_ym;
+    test_today_ym_     = today_ym;
+    const bool written = maybe_rollup_month(completed_ymd, end_of_day);
+    test_today_ym_     = 0;
+    if (month_count) {
+        *month_count = header_.month_count;
+    }
+    Sample m{};
+    if (!written || !read_month((header_.month_head + N_MONTHS - 1) % N_MONTHS, m)) {
+        return 0;
+    }
+    return ymd_of(m.ymd);
+}
 #endif
 
 bool EnergyHistory::command(const char * value, const int8_t, JsonObject output) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the web task, loop() writes the header and reads the devices
     if (value && !strncmp(value, "exclude", 7)) {
         if (!Command::caller_is_admin()) {
             output["message"] = "admin only";

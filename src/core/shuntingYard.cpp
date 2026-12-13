@@ -257,6 +257,12 @@ std::deque<Token> shuntingYard(const std::deque<Token> & tokens) {
             // If the token is operator, o1, then:
             const auto o1 = token;
 
+            // a prefix operator or function has no left operand, so it never pops
+            if (o1.type == Token::Type::Unary) {
+                stack.push_back(o1);
+                break;
+            }
+
             // while there is an operator token,
             while (!stack.empty()) {
                 // o2, at the top of stack, and
@@ -346,6 +352,22 @@ bool isnum(const std::string & s) {
     return false;
 }
 
+// true if pos is in the path of a URL inside a quoted string, like "http://host/api/system/status", not in its query
+static bool in_quoted_url(const std::string & s, size_t pos) {
+    char   quote = 0;
+    size_t start = 0;
+    for (size_t i = 0; i < pos; i++) {
+        if (!quote && (s[i] == '"' || s[i] == '\'')) {
+            quote = s[i];
+            start = i;
+        } else if (quote && s[i] == quote) {
+            quote = 0;
+        }
+    }
+    const size_t scheme = quote ? s.find("://", start) : std::string::npos;
+    return scheme < pos && s.find('?', scheme) > pos;
+}
+
 // replace commands like "<device>/<hc>/<cmd>" with its value"
 std::string commands(std::string & expr, bool quotes) {
     auto expr_new = Helpers::toLower(expr);
@@ -356,6 +378,11 @@ std::string commands(std::string & expr, bool quotes) {
         d += "/";
         auto f = expr_new.find(d);
         while (f != std::string::npos) {
+            // only a whole word, not "subsystem/" or "system/" in a URL like "http://host/api/system/status"
+            if ((f > 0 && (isalnum((unsigned char)expr_new[f - 1]) || strchr("_.", expr_new[f - 1]))) || in_quoted_url(expr_new, f)) {
+                f = expr_new.find(d, f + d.length());
+                continue;
+            }
             // entity names are alphanumeric or _
             auto e = expr_new.find_first_not_of("/._abcdefghijklmnopqrstuvwxyz0123456789", f);
             if (e == std::string::npos) {
@@ -840,6 +867,7 @@ std::string compute(const std::string & expr) {
                 }
 
                 expr_new.replace(f, e - f, result);
+                e = f + result.length(); // the text after the replacement has moved
             } else if (httpResult != 0) {
                 // httpResult of 0 means no url
                 EMSESP::logger().warning("URL command failed with https code: %d, response: %s", httpResult, result.c_str());

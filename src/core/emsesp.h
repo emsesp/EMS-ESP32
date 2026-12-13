@@ -18,6 +18,9 @@
 #ifndef EMSESP_EMSESP_H
 #define EMSESP_EMSESP_H
 
+#include <atomic>
+#include <mutex>
+#include <thread>
 #include <Arduino.h>
 
 #include <vector>
@@ -116,6 +119,40 @@ class Module {}; // forward declaration
 
 namespace emsesp {
 
+// a recursive mutex that must be taken before any settings service lock, the native tests abort on the wrong order
+class DevicesMutex {
+  public:
+    void lock() {
+#if defined(EMSESP_STANDALONE)
+        if (owner_ != std::this_thread::get_id() && stateful_lock_depth > 0) {
+            fprintf(stderr, "devices_mutex_ taken while holding a settings service lock\n");
+            abort();
+        }
+#endif
+        mutex_.lock();
+#if defined(EMSESP_STANDALONE)
+        owner_ = std::this_thread::get_id();
+        depth_++;
+#endif
+    }
+
+    void unlock() {
+#if defined(EMSESP_STANDALONE)
+        if (--depth_ == 0) {
+            owner_ = std::thread::id();
+        }
+#endif
+        mutex_.unlock();
+    }
+
+  private:
+    std::recursive_mutex mutex_;
+#if defined(EMSESP_STANDALONE)
+    std::atomic<std::thread::id> owner_{}; // read before the lock by other threads
+    int                          depth_ = 0;
+#endif
+};
+
 using DeviceValueUOM   = DeviceValue::DeviceValueUOM;
 using DeviceValueType  = DeviceValue::DeviceValueType;
 using DeviceValueState = DeviceValue::DeviceValueState;
@@ -157,7 +194,6 @@ class EMSESP {
 #ifdef EMSESP_STANDALONE
     static void run_test(uuid::console::Shell & shell, const std::string & command); // only for testing
     static void dummy_mqtt_commands(const char * message);
-    static void rx_telegram(const std::vector<uint8_t> & data);
     static void uart_telegram(const std::vector<uint8_t> & rx_data);
 #endif
 
@@ -222,11 +258,13 @@ class EMSESP {
     }
 
     static void set_read_id(uint16_t id) {
-        read_id_ = id;
+        read_id_   = id;
+        read_next_ = 0;
     }
 
     static void set_response_id(uint16_t id) {
         response_id_ = id;
+        read_next_   = 0;
     }
 
     static uint16_t response_id() {
@@ -284,6 +322,9 @@ class EMSESP {
     static void mark_entities_changed();
 
     static std::vector<std::unique_ptr<EMSdevice>, AllocatorPSRAM<std::unique_ptr<EMSdevice>>> emsdevices;
+    // held by the main loop while it adds, removes or grows devices and their entity lists, and by web and Modbus
+    // handlers walking them. Take it before any settings service lock
+    static DevicesMutex devices_mutex_;
     // services
     static Mqtt              mqtt_;
     static Modbus *          modbus_;
@@ -359,15 +400,16 @@ class EMSESP {
 
     static std::vector<Device_record, AllocatorPSRAM<Device_record>> device_library_;
 
+    static uint8_t free_unique_id();
+
     static uint16_t watch_id_;
     static uint8_t  watch_;
     static uint16_t read_id_;
-    static bool     read_next_;
+    static std::atomic<uint8_t> read_next_; // parts requested by the UART task that the main loop hasn't processed yet
     static uint16_t publish_id_;
     static uint16_t response_id_;
     static bool     tap_water_active_;
     static uint8_t  publish_all_idx_;
-    static uint8_t  unique_id_count_;
     static bool     trace_raw_;
     static uint16_t wait_validate_;
     static bool     wait_km_;

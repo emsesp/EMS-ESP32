@@ -344,16 +344,17 @@ std::string WebAlertService::build_message_(const AlertItem & alert, bool trigge
 
 void WebAlertService::send_email_(const std::string & message) {
 #ifndef NO_EMSESP_FEATURE_MAIL
-    EMSESP::system_.command_sendmail(message.c_str(), 0);
+    // an SMTP session takes seconds, the worker sends it off the main loop
+    if (!EMSESP::webCommandService.queueMail(message.c_str())) {
+        EMSESP::system_.send_alert_mail(message.c_str());
+    }
 #else
     (void)message;
 #endif
 }
 
 void WebAlertService::send_mqtt_message_(const std::string & message) {
-    JsonDocument doc;
-    JsonObject   output = doc.to<JsonObject>();
-    EMSESP::system_.command_message(message.c_str(), 0, output);
+    Mqtt::queue_publish(F_(message), message); // already computed and logged, command_message() would compute it again
 }
 
 void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, const std::string & value, const std::string & message) {
@@ -460,13 +461,14 @@ void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::stri
     notices.push_back({alert, triggered, value});
 }
 
-void WebAlertService::send_(const AlertNotice & notice) {
+// mail texts are collected, one mail per check: a burst of alerts would fill the worker's queue
+void WebAlertService::send_(const AlertNotice & notice, std::string & mail) {
     const AlertItem & alert   = notice.alert;
     std::string       message = build_message_(alert, notice.triggered, notice.value);
     EMSESP::logger().info("%s", message.c_str());
 
     if (alert.channels.email) {
-        send_email_(message);
+        mail += mail.empty() ? message : "\r\n" + message; // SMTP lines end with CRLF
     }
     if (alert.channels.mqtt_message) {
         send_mqtt_message_(message);
@@ -671,27 +673,34 @@ void WebAlertService::loop() {
     }
 
     std::vector<AlertNotice> notices;
-    read([&](WebAlerts & webAlerts) {
-        for (const std::string & entity : pending_) {
-            for (AlertItem & alert : webAlerts.alertItems) {
-                if (alert.active && Helpers::toLower(alert.entity.c_str()) == entity) {
-                    evaluate_(alert, notices);
+    {
+        std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // before this service's lock, see testAlert()
+        read([&](WebAlerts & webAlerts) {
+            for (const std::string & entity : pending_) {
+                for (AlertItem & alert : webAlerts.alertItems) {
+                    if (alert.active && Helpers::toLower(alert.entity.c_str()) == entity) {
+                        evaluate_(alert, notices);
+                    }
                 }
             }
-        }
-        pending_.clear();
+            pending_.clear();
 
-        if (sweep) {
-            for (AlertItem & alert : webAlerts.alertItems) {
-                if (alert.active) {
-                    evaluate_(alert, notices);
+            if (sweep) {
+                for (AlertItem & alert : webAlerts.alertItems) {
+                    if (alert.active) {
+                        evaluate_(alert, notices);
+                    }
                 }
             }
-        }
-    });
+        });
+    }
 
+    std::string mail;
     for (const AlertNotice & notice : notices) {
-        send_(notice);
+        send_(notice, mail);
+    }
+    if (!mail.empty()) {
+        send_email_(mail);
     }
 }
 
@@ -703,18 +712,26 @@ bool WebAlertService::testAlert(const char * name) {
     auto                     lower = Helpers::toLower(name);
     bool                     found = false;
     std::vector<AlertNotice> notices;
-    read([&](WebAlerts & webAlerts) {
-        for (AlertItem & alert : webAlerts.alertItems) {
-            if (Helpers::toLower(alert.name) == lower) {
-                evaluate_(alert, notices, true);
-                found = true;
-                return;
+    {
+        // evaluating takes devices_mutex_, which must come before this service's lock
+        std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+        read([&](WebAlerts & webAlerts) {
+            for (AlertItem & alert : webAlerts.alertItems) {
+                if (Helpers::toLower(alert.name) == lower) {
+                    evaluate_(alert, notices, true);
+                    found = true;
+                    return;
+                }
             }
-        }
-    });
+        });
+    }
 
+    std::string mail;
     for (const AlertNotice & notice : notices) {
-        send_(notice);
+        send_(notice, mail);
+    }
+    if (!mail.empty()) {
+        send_email_(mail);
     }
 
     return found;

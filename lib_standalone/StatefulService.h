@@ -21,6 +21,9 @@ using JsonStateUpdater = std::function<StateUpdateResult(JsonObject root, T & se
 template <typename T>
 using JsonStateReader = std::function<void(T & settings, JsonObject root)>;
 
+// settings locks held by this thread, EMSESP::DevicesMutex checks the lock order with it
+inline thread_local int stateful_lock_depth = 0;
+
 typedef size_t                update_handler_id_t;
 typedef std::function<void()> StateUpdateCallback;
 
@@ -145,9 +148,11 @@ class StatefulService {
 #ifdef ESP32
         xSemaphoreTakeRecursive(_accessMutex, portMAX_DELAY);
 #endif
+        stateful_lock_depth++;
     }
 
     inline void endTransaction() {
+        stateful_lock_depth--;
 #ifdef ESP32
         xSemaphoreGiveRecursive(_accessMutex);
 #endif

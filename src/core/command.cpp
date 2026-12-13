@@ -127,22 +127,31 @@ uint8_t Command::process(const char * path, const bool is_admin, const JsonObjec
     // if we don't have an id/hc/dhw try and get it from the JSON input. It must be a number.
     // it's allowed to have no id, and then keep the default to -1
     if (id_n == -1) {
-        if (input["hc"].is<int>()) {
-            id_n = input["hc"];
-        } else if (input["dhw"].is<int>()) {
-            id_n = input["dhw"];
-            id_n += DeviceValueTAG::TAG_DHW1 - DeviceValueTAG::TAG_HC1; // dhw1 has id 9
+        // a number outside its range would land on the next kind of circuit, e.g. dhw 0 on hc8. as<int>() also reads "2"
+        const auto circuit = [&](const char * key, const int count, const int first_tag) {
+            const int n = input[key].as<int>();
+            if (n < 1 || n > count) {
+                return false;
+            }
+            id_n = n + first_tag - DeviceValueTAG::TAG_HC1;
+            return true;
+        };
+        bool ok = true;
+        if (!input["hc"].isNull()) {
+            ok = circuit("hc", 8, DeviceValueTAG::TAG_HC1);
+        } else if (!input["dhw"].isNull()) {
+            ok = circuit("dhw", 10, DeviceValueTAG::TAG_DHW1); // dhw1 has id 9
         } else if (input["id"].is<int>()) {
             id_n = input["id"];
-        } else if (input["ahs"].is<int>()) {
-            id_n = input["ahs"];
-            id_n += DeviceValueTAG::TAG_AHS1 - DeviceValueTAG::TAG_HC1; // ahs1 has id 19
-        } else if (input["hs"].is<int>()) {
-            id_n = input["hs"];
-            id_n += DeviceValueTAG::TAG_HS1 - DeviceValueTAG::TAG_HC1; // hs1 has id 20
-        } else if (input["src"].is<int>()) {
-            id_n = input["src"];
-            id_n += DeviceValueTAG::TAG_SRC1 - DeviceValueTAG::TAG_HC1; // src1 has id 36
+        } else if (!input["ahs"].isNull()) {
+            ok = circuit("ahs", 1, DeviceValueTAG::TAG_AHS1); // ahs1 has id 19
+        } else if (!input["hs"].isNull()) {
+            ok = circuit("hs", 16, DeviceValueTAG::TAG_HS1); // hs1 has id 20
+        } else if (!input["src"].isNull()) {
+            ok = circuit("src", 16, DeviceValueTAG::TAG_SRC1); // src1 has id 36
+        }
+        if (!ok) {
+            return json_message(CommandRet::INVALID, "circuit number out of range", output);
         }
     }
 
@@ -400,7 +409,7 @@ static bool write_limit_key(const uint8_t device_type,
         if (!EMSESP::webCustomEntityService.writes_to_bus(cmd)) {
             return false;
         }
-    } else if (device_type >= EMSdevice::DeviceType::BOILER) {
+    } else if (device_type >= EMSdevice::DeviceType::BOILER && device_type < EMSdevice::DeviceType::PROFILE) { // profiles and prices aren't bus writes
         type = EMSESP::cmd_value_type(device_type, device_id, cmd, id);
         if (type == DeviceValueType::CMD) {
             return false;
@@ -435,6 +444,12 @@ uint8_t
 Command::call(const uint8_t device_type, const char * command, const char * value, const bool is_admin, const int8_t id, JsonObject output, const bool is_user) {
     if (command == nullptr) {
         return CommandRet::NOT_FOUND;
+    }
+
+    // EMS device commands walk the device and entity lists, which the main loop can change while the web task calls
+    std::unique_lock<DevicesMutex> devices_lock(EMSESP::devices_mutex_, std::defer_lock);
+    if (device_type >= EMSdevice::DeviceType::BOILER && device_type < EMSdevice::DeviceType::PROFILE) {
+        devices_lock.lock();
     }
 
     char cmd[COMMAND_MAX_LENGTH];
@@ -511,8 +526,12 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
             return CommandRet::ERROR;
         } else {
             // not an error, no test if we're fetching a value, but the value is not set
-            auto attribute_s = Command::get_attribute(cmd);
-            if (attribute_s) {
+            // EMS entities, sensors, custom entities and prices can exist without a value yet. A profile or schedule has no value
+            auto       attribute_s = Command::get_attribute(cmd);
+            const bool may_lack    = (device_type >= EMSdevice::DeviceType::BOILER && device_type < EMSdevice::DeviceType::PROFILE)
+                                  || device_type == EMSdevice::DeviceType::TEMPERATURESENSOR || device_type == EMSdevice::DeviceType::CUSTOM
+                                  || device_type == EMSdevice::DeviceType::PRICE;
+            if (attribute_s && may_lack) {
                 if (strcmp(attribute_s, "value") == 0) {
                     return CommandRet::NO_VALUE;
                 }
@@ -716,9 +735,8 @@ Command::CmdFunction * Command::find_command(const uint8_t device_type, const ui
         return nullptr;
     }
 
-    const std::string cmd_lower = Helpers::toLower(cmd);
     for (auto & cf : cmdfunctions_) {
-        if (cmd_lower == Helpers::toLower(cf.cmd_) && (cf.device_type_ == device_type) && (!device_id || cf.device_id_ == device_id)
+        if ((cf.device_type_ == device_type) && !strcasecmp(cmd, cf.cmd_) && (!device_id || cf.device_id_ == device_id)
             && (cf.device_type_ < EMSdevice::DeviceType::BOILER || flag == CommandFlag::CMD_FLAG_DEFAULT || (flag & 0x3F) == (cf.flags_ & 0x3F))) {
             return &cf;
         }
@@ -735,17 +753,17 @@ void Command::erase_device_commands(const uint8_t device_type) {
                         cmdfunctions_.end());
 }
 
-void Command::erase_command(const uint8_t device_type, const char * cmd, uint8_t flag) {
+void Command::erase_command(const uint8_t device_type, const char * cmd, uint8_t flag, const uint8_t device_id) {
     if ((cmd == nullptr) || (strlen(cmd) == 0)) {
         return;
     }
 
     std::lock_guard<std::recursive_mutex> lock(mutex_);
 
-    const std::string cmd_lower = Helpers::toLower(cmd);
-    auto              it        = cmdfunctions_.begin();
+    auto it = cmdfunctions_.begin();
     for (auto const & cf : cmdfunctions_) {
-        if (cmd_lower == Helpers::toLower(cf.cmd_) && (cf.device_type_ == device_type) && ((flag & 0x3F) == (cf.flags_ & 0x3F))) {
+        if ((cf.device_type_ == device_type) && !strcasecmp(cmd, cf.cmd_) && ((flag & 0x3F) == (cf.flags_ & 0x3F))
+            && (device_id == 0 || cf.device_id_ == device_id)) {
             cmdfunctions_.erase(it);
             return;
         }
@@ -930,9 +948,15 @@ bool Command::device_has_commands(const uint8_t device_type) {
         return true;
     }
 
-    if (device_type == EMSdevice::DeviceType::CUSTOM) {
+    if (device_type == EMSdevice::DeviceType::CUSTOM || device_type == EMSdevice::DeviceType::PROFILE) {
         return true;
     }
+
+#ifndef NO_EMSESP_FEATURE_PRICE
+    if (device_type == EMSdevice::DeviceType::PRICE) {
+        return true;
+    }
+#endif
 
     if (device_type == EMSdevice::DeviceType::TEMPERATURESENSOR) {
         return EMSESP::sensor_enabled();
@@ -942,6 +966,7 @@ bool Command::device_has_commands(const uint8_t device_type) {
         return EMSESP::analog_enabled();
     }
 
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     for (const auto & emsdevice : EMSESP::emsdevices) {
         if (emsdevice && (emsdevice->device_type() == device_type)) {
             return true;
@@ -953,6 +978,7 @@ bool Command::device_has_commands(const uint8_t device_type) {
 
 // list sensors and EMS devices
 void Command::show_devices(uuid::console::Shell & shell) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     shell.printf("%s ", EMSdevice::device_type_2_device_name(EMSdevice::DeviceType::SYSTEM));
     shell.printf("%s ", EMSdevice::device_type_2_device_name(EMSdevice::DeviceType::CUSTOM));
     shell.printf("%s ", EMSdevice::device_type_2_device_name(EMSdevice::DeviceType::COMMAND));
@@ -980,6 +1006,7 @@ void Command::show_devices(uuid::console::Shell & shell) {
 // 'show commands' : output list of all commands to console
 // calls show with verbose mode set
 void Command::show_all(uuid::console::Shell & shell) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     shell.printfln("Showing all available commands (%s*%s=authentication not required).", COLOR_BRIGHT_GREEN, COLOR_RESET);
     shell.println("Note, each listed device includes these additional commands:");
     shell.printf("  info \t\t\t\t%slist all values with description%s*", COLOR_BRIGHT_CYAN, COLOR_BRIGHT_GREEN);
@@ -1035,92 +1062,26 @@ uint8_t Command::json_message(uint8_t error_code, const char * message, const Js
 // **** SUrlParser class ****
 // **************************
 
-// Extract only the path component from the passed URI and normalized it
-// e.g. //one/two////three/// becomes /one/two/three
-std::string SUrlParser::path() {
-    std::string s = "/"; // set up the beginning slash
-    for (const auto & f : m_folders) {
-        s += f;
-        s += "/";
-    }
-
-    s.pop_back(); // deleting last letter, that is slash '/'
-    return std::string(s);
-}
-
-SUrlParser::SUrlParser(const char * uri) {
-    parse(uri);
-}
-
 bool SUrlParser::parse(const char * uri) {
-    if (uri == nullptr) {
-        return false;
-    }
-
-    if (*uri == '\0') {
+    if (uri == nullptr || *uri == '\0') {
         return false;
     }
 
     m_folders.clear();
-    m_keysvalues.clear();
-    enum Type { begin, folder, param, value };
     std::string s;
-
-    const char * c = uri;
-    enum Type    t = Type::begin;
-    std::string  last_param;
-
-    do {
-        if (*c == '/') {
-            if (s.length() > 0) {
+    for (const char * c = uri;; c++) {
+        if (*c == '/' || *c == '?' || *c == '\0') {
+            if (!s.empty()) {
                 m_folders.push_back(s);
                 s.clear();
             }
-
-            t = Type::folder;
-        } else if (*c == '?' && (t == Type::folder || t == Type::begin)) {
-            if (s.length() > 0) {
-                m_folders.push_back(s);
-                s.clear();
+            if (*c != '/') {
+                break;
             }
-
-            t = Type::param;
-        } else if (*c == '=' && (t == Type::param || t == Type::begin)) {
-            m_keysvalues[s] = "";
-            last_param      = s;
-            s.clear();
-            t = Type::value;
-        } else if (*c == '&' && (t == Type::value || t == Type::param || t == Type::begin)) {
-            if (t == Type::value) {
-                m_keysvalues[last_param] = s;
-            } else if ((t == Type::param || t == Type::begin) && (s.length() > 0)) {
-                m_keysvalues[s] = "";
-                last_param      = s;
-            }
-
-            t = Type::param;
-            s.clear();
-        } else if (*c == '\0' && s.length() > 0) {
-            if (t == Type::value) {
-                m_keysvalues[last_param] = s;
-            } else if (t == Type::folder || t == Type::begin) {
-                m_folders.push_back(s);
-            } else if (t == Type::param) {
-                m_keysvalues[s] = "";
-                last_param      = s;
-            }
-
-            s.clear();
-        } else if (*c == '\0' && s.length() == 0) {
-            if (t == Type::param && last_param.length() > 0) {
-                m_keysvalues[last_param] = "";
-            }
-
-            s.clear();
         } else {
             s += *c;
         }
-    } while (*c++ != '\0');
+    }
 
     return true;
 }

@@ -3612,20 +3612,8 @@ bool Boiler::set_maintenance(const char * value, const int8_t id) {
         }
     }
 
-    if (strlen(value) == 10) { // date
-        uint8_t day   = (value[0] - '0') * 10 + (value[1] - '0');
-        uint8_t month = (value[3] - '0') * 10 + (value[4] - '0');
-        uint8_t year  = (uint8_t)(Helpers::atoint(&value[6]) - 2000);
-        if (day > 0 && day < 32 && month > 0 && month < 13) {
-            LOG_INFO("Setting maintenance date to %02d.%02d.%04d", day, month, year + 2000);
-            uint8_t data[5] = {2, (uint8_t)(maintenanceTime_ / 100), day, month, year};
-            write_command(0x15, 0, data, 5, 0x15);
-        } else {
-            LOG_WARNING("Setting maintenance: wrong format %d.%d.%d", day, month, year + 2000);
-            return false;
-        }
-
-        return true;
+    if (strlen(value) == 10) {
+        return set_maintenancedate(value, id);
     }
 
     int hrs;
@@ -3667,24 +3655,18 @@ bool Boiler::set_maintenancetime(const char * value, const int8_t id) {
 
 //maintenance
 bool Boiler::set_maintenancedate(const char * value, const int8_t id) {
-    if ((value != nullptr) && strlen(value) == 10) { // date
-        uint8_t day   = (value[0] - '0') * 10 + (value[1] - '0');
-        uint8_t month = (value[3] - '0') * 10 + (value[4] - '0');
-        uint8_t year  = (uint8_t)(Helpers::atoint(&value[6]) - 2000);
-        if (day > 0 && day < 32 && month > 0 && month < 13) {
-            LOG_INFO("Setting maintenance date to %02d.%02d.%04d", day, month, year + 2000);
-            uint8_t data[5] = {2, (uint8_t)(maintenanceTime_ / 100), day, month, year};
-            write_command(0x15, 0, data, 5, 0x15);
-        } else {
-            LOG_WARNING("Setting maintenance: wrong format %d.%d.%d", day, month, year + 2000);
-            return false;
-        }
-
-        return true;
+    // dd.mm.yyyy, the boiler stores the year from 2000 in one byte
+    int day, month, year;
+    if (value == nullptr || strlen(value) != 10 || !Helpers::digits(value, 0, 2, day) || !Helpers::digits(value, 3, 2, month)
+        || !Helpers::digits(value, 6, 4, year) || day < 1 || day > 31 || month < 1 || month > 12 || year < 2000 || year > 2255) {
+        LOG_WARNING("Setting maintenance: wrong format, use dd.mm.yyyy");
+        return false;
     }
 
-    LOG_WARNING("Setting maintenance: wrong format");
-    return false;
+    LOG_INFO("Setting maintenance date to %02d.%02d.%04d", day, month, year);
+    uint8_t data[5] = {2, (uint8_t)(maintenanceTime_ / 100), (uint8_t)day, (uint8_t)month, (uint8_t)(year - 2000)};
+    write_command(0x15, 0, data, 5, 0x15);
+    return true;
 }
 
 // Set the pool temperature 0x48A
@@ -3734,7 +3716,7 @@ bool Boiler::set_emergency_ops(const char * value, const int8_t id) {
 }
 
 bool Boiler::set_HpInLogic(const char * value, const int8_t id) {
-    if (id == 0 || id > 4 || strlen(value) > 15) {
+    if (value == nullptr || id == 0 || id > 4 || strlen(value) > 15) {
         return false;
     }
 
@@ -3815,6 +3797,9 @@ bool Boiler::set_silentFrom(const char * value, const int8_t id) {
     }
 
     auto v = Helpers::string2minutes(value);
+    if (v >= 24 * 60) {
+        return false;
+    }
     write_command(0x484, 52, v / 15, 0x484);
     return true;
 }
@@ -3825,6 +3810,9 @@ bool Boiler::set_silentTo(const char * value, const int8_t id) {
     }
 
     auto v = Helpers::string2minutes(value);
+    if (v >= 24 * 60) {
+        return false;
+    }
     write_command(0x484, 53, v / 15, 0x484);
     return true;
 }

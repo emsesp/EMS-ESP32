@@ -28,6 +28,7 @@
 #include <esp_ota_ops.h>
 #include <esp_partition.h>
 #include <esp_random.h>
+#include <esp_timer.h>
 
 #include <algorithm>
 #include <vector>
@@ -594,7 +595,7 @@ static void handleSignIn(AsyncWebServerRequest * request, JsonVariant & json) {
 
     auto &         limiter = LoginLimiter::instance();
     const String   source  = request->client()->remoteIP().toString();
-    const uint32_t wait    = limiter.retry_after(source.c_str(), millis());
+    const uint32_t wait    = limiter.retry_after(source.c_str(), esp_timer_get_time() / 1000);
     if (wait) {
         AsyncWebServerResponse * response = request->beginResponse(429);
         response->addHeader("Retry-After", String((wait + 999) / 1000));
@@ -617,7 +618,7 @@ static void handleSignIn(AsyncWebServerRequest * request, JsonVariant & json) {
         }
     }
 
-    limiter.failed(source.c_str(), millis());
+    limiter.failed(source.c_str(), esp_timer_get_time() / 1000);
     LOG("Failed sign in for user %s from %s", username.c_str(), source.c_str());
     request->send(401);
 }

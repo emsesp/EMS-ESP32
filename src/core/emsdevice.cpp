@@ -23,8 +23,8 @@ namespace emsesp {
 
 // returns number of visible device values (entities) for this device, for the Devices page
 // this includes commands since they can also be entities and visible in the web UI
-uint8_t EMSdevice::count_entities() {
-    uint8_t count = 0;
+uint16_t EMSdevice::count_entities() {
+    uint16_t count = 0;
     for (const auto & dv : devicevalues_) {
         // if (!dv.has_state(DeviceValueState::DV_WEB_EXCLUDE) && dv.hasValue()) {
         if (dv.hasValue()) {
@@ -36,33 +36,13 @@ uint8_t EMSdevice::count_entities() {
 }
 
 // count favorites, used in Dashboard
-uint8_t EMSdevice::count_entities_fav() {
-    uint8_t count = 0;
+uint16_t EMSdevice::count_entities_fav() {
+    uint16_t count = 0;
     for (const auto & dv : devicevalues_) {
         count += dv.has_state(DeviceValueState::DV_FAVORITE) && dv.hasValue();
     }
 
     return count;
-}
-
-// see if there are customized entities, excluding any commands
-bool EMSdevice::has_entities() const {
-    for (const auto & dv : devicevalues_) {
-        if (dv.type != DeviceValueType::CMD) {
-            return true;
-        }
-    }
-
-    bool found = false;
-    EMSESP::webCustomizationService.read([&](WebCustomization & settings) {
-        for (const auto & entityCustomization : settings.entityCustomizations) {
-            if (entityCustomization.device_id == device_id() && entityCustomization.entity_ids.size()) {
-                found = true;
-                break;
-            }
-        }
-    });
-    return found;
 }
 
 // return translated tag name based on tag id
@@ -411,17 +391,6 @@ std::string EMSdevice::to_string_version() {
     return "DeviceID " + Helpers::hextoa(device_id_) + ", ProductID " + Helpers::itoa(product_id_) + ", Version " + version_;
 }
 
-// returns out brand + device name
-// translated
-std::string EMSdevice::to_string_short() {
-    const char * brand = shown_brand_cstr();
-    if (!*brand) {
-        return std::string(device_type_2_device_name_translated()) + ": " + name();
-    }
-
-    return std::string(device_type_2_device_name_translated()) + ": " + brand + " " + name();
-}
-
 // for each telegram that has the fetch value set (true) do a read request
 // scheduled fetches read slow telegrams only every SLOW_FETCH_CYCLES, all others read everything
 void EMSdevice::fetch_values(const bool scheduled) {
@@ -571,36 +540,6 @@ bool EMSdevice::has_cmd(const char * cmd, const int8_t id) const {
     return false;
 }
 
-// list of registered device entries
-// called from the command 'entities'
-/*
-void EMSdevice::list_device_entries(JsonObject output) const {
-    for (const auto & dv : devicevalues_) {
-        auto fullname = dv.get_fullname();
-        if (!dv.has_state(DeviceValueState::DV_WEB_EXCLUDE) && dv.type != DeviceValueType::CMD && !fullname.empty()) {
-            // if we have a tag prefix it
-            char key[50];
-            auto tag_s = EMSdevice::tag_to_mqtt(dv.tag);
-            if (strlen(tag_s)) {
-                snprintf(key, sizeof(key), "%s.%s", tag_s, dv.short_name);
-            } else {
-                snprintf(key, sizeof(key), "%s", dv.short_name);
-            }
-
-            JsonArray details = output[key].to<JsonArray>();
-
-            // add the full name description
-            details.add(fullname);
-
-            // add uom
-            if (dv.uom != DeviceValueUOM::NONE) {
-                details.add(EMSdevice::uom_to_string(dv.uom));
-            }
-        }
-    }
-}
-*/
-
 // list all the telegram type IDs for this device
 void EMSdevice::show_telegram_handlers(uuid::console::Shell & shell) const {
     if (telegram_functions_.empty()) {
@@ -692,11 +631,6 @@ void EMSdevice::add_handlers_ignored(const uint16_t handler) {
     }
 
     handlers_ignored_.push_back(handler);
-}
-
-// list all the mqtt handlers for this device
-void EMSdevice::show_mqtt_handlers(uuid::console::Shell & shell) const {
-    Mqtt::show_topic_handlers(shell, device_type_);
 }
 
 // register a callback function for a specific telegram type
@@ -794,7 +728,7 @@ void EMSdevice::add_device_value(int8_t                 tag,              // to 
                     // and extract the new custom name
                     auto        custom_name_pos = entity_id.find('|');
                     bool        has_custom_name = (custom_name_pos != std::string::npos);
-                    std::string shortname       = has_custom_name ? entity_id.substr(2, custom_name_pos - 2) : entity_id.substr(2);
+                    std::string shortname       = DeviceValue::get_name(entity_id);
 
                     // we found the device entity
                     if (shortname == entity) {
@@ -834,15 +768,13 @@ void EMSdevice::add_device_value(int8_t                 tag,              // to 
 void EMSdevice::erase_device_values() {
     for (auto & dv : devicevalues_) {
         if (dv.has_cmd) {
-            Command::erase_command(device_type_, dv.short_name, tag_to_flag(dv.tag));
+            Command::erase_command(device_type_, dv.short_name, tag_to_flag(dv.tag), device_id_);
         }
     }
 
     devicevalues_.clear();
     telegram_functions_.clear();
     handlers_ignored_.clear();
-    handlers_config_.clear();
-    handlers_broadcasted_.clear();
 }
 
 // single list of options
@@ -1111,7 +1043,7 @@ void EMSdevice::publish_value(void * value_p) const {
 
             int8_t num_op = dv.numeric_operator;
 
-            char    payload[55] = {'\0'};
+            char    payload[72] = {'\0'};
             uint8_t fahrenheit  = !EMSESP::system_.fahrenheit() ? 0 : (dv.uom == DeviceValueUOM::DEGREES) ? 2 : (dv.uom == DeviceValueUOM::DEGREES_R) ? 1 : 0;
 
             switch (dv.type) {
@@ -1233,7 +1165,6 @@ bool EMSdevice::export_values(uint8_t device_type, JsonObject output, const int8
 // v=value, u=uom, n=name, c=cmd, h=help string, s=step, m=min, x=max
 // see types.ts::DeviceValue for the structure
 void EMSdevice::generate_values_web(JsonObject output, const bool is_dashboard) {
-    // output["label"] = to_string_short();
     // output["label"] = name_;
 
     JsonArray nodes = output["nodes"].to<JsonArray>();
@@ -1270,7 +1201,7 @@ void EMSdevice::generate_values_web(JsonObject output, const bool is_dashboard) 
 
             // handle TEXT strings
             else if (dv.type == DeviceValueType::STRING) {
-                char s[55];
+                char s[72];
                 obj["v"] = Helpers::render_string(s, (char *)(dv.value_p), sizeof(s));
             }
 
@@ -1388,7 +1319,7 @@ bool EMSdevice::generate_values_backup(JsonObject output) {
         }
 
         uint8_t fahrenheit = !EMSESP::system_.fahrenheit() ? 0 : (dv.uom == DeviceValueUOM::DEGREES) ? 2 : (dv.uom == DeviceValueUOM::DEGREES_R) ? 1 : 0;
-        char    val[55];
+        char    val[72];
 
         switch (dv.type) {
         case DeviceValueType::BOOL:
@@ -1451,7 +1382,7 @@ void EMSdevice::generate_values_web_customization(JsonArray output) {
 
             // handle TEXT strings
             else if (dv.type == DeviceValueType::STRING) {
-                char s[55];
+                char s[72];
                 obj["v"] = Helpers::render_string(s, (char *)(dv.value_p), sizeof(s));
             }
 
@@ -1612,7 +1543,7 @@ void EMSdevice::setCustomizationEntity(const std::string & entity_id) {
         // extra shortname
         auto        custom_name_pos = entity_id.find('|');
         bool        has_custom_name = (custom_name_pos != std::string::npos);
-        std::string shortname       = has_custom_name ? entity_id.substr(2, custom_name_pos - 2) : entity_id.substr(2);
+        std::string shortname       = DeviceValue::get_name(entity_id);
 
         if (entity_name == shortname) {
             // check the masks
@@ -2060,8 +1991,6 @@ void EMSdevice::get_value_json(JsonObject json, DeviceValue & dv) {
 
     auto fullname = dv.get_fullname();
     if (!fullname.empty()) {
-        json["fullname"] = dv.has_tag() ? fullname + " " + tag_to_string(dv.tag) : fullname; // suffix tag
-
         // TAG https://github.com/emsesp/EMS-ESP32/issues/1338
         json["fullname"] = dv.has_tag() ? std::string(tag_to_string(dv.tag)) + " " + fullname.c_str() : fullname; // prefix tag
     }
@@ -2154,7 +2083,7 @@ void EMSdevice::get_value_json(JsonObject json, DeviceValue & dv) {
 
     case DeviceValueType::STRING:
         if (Helpers::hasValue((char *)(dv.value_p))) {
-            char s[55];
+            char s[72];
             json[value] = Helpers::render_string(s, (char *)(dv.value_p), sizeof(s));
         }
 
@@ -2429,12 +2358,6 @@ std::string EMSdevice::get_metrics_prometheus(const int8_t tag) {
 }
 
 // mqtt publish all single values from one device (used for time schedule)
-void EMSdevice::publish_all_values() {
-    for (const auto & dv : devicevalues_) {
-        publish_value(dv.value_p);
-    }
-}
-
 // For each value in the device create the json object pair and add it to given json
 // return false if empty
 // this is used to create the MQTT payloads, Console messages and Web API call responses
@@ -2448,15 +2371,19 @@ bool EMSdevice::generate_values(JsonObject output, const int8_t tag_filter, cons
         // not that this will override any previously removed states
         (dv.hasValue()) ? dv.add_state(DeviceValueState::DV_ACTIVE) : dv.remove_state(DeviceValueState::DV_ACTIVE);
 
-        auto fullname = dv.get_fullname();
-
         // check conditions:
         //  1. it must have a valid value (state is active)
-        //  2. it must have a visible flag
-        //  3. it must match the given tag filter or have an empty tag
-        //  4. it must not have the exclude flag set or outputs to console
-        if (dv.has_state(DeviceValueState::DV_ACTIVE) && !fullname.empty() && (tag_filter == DeviceValueTAG::TAG_NONE || tag_filter == dv.tag)
-            && (output_target == OUTPUT_TARGET::CONSOLE || !dv.has_state(DeviceValueState::DV_API_MQTT_EXCLUDE))) {
+        //  2. it must match the given tag filter or have an empty tag
+        //  3. it must not have the exclude flag set or outputs to console
+        //  4. it must have a visible flag
+        // callers loop over every tag, so the name is only built for entities that pass the cheap checks
+        if (!dv.has_state(DeviceValueState::DV_ACTIVE) || (tag_filter != DeviceValueTAG::TAG_NONE && tag_filter != dv.tag)
+            || (output_target != OUTPUT_TARGET::CONSOLE && dv.has_state(DeviceValueState::DV_API_MQTT_EXCLUDE))) {
+            continue;
+        }
+
+        auto fullname = dv.get_fullname();
+        if (!fullname.empty()) {
             has_values = true; // flagged if we actually have data
 
             // we have a tag if it matches the filter given, and that the tag name is not empty/""
@@ -2515,7 +2442,7 @@ bool EMSdevice::generate_values(JsonObject output, const int8_t tag_filter, cons
 
             // handle TEXT strings
             else if (dv.type == DeviceValueType::STRING) {
-                char s[55];
+                char s[72];
                 json[name] = Helpers::render_string(s, (char *)(dv.value_p), sizeof(s));
             }
 

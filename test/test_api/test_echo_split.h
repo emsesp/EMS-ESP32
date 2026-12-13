@@ -132,6 +132,62 @@ void echo_split_bad_crc_test() {
     EMSESP::rxservice_.loop();
 }
 
+// a raw read longer than one telegram asks for the next part, the response ends with the last part
+void raw_read_multipart_test() {
+    EMSESP::rxservice_.loop();
+    const uint8_t id      = EMSbus::ems_bus_id();
+    const uint8_t tx_mode = EMSbus::tx_mode();
+    EMSbus::tx_mode(EMS_TXMODE_OFF); // drops what earlier tests queued
+    while (!EMSESP::txservice_.tx_queue_empty()) {
+        EMSESP::txservice_.send();
+    }
+    EMSESP::set_response_id(0);
+    EMSESP::set_read_id(0);
+    EMSbus::tx_mode(1);
+
+    char raw[20];
+    snprintf(raw, sizeof(raw), "%02X 88 EE 00 30", id); // 48 bytes from the boiler
+    TEST_ASSERT_TRUE(EMSESP::txservice_.send_raw(raw));
+    EMSESP::txservice_.send();
+    TEST_ASSERT_EQUAL_UINT16(ES_TYPE, EMSESP::response_id());
+    TEST_ASSERT_EQUAL_UINT16(ES_TYPE, EMSESP::read_id());
+
+    std::vector<uint8_t> frame;
+    es_append(frame, {0x08, id, ES_TYPE, 0x00, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27});
+    EMSESP::incoming_telegram(frame.data(), frame.size());
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_UINT16(ES_TYPE, EMSESP::response_id()); // the second part is still expected
+
+    EMSESP::txservice_.send(); // the next part, offset 27
+    frame.clear();
+    es_append(frame, {0x08, id, ES_TYPE, 27, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21});
+    EMSESP::incoming_telegram(frame.data(), frame.size());
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_UINT16(0, EMSESP::response_id());
+    TEST_ASSERT_TRUE(EMSESP::txservice_.tx_queue_empty());
+    EMSbus::tx_state(Telegram::Operation::NONE);
+    EMSbus::tx_mode(tx_mode);
+}
+
+// with "publish to command topics" our own publish comes back once, a later identical command still runs
+void mqtt_own_echo_test() {
+    auto set_single2cmd = [](bool on) {
+        EMSESP::esp32React.getMqttSettingsService()->updateWithoutPropagation([on](MqttSettings & s) {
+            s.publish_single2cmd = on;
+            return StateUpdateResult::CHANGED;
+        });
+        Mqtt::load_settings();
+    };
+    set_single2cmd(true);
+    Mqtt::note_own_publish("ems-esp/boiler/selflowtemp", "40", 2);
+    TEST_ASSERT_FALSE(Mqtt::own_echo("ems-esp/boiler/selflowtemp", "41", 2));
+    TEST_ASSERT_TRUE(Mqtt::own_echo("ems-esp/boiler/selflowtemp", "40", 2));
+    TEST_ASSERT_FALSE(Mqtt::own_echo("ems-esp/boiler/selflowtemp", "40", 2));
+    set_single2cmd(false);
+    Mqtt::note_own_publish("ems-esp/boiler/selflowtemp", "40", 2);
+    TEST_ASSERT_FALSE(Mqtt::own_echo("ems-esp/boiler/selflowtemp", "40", 2));
+}
+
 void run_echo_split_tests() {
     RUN_TEST(echo_split_poll_reply_test);
     RUN_TEST(echo_split_write_ack_test);
@@ -139,4 +195,6 @@ void run_echo_split_tests() {
     RUN_TEST(echo_split_damaged_echo_test);
     RUN_TEST(echo_split_trailing_ff_test);
     RUN_TEST(echo_split_bad_crc_test);
+    RUN_TEST(raw_read_multipart_test);
+    RUN_TEST(mqtt_own_echo_test);
 }

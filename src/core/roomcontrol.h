@@ -70,7 +70,6 @@ class Roomctrl {
     static void    unknown(uint8_t addr, uint8_t dst, uint8_t offset, uint8_t typeh, uint8_t typel);
     static void    temperature(uint8_t addr, uint8_t dst, uint8_t hc);
     static void    humidity(uint8_t addr, uint8_t dst, uint8_t hc);
-    static void    nack_write();
     static void    ack_write();
     static void    replyF7(uint8_t addr, uint8_t dst, uint8_t offset, uint8_t typehh, uint8_t typeh, uint8_t typel, uint8_t hc);
     static void    save();

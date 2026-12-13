@@ -240,7 +240,7 @@ void test_48() {
 }
 
 void test_49() {
-    auto expected_response = "[{\"message\":\"Command test_scheduler2 failed (Error)\"}]";
+    auto expected_response = "[{\"message\":\"no attribute 'val2' in test_scheduler2\"}]";
     TEST_ASSERT_EQUAL_STRING(expected_response, call_url("/api/scheduler/test_scheduler2/val2"));
 }
 
@@ -250,7 +250,7 @@ void test_50() {
 }
 
 void test_51() {
-    auto expected_response = "[{\"message\":\"Command test_seltemp failed (Error)\"}]";
+    auto expected_response = "[{\"message\":\"no attribute 'val' in test_seltemp\"}]";
     TEST_ASSERT_EQUAL_STRING(expected_response, call_url("/api/custom/test_seltemp/val"));
 }
 

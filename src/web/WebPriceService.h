@@ -18,6 +18,7 @@
 
 #include <esp32-psram.h>
 
+#include <atomic>
 #include <mutex>
 
 #ifndef WebPriceService_h
@@ -124,6 +125,11 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     void preview(JsonObject out) const;
 
     void        download(const char * region); // runs in the command worker task
+#if defined(EMSESP_TEST)
+    bool test_scenarios(JsonObject root) {
+        return scenarios_from_json_(root);
+    }
+#endif
     static bool fold_hours(JsonArrayConst prices, JsonArrayConst times, float * hours_mwh);
 
   private:
@@ -179,12 +185,14 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     bool       download_ok_   = false;
     PriceDay   download_day_;
 
-    PriceDay    cache_;
+    mutable std::mutex state_mutex_; // the main loop writes cache_ and the last scenario, the API reads them on the web task
+    PriceDay           cache_;
     PriceStatus last_status_        = PriceStatus::Disabled;
     char        last_scenario_[20]  = {};
     char        last_profile_[20]   = {};
     int8_t      last_eval_hour_     = -1;
     bool        fetch_pending_      = false;
+    std::atomic<uint8_t> run_pending_{0}; // "run now" from the web, 2 = force
     bool        fetching_           = false;
     bool        seen_enabled_       = false; // settings the last loop ran with, to notice a change
     char        seen_region_[16]    = {};

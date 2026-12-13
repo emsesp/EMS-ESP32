@@ -2320,15 +2320,10 @@ void Thermostat::process_RCTime(const std::shared_ptr<const Telegram> & telegram
     // check clock
     time_t now  = time(nullptr);
     bool   sync = false;
-    // change to thermostat timezone if different
-    EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
-        sync = settings.thermostat_sync != 0;
-        if (settings.thermostat_sync == 2) {
-            setenv("TZ", settings.tzFormatT.c_str(), 1);
-            tzset();
-        }
-    });
-    tm * tm_     = localtime(&now);
+    EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) { sync = settings.thermostat_sync != 0; });
+    struct tm tm_buf;
+    Helpers::thermostat_localtime(now, tm_buf); // in the thermostat's zone
+    tm * tm_     = &tm_buf;
     bool tset_   = tm_->tm_year > 110;                       // year 2010 and up, time is valid
     tm_->tm_year = (telegram->message_data[0] & 0x7F) + 100; // IVT
     tm_->tm_mon  = telegram->message_data[1] - 1;
@@ -2346,15 +2341,7 @@ void Thermostat::process_RCTime(const std::shared_ptr<const Telegram> & telegram
     has_update(dateTime_, newdatetime, sizeof(dateTime_));
 
     bool ivtclock = (telegram->message_data[0] & 0x80) == 0x80; // dont sync ivt-clock, #439
-    tm_->tm_isdst = -1;                                         // determine dst
-    time_t ttime  = mktime(tm_);                                // make thermostat time
-    // change back emsesp timezone
-    EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
-        if (settings.thermostat_sync == 2) {
-            setenv("TZ", settings.tzFormat.c_str(), 1);
-            tzset();
-        }
-    });
+    time_t ttime = Helpers::thermostat_mktime(*tm_); // make thermostat time, it decides summer time
     // correct thermostat clock if we have valid ntp time, and could write the command
     if (sync && !ivtclock && tset_ && EMSESP::system_.ntp_connected() && !EMSESP::system_.readonly_mode() && has_command(&dateTime_)) {
         int difference = difftime(now, ttime);
@@ -3737,27 +3724,41 @@ bool Thermostat::set_wwCircProg(const char * value, const int8_t id) {
     return true;
 }
 
+bool Thermostat::parse_holiday(const char * value, uint8_t (&data)[6]) {
+    if (value == nullptr || strlen(value) != 21) {
+        return false;
+    }
+    for (uint8_t i = 0; i < 21; i++) {
+        const char c  = value[i];
+        const bool ok = i == 10 ? (c == '-' || c == '+') : (i == 2 || i == 5 || i == 13 || i == 16) ? c == '.' : (c >= '0' && c <= '9');
+        if (!ok) {
+            return false;
+        }
+    }
+    const auto num = [value](uint8_t pos, uint8_t digits) {
+        int n = 0;
+        for (uint8_t i = 0; i < digits; i++) {
+            n = n * 10 + value[pos + i] - '0';
+        }
+        return n;
+    };
+    // the year is stored from 2000, the thousands digit is ignored
+    const int d[6] = {num(0, 2), num(3, 2), num(7, 3), num(11, 2), num(14, 2), num(18, 3)};
+    if (!d[0] || d[0] > 31 || !d[1] || d[1] > 12 || d[2] > 255 || !d[3] || d[3] > 31 || !d[4] || d[4] > 12 || d[5] > 255) {
+        return false;
+    }
+    for (uint8_t i = 0; i < 6; i++) {
+        data[i] = static_cast<uint8_t>(d[i]);
+    }
+    return true;
+}
+
 // set the holiday or vacations as string dd.mm.yyyy-dd.mm.yyyy
 bool Thermostat::set_holiday(const char * value, const int8_t id, const bool vacation) {
     auto hc = heating_circuit(id);
 
-    if (value == nullptr) {
-        return false;
-    }
-
-    if (strlen(value) != 21) {
-        return false;
-    }
-
     uint8_t data[6];
-    data[0] = (value[0] - '0') * 10 + (value[1] - '0');
-    data[1] = (value[3] - '0') * 10 + (value[4] - '0');
-    data[2] = (value[7] - '0') * 100 + (value[8] - '0') * 10 + (value[9] - '0');
-    data[3] = (value[11] - '0') * 10 + (value[12] - '0');
-    data[4] = (value[14] - '0') * 10 + (value[15] - '0');
-    data[5] = (value[18] - '0') * 100 + (value[19] - '0') * 10 + (value[20] - '0');
-
-    if (!data[0] || data[0] > 31 || !data[1] || data[1] > 12 || !data[3] || data[3] > 31 || !data[4] || data[4] > 12) {
+    if (!parse_holiday(value, data)) {
         return false;
     }
 
@@ -3784,19 +3785,8 @@ bool Thermostat::set_holiday(const char * value, const int8_t id, const bool vac
 // set vacations as string dd.mm.yyyy-dd.mm.yyyy
 // RC30 and rego 3000
 bool Thermostat::set_RC30Vacation(const char * value, const int8_t id) {
-    if (strlen(value) != 21) {
-        return false;
-    }
-
     uint8_t data[6];
-    data[0] = (value[0] - '0') * 10 + (value[1] - '0');
-    data[1] = (value[3] - '0') * 10 + (value[4] - '0');
-    data[2] = (value[7] - '0') * 100 + (value[8] - '0') * 10 + (value[9] - '0');
-    data[3] = (value[11] - '0') * 10 + (value[12] - '0');
-    data[4] = (value[14] - '0') * 10 + (value[15] - '0');
-    data[5] = (value[18] - '0') * 100 + (value[19] - '0') * 10 + (value[20] - '0');
-
-    if (!data[0] || data[0] > 31 || !data[1] || data[1] > 12 || !data[3] || data[3] > 31 || !data[4] || data[4] > 12) {
+    if (!parse_holiday(value, data)) {
         return false;
     }
 
@@ -3813,21 +3803,11 @@ bool Thermostat::set_RC30Vacation(const char * value, const int8_t id) {
 // set R3000 holiday as string dd.mm.yyyy-dd.mm.yyyy
 // RC30 and rego 3000 and CR50
 bool Thermostat::set_R3000Holiday(const char * value, const int8_t id) {
-    if (strlen(value) != 21) {
+    uint8_t date[6];
+    if (!parse_holiday(value, date)) {
         return false;
     }
-
-    uint8_t data[6];
-    data[2] = (value[0] - '0') * 10 + (value[1] - '0');
-    data[1] = (value[3] - '0') * 10 + (value[4] - '0');
-    data[0] = (value[7] - '0') * 100 + (value[8] - '0') * 10 + (value[9] - '0');
-    data[5] = (value[11] - '0') * 10 + (value[12] - '0');
-    data[4] = (value[14] - '0') * 10 + (value[15] - '0');
-    data[3] = (value[18] - '0') * 100 + (value[19] - '0') * 10 + (value[20] - '0');
-
-    if (!data[2] || data[2] > 31 || !data[1] || data[1] > 12 || !data[5] || data[5] > 31 || !data[4] || data[4] > 12) {
-        return false;
-    }
+    uint8_t data[6] = {date[2], date[1], date[0], date[5], date[4], date[3]}; // year, month, day
 
     if (model() == EMSdevice::EMS_DEVICE_FLAG_R3000) {
         write_command(0x269, 0, data, 6, 0x269);
@@ -3957,84 +3937,8 @@ bool Thermostat::set_poolFlowTemp(const char * value, const int8_t) {
 // dw - day of week (0..6), dst- summertime (0/1)
 // id is ignored
 bool Thermostat::set_datetime(const char * value, const int8_t id) {
-    std::string dt;
-    if (!Helpers::value2string(value, dt)) {
-        return false;
-    }
-
-    uint8_t data[9];
-    if (dt == "ntp") {
-        time_t now = time(nullptr);
-        tm *   tm_ = localtime(&now);
-        EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
-            if (settings.thermostat_sync == 2) {
-                setenv("TZ", settings.tzFormatT.c_str(), 1);
-                tzset();
-                tm_ = localtime(&now);
-                setenv("TZ", settings.tzFormat.c_str(), 1);
-                tzset();
-            }
-        });
-        if (tm_->tm_year < 110) { // no valid time
-            return false;
-        }
-
-        if (!EMSESP::system_.ntp_connected()) {
-            LOG_WARNING("Set date: no valid NTP data, setting from ESP Clock");
-        }
-
-        data[0] = tm_->tm_year - 100; // Bosch counts from 2000
-        data[1] = tm_->tm_mon + 1;
-        data[2] = tm_->tm_hour;
-        data[3] = tm_->tm_mday;
-        data[4] = tm_->tm_min;
-        data[5] = tm_->tm_sec;
-        data[6] = (tm_->tm_wday + 6) % 7;            // Bosch counts from Mo, time from Su
-        data[7] = (id == 0) ? 2 : tm_->tm_isdst + 2; // set DST and flag for ext. clock
-    } else if (dt.length() == 23 || dt.length() == 21) {
-        data[0] = (dt[7] - '0') * 100 + (dt[8] - '0') * 10 + (dt[9] - '0'); // year
-        data[1] = (dt[3] - '0') * 10 + (dt[4] - '0');                       // month
-        data[2] = (dt[11] - '0') * 10 + (dt[12] - '0');                     // hour
-        data[3] = (dt[0] - '0') * 10 + (dt[1] - '0');                       // day
-        data[4] = (dt[14] - '0') * 10 + (dt[15] - '0');                     // min
-        data[5] = (dt[17] - '0') * 10 + (dt[18] - '0');                     // sec
-        data[6] = (dt[20] - '0');                                           // day of week, Mo:0
-        data[7] = dt.length() == 21 ? 2 : (dt[22] - '0') + 2;               // DST and flag
-    } else if (dt.length() == 19 || dt.length() == 16) {
-        time_t now   = time(nullptr);
-        tm *   tm_   = localtime(&now);
-        data[0]      = (dt[7] - '0') * 100 + (dt[8] - '0') * 10 + (dt[9] - '0'); // year
-        tm_->tm_year = 100 + data[0];
-        data[1]      = (dt[3] - '0') * 10 + (dt[4] - '0'); // month
-        tm_->tm_mon  = data[1] - 1;
-        tm_->tm_hour = data[2] = (dt[11] - '0') * 10 + (dt[12] - '0');                        // hour
-        tm_->tm_mday = data[3] = (dt[0] - '0') * 10 + (dt[1] - '0');                          // day
-        tm_->tm_min = data[4] = (dt[14] - '0') * 10 + (dt[15] - '0');                         // min
-        tm_->tm_sec = data[5] = dt.length() == 16 ? 0 : (dt[17] - '0') * 10 + (dt[18] - '0'); // sec
-        tm_->tm_isdst         = -1;
-        // use thermostat time zone to determine day of week and daylight saving
-        EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
-            if (settings.thermostat_sync == 2) {
-                setenv("TZ", settings.tzFormatT.c_str(), 1);
-                tzset();
-                auto t = mktime(tm_);
-                tm_    = localtime(&t);
-                setenv("TZ", settings.tzFormat.c_str(), 1);
-                tzset();
-            } else {
-                auto t = mktime(tm_);
-                tm_    = localtime(&t);
-            }
-        });
-        data[6] = (tm_->tm_wday + 6) % 7; // Bosch counts from Mo, time from Su
-        data[7] = tm_->tm_isdst + 2;      // set DST and flag for ext. clock
-    } else {
-        LOG_WARNING("Set date: invalid data, wrong length");
-        return false;
-    }
-
-    if (data[1] == 0 || data[1] > 12 || data[2] > 23 || data[3] == 0 || data[3] > 31 || data[4] > 59 || data[5] > 59 || data[6] > 6 || data[7] > 3) {
-        LOG_WARNING("Invalid date/time: %02d.%02d.2%03d-%02d:%02d:%02d-%d-%d", data[3], data[1], data[0], data[2], data[4], data[5], data[6], data[7]);
+    uint8_t data[8];
+    if (!Helpers::ems_datetime(value, id, data)) {
         return false;
     }
 

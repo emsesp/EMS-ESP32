@@ -55,6 +55,12 @@ void Shower::start() {
 
 void Shower::loop() {
     if (!shower_timer_) {
+        shower_alert_stop(); // a cold shot running when the timer was turned off must still restore hot water
+        if (timer_start_) {
+            // a shower running when the timer was turned off must not stay active, or be timed from then when turned on again
+            timer_start_ = timer_pause_ = 0;
+            set_shower_state(false);
+        }
         return;
     }
 
@@ -85,6 +91,7 @@ void Shower::loop() {
                 shower_state_    = false;
                 next_alert_      = shower_alert_trigger_;
             } else {
+                timer_pause_ = 0; // running again after a short pause
                 // hot water has been  on for a while
                 // first check to see if hot water has been on long enough to be recognized as a Shower/Bath
                 if (!shower_state_ && (time_now - timer_start_) > shower_min_duration_) {
@@ -162,9 +169,15 @@ void Shower::shower_alert_start() {
 
 // turn back on the hot water for the shower
 void Shower::shower_alert_stop() {
-    if (doing_cold_shot_) {
+    static uint32_t last_try = 0;
+    if (doing_cold_shot_ && (!last_try || uuid::get_uptime_sec() - last_try >= RESTORE_RETRY_SEC)) {
         LOG_DEBUG("Shower Alert stopped");
-        (void)Command::call(EMSdevice::DeviceType::BOILER, "tapactivated", "true", DeviceValueTAG::TAG_DHW1);
+        // the hot water stays off until this works, e.g. while the boiler is off the bus, so it is tried again
+        if (Command::call(EMSdevice::DeviceType::BOILER, "tapactivated", "true", DeviceValueTAG::TAG_DHW1) != CommandRet::OK) {
+            last_try = uuid::get_uptime_sec() | 1; // never 0
+            return;
+        }
+        last_try         = 0;
         doing_cold_shot_ = false;
         force_coldshot   = false;
         next_alert_ += shower_alert_trigger_;

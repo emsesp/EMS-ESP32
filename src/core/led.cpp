@@ -46,6 +46,11 @@ void LED::init() {
         LOG_INFO("LED disabled");
         return;
     }
+    if (!System::gpio_used_by(led_gpio_, "LED")) {
+        LOG_ERROR("LED not started, invalid GPIO %d", led_gpio_);
+        led_gpio_ = 0;
+        return;
+    }
 
     // for safety
     if (!led_type_) {

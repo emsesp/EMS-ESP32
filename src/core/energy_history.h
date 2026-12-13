@@ -109,8 +109,8 @@ class EnergyHistory {
         uint16_t day_head;     // next write index in day ring
         uint16_t month_count;
         uint16_t month_head;
-        uint32_t last_ym; // YYYYMM of last month rollup
-        uint32_t reserved;
+        uint32_t last_ym;     // YYYYMM of last month rollup
+        uint32_t reopened_ym; // YYYYMM of a month a clock that was ahead closed early, its sample is replaced when it closes (0 none)
     };
 
     // one ring entry: calendar date + cumulative counters (centi-kWh)
@@ -141,6 +141,11 @@ class EnergyHistory {
 #if defined(EMSESP_TEST)
     // replace the history with these day and month samples, oldest first (RAM rings in standalone)
     static void test_set(const Sample * days, uint16_t n_days, const Sample * months, uint16_t n_months);
+    // close a day with this month still open, returns the date of the month stored or 0
+    // today_ym plays the clock's month, 0 is the clock
+    // the day change check: drops days dated after yesterday, true when yesterday is stored
+    static bool     test_day_stored(uint32_t yesterday, uint16_t * day_count);
+    static uint32_t test_rollup(uint32_t completed_ymd, uint32_t last_ym, const Sample & end_of_day, uint16_t * month_count = nullptr, uint32_t today_ym = 0);
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
     static void test_break_outdoor();            // corrupt the saved readings, like a power cycle
     static void test_set_minute(int16_t minute); // minute of the day for Today's degree days, -1 = the clock
@@ -174,11 +179,14 @@ class EnergyHistory {
     static bool     clock_ok(); // true when local time looks set (year >= 2020)
     static uint32_t ymd_today();
     static uint32_t ymd_yesterday();
+    static bool     missed_day();
+    static void     close_missed_day();
     static uint32_t ym_today();
     static void     take_snapshot(bool from_midnight);
     static void     append_day(const Sample & end_of_day);
     static bool     store_day(const Sample & s, uint32_t ymd);
-    static void     maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day);
+    static bool     day_already_stored(uint32_t yesterday);
+    static bool     maybe_rollup_month(uint32_t completed_ymd, const Sample & end_of_day);
     static double   centi_to_kwh(uint32_t c);
     static uint32_t delta_centi(uint32_t newer, uint32_t older);
     static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily, const uint32_t * minus = nullptr);

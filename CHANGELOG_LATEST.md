@@ -90,6 +90,25 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- with Ethernet off, the gateway drove GPIO 0 (the button on most boards) low at boot as if it were the Ethernet power pin. Only a Custom board with an Ethernet power pin set now holds that pin low, and the pin can still be used for something else
+- a thermostat switch program with five or more points (`switchtime1` on RC300/UI800 in absolute mode) wrote past a buffer when published to MQTT or the API, which could crash the gateway
+- analog sensors of type cnt 0, cnt 1 and cnt 2 showed garbage or crashed the API, because their type names were missing
+- editing a counter sensor without renaming it deleted its saved count, so a restart began again from the start value. A rename now keeps the count
+- with a cascade, a heat source (0x70–0x7F) with the same product ID as the boiler made the boiler at 0x08 show up as a heat source after a rescan, without its entities and commands
+- a customization entry shorter than two characters crashed the gateway, and again at every boot
+- when one of two mixers (or other devices of the same type) went away, the other one lost its commands until a restart
+- a sign-in lockout or a confirmed password came back about 25 days later, for another 25 days
+- `thermostat/hc5/remotetemp` to `hc8` wrote past the room control data
+- temperature sensors showed temperatures below zero 0.1 °C too warm, for example -0.9 °C instead of -1.0 °C
+- a shower with a short pause was recorded from the start until the pause only
+- in calculations, a minus sign or `!` in front of a function gave an error or a wrong result, for example `3+-abs(1)` gave -2
+- with Fahrenheit, temperatures were checked against the °C limits, so for example a hot water temperature of 140 °F was refused
+- restoring a backup broke the Help page when it had a custom support file
+- URL commands ignored a port in the URL, so `http://homeassistant.local:8123/...` always failed, and they lowercased the whole command, which broke case-sensitive webhook IDs and tokens
+- a backup without passwords still contained the request headers of URL commands, for example a Home Assistant token. They are left out now and kept on restore
+- when the EMS transmit queue was full, a write such as a new setpoint could be dropped instead of a background read
+- on boards with PSRAM, MQTT commands and the MQTT connect ran on the MQTT task at the same time as the main loop, which could crash while devices were being detected. They run in the main loop now. Modbus reads also check for a device that is just being added
+- an empty Home Assistant discovery prefix made every MQTT command be ignored; it now falls back to `homeassistant`
 - a restart logged `Command nompower: -1 failed (out of range 0 to 254)` and didn't save the boiler's calculated energy (`nrgheat`, `nrgww`) first, so up to an hour of it was lost. The save before a restart no longer goes through the `nompower` command, which the new min/max check refused
 - EMS bus status could switch from `connected` to `connecting` on a busy bus with occasional incomplete telegrams, and while it did, telegrams were ignored and nothing was sent. Once the bus is connected, a single incomplete telegram no longer counts against it [#3576](https://github.com/emsesp/EMS-ESP32/issues/3576)
 - if the gateway's main loop got stuck, the web page and the MQTT connection kept working, but values, the heartbeat, device availability, restart and firmware updates stopped until a power cycle. The gateway now restarts itself after 2 minutes, logs why and keeps a crash dump showing where it was stuck. The System Log buffer could also be changed by two tasks at the same time, which is now prevented [#3576](https://github.com/emsesp/EMS-ESP32/issues/3576)
@@ -144,6 +163,126 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Dashboard: the Heating tile showed "Burner Off" on heat pumps, which have no burner. The burner status is now only shown for devices that have one [#3590](https://github.com/emsesp/EMS-ESP32/issues/3590)
 - an emulated remote (e.g. CR10H) took 1 to 5 minutes to come back after EMS-ESP restarted, and the heat pump raised A11/3071 in the meantime. The remote's type and last `remotetemp`/`remotehum` now survive a restart (not a power cut or factory reset) and it answers its polls straight away, also during the first minute when EMS-ESP waits for a KM200. If no new `remotetemp` arrives within 5 minutes of the restart, the remote is switched off, also when the remote timeout is off. On the RC300 family a `remotetemp` or `remotehum` sent before the thermostat's `control` is known is kept and applied once it is, and `control` is read as soon as the heating circuit is found [#3539](https://github.com/emsesp/EMS-ESP32/discussions/3539)
 - Dashboard home: the values stopped updating until the page was reloaded when the gateway restarted (for example after a firmware update) while a read was open. All Web UI requests now have a 30 s time limit, and the values are read again at once when the browser tab comes back to the front
+- a damaged EMS+ telegram shorter than its header was read past its end. It's now dropped
+- API/MQTT: an `hc`, `dhw`, `ahs`, `hs` or `src` number outside its range (e.g. `"dhw":0`) was applied to a different circuit. It now returns an error
+- analog sensors: writing a value such as 256 or 257 to a digital output or pulse wrapped around and could switch it on. Values outside the range, and anything other than 0 or 1 on a plain digital output, are now refused
+- boiler `silentfrom`/`silentto` and scheduler times: an invalid time such as `24:00`, `12:60` or `12h` was read as midnight. It's now refused, and a weekly or timer schedule with an invalid time is switched off instead of running at boot
+- console: `restart`, `wifi reconnect` and the hostname, SSID and WiFi password commands now act from the main loop, so they also work from the Web UI console. `restart <partition>` reports a partition that can't be used
+- `system/ap/enabled`: turning it on stored an access point mode that no longer exists, and the change only took effect after a restart. It now uses "when disconnected" and applies at once
+- console `set bus_id` refused 0x0E and the gateway IDs 0x49 to 0x4D that the Web UI offers, and accepted 0x12
+- MQTT: the retained `info` topic is published again after every reconnect, so it isn't empty after the broker restarts
+- Home Assistant: entities with a long MQTT base were missing because the config topic was cut off
+- `system/read` with hex values (e.g. `"0x08 0x01A5 0 25"`) lost the length
+- saving MQTT settings could reload them while a topic was being built. They are now only reloaded from the main loop
+- URL commands and webhooks: servers that reply in chunks returned unreadable data. Requests now use HTTP/1.0
+- only 19 of the 20 supported temperature sensors were added
+- DS18S20 temperature sensors read up to 0.5 °C too high
+- dew point showed a wrong value when the humidity was 0 or above 100%. It's now not set
+- values shown in °F were rounded down instead of to the nearest degree
+- the MQTT reconnect count wrapped back to 0 after 255
+- analog sensors: a sensor name that isn't a number, e.g. `api/analogsensor/abc`, matched the sensor on GPIO 0
+- WiFi: with the Tx power set to Auto (the default) the radio stayed at the lowest power of 2 dBm. Auto now sets the power once connected, from the signal of the access point
+- analog counters and kept digital outputs lost their value at every restart when the sensor name was longer than 15 characters, and a counter named like a boiler value (e.g. `nrgheat`) overwrote it. Values are now saved per GPIO; the old ones are moved over once
+- turning the shower timer off during a cold shot left the hot water off
+- saving settings or an analog sensor in the Web UI could crash EMS-ESP while sensors were being read or syslog was sending. The changes are now applied from the main loop
+- API/MQTT: a value that isn't a number, such as `max`, was written as 0 (e.g. `burnmaxpower` 0%). It's now refused
+- MQTT with "publish to command topics": EMS-ESP's own values came back as commands and were written to the devices again. They are now ignored
+- analog sensors: an invalid sensor type sent to the Web UI could crash EMS-ESP, and keep it crashing once saved
+- upgrading from 3.8 on a board with PSRAM kept the old EMS bus ID 0x0B instead of the new default 0x49
+- a device with an unknown product ID could get the Web UI ID of another device, so customizing it changed the other one
+- enum values could not be set by their number from 10 up (e.g. ventilation `ventmode`)
+- an expression with two `{"url":...}` lookups lost the second one
+- energy history: a day boundary passed during a restart or power cut wasn't stored, and on the 1st the month wasn't closed, so two months could show as one bar
+- console `set tx_mode` only took effect after a restart
+- API/MQTT `system/settings/analogenabled` and `system/settings/hideled` only took effect after a restart
+- raw `send`/`read` of long telegrams could lose parts or mix in data from an earlier read
+- backups contained request headers (e.g. an Authorization token) of URL lookups in a command's value or in a schedule, and headers written as `Header`
+- API/MQTT: a circuit number sent as text, e.g. `"hc":"2"`, was ignored and the default circuit used
+- faster MQTT publishes and API reads of device values
+- console `show system` showed the WiFi Tx power rounded down; temperatures entered in °F were rounded down; a pulse output started just before 49.7 days of uptime ended at once or stayed on; an invalid `syslog_level` in a settings file could crash EMS-ESP; raw telegrams that are too short or too long are refused instead of reported as sent; the remote timeout log showed hc0 for hc1
+- choosing a board profile in the Web UI changed the valid GPIOs before the settings were saved
+- saving settings twice quickly, e.g. from the Web UI and the console, could skip restarting a service the first save changed
+- energy history: a day missed while EMS-ESP was off was stored as 0 when the devices weren't read yet, and the outdoor temperature of that day was lost
+- analog sensors: counters went back to the last hourly saved value when a sensor was edited, a deleted counter could get its old value back, a GPIO that couldn't be used stayed in the list, deleting an already deleted sensor added it again, and an RGB LED kept its channel when changed to another type
+- devices removed and found again got ever higher ids, and after many could get the id of a sensor page
+- MQTT: with "publish to command topics" a busy queue could run a value EMS-ESP published itself as a command; the last `response` could be read while being written; commands were ignored if the base topic starts with the discovery prefix
+- restoring a backup put a URL lookup's header back even when the backup sends it to another URL
+- two emails sent at once could crash EMS-ESP
+- console `set hostname` reconnected with the old name; `set bus_id` was only used after a restart
+- raw `read` of a long telegram published nothing when a later part didn't arrive
+- values in hundredths shown with one decimal for some entities
+- a shower running when the shower timer was turned off stayed active
+- a firmware upload from a URL could be started again while one was running
+- a write in read-only mode or that couldn't be sent held back the next reads, waiting for a validation that never came
+- a raw read that needed a retry was sent as a write, which could change a setting on the device
+- raw `send`/`read`: a background read finishing at the same time could stop all later raw responses until a restart; two quick raw reads lost the first response; a raw EMS+ read with another source id was sent in the write layout
+- analog sensors: editing one sensor set the others back to their start value, e.g. a counter or a relay set by command; a refused edit removed the other analog sensors' commands; a deleted or disabled output kept driving its pin
+- a settings save refused for an invalid GPIO still changed read-only mode, units and other settings, and could make the next change do nothing
+- the bus ID from the API or a backup was not checked, an invalid one is now replaced by the default, and a change no longer needs a restart
+- MQTT: a value published to a command topic could later block the same command from Home Assistant; a heartbeat interval of 0 filled the queue; the firmware topic was published twice on connect
+- `--` or `.` sent to a numeric entity was written as 0
+- after a change, the Web UI showed the old value as our own write ended the wait for the check read
+- a restart around midnight lost that day's outdoor temperatures and degree days
+- every WiFi drop on a board with Ethernet tried Ethernet again first, about 20 seconds without network; console `set hostname` didn't rename the Ethernet connection until a restart
+- a URL lookup in a command or schedule whose address contains a device name followed by `/`, e.g. `http://host/api/system/status`, had that part replaced by a value
+- possible crash when the Web UI, API or Modbus read the device list while a device was added or removed
+- the Devices page showed a wrong entity count for devices with more than 255 entities
+- console `set board_profile` listed CUSTOM, which it refuses; GPIOs restored after a refused save showed "restored" as their owner
+- the alert Test button could hang EMS-ESP while a changed value was processed
+- opening a device page right after a write paused the reading of the EMS bus for up to 2.5 seconds
+- editing a counter in the Web UI set it back to the count shown when the page was loaded
+- `compute` didn't read entities after `:` or `/`, e.g. `a?boiler/x:boiler/y` or `100/boiler/flowtemp`
+- a write rejected by the boiler made the next page load wait 2.5 seconds
+- a board profile with a GPIO the chip doesn't have, e.g. after `set board_profile`, lost all other settings at boot
+- possible crash when the Help page, system status, API or sensor pages read device or sensor lists while they changed
+- changing an analog sensor to a counter kept its old value; editing a pulse output with polarity 1 fired it
+- energy history: a day closed late after an outage used older outdoor temperatures, and a month that ended during the outage wasn't stored
+- MQTT stayed shown as connected after switching TLS on or off; with "publish to command topics" incoming commands could be dropped
+- a second settings save before the first was applied could leave a change unapplied until a restart
+- a new Ethernet hostname only reached the router at the next DHCP lease; any settings save switched an unused Ethernet chip back on
+- an EMS bus ID that's no longer allowed is now logged when it's replaced
+- System commands (fetch, publish, reset HA), analog `setvalue` and energy history no longer read devices while they are being changed
+- A GPIO that can't be used at boot no longer resets the other GPIO settings; the LED, button, UART and Dallas only start on pins they own, and start once the conflict is fixed
+- Monthly energy history closes the right month after a power outage, a restart mid-month or a clock that was ahead, without storing a month twice
+- Profile and price commands are reachable again, and a price value can be read with an attribute
+- An entity path in the query part of a URL in a custom entity or schedule is replaced again
+- Many retained MQTT messages at connect no longer get dropped
+- A long MQTT command that arrives in parts runs once with its full value, not once per part
+- Running `scan` or `show values` in the web console no longer races the main loop over the device list
+- A settings backup without secrets also leaves out the request headers in profile steps
+- Switching MQTT to or from TLS disconnects the old client cleanly, also while it is still connecting
+- Changing MQTT settings no longer resets MQTT from the web task
+- Editing a pulse output doesn't fire it, and a counter that was 0 keeps its value after a restart
+- The `start_value` of an analog counter in the API is the start value, not the running count
+- Switching MQTT to or from TLS no longer blocks the main loop, and saving MQTT settings twice in a row can't hang it
+- MQTT subscriptions come back after the MQTT client is replaced
+- Web console commands no longer freeze the main loop while they wait for the device list
+- Alert emails are sent from the background worker instead of the main loop
+- The "invalid GPIO" status clears once the settings are saved with valid pins
+- Monthly energy history keeps its real months after the clock jumps back, and a small clock step back no longer stores a day twice
+- Changing an analog sensor's type no longer counts a false pulse or rate
+- Profile and price commands are no longer held back by the write limit
+- An MQTT message that is too long is logged as too long instead of being silently dropped
+- Price values in the API are read consistently while a new price fetch is stored
+- The Spot Price preview no longer hangs the web server when a scenario has a condition, and "run now" runs on the main loop
+- MQTT resubscribes and publishes "online" after a TLS change, also when the setting is switched back during the change or the connection drops at that moment
+- `show mqtt` in the web console no longer races a new device being added
+- Alert webhooks and emails never run on the main loop when the background queue is full, and the alerts of one check go out in a single email
+- A mail server or TLS MQTT broker name longer than 63 characters is refused instead of crashing the TLS client, and a test email while another mail is sent answers "busy" instead of stalling the web UI
+- Reading the value of a profile or schedule that doesn't exist answers "not found" instead of "no value"
+- Energy history: a clock that was a month ahead no longer leaves a month stored twice, and days it stored ahead are dropped when it is corrected. A clock set back by more than two months stores no days until it is right, and keeps the stored ones
+- Changing an analog output's type releases its pin
+- Alert texts are sent as built: MQTT alert messages are no longer dropped and alert emails no longer lose their spaces
+- Custom entities: writing a UINT32 value sent 3 of its 4 bytes, so the device stored it shifted (5 became 1280). A raw hex value dropped bytes written as single digits (`1 2 3`) and sent `00` for text that isn't hex; it is now refused. Raw entities are now polled reliably. A raw value longer than the entity is refused, it overwrote the values next to it, and a raw entity's length is kept to 1-255 bytes, as a larger one stopped the gateway at every boot
+- A settings save on a full filesystem could leave a half-written file, and the next boot then used the factory settings, including the admin password. Settings files are now written to a copy first
+- Spot Price no longer fetches prices over and over in the hour before the uptime counter wraps, every 49.7 days
+- A console `call` without a value on a vacation, holiday, heat pump input or custom entity that had no value yet restarted the gateway
+- Holiday and vacation dates must be `dd.mm.yyyy-dd.mm.yyyy`: a typo such as a letter in the year was accepted and wrote a wrong date to the thermostat
+- Dates for the boiler maintenance and for the thermostat and controller clock must be all digits with a year from 2000: a typo such as `01.05.1999` or a letter in the year was accepted and stored a date decades away
+- With its own thermostat time zone, setting or checking the thermostat clock briefly switched the time zone of the whole gateway, so a schedule or the energy history running at that moment could use the wrong hour. The thermostat's time is now worked out without changing the gateway's zone
+- Spot Price checks the certificate of api.energy-charts.info, so another server on the network path can no longer feed it prices. Webhooks and URLs in custom values still don't check certificates, as they may point to a server with a self-signed one
+- A saved Command now runs within the limits of whoever starts it: over MQTT set to "values only" it can't run system commands, a factory reset never comes from MQTT, and a Web UI session still has to enter its password again first
+- Shower alert: if turning the hot water back on after a cold shot fails, e.g. while the boiler is off the bus, it is tried again every 10 seconds instead of leaving the hot water off
 
 ## Changed
 

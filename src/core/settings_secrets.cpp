@@ -19,6 +19,8 @@
 #include "settings_secrets.h"
 #include "emsesp.h"
 
+#include <functional>
+
 namespace emsesp {
 
 struct SecretField {
@@ -51,6 +53,58 @@ static constexpr SecretListField SECRET_LIST_FIELDS[] = {
     {"Modules", "modules", "key", "license"},
 };
 
+// lists whose string fields may hold {"url":...} lookups with request headers
+struct UrlList {
+    const char * section;
+    const char * list;
+    const char * fields[3];
+    const char * steps; // the fields are in this list of each entry, matched by position
+};
+
+static constexpr UrlList URL_LISTS[] = {
+    {"Commands", "commands", {"cmd", "value", nullptr}, nullptr},
+    {"Schedule", "schedule", {"time", nullptr, nullptr}, nullptr}, // its commands moved to Commands
+    {"Profiles", "profiles", {"cmd", "value", nullptr}, "steps"},
+};
+
+// the header key, in any letter case, as compute() accepts
+static std::string header_key(JsonObject block) {
+    for (JsonPair p : block) {
+        if (!strcasecmp(p.key().c_str(), "header")) {
+            return p.key().c_str();
+        }
+    }
+    return {};
+}
+
+// calls fn with each top-level {...} JSON object in text and its position, rewriting it when fn returns true
+static bool each_url_block(std::string & text, const std::function<bool(JsonObject, size_t)> & fn) {
+    bool   changed = false;
+    size_t index   = 0;
+    size_t f       = text.find('{');
+    while (f != std::string::npos) {
+        size_t e     = f + 1;
+        int    depth = 1;
+        for (; e < text.size() && depth; e++) {
+            depth += text[e] == '{' ? 1 : text[e] == '}' ? -1 : 0;
+        }
+        if (depth) {
+            break;
+        }
+        JsonDocument doc;
+        if (!deserializeJson(doc, text.substr(f, e - f)) && doc.is<JsonObject>() && fn(doc.as<JsonObject>(), index)) {
+            std::string s;
+            serializeJson(doc, s);
+            text.replace(f, e - f, s);
+            e       = f + s.size();
+            changed = true;
+        }
+        index++;
+        f = text.find('{', e);
+    }
+    return changed;
+}
+
 void SettingsSecrets::redact(const char * section, JsonObject settings) {
     for (const auto & s : SECRET_FIELDS) {
         if (!strcmp(section, s.section)) {
@@ -63,6 +117,37 @@ void SettingsSecrets::redact(const char * section, JsonObject settings) {
             JsonArray list = settings[s.list];
             for (JsonObject entry : list) {
                 entry.remove(s.field);
+            }
+        }
+    }
+
+    // URL lookups keep their request headers, often an Authorization token, inside these strings
+    for (const auto & l : URL_LISTS) {
+        if (strcmp(section, l.section)) {
+            continue;
+        }
+        auto redact_row = [&l](JsonObject row) {
+            for (const char * field : l.fields) {
+                if (!field) {
+                    continue;
+                }
+                std::string text = row[field] | "";
+                if (each_url_block(text, [](JsonObject block, size_t) {
+                        const std::string key = header_key(block);
+                        block.remove(key);
+                        return !key.empty();
+                    })) {
+                    row[field] = text;
+                }
+            }
+        };
+        for (JsonObject entry : settings[l.list].as<JsonArray>()) {
+            if (!l.steps) {
+                redact_row(entry);
+                continue;
+            }
+            for (JsonObject step : entry[l.steps].as<JsonArray>()) {
+                redact_row(step);
             }
         }
     }
@@ -99,6 +184,72 @@ void SettingsSecrets::merge(const char * section, JsonObject restored, JsonObjec
                 // an empty password never authenticates, an admin has to set one
                 entry[s.field] = "";
                 EMSESP::logger().warning("Restore: no %s for '%s' in the backup, set it after restarting", s.field, id);
+            }
+        }
+    }
+
+    // put back the headers of URL lookups, matched by the entry name, the position of the lookup in the string and its URL,
+    // so a token is never sent to another server
+    struct Header {
+        std::string url, key, value;
+    };
+    for (const auto & l : URL_LISTS) {
+        if (strcmp(section, l.section)) {
+            continue;
+        }
+        auto merge_row = [&l](JsonObject entry, JsonObjectConst existing) {
+            for (const char * field : l.fields) {
+                if (!field) {
+                    continue;
+                }
+                std::vector<Header> headers;
+                std::string         current_text = existing[field] | "";
+                each_url_block(current_text, [&](JsonObject block, size_t) {
+                    Header h{block["url"] | "", header_key(block), {}};
+                    if (!h.key.empty()) {
+                        serializeJson(block[h.key], h.value);
+                    }
+                    headers.push_back(h);
+                    return false;
+                });
+
+                std::string text = entry[field] | "";
+                if (each_url_block(text, [&](JsonObject block, size_t i) {
+                        if (i >= headers.size() || headers[i].key.empty() || !header_key(block).empty()
+                            || headers[i].url != (block["url"] | "")) {
+                            return false;
+                        }
+                        JsonDocument header;
+                        deserializeJson(header, headers[i].value);
+                        block[headers[i].key] = header;
+                        return true;
+                    })) {
+                    entry[field] = text;
+                }
+            }
+        };
+        for (JsonObject entry : restored[l.list].as<JsonArray>()) {
+            const char * name = entry["name"] | "";
+            if (!*name) {
+                continue;
+            }
+            for (JsonObjectConst existing : current[l.list].as<JsonArrayConst>()) {
+                if (strcmp(name, existing["name"] | "")) {
+                    continue;
+                }
+                if (!l.steps) {
+                    merge_row(entry, existing);
+                    break;
+                }
+                JsonArrayConst existing_steps = existing[l.steps];
+                size_t         i              = 0;
+                for (JsonObject step : entry[l.steps].as<JsonArray>()) {
+                    if (i >= existing_steps.size()) {
+                        break;
+                    }
+                    merge_row(step, existing_steps[i++]);
+                }
+                break;
             }
         }
     }

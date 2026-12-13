@@ -34,7 +34,7 @@ void WebProfileService::begin() {
     EMSESP::logger().info("Starting Profiles service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(profiles));
-    Mqtt::subscribe(EMSdevice::DeviceType::PROFILE, topic, nullptr);
+    Mqtt::subscribe(EMSdevice::DeviceType::PROFILE, topic);
 
 #if defined(EMSESP_TEST)
     load_test_data();

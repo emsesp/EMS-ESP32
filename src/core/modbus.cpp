@@ -177,6 +177,7 @@ std::string make_hex_string(TInputIter first, TInputIter last) {
  * @return
  */
 ModbusMessage Modbus::handleSystemRead(const ModbusMessage & request) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     ModbusMessage response;
 
     uint16_t start_address = 0;
@@ -206,7 +207,7 @@ ModbusMessage Modbus::handleSystemRead(const ModbusMessage & request) {
         default:
             response.setError(request.getServerID(), request.getFunctionCode(), ILLEGAL_DATA_ADDRESS);
         }
-    } else if (start_address < 1000 + EMSESP::emsdevices.size()) {
+    } else if (start_address < 1000 + EMSESP::emsdevices.size() && EMSESP::emsdevices[start_address - 1000]) {
         const auto & dev = EMSESP::emsdevices[start_address - 1000];
         response.add(request.getServerID());
         response.add(request.getFunctionCode());
@@ -221,6 +222,7 @@ ModbusMessage Modbus::handleSystemRead(const ModbusMessage & request) {
 }
 
 ModbusMessage Modbus::handleRead(const ModbusMessage & request) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     ModbusMessage response;
 
     uint8_t  device_type   = request.getServerID(); // the server ID is the same as the device type
@@ -271,7 +273,7 @@ ModbusMessage Modbus::handleRead(const ModbusMessage & request) {
     auto buf        = std::vector<uint16_t>(num_words);
     int  error_code = -1;
     for (const auto & emsdevice : EMSESP::emsdevices) {
-        if (emsdevice->device_type() == device_type) {
+        if (emsdevice && emsdevice->device_type() == device_type) {
             error_code = emsdevice->get_modbus_value(tag, modbusInfo->short_name, buf);
             if (!error_code) {
                 break;
@@ -298,6 +300,7 @@ ModbusMessage Modbus::handleRead(const ModbusMessage & request) {
 }
 
 ModbusMessage Modbus::handleWrite(const ModbusMessage & request) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     ModbusMessage response;
 
     uint8_t              device_type   = request.getServerID(); // the server ID is the same as the device type
@@ -371,7 +374,7 @@ ModbusMessage Modbus::handleWrite(const ModbusMessage & request) {
     JsonObject   input      = input_doc.to<JsonObject>();
     int          error_code = -1;
     for (const auto & emsdevice : EMSESP::emsdevices) {
-        if (emsdevice->device_type() == device_type) {
+        if (emsdevice && emsdevice->device_type() == device_type) {
             error_code = emsdevice->modbus_value_to_json(tag, modbusInfo->short_name, data, input);
             if (!error_code) {
                 break;

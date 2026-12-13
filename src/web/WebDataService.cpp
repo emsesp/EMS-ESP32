@@ -59,6 +59,7 @@ WebDataService::WebDataService(AsyncWebServer * server, SecurityManager * securi
 // this is used in the Devices page and contains all EMS device information
 // /coreData endpoint
 void WebDataService::core_data(AsyncWebServerRequest * request) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     auto *     response = new PsramAsyncJsonResponse(false);
     JsonObject root     = response->getRoot();
 
@@ -102,6 +103,7 @@ void WebDataService::core_data(AsyncWebServerRequest * request) {
 // sensor data - sends back to web
 // /sensorData endpoint
 void WebDataService::sensor_data(AsyncWebServerRequest * request) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the sensor lists change in the main loop
     auto *     response = new PsramAsyncJsonResponse(false);
     JsonObject root     = response->getRoot();
 
@@ -142,7 +144,7 @@ void WebDataService::sensor_data(AsyncWebServerRequest * request) {
             obj["g"]       = sensor.gpio();
             obj["n"]       = sensor.name();
             obj["u"]       = sensor.uom();
-            obj["o"]       = sensor.offset();
+            obj["o"]       = sensor.start(); // the value set in the edit dialog, a counter's offset is its running count
             obj["f"]       = sensor.factor();
             obj["t"]       = sensor.type();
             obj["s"]       = sensor.is_system();
@@ -177,16 +179,18 @@ void WebDataService::device_data(AsyncWebServerRequest * request) {
     if (request->hasParam(F_(id))) {
         id = Helpers::atoint(request->getParam(F_(id))->value().c_str()); // get id from url
 
+        // wait max 2.5 sec for updated data (post_send_delay is 2 sec), without the lock as the main loop needs it to process the reply
+        for (uint16_t i = 0; i < (TxService::POST_SEND_DELAY + 500) && EMSESP::wait_validate(); i++) {
+            delay(1);
+        }
+        EMSESP::wait_validate(0); // reset in case of timeout
+
+        std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+
         auto * response = new PsramAsyncMessagePackResponse();
 
         for (const auto & emsdevice : EMSESP::emsdevices) {
             if (emsdevice->unique_id() == id) {
-                // wait max 2.5 sec for updated data (post_send_delay is 2 sec)
-                for (uint16_t i = 0; i < (TxService::POST_SEND_DELAY + 500) && EMSESP::wait_validate(); i++) {
-                    delay(1);
-                }
-
-                EMSESP::wait_validate(0); // reset in case of timeout
 #ifndef EMSESP_STANDALONE
                 JsonObject output = response->getRoot();
                 emsdevice->generate_values_web(output);
@@ -257,15 +261,17 @@ void WebDataService::write_device_value(AsyncWebServerRequest * request, JsonVar
         case EMSdevice::DeviceTypeUniqueID::ANALOGSENSOR_UID:
             device_type = EMSdevice::DeviceType::ANALOGSENSOR;
             break;
-        default:
+        default: {
+            // only the lookup, Command::call locks for EMS devices itself and a command like sendmail can take seconds
+            std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
             for (const auto & emsdevice : EMSESP::emsdevices) {
                 if (emsdevice->unique_id() == unique_id) {
                     device_type = emsdevice->device_type();
                     break;
                 }
             }
-
             break;
+        }
         }
 
         if (device_type == EMSdevice::DeviceType::UNKNOWN) {
@@ -329,7 +335,8 @@ void WebDataService::write_device_value(AsyncWebServerRequest * request, JsonVar
 // takes a temperaturesensor name and optional offset from the WebUI and update the customization settings
 // via the temperaturesensor service
 void WebDataService::write_temperature_sensor(AsyncWebServerRequest * request, JsonVariant json) {
-    bool ok = false;
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+    bool                                  ok = false;
     if (json.is<JsonObject>()) {
         JsonObject sensor = json;
 
@@ -354,7 +361,8 @@ void WebDataService::write_temperature_sensor(AsyncWebServerRequest * request, J
 
 // update the analog record, or create a new one
 void WebDataService::write_analog_sensor(AsyncWebServerRequest * request, JsonVariant json) {
-    bool ok = false;
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+    bool                                  ok = false;
     if (json.is<JsonObject>()) {
         JsonObject analog = json;
 
@@ -376,6 +384,7 @@ void WebDataService::write_analog_sensor(AsyncWebServerRequest * request, JsonVa
 // this is used in the dashboard and contains all ems device information
 // /dashboardData endpoint
 void WebDataService::dashboard_data(AsyncWebServerRequest * request) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     auto * response = new AsyncMessagePackResponse();
 
 #if defined(EMSESP_STANDALONE)

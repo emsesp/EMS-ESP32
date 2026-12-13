@@ -21,6 +21,27 @@
 
 namespace emsesp {
 
+// NVS keys are limited to 15 characters and share the namespace with other values, so key on the GPIO, not the name
+static std::string nvs_key(const uint8_t gpio) {
+    char key[8];
+    snprintf(key, sizeof(key), "as%02d", gpio);
+    return key;
+}
+
+// values saved by older versions were keyed on the sensor name
+static void nvs_migrate(const char * name, const uint8_t gpio, const bool is_char) {
+    const auto key = nvs_key(gpio);
+    if (strlen(name) > 15 || !EMSESP::nvs_.isKey(name) || EMSESP::nvs_.isKey(key.c_str())) {
+        return;
+    }
+    if (is_char) {
+        EMSESP::nvs_.putChar(key.c_str(), EMSESP::nvs_.getChar(name));
+    } else {
+        EMSESP::nvs_.putDouble(key.c_str(), EMSESP::nvs_.getDouble(name, 0));
+    }
+    EMSESP::nvs_.remove(name);
+}
+
 uuid::log::Logger    AnalogSensor::logger_{F_(analogsensor), uuid::log::Facility::DAEMON};
 std::vector<uint8_t> AnalogSensor::exclude_types_;
 
@@ -58,6 +79,7 @@ void IRAM_ATTR AnalogSensor::freqIrq2() {
 
     portEXIT_CRITICAL_ISR(&mux);
 }
+
 #endif
 
 void AnalogSensor::start(const bool factory_settings) {
@@ -115,7 +137,7 @@ void AnalogSensor::start(const bool factory_settings) {
 
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(analogsensor));
-    Mqtt::subscribe(EMSdevice::DeviceType::ANALOGSENSOR, topic, nullptr); // use empty function callback
+    Mqtt::subscribe(EMSdevice::DeviceType::ANALOGSENSOR, topic);
 }
 
 void AnalogSensor::ha_reset() {
@@ -126,7 +148,18 @@ void AnalogSensor::ha_reset() {
 }
 
 // load settings from the customization file, sorts them and initializes the GPIOs
+// a deleted or disabled output must stop driving its pin
+void AnalogSensor::release_output(const Sensor & sensor) {
+#ifndef EMSESP_STANDALONE
+    if ((sensor.type() >= AnalogType::DIGITAL_OUT && sensor.type() <= AnalogType::PWM_2) || sensor.type() == AnalogType::PULSE) {
+        pinMode(sensor.gpio(), INPUT);
+    }
+#endif
+}
+
 void AnalogSensor::reload(bool get_nvs) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the web task reads sensors_
+    store_counters(); // counters are set back to their saved value below, which is only written hourly
     exclude_types_.clear();
     EMSESP::webSettingsService.read([&](WebSettings & settings) { analog_enabled_ = settings.analog_enabled; });
 
@@ -140,10 +173,16 @@ void AnalogSensor::reload(bool get_nvs) {
             || (sensor.type() >= AnalogType::FREQ_0 && sensor.type() <= AnalogType::FREQ_2)) {
             detachInterrupt(sensor.gpio());
         }
+        if (sensor.type() == AnalogType::RGB) {
+            rgb_led::end(sensor.gpio()); // the pin may get another type, and RGB again needs a fresh channel
+        }
 #endif
     }
 
     if (!analog_enabled_) {
+        for (const auto & sensor : sensors_) {
+            release_output(sensor);
+        }
         sensors_.clear();
         return;
     }
@@ -158,21 +197,29 @@ void AnalogSensor::reload(bool get_nvs) {
             bool found = false;
             for (const auto & sensor : settings.analogCustomizations) { // search customlist
                 if (sensor_.gpio() == sensor.gpio) {
-                    // for output sensors set value to new start-value
-                    if (((sensor.type >= AnalogType::DIGITAL_OUT && sensor.type <= AnalogType::PWM_2) || sensor.type >= AnalogType::RGB)
-                        && (sensor_.type() != sensor.type || sensor_.offset() != sensor.offset || sensor_.factor() != sensor.factor)) {
+                    // only an edit of this sensor sets the start value, a value set by command stays
+                    const bool changed = sensor_.type() != sensor.type || sensor_.start() != sensor.offset || sensor_.factor() != sensor.factor;
+                    if (((sensor.type >= AnalogType::DIGITAL_OUT && sensor.type <= AnalogType::PWM_2) || sensor.type >= AnalogType::RGB) && changed) {
+                        sensor_.set_value(sensor.type == AnalogType::PULSE ? 0 : sensor.offset); // a pulse's offset is its polarity, editing must not fire it
+                    }
+
+                    auto is_counter = [](int8_t t) { return t == AnalogType::COUNTER || (t >= AnalogType::CNT_0 && t <= AnalogType::CNT_2); };
+                    if (is_counter(sensor.type)
+                        && (!is_counter(sensor_.type())
+                            || (sensor_.start() != sensor.offset && sensor.offset != EMSESP::nvs_.getDouble(nvs_key(sensor.gpio).c_str(), 0)))) {
+                        EMSESP::nvs_.putDouble(nvs_key(sensor.gpio).c_str(), sensor.offset);
                         sensor_.set_value(sensor.offset);
                     }
 
-                    if ((sensor.type == AnalogType::COUNTER || (sensor.type >= AnalogType::CNT_0 && sensor.type <= AnalogType::CNT_2))
-                        && sensor_.offset() != sensor.offset && sensor.offset != EMSESP::nvs_.getDouble(sensor.name, 0)) {
-                        EMSESP::nvs_.putDouble(sensor.name, sensor.offset);
-                        sensor_.set_value(sensor.offset);
+                    if (sensor_.type() != sensor.type) {
+                        release_output(sensor_); // a type without output (e.g. disabled) would leave the pin driven
                     }
-
                     sensor_.set_name(sensor.name);
                     sensor_.set_type(sensor.type);
-                    sensor_.set_offset(sensor.offset);
+                    if (changed) {
+                        sensor_.set_offset(sensor.offset);
+                    }
+                    sensor_.set_start(sensor.offset);
                     sensor_.set_factor(sensor.factor);
                     sensor_.set_uom(sensor.uom);
                     sensor_.ha_registered = false;
@@ -181,6 +228,11 @@ void AnalogSensor::reload(bool get_nvs) {
             }
 
             if (!found) {
+                const auto key = nvs_key(sensor_.gpio()); // deleted, its saved value must not come back for a new sensor
+                if (EMSESP::nvs_.isKey(key.c_str())) {
+                    EMSESP::nvs_.remove(key.c_str());
+                }
+                release_output(sensor_);
                 it = sensors_.erase(it);
             } else {
                 ++it;
@@ -234,6 +286,12 @@ void AnalogSensor::reload(bool get_nvs) {
     // activate each sensor
     for (auto & sensor : sensors_) {
         sensor.ha_registered = false; // force HA configs to be re-created
+        if (sensor.type() == AnalogType::COUNTER || (sensor.type() >= AnalogType::CNT_0 && sensor.type() <= AnalogType::CNT_2)
+            || sensor.type() == AnalogType::DIGITAL_OUT) {
+            if (get_nvs) {
+                nvs_migrate(sensor.name(), sensor.gpio(), sensor.type() == AnalogType::DIGITAL_OUT); // once, at boot
+            }
+        }
         if ((sensor.type() >= AnalogType::FREQ_0 && sensor.type() <= AnalogType::FREQ_2)) {
             exclude_types_.push_back(sensor.type());
             exclude_types_.push_back(sensor.type() + 3);
@@ -274,10 +332,11 @@ void AnalogSensor::reload(bool get_nvs) {
             sensor.set_uom(DeviceValueUOM::DEGREES);
         } else if (sensor.type() == AnalogType::COUNTER) {
             LOG_DEBUG("I/O Counter on GPIO %02d", sensor.gpio());
-            sensor.polltime_ = 0;
-            sensor.poll_     = digitalRead(sensor.gpio());
-            if (double_t val = EMSESP::nvs_.getDouble(sensor.name(), 0)) {
-                sensor.set_value(val);
+            sensor.polltime_     = 0;
+            sensor.poll_         = digitalRead(sensor.gpio());
+            sensor.last_reading_ = sensor.poll_; // the reading of a previous type isn't an edge
+            if (EMSESP::nvs_.isKey(nvs_key(sensor.gpio()).c_str())) { // a saved 0 is a value too
+                sensor.set_value(EMSESP::nvs_.getDouble(nvs_key(sensor.gpio()).c_str(), 0));
             }
 
             publish_sensor(sensor);
@@ -286,6 +345,7 @@ void AnalogSensor::reload(bool get_nvs) {
             sensor.polltime_      = uuid::get_uptime();
             sensor.last_polltime_ = uuid::get_uptime();
             sensor.poll_          = digitalRead(sensor.gpio());
+            sensor.last_reading_  = sensor.poll_;
             sensor.set_offset(0);
             sensor.set_value(0);
             publish_sensor(sensor);
@@ -304,8 +364,8 @@ void AnalogSensor::reload(bool get_nvs) {
         } else if (sensor.type() >= AnalogType::CNT_0 && sensor.type() <= AnalogType::CNT_2) {
             auto index = sensor.type() - AnalogType::CNT_0;
             LOG_DEBUG("Counter %d on GPIO %02d", index, sensor.gpio());
-            if (double_t val = EMSESP::nvs_.getDouble(sensor.name(), 0)) {
-                sensor.set_value(val);
+            if (EMSESP::nvs_.isKey(nvs_key(sensor.gpio()).c_str())) { // a saved 0 is a value too
+                sensor.set_value(EMSESP::nvs_.getDouble(nvs_key(sensor.gpio()).c_str(), 0));
             }
 
             publish_sensor(sensor);
@@ -316,8 +376,9 @@ void AnalogSensor::reload(bool get_nvs) {
             LOG_DEBUG("Digital Read on GPIO %02d", sensor.gpio());
             sensor.set_value(sensor.factor() == 0 ? !digitalRead(sensor.gpio()) : digitalRead(sensor.gpio())); // initial value
             sensor.set_uom(0);                                                                                 // no uom, just for safe measures
-            sensor.polltime_ = 0;
-            sensor.poll_     = digitalRead(sensor.gpio());
+            sensor.polltime_     = 0;
+            sensor.poll_         = digitalRead(sensor.gpio());
+            sensor.last_reading_ = sensor.poll_;
             publish_sensor(sensor);
         } else if (sensor.type() == AnalogType::RGB) {
             sensor.set_uom(0); // no uom
@@ -356,10 +417,11 @@ void AnalogSensor::reload(bool get_nvs) {
 #endif
             {
                 if (sensor.uom() == 0) { // set state from NVS
-                    if (!get_nvs || EMSESP::nvs_.getChar(sensor.name(), -1) == -1) {
-                        EMSESP::nvs_.putChar(sensor.name(), (int8_t)sensor.offset());
+                    const auto key = nvs_key(sensor.gpio());
+                    if (!get_nvs || EMSESP::nvs_.getChar(key.c_str(), -1) == -1) {
+                        EMSESP::nvs_.putChar(key.c_str(), (int8_t)sensor.offset());
                     } else {
-                        sensor.set_offset(EMSESP::nvs_.getChar(sensor.name()));
+                        sensor.set_offset(EMSESP::nvs_.getChar(key.c_str()));
                     }
                 } else if (sensor.uom() > 1) {
                     sensor.set_uom(2);
@@ -374,8 +436,12 @@ void AnalogSensor::reload(bool get_nvs) {
         } else if (sensor.type() == AnalogType::PULSE) {
             LOG_DEBUG("Pulse on GPIO %02d", sensor.gpio());
             pinMode(sensor.gpio(), OUTPUT);
-            digitalWrite(sensor.gpio(), (sensor.offset() == 1) ^ (sensor.value() == 1));
-            sensor.polltime_ = sensor.value() != 0 ? uuid::get_uptime() + (sensor.factor() * 1000) : 0;
+            digitalWrite(sensor.gpio(), (sensor.offset() != 0) ^ (sensor.value() != 0)); // as command_setvalue()
+            if (!sensor.value()) {
+                sensor.polltime_ = 0;
+            } else if (!sensor.polltime_) {
+                sensor.polltime_ = uuid::get_uptime(); // pulse start, a running pulse keeps its start when another sensor is edited
+            }
         } else if (sensor.type() >= AnalogType::PWM_0 && sensor.type() <= AnalogType::PWM_2) {
             LOG_DEBUG("PWM output on GPIO %02d", sensor.gpio());
             ledcAttach(sensor.gpio(), sensor.factor(), 13);
@@ -497,7 +563,9 @@ void AnalogSensor::measure() {
                         sensor.set_value(old_value + sensor.factor());
                         // EMSESP::nvs_.putDouble(sensor.name(), sensor.value());
                     } else if (sensor.type() == AnalogType::RATE) { // default uom: Hz (1/sec) with factor 1
-                        sensor.set_value(sensor.factor() * 1000 / (sensor.polltime_ - sensor.last_polltime_));
+                        if (sensor.polltime_ != sensor.last_polltime_) {
+                            sensor.set_value(sensor.factor() * 1000 / (sensor.polltime_ - sensor.last_polltime_));
+                        }
                     } else if (sensor.type() == AnalogType::TIMER) { // default seconds with factor 1
                         sensor.set_value(sensor.factor() * (sensor.polltime_ - sensor.last_polltime_) / 1000);
                     }
@@ -507,7 +575,8 @@ void AnalogSensor::measure() {
             }
         }
 
-        if (sensor.type() == AnalogType::PULSE && sensor.value() && sensor.polltime_ && sensor.polltime_ < uuid::get_uptime()) {
+        if (sensor.type() == AnalogType::PULSE && sensor.value() && sensor.polltime_
+            && uuid::get_uptime() - sensor.polltime_ >= sensor.factor() * 1000) { // elapsed time survives the uptime wrap
             sensor.set_value(0);
             digitalWrite(sensor.gpio(), sensor.offset());
             sensor.polltime_ = 0;
@@ -535,14 +604,19 @@ void AnalogSensor::measure() {
 void AnalogSensor::store_counters() {
     for (auto & sensor : sensors_) {
         if (sensor.type() == AnalogType::COUNTER || (sensor.type() >= AnalogType::CNT_0 && sensor.type() <= AnalogType::CNT_2)) {
-            if (sensor.value() != EMSESP::nvs_.getDouble(sensor.name())) {
-                EMSESP::nvs_.putDouble(sensor.name(), sensor.value());
+            const auto key = nvs_key(sensor.gpio());
+            if (sensor.value() != EMSESP::nvs_.getDouble(key.c_str())) {
+                EMSESP::nvs_.putDouble(key.c_str(), sensor.value());
             }
         }
     }
 }
 
 void AnalogSensor::loop() {
+    if (reload_pending_.exchange(false)) {
+        reload();
+    }
+
     if (!analog_enabled_) {
         return;
     }
@@ -554,8 +628,11 @@ void AnalogSensor::loop() {
 // a type value of -1 is used to delete the sensor
 // the gpio is the key
 bool AnalogSensor::update(uint8_t gpio, const char * org_name, double offset, double factor, uint8_t uom, int8_t type, bool deleted, bool is_system) {
+    if (!deleted && (type < 0 || type > AnalogType::CNT_2)) {
+        return false; // type indexes list_sensortype
+    }
     char name[20];
-    if (org_name[0] == '\0') {
+    if (org_name[0] == '\0' && !deleted) {
         snprintf(name, sizeof(name), "%s_%02d", FL_(list_sensortype)[type], gpio);
     } else {
         strlcpy(name, org_name, sizeof(name));
@@ -565,24 +642,17 @@ bool AnalogSensor::update(uint8_t gpio, const char * org_name, double offset, do
     bool found_sensor = false;
     EMSESP::webCustomizationService.update([&](WebCustomization & settings) {
         for (auto & AnalogCustomization : settings.analogCustomizations) {
-            Command::erase_command(EMSdevice::DeviceType::ANALOGSENSOR, AnalogCustomization.name);
             if (AnalogCustomization.gpio == gpio) {
+                // only this sensor's old name, the others keep their commands if the update is refused
+                Command::erase_command(EMSdevice::DeviceType::ANALOGSENSOR, AnalogCustomization.name);
                 found_sensor = true; // found the record
                 // see if it's marked for deletion
                 if (deleted) {
                     LOG_DEBUG("Removing analog sensor GPIO %02d", gpio);
-                    EMSESP::system_.remove_gpio(gpio); // remove from used list only
-                    if (EMSESP::nvs_.isKey(AnalogCustomization.name)) {
-                        EMSESP::nvs_.remove(AnalogCustomization.name);
-                    }
-
+                    EMSESP::system_.remove_gpio(gpio); // remove from used list only, reload() removes the saved value
                     settings.analogCustomizations.remove(AnalogCustomization);
                 } else {
                     // update existing record
-                    if (!strcmp(name, AnalogCustomization.name) && EMSESP::nvs_.isKey(AnalogCustomization.name)) {
-                        EMSESP::nvs_.remove(AnalogCustomization.name);
-                    }
-
                     strlcpy(AnalogCustomization.name, name, sizeof(AnalogCustomization.name));
                     AnalogCustomization.offset    = offset;
                     AnalogCustomization.factor    = factor;
@@ -604,6 +674,11 @@ bool AnalogSensor::update(uint8_t gpio, const char * org_name, double offset, do
         remove_ha_topic(type, gpio); // the GPIO
     }
 
+    // deleting a sensor that isn't there, e.g. from a second browser tab
+    if (deleted && !found_sensor) {
+        return false;
+    }
+
     // we didn't find it, it's new, so create and store it in the customization list
     if (!found_sensor) {
         found_sensor = true;
@@ -616,21 +691,20 @@ bool AnalogSensor::update(uint8_t gpio, const char * org_name, double offset, do
             newSensor.uom       = uom;
             newSensor.type      = type;
             newSensor.is_system = is_system;
-            settings.analogCustomizations.push_back(newSensor);
-            // check the gpio again and add to used list
-            if (EMSESP::system_.add_gpio(gpio, name)) {
-                LOG_DEBUG("Adding customization for analog sensor GPIO %02d", gpio);
-                return StateUpdateResult::CHANGED; // persist the change
-            } else {
+            // check the gpio again and add to used list, a refused one must not stay in the list
+            if (!EMSESP::system_.add_gpio(gpio, name)) {
                 found_sensor = false;
-                return StateUpdateResult::ERROR; // if we can't add the GPIO, return an error
+                return StateUpdateResult::ERROR;
             }
+            settings.analogCustomizations.push_back(newSensor);
+            LOG_DEBUG("Adding customization for analog sensor GPIO %02d", gpio);
+            return StateUpdateResult::CHANGED; // persist the change
         });
     }
 
-    // reloads the sensors in the customizations file into the sensors list
+    // reloads the sensors in the customizations file into the sensors list, from loop() as this runs on the web task
     if (found_sensor) {
-        reload();
+        reload_pending_ = true;
     }
 
     return found_sensor;
@@ -908,9 +982,12 @@ bool AnalogSensor::get_value_info(JsonObject output, const char * cmd, const int
     // this is for a specific sensor, return the value
     const char * attribute_s = Command::get_attribute(cmd);
 
+    // atoint("abc") is 0, so only a number may match a GPIO
+    const bool gpio_cmd = cmd[0] != '\0' && strspn(cmd, "0123456789") == strlen(cmd);
+
     for (const auto & sensor : sensors_) {
         // match custom name or sensor GPIO
-        if (cmd == Helpers::toLower(sensor.name()) || Helpers::atoint(cmd) == sensor.gpio()) {
+        if (cmd == Helpers::toLower(sensor.name()) || (gpio_cmd && Helpers::atoint(cmd) == sensor.gpio())) {
             get_value_json(output, sensor);
             return Command::get_attribute(output, cmd, attribute_s);
         }
@@ -968,7 +1045,7 @@ void AnalogSensor::get_value_json(JsonObject output, const Sensor & sensor) {
     if (sensor.type() == AnalogType::COUNTER || (sensor.type() >= AnalogType::CNT_0 && sensor.type() <= AnalogType::CNT_2)) {
         output["min"]         = 0;
         output["max"]         = 4000000;
-        output["start_value"] = sensor.offset();
+        output["start_value"] = sensor.start(); // as the edit dialog, a counter's offset is its running count
         output["factor"]      = sensor.factor();
         output["uom"]         = EMSdevice::uom_to_string(sensor.uom());
     } else if (sensor.type() == AnalogType::ADC) {
@@ -1002,6 +1079,7 @@ void AnalogSensor::get_value_json(JsonObject output, const Sensor & sensor) {
 AnalogSensor::Sensor::Sensor(const uint8_t gpio, const char * name, const double offset, const double factor, const uint8_t uom, const int8_t type, const bool is_system)
     : gpio_(gpio)
     , offset_(offset)
+    , start_(offset)
     , factor_(factor)
     , uom_(uom)
     , type_(type)
@@ -1012,6 +1090,7 @@ AnalogSensor::Sensor::Sensor(const uint8_t gpio, const char * name, const double
 
 // set the dig_out/counter/DAC/PWM value, id is gpio-no
 bool AnalogSensor::command_setvalue(const char * value, const int8_t gpio) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // called from the web and command tasks, reload() changes sensors_
     float val;
     if (!Helpers::value2float(value, val)) {
         bool b;
@@ -1035,8 +1114,8 @@ bool AnalogSensor::command_setvalue(const char * value, const int8_t gpio) {
                 }
 
                 sensor.set_offset(sensor.value());
-                if (sensor.value() != EMSESP::nvs_.getDouble(sensor.name(), 0)) {
-                    EMSESP::nvs_.putDouble(sensor.name(), sensor.value());
+                if (sensor.value() != EMSESP::nvs_.getDouble(nvs_key(sensor.gpio()).c_str(), 0)) {
+                    EMSESP::nvs_.putDouble(nvs_key(sensor.gpio()).c_str(), sensor.value());
                 }
             } else if (sensor.type() == AnalogType::ADC) {
                 sensor.set_offset(val);
@@ -1050,12 +1129,18 @@ bool AnalogSensor::command_setvalue(const char * value, const int8_t gpio) {
                 rgb_led::write(sensor.gpio(), 2 * r, 2 * g, 2 * b);
                 LOG_DEBUG("RGB set to %d, %d, %d", r, g, b);
             } else if (sensor.type() == AnalogType::PULSE) {
+                if (val < 0 || val > 255) {
+                    return false; // a uint8_t would wrap, 257 turning it on
+                }
                 uint8_t v = val;
                 sensor.set_value(v);
                 pinMode(sensor.gpio(), OUTPUT);
                 digitalWrite(sensor.gpio(), (sensor.offset() != 0) ^ (sensor.value() != 0));
-                sensor.polltime_ = sensor.value() != 0 ? uuid::get_uptime() + (sensor.factor() * 1000) : 0;
+                sensor.polltime_ = sensor.value() != 0 ? uuid::get_uptime() : 0; // pulse start
             } else if (sensor.type() == AnalogType::DIGITAL_OUT) {
+                if (val < 0 || val > 255) {
+                    return false;
+                }
                 uint8_t v = val;
 #if CONFIG_IDF_TARGET_ESP32
                 if ((sensor.gpio() == 25 || sensor.gpio() == 26) && v <= 255) {
@@ -1077,9 +1162,11 @@ bool AnalogSensor::command_setvalue(const char * value, const int8_t gpio) {
                     sensor.set_value(v);
                     pinMode(sensor.gpio(), OUTPUT);
                     digitalWrite(sensor.gpio(), (sensor.offset() == 0) ^ (sensor.factor() > 0));
-                    if (sensor.uom() == 0 && EMSESP::nvs_.getChar(sensor.name()) != (int8_t)sensor.offset()) {
-                        EMSESP::nvs_.putChar(sensor.name(), (int8_t)sensor.offset());
+                    if (sensor.uom() == 0 && EMSESP::nvs_.getChar(nvs_key(sensor.gpio()).c_str()) != (int8_t)sensor.offset()) {
+                        EMSESP::nvs_.putChar(nvs_key(sensor.gpio()).c_str(), (int8_t)sensor.offset());
                     }
+                } else {
+                    return false; // a digital output is only 0 or 1
                 }
             } else if (sensor.type() >= AnalogType::PWM_0 && sensor.type() <= AnalogType::PWM_2) {
                 if (val > 100) {

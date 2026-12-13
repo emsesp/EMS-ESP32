@@ -36,18 +36,18 @@ namespace emsesp {
 
 // Static member definitions
 std::vector<std::unique_ptr<EMSdevice>, AllocatorPSRAM<std::unique_ptr<EMSdevice>>> EMSESP::emsdevices{};
+DevicesMutex EMSESP::devices_mutex_;
 std::vector<EMSESP::Device_record, AllocatorPSRAM<EMSESP::Device_record>>           EMSESP::device_library_;
 
 uuid::log::Logger EMSESP::logger_{F_(emsesp), uuid::log::Facility::KERN};
 uint16_t          EMSESP::watch_id_         = WATCH_ID_NONE;
 uint8_t           EMSESP::watch_            = 0;
 uint16_t          EMSESP::read_id_          = WATCH_ID_NONE;
-bool              EMSESP::read_next_        = false;
+std::atomic<uint8_t> EMSESP::read_next_{0};
 uint16_t          EMSESP::publish_id_       = 0;
 uint16_t          EMSESP::response_id_      = 0;
 bool              EMSESP::tap_water_active_ = false;
 uint8_t           EMSESP::publish_all_idx_  = 0;
-uint8_t           EMSESP::unique_id_count_  = 0;
 bool              EMSESP::trace_raw_        = false;
 uint16_t          EMSESP::wait_validate_    = 0;
 bool              EMSESP::wait_km_          = false;
@@ -116,6 +116,7 @@ Preferences       EMSESP::nvs_;               // NV Storage
 // for a specific EMS device go and request data values
 // or if device_id is 0 it will fetch from all our known and active devices
 void EMSESP::fetch_device_values(const uint8_t device_id) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_); // also called from commands on other tasks
     // Early return if no devices
     if (emsdevices.empty()) {
         return;
@@ -141,6 +142,7 @@ void EMSESP::fetch_device_values(const uint8_t device_id) {
 
 // see if the deviceID exists
 bool EMSESP::valid_device(const uint8_t device_id) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     // Early return if devices list is empty
     if (emsdevices.empty()) {
         return false;
@@ -157,6 +159,7 @@ bool EMSESP::valid_device(const uint8_t device_id) {
 
 // for a specific EMS device type go and request data values
 void EMSESP::fetch_device_values_type(const uint8_t device_type) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     if (emsdevices.empty()) {
         return;
     }
@@ -169,6 +172,7 @@ void EMSESP::fetch_device_values_type(const uint8_t device_type) {
 }
 
 bool EMSESP::cmd_is_readonly(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     if (emsdevices.empty()) {
         return false;
     }
@@ -200,6 +204,7 @@ bool EMSESP::cmd_value_in_range(const uint8_t device_type,
                                 const char *  value,
                                 int16_t &     min,
                                 uint32_t &    max) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     for (const auto & emsdevice : emsdevices) {
         if (emsdevice && (emsdevice->device_type() == device_type) && (!device_id || emsdevice->device_id() == device_id)) {
             return emsdevice->value_in_range(cmd, id, value, min, max);
@@ -210,6 +215,7 @@ bool EMSESP::cmd_value_in_range(const uint8_t device_type,
 }
 
 uint8_t EMSESP::device_id_from_cmd(const uint8_t device_type, const char * cmd, const int8_t id) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     if (emsdevices.empty()) {
         return 0;
     }
@@ -225,6 +231,7 @@ uint8_t EMSESP::device_id_from_cmd(const uint8_t device_type, const char * cmd, 
 
 // remove a single device with all it's entities, commands, and telegrams
 void EMSESP::erase_device(const uint8_t type_id) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     for (auto it = emsdevices.begin(); it < emsdevices.end(); it++) {
         if ((*it)->device_id() == type_id) {
             (*it)->erase_device_values();
@@ -236,6 +243,7 @@ void EMSESP::erase_device(const uint8_t type_id) {
 
 // clears list of recognized devices, entities and telegrams
 void EMSESP::clear_all_devices() {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     for (const auto & emsdevice : emsdevices) {
         emsdevice->erase_device_values();
     }
@@ -264,9 +272,12 @@ void EMSESP::compact_entities_if_stable() {
         return; // still settling
     }
 
-    for (const auto & emsdevice : emsdevices) {
-        if (emsdevice) {
-            emsdevice->compact();
+    {
+        std::lock_guard<DevicesMutex> lock(devices_mutex_);
+        for (const auto & emsdevice : emsdevices) {
+            if (emsdevice) {
+                emsdevice->compact();
+            }
         }
     }
 
@@ -278,6 +289,7 @@ void EMSESP::compact_entities_if_stable() {
 
 // return total number of devices excluding the Controller
 uint8_t EMSESP::count_devices() {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     if (emsdevices.empty()) {
         return 0;
     }
@@ -328,6 +340,7 @@ uint8_t EMSESP::bus_status() {
 
 // show the EMS bus status plus both Rx and Tx queues
 void EMSESP::show_ems(uuid::console::Shell & shell) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     // EMS bus information
     shell.printfln("EMS Bus ID: %02X", EMSbus::ems_bus_id());
     switch (bus_status()) {
@@ -536,6 +549,7 @@ void EMSESP::dump_all_telegrams(uuid::console::Shell & shell) {
 
 // show EMS device values to the shell console
 void EMSESP::show_device_values(uuid::console::Shell & shell) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     if (emsdevices.empty()) {
         shell.printfln("No EMS devices detected.");
         shell.println();
@@ -587,6 +601,7 @@ void EMSESP::show_device_values(uuid::console::Shell & shell) {
 
 // show temperature sensors and Analog sensors
 void EMSESP::show_sensor_values(uuid::console::Shell & shell) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     if (temperaturesensor_.have_sensors()) {
         shell.printfln("Temperature sensors:");
         char    s[10];
@@ -721,6 +736,7 @@ void EMSESP::publish_all_loop() {
 // force HA to re-create all the devices next time they are detected
 // also removes the old HA topics
 void EMSESP::reset_mqtt_ha() {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     if (!Mqtt::ha_enabled()) {
         return;
     }
@@ -744,6 +760,7 @@ void EMSESP::reset_mqtt_ha() {
 // this will also create the HA /config topic for each device value
 // generate_values_json is called to build the device value (dv) object array
 void EMSESP::publish_device_values(uint8_t device_type) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     JsonDocument doc(PSRAM_DOC);
     JsonObject   json         = doc.to<JsonObject>();
     bool         need_publish = false;
@@ -834,7 +851,8 @@ void EMSESP::publish_response(const std::shared_ptr<const Telegram> & telegram) 
     static uint8_t  offset = 0;
     static uint16_t type   = 0;
     // restart on mismatch while collecting telegram
-    if (buffer && (telegram->offset < offset || telegram->type_id != type)) {
+    // the first part again is a new response, a part of the last one may never have arrived
+    if (buffer && (telegram->offset <= offset || telegram->type_id != type)) {
         delete[] buffer;
         buffer = nullptr;
     }
@@ -849,13 +867,17 @@ void EMSESP::publish_response(const std::shared_ptr<const Telegram> & telegram) 
             buffer[i * 3 + 2] = ' ';
         }
 
-        buffer[267] = '\0';
+        buffer[767] = '\0';
     }
 
+    const size_t pos = (telegram->offset - offset) * 3;
+    if (pos >= 768) {
+        return;
+    }
     if (telegram->message_length) {
-        strlcpy(&buffer[(telegram->offset - offset) * 3], Helpers::data_to_hex(telegram->message_data, telegram->message_length).c_str(), 768);
+        strlcpy(&buffer[pos], Helpers::data_to_hex(telegram->message_data, telegram->message_length).c_str(), 768 - pos);
     } else {
-        strlcpy(&buffer[(telegram->offset - offset) * 3], "", 768);
+        buffer[pos] = '\0';
     }
 
     if (response_id_ != 0) {
@@ -883,7 +905,11 @@ void EMSESP::publish_response(const std::shared_ptr<const Telegram> & telegram) 
 
 // builds json with the detail of each value, for a given device type
 // device type can be EMS devices looking for entities, or a sensor/scheduler/custom entity etc looking for values extracted from the info command
-bool EMSESP::get_device_value_info(JsonObject root, const char * cmd, const int8_t id, const uint8_t devicetype) {
+bool EMSESP::get_device_value_info(JsonObject root, const char * cmd_in, const int8_t id, const uint8_t devicetype) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
+    // the lookups below cut the attribute off in place: callers pass flash strings, and Command::call goes on with its name
+    char cmd[COMMAND_MAX_LENGTH];
+    strlcpy(cmd, cmd_in, sizeof(cmd));
     // check first for EMS devices
     bool found_device = false;
 
@@ -1273,6 +1299,7 @@ void EMSESP::process_version(const std::shared_ptr<const Telegram> & telegram) {
 // We also check for common telegram types, like the Version(0x02)
 // returns false if there are none found
 bool EMSESP::process_telegram(const std::shared_ptr<const Telegram> & telegram) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     // any telegram from a device, including reads and empty replies, shows it is alive
     for (const auto & emsdevice : emsdevices) {
         if (emsdevice->is_device_id(telegram->src)) {
@@ -1282,12 +1309,18 @@ bool EMSESP::process_telegram(const std::shared_ptr<const Telegram> & telegram) 
 
     // if watching or reading...
     if ((telegram->type_id == read_id_ || telegram->type_id == response_id_) && (telegram->dest == EMSbus::ems_bus_id())) {
+        // a count, not a flag: when the main loop lags, the next part may already be requested before this one is processed
+        const bool more = read_next_ > 0;
+        if (more) {
+            read_next_--;
+        }
+
         if (telegram->type_id == response_id_) {
             if (!trace_raw_) {
                 LOG_TRACE("%s", pretty_telegram(telegram).c_str());
             }
 
-            if (!read_next_) {
+            if (!more) {
                 response_id_ = 0;
             }
 
@@ -1297,11 +1330,9 @@ bool EMSESP::process_telegram(const std::shared_ptr<const Telegram> & telegram) 
         }
 
         // check if read is finished or gives more parts
-        if (!read_next_) {
+        if (!more) {
             read_id_ = WATCH_ID_NONE;
         }
-
-        read_next_ = false;
     } else if (watch() == WATCH_ON) {
         if ((watch_id_ == WATCH_ID_NONE) || (telegram->type_id == watch_id_)
             || ((watch_id_ < 0x80) && ((telegram->src == watch_id_) || (telegram->dest == watch_id_)))) {
@@ -1320,7 +1351,8 @@ bool EMSESP::process_telegram(const std::shared_ptr<const Telegram> & telegram) 
         return false;
     }
 
-    if (wait_validate_ == telegram->type_id) {
+    // not by the echo of our own write, only by the read that checks it
+    if (wait_validate_ == telegram->type_id && telegram->src != EMSbus::ems_bus_id()) {
         wait_validate_ = 0;
     }
 
@@ -1445,6 +1477,7 @@ void EMSESP::device_active(const uint8_t device_id, const bool active) {
 
 // for each associated EMS device go and get its system information
 void EMSESP::show_devices(uuid::console::Shell & shell) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     if (emsdevices.empty()) {
         shell.printfln("No EMS devices detected");
         shell.println();
@@ -1473,19 +1506,26 @@ void EMSESP::show_devices(uuid::console::Shell & shell) {
                 // print header, with device type translated
                 shell.printfln("%s: %s (%d)", emsdevice->device_type_2_device_name_translated(), emsdevice->to_string().c_str(), emsdevice->count_entities());
                 emsdevice->show_telegram_handlers(shell);
-
-#if defined(EMSESP_DEBUG)
-                emsdevice->show_mqtt_handlers(shell);
-#endif
                 shell.println();
             }
         }
     }
 }
 
+// lowest id not held by a device, as devices can be removed and added again. 93 and up are the sensor and other pages
+uint8_t EMSESP::free_unique_id() {
+    for (uint8_t id = 1; id < EMSdevice::DeviceTypeUniqueID::PRICE_UID; id++) {
+        if (std::none_of(emsdevices.begin(), emsdevices.end(), [id](const auto & d) { return d && d->unique_id() == id; })) {
+            return id;
+        }
+    }
+    return 0;
+}
+
 // add a new or update existing EMS device to our list of active EMS devices
 // if its not in our database, we don't add it
 bool EMSESP::add_device(const uint8_t device_id, const uint8_t product_id, const char * version, const uint8_t brand) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     // don't add ourselves!
     if (device_id == EMSbus::ems_bus_id()) {
         return false;
@@ -1527,8 +1567,7 @@ bool EMSESP::add_device(const uint8_t device_id, const uint8_t product_id, const
                 }
 
                 if (device_id >= EMSdevice::EMS_DEVICE_ID_HS1 && device_id <= EMSdevice::EMS_DEVICE_ID_HS16) {
-                    device_p              = &device;
-                    device_p->device_type = DeviceType::HEATSOURCE;
+                    device_p = &device;
                     break;
                 }
             } else {
@@ -1544,12 +1583,16 @@ bool EMSESP::add_device(const uint8_t device_id, const uint8_t product_id, const
         LOG_NOTICE("Unrecognized EMS device (deviceID 0x%02X, productID %d). Please report on GitHub.", device_id, product_id);
         emsdevices.push_back(
             EMSFactory::add(DeviceType::GENERIC, device_id, product_id, version, "unknown", DeviceFlags::EMS_DEVICE_FLAG_NONE, EMSdevice::Brand::NO_BRAND));
-        return false; // not found
+        emsdevices.back()->unique_id(free_unique_id()); // the web UI addresses devices by this id
+        return false;                                  // not found
     }
 
     auto default_name = device_p->default_name;
     auto device_type  = device_p->device_type;
     auto flags        = device_p->flags;
+    if (device_type == DeviceType::BOILER && device_id >= EMSdevice::EMS_DEVICE_ID_HS1 && device_id <= EMSdevice::EMS_DEVICE_ID_HS16) {
+        device_type = DeviceType::HEATSOURCE;
+    }
 
     // check for integrated modules with same product id, but different function (device_id)
     // and force set the correct device type and hardcoded name
@@ -1669,7 +1712,7 @@ bool EMSESP::add_device(const uint8_t device_id, const uint8_t product_id, const
 
     // assign a unique ID. Note that this is not actual remain unique after a restart as it's dependent on the order that devices are found
     // can't be 0 otherwise web won't work
-    emsdevices.back()->unique_id(++unique_id_count_);
+    emsdevices.back()->unique_id(free_unique_id());
     emsdevices.back()->last_rx(uuid::get_uptime());
 
     // sort devices based on type
@@ -1690,7 +1733,7 @@ bool EMSESP::add_device(const uint8_t device_id, const uint8_t product_id, const
 
     // MQTT subscribe to the device e.g. "ems-esp/boiler/#"
     auto topic = std::string(EMSdevice::device_type_2_device_name(device_type)) + "/#";
-    Mqtt::subscribe(device_type, topic, nullptr);
+    Mqtt::subscribe(device_type, topic);
 
     return true;
 }
@@ -1908,6 +1951,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
                 LOG_ERROR("Last Tx write rejected by host");
                 txservice_.send_poll(); // close the bus
                 txservice_.reset_retry_count();
+                wait_validate(0); // no follow-up read will validate the rejected write
                 tx_successful = true; // no retries
             } else {
                 LOG_TRACE("Last Tx write host reply: 0x%02X", first_value);
@@ -1924,14 +1968,13 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 
                 // if telegram is longer read next part with offset +25 for ems+ or +27 for ems1.0
                 // not for response to raw send commands without read_id set
-                if ((response_id_ == 0 || read_id_ > 0) && (txservice_.read_next_tx(data[3], length) > 0)) {
-                    read_next_ = true;
-                    // close the bus, the next part goes in our next poll so the master can send its broadcasts in between (#3549)
-                    txservice_.send_poll();
-                } else {
-                    read_next_ = false;
-                    txservice_.send_poll(); // close the bus
+                // only parts of the read asked for are counted, the main loop counts down only those
+                const uint16_t next = (response_id_ == 0 || read_id_ > 0) ? txservice_.read_next_tx(data[3], length) : 0;
+                if (next && (next == read_id_ || next == response_id_)) {
+                    read_next_++;
                 }
+                // close the bus, a next part goes in our next poll so the master can send its broadcasts in between (#3549)
+                txservice_.send_poll();
             }
         }
 
@@ -2042,6 +2085,7 @@ void EMSESP::check_device_status() {
     bool force           = device_status_force_;
     device_status_force_ = false;
 
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     for (const auto & emsdevice : emsdevices) {
         emsdevice->publish_status(force);
     }
@@ -2053,6 +2097,7 @@ void EMSESP::remote_timeouts() {
         return;
     }
 
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
     for (const auto & emsdevice : emsdevices) {
         if (emsdevice->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
             static_cast<Thermostat *>(emsdevice.get())->remote_timeout(hc_mask);
@@ -2065,6 +2110,7 @@ void EMSESP::scheduled_fetch_values() {
     static uint8_t  no       = 0;
     static uint32_t interval = EMS_FETCH_FREQUENCY;
     if (no || (uuid::get_uptime() - last_fetch_ > interval)) {
+        std::lock_guard<DevicesMutex> lock(devices_mutex_); // before webCustomEntityService.fetch() takes its own lock
         if (!no) {
             last_fetch_ = uuid::get_uptime();
             no          = 1;
@@ -2146,9 +2192,8 @@ void EMSESP::start() {
 // do a quick scan of the filesystem to see if we a settings file in the /config folder
 // so we know if this is a new factory install or not
 #ifndef EMSESP_STANDALONE
-    File root             = LittleFS.open(EMSESP_SETTINGS_FILE);
-    bool factory_settings = !root;
-    root.close();
+    // a save cut off before its copy was renamed still counts, FSPersistence renames it on load
+    bool factory_settings = !LittleFS.exists(EMSESP_SETTINGS_FILE) && !LittleFS.exists(EMSESP_SETTINGS_FILE ".tmp");
 #else
     bool factory_settings = false;
 #endif
@@ -2178,9 +2223,7 @@ void EMSESP::start() {
 #ifndef EMSESP_STANDALONE
     // apply any uploaded settings before any service loads them from the filesystem
     if (system_.check_restore()) {
-        root             = LittleFS.open(EMSESP_SETTINGS_FILE);
-        factory_settings = !root;
-        root.close();
+        factory_settings = !LittleFS.exists(EMSESP_SETTINGS_FILE);
     }
 #endif
 
@@ -2383,6 +2426,7 @@ void EMSESP::loop() {
     if (EMSESP::system_.systemStatus() != SYSTEM_STATUS::SYSTEM_STATUS_PENDING_UPLOAD
         && EMSESP::system_.systemStatus() != SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING) {
         esp32React.loop();          // MQTT and NTP
+        webSettingsService.loop();  // apply saved application settings
         webStatusService.loop();    // periodic refresh of cached versions.json
         rxservice_.loop();          // process any incoming Rx telegrams
         shower_.loop();             // check for shower on/off

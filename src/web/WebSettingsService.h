@@ -19,6 +19,7 @@
 #ifndef WebSettingsService_h
 #define WebSettingsService_h
 
+#include <atomic>
 #include "../core/default_settings.h"
 
 #define EMSESP_SETTINGS_FILE "/config/emsespSettings.json"
@@ -150,11 +151,12 @@ class WebSettings {
     static bool     has_flags(uint16_t flags);
     static void     reset_flags();
     static uint16_t get_flags();
+    static uint16_t take_flags();
 
   private:
     static void set_board_profile(WebSettings & settings);
 
-    static uint16_t flags_;
+    static std::atomic<uint16_t> flags_;
 };
 
 class WebSettingsService : public StatefulService<WebSettings> {
@@ -162,7 +164,7 @@ class WebSettingsService : public StatefulService<WebSettings> {
     WebSettingsService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager);
 
     void begin();
-    void save();
+    void loop();
 
   private:
     HttpEndpoint<WebSettings>  _httpEndpoint;
@@ -171,6 +173,10 @@ class WebSettingsService : public StatefulService<WebSettings> {
     void board_profile(AsyncWebServerRequest * request);
 
     void onUpdate();
+    void apply(const uint16_t flags);
+
+    std::atomic<bool>     apply_pending_{false};
+    std::atomic<uint16_t> apply_flags_{0};
 };
 
 } // namespace emsesp

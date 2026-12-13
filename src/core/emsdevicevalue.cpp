@@ -470,6 +470,9 @@ std::string DeviceValue::get_fullname() const {
 
 // returns any custom name defined in the entity_id
 std::string DeviceValue::get_name(const std::string & entity) {
+    if (entity.size() < 2) {
+        return {};
+    }
     auto pos = entity.find('|');
     if (pos != std::string::npos) {
         return entity.substr(2, pos - 2);

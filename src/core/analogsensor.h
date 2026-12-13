@@ -25,6 +25,8 @@
 
 #include <uuid/log.h>
 
+#include <atomic>
+
 #include <esp32-psram.h>
 
 namespace emsesp {
@@ -80,6 +82,15 @@ class AnalogSensor {
             return offset_;
         }
 
+        // the offset as set in the customization, offset() of outputs and counters is changed by setvalue
+        double start() const {
+            return start_;
+        }
+
+        void set_start(const double start) {
+            start_ = start;
+        }
+
         void set_uom(const uint8_t uom) {
             uom_ = uom;
         }
@@ -101,7 +112,6 @@ class AnalogSensor {
         uint16_t analog_        = 0; // ADC - average value
         uint32_t sum_           = 0; // ADC - rolling sum
         uint16_t last_reading_  = 0; // IO COUNTER & ADC - last reading
-        uint16_t count_         = 0; // counter raw counts
         uint32_t polltime_      = 0; // digital IO & COUNTER debounce time
         int      poll_          = 0;
         uint32_t last_polltime_ = 0; // for timer
@@ -110,6 +120,7 @@ class AnalogSensor {
         uint8_t gpio_;
         char    name_[20];
         double  offset_;
+        double  start_;
         double  factor_;
         uint8_t uom_;
         double  value_;     // double because of the factor is a double
@@ -188,6 +199,7 @@ class AnalogSensor {
     }
 
   private:
+    static void release_output(const Sensor & sensor);
     static constexpr double   Beta                    = 4260;
     static constexpr double   T0                      = 273.15;
     static constexpr double   T25                     = 298.15;
@@ -199,10 +211,11 @@ class AnalogSensor {
     static constexpr uint32_t FREQ_ZERO_TIMEOUT_US    = 10000000; // report 0 Hz if no edge arrives for this long (in us) - 10 seconds
 
     static uuid::log::Logger logger_;
+
+    std::atomic<bool> reload_pending_{false}; // set from the web task, actioned in loop()
     void                     remove_ha_topic(const int8_t type, const uint8_t id) const;
     bool                     command_setvalue(const char * value, const int8_t gpio);
     void                     measure();
-    void                     addSensorJson(JsonObject output, const Sensor & sensor);
     void                     get_value_json(JsonObject output, const Sensor & sensor);
 
     std::vector<Sensor, AllocatorPSRAM<Sensor>> sensors_; // our list of sensors

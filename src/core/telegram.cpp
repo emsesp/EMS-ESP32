@@ -113,7 +113,7 @@ std::string Telegram::to_string() const {
             length  = 4;
         }
 
-        for (uint8_t i = 0; i < this->message_length; i++) {
+        for (uint8_t i = 0; i < this->message_length && length < sizeof(data); i++) {
             data[length++] = this->message_data[i];
         }
     }
@@ -281,12 +281,18 @@ void RxService::add(uint8_t * data, uint8_t length) {
         message_data   = data + 4;
         message_length = length - 5;
     } else if (data[1] & 0x80) {
-        // EMS 2.0 read request
+        // EMS 2.0 read request: src dst FF offset length typeH typeL CRC
+        if (length < 8) {
+            return;
+        }
         type_id        = (data[5] << 8) + data[6] + 256;
         message_data   = data + 4; // only data is the requested length
         message_length = 1;
     } else {
-        // EMS 2.0 / EMS+
+        // EMS 2.0 / EMS+: src dst FF offset typeH typeL [data] CRC
+        if (length < 7) {
+            return;
+        }
         type_id        = (data[4] << 8) + data[5] + 256;
         message_data   = data + 6;
         message_length = length - 7;
@@ -455,7 +461,8 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
     // fix the READ or WRITE depending on the operation
     uint8_t dest = telegram->dest;
 
-    if (telegram->operation == Telegram::Operation::TX_READ) {
+    // a raw telegram here is a read (raw writes are TX_WRITE), and its retry is a copy without the read bit
+    if (telegram->operation == Telegram::Operation::TX_READ || telegram->operation == Telegram::Operation::TX_RAW) {
         dest |= 0x80; // read has 8th bit set for the destination
     }
 
@@ -469,8 +476,8 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
         telegram_raw[2] = 0xFF; // fixed value indicating an extended message
         telegram_raw[3] = telegram->offset;
 
-        // EMS+ has different format for read and write
-        if (telegram->operation != Telegram::Operation::TX_READ && telegram->operation != Telegram::Operation::TX_RAW) {
+        // EMS+ has different format for read and write, a raw read for another source id is sent as NONE
+        if (!(dest & 0x80)) {
             // WRITE/NONE
             telegram_raw[4] = (telegram->type_id >> 8) - 1; // type, 1st byte, high-byte, subtract 0x100
             telegram_raw[5] = telegram->type_id & 0xFF;     // type, 2nd byte, low-byte
@@ -497,8 +504,8 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
     }
 
     if (copy_data) {
-        if (telegram->message_length > EMS_MAX_TELEGRAM_MESSAGE_LENGTH) {
-            return; // too big
+        if (message_p + telegram->message_length >= EMS_MAX_TELEGRAM_LENGTH) {
+            return; // too big, the CRC must still fit
         }
 
         // add the data to send to to the end of the header
@@ -514,6 +521,7 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
     // if we're in simulation mode, don't send anything, just quit
     if (EMSESP::system_.readonly_mode() && (telegram->operation == Telegram::Operation::TX_WRITE)) {
         LOG_INFO("[readonly] Sending write Tx telegram: %s", Helpers::data_to_hex(telegram_raw, length - 1).c_str());
+        EMSESP::wait_validate(0); // no write, so nothing to validate
         tx_state(Telegram::Operation::NONE);
         return;
     }
@@ -561,6 +569,7 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
             EMSESP::set_read_id(0);
         }
 
+        EMSESP::wait_validate(0);
         tx_state(Telegram::Operation::NONE); // nothing send, tx not in wait state
     }
 }
@@ -617,6 +626,17 @@ void TxService::queue_telegram(std::shared_ptr<Telegram> telegram, const bool re
     tx_telegrams_.swap(rebuilt);
 }
 
+// when the queue is full drop the newest entry at the back, a background read: writes, retries and
+// validations wait at the front and must not be lost
+bool TxService::make_room(uint8_t & dropped_op) {
+    if (tx_telegrams_.size() < MAX_TX_TELEGRAMS) {
+        return false;
+    }
+    dropped_op = tx_telegrams_.back().telegram_->operation;
+    tx_telegrams_.pop_back();
+    return true;
+}
+
 void TxService::add(const uint8_t  operation,
                     const uint8_t  dest,
                     const uint16_t type_id,
@@ -635,12 +655,7 @@ void TxService::add(const uint8_t  operation,
     {
         std::lock_guard<std::mutex> lock(mutex_);
 #ifndef EMSESP_STANDALONE
-        // if the queue is full, make room by removing the last one
-        if (tx_telegrams_.size() >= MAX_TX_TELEGRAMS) {
-            overflow_op = tx_telegrams_.front().telegram_->operation;
-            tx_telegrams_.pop_front();
-            overflow = true;
-        }
+        overflow = make_room(overflow_op);
 #endif
 
         LOG_DEBUG("New Tx [#%d] telegram, length %d", tx_telegram_id_, message_length);
@@ -691,11 +706,17 @@ void TxService::add(uint8_t operation, const uint8_t * data, const uint8_t lengt
         message_data   = data + 4;
         message_length = length - 4;
     } else if (data[1] & 0x80) {
+        if (length < 7) {
+            return;
+        }
         type_id        = (data[5] << 8) + data[6] + 256;
         message_data   = data + 4;
         message_length = 1;
     } else {
         // EMS 2.0 / EMS+
+        if (length < 7) {
+            return; // no data after the header
+        }
         type_id        = (data[4] << 8) + data[5] + 256;
         message_data   = data + 6;
         message_length = length - 6;
@@ -721,20 +742,20 @@ void TxService::add(uint8_t operation, const uint8_t * data, const uint8_t lengt
 
     auto telegram = std::make_shared<Telegram>(operation, src, dest, type_id, offset, message_data, message_length); // operation is TX_WRITE or TX_READ
 
-    // a raw read waits behind an unanswered read; everything else requested at the front still jumps the queue
-    const bool to_front = front && (operation != Telegram::Operation::TX_RAW || EMSESP::response_id() == 0);
+    // a raw read waits behind an unanswered or a waiting raw read; everything else requested at the front still jumps the queue
+    bool to_front = front && (operation != Telegram::Operation::TX_RAW || EMSESP::response_id() == 0);
 
     bool    overflow    = false;
     uint8_t overflow_op = 0;
 
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        // if the queue is full, make room by removing the last one
-        if (tx_telegrams_.size() >= MAX_TX_TELEGRAMS) {
-            overflow_op = tx_telegrams_.front().telegram_->operation;
-            tx_telegrams_.pop_front();
-            overflow = true;
+        if (to_front && operation == Telegram::Operation::TX_RAW) {
+            to_front = std::none_of(tx_telegrams_.begin(), tx_telegrams_.end(), [](const QueuedTxTelegram & q) {
+                return q.telegram_->operation == Telegram::Operation::TX_RAW;
+            });
         }
+        overflow = make_room(overflow_op);
 
         LOG_DEBUG("New Tx [#%d] telegram, length %d", tx_telegram_id_, message_length);
         queue_telegram(std::move(telegram), false, validate_id, to_front);
@@ -776,18 +797,18 @@ bool TxService::send_raw(const char * telegram_data) {
     char * telegram = strdup(telegram_data);
 
     uint8_t count = 0;
-    uint8_t data[256]; // max raw telegram length
+    uint8_t data[EMS_MAX_TELEGRAM_LENGTH];
 
     // get values
     char * p = strtok(telegram, " ,"); // delimiter
-    while (p != nullptr) {
+    while (p != nullptr && count < EMS_MAX_TELEGRAM_LENGTH) {
         data[count++] = (uint8_t)strtol(p, 0, 16);
         p             = strtok(nullptr, " ,");
     }
 
     free(telegram);
-    // check valid length
-    if (count < 4) {
+    // check valid length, add() drops anything shorter or longer
+    if (count < 5 || count >= EMS_MAX_TELEGRAM_LENGTH) {
         return false;
     }
 
@@ -818,8 +839,9 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
             if (telegram_last_->offset > 0) { // ignore errors for higher offsets
                 LOG_TRACE("Last Tx Read operation failed after %d retries. Ignoring request: %s", MAXIMUM_TX_RETRIES, telegram_last_->to_string().c_str());
                 if (EMSESP::response_id()) {
-                    EMSESP::set_response_id(0);
+                    // an empty last part publishes the parts already received
                     EMSESP::set_read_id(0);
+                    EMSESP::rxservice_.add_empty(telegram_last_->dest, telegram_last_->src, telegram_last_->type_id, telegram_last_->offset);
                 }
 
                 return;

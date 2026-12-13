@@ -41,7 +41,7 @@ void WebCommandService::begin() {
     EMSESP::logger().info("Starting Commands service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(commands));
-    Mqtt::subscribe(EMSdevice::DeviceType::COMMAND, topic, nullptr);
+    Mqtt::subscribe(EMSdevice::DeviceType::COMMAND, topic);
 
 #ifndef EMSESP_STANDALONE
     // when PSRAM is available, run command execution (potentially blocking, e.g. HTTP) in its own task
@@ -70,14 +70,14 @@ bool WebCommandService::queueCommand(const char * name, const char * value) {
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
         CommandJob * job = new CommandJob();
-        if (job == nullptr) {
-            return false;
-        }
 
-        job->kind      = CommandJob::Kind::Command;
-        job->name      = name ? name : "";
-        job->has_value = (value != nullptr);
-        job->value     = value ? value : "";
+        job->kind               = CommandJob::Kind::Command;
+        job->name               = name ? name : "";
+        job->has_value          = (value != nullptr);
+        job->value              = value ? value : "";
+        job->access             = static_cast<uint8_t>(Command::caller_access());
+        job->access_reason      = Command::caller_access_reason();
+        job->password_confirmed = Command::caller_password_confirmed();
         if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
             EMSESP::logger().warning("Command queue full, dropping '%s'", job->name.c_str());
             delete job;
@@ -95,13 +95,13 @@ bool WebCommandService::queueProfile(const char * name) {
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
         CommandJob * job = new CommandJob();
-        if (job == nullptr) {
-            return false;
-        }
 
-        job->kind      = CommandJob::Kind::Profile;
-        job->name      = name ? name : "";
-        job->has_value = false;
+        job->kind               = CommandJob::Kind::Profile;
+        job->name               = name ? name : "";
+        job->has_value          = false;
+        job->access             = static_cast<uint8_t>(Command::caller_access());
+        job->access_reason      = Command::caller_access_reason();
+        job->password_confirmed = Command::caller_password_confirmed();
         if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
             EMSESP::logger().warning("Command queue full, dropping profile '%s'", job->name.c_str());
             delete job;
@@ -118,9 +118,6 @@ bool WebCommandService::queueWebhook(const char * url, const char * body, JsonOb
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
         CommandJob * job = new CommandJob();
-        if (job == nullptr) {
-            return false;
-        }
 
         job->kind      = CommandJob::Kind::Webhook;
         job->name      = url ? url : "";
@@ -130,9 +127,8 @@ bool WebCommandService::queueWebhook(const char * url, const char * body, JsonOb
             serializeJson(headers, job->headers);
         }
         if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
-            EMSESP::logger().warning("Command queue full, dropping webhook");
+            EMSESP::logger().warning("Command queue full, dropping webhook"); // sending it here would stall the main loop
             delete job;
-            return false;
         }
 
         return true;
@@ -141,13 +137,28 @@ bool WebCommandService::queueWebhook(const char * url, const char * body, JsonOb
     return false; // no worker - caller runs HttpClient inline
 }
 
+bool WebCommandService::queueMail(const char * body) {
+#if !defined(EMSESP_STANDALONE) && !defined(NO_EMSESP_FEATURE_MAIL)
+    if (commandQueue_ != nullptr) {
+        CommandJob * job = new CommandJob();
+
+        job->kind  = CommandJob::Kind::Mail;
+        job->value = body ? body : "";
+        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+            EMSESP::logger().warning("Command queue full, dropping mail"); // sending it here would stall the main loop
+            delete job;
+        }
+
+        return true;
+    }
+#endif
+    return false;
+}
+
 bool WebCommandService::queuePriceFetch(const char * region) {
 #if !defined(EMSESP_STANDALONE) && !defined(NO_EMSESP_FEATURE_PRICE)
     if (commandQueue_ != nullptr) {
         CommandJob * job = new CommandJob();
-        if (job == nullptr) {
-            return false;
-        }
 
         job->kind = CommandJob::Kind::PriceFetch;
         job->name = region ? region : "";
@@ -248,8 +259,14 @@ void WebCommandService::command_task(void * pvParameters) {
     CommandJob * job = nullptr;
     while (1) {
         if (xQueueReceive(commandQueue_, &job, portMAX_DELAY) == pdPASS && job != nullptr) {
+            Command::CallerAccess access(static_cast<Command::Access>(job->access), job->access_reason);
+            Command::CallerRights rights(true, job->password_confirmed);
             if (job->kind == CommandJob::Kind::Profile) {
                 EMSESP::webProfileService.executeProfile(job->name.c_str());
+#ifndef NO_EMSESP_FEATURE_MAIL
+            } else if (job->kind == CommandJob::Kind::Mail) {
+                System::send_alert_mail(job->value.c_str());
+#endif
             } else if (job->kind == CommandJob::Kind::Webhook) {
                 std::string  result;
                 JsonDocument headers;
@@ -375,8 +392,9 @@ bool WebCommandService::executeCommand(const char * name, const char * value) {
 // handles both HTTP URLs (JSON format) and internal API commands
 // kind is the log label ("command" or "profile")
 bool WebCommandService::executeCommand(const char * name, const std::string & command, const std::string & data, const char * kind) {
-    Command::CallerRights admin(true); // the command and its value were saved by an admin
-    Command::CallerAccess all(Command::Access::ALL, nullptr);
+    // the command was saved by an admin, but the caller's limits still apply: what MQTT may run, and a Web UI
+    // session that must enter its password again before a factory reset
+    Command::CallerRights admin(true, Command::caller_password_confirmed());
     const char *          kind_s = (kind && kind[0]) ? kind : "command";
     std::string           source = std::string(kind_s) + " '" + name + "'";
     if (Command::caller_source()) {
@@ -400,9 +418,9 @@ bool WebCommandService::executeCommand(const char * name, const std::string & co
         }
     }
 
-    // handle HTTP commands (JSON with url/method/value)
+    // handle HTTP commands (JSON with url/method/value), not lowercased: paths and tokens are case-sensitive
     JsonDocument doc;
-    if (deserializeJson(doc, cmd) == DeserializationError::Ok) {
+    if (deserializeJson(doc, command) == DeserializationError::Ok) {
         std::string url = doc["url"] | "";
         auto        q   = url.find_first_of('?');
         if (q != std::string::npos) {

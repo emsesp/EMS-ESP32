@@ -57,7 +57,6 @@ static constexpr uint8_t EMS_MAX_TELEGRAM_MESSAGE_LENGTH = 27; // max length of 
 #define EMS_VALUE_DEFAULT_INT16 EMS_VALUE_INT16_NOTSET
 #define EMS_VALUE_DEFAULT_UINT16 EMS_VALUE_UINT16_NOTSET
 #define EMS_VALUE_DEFAULT_UINT24 EMS_VALUE_UINT24_NOTSET
-#define EMS_VALUE_DEFAULT_UIN32 EMS_VALUE_UINT32_NOTSET
 #define EMS_VALUE_DEFAULT_BOOL EMS_VALUE_BOOL_NOTSET
 #define EMS_VALUE_DEFAULT_ENUM EMS_VALUE_UINT8_NOTSET
 
@@ -153,7 +152,6 @@ class Telegram {
     }
 
   private:
-    int8_t _getDataPosition(const uint8_t index, const uint8_t size) const;
 };
 
 class EMSbus {
@@ -367,7 +365,6 @@ class RxService : public EMSbus {
     uint8_t                         rx_telegram_id_       = 0; // queue counter
     uint32_t                        telegram_count_       = 0; // # Rx received
     uint32_t                        telegram_error_count_ = 0; // # Rx CRC errors
-    std::shared_ptr<const Telegram> rx_telegram;               // the incoming Rx telegram
 
     std::deque<QueuedRxTelegram, AllocatorPSRAM<QueuedRxTelegram>> rx_telegrams_; // the Rx Queue
     mutable std::mutex                                             mutex_;        // guards rx_telegrams_ / rx_telegram_id_
@@ -526,6 +523,7 @@ class TxService : public EMSbus {
     void send_telegram(const std::shared_ptr<const Telegram> & telegram, const uint16_t id, const uint16_t validateid);
     // caller must hold mutex_
     void queue_telegram(std::shared_ptr<Telegram> telegram, const bool retry, const uint16_t validateid, const bool front);
+    bool make_room(uint8_t & dropped_op); // call with mutex_ held
 };
 
 } // namespace emsesp

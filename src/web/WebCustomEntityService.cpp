@@ -33,7 +33,7 @@ void WebCustomEntityService::begin() {
     EMSESP::logger().info("Starting Custom Entity service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(custom));
-    Mqtt::subscribe(EMSdevice::DeviceType::CUSTOM, topic, nullptr); // use empty function callback
+    Mqtt::subscribe(EMSdevice::DeviceType::CUSTOM, topic);
 }
 
 // this creates the entity file, saving it to the FS
@@ -63,7 +63,6 @@ void WebCustomEntity::read(WebCustomEntity & webEntity, JsonObject root) {
 StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & webCustomEntity) {
     // reset everything to start fresh
     Command::erase_device_commands(EMSdevice::DeviceType::CUSTOM);
-    JsonDocument doc(PSRAM_DOC);
     for (CustomEntityItem & entityItem : webCustomEntity.customEntityItems) {
         if (entityItem.raw) {
             delete[] entityItem.raw;
@@ -75,10 +74,6 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
             if (EMSESP::nvs_.isKey(key)) {
                 EMSESP::nvs_.remove(key);
             }
-        }
-
-        if (entityItem.ram) { // save name/value pairs for change checking
-            doc[entityItem.name] = entityItem.value;
         }
     }
 
@@ -110,7 +105,9 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
 
             entityItem.raw = nullptr;
             if (entityItem.ram == 0 && entityItem.value_type == DeviceValueType::STRING) {
-                entityItem.raw  = new uint8_t[(size_t)entityItem.factor + 1];
+                // the length in bytes, the Web UI's limit isn't checked by the API or a restored backup
+                entityItem.factor = std::min(std::max(std::round(entityItem.factor), 1.0), 255.0);
+                entityItem.raw    = new uint8_t[(size_t)entityItem.factor + 1];
                 entityItem.data = "";
                 entityItem.uom  = 0;
             } else if (entityItem.value_type == DeviceValueType::BOOL) {
@@ -153,12 +150,6 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
                     FL_(entity_cmd),
                     CommandFlag::ADMIN_ONLY);
             }
-
-            if (entityItem.ram && doc[entityItem.name].is<JsonVariantConst>() && doc[entityItem.name] != entityItem.value) {
-                char cmd[COMMAND_MAX_LENGTH];
-                snprintf(cmd, sizeof(cmd), "%s/%s", F_(custom), entityItem.name);
-                EMSESP::webSchedulerService.onChange(cmd);
-            }
         }
     }
 
@@ -181,6 +172,15 @@ bool WebCustomEntityService::writes_to_bus(const char * name) {
 }
 
 // unscaled range of a numeric bus entity, limited to what command_setvalue can write (max 3 bytes)
+// bytes the entity takes in its telegram: BOOL, INT8, UINT8, INT16, UINT16, UINT24, TIME, UINT32, and a raw string its factor
+static uint8_t value_length(const CustomEntityItem & entity) {
+    static constexpr uint8_t len[] = {1, 1, 1, 2, 2, 3, 3, 4};
+    if (entity.value_type == DeviceValueType::STRING) {
+        return static_cast<uint8_t>(entity.factor);
+    }
+    return entity.value_type < sizeof(len) ? len[entity.value_type] : 1;
+}
+
 bool WebCustomEntityService::get_raw_min_max(CustomEntityItem const & entity, int32_t & min, int32_t & max) {
     if (entity.ram > 0) {
         return false;
@@ -232,7 +232,7 @@ bool WebCustomEntityService::get_min_max(CustomEntityItem const & entity, double
 
 bool WebCustomEntityService::command_setvalue(const char * value, const int8_t id, const char * name) {
     // don't write if there is no value, to prevent setting an empty value by mistake when parsing attributes
-    if (!strlen(value)) {
+    if (value == nullptr || !strlen(value)) {
 #if defined(EMSESP_DEBUG)
         EMSESP::logger().debug("can't set empty value!");
 #endif
@@ -267,30 +267,31 @@ bool WebCustomEntityService::setvalue_(WebCustomEntity & webEntity, const char *
                     EMSESP::nvs_.putString(key, entityItem.data.c_str());
                 }
             } else if (entityItem.value_type == DeviceValueType::STRING) {
-                auto      telegram = strdup(value);
-                uint8_t   length   = strlen(telegram) / 3 + 1;
-                uint8_t * data     = new uint8_t[length];
-                uint8_t   count    = 0;
-                char *    p        = strtok(telegram, " ,"); // delimiter
-                while (p != nullptr && count < length) {
-                    data[count++] = (uint8_t)strtol(p, 0, 16);
-                    p             = strtok(nullptr, " ,");
+                // hex bytes separated by spaces or commas, e.g. "01 2a,ff". Nothing is sent if any of them isn't one
+                std::vector<uint8_t> data;
+                std::string          telegram(value);
+                for (char * p = strtok(&telegram[0], " ,"); p != nullptr; p = strtok(nullptr, " ,")) {
+                    char *     end;
+                    const long hex = strtol(p, &end, 16);
+                    if (*end != '\0' || hex < 0 || hex > 0xFF) {
+                        return false;
+                    }
+                    data.push_back(static_cast<uint8_t>(hex));
+                }
+                if (data.empty() || data.size() > entityItem.factor) {
+                    return false; // more bytes would overwrite the values next to the entity
                 }
 
-                free(telegram);
-                uint8_t   offset = entityItem.offset;
-                uint8_t * dat    = data;
-                while (count > 0) {
-                    uint8_t len = std::min((int)count, 25);
-                    EMSESP::send_write_request(entityItem.type_id, entityItem.device_id, offset, dat, len, 0);
+                uint8_t offset = entityItem.offset;
+                for (size_t sent = 0; sent < data.size();) {
+                    const uint8_t len = std::min<size_t>(data.size() - sent, 25);
+                    EMSESP::send_write_request(entityItem.type_id, entityItem.device_id, offset, &data[sent], len, 0);
                     offset += len;
-                    count -= len;
-                    dat += len;
+                    sent += len;
                 }
 
-                delete[] data;
                 // validate telegram
-                EMSESP::send_read_request(entityItem.type_id, entityItem.device_id, entityItem.offset, length);
+                EMSESP::send_read_request(entityItem.type_id, entityItem.device_id, entityItem.offset, static_cast<uint8_t>(data.size()));
                 return true;
             } else if (entityItem.value_type == DeviceValueType::BOOL) {
                 bool v;
@@ -317,8 +318,13 @@ bool WebCustomEntityService::setvalue_(WebCustomEntity & webEntity, const char *
                     uint8_t v1[2] = {(uint8_t)(v >> 8), (uint8_t)(v & 0xFF)};
                     EMSESP::send_write_request(entityItem.type_id, entityItem.device_id, entityItem.offset, v1, 2, entityItem.type_id);
                 } else {
-                    uint8_t v1[3] = {(uint8_t)(v >> 16), (uint8_t)((v & 0xFF00) >> 8), (uint8_t)(v & 0xFF)};
-                    EMSESP::send_write_request(entityItem.type_id, entityItem.device_id, entityItem.offset, v1, 3, entityItem.type_id);
+                    // big-endian over all the bytes the entity is read from, 3 for UINT24 and TIME, 4 for UINT32
+                    uint8_t       v1[4];
+                    const uint8_t n = value_length(entityItem);
+                    for (uint8_t i = 0; i < n; i++) {
+                        v1[i] = static_cast<uint8_t>(static_cast<uint32_t>(v) >> (8 * (n - 1 - i)));
+                    }
+                    EMSESP::send_write_request(entityItem.type_id, entityItem.device_id, entityItem.offset, v1, n, entityItem.type_id);
                 }
             }
 
@@ -824,17 +830,17 @@ void WebCustomEntityService::generate_value_web(JsonObject output, const bool is
 // fetch telegram, called from emsesp::fetch
 void WebCustomEntityService::fetch() {
     Lock lock(*this);
-    const uint8_t len[] = {1, 1, 1, 2, 2, 3, 3, 4};
 
     for (auto const & entity : *customEntityItems_) {
         if (entity.device_id > 0 && entity.type_id > 0) { // this excludes also RAM type
             bool    needFetch  = true;
             uint8_t fetchblock = entity.type_id > 0x0FF ? 25 : 27;
             uint8_t start      = entity.offset % fetchblock;
-            uint8_t stop       = (entity.offset + len[entity.value_type]) % fetchblock;
+            const uint8_t length = value_length(entity);
+            uint8_t stop       = (entity.offset + length) % fetchblock;
             bool    is_fetched = start < fetchblock && stop < fetchblock; // make sure the complete value is a a fetched block
             for (const auto & emsdevice : EMSESP::emsdevices) {
-                if (emsdevice->is_device_id(entity.device_id) && emsdevice->is_fetch(entity.type_id, entity.offset + len[entity.value_type])
+                if (emsdevice->is_device_id(entity.device_id) && emsdevice->is_fetch(entity.type_id, entity.offset + length)
                     && (is_fetched || entity.value_type == DeviceValueType::STRING)) {
                     needFetch = false;
                     break;
@@ -845,7 +851,7 @@ void WebCustomEntityService::fetch() {
                 EMSESP::send_read_request(entity.type_id,
                                           entity.device_id,
                                           entity.offset,
-                                          entity.value_type == DeviceValueType::STRING ? (uint8_t)entity.factor : len[entity.value_type]);
+                                          length);
             }
         }
     }
@@ -856,8 +862,6 @@ void WebCustomEntityService::fetch() {
 bool WebCustomEntityService::get_value(const std::shared_ptr<const Telegram> & telegram, const bool is_validate) {
     bool       has_change     = false;
     const bool publish_change = is_validate || EMSESP::mqtt_.get_publish_onchange(EMSdevice::DeviceType::SYSTEM);
-    // read-length of BOOL, INT8, UINT8, INT16, UINT16, UINT24, TIME, UINT32
-    const uint8_t len[] = {1, 1, 1, 2, 2, 3, 3, 4};
     // the scheduler is told after the lock is released, so the locks are never taken in opposite orders
     std::vector<std::string> changed;
     auto                     add_changed = [&changed](const CustomEntityItem & entity) {
@@ -896,9 +900,9 @@ bool WebCustomEntityService::get_value(const std::shared_ptr<const Telegram> & t
                 }
             }
         } else if (entity.value_type != DeviceValueType::STRING && telegram->type_id == entity.type_id && telegram->src == entity.device_id
-                   && telegram->offset <= entity.offset && (telegram->offset + telegram->message_length) >= (entity.offset + len[entity.value_type])) {
+                   && telegram->offset <= entity.offset && (telegram->offset + telegram->message_length) >= (entity.offset + value_length(entity))) {
             uint32_t value = 0;
-            for (uint8_t i = 0; i < len[entity.value_type]; i++) {
+            for (uint8_t i = 0; i < value_length(entity); i++) {
                 value = (value << 8) + telegram->message_data[i + entity.offset - telegram->offset];
             }
 

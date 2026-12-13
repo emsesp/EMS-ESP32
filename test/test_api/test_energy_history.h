@@ -574,6 +574,77 @@ void energy_history_start_on_first_test() {
     TEST_ASSERT_FALSE(partial);
 }
 
+// YYYYMMDD of day mday, n months from today (negative is back)
+static uint32_t eh_months_from_now(int n, int mday) {
+    time_t now = time(nullptr);
+    tm     t{};
+    localtime_r(&now, &t);
+    t.tm_mon += n;
+    t.tm_mday  = mday;
+    t.tm_hour  = 12;
+    t.tm_isdst = -1;
+    mktime(&t);
+    return (uint32_t)(t.tm_year + 1900) * 10000u + (uint32_t)(t.tm_mon + 1) * 100u + (uint32_t)t.tm_mday;
+}
+
+// the month closed on a 1st, after an outage, after a missed 1st, and after a clock that was ahead
+void energy_history_month_close_test() {
+    const uint32_t this_ym  = eh_months_from_now(0, 1) / 100u;
+    const uint32_t first    = eh_months_from_now(0, 1);
+    const uint32_t prev     = eh_months_from_now(-1, 28);
+    const uint32_t prev_mid = eh_months_from_now(-1, 13);
+    const uint32_t older    = eh_months_from_now(-2, 15);
+    uint16_t       count    = 0;
+
+    // night of the 1st
+    EnergyHistory::test_set(nullptr, 0, nullptr, 0);
+    TEST_ASSERT_EQUAL_UINT32(prev, EnergyHistory::test_rollup(prev, prev / 100u, eh_sample(prev, 100)));
+    // off since two months ago until the 1st: the month of the last stored day is closed, not the oldest open one
+    EnergyHistory::test_set(nullptr, 0, nullptr, 0);
+    TEST_ASSERT_EQUAL_UINT32(prev, EnergyHistory::test_rollup(prev, older / 100u, eh_sample(prev, 200)));
+    // restarted after missing the 1st: the open month is closed, dated the day its counters were read
+    EnergyHistory::test_set(nullptr, 0, nullptr, 0);
+    TEST_ASSERT_EQUAL_UINT32(first, EnergyHistory::test_rollup(first, prev / 100u, eh_sample(prev, 300)));
+    // nothing more to close in this month
+    TEST_ASSERT_EQUAL_UINT32(0, EnergyHistory::test_rollup(first, this_ym, eh_sample(prev, 300)));
+
+    // a clock a month ahead closes last month early (dated in this month), once corrected that month closes again and replaces it
+    EnergyHistory::test_set(nullptr, 0, nullptr, 0);
+    TEST_ASSERT_EQUAL_UINT32(first, EnergyHistory::test_rollup(first, prev / 100u, eh_sample(first, 100), &count, this_ym));
+    TEST_ASSERT_EQUAL_UINT32(0, EnergyHistory::test_rollup(prev_mid, this_ym, eh_sample(prev_mid, 110), &count, prev / 100u));
+    TEST_ASSERT_EQUAL_UINT32(prev, EnergyHistory::test_rollup(prev, prev / 100u, eh_sample(prev, 200), &count));
+    TEST_ASSERT_EQUAL_UINT16(1, count);
+
+    // a clock set back by years adds its month and keeps the real ones
+    EnergyHistory::test_set(nullptr, 0, nullptr, 0);
+    EnergyHistory::test_rollup(prev, prev / 100u, eh_sample(prev, 100), &count);
+    TEST_ASSERT_EQUAL_UINT32(20210131, EnergyHistory::test_rollup(20210131, this_ym, eh_sample(20210131, 5), &count, 202102));
+    TEST_ASSERT_EQUAL_UINT16(2, count);
+
+    // a later month is added
+    EnergyHistory::test_set(nullptr, 0, nullptr, 0);
+    TEST_ASSERT_EQUAL_UINT32(older, EnergyHistory::test_rollup(older, older / 100u, eh_sample(older, 50), &count));
+    TEST_ASSERT_EQUAL_UINT16(1, count);
+    TEST_ASSERT_EQUAL_UINT32(prev, EnergyHistory::test_rollup(prev, prev / 100u, eh_sample(prev, 100), &count));
+    TEST_ASSERT_EQUAL_UINT16(2, count);
+}
+
+// at the day change, days a clock that was ahead stored go, and a day already stored isn't stored again
+void energy_history_day_stored_test() {
+    const EnergyHistory::Sample days[] = {eh_sample(20251108, 10), eh_sample(20251109, 20), eh_sample(20251211, 30)};
+    uint16_t     count  = 0;
+    EnergyHistory::test_set(days, 3, nullptr, 0);
+    TEST_ASSERT_FALSE(EnergyHistory::test_day_stored(20251110, &count)); // 11 Dec goes, 10 Nov is stored next
+    TEST_ASSERT_EQUAL_UINT16(2, count);
+    TEST_ASSERT_TRUE(EnergyHistory::test_day_stored(20251109, &count)); // clock stepped back over midnight
+    TEST_ASSERT_EQUAL_UINT16(2, count);
+    TEST_ASSERT_FALSE(EnergyHistory::test_day_stored(20251111, &count)); // a normal midnight
+    TEST_ASSERT_EQUAL_UINT16(2, count);
+    // a clock far behind keeps every day and stores none
+    TEST_ASSERT_TRUE(EnergyHistory::test_day_stored(20200101, &count));
+    TEST_ASSERT_EQUAL_UINT16(2, count);
+}
+
 void run_energy_history_tests() {
     RUN_TEST(energy_history_day_diff_test);
     RUN_TEST(energy_history_month_gap_test);
@@ -591,4 +662,6 @@ void run_energy_history_tests() {
     RUN_TEST(energy_history_running_month_test);
     RUN_TEST(energy_history_first_month_test);
     RUN_TEST(energy_history_start_on_first_test);
+    RUN_TEST(energy_history_month_close_test);
+    RUN_TEST(energy_history_day_stored_test);
 }

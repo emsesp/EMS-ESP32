@@ -43,7 +43,7 @@ void AuthenticationService::passwordConfirmed(AsyncWebServerRequest * request) {
 void AuthenticationService::confirmPassword(AsyncWebServerRequest * request, JsonVariant json) {
     auto &         limiter = LoginLimiter::instance();
     const String   source  = request->client()->remoteIP().toString();
-    const uint32_t wait    = limiter.retry_after(source.c_str(), millis());
+    const uint32_t wait    = limiter.retry_after(source.c_str(), uuid::get_uptime_ms());
     if (wait) {
         AsyncWebServerResponse * response = request->beginResponse(429);
         response->addHeader("Retry-After", String((wait + 999) / 1000));
@@ -57,7 +57,7 @@ void AuthenticationService::confirmPassword(AsyncWebServerRequest * request, Jso
         return;
     }
 
-    limiter.failed(source.c_str(), millis());
+    limiter.failed(source.c_str(), uuid::get_uptime_ms());
     emsesp::EMSESP::logger().notice("Wrong password entered again from %s", source.c_str());
     request->send(403); // not 401, the session itself is still valid
 }
@@ -66,7 +66,7 @@ void AuthenticationService::confirmPassword(AsyncWebServerRequest * request, Jso
 void AuthenticationService::signIn(AsyncWebServerRequest * request, JsonVariant json) {
     auto &         limiter = LoginLimiter::instance();
     const String   source  = request->client()->remoteIP().toString();
-    const uint32_t wait    = limiter.retry_after(source.c_str(), millis());
+    const uint32_t wait    = limiter.retry_after(source.c_str(), uuid::get_uptime_ms());
     if (wait) {
         AsyncWebServerResponse * response = request->beginResponse(429);
         response->addHeader("Retry-After", String((wait + 999) / 1000));
@@ -89,7 +89,7 @@ void AuthenticationService::signIn(AsyncWebServerRequest * request, JsonVariant 
         }
     }
 
-    limiter.failed(source.c_str(), millis());
+    limiter.failed(source.c_str(), uuid::get_uptime_ms());
     emsesp::EMSESP::logger().notice("Failed sign-in for user '%s' from %s", json["username"] | "", source.c_str());
 
     AsyncWebServerResponse * response = request->beginResponse(401);

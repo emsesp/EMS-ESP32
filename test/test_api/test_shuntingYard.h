@@ -145,6 +145,23 @@ void shuntingYard_test33() {
     run_shuntingYard_test("temp is 40 C!", "\"temp is \" + boiler/flowtempoffset + \" C!\"");
 }
 
+// a minus sign or not in front of a function applies to the function's result
+void shuntingYard_test34() {
+    run_shuntingYard_test("-5", "-abs(-5)");
+    run_shuntingYard_test("2", "3+-abs(1)");
+    run_shuntingYard_test("0", "!abs(-5)");
+}
+
+// entity paths after ':' or '/' are still read, only ones inside a quoted URL are left alone
+void shuntingYard_test35() {
+    run_shuntingYard_test("40", "1?boiler/flowtempoffset:boiler/storagetemp1");
+    run_shuntingYard_test("53.8", "0?boiler/flowtempoffset:boiler/storagetemp1");
+    run_shuntingYard_test("5", "200/boiler/flowtempoffset");
+    run_shuntingYard_test("http://host/api/boiler/flowtempoffset", "\"http://host/api/boiler/flowtempoffset\"");
+    run_shuntingYard_test("http://host/api?t=40", "\"http://host/api?t=\"boiler/flowtempoffset");
+    run_shuntingYard_test("http://host/api?t=40", "\"http://host/api?t=boiler/flowtempoffset\"");
+}
+
 void run_shuntingYard_tests() {
     RUN_TEST(shuntingYard_test1);
     RUN_TEST(shuntingYard_test2);
@@ -179,4 +196,6 @@ void run_shuntingYard_tests() {
     RUN_TEST(shuntingYard_test31);
     RUN_TEST(shuntingYard_test32);
     RUN_TEST(shuntingYard_test33);
+    RUN_TEST(shuntingYard_test34);
+    RUN_TEST(shuntingYard_test35);
 }

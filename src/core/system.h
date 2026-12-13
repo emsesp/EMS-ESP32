@@ -19,6 +19,7 @@
 #ifndef EMSESP_SYSTEM_H_
 #define EMSESP_SYSTEM_H_
 
+#include <mutex>
 #include <Arduino.h>
 #include <ArduinoJson.h>
 
@@ -110,6 +111,7 @@ class System {
     static uint8_t command_service(const char * cmd, const char * value, const bool is_admin); // returns a CommandRet
 #ifndef NO_EMSESP_FEATURE_MAIL
     static bool command_sendmail(const char * value, const int8_t id);
+    static bool send_alert_mail(const char * body);
 #endif
     static bool command_txpause(const char * value, const int8_t id);
     static bool command_led(const char * value, const int8_t id);
@@ -132,7 +134,7 @@ class System {
     }
 
     void store_nvs_values();
-    void system_restart(const char * partition = nullptr);
+    void system_restart();
     void get_partition_info();
 
     void show_mem(const char * note);
@@ -181,10 +183,25 @@ class System {
     static bool saveSettings(const char * filename, JsonObject input);
 
     static bool                 add_gpio(uint8_t pin, const char * source_name);
+    static bool                 gpio_used_by(uint8_t pin, const char * source_name); // a pin refused at boot isn't started
     static std::vector<uint8_t> available_gpios();
-    static bool                 load_board_profile(std::vector<int8_t> & data, const std::string & board_profile);
-    static void                 make_snapshot_gpios(std::vector<int8_t> & u_gpios, std::vector<int8_t> & s_gpios);
-    static void                 restore_snapshot_gpios(std::vector<int8_t> & u_gpios, std::vector<int8_t> & s_gpios);
+    static bool                 load_board_profile(std::vector<int8_t> & data, const std::string & board_profile, const bool apply_gpios = true);
+
+    struct GpioUsage {
+        uint8_t     pin;
+        std::string source;
+    };
+    struct GpioSnapshot {
+        std::vector<uint8_t, AllocatorPSRAM<uint8_t>>     valid;
+        std::vector<GpioUsage, AllocatorPSRAM<GpioUsage>> used;
+    };
+    static GpioSnapshot snapshot_gpios();
+
+    // the addresses EMS-ESP can use on the bus
+    static bool valid_bus_id(const uint8_t id) {
+        return (id >= 0x0A && id <= 0x0F && id != 0x0C) || (id >= 0x49 && id <= 0x4D);
+    }
+    static void         restore_gpios(const GpioSnapshot & snapshot);
 
     static bool readCommand(const char * data);
 
@@ -192,22 +209,6 @@ class System {
 
     bool telnet_enabled() {
         return telnet_enabled_;
-    }
-
-    bool modbus_enabled() {
-        return modbus_enabled_;
-    }
-
-    uint16_t modbus_port() {
-        return modbus_port_;
-    }
-
-    uint8_t modbus_max_clients() {
-        return modbus_max_clients_;
-    }
-
-    uint32_t modbus_timeout() {
-        return modbus_timeout_;
     }
 
     bool readonly_mode() {
@@ -392,7 +393,7 @@ class System {
 
     static void remove_gpio(uint8_t pin, bool also_system = false); // remove a gpio from both valid (optional) and used lists
     static void remove_optional_gpio(uint8_t pin);
-    static void reset_unused_gpios();
+    static void reset_unused_gpios(int8_t keep = -1); // keep: a pin to leave as it is
 
     // Partition info map: partition name -> {version, size, install_date}
     std::map<std::string, PartitionInfo, std::less<>, AllocatorPSRAM<std::pair<const std::string, PartitionInfo>>> partition_info_;
@@ -410,6 +411,9 @@ class System {
     static constexpr size_t MIN_FIRMWARE_SIZE = 1677721;
 
   private:
+#ifndef NO_EMSESP_FEATURE_MAIL
+    static bool sendmail(const char * value, bool alert);
+#endif
     static uuid::log::Logger logger_;
 
     static bool     test_set_all_active_; // force all entities in a device to have a value
@@ -419,7 +423,7 @@ class System {
 
     volatile uint8_t systemStatus_; // uses SYSTEM_STATUS enum - written from the AsyncTCP task (e.g. cancel) and read from the main loop during OTA
 
-    uint32_t pending_restart_start_ = 0; // uptime (ms) when a pending restart was first seen in the main loop
+    uint64_t pending_restart_start_ = 0; // uptime (ms) when a pending restart was first seen in the main loop
     // restart anyway if a pending restart hasn't been picked up by the WebUI within this time (in ms)
     // the SystemMonitor polls every second, so this only kicks in when the browser tab was closed or lost connection
     static constexpr uint32_t PENDING_RESTART_TIMEOUT = 10000;
@@ -480,12 +484,8 @@ class System {
 
     static std::vector<uint8_t, AllocatorPSRAM<uint8_t>> string_range_to_vector(const std::string & range, const std::string & exclude = "");
 
-    // GPIOs
-    struct GpioUsage {
-        uint8_t     pin;
-        std::string source;
-    };
-
+    // GPIOs, changed from the web task and read in the main loop
+    static std::recursive_mutex                              gpio_mutex_;
     static std::vector<uint8_t, AllocatorPSRAM<uint8_t>>     valid_system_gpios_; // list of valid GPIOs for the ESP32 board that can be used
     static std::vector<GpioUsage, AllocatorPSRAM<GpioUsage>> used_gpios_;         // list of GPIOs used by the application
 

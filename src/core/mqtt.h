@@ -28,11 +28,13 @@
 #include "emsdevicevalue.h"
 #include <esp32-psram.h>
 
+#include <atomic>
+#include <mutex>
+
 using uuid::console::Shell;
 
 namespace emsesp {
 
-using mqtt_sub_function_p = std::function<bool(const char * message)>;
 
 class Mqtt {
   public:
@@ -48,14 +50,6 @@ class Mqtt {
 
     static void load_settings();
 
-    void set_publish_time_boiler(uint16_t publish_time);
-    void set_publish_time_thermostat(uint16_t publish_time);
-    void set_publish_time_solar(uint16_t publish_time);
-    void set_publish_time_mixer(uint16_t publish_time);
-    void set_publish_time_water(uint16_t publish_time);
-    void set_publish_time_other(uint16_t publish_time);
-    void set_publish_time_sensor(uint16_t publish_time);
-    void set_publish_time_heartbeat(uint16_t publish_time);
     bool get_publish_onchange(uint8_t device_type);
 
     enum Operation : uint8_t { PUBLISH, SUBSCRIBE, UNSUBSCRIBE };
@@ -71,8 +65,9 @@ class Mqtt {
     static void on_connect();
     static void on_disconnect(espMqttClientTypes::DisconnectReason reason);
     static void on_message(const char * topic, const uint8_t * payload, size_t len, const bool retain = false);
-    static void subscribe(const uint8_t device_type, const std::string & topic, mqtt_sub_function_p cb);
-    static void subscribe(const std::string & topic);
+    static bool own_echo(const char * topic, const char * payload, size_t len); // from any task, consumes the match
+    static void note_own_publish(const char * topic, const char * payload, size_t len);
+    static void subscribe(const uint8_t device_type, const std::string & topic);
     static void resubscribe();
 
     static bool queue_publish(const std::string & topic, const std::string & payload);
@@ -129,7 +124,6 @@ class Mqtt {
 
     static std::string device_status_topic(const uint8_t device_type, const uint8_t device_id);
 
-    static void show_topic_handlers(uuid::console::Shell & shell, const uint8_t device_type);
     static void show_mqtt(uuid::console::Shell & shell);
 
     static void ha_status();
@@ -143,7 +137,15 @@ class Mqtt {
 #endif
 
     static bool connected() {
-        return mqttClient_ ? mqttClient_->connected() : false;
+        MqttClient * c = mqttClient_; // read once, the main loop clears it while the client is replaced
+        return c ? c->connected() : false;
+    }
+
+    static bool session_open() { // on_connect() ran and on_disconnect() not yet
+        return connected_;
+    }
+    static void forget_client() { // before the client is replaced, Mqtt::start() sets the new one
+        mqttClient_ = nullptr;
     }
 
     static void disconnect();
@@ -192,11 +194,14 @@ class Mqtt {
         return queuecount_;
     }
 
-    static uint8_t connect_count() {
+    static uint16_t connect_count() {
         return connectcount_;
     }
 
     static void reset_mqtt();
+    static void schedule_reset() {
+        reset_pending_ = true;
+    }
 
     static bool is_nested() {
         return nested_format_ == NestedFormat::NESTED;
@@ -226,10 +231,6 @@ class Mqtt {
         return publish_single2cmd_;
     }
 
-    static void publish_single(bool publish_single) {
-        publish_single_ = publish_single;
-    }
-
     static bool ha_enabled() {
         return mqtt_enabled_ && ha_enabled_;
     }
@@ -242,20 +243,15 @@ class Mqtt {
         mqtt_commands_ = mqtt_commands;
     }
 
-    static const std::string & get_response() {
+    // a copy, the response is written from the web, MQTT and main tasks
+    static std::string get_response() {
+        std::lock_guard<std::mutex> lock(response_mutex_);
         return lastresponse_;
     }
 
     static void clear_response() {
+        std::lock_guard<std::mutex> lock(response_mutex_);
         lastresponse_.clear();
-    }
-
-    void set_qos(uint8_t mqtt_qos) const {
-        mqtt_qos_ = mqtt_qos;
-    }
-
-    void set_retain(bool mqtt_retain) const {
-        mqtt_retain_ = mqtt_retain;
     }
 
     static std::string tag_to_topic(uint8_t device_type, int8_t tag);
@@ -284,19 +280,14 @@ class Mqtt {
     static void queue_subscribe_message(const std::string & topic);
     static void queue_unsubscribe_message(const std::string & topic);
 
-    void on_publish(uint16_t packetId) const;
-
     // function handlers for MQTT subscriptions
     struct MQTTSubFunction {
-        uint8_t             device_type_;      // which device type, from DeviceType::
-        const stringPSRAM   topic_;            // short topic name
-        mqtt_sub_function_p mqtt_subfunction_; // can be empty
+        uint8_t           device_type_; // which device type, from DeviceType::
+        const stringPSRAM topic_;       // short topic name
 
-        // replaced &&topic with &topic in 3.7.0-dev.43, so we prevent the std:move later
-        MQTTSubFunction(uint8_t device_type, const std::string & topic, mqtt_sub_function_p mqtt_subfunction)
+        MQTTSubFunction(uint8_t device_type, const std::string & topic)
             : device_type_(device_type)
-            , topic_(topic.c_str())
-            , mqtt_subfunction_(mqtt_subfunction) {
+            , topic_(topic.c_str()) {
         }
     };
 
@@ -316,16 +307,17 @@ class Mqtt {
     static bool     initialized_;
     static uint32_t mqtt_publish_fails_;
     static uint16_t queuecount_;
-    static uint8_t  connectcount_;
+    static uint16_t connectcount_;
 
+    static std::atomic<bool> reset_pending_;
     static std::string lastresponse_;
+    static std::mutex  response_mutex_;
 
     // settings, copied over
     static std::string mqtt_base_;
     static std::string mqtt_basename_; // base name for MQTT topics with / replaced with _
     static uint8_t     mqtt_qos_;
     static bool        mqtt_retain_;
-    static uint32_t    publish_time_;
     static uint32_t    publish_time_boiler_;
     static uint32_t    publish_time_thermostat_;
     static uint32_t    publish_time_solar_;
@@ -343,6 +335,16 @@ class Mqtt {
     static uint8_t     ha_number_mode_;
     static bool        publish_single_;
     static bool        publish_single2cmd_;
+
+    static constexpr uint16_t OWN_PUBLISHES       = MQTT_QUEUE_MAX_SIZE; // publishes not yet echoed back, see own_echo()
+    static constexpr uint32_t OWN_PUBLISH_TIMEOUT = 5000;                // ms
+    struct OwnPublish {
+        uint32_t hash;
+        uint32_t time;
+    };
+    static OwnPublish         own_publishes_[OWN_PUBLISHES];
+    static uint16_t           own_publish_pos_;
+    static std::mutex         own_publishes_mutex_; // published from the main and web tasks, checked on the MQTT task
     static bool        send_response_;
     static uint8_t     mqtt_commands_;
 };

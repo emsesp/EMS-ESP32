@@ -256,6 +256,9 @@ class Thermostat : public EMSdevice {
     // remote room temperature emulation timed out, show remotetemp as off (bit per hc from Roomctrl::take_timeouts)
     void remote_timeout(const uint8_t hc_mask);
 
+    // "dd.mm.yyyy-dd.mm.yyyy" ('+' also between the dates) to day, month, year - 2000 of the first date, then the second
+    static bool parse_holiday(const char * value, uint8_t (&data)[6]);
+
   private:
     static uuid::log::Logger logger_;
 

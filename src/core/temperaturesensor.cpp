@@ -31,6 +31,7 @@ void TemperatureSensor::start(const bool factory_settings) {
     reload();
 
     if (!dallas_gpio_) {
+        std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
         sensors_.clear();
         return; // disabled if dallas gpio is 0
     }
@@ -42,7 +43,7 @@ void TemperatureSensor::start(const bool factory_settings) {
 
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(temperaturesensor));
-    Mqtt::subscribe(EMSdevice::DeviceType::TEMPERATURESENSOR, topic, nullptr); // use empty function callback
+    Mqtt::subscribe(EMSdevice::DeviceType::TEMPERATURESENSOR, topic);
 }
 
 void TemperatureSensor::ha_reset() {
@@ -58,6 +59,10 @@ void TemperatureSensor::reload() {
         dallas_gpio_ = settings.dallas_gpio;
         parasite_    = settings.dallas_parasite;
     });
+    if (dallas_gpio_ && !System::gpio_used_by(dallas_gpio_, "Dallas")) {
+        LOG_ERROR("Temperature sensors not started, invalid GPIO %d", dallas_gpio_);
+        dallas_gpio_ = 0;
+    }
     ha_reset();
 }
 
@@ -157,7 +162,8 @@ void TemperatureSensor::loop() {
                             }
 
                             // add new sensor. this will create the id string, empty name and offset
-                            if (!found && (sensors_.size() < (MAX_SENSORS - 1))) {
+                            if (!found && (sensors_.size() < MAX_SENSORS)) {
+                                std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the web task reads sensors_
                                 // LOG_NOTICE("Adding new sensor for %s", Sensor(addr).id().c_str());
                                 sensors_.emplace_back(addr);
                                 sensors_.back().read = true;
@@ -238,6 +244,7 @@ void TemperatureSensor::loop() {
                     // LOG_NOTICE("Adding %d sensor(s) from first scan", firstscan_);
                 } else if ((scancnt_ <= 0) && (firstscan_ != sensors_.size())) { // check 2 times for no change of sensor #
                     scancnt_ = SCAN_START;
+                    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
                     sensors_.clear(); // restart scanning and clear to get correct numbering
                 }
 
@@ -295,7 +302,7 @@ int16_t TemperatureSensor::get_temperature_c(const uint8_t addr[]) {
     int16_t raw_value = ((int16_t)scratchpad[SCRATCHPAD_TEMP_MSB] << 8) | scratchpad[SCRATCHPAD_TEMP_LSB];
 
     if (addr[0] == TYPE_DS18S20) {
-        raw_value = (raw_value << 3) + 12 - scratchpad[SCRATCHPAD_CNT_REM];
+        raw_value = ((raw_value & ~1) << 3) + 12 - scratchpad[SCRATCHPAD_CNT_REM]; // the 0.5 bit is replaced by COUNT_REMAIN
     } else {
         // Adjust based on sensor resolution
         int resolution = 9 + ((scratchpad[SCRATCHPAD_CONFIG] >> 5) & 0x3);
@@ -314,7 +321,7 @@ int16_t TemperatureSensor::get_temperature_c(const uint8_t addr[]) {
         }
     }
 
-    raw_value = ((int32_t)raw_value * 625 + 500) / 1000; // round to 0.1
+    raw_value = ((int32_t)raw_value * 625 + (raw_value < 0 ? -500 : 500)) / 1000; // round to 0.1, half away from zero
     return raw_value;
 #else
     return EMS_VALUE_INT16_NOTSET;
@@ -370,7 +377,7 @@ bool TemperatureSensor::update(const char * id, const char * name, int16_t offse
         }
     }
 
-    return true; // not found, nothing updated
+    return false; // not found, nothing updated
 }
 
 // check to see if values have been updated

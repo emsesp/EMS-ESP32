@@ -120,7 +120,7 @@ void Roomctrl::set_timeout(uint8_t t) {
 }
 
 void Roomctrl::set_remotetemp(const uint8_t type, const uint8_t hc, const int16_t temp) {
-    if (!type_[hc] && !type) {
+    if (hc >= HCS || (!type_[hc] && !type)) {
         return;
     }
 
@@ -133,7 +133,7 @@ void Roomctrl::set_remotetemp(const uint8_t type, const uint8_t hc, const int16_
         return;
     }
 
-    if (hc >= HCS || !type) {
+    if (!type) {
         return;
     }
 
@@ -165,7 +165,7 @@ void Roomctrl::set_remotehum(const uint8_t type, const uint8_t hc, const int8_t 
 
 uint8_t Roomctrl::get_hc(uint8_t addr) {
     addr &= 0x7F;
-    if (addr >= 0x40 && addr <= 0x44 && type_[addr - 0x40] == SENSOR) {
+    if (addr >= 0x40 && addr <= 0x43 && type_[addr - 0x40] == SENSOR) {
         return addr - 0x40; // SENSOR
     } else if (addr >= 0x38 && addr <= 0x3B
                && (type_[addr - 0x38] == RC100H || type_[addr - 0x38] == RC200 || type_[addr - 0x38] == RC100 || type_[addr - 0x38] == RT800
@@ -209,7 +209,7 @@ void Roomctrl::send(uint8_t addr) {
         if (restore_expired) {
             EMSESP::logger().warning("remotetemp hc%d restored after restart but not sent again, stop sending roomtemperature to thermostat", hc + 1);
         } else {
-            EMSESP::logger().warning("remotetemp timeout hc%d, stop sending roomtemperature to thermostat", hc);
+            EMSESP::logger().warning("remotetemp timeout hc%d, stop sending roomtemperature to thermostat", hc + 1);
         }
     }
 
@@ -510,15 +510,6 @@ void Roomctrl::humidity(uint8_t addr, uint8_t dst, uint8_t hc) {
     data[9]  = static_cast<uint8_t>(dew & 0x00FF);
     data[10] = EMSbus::calculate_crc(data, 10); // append CRC
     EMSuart::transmit(data, 11);
-}
-
-/**
-  * send a nack if someone want to write to us.
-  */
-void Roomctrl::nack_write() {
-    uint8_t data[1];
-    data[0] = TxService::TX_WRITE_FAIL;
-    EMSuart::transmit(data, 1);
 }
 
 /**

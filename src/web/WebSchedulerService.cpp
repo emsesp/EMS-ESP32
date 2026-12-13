@@ -38,7 +38,7 @@ void WebSchedulerService::begin() {
     EMSESP::logger().info("Starting Scheduler service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(scheduler));
-    Mqtt::subscribe(EMSdevice::DeviceType::SCHEDULER, topic, nullptr); // use empty function callback
+    Mqtt::subscribe(EMSdevice::DeviceType::SCHEDULER, topic);
 
 #if defined(EMSESP_TEST)
     load_test_data();
@@ -105,6 +105,9 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
         // calculated elapsed minutes
         si.elapsed_min = Helpers::string2minutes(si.time.c_str());
         si.retry_cnt   = 0xFF;
+        if (si.flags <= SCHEDULEFLAG_SCHEDULE_TIMER && si.elapsed_min == Helpers::TIME_INVALID) {
+            si.active = false; // a bad time would otherwise fire at boot or never
+        }
 
         webScheduler.scheduleItems.push_back(si);
         char key[sizeof(webScheduler.scheduleItems.back().name) + 2];

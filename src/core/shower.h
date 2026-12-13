@@ -32,7 +32,6 @@ class Shower {
     void create_ha_discovery();
 
     // commands
-    static bool command_coldshot(const char * value, const int8_t id);
 
     void shower_timer(bool enable) {
         shower_timer_ = enable;
@@ -54,6 +53,8 @@ class Shower {
 
     void shower_alert_start();
     void shower_alert_stop();
+
+    static constexpr uint32_t RESTORE_RETRY_SEC = 10; // a failed restore of the hot water is tried again after this
 
     bool     shower_timer_;          // true if we want to report back on shower times
     bool     shower_alert_;          // true if we want the alert of cold water

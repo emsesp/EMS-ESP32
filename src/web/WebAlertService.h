@@ -118,7 +118,7 @@ class WebAlertService : public StatefulService<WebAlerts> {
     std::string resolve_entity_(const char * entity) const;
     std::string build_message_(const AlertItem & alert, bool triggered, const std::string & value) const;
     void        notify_(AlertItem & alert, bool triggered, const std::string & value, std::vector<AlertNotice> & notices);
-    void        send_(const AlertNotice & notice);
+    void        send_(const AlertNotice & notice, std::string & mail);
     void        send_email_(const std::string & message);
     void        send_mqtt_message_(const std::string & message);
     void        send_webhook_(const AlertItem & alert, bool triggered, const std::string & value, const std::string & message);

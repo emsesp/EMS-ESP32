@@ -18,6 +18,9 @@
 
 #include "helpers.h"
 #include "emsesp.h"
+#include "tz_rule.h"
+
+#include <atomic>
 
 namespace emsesp {
 
@@ -73,43 +76,6 @@ std::string Helpers::hextoa(const uint16_t value, bool prefix) {
         return std::string(buf);
     }
 }
-
-#ifdef EMSESP_STANDALONE
-// special function to work outside of ESP's libraries
-char * Helpers::ultostr(char * ptr, uint32_t value, const uint8_t base) {
-    if (nullptr == ptr) {
-        return nullptr;
-    }
-
-    unsigned long t     = 0;
-    unsigned long tmp   = value;
-    int           count = 0;
-
-    if (tmp == 0) {
-        count++;
-    }
-
-    while (tmp > 0) {
-        tmp = tmp / base;
-        count++;
-    }
-
-    ptr += count;
-
-    *ptr = '\0';
-
-    do {
-        unsigned long res = value - base * (t = value / base);
-        if (res < 10) {
-            *--ptr = '0' + res;
-        } else if (res < 16) {
-            *--ptr = 'A' - 10 + res;
-        }
-    } while ((value = t) != 0);
-
-    return (ptr);
-}
-#endif
 
 // fast itoa returning a std::string
 // http://www.strudel.org.uk/itoa/
@@ -240,7 +206,7 @@ char * Helpers::render_value(char * result, uint8_t value, int8_t format, const 
         return nullptr;
     }
 
-    int16_t new_value = fahrenheit ? format ? value * 1.8 + 32 * format * (fahrenheit - 1) : value * 1.8 + 32 * (fahrenheit - 1) : value;
+    int16_t new_value = fahrenheit ? lround(format ? value * 1.8 + 32 * format * (fahrenheit - 1) : value * 1.8 + 32 * (fahrenheit - 1)) : value;
 
     if (!format) {
         itoa(new_value, result, 10); // format = 0
@@ -324,7 +290,7 @@ char * Helpers::render_value(char * out, const size_t len, const double value, c
 // int32: convert signed 32bit to text string and returns string
 // format: 0=no division, other divide by the value given and render with a decimal point
 char * Helpers::render_value(char * result, const int32_t value, const int8_t format, const uint8_t fahrenheit) {
-    int32_t new_value = fahrenheit ? format ? value * 1.8 + 32 * format * (fahrenheit - 1) : value * 1.8 + 32 * (fahrenheit - 1) : value;
+    int32_t new_value = fahrenheit ? lround(format ? value * 1.8 + 32 * format * (fahrenheit - 1) : value * 1.8 + 32 * (fahrenheit - 1)) : value;
     char    s[13]     = {0};
     // just print it if no conversion required (format = 0)
     if (!format) {
@@ -352,6 +318,9 @@ char * Helpers::render_value(char * result, const int32_t value, const int8_t fo
         strlcat(result, itoa(new_value / format, s, 10), sizeof(s));
         strlcat(result, ".", sizeof(s));
         strlcat(result, itoa(((new_value % format) * 10) / format, s, 10), sizeof(s));
+        if (format == 100) {
+            strlcat(result, itoa(new_value % 10, s, 10), sizeof(s));
+        }
     } else {
         strlcat(result, itoa(new_value * format * -1, s, 10), sizeof(s));
     }
@@ -393,31 +362,22 @@ char * Helpers::render_value(char * result, const uint32_t value, const int8_t f
     }
 
     result[0]          = '\0';
-    uint32_t new_value = fahrenheit ? format ? value * 1.8 + 32 * format * (fahrenheit - 1) : value * 1.8 + 32 * (fahrenheit - 1) : value;
+    uint32_t new_value = fahrenheit ? lround(format ? value * 1.8 + 32 * format * (fahrenheit - 1) : value * 1.8 + 32 * (fahrenheit - 1)) : value;
     char     s[14]     = {0};
 
-#ifndef EMSESP_STANDALONE
+    const unsigned long v = new_value;
     if (!format) {
-        strlcpy(result, lltoa(new_value, s, 10), sizeof(s)); // format is 0
+        snprintf(result, sizeof(s), "%lu", v);
     } else if (format > 0) {
-        strlcpy(result, lltoa(new_value / format, s, 10), sizeof(s));
-        strlcat(result, ".", sizeof(s));
-        strlcat(result, itoa(((new_value % format) * 10) / format, s, 10), sizeof(s));
+        const unsigned long f = format;
+        snprintf(result, sizeof(s), "%lu.%lu", v / f, ((v % f) * 10) / f);
         if (format == 100) {
-            strlcat(result, itoa(new_value % 10, s, 10), sizeof(s));
+            snprintf(s, sizeof(s), "%lu", v % 10);
+            strlcat(result, s, sizeof(s));
         }
     } else {
-        strlcpy(result, lltoa(new_value * format * -1, s, 10), sizeof(s));
+        snprintf(result, sizeof(s), "%lu", v * static_cast<unsigned long>(-format));
     }
-#else
-    if (!format) {
-        strlcpy(result, ultostr(s, new_value, 10), sizeof(s)); // format is 0
-    } else {
-        strlcpy(result, ultostr(s, new_value / format, 10), sizeof(s));
-        strlcat(result, ".", sizeof(s));
-        strncat(result, ultostr(s, new_value % format, 10), sizeof(s));
-    }
-#endif
 
     return remove_trailing_zero(result);
 }
@@ -425,7 +385,8 @@ char * Helpers::render_value(char * result, const uint32_t value, const int8_t f
 // convert special Latin1 characters to UTF8
 char * Helpers::render_string(char * result, const char * c, const uint8_t len) {
     char * p = result;
-    while (*c != '\0' && (p - result < len)) {
+    // a character can take two bytes, and the terminator needs one more
+    while (*c != '\0' && (p - result < len - 2)) {
         switch ((uint8_t)*c) {
         case 0xC4: // Ä
             *p     = 0xC3;
@@ -474,8 +435,11 @@ char * Helpers::render_string(char * result, const char * c, const uint8_t len) 
 
 char * Helpers::utf8tolatin1(char * result, const char * c, const uint8_t len) {
     char * p = result;
-    while (*c != '\0' && (p - result < len)) {
+    while (*c != '\0' && (p - result < len - 1)) {
         if ((uint8_t)*c == 0xC3) {
+            if (c[1] == '\0') {
+                break;
+            }
             c++;
             switch ((uint8_t)*c) {
             case 0x84: // Ä
@@ -500,6 +464,7 @@ char * Helpers::utf8tolatin1(char * result, const char * c, const uint8_t len) {
                 *p = 0xFC;
                 break;
             default:
+                *p = '?';
                 break;
             }
         } else if ((uint8_t)*c > 127) {
@@ -668,11 +633,15 @@ bool Helpers::value2number(const char * value, int & value_i, const int min, con
         return false;
     }
 
-    if (strlen(value) > 2 && value[0] == '0' && value[1] == 'x') {
-        value_i = hextoint(value);
-    } else {
-        value_i = atoi(value);
+    // atoi("max") is 0, so fail when there are no digits. Trailing text such as ".0" from Home Assistant is ignored
+    const bool hex = strlen(value) > 2 && value[0] == '0' && value[1] == 'x';
+    char *     end = nullptr;
+    const long v   = strtol(value, &end, hex ? 16 : 10);
+    if (end == value || (hex && end == value + 2) || v < INT_MIN || v > INT_MAX) {
+        value_i = 0;
+        return false;
     }
+    value_i = v;
 
     if (value_i >= min && value_i <= max) {
         return true;
@@ -688,17 +657,15 @@ bool Helpers::value2float(const char * value, float & value_f) {
         return false;
     }
 
-    if (value[0] == '-' || value[0] == '.' || (value[0] >= '0' && value[0] <= '9')) {
-        value_f = atof(value);
-        return true;
+    // a number has a digit, "--" or "." is text
+    const char * p = value + (value[0] == '-' || value[0] == '+');
+    p += (*p == '.');
+    if (*p < '0' || *p > '9') {
+        return false;
     }
 
-    if (value[0] == '+' && (value[1] == '.' || (value[1] >= '0' && value[1] <= '9'))) {
-        value_f = atof(value + 1);
-        return true;
-    }
-
-    return false;
+    value_f = strtof(value, nullptr);
+    return true;
 }
 
 bool Helpers::value2temperature(const char * value, float & value_f, bool relative) {
@@ -714,15 +681,14 @@ bool Helpers::value2temperature(const char * value, float & value_f, bool relati
 }
 
 bool Helpers::value2temperature(const char * value, int & value_i, const bool relative, const int min, const int max) {
-    if (value2number(value, value_i, min, max)) {
-        if (EMSESP::system_.fahrenheit()) {
-            value_i = relative ? (value_i / 1.8) : (value_i - 32) / 1.8;
-        }
-
-        return true;
+    // min and max are in °C, so check them after the conversion
+    if (!value2number(value, value_i, INT_MIN, INT_MAX)) {
+        return false;
     }
-
-    return false;
+    if (EMSESP::system_.fahrenheit()) {
+        value_i = lround(relative ? (value_i / 1.8) : (value_i - 32) / 1.8);
+    }
+    return value_i >= min && value_i <= max;
 }
 
 // checks if we can convert a char string to a lowercase string
@@ -765,6 +731,15 @@ bool Helpers::value2bool(const char * value, bool & value_b) {
     return false; // not a bool
 }
 
+// an option given by its number, e.g. "10", or -1
+static int enum_index(const char * value) {
+    const size_t len = strlen(value);
+    if (len == 0 || len > 3 || strspn(value, "0123456789") != len) {
+        return -1;
+    }
+    return atoi(value);
+}
+
 // checks to see if a string is member of a vector and return the index, also allow true/false for on/off
 // this for a list of lists, when using translated strings
 bool Helpers::value2enum(const char * value, uint8_t & value_ui, const char * const ** strs) {
@@ -772,14 +747,15 @@ bool Helpers::value2enum(const char * value, uint8_t & value_ui, const char * co
         return false;
     }
 
-    std::string str = toLower(value);
+    std::string str   = toLower(value);
+    const int   index = enum_index(value);
 
     for (value_ui = 0; strs[value_ui]; value_ui++) {
         std::string str1 = toLower(std::string(Helpers::translated_word(strs[value_ui])));
         std::string str2 = toLower((strs[value_ui][0])); // also check for default language
         if ((str1 != "")
             && ((str2 == "off" && str == "false") || (str2 == "on" && str == "true") || (str == str1) || (str == str2)
-                || (value[0] == ('0' + value_ui) && value[1] == '\0'))) {
+                || index == value_ui)) {
             return true;
         }
     }
@@ -806,7 +782,8 @@ bool Helpers::value2enum(const char * value, uint8_t & value_ui, const char * co
         return false;
     }
 
-    std::string str = toLower(value);
+    std::string str   = toLower(value);
+    const int   index = enum_index(value);
 
     std::string s_on  = Helpers::translated_word(FL_(on));
     std::string s_off = Helpers::translated_word(FL_(off));
@@ -818,7 +795,7 @@ bool Helpers::value2enum(const char * value, uint8_t & value_ui, const char * co
 
         if ((enum_str != "")
             && ((enum_str == "off" && (str == s_off || str == "false")) || (enum_str == "on" && (str == s_on || str == "true")) || (str == enum_str)
-                || (value[0] == ('0' + value_ui) && value[1] == '\0'))) {
+                || index == value_ui)) {
             return true;
         }
     }
@@ -990,58 +967,40 @@ const char * Helpers::translated_word(const char * const * strings, const bool f
     return strings[index];
 }
 
+// "hh:mm" (00:00 to 23:59) or plain minutes, returns TIME_INVALID if malformed
 uint16_t Helpers::string2minutes(const std::string & str) {
-    uint8_t  i     = 0;
-    uint16_t res   = 0;
-    uint16_t tmp   = 0;
-    uint8_t  state = 0;
+    uint32_t hours   = 0;
+    uint32_t tmp     = 0;
+    bool     colon   = false;
+    bool     digits  = false;
 
-    while (str[i] != '\0') {
-        // If we got a digit
-        if (str[i] >= '0' && str[i] <= '9') {
-            tmp = tmp * 10 + str[i] - '0';
-        }
-
-        // Or if we got a colon
-        else if (str[i] == ':') {
-            // If we were reading the hours
-            if (state == 0) {
-                res = 60 * tmp;
+    for (const char c : str) {
+        if (c >= '0' && c <= '9') {
+            tmp    = tmp * 10 + c - '0';
+            digits = true;
+            if (tmp >= TIME_INVALID) {
+                return TIME_INVALID;
             }
-
-            // Or if we were reading the minutes
-            else if (state == 1) {
-                if (tmp > 60) {
-                    return 0;
-                }
-
-                res += tmp;
-            }
-
-            // Or we got an extra colon
-            else {
-                return 0;
-            }
-
-            state++;
-            tmp = 0;
+        } else if (c == ':' && !colon && digits) {
+            hours  = tmp;
+            tmp    = 0;
+            colon  = true;
+            digits = false;
+        } else {
+            return TIME_INVALID;
         }
-
-        // Or we got something wrong
-        else {
-            return 0;
-        }
-
-        i++;
     }
 
-    if (state == 1 && tmp < 60) {
-        return res + tmp;
-    } else if (state == 0) { // without : it's only minutes
-        return tmp;
-    } else {
-        return 0; // Or if we were not, something is wrong in the given string
+    if (!digits) {
+        return TIME_INVALID;
     }
+    if (!colon) {
+        return tmp; // without : it's only minutes
+    }
+    if (hours > 23 || tmp > 59) {
+        return TIME_INVALID;
+    }
+    return hours * 60 + tmp;
 }
 
 float Helpers::numericoperator2scalefactor(int8_t numeric_operator) {
@@ -1054,7 +1013,8 @@ float Helpers::numericoperator2scalefactor(int8_t numeric_operator) {
 }
 
 int16_t Helpers::calc_dew(int16_t temp, uint8_t humi) {
-    if (humi == EMS_VALUE_UINT8_NOTSET || temp == EMS_VALUE_INT16_NOTSET) {
+    // log(0) is -inf, above 100% the formula has no meaning
+    if (humi == 0 || humi > 100 || temp == EMS_VALUE_INT16_NOTSET) {
         return EMS_VALUE_INT16_NOTSET;
     }
 
@@ -1064,6 +1024,115 @@ int16_t Helpers::calc_dew(int16_t temp, uint8_t humi) {
     const float h  = (float)humi / 100;
     int16_t     dt = (10 * k3 * (((k2 * t) / (k3 + t)) + log(h)) / (((k2 * k3) / (k3 + t)) - log(h)));
     return dt;
+}
+
+// the thermostat's own zone, if it has one that parses. setenv("TZ") isn't used, it would change the zone for all tasks
+static bool thermostat_zone(TzRule & zone) {
+    static std::atomic<bool> warned{false};
+    bool                     own = false;
+    std::string              unsupported;
+    EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
+        if (settings.thermostat_sync == 2) {
+            own = zone.parse(settings.tzFormatT.c_str());
+            if (!own) {
+                unsupported = settings.tzFormatT.c_str();
+            }
+        }
+    });
+    if (!unsupported.empty() && !warned.exchange(true)) {
+        EMSESP::logger().warning("Thermostat time zone %s isn't supported, using the gateway's", unsupported.c_str());
+    }
+    return own;
+}
+
+void Helpers::thermostat_localtime(time_t t, struct tm & out) {
+    TzRule zone;
+    if (thermostat_zone(zone)) {
+        zone.localtime(t, out);
+    } else {
+        localtime_r(&t, &out);
+    }
+}
+
+time_t Helpers::thermostat_mktime(struct tm & local) {
+    TzRule zone;
+    if (thermostat_zone(zone)) {
+        const time_t t = zone.mktime(local);
+        zone.localtime(t, local);
+        return t;
+    }
+    local.tm_isdst = -1;
+    return mktime(&local);
+}
+
+bool Helpers::digits(const char * s, size_t pos, size_t count, int & out) {
+    out = 0;
+    for (size_t i = pos; i < pos + count; i++) {
+        if (s[i] < '0' || s[i] > '9') {
+            return false;
+        }
+        out = out * 10 + (s[i] - '0');
+    }
+    return true;
+}
+
+// date and time for the clock of a thermostat or controller: year from 2000, month, hour, day, minute, second,
+// day of the week from Monday (dw 0..6), summer time (dst 0/1) + 2.
+// "dd.mm.yyyy hh:mm[:ss]" works out the day of the week and summer time in the thermostat's zone. id 0 ignores summer time with "ntp"
+bool Helpers::ems_datetime(const char * value, const int8_t id, uint8_t (&data)[8]) {
+    std::string dt;
+    if (!value2string(value, dt)) {
+        return false;
+    }
+
+    struct tm    tm  = {};
+    const size_t len = dt.length();
+    if (dt == "ntp") {
+        thermostat_localtime(time(nullptr), tm);
+        if (tm.tm_year < 110) { // no valid time
+            return false;
+        }
+        if (!EMSESP::system_.ntp_connected()) {
+            EMSESP::logger().warning("Set date: no valid NTP data, setting from ESP Clock");
+        }
+        tm.tm_isdst = id == 0 ? 0 : tm.tm_isdst;
+    } else if (len == 16 || len == 19 || len == 21 || len == 23) {
+        const char * s = dt.c_str();
+        int          day, month, year, hour, min, sec = 0, dw = 0, dst = 0;
+        if (!digits(s, 0, 2, day) || !digits(s, 3, 2, month) || !digits(s, 6, 4, year) || !digits(s, 11, 2, hour) || !digits(s, 14, 2, min)
+            || (len > 16 && !digits(s, 17, 2, sec)) || (len > 19 && !digits(s, 20, 1, dw)) || (len == 23 && !digits(s, 22, 1, dst)) || year < 2000
+            || year > 2255 || month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || min > 59 || sec > 59 || dw > 6 || dst > 1) {
+            EMSESP::logger().warning("Set date: invalid date/time %s", s);
+            return false;
+        }
+        tm.tm_year = year - 1900;
+        tm.tm_mon  = month - 1;
+        tm.tm_mday = day;
+        tm.tm_hour = hour;
+        tm.tm_min  = min;
+        tm.tm_sec  = sec;
+        if (len > 19) {
+            data[6] = dw;
+            data[7] = dst + 2;
+        } else {
+            thermostat_mktime(tm); // day of the week and summer time
+        }
+    } else {
+        EMSESP::logger().warning("Set date: invalid data, wrong length");
+        return false;
+    }
+
+    data[0] = tm.tm_year - 100; // Bosch counts from 2000
+    data[1] = tm.tm_mon + 1;
+    data[2] = tm.tm_hour;
+    data[3] = tm.tm_mday;
+    data[4] = tm.tm_min;
+    data[5] = tm.tm_sec;
+    if (len <= 19) {
+        data[6] = (tm.tm_wday + 6) % 7; // Bosch counts from Mo, time from Su
+        data[7] = tm.tm_isdst + 2;      // summer time and the flag for an external clock
+    }
+    return true;
 }
 
 } // namespace emsesp

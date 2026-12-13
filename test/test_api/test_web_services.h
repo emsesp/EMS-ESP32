@@ -1,6 +1,97 @@
 // web services: spot prices on the days the clocks change, and the secrets the Web UI never gets back
 
+#include "../../src/core/mqtt_pieces.h"
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+
+// reading a profile's value doesn't run it, and a lookup with a string in flash doesn't write into it
+void profile_value_read_test() {
+    JsonDocument doc;
+    TEST_ASSERT_NOT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::PROFILE, "eco_high_price/value", nullptr, true, -1, doc.to<JsonObject>()));
+    JsonDocument info;
+    TEST_ASSERT_TRUE(EMSESP::get_device_value_info(info.to<JsonObject>(), "eco_high_price/fullname", -1, EMSdevice::DeviceType::PROFILE));
+    TEST_ASSERT_EQUAL_STRING("eco_high_price", info["api_data"] | "");
+}
+
+// an MQTT payload handed over in pieces is put back together, one too long is dropped
+void mqtt_pieces_test() {
+    MqttPieces pieces(8);
+    TEST_ASSERT_TRUE(pieces.add("ab", 2, 0, 4) == MqttPieces::Result::MORE);
+    TEST_ASSERT_TRUE(pieces.add("cd", 2, 2, 4) == MqttPieces::Result::DONE);
+    TEST_ASSERT_EQUAL_STRING("abcd", pieces.take().c_str());
+    TEST_ASSERT_TRUE(pieces.add("12345", 5, 0, 10) == MqttPieces::Result::MORE);
+    TEST_ASSERT_TRUE(pieces.add("67890", 5, 5, 10) == MqttPieces::Result::TOO_BIG);
+    // a payload cut off by a disconnect is dropped by the next one
+    TEST_ASSERT_TRUE(pieces.add("xy", 2, 0, 6) == MqttPieces::Result::MORE);
+    TEST_ASSERT_TRUE(pieces.add("ef", 2, 0, 4) == MqttPieces::Result::MORE);
+    TEST_ASSERT_TRUE(pieces.add("gh", 2, 2, 4) == MqttPieces::Result::DONE);
+    TEST_ASSERT_EQUAL_STRING("efgh", pieces.take().c_str());
+    // a missing piece drops the payload
+    TEST_ASSERT_TRUE(pieces.add("ab", 2, 0, 6) == MqttPieces::Result::MORE);
+    TEST_ASSERT_TRUE(pieces.add("ef", 2, 4, 6) == MqttPieces::Result::MORE);
+}
+
+// the device lock taken inside a settings lock aborts, in a child process so the tests go on
+void lock_order_check_test() {
+    {
+        std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the right order is fine
+        EMSESP::webSettingsService.read([](WebSettings &) { std::lock_guard<DevicesMutex> again(EMSESP::devices_mutex_); });
+    }
+    fflush(nullptr);
+    const pid_t pid = fork();
+    if (pid == 0) {
+        freopen("/dev/null", "w", stderr);
+        EMSESP::webSettingsService.read([](WebSettings &) { std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); });
+        _exit(0);
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    TEST_ASSERT_TRUE(WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT);
+}
+
 #ifndef NO_EMSESP_FEATURE_PRICE
+// the preview checks a scenario condition that reads a price without holding the price lock, in a child process so a hang fails
+void price_preview_condition_test() {
+    auto set_enabled = [](bool on) {
+        EMSESP::webPriceService.update([on](WebPriceSettings & s) {
+            s.enabled = on;
+            strlcpy(s.region, "NL", sizeof(s.region));
+            return StateUpdateResult::CHANGED;
+        });
+    };
+    set_enabled(true);
+    EMSESP::webPriceService.loop(); // the native download is a fixture
+    JsonDocument sc;
+    JsonObject   item = sc["scenarios"].to<JsonArray>().add<JsonObject>();
+    item["name"]      = "cheap";
+    item["profile"]   = "eco";
+    JsonObject cond   = item["conditions"].to<JsonArray>().add<JsonObject>();
+    cond["entity"]    = "price/current";
+    cond["op"]        = ">";
+    cond["value"]     = "-1000";
+    EMSESP::webPriceService.test_scenarios(sc.as<JsonObject>());
+
+    fflush(nullptr);
+    const pid_t pid = fork();
+    if (pid == 0) {
+        alarm(5);
+        JsonDocument out;
+        EMSESP::webPriceService.preview(out.to<JsonObject>());
+        _exit(out["hours"][0]["scenario"].is<const char *>() ? 0 : 1);
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+
+    JsonDocument none;
+    none["scenarios"].to<JsonArray>();
+    EMSESP::webPriceService.test_scenarios(none.as<JsonObject>());
+    set_enabled(false);
+    EMSESP::webPriceService.loop();
+    TEST_ASSERT_TRUE(WIFEXITED(status));
+    TEST_ASSERT_EQUAL_INT(0, WEXITSTATUS(status));
+}
+
 // set TZ for one test, put the host zone back with ws_restore_tz
 static std::string ws_old_tz;
 static bool        ws_had_tz = false;
@@ -105,6 +196,130 @@ void settings_keep_email_pass_test() {
     EMSESP::webSettingsService.updateWithoutPropagation(original.as<JsonObject>(), WebSettings::update);
 }
 
+// a save refused for an invalid GPIO changes nothing in the running system, and leaves no change behind for the next save
+void settings_rejected_gpio_test() {
+    JsonDocument original;
+    EMSESP::webSettingsService.read(original.to<JsonObject>(), WebSettings::read);
+    JsonDocument custom; // other profiles set their own GPIOs
+    custom.set(original);
+    custom["board_profile"] = "CUSTOM";
+    EMSESP::webSettingsService.updateWithoutPropagation(custom.as<JsonObject>(), WebSettings::update);
+    WebSettings::reset_flags();
+    const bool readonly = EMSESP::system_.readonly_mode();
+
+    JsonDocument bad;
+    bad.set(custom);
+    bad["led_gpio"]      = 200;
+    bad["readonly_mode"] = !readonly;
+    bad["tx_mode"]       = (original["tx_mode"] | 1) + 1;
+    EMSESP::webSettingsService.updateWithoutPropagation(bad.as<JsonObject>(), WebSettings::update);
+    TEST_ASSERT_EQUAL(readonly, EMSESP::system_.readonly_mode());
+    TEST_ASSERT_EQUAL(0, WebSettings::get_flags());
+    EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_NORMAL);
+
+    // the bus ID of another device is refused, the old 0x48 becomes the service key
+    JsonDocument bus;
+    bus.set(original);
+    bus["ems_bus_id"] = 0x08;
+    EMSESP::webSettingsService.updateWithoutPropagation(bus.as<JsonObject>(), WebSettings::update);
+    uint8_t id = 0;
+    EMSESP::webSettingsService.read([&](WebSettings & settings) { id = settings.ems_bus_id; });
+    TEST_ASSERT_EQUAL_HEX8(EMSESP_DEFAULT_EMS_BUS_ID, id);
+    bus["ems_bus_id"] = 0x48;
+    EMSESP::webSettingsService.updateWithoutPropagation(bus.as<JsonObject>(), WebSettings::update);
+    EMSESP::webSettingsService.read([&](WebSettings & settings) { id = settings.ems_bus_id; });
+    TEST_ASSERT_EQUAL_HEX8(0x0B, id);
+
+    EMSESP::webSettingsService.updateWithoutPropagation(original.as<JsonObject>(), WebSettings::update);
+    WebSettings::reset_flags();
+}
+
+// at boot a refused GPIO keeps its number but isn't registered, the other settings still apply
+void settings_first_load_gpio_test() {
+    JsonDocument current;
+    EMSESP::webSettingsService.read(current.to<JsonObject>(), WebSettings::read);
+    const auto gpios = System::snapshot_gpios();
+
+    JsonDocument boot;
+    boot.set(current);
+    boot["board_profile"] = "CUSTOM";
+    boot["led_gpio"]      = 200;
+    boot["syslog_level"]  = 5;
+    WebSettings fresh; // nothing loaded yet
+    TEST_ASSERT_TRUE(WebSettings::update(boot.as<JsonObject>(), fresh) != StateUpdateResult::ERROR);
+    TEST_ASSERT_EQUAL(200, fresh.led_gpio);
+    TEST_ASSERT_EQUAL(5, fresh.syslog_level);
+    TEST_ASSERT_FALSE(System::gpio_used_by(200, "LED"));
+    TEST_ASSERT_EQUAL(SYSTEM_STATUS::SYSTEM_STATUS_INVALID_GPIO, EMSESP::system_.systemStatus());
+
+    System::restore_gpios(gpios);
+    EMSESP::webSettingsService.read([](WebSettings & settings) { EMSESP::system_.store_settings(settings); });
+    EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_NORMAL);
+    WebSettings::reset_flags();
+}
+
+// two saves before the changes are applied keep the changes of both
+void settings_two_saves_test() {
+    JsonDocument original;
+    EMSESP::webSettingsService.read(original.to<JsonObject>(), WebSettings::read);
+    WebSettings::reset_flags();
+
+    JsonDocument first;
+    first.set(original);
+    first["tx_mode"] = (original["tx_mode"] | 1) + 1;
+    EMSESP::webSettingsService.updateWithoutPropagation(first.as<JsonObject>(), WebSettings::update);
+    JsonDocument second;
+    second.set(first);
+    second["syslog_enabled"] = !(original["syslog_enabled"] | false);
+    EMSESP::webSettingsService.updateWithoutPropagation(second.as<JsonObject>(), WebSettings::update);
+    TEST_ASSERT_TRUE(WebSettings::has_flags(WebSettings::ChangeFlags::UART));
+    TEST_ASSERT_TRUE(WebSettings::has_flags(WebSettings::ChangeFlags::SYSLOG));
+
+    EMSESP::webSettingsService.updateWithoutPropagation(original.as<JsonObject>(), WebSettings::update);
+    WebSettings::reset_flags();
+}
+
+static double analog_value(uint8_t gpio) {
+    for (const auto & sensor : EMSESP::analogsensor_.sensors()) {
+        if (sensor.gpio() == gpio) {
+            return sensor.value();
+        }
+    }
+    return -1;
+}
+
+// editing one analog sensor keeps a counter set by command, and a refused edit keeps the other sensors' commands
+void analog_edit_keeps_values_test() {
+    if (analog_value(33) < 0) {
+        TEST_IGNORE_MESSAGE("no test counter on GPIO 33");
+    }
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::ANALOGSENSOR, "test_analogsensor4", "1200"));
+    TEST_ASSERT_TRUE(EMSESP::analogsensor_.update(37, "test_analogsensor2", 0, 1, 0, AnalogSensor::AnalogType::DIGITAL_IN, false, false));
+    EMSESP::analogsensor_.loop();
+    TEST_ASSERT_EQUAL(1200, (int)analog_value(33));
+
+    TEST_ASSERT_FALSE(EMSESP::analogsensor_.update(5, "", 0, 1, 0, -1, true, false)); // not there
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::ANALOGSENSOR, "test_analogsensor4", "1300"));
+    TEST_ASSERT_EQUAL(1300, (int)analog_value(33));
+}
+
+// a sensor changed to a counter starts at its start value, editing a pulse output doesn't fire it
+void analog_type_change_test() {
+    if (analog_value(37) < 0) {
+        TEST_IGNORE_MESSAGE("no test sensor on GPIO 37");
+    }
+    TEST_ASSERT_TRUE(EMSESP::analogsensor_.update(37, "test_analogsensor2", 50, 1, 0, AnalogSensor::AnalogType::COUNTER, false, false));
+    EMSESP::analogsensor_.loop();
+    TEST_ASSERT_EQUAL(50, (int)analog_value(37));
+
+    TEST_ASSERT_TRUE(EMSESP::analogsensor_.update(37, "test_analogsensor2", 1, 10, 0, AnalogSensor::AnalogType::PULSE, false, false));
+    EMSESP::analogsensor_.loop();
+    TEST_ASSERT_EQUAL(0, (int)analog_value(37));
+
+    TEST_ASSERT_TRUE(EMSESP::analogsensor_.update(37, "test_analogsensor2", 0, 1, 0, AnalogSensor::AnalogType::DIGITAL_IN, false, false));
+    EMSESP::analogsensor_.loop();
+}
+
 static void ws_webhook(std::string & token, std::string & user) {
     EMSESP::webAlertService.read([&](WebAlerts & alerts) {
         token = alerts.webhook_token.c_str();
@@ -151,7 +366,16 @@ void alerts_keep_webhook_token_test() {
 void run_web_services_tests() {
 #ifndef NO_EMSESP_FEATURE_PRICE
     RUN_TEST(price_fold_clock_change_test);
+    RUN_TEST(price_preview_condition_test);
 #endif
     RUN_TEST(settings_keep_email_pass_test);
+    RUN_TEST(settings_rejected_gpio_test);
+    RUN_TEST(lock_order_check_test);
+    RUN_TEST(profile_value_read_test);
+    RUN_TEST(mqtt_pieces_test);
+    RUN_TEST(settings_first_load_gpio_test);
+    RUN_TEST(settings_two_saves_test);
+    RUN_TEST(analog_edit_keeps_values_test);
+    RUN_TEST(analog_type_change_test);
     RUN_TEST(alerts_keep_webhook_token_test);
 }
