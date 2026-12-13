@@ -299,7 +299,12 @@ void WebFaultPackService::handleUpload(AsyncWebServerRequest * request, const St
             uploadError(request, 507); // Insufficient Storage
             return;
         }
-        const size_t freeBytes = (all > used ? all - used : 0) + replaceSize;
+        // a leftover from an interrupted upload is overwritten, so its space counts as free
+        size_t leftover = 0;
+        if (File old = LittleFS.open(EMSESP_FAULTPACK_TEMP_FILE, "r")) {
+            leftover = old.size();
+        }
+        const size_t freeBytes = (all > used ? all - used : 0) + replaceSize + leftover;
         if (freeBytes < size + MIN_FREE_AFTER) {
             EMSESP::logger().err("Not enough space for the fault code pack (%u KB free)", static_cast<unsigned>(freeBytes / 1024));
             uploadError(request, 507); // Insufficient Storage
