@@ -37,6 +37,7 @@
     "lib_standalone/**",
     "pio_local.ini_example",
     "tz_zones.h",
+    "test/test_api/test_security.h",
     "**/i18n/**",
     "**/*.js",
     "**/*.csv", 
