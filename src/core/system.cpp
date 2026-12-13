@@ -4043,7 +4043,7 @@ bool System::uploadFirmwareURL(const char * url, bool allow_custom) {
     ota->allowCustom(saved_allow_custom);
 
     // check we have a valid size
-    if (firmware_size < (int)(is_recovery ? OtaUpdater::MIN_RECOVERY_FIRMWARE_SIZE : MIN_FIRMWARE_SIZE)) {
+    if (firmware_size < (int)(is_recovery ? ota_file::MIN_RECOVERY_FIRMWARE_SIZE : MIN_FIRMWARE_SIZE)) {
         LOG_ERROR("Firmware upload failed - invalid size");
         return false; // error
     }

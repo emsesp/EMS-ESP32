@@ -95,9 +95,15 @@ const nextUploadTarget = () => {
   ).label;
 };
 
-const status = (authenticated) => ({
+// like the device, only the version until signed in
+const status = (authenticated) =>
+  authenticated
+    ? fullStatus()
+    : { recovery_version: RECOVERY_VERSION, authenticated };
+
+const fullStatus = () => ({
   recovery_version: RECOVERY_VERSION,
-  authenticated,
+  authenticated: true,
   hostname: 'ems-esp',
   chip: 'ESP32', // a wired E32V2 with a static IP, WiFi is not used
   flash_size: 16 * MB,
@@ -107,8 +113,8 @@ const status = (authenticated) => ({
   uptime: Math.floor((Date.now() - started) / 1000),
   reason: '',
   reset_reason: 'panic',
-  // like the device, only when signed in. Set state.coredump to '' to test without a dump
-  ...(authenticated && state.coredump && { coredump: state.coredump }),
+  // set state.coredump to '' to test without a dump
+  ...(state.coredump && { coredump: state.coredump }),
   ap_ssid: 'ems-esp-recovery',
   ap_ip: '192.168.4.1',
   ap_clients: 1,
@@ -241,9 +247,11 @@ export default function recoveryMock() {
             filename.endsWith('littlefs.bin') ||
             body.length < MIN_FIRMWARE_SIZE
           ) {
+            state.md5 = null; // like the device, the digest is dropped after a failed upload
             return send(res, 406);
           }
           if (filename.startsWith('EMS-ESP-Recovery')) {
+            state.md5 = null;
             return send(res, 409);
           }
           // a file named custom*.bin acts as an unsigned build: refused until the user agrees
@@ -253,7 +261,10 @@ export default function recoveryMock() {
           const target = state.partitions.find(
             (x) => x.label === (params.get('partition') ?? nextUploadTarget())
           );
-          if (!target || target.factory) return send(res, 400);
+          if (!target || target.factory) {
+            state.md5 = null;
+            return send(res, 400);
+          }
           const official = !filename.startsWith('custom');
           Object.assign(target, {
             valid: true,

@@ -1,4 +1,4 @@
-import type { RecoveryStatus, UploadResult } from './types';
+import type { RecoverySignedOut, RecoveryStatus, UploadResult } from './types';
 
 const TOKEN_KEY = 'recovery_token';
 
@@ -49,7 +49,8 @@ const request = async <T>(
 
 export const STATUS_URL = '/rest/recovery/status';
 
-export const readStatus = () => request<RecoveryStatus>('GET', STATUS_URL);
+export const readStatus = () =>
+  request<RecoveryStatus | RecoverySignedOut>('GET', STATUS_URL);
 
 export const signIn = (username: string, password: string) =>
   request<{ access_token: string }>('POST', '/rest/signIn', { username, password });

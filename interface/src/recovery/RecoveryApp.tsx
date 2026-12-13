@@ -7,12 +7,12 @@ import './Recovery.css';
 import RestartMonitor from './RestartMonitor';
 import SignIn from './SignIn';
 import { getToken, readStatus, setToken } from './api';
-import type { RecoveryStatus } from './types';
+import type { RecoverySignedOut, RecoveryStatus } from './types';
 
 const STATUS_REFRESH_MS = 5000;
 
 const RecoveryApp = () => {
-  const [status, setStatus] = useState<RecoveryStatus>();
+  const [status, setStatus] = useState<RecoveryStatus | RecoverySignedOut>();
   const [error, setError] = useState<string>();
   const [restartTarget, setRestartTarget] = useState<string>();
   const [uploading, setUploading] = useState(false);
@@ -46,7 +46,7 @@ const RecoveryApp = () => {
   };
 
   let content;
-  if (restartTarget !== undefined && status) {
+  if (restartTarget !== undefined && status?.authenticated) {
     content = (
       <RestartMonitor
         target={restartTarget}

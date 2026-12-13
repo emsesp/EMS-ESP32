@@ -752,6 +752,7 @@ void tx_write_order_test() {
 
 #include "test_security.h"
 #include "test_firmware_signature.h"
+#include "test_upload_target.h"
 #include "test_energy_history.h"
 #include "test_echo_split.h"
 
@@ -800,6 +801,7 @@ int main() {
     run_console_tests();      // execute some console tests
     run_shuntingYard_tests(); // execute the shuntingYard tests
     run_firmware_signature_tests();
+    run_upload_target_tests();
     run_energy_history_tests();
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     run_security_tests();      // execute the permission tests, last as they change settings

@@ -38,6 +38,7 @@
     "pio_local.ini_example",
     "tz_zones.h",
     "test/test_api/test_security.h",
+    "test/test_api/test_upload_target.h",
     "**/i18n/**",
     "**/*.js",
     "**/*.csv", 
