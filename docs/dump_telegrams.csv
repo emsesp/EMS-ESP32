@@ -213,6 +213,7 @@ telegram_type_id,name,is_fetched
 0x04AA,HPPower2,fetched
 0x04AE,HPEnergy,fetched
 0x04AF,HPMeters,fetched
+0x04CA,HPState, 
 0x04D8,EebusPowerLimit, 
 0x0556,VentilationBalance,fetched
 0x0557,VentilationAirflow,fetched
@@ -263,3 +264,5 @@ telegram_type_id,name,is_fetched
 0x099D,HPComp2, 
 0x09A0,HPTemperature, 
 0x09A8,HPVolume, 
+0xFE06,HPSwVersionIDU, 
+0xFE07,HPSwVersionODU, 

@@ -101,6 +101,11 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpcompspd,compressor speed,uint8,%,false,sensor.boiler_compressor_speed,sensor.boiler_hpcompspd,6,0,1,159,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hptargetspd,compressor target speed,uint8,%,false,sensor.boiler_compressor_target_speed,sensor.boiler_hptargetspd,6,0,1,160,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpcircspd,heat carrier pump speed (PC0),uint8,%,false,sensor.boiler_heat_carrier_pump_speed_(PC0),sensor.boiler_hpcircspd,6,0,1,161,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpstate,heat pump state,uint8, ,false,sensor.boiler_heat_pump_state,sensor.boiler_hpstate,6,0,1,312,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpodustate,outdoor unit state,uint8, ,false,sensor.boiler_outdoor_unit_state,sensor.boiler_hpodustate,6,0,1,313,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpseqstate,heat pump sequence state,uint8, ,false,sensor.boiler_heat_pump_sequence_state,sensor.boiler_hpseqstate,6,0,1,314,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpiduversion,software version indoor unit,string, ,false,sensor.boiler_software_version_indoor_unit,sensor.boiler_hpiduversion,6,0,1,315,13
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpoduversion,software version outdoor unit,string, ,false,sensor.boiler_software_version_outdoor_unit,sensor.boiler_hpoduversion,6,0,1,328,13
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,recvalve,expansion valve VR0 (condenser),uint8,%,false,sensor.boiler_expansion_valve_VR0_(condenser),sensor.boiler_recvalve,6,0,1,162,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,expvalve,expansion valve VR1,uint8,%,false,sensor.boiler_expansion_valve_VR1,sensor.boiler_expvalve,6,0,1,163,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpbrinein,brine in/evaporator,int16,C,false,sensor.boiler_brine_in/evaporator,sensor.boiler_hpbrinein,6,0,1/10,164,1
@@ -2797,6 +2802,11 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpcompspd,compressor speed,uint8,%,false,sensor.boiler_compressor_speed,sensor.boiler_hpcompspd,6,0,1,159,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hptargetspd,compressor target speed,uint8,%,false,sensor.boiler_compressor_target_speed,sensor.boiler_hptargetspd,6,0,1,160,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpcircspd,heat carrier pump speed (PC0),uint8,%,false,sensor.boiler_heat_carrier_pump_speed_(PC0),sensor.boiler_hpcircspd,6,0,1,161,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpstate,heat pump state,uint8, ,false,sensor.boiler_heat_pump_state,sensor.boiler_hpstate,6,0,1,312,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpodustate,outdoor unit state,uint8, ,false,sensor.boiler_outdoor_unit_state,sensor.boiler_hpodustate,6,0,1,313,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpseqstate,heat pump sequence state,uint8, ,false,sensor.boiler_heat_pump_sequence_state,sensor.boiler_hpseqstate,6,0,1,314,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpiduversion,software version indoor unit,string, ,false,sensor.boiler_software_version_indoor_unit,sensor.boiler_hpiduversion,6,0,1,315,13
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpoduversion,software version outdoor unit,string, ,false,sensor.boiler_software_version_outdoor_unit,sensor.boiler_hpoduversion,6,0,1,328,13
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,recvalve,expansion valve VR0 (condenser),uint8,%,false,sensor.boiler_expansion_valve_VR0_(condenser),sensor.boiler_recvalve,6,0,1,162,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,expvalve,expansion valve VR1,uint8,%,false,sensor.boiler_expansion_valve_VR1,sensor.boiler_expvalve,6,0,1,163,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpbrinein,brine in/evaporator,int16,C,false,sensor.boiler_brine_in/evaporator,sensor.boiler_hpbrinein,6,0,1/10,164,1
@@ -3026,6 +3036,11 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "Geo 5xx",boiler,173,hpcompspd,compressor speed,uint8,%,false,sensor.boiler_compressor_speed,sensor.boiler_hpcompspd,6,0,1,159,1
 "Geo 5xx",boiler,173,hptargetspd,compressor target speed,uint8,%,false,sensor.boiler_compressor_target_speed,sensor.boiler_hptargetspd,6,0,1,160,1
 "Geo 5xx",boiler,173,hpcircspd,heat carrier pump speed (PC0),uint8,%,false,sensor.boiler_heat_carrier_pump_speed_(PC0),sensor.boiler_hpcircspd,6,0,1,161,1
+"Geo 5xx",boiler,173,hpstate,heat pump state,uint8, ,false,sensor.boiler_heat_pump_state,sensor.boiler_hpstate,6,0,1,312,1
+"Geo 5xx",boiler,173,hpodustate,outdoor unit state,uint8, ,false,sensor.boiler_outdoor_unit_state,sensor.boiler_hpodustate,6,0,1,313,1
+"Geo 5xx",boiler,173,hpseqstate,heat pump sequence state,uint8, ,false,sensor.boiler_heat_pump_sequence_state,sensor.boiler_hpseqstate,6,0,1,314,1
+"Geo 5xx",boiler,173,hpiduversion,software version indoor unit,string, ,false,sensor.boiler_software_version_indoor_unit,sensor.boiler_hpiduversion,6,0,1,315,13
+"Geo 5xx",boiler,173,hpoduversion,software version outdoor unit,string, ,false,sensor.boiler_software_version_outdoor_unit,sensor.boiler_hpoduversion,6,0,1,328,13
 "Geo 5xx",boiler,173,recvalve,expansion valve VR0 (condenser),uint8,%,false,sensor.boiler_expansion_valve_VR0_(condenser),sensor.boiler_recvalve,6,0,1,162,1
 "Geo 5xx",boiler,173,expvalve,expansion valve VR1,uint8,%,false,sensor.boiler_expansion_valve_VR1,sensor.boiler_expvalve,6,0,1,163,1
 "Geo 5xx",boiler,173,hpbrinein,brine in/evaporator,int16,C,false,sensor.boiler_brine_in/evaporator,sensor.boiler_hpbrinein,6,0,1/10,164,1

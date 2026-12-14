@@ -130,6 +130,11 @@ uint8
 | hpcompspd | compressor speed | uint8 | % | false | DEVICE_DATA | 159 | 1 | 1 |
 | hptargetspd | compressor target speed | uint8 | % | false | DEVICE_DATA | 160 | 1 | 1 |
 | hpcircspd | heat carrier pump speed (PC0) | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
+| hpstate | heat pump state | uint8 |   | false | DEVICE_DATA | 312 | 1 | 1 |
+| hpodustate | outdoor unit state | uint8 |   | false | DEVICE_DATA | 313 | 1 | 1 |
+| hpseqstate | heat pump sequence state | uint8 |   | false | DEVICE_DATA | 314 | 1 | 1 |
+| hpiduversion | software version indoor unit | string |   | false | DEVICE_DATA | 315 | 13 | 1 |
+| hpoduversion | software version outdoor unit | string |   | false | DEVICE_DATA | 328 | 13 | 1 |
 | recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
@@ -3708,6 +3713,11 @@ uint8
 | hpcompspd | compressor speed | uint8 | % | false | DEVICE_DATA | 159 | 1 | 1 |
 | hptargetspd | compressor target speed | uint8 | % | false | DEVICE_DATA | 160 | 1 | 1 |
 | hpcircspd | heat carrier pump speed (PC0) | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
+| hpstate | heat pump state | uint8 |   | false | DEVICE_DATA | 312 | 1 | 1 |
+| hpodustate | outdoor unit state | uint8 |   | false | DEVICE_DATA | 313 | 1 | 1 |
+| hpseqstate | heat pump sequence state | uint8 |   | false | DEVICE_DATA | 314 | 1 | 1 |
+| hpiduversion | software version indoor unit | string |   | false | DEVICE_DATA | 315 | 13 | 1 |
+| hpoduversion | software version outdoor unit | string |   | false | DEVICE_DATA | 328 | 13 | 1 |
 | recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
@@ -3996,6 +4006,11 @@ uint8
 | hpcompspd | compressor speed | uint8 | % | false | DEVICE_DATA | 159 | 1 | 1 |
 | hptargetspd | compressor target speed | uint8 | % | false | DEVICE_DATA | 160 | 1 | 1 |
 | hpcircspd | heat carrier pump speed (PC0) | uint8 | % | false | DEVICE_DATA | 161 | 1 | 1 |
+| hpstate | heat pump state | uint8 |   | false | DEVICE_DATA | 312 | 1 | 1 |
+| hpodustate | outdoor unit state | uint8 |   | false | DEVICE_DATA | 313 | 1 | 1 |
+| hpseqstate | heat pump sequence state | uint8 |   | false | DEVICE_DATA | 314 | 1 | 1 |
+| hpiduversion | software version indoor unit | string |   | false | DEVICE_DATA | 315 | 13 | 1 |
+| hpoduversion | software version outdoor unit | string |   | false | DEVICE_DATA | 328 | 13 | 1 |
 | recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
