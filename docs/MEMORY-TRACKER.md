@@ -24,7 +24,7 @@ Use the same board, the same settings and the same uptime (for example 10 minute
 
 | # | Change | Where | Fix | Boards | Est. saving | How to test | Measured | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| M0 | Only the loop task's stack high-water mark is shown, so the other 8 KB stacks can't be tuned safely | `system.cpp` 1475 (`show system`) | Also print min free / total for `async_tcp`, `mqttclient`, `uart_event_task` and `command_task` (`xTaskGetHandle` + `uxTaskGetStackHighWaterMark`) | All | None (enables tuning) | Run for a day with web UI use, MQTT with TLS, a webhook and a firmware check; note the lowest values | | To do |
+| M0 | Only the loop task's stack high-water mark is shown, so the other 8 KB stacks can't be tuned safely | `system.cpp` 1475 (`show system`) | Also print min free / total for `async_tcp`, `mqttclient`, `uart_event_task` and `command_task` (`xTaskGetHandle` + `uxTaskGetStackHighWaterMark`) | All | None (enables tuning) | Run for a day with web UI use, MQTT with TLS, a webhook and a firmware check; note the lowest values from the new `Task stack min free (bytes):` line in `show system` | | In progress. `show system` now also lists the stack high-water mark of `async_tcp`, `mqttclient`, `uart_event_task` and `command_task` (tasks that aren't running are left out). `s_16M_P`: +272 B flash, no RAM change. Device measurement to do |
 
 ## Changes
 

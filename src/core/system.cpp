@@ -1478,6 +1478,17 @@ void System::show_system(uuid::console::Shell & shell) {
                        (unsigned)uxTaskGetStackHighWaterMark(loop_task),
                        (unsigned)getArduinoLoopTaskStackSize());
     }
+    // the same for the other tasks with a fixed stack in internal RAM, to see which can be made smaller
+    std::string stacks;
+    for (const char * name : {"async_tcp", "mqttclient", "uart_event_task", "command_task"}) {
+        TaskHandle_t task = xTaskGetHandle(name);
+        if (task != nullptr) {
+            stacks += std::string(" ") + name + " " + std::to_string(uxTaskGetStackHighWaterMark(task));
+        }
+    }
+    if (!stacks.empty()) {
+        shell.printfln(" Task stack min free (bytes):%s", stacks.c_str());
+    }
 #endif
     shell.printfln(" App used/free: %lu KB / %lu KB", appUsed(), appFree());
     uint32_t FSused = LittleFS.usedBytes() / 1024;
