@@ -1494,3 +1494,8 @@ rescanned
 normalises
 normalise
 RRGGBB
+hpstate
+hpodustate
+hpseqstate
+hpiduversion
+hpoduversion
