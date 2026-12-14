@@ -107,6 +107,11 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0x4D8, "EebusPowerLimit", false, MAKE_PF_CB(process_EebusPowerLimit), 2);
         register_telegram_type(0x2D6, "HPPump2", true, MAKE_PF_CB(process_HpPump2), 11);
         register_telegram_type(0x61E, "auxHeater", true, MAKE_PF_CB(process_auxHeater), 1);
+        // software versions only change with a firmware update, so they are read once
+        register_telegram_type(0xFE06, "HPSwVersionIDU", false, MAKE_PF_CB(process_HpSwVersion));
+        register_telegram_type(0xFE07, "HPSwVersionODU", false, MAKE_PF_CB(process_HpSwVersion));
+        read_command(0xFE06, 54, 25);
+        read_command(0xFE07, 54, 25);
     }
 
     // some gas boilers, see #1701
@@ -678,6 +683,8 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpState_, DeviceValueType::UINT8, FL_(hpState), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpOduState_, DeviceValueType::UINT8, FL_(hpOduState), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpSeqState_, DeviceValueType::UINT8, FL_(hpSeqState), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpIduVersion_, DeviceValueType::STRING, FL_(hpIduVersion), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpOduVersion_, DeviceValueType::STRING, FL_(hpOduVersion), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &receiverValveVr0_, DeviceValueType::UINT8, FL_(receiverValveVr0), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &expansionValveVr1_, DeviceValueType::UINT8, FL_(expansionValveVr1), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
@@ -2713,6 +2720,28 @@ void Boiler::process_HpState(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, hpState_, 0);
     has_update(telegram, hpOduState_, 1);
     has_update(telegram, hpSeqState_, 32);
+}
+
+// 0xFE06 (indoor unit) and 0xFE07 (outdoor unit), ASCII, zero padded
+// boiler(0x08) -W-> Me(0x0B), ?(0xFE06), data: 31 32 2E 31 37 2E 31 2D 66 62 62 64 65 39 31 30 00 .. (offset 54)
+void Boiler::process_HpSwVersion(const std::shared_ptr<const Telegram> & telegram) {
+    if (telegram->offset != 54) {
+        return;
+    }
+
+    char    version[sizeof(hpIduVersion_)] = {'\0'};
+    uint8_t len                            = std::min<uint8_t>(telegram->message_length, sizeof(version) - 1);
+    for (uint8_t i = 0; i < len; i++) {
+        uint8_t c = telegram->message_data[i];
+        if (c < 0x20 || c > 0x7E) {
+            break; // end of text
+        }
+        version[i] = c;
+    }
+
+    if (version[0] != '\0') {
+        has_update(telegram->type_id == 0xFE06 ? hpIduVersion_ : hpOduVersion_, version, sizeof(version));
+    }
 }
 
 // 0x4A7

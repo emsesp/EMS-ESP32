@@ -1482,3 +1482,5 @@ mday
 hpstate
 hpodustate
 hpseqstate
+hpiduversion
+hpoduversion
