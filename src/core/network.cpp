@@ -618,10 +618,6 @@ void Network::setWiFiPower([[maybe_unused]] uint8_t tx_power) {
     else if (min_tx_pwr > 20)
         p = WIFI_POWER_5dBm;
 
-#if defined(EMSESP_DEBUG)
-    // emsesp::EMSESP::logger().debug("Recommended WiFi Tx Power (set_power %d, new power %d, rssi %d, threshold %d)", min_tx_pwr / 10, p, rssi, threshold);
-#endif
-
     if (!WiFi.setTxPower(p)) {
         LOG_DEBUG("Failed to set WiFi Tx Power");
     }
@@ -905,7 +901,6 @@ void Network::startEthernet() {
 
     // start the Eth module
     if (ETH.begin(type, eth_phy_addr_, 23, 18, eth_power_, (eth_clock_mode_t)eth_clock_mode_)) {
-        // LOG_DEBUG("Ethernet module found - initialising");
         ethernet_started_         = true;
         ethernet_init_failed_     = false;
         ethernet_connect_pending_ = true;
