@@ -12,8 +12,10 @@ import type { SysItem } from './model';
 
 export const CURVE_FROM = -20;
 export const CURVE_TO = 20;
-// reference room temperature of the design point
-const REF_ROOM = 20;
+// room setpoint the thermostat's curve is defined for, fitted to BC400 readings (#3596)
+const REF_ROOM = 21;
+// outdoor temperature of the base point, and the top of the design span
+const BASE_OUT = 20;
 // live point further than this from the curve gets a note
 export const CURVE_DIFF_NOTE = 3;
 
@@ -85,7 +87,7 @@ export const readHeatCurve = (
   const f = (key: string) => own(`hc/${key}`, tag);
   const design = tempOf(designItem);
   const minExt = tempOf(own('minexttemp'));
-  if (design === undefined || minExt === undefined || minExt >= REF_ROOM - 5)
+  if (design === undefined || minExt === undefined || minExt >= BASE_OUT - 5)
     return null;
   if (design <= REF_ROOM) return null;
   // Junkers FW/FR (enum_controlmode3: off, unmixed, unmixedIPM, mixed) define the curve
@@ -113,7 +115,7 @@ export const readHeatCurve = (
     design,
     minExt,
     base: linear ? base : undefined,
-    exponent: type === 3 ? 1.1 : 1.3,
+    exponent: type === 3 ? 1.1 : 1.15,
     offset: tempOf(f('offsettemp'), true) ?? 0,
     comfortTemp: tempOf(f('comftemp')),
     comfortOffset: tempOf(f('comfoffset'), true) ?? 0,
@@ -130,18 +132,16 @@ export const hasHeatCurve = (items: readonly SysItem[], tag: string): boolean =>
 // flow temperature at an outdoor temperature, null where the circuit doesn't heat
 export const curveFlow = (c: HeatCurve, outdoor: number): number | null => {
   if (outdoor >= c.room) return null;
-  // a lower room setpoint (eco) moves the curve down: 1 K flow per K room on the straight line,
-  // about 2 K per K at the design point on the bent curve
-  const span = REF_ROOM - c.minExt;
+  // a lower room setpoint (eco) moves the curve down: 2 K flow per K room on the straight line,
+  // about 1.6 K per K on the bent curve
   let flow: number;
   if (c.linear && c.base !== undefined) {
     flow =
-      c.room -
-      REF_ROOM +
       c.base +
-      ((c.design - c.base) * (REF_ROOM - outdoor)) / span;
+      ((c.design - c.base) * (BASE_OUT - outdoor)) / (BASE_OUT - c.minExt) +
+      2 * (c.room - REF_ROOM);
   } else {
-    const ratio = Math.max(0, (c.room - outdoor) / span);
+    const ratio = Math.max(0, (c.room - outdoor) / (REF_ROOM - c.minExt));
     flow = c.room + (c.design - REF_ROOM) * ratio ** (1 / c.exponent);
   }
   flow += c.offset;
