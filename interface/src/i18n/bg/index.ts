@@ -17,8 +17,8 @@ const bg: Translation = {
   EMS_BUS_SETTINGS: 'Настройки на EMS шината',
   HELP: 'Помощ',
   LOGGED_IN: 'Влезли сте като {name}',
-  IDLE_LOGOUT: 'Излезли сте поради липса на активност', // DeepL
-  IDLE_TIMEOUT: 'Изход при неактивност', // DeepL
+  IDLE_LOGOUT: 'Излезли сте поради липса на активност',
+  IDLE_TIMEOUT: 'Изход при неактивност',
   PLEASE_SIGNIN: 'Моля, влезте, за да продължите',
   UPLOAD_SUCCESSFUL: 'Качването е успешно',
   DOWNLOAD_SUCCESSFUL: 'Изтеглянето е успешно',
@@ -519,102 +519,97 @@ const bg: Translation = {
   MOVE_DOWN: 'Надолу',
   TARGET: 'Цел',
   SCHEDULER_NO_PROFILES: 'Първо добавете профил в раздел „Профили“.',
-  ALERTS: 'Alerts', // DeepL
-  ALERTS_HELP_1:
-    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
-  ALERTS_UPDATED: 'Alerts Updated', // DeepL
-  ALERT_NONE: 'No Alerts Found', // DeepL
-  ADD_ALERT: 'Add Alert', // DeepL
-  EDIT_ALERT: 'Edit Alert', // DeepL
-  ALERT_STATE: 'State', // DeepL
-  ALERT_CHANNELS: 'Channels', // DeepL
-  ALERT_OK: 'OK', // DeepL
-  ALERT_TRIGGERED: 'Triggered', // DeepL
-  ALERT_RESTORED: 'Restored', // DeepL
-  ALERT_BOTH: 'Both', // DeepL
-  ALERT_ENTITY: 'Entity', // DeepL
-  ALERT_TEST_SENT: 'Test notification sent', // DeepL
-  THRESHOLD: 'Threshold', // DeepL
-  HYSTERESIS: 'Hysteresis', // DeepL
-  COOLDOWN_MIN: 'Cooldown (minutes)', // DeepL
-  NOTIFY_ON: 'Notify On', // DeepL
-  ALERT_EMAIL_DISABLED: 'Enable email in Application Settings first', // DeepL
-  ALERT_MQTT_DISABLED: 'Enable MQTT in MQTT Settings first', // DeepL
-  ALERT_WEBHOOK_DISABLED: 'Enable the webhook above first', // DeepL
-  ALERT_ENTITY_HELP: 'Обект или изчисление, напр. boiler/flowtemp - boiler/rettemp', // DeepL
-  ALERT_THRESHOLD_HELP: 'Число, текст или изчисление, напр. boiler/rettemp + 20', // DeepL
-  CHANNEL_EMAIL: 'Email', // DeepL
-  CHANNEL_MQTT: 'MQTT message', // DeepL
-  CHANNEL_WEBHOOK: 'Webhook', // DeepL
-  MESSAGE_TRIG: 'Triggered message (optional)', // DeepL
-  MESSAGE_REST: 'Restored message (optional)', // DeepL
-  WEBHOOK: 'Webhook', // DeepL
-  WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
-  WEBHOOK_URL: 'Webhook URL', // DeepL
-  ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
-  WEBHOOK_SERVICE: 'Услуга', // DeepL
-  WEBHOOK_GENERIC: 'Общ', // DeepL
-  WEBHOOK_GENERIC_HELP: 'Изпраща сигнала като JSON към ваш собствен URL, напр. Home Assistant или Node-RED', // DeepL
-  WEBHOOK_NTFY_HELP: 'Push известия чрез ntfy.sh или ваш собствен ntfy сървър. Абонирайте се за същата тема в приложението ntfy', // DeepL
-  WEBHOOK_PUSHOVER_HELP: 'Създайте приложение в pushover.net и въведете неговия API токен и вашия потребителски ключ', // DeepL
-  WEBHOOK_TELEGRAM_HELP: 'Създайте бот с @BotFather, изпратете му съобщение и въведете неговия токен и вашия chat id', // DeepL
-  WEBHOOK_TOPIC_URL: 'URL на темата', // DeepL
-  WEBHOOK_ACCESS_TOKEN: 'Токен за достъп (по избор)', // DeepL
-  WEBHOOK_APP_TOKEN: 'API токен', // DeepL
-  WEBHOOK_USER_KEY: 'Потребителски ключ', // DeepL
-  WEBHOOK_BOT_TOKEN: 'Токен на бота', // DeepL
-  WEBHOOK_CHAT_ID: 'Chat ID', // DeepL
+  ALERTS: 'Известия',
+  ALERTS_HELP_1: 'Изпращайте уведомление, когато дадена стойност превиши прага. Използвайте имейл, MQTT съобщение или уебхук',
+  ALERTS_UPDATED: 'Актуализирани известия',
+  ALERT_NONE: 'Не са намерени предупреждения',
+  ADD_ALERT: 'Добавете сигнал за предупреждение',
+  EDIT_ALERT: 'Редактиране на сигнал',
+  ALERT_STATE: 'Щат',
+  ALERT_CHANNELS: 'Канали',
+  ALERT_OK: 'ОК',
+  ALERT_TRIGGERED: 'Задействано',
+  ALERT_RESTORED: 'Връщане към нормалното',
+  ALERT_BOTH: 'И двете',
+  ALERT_ENTITY: 'Параметър',
+  ALERT_TEST_SENT: 'Изпратено тестово уведомление',
+  THRESHOLD: 'Праг',
+  HYSTERESIS: 'Хистерезис',
+  COOLDOWN_MIN: 'Минимално време между уведомленията (в минути)',
+  NOTIFY_ON: 'Уведомяване при',
+  ALERT_EMAIL_DISABLED: 'Първо активирайте имейла в „Настройки на приложението“',
+  ALERT_MQTT_DISABLED: 'Първо активирайте MQTT в „Настройки на MQTT“',
+  ALERT_WEBHOOK_DISABLED: 'Първо активирайте уебхука по-горе',
+  ALERT_ENTITY_HELP: 'Обект или изчисление, напр. boiler/flowtemp - boiler/rettemp',
+  ALERT_THRESHOLD_HELP: 'Число, текст или изчисление, напр. boiler/rettemp + 20',
+  CHANNEL_EMAIL: 'Имейл',
+  CHANNEL_MQTT: 'MQTT съобщение',
+  CHANNEL_WEBHOOK: 'Уебхук',
+  MESSAGE_TRIG: 'Съобщение при задействане (по избор)',
+  MESSAGE_REST: 'Съобщение при възстановяване на нормалното състояние (по избор)',
+  WEBHOOK: 'Webhook',
+  WEBHOOK_HELP: 'Споделен URL адрес, използван от сигналите, които активират канала за уебхук',
+  WEBHOOK_URL: 'Webhook URL',
+  ENABLE_WEBHOOK: 'Активиране на Webhook',
+  WEBHOOK_SERVICE: 'Услуга',
+  WEBHOOK_GENERIC: 'Общ',
+  WEBHOOK_GENERIC_HELP: 'Изпраща сигнала като JSON към ваш собствен URL, напр. Home Assistant или Node-RED',
+  WEBHOOK_NTFY_HELP: 'Push известия чрез ntfy.sh или ваш собствен ntfy сървър. Абонирайте се за същата тема в приложението ntfy',
+  WEBHOOK_PUSHOVER_HELP: 'Създайте приложение в pushover.net и въведете неговия API токен и вашия потребителски ключ',
+  WEBHOOK_TELEGRAM_HELP: 'Създайте бот с @BotFather, изпратете му съобщение и въведете неговия токен и вашия chat id',
+  WEBHOOK_TOPIC_URL: 'URL на темата',
+  WEBHOOK_ACCESS_TOKEN: 'Токен за достъп (по избор)',
+  WEBHOOK_APP_TOKEN: 'API токен',
+  WEBHOOK_USER_KEY: 'Потребителски ключ',
+  WEBHOOK_BOT_TOKEN: 'Токен на бота',
+  WEBHOOK_CHAT_ID: 'Chat ID',
 
-  SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP:
-    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER:
-    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
-  ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
-  PRICE_REGION: 'Region', // DeepL
-  PRICE_VAT: 'VAT %', // DeepL
-  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
-  PRICE_PROVIDER: 'Provider', // DeepL
+  SPOT_PRICE: 'Спот цена',
+  SPOT_PRICE_HELP: 'Извличане на цените на електроенергията за следващия ден и прилагане на профил, когато даден сценарий съвпада',
+  SPOT_PRICE_DISCLAIMER: 'Вие отговаряте за удобството; данните за цените се предоставят от трета страна; при неуспешни опити за извличане настройките остават непроменени',
+  ENABLE_SPOT_PRICE: 'Активиране на спот цената',
+  PRICE_REGION: 'Регион',
+  PRICE_VAT: 'ДДС %',
+  PRICE_MARKUP: 'Допълнителна такса (за кВт·ч)',
+  PRICE_PROVIDER: 'Доставчик',
   PRICE_PROVIDER_URL:
-    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT:
-    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
-  PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
-  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
-  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
-  PRICE_FETCH_NOW: 'Fetch Now', // DeepL
-  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
-  PRICE_CURRENT: 'Current', // DeepL
-  PRICE_AVERAGE: 'Average', // DeepL
-  PRICE_RANK: 'Rank', // DeepL
-  PRICE_MIN: 'Min', // DeepL
-  PRICE_MAX: 'Max', // DeepL
-  PRICE_LAST_FETCH: 'Last Fetch', // DeepL
-  PRICE_UNDER: 'Price Under', // DeepL
-  PRICE_OVER: 'Price Over', // DeepL
-  PCT_OVER_AVG: '% Over Day Average', // DeepL
-  PCT_UNDER_AVG: '% Under Day Average', // DeepL
-  AMONG_LOWEST_N: 'Among Lowest N Hours', // DeepL
-  AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
-  SCENARIOS: 'Scenarios', // DeepL
-  SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP:
-    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
-  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
-  SCENARIO_NONE: 'No Scenarios Found', // DeepL
-  ADD_SCENARIO: 'Add Scenario', // DeepL
-  EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
-  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
-  SCENARIO_DAYS: 'Days', // DeepL
-  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
-  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
-  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Условия', // DeepL
-  ADD_CONDITION: 'Add Condition', // DeepL
-  HOUR: 'Hour', // DeepL
-  PRICE: 'Price', // DeepL
-  TEST: 'Test', // DeepL
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD',
+  PRICE_PROVIDER_FORMAT: 'Формат: цени за следващия ден в EUR/MWh (показани като EUR/kWh след ДДС и добавка)',
+  PRICE_SHADOW: 'Тестов режим (само за логване)',
+  PRICE_SHADOW_HELP: 'Запишете печелившия сценарий, без да прилагате профил',
+  PRICE_SETTINGS_UPDATED: 'Актуализирани настройки за цените',
+  PRICE_FETCH_NOW: 'Изтегли сега',
+  PRICE_FETCH_QUEUED: 'Извличане на цени в опашката',
+  PRICE_CURRENT: 'Текуща цена',
+  PRICE_AVERAGE: 'Средно',
+  PRICE_RANK: 'Позиция',
+  PRICE_MIN: 'Min',
+  PRICE_MAX: 'Max',
+  PRICE_LAST_FETCH: 'Последно извличане',
+  PRICE_UNDER: 'Цена под',
+  PRICE_OVER: 'Цена над',
+  PCT_OVER_AVG: '% над средната стойност за деня',
+  PCT_UNDER_AVG: '% под средната стойност за деня',
+  AMONG_LOWEST_N: 'Средните за последните N часа',
+  AMONG_HIGHEST_N: 'Средните за последните N часа',
+  SCENARIOS: 'Сценарии',
+  SCENARIO: 'Сценарий',
+  SCENARIOS_HELP: 'Подредени правила, които избират профил въз основа на текущата цена. Запазете едно общо правило за нормална работа',
+  SCENARIOS_UPDATED: 'Актуализирани сценарии',
+  SCENARIO_NONE: 'Не бяха намерени сценарии',
+  ADD_SCENARIO: 'Добавете сценарий',
+  EDIT_SCENARIO: 'Редактиране на сценарий',
+  SCENARIO_PREVIEW_TITLE: 'Предварителен преглед – {date}',
+  SCENARIO_RUN_OK: 'Оценен сценарий',
+  SCENARIO_DAYS: 'Дни',
+  SCENARIO_DAYS_ALWAYS: 'Винаги',
+  SCENARIO_DAYS_WEEKDAYS: 'От понеделник до петък',
+  SCENARIO_DAYS_WEEKEND: 'Уикенд',
+  CONDITIONS: 'Условия',
+  ADD_CONDITION: 'Добавете условие',
+  HOUR: 'Час',
+  PRICE: 'Цена',
+  TEST: 'Тест',
   RUN: 'Изпълни',
   INTERNET_CONNECTION_CHECK: 'Онлайн проверка за налични версии',
   UPLOAD_BACKUP_TEXT: 'Изберете или плъзнете архивен файл (.json) тук',

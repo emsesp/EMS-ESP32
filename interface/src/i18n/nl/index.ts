@@ -17,19 +17,19 @@ const nl: Translation = {
   EMS_BUS_SETTINGS: 'EMS-businstellingen',
   HELP: 'Help',
   LOGGED_IN: 'Ingelogd als {name}',
-  IDLE_LOGOUT: 'Uitgelogd wegens inactiviteit', // DeepL
-  IDLE_TIMEOUT: 'Afmelden bij inactiviteit', // DeepL
+  IDLE_LOGOUT: 'Uitgelogd wegens inactiviteit',
+  IDLE_TIMEOUT: 'Afmelden bij inactiviteit',
   PLEASE_SIGNIN: 'Log in om verder te gaan',
-  UPLOAD_SUCCESSFUL: 'Uploaden gelukt', // DeepL
-  DOWNLOAD_SUCCESSFUL: 'Download succesvol', // DeepL
-  INVALID_LOGIN: 'Onjuiste gebruikersnaam of wachtwoord', // DeepL
+  UPLOAD_SUCCESSFUL: 'Uploaden gelukt',
+  DOWNLOAD_SUCCESSFUL: 'Download succesvol',
+  INVALID_LOGIN: 'Onjuiste gebruikersnaam of wachtwoord',
   NETWORK: 'Netwerk',
   SECURITY: 'Beveiliging',
   ONOFF_CAP: 'AAN/UIT',
   ONOFF: 'aan/uit',
   TYPE: 'Type',
   ENTITIES: 'entiteiten',
-  EXPORT: 'Exporteren', // DeepL
+  EXPORT: 'Exporteren',
   FAVORITES: 'Favorieten',
   CLIENT_ID: 'Client-ID',
   DEVICE_ID: 'Apparaat-ID',
@@ -47,15 +47,15 @@ const nl: Translation = {
   AUTOMATION: 'Automatisering',
   CONNECTIVITY: 'Connectiviteit',
   MAINTENANCE: 'Onderhoud',
-  CHANGE_VALUE: 'Waarde wijzigen', // DeepL
+  CHANGE_VALUE: 'Waarde wijzigen',
   CANCEL: 'Annuleren',
-  REMOVE_ALL: 'Alles Verwijderen', // DeepL
-  APPLY_CHANGES: 'Wijzigingen toepassen ({0})', // DeepL
+  REMOVE_ALL: 'Alles Verwijderen',
+  APPLY_CHANGES: 'Wijzigingen toepassen ({0})',
   UPDATE: 'Update',
   REMOVE: 'Verwijderen',
   RESET: 'Resetten',
-  PROBLEM_UPDATING: 'Probleem bij het bijwerken', // DeepL
-  PROBLEM_LOADING: 'Probleem bij het laden', // DeepL
+  PROBLEM_UPDATING: 'Probleem bij het bijwerken',
+  PROBLEM_LOADING: 'Probleem bij het laden',
   ANALOG_SENSORS: 'Analoge Sensoren',
   SETTINGS: 'Instellingen',
   SETTINGS_UPDATED: 'Instellingen bijgewerkt',
@@ -65,22 +65,22 @@ const nl: Translation = {
   OFFSET: 'Offset',
   FACTOR: 'Factor',
   FREQ: 'Frequentie',
-  DUTY_CYCLE: 'Inschakelduur', // DeepL
+  DUTY_CYCLE: 'Inschakelduur',
   UNIT: 'UoM',
   STARTVALUE: 'Startwaarde',
-  EDIT: 'Bewerken', // DeepL
+  EDIT: 'Bewerken',
   TEMP_SENSORS: 'Temperatuur Sensoren',
-  WRITE_CMD_SENT: 'Commando verzonden', // DeepL
+  WRITE_CMD_SENT: 'Commando verzonden',
   EMS_BUS_WARNING:
-    'EMS-bus is losgekoppeld. Als deze waarschuwing na een paar seconden nog steeds verschijnt, controleer dan de instellingen en het bordprofiel', // DeepL
+    'EMS-bus is losgekoppeld. Als deze waarschuwing na een paar seconden nog steeds verschijnt, controleer dan de instellingen en het bordprofiel',
   CONNECTED: 'Verbonden',
-  TX_ISSUES: 'Problemen met verzenden – controleer de verzendmodus', // DeepL
-  DISCONNECTED: 'Geen verbinding', // DeepL
+  TX_ISSUES: 'Problemen met verzenden – controleer de verzendmodus',
+  DISCONNECTED: 'Geen verbinding',
   EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Dataverkeer',
-  EMS_DEVICE: 'EMS-apparaat', // DeepL
-  SUCCESS: 'GESLAAGD', // DeepL
-  FAIL: 'FAIL', // DeepL
+  EMS_DEVICE: 'EMS-apparaat',
+  SUCCESS: 'GESLAAGD',
+  FAIL: 'FAIL',
   QUALITY: 'KWALITEIT',
   STATUS_NAMES: [
     'EMS Telegrammen ontvangen (Rx)',
@@ -96,88 +96,88 @@ const nl: Translation = {
   NUM_SECONDS: '{num} second{{en}}',
   NUM_HOURS: '{num} {{uur|uren}}',
   NUM_MINUTES: '{num} {{minuut|minuten}}',
-  APPLICATION: 'Toepassing', // DeepL
+  APPLICATION: 'Toepassing',
   CUSTOMIZATIONS: 'Aanpassingen',
-  APPLICATION_RESTARTING: 'EMS-ESP wordt opnieuw opgestart', // DeepL
-  BOARD_PROFILE: 'Bordprofiel', // DeepL
-  CUSTOM: 'Aangepast', // DeepL
+  APPLICATION_RESTARTING: 'EMS-ESP wordt opnieuw opgestart',
+  BOARD_PROFILE: 'Bordprofiel',
+  CUSTOM: 'Aangepast',
   GPIO_OF: '{0} GPIO',
-  BUTTON: 'Knop', // DeepL
+  BUTTON: 'Knop',
   TEMPERATURE: 'Temperatuur',
-  PHY_TYPE: 'Eth PHY-type', // DeepL
-  DISABLED: 'uitgeschakeld', // DeepL
-  TX_MODE: 'EMS Tx-modus', // DeepL
+  PHY_TYPE: 'Eth PHY-type',
+  DISABLED: 'uitgeschakeld',
+  TX_MODE: 'EMS Tx-modus',
   EMS_BUS: 'EMS Bus',
   EMS_BUS_ID: 'EMS Bus-ID',
   HARDWARE: 'Hardware',
-  LANGUAGE_ENTITIES: 'Taal (voor apparaatentiteiten)', // DeepL
-  HIDE_LED: 'LED verbergen', // DeepL
-  ENABLE_TELNET: 'Schakel de Telnet-console in', // DeepL
-  ENABLE_ANALOG: 'Analoge Sensoren inschakelen', // DeepL
-  CONVERT_FAHRENHEIT: 'Zet temperatuurwaarden om naar Fahrenheit', // DeepL
+  LANGUAGE_ENTITIES: 'Taal (voor apparaatentiteiten)',
+  HIDE_LED: 'LED verbergen',
+  ENABLE_TELNET: 'Schakel de Telnet-console in',
+  ENABLE_ANALOG: 'Analoge Sensoren inschakelen',
+  CONVERT_FAHRENHEIT: 'Zet temperatuurwaarden om naar Fahrenheit',
   READONLY:
-    "Schakel de alleen-lezenmodus in (blokkeert alle uitgaande EMS Tx-schrijfcommando's)", // DeepL
+    "Schakel de alleen-lezenmodus in (blokkeert alle uitgaande EMS Tx-schrijfcommando's)",
   WRITE_PROTECTION:
-    'Bescherm de EMS-apparaten tegen herhaaldelijk en veelvuldig schrijven', // DeepL
-  WRITE_LIMIT: 'Max. aantal schrijfbewerkingen per minuut (0 = geen limiet)', // DeepL
+    'Bescherm de EMS-apparaten tegen herhaaldelijk en veelvuldig schrijven',
+  WRITE_LIMIT: 'Max. aantal schrijfbewerkingen per minuut (0 = geen limiet)',
   WRITE_LIMIT_REFUSE:
-    'Weiger teksten die de limiet overschrijden (anders wordt er alleen een waarschuwing geregistreerd)', // DeepL
-  UNDERCLOCK_CPU: 'De CPU-snelheid verlagen', // DeepL
-  REMOTE_TIMEOUT: 'Time-out bij bediening op afstand', // DeepL
+    'Weiger teksten die de limiet overschrijden (anders wordt er alleen een waarschuwing geregistreerd)',
+  UNDERCLOCK_CPU: 'De CPU-snelheid verlagen',
+  REMOTE_TIMEOUT: 'Time-out bij bediening op afstand',
   REMOTE_TIMEOUT_EN:
-    'Schakel bediening op afstand uit als de kamertemperatuur ontbreekt', // DeepL
-  HEATINGOFF: 'Start de ketel met geforceerde verwarming uitgeschakeld', // DeepL
-  MIN_DURATION: 'Wachttijd', // DeepL
-  ENABLE_SHOWER_TIMER: 'Douchetimer inschakelen', // DeepL
-  ENABLE_SHOWER_ALERT: 'Douchewaarschuwing inschakelen', // DeepL
-  TRIGGER_TIME: 'Triggertijd', // DeepL
-  COLD_SHOT_DURATION: 'Duur van de koude-injectie', // DeepL
-  FORMATTING_OPTIONS: 'Opmaakopties', // DeepL
-  BOOLEAN_FORMAT_DASHBOARD: 'Web in Booleaanse indeling', // DeepL
-  BOOLEAN_FORMAT_API: 'Booleaanse indeling API/MQTT', // DeepL
-  ENUM_FORMAT: 'Enum-formaat API/MQTT', // DeepL
+    'Schakel bediening op afstand uit als de kamertemperatuur ontbreekt',
+  HEATINGOFF: 'Start de ketel met geforceerde verwarming uitgeschakeld',
+  MIN_DURATION: 'Wachttijd',
+  ENABLE_SHOWER_TIMER: 'Douchetimer inschakelen',
+  ENABLE_SHOWER_ALERT: 'Douchewaarschuwing inschakelen',
+  TRIGGER_TIME: 'Triggertijd',
+  COLD_SHOT_DURATION: 'Duur van de koude-injectie',
+  FORMATTING_OPTIONS: 'Opmaakopties',
+  BOOLEAN_FORMAT_DASHBOARD: 'Web in Booleaanse indeling',
+  BOOLEAN_FORMAT_API: 'Booleaanse indeling API/MQTT',
+  ENUM_FORMAT: 'Enum-formaat API/MQTT',
   INDEX: 'Index',
-  ENABLE_PARASITE: 'Schakel 1-Wire-parasietvoeding in', // DeepL
-  LOG_HEX: 'Log EMS-telegrammen in hexadecimaal', // DeepL
-  ENABLE_SYSLOG: 'Syslog inschakelen', // DeepL
-  LOG_LEVEL: 'Logboekniveau', // DeepL
+  ENABLE_PARASITE: 'Schakel 1-Wire-parasietvoeding in',
+  LOG_HEX: 'Log EMS-telegrammen in hexadecimaal',
+  ENABLE_SYSLOG: 'Syslog inschakelen',
+  LOG_LEVEL: 'Logboekniveau',
   LOG_RECORD_LEVEL: 'Opnameniveau', 
   LOG_SHOW_LEVEL: 'Weergaveniveau', 
-  MARK_INTERVAL: 'Markeer interval', // DeepL
+  MARK_INTERVAL: 'Markeer interval',
   SECONDS: 'seconden',
   MINUTES: 'minuten',
   HOURS: 'uren',
-  RESTART: 'Opnieuw opstarten', // DeepL
+  RESTART: 'Opnieuw opstarten',
   RESTART_TEXT:
-    'EMS-ESP moet opnieuw worden opgestart om gewijzigde systeeminstellingen toe te passen', // DeepL
-  RESTART_CONFIRM: 'Weet je zeker dat je EMS-ESP opnieuw wilt opstarten?', // DeepL
+    'EMS-ESP moet opnieuw worden opgestart om gewijzigde systeeminstellingen toe te passen',
+  RESTART_CONFIRM: 'Weet je zeker dat je EMS-ESP opnieuw wilt opstarten?',
   COMMAND: 'Commando',
-  CUSTOMIZATIONS_RESTART: 'Alle aanpassingen zijn verwijderd. Opnieuw opstarten…', // DeepL
+  CUSTOMIZATIONS_RESTART: 'Alle aanpassingen zijn verwijderd. Opnieuw opstarten…',
   CUSTOMIZATIONS_FULL:
-    'Het aantal geselecteerde entiteiten is te hoog. Sla ze alsjeblieft in batches op', // DeepL
-  CUSTOMIZATIONS_SAVED: 'Aanpassingen bijgewerkt', // DeepL
-  CUSTOMIZATIONS_HELP_1: 'Kies een apparaat en pas de opties voor entiteiten aan', // DeepL
-  CUSTOMIZATIONS_HELP_2: 'als favoriet markeren', // DeepL
-  CUSTOMIZATIONS_HELP_3: 'schrijfactie uitschakelen', // DeepL
-  CUSTOMIZATIONS_HELP_4: 'sluit uit van MQTT en API', // DeepL
-  CUSTOMIZATIONS_HELP_5: 'verbergen voor Apparaten', // DeepL
-  CUSTOMIZATIONS_HELP_6: 'uit het geheugen verwijderen', // DeepL
-  SELECT_DEVICE: 'Kies een apparaat', // DeepL
-  MODIFIED: 'Aangepast', // DeepL
-  RESET_SELECTED: 'Geselecteerde reset', // DeepL
+    'Het aantal geselecteerde entiteiten is te hoog. Sla ze alsjeblieft in batches op',
+  CUSTOMIZATIONS_SAVED: 'Aanpassingen bijgewerkt',
+  CUSTOMIZATIONS_HELP_1: 'Kies een apparaat en pas de opties voor entiteiten aan',
+  CUSTOMIZATIONS_HELP_2: 'als favoriet markeren',
+  CUSTOMIZATIONS_HELP_3: 'schrijfactie uitschakelen',
+  CUSTOMIZATIONS_HELP_4: 'sluit uit van MQTT en API',
+  CUSTOMIZATIONS_HELP_5: 'verbergen voor Apparaten',
+  CUSTOMIZATIONS_HELP_6: 'uit het geheugen verwijderen',
+  SELECT_DEVICE: 'Kies een apparaat',
+  MODIFIED: 'Aangepast',
+  RESET_SELECTED: 'Geselecteerde reset',
   OPTIONS: 'Opties',
   NAME: 'Naam',
-  CUSTOMIZATIONS_RESET: 'Weet je zeker dat je alle aanpassingen wilt verwijderen?', // DeepL
+  CUSTOMIZATIONS_RESET: 'Weet je zeker dat je alle aanpassingen wilt verwijderen?',
   SYSTEM_INFORMATION: 'Systeeminformatie',
   HELP_INFORMATION_1:
-    'Kijk op de online wiki voor instructies over hoe je EMS-ESP kunt configureren', // DeepL
-  HELP_INFORMATION_2: 'Kom naar onze Discord-server voor live community-chat', // DeepL
-  HELP_INFORMATION_3: 'Om een functie aan te vragen of een bug te melden', // DeepL
+    'Kijk op de online wiki voor instructies over hoe je EMS-ESP kunt configureren',
+  HELP_INFORMATION_2: 'Kom naar onze Discord-server voor live community-chat',
+  HELP_INFORMATION_3: 'Om een functie aan te vragen of een bug te melden',
   HELP_INFORMATION_4:
-    'Vermeld je systeemgegevens als je een probleem meldt, zodat je sneller antwoord krijgt', // DeepL
+    'Vermeld je systeemgegevens als je een probleem meldt, zodat je sneller antwoord krijgt',
   HELP_INFORMATION_5:
     'EMS-ESP wordt gemaakt door vrijwilligers. Een fooi via Ko-fi helpt het project draaiende te houden',
-  UPLOAD: 'Uploaden', // DeepL
+  UPLOAD: 'Uploaden',
   DOWNLOAD: 'Download',
   INSTALL: 'Installeren',
   REINSTALL: 'Opnieuw installeren',
@@ -186,31 +186,31 @@ const nl: Translation = {
   SYSTEM: 'Systeem',
   SYSTEM_LOG: 'Systeemlogboek',
   STATUS: 'Status',
-  DOWNLOAD_UPLOAD: 'Downloaden/Uploaden', // DeepL
+  DOWNLOAD_UPLOAD: 'Downloaden/Uploaden',
   CLOSE: 'Sluiten',
-  COMMAND_GUEST: 'Gasten kunnen deze opdracht uitvoeren', // DeepL
+  COMMAND_GUEST: 'Gasten kunnen deze opdracht uitvoeren',
   TOKENS_RESET:
-    'Bij deze upgrade worden toegangstokens ondertekend met een nieuwe apparaatsleutel, waardoor bestaande API-toegangstokens niet meer werken. Maak voor elke integratie die de API gebruikt, zoals Home Assistant, een nieuwe API-sleutel aan en gebruik die in plaats van het oude token.', // DeepL
+    'Bij deze upgrade worden toegangstokens ondertekend met een nieuwe apparaatsleutel, waardoor bestaande API-toegangstokens niet meer werken. Maak voor elke integratie die de API gebruikt, zoals Home Assistant, een nieuwe API-sleutel aan en gebruik die in plaats van het oude token.',
   API_KEYS: 'API-sleutels',
   API_KEYS_TEXT:
-    "Met API-sleutels kunnen integraties zoals Home Assistant en scripts de API gebruiken. Stuur de sleutel mee in de header „Authorization: Bearer <SLEUTEL>“. Lees-sleutels kunnen waarden uitlezen en Commando's uitvoeren die gasten ook mogen uitvoeren; lees- en schrijf-sleutels kunnen alles doen wat een beheerder via de API kan doen.", // DeepL
+    "Met API-sleutels kunnen integraties zoals Home Assistant en scripts de API gebruiken. Stuur de sleutel mee in de header „Authorization: Bearer <SLEUTEL>“. Lees-sleutels kunnen waarden uitlezen en Commando's uitvoeren die gasten ook mogen uitvoeren; lees- en schrijf-sleutels kunnen alles doen wat een beheerder via de API kan doen.",
   API_KEY_ACCESS: 'Toegang',
-  API_KEY_READ: 'Lees verder', // DeepL
-  API_KEY_READ_WRITE: 'Lezen en Schrijven', // DeepL
+  API_KEY_READ: 'Lees verder',
+  API_KEY_READ_WRITE: 'Lezen en Schrijven',
   API_KEY_SHOW_ONCE:
-    'Kopieer deze sleutel nu en bewaar hem goed. Hij wordt niet meer getoond.', // DeepL
-  CREATED: 'Gemaakt', // DeepL
-  COPY: 'Tekst', // DeepL
+    'Kopieer deze sleutel nu en bewaar hem goed. Hij wordt niet meer getoond.',
+  CREATED: 'Gemaakt',
+  COPY: 'Tekst',
   COPIED: 'Gekopieerd',
   USE: 'Gebruik',
-  FACTORY_RESET: 'Fabrieksreset', // DeepL
+  FACTORY_RESET: 'Fabrieksreset',
   SYSTEM_FACTORY_TEXT_DIALOG:
-    'Weet je zeker dat je EMS-ESP wilt terugzetten naar de fabrieksinstellingen?', // DeepL
-  STABLE: 'Stabiel', // DeepL
-  DEVELOPMENT: 'Ontwikkeling', // DeepL
-  UPTIME: 'Systeemup-time', // DeepL
+    'Weet je zeker dat je EMS-ESP wilt terugzetten naar de fabrieksinstellingen?',
+  STABLE: 'Stabiel',
+  DEVELOPMENT: 'Ontwikkeling',
+  UPTIME: 'Systeemup-time',
   LAST_RESTART: 'Laatste herstart',
-  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_POWER_ON: 'Ingeschakeld',
   RESET_REASON_EXT: 'Reset pin',
   RESET_REASON_SW: 'Software restart',
   RESET_REASON_CRASH: 'Crash',
@@ -222,136 +222,136 @@ const nl: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: 'Aan/uit en Reset', // DeepL
+  POWER_AND_RESET: 'Aan/uit en Reset',
   FREE_MEMORY: 'Vrij geheugen',
-  BUFFER_SIZE: 'Maximale buffergrootte', // DeepL
-  COMPACT: 'Beknopt', // DeepL
-  SUMMARY: 'Samenvatting', // DeepL
-  SHOW_MORE: '{n} meer weergeven', // DeepL
-  SHOW_LESS: 'Minder weergeven', // DeepL
-  COREDUMP: 'Crash-dump', // DeepL
+  BUFFER_SIZE: 'Maximale buffergrootte',
+  COMPACT: 'Beknopt',
+  SUMMARY: 'Samenvatting',
+  SHOW_MORE: '{n} meer weergeven',
+  SHOW_LESS: 'Minder weergeven',
+  COREDUMP: 'Crash-dump',
   DOWNLOAD_SYSTEM_BACKUP: 'Systeemback-up',
-  ERROR: 'Onverwachte fout, probeer het nog eens', // DeepL
-  TIME_SET: 'Ingestelde tijd', // DeepL
-  MANAGE_USERS: 'Gebruikers beheren', // DeepL
-  USER_WARNING: 'Je moet minstens één beheerdersgebruiker hebben geconfigureerd', // DeepL
+  ERROR: 'Onverwachte fout, probeer het nog eens',
+  TIME_SET: 'Ingestelde tijd',
+  MANAGE_USERS: 'Gebruikers beheren',
+  USER_WARNING: 'Je moet minstens één beheerdersgebruiker hebben geconfigureerd',
   ADD: 'Toevoegen',
   TELNET_ENABLED:
-    'De Telnet-console is ingeschakeld. Telnet is niet versleuteld, dus schakel het uit in de applicatie-instellingen als je het niet gebruikt.', // DeepL
+    'De Telnet-console is ingeschakeld. Telnet is niet versleuteld, dus schakel het uit in de applicatie-instellingen als je het niet gebruikt.',
   TOO_MANY_LOGINS:
-    'Te veel mislukte inlogpogingen, probeer het over een paar minuten nog eens', // DeepL
-  PASSWORD_KEEP: 'Laat dit veld leeg om het huidige wachtwoord te behouden', // DeepL
+    'Te veel mislukte inlogpogingen, probeer het over een paar minuten nog eens',
+  PASSWORD_KEEP: 'Laat dit veld leeg om het huidige wachtwoord te behouden',
   SETUP_TITLE: 'Stel je wachtwoorden in',
   SETUP_TEXT:
-    'Dit apparaat gebruikt nog steeds de standaardwachtwoorden. Stel je eigen wachtwoord in voordat je verdergaat.', // DeepL
+    'Dit apparaat gebruikt nog steeds de standaardwachtwoorden. Stel je eigen wachtwoord in voordat je verdergaat.',
   SETUP_ADMIN_PASSWORD: 'Nieuw wachtwoord voor {name}',
-  SETUP_AP_PASSWORD: 'Nieuw wachtwoord voor het toegangspunt', // DeepL
+  SETUP_AP_PASSWORD: 'Nieuw wachtwoord voor het toegangspunt',
   SETUP_AP_REQUIRED:
-    'Er is nog geen wifi-netwerk ingesteld, dus het toegangspunt is de toegang. 8-63 tekens, wordt gebruikt zodra het toegangspunt de volgende keer opstart.', // DeepL
+    'Er is nog geen wifi-netwerk ingesteld, dus het toegangspunt is de toegang. 8-63 tekens, wordt gebruikt zodra het toegangspunt de volgende keer opstart.',
   SETUP_AP_OPTIONAL:
-    'Aanbevolen: 8-63 tekens, wordt gebruikt zodra het toegangspunt de volgende keer opstart. Laat het leeg om de huidige instelling te behouden.', // DeepL
+    'Aanbevolen: 8-63 tekens, wordt gebruikt zodra het toegangspunt de volgende keer opstart. Laat het leeg om de huidige instelling te behouden.',
   SETUP_AP_DEFAULT:
-    'Het toegangspunt gebruikt nog steeds het fabriekswachtwoord. Stel je eigen wachtwoord in via de instellingen van het toegangspunt.', // DeepL
-  SETUP_VIEW_USER: 'Optioneel: voeg een gastgebruiker toe die alleen kan kijken.', // DeepL
+    'Het toegangspunt gebruikt nog steeds het fabriekswachtwoord. Stel je eigen wachtwoord in via de instellingen van het toegangspunt.',
+  SETUP_VIEW_USER: 'Optioneel: voeg een gastgebruiker toe die alleen kan kijken.',
   NETWORK_CORS_ORIGIN_HELP:
-    'Het webadres waarmee je de API vanuit een browser kunt aanroepen, bijvoorbeeld http://homeassistant.local:8123', // DeepL
+    'Het webadres waarmee je de API vanuit een browser kunt aanroepen, bijvoorbeeld http://homeassistant.local:8123',
   NETWORK_CORS_WILDCARD:
-    'Met * kan elke website die in een browser op je netwerk is geopend de API aanroepen. Stel in plaats daarvan het exacte adres in.', // DeepL
+    'Met * kan elke website die in een browser op je netwerk is geopend de API aanroepen. Stel in plaats daarvan het exacte adres in.',
   NETWORK_ALLOWED_HOSTS: 'Toegestane hostnamen',
   NETWORK_ALLOWED_HOSTS_HELP:
-    'Dit apparaat kan ook via een browser worden geopend onder verschillende namen, bijvoorbeeld ems-esp.fritz.box of een reverse proxy-naam. Het IP-adres, de hostnaam en hostnaam.local werken altijd', // DeepL
-  NOT_ENABLED: 'Niet ingeschakeld', // DeepL
+    'Dit apparaat kan ook via een browser worden geopend onder verschillende namen, bijvoorbeeld ems-esp.fritz.box of een reverse proxy-naam. Het IP-adres, de hostnaam en hostnaam.local werken altijd',
+  NOT_ENABLED: 'Niet ingeschakeld',
   MQTT_ERRORS: 'MQTT-fouten',
-  DISCONNECT_REASON: 'Reden voor het verbreken van de verbinding', // DeepL
-  MQTT_BASE_TOPIC: 'Basisonderwerp', // DeepL
-  LAST_DISCONNECT: 'Laatste verbinding verbroken', // DeepL
+  DISCONNECT_REASON: 'Reden voor het verbreken van de verbinding',
+  MQTT_BASE_TOPIC: 'Basisonderwerp',
+  LAST_DISCONNECT: 'Laatste verbinding verbroken',
   CONNECTED_SINCE: 'Verbonden sinds',
-  ENABLE_MQTT: 'Schakel MQTT in', // DeepL
+  ENABLE_MQTT: 'Schakel MQTT in',
   BROKER: 'Broker',
-  BASE_TOPIC: 'Basis', // DeepL
-  MQTT_FORMAT: 'Onderwerp/payload-formaat', // DeepL
-  MQTT_NEST_1: 'Gegroepeerd onder één onderwerp', // DeepL
-  MQTT_NEST_2: 'Per onderwerp', // DeepL
-  MQTT_RESPONSE: "Publiceer de uitvoer van commando's naar een `response`-topic", // DeepL
-  MQTT_PUBLISH_TEXT_1: 'Publiceer onderwerpen met één waarde bij wijzigingen', // DeepL
-  MQTT_PUBLISH_TEXT_2: 'Publiceer naar command-topics (ioBroker)', // DeepL
-  MQTT_PUBLISH_TEXT_3: 'Schakel MQTT-detectie in', // DeepL
-  MQTT_PUBLISH_TEXT_4: 'Voorvoegsel voor de discovery-onderwerpen', // DeepL
-  MQTT_PUBLISH_TEXT_5: 'Type ontdekking', // DeepL
-  MQTT_INPUT_NUMBER_FORMAT: 'Notatie van invoergetallen', // DeepL
-  MQTT_PUBLISH_INTERVALS: 'Publicatie-intervallen', // DeepL
-  MQTT_INT_BOILER: 'Cv-ketels en warmtepompen', // DeepL
+  BASE_TOPIC: 'Basis',
+  MQTT_FORMAT: 'Onderwerp/payload-formaat',
+  MQTT_NEST_1: 'Gegroepeerd onder één onderwerp',
+  MQTT_NEST_2: 'Per onderwerp',
+  MQTT_RESPONSE: "Publiceer de uitvoer van commando's naar een `response`-topic",
+  MQTT_PUBLISH_TEXT_1: 'Publiceer onderwerpen met één waarde bij wijzigingen',
+  MQTT_PUBLISH_TEXT_2: 'Publiceer naar command-topics (ioBroker)',
+  MQTT_PUBLISH_TEXT_3: 'Schakel MQTT-detectie in',
+  MQTT_PUBLISH_TEXT_4: 'Voorvoegsel voor de discovery-onderwerpen',
+  MQTT_PUBLISH_TEXT_5: 'Type ontdekking',
+  MQTT_INPUT_NUMBER_FORMAT: 'Notatie van invoergetallen',
+  MQTT_PUBLISH_INTERVALS: 'Publicatie-intervallen',
+  MQTT_INT_BOILER: 'Cv-ketels en warmtepompen',
   MQTT_INT_THERMOSTATS: 'Thermostaten',
-  MQTT_INT_SOLAR: 'Zonnepanelen', // DeepL
-  MQTT_INT_MIXER: 'Mixermodules', // DeepL
-  MQTT_INT_WATER: 'Water Modules', // DeepL
+  MQTT_INT_SOLAR: 'Zonnepanelen',
+  MQTT_INT_MIXER: 'Mixermodules',
+  MQTT_INT_WATER: 'Water Modules',
   MQTT_QUEUE: 'MQTT-wachtrij',
   DEFAULT: 'Standaard',
-  MQTT_ENTITY_FORMAT: 'Indeling van entiteits-ID’s', // DeepL
-  MQTT_ENTITY_FORMAT_0: 'Eén exemplaar, lange naam (v3.4)', // DeepL
-  MQTT_ENTITY_FORMAT_1: 'Eén exemplaar, korte naam', // DeepL
-  MQTT_ENTITY_FORMAT_2: 'Meerdere exemplaren, korte naam', // DeepL
-  MQTT_CLEAN_SESSION: 'Zet een schone sessie in', // DeepL
-  MQTT_RETAIN_FLAG: 'Zet altijd de retentievlag aan', // DeepL
-  MQTT_COMMANDS: "Commando's die via MQTT worden ontvangen", // DeepL
+  MQTT_ENTITY_FORMAT: 'Indeling van entiteits-ID’s',
+  MQTT_ENTITY_FORMAT_0: 'Eén exemplaar, lange naam (v3.4)',
+  MQTT_ENTITY_FORMAT_1: 'Eén exemplaar, korte naam',
+  MQTT_ENTITY_FORMAT_2: 'Meerdere exemplaren, korte naam',
+  MQTT_CLEAN_SESSION: 'Zet een schone sessie in',
+  MQTT_RETAIN_FLAG: 'Zet altijd de retentievlag aan',
+  MQTT_COMMANDS: "Commando's die via MQTT worden ontvangen",
   MQTT_COMMANDS_0: 'Uit, alleen waarden lezen',
-  MQTT_COMMANDS_1: "Waarden wijzigen en commando's uitvoeren", // DeepL
-  MQTT_COMMANDS_2: 'Alles, ook systeemopdrachten', // DeepL
+  MQTT_COMMANDS_1: "Waarden wijzigen en commando's uitvoeren",
+  MQTT_COMMANDS_2: 'Alles, ook systeemopdrachten',
   INACTIVE: 'Inactief',
   ACTIVE: 'Actief',
   UNKNOWN: 'Onbekend',
   SET_TIME: 'Tijd Instellen',
   SET_TIME_TEXT:
-    'Voer hieronder de lokale datum en tijd in om de tijd in te stellen', // DeepL
-  LOCAL_TIME: 'Lokale tijd', // DeepL
+    'Voer hieronder de lokale datum en tijd in om de tijd in te stellen',
+  LOCAL_TIME: 'Lokale tijd',
   UTC_TIME: 'UTC-tijd',
-  ENABLE_NTP: 'Schakel NTP in', // DeepL
-  NTP_SERVER: 'NTP-server', // DeepL
+  ENABLE_NTP: 'Schakel NTP in',
+  NTP_SERVER: 'NTP-server',
   TIME_ZONE: 'Tijdzone',
-  ACCESS_POINT: 'Toegangspunt', // DeepL
-  AP_PROVIDE: 'Access Point inschakelen', // DeepL
-  AP_PROVIDE_TEXT_2: 'Als er geen connectiviteit wordt gevonden', // DeepL
-  AP_PROVIDE_TEXT_3: 'Nooit', // DeepL
+  ACCESS_POINT: 'Toegangspunt',
+  AP_PROVIDE: 'Access Point inschakelen',
+  AP_PROVIDE_TEXT_2: 'Als er geen connectiviteit wordt gevonden',
+  AP_PROVIDE_TEXT_3: 'Nooit',
   AP_PREFERRED_CHANNEL: 'Voorkeurskanaal',
   AP_HIDE_SSID: 'SSID verbergen',
-  AP_CLIENTS: 'AP-clients', // DeepL
-  AP_MAX_CLIENTS: 'Max. aantal clients', // DeepL
-  AP_LOCAL_IP: 'Lokaal IP-adres', // DeepL
+  AP_CLIENTS: 'AP-clients',
+  AP_MAX_CLIENTS: 'Max. aantal clients',
+  AP_LOCAL_IP: 'Lokaal IP-adres',
   IDLE: 'Inactief',
-  SCAN_AGAIN: 'Nog een keer scannen', // DeepL
-  NETWORK_NO_WIFI: 'Er zijn geen wifi-netwerken gevonden', // DeepL
-  NETWORK_BLANK_BSSID: 'Laat leeg om alleen SSID te gebruiken', // DeepL
-  TX_POWER: 'Zendvermogen', // DeepL
+  SCAN_AGAIN: 'Nog een keer scannen',
+  NETWORK_NO_WIFI: 'Er zijn geen wifi-netwerken gevonden',
+  NETWORK_BLANK_BSSID: 'Laat leeg om alleen SSID te gebruiken',
+  TX_POWER: 'Zendvermogen',
   HOSTNAME: 'Hostnaam',
-  NETWORK_DISABLE_SLEEP: 'Schakel de wifi-slaapstand uit', // DeepL
-  NETWORK_LOW_BAND: 'Gebruik minder wifi-bandbreedte', // DeepL
-  NETWORK_USE_DNS: 'Schakel de mDNS-service in', // DeepL
-  NETWORK_ENABLE_CORS: 'Schakel CORS in', // DeepL
-  NETWORK_CORS_ORIGIN: 'CORS-oorsprong', // DeepL
-  NETWORK_FIXED_IP: 'Gebruik een vast IP-adres', // DeepL
+  NETWORK_DISABLE_SLEEP: 'Schakel de wifi-slaapstand uit',
+  NETWORK_LOW_BAND: 'Gebruik minder wifi-bandbreedte',
+  NETWORK_USE_DNS: 'Schakel de mDNS-service in',
+  NETWORK_ENABLE_CORS: 'Schakel CORS in',
+  NETWORK_CORS_ORIGIN: 'CORS-oorsprong',
+  NETWORK_FIXED_IP: 'Gebruik een vast IP-adres',
   NETWORK_GATEWAY: 'Gateway',
   NETWORK_SUBNET: 'Subnetmasker',
-  NETWORK_DNS: 'DNS-servers', // DeepL
-  ADDRESS_OF: '{0}-adres', // DeepL
+  NETWORK_DNS: 'DNS-servers',
+  ADDRESS_OF: '{0}-adres',
   ADMINISTRATOR: 'Beheerder',
-  GUEST: 'Gast', // DeepL
-  NEW: 'Nieuw', // DeepL
+  GUEST: 'Gast',
+  NEW: 'Nieuw',
   NEW_ENTITY_NAME: 'Nieuwe entiteitnaam',
   MIN: 'min',
   MAX: 'max',
-  BLOCK_NAVIGATE_1: 'Je hebt onopgeslagen wijzigingen', // DeepL
+  BLOCK_NAVIGATE_1: 'Je hebt onopgeslagen wijzigingen',
   BLOCK_NAVIGATE_2:
-    'Als je naar een andere pagina gaat, gaan je niet-opgeslagen wijzigingen verloren. Weet je zeker dat je deze pagina wilt verlaten?', // DeepL
-  UPLOAD_ABORTED: 'Uploaden mislukt', // DeepL
-  BLOCK_BUSY_1: 'Nog in ontwikkeling', // DeepL
+    'Als je naar een andere pagina gaat, gaan je niet-opgeslagen wijzigingen verloren. Weet je zeker dat je deze pagina wilt verlaten?',
+  UPLOAD_ABORTED: 'Uploaden mislukt',
+  BLOCK_BUSY_1: 'Nog in ontwikkeling',
   BLOCK_BUSY_2:
-    'Als je deze pagina nu verlaat, wordt het proces gestopt. Weet je zeker dat je wilt vertrekken?', // DeepL
-  DISCARD: 'Verwijderen', // DeepL
-  COMMANDS_UPDATED: "Commando's bijgewerkt", // DeepL
-  V_REQUIRED: 'Vereist', // DeepL
+    'Als je deze pagina nu verlaat, wordt het proces gestopt. Weet je zeker dat je wilt vertrekken?',
+  DISCARD: 'Verwijderen',
+  COMMANDS_UPDATED: "Commando's bijgewerkt",
+  V_REQUIRED: 'Vereist',
   V_BETWEEN: 'Moet tussen {min} en {max} liggen',
-  V_MAX_CHARS: 'Moet uit {max} tekens of minder bestaan', // DeepL
-  V_CHARS: 'Moet tussen {min} en {max} tekens lang zijn', // DeepL
+  V_MAX_CHARS: 'Moet uit {max} tekens of minder bestaan',
+  V_CHARS: 'Moet tussen {min} en {max} tekens lang zijn',
   V_IN_USE: 'Al in gebruik',
   V_IP: 'Moet een IP-adres zijn',
   V_HOSTNAME: 'Moet een geldige hostnaam zijn',
@@ -361,12 +361,12 @@ const nl: Translation = {
   V_DAY: 'Kies minstens één dag',
   V_HEX: 'Moet een hexadecimaal getal zijn',
   V_FINGERPRINT: 'Moet een SHA-1-vingerafdruk zijn (40 hexadecimale cijfers)',
-  V_EXAMPLE: 'Moet er zo uitzien: {example}', // DeepL
+  V_EXAMPLE: 'Moet er zo uitzien: {example}',
   V_NOT_DEFAULT: 'Kies een ander wachtwoord',
   V_NO_JSON: 'Webverzoeken zijn hier niet toegestaan', 
   ZERO_DISABLES: '0 schakelt het uit',
   MINUS_ONE_DISABLES: '-1 schakelt het uit',
-  LED_TYPE: 'Type LED', // DeepL
+  LED_TYPE: 'Type LED',
   PHY_POWER: 'PHY-voeding',
   PHY_CLOCK: 'PHY-klok',
   AUTO: 'Auto',
@@ -374,462 +374,458 @@ const nl: Translation = {
   TIMEOUT: 'Time-out',
   HOST: 'Host',
   SMTP_SERVER: 'SMTP-server',
-  KEEP_ALIVE: 'Blijf actief', // DeepL
+  KEEP_ALIVE: 'Blijf actief',
   MQTT_REFRESH: 'MQTT vernieuwen',
   MQTT_REFRESHED: 'MQTT vernieuwd',
-  MQTT_R_USER: 'Verbinding verbroken door gebruiker', // DeepL
-  MQTT_R_TCP: 'TCP-verbinding verbroken', // DeepL
-  MQTT_R_PROTOCOL: 'Protocolversie wordt niet geaccepteerd', // DeepL
-  MQTT_R_ID: 'Client-ID afgewezen', // DeepL
+  MQTT_R_USER: 'Verbinding verbroken door gebruiker',
+  MQTT_R_TCP: 'TCP-verbinding verbroken',
+  MQTT_R_PROTOCOL: 'Protocolversie wordt niet geaccepteerd',
+  MQTT_R_ID: 'Client-ID afgewezen',
   MQTT_R_SERVER: 'Server niet beschikbaar',
-  MQTT_R_CREDENTIALS: 'Onjuiste inloggegevens', // DeepL
-  MQTT_R_AUTH: 'Geen toestemming', // DeepL
-  MQTT_R_FINGERPRINT: 'De TLS-vingerafdruk klopt niet', // DeepL
+  MQTT_R_CREDENTIALS: 'Onjuiste inloggegevens',
+  MQTT_R_AUTH: 'Geen toestemming',
+  MQTT_R_FINGERPRINT: 'De TLS-vingerafdruk klopt niet',
   GPIO_INVALID: 'Ongeldige GPIO-instellingen',
   CONNECTED_VIA: 'Verbonden via {0}',
   NETWORK_NOT_FOUND: 'Netwerk niet gevonden',
   CONNECTION_FAILED: 'Verbinding mislukt',
   CONNECTION_LOST: 'Verbinding verbroken',
-  AP_LINGERING: 'Wachten tot er niets te doen is', // DeepL
+  AP_LINGERING: 'Wachten tot er niets te doen is',
   NONE: 'Geen',
-  LOG_NO_CONNECTION: 'Geen connectiviteit met de logdienst', // DeepL
-  CHECK_SYSTEM_LOG: 'Kijk in het systeemlogboek voor mogelijke oorzaken', // DeepL
-  VALUE_TYPE: 'Type waarde', // DeepL
+  LOG_NO_CONNECTION: 'Geen connectiviteit met de logdienst',
+  CHECK_SYSTEM_LOG: 'Kijk in het systeemlogboek voor mogelijke oorzaken',
+  VALUE_TYPE: 'Type waarde',
   DEFAULT_VALUE: 'Standaardwaarde',
   DEFAULT_NAME: 'Standaardnaam',
   ALWAYS_OFF: 'Altijd uit',
   ALWAYS_ON: 'Altijd aan',
   NO_DATA:
-    'Nog geen favoriete entiteiten. Markeer ze in {customizations}, of bekijk alle entiteiten in {devices}.', // DeepL
-  STAY: 'Blijf', // DeepL
-  LEAVE: 'Laat', // DeepL
+    'Nog geen favoriete entiteiten. Markeer ze in {customizations}, of bekijk alle entiteiten in {devices}.',
+  STAY: 'Blijf',
+  LEAVE: 'Laat',
   MENU: 'Menu',
   MORE: 'Meer',
-  SHOW_PASSWORD: 'Wachtwoord weergeven', // DeepL
-  STATUS_RUNNING: 'EMS-ESP draait', // DeepL
+  SHOW_PASSWORD: 'Wachtwoord weergeven',
+  STATUS_RUNNING: 'EMS-ESP draait',
   NUM_ERRORS: '{num} fout{{en}}',
   NUM_WARNINGS: '{num} waarschuwing{{en}}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} gebruikt',
-  MAX_BLOCK: 'Max. {num} KB per blok', // DeepL
+  MAX_BLOCK: 'Max. {num} KB per blok',
   MAX_BLOCK_HELP:
-    'Max block is het grootste stuk heapgeheugen dat in één keer kan worden toegewezen. Onder de 40 KB kunnen de webinterface en MQTT uitvallen.', // DeepL
-  FLASH_CHIP: 'Flash-chip', // DeepL
+    'Max block is het grootste stuk heapgeheugen dat in één keer kan worden toegewezen. Onder de 40 KB kunnen de webinterface en MQTT uitvallen.',
+  FLASH_CHIP: 'Flash-chip',
   FILE_SYSTEM: 'Bestandssysteem',
   DETAILS: 'Details',
-  RECONNECTS: 'Opnieuw verbinden', // DeepL
-  CONNECTS: 'Verbindt', // DeepL
+  RECONNECTS: 'Opnieuw verbinden',
+  CONNECTS: 'Verbindt',
   ACTIVITY_HELP:
-    'Een paar Rx-fouten zijn normaal. Veel Tx-fouten betekenen meestal dat de Tx-modus niet geschikt is voor jouw ketel.', // DeepL
+    'Een paar Rx-fouten zijn normaal. Veel Tx-fouten betekenen meestal dat de Tx-modus niet geschikt is voor jouw ketel.',
   PAUSE: 'Pauze',
-  RESUME: 'CV', // DeepL
-  LOG_PAUSED: 'Gepauzeerd, nieuwe regels achtergehouden: {num}', // DeepL
+  RESUME: 'CV',
+  LOG_PAUSED: 'Gepauzeerd, nieuwe regels achtergehouden: {num}',
   CLEAR: 'Wissen',
-  FILTER_LINES: 'Filterregels', // DeepL
+  FILTER_LINES: 'Filterregels',
   SCHEDULER: 'Scheduler',
   SCHEDULER_HELP_1:
-    "Automatiseer commando's door hieronder geplande gebeurtenissen toe te voegen", // DeepL
+    "Automatiseer commando's door hieronder geplande gebeurtenissen toe te voegen",
   SCHEDULER_HELP_2: 'bij het opstarten',
-  SCHEDULE: 'Schema', // DeepL
+  SCHEDULE: 'Schema',
   TIME: 'Tijd',
   TIMER: 'Timer',
-  ONCHANGE: 'Bij wijzigingen', // DeepL
+  ONCHANGE: 'Bij wijzigingen',
   CONDITION: 'Voorwaarde',
   SCHEDULE_UPDATED: 'Schema bijgewerkt',
-  CUSTOM_ENTITIES: 'Aangepaste entiteiten', // DeepL
+  CUSTOM_ENTITIES: 'Aangepaste entiteiten',
   ENTITIES_HELP_1:
-    'Definieer aangepaste EMS-entiteiten of dynamische gebruikersvariabelen', // DeepL
-  ENTITIES_UPDATED: 'Bijgewerkte entiteiten', // DeepL
-  WRITEABLE: 'Schrijfbaar', // DeepL
-  SHOWING: 'Weergave', // DeepL
-  SEARCH: 'Zoeken', // DeepL
+    'Definieer aangepaste EMS-entiteiten of dynamische gebruikersvariabelen',
+  ENTITIES_UPDATED: 'Bijgewerkte entiteiten',
+  WRITEABLE: 'Schrijfbaar',
+  SHOWING: 'Weergave',
+  SEARCH: 'Zoeken',
   CERT: 'CA-certificaat (PEM)',
-  ENABLE_TLS: 'Schakel TLS in', // DeepL
-  TLS_CHECK: 'Controleer de broker met', // DeepL
+  ENABLE_TLS: 'Schakel TLS in',
+  TLS_CHECK: 'Controleer de broker met',
   TLS_CHECK_CA: 'CA-certificaat',
-  TLS_CHECK_FINGERPRINT: 'Certificaatvingerafdruk (SHA-1)', // DeepL
-  TLS_CHECK_NONE: 'Niets, niet aangevinkt', // DeepL
+  TLS_CHECK_FINGERPRINT: 'Certificaatvingerafdruk (SHA-1)',
+  TLS_CHECK_NONE: 'Niets, niet aangevinkt',
   TLS_NOT_CHECKED:
-    'De verbinding is versleuteld, maar de broker wordt niet gecontroleerd, dus een ander apparaat op het netwerk zou zich ervoor kunnen uitgeven', // DeepL
+    'De verbinding is versleuteld, maar de broker wordt niet gecontroleerd, dus een ander apparaat op het netwerk zou zich ervoor kunnen uitgeven',
   TLS_CA_NEEDS_TIME:
-    'Certificaatdatumcontroles hebben een correcte apparaattijd nodig - schakel NTP in, of stel de tijd handmatig in', // DeepL
-  ON: 'Op', // DeepL
+    'Certificaatdatumcontroles hebben een correcte apparaattijd nodig - schakel NTP in, of stel de tijd handmatig in',
+  ON: 'Op',
   OFF: 'Uit',
   POLARITY: 'Polariteit',
-  ACTIVEHIGH: 'Actief hoog', // DeepL
-  ACTIVELOW: 'Actief laag', // DeepL
+  ACTIVEHIGH: 'Actief hoog',
+  ACTIVELOW: 'Actief laag',
   UNCHANGED: 'Ongewijzigd',
   SECURITY_1: 'Gebruikers toevoegen of verwijderen',
-  DOWNLOAD_UPLOAD_1: 'Instellingen downloaden en uploaden', // DeepL
+  DOWNLOAD_UPLOAD_1: 'Instellingen downloaden en uploaden',
   MODULES: 'Module',
-  MODULES_1: 'Externe modules in- of uitschakelen', // DeepL
+  MODULES_1: 'Externe modules in- of uitschakelen',
   NETWORK_DESC: 'Wi-Fi, ethernet en hostnaam',
   AP_DESC: 'Eigen hotspot voor installatie en noodtoegang',
   MQTT_DESC: 'Broker, topics en discovery',
   APPLICATION_DESC: 'EMS-bus, board, sensoren en opmaak',
   NTP_DESC: 'Tijdserver en tijdzone',
   FIRMWARE_DESC: 'Versie, updates en herstel',
-  MODULES_UPDATED: 'Modules bijgewerkt', // DeepL
-  MODULES_NONE: 'Er zijn geen externe modules gedetecteerd', // DeepL
+  MODULES_UPDATED: 'Modules bijgewerkt',
+  MODULES_NONE: 'Er zijn geen externe modules gedetecteerd',
   RENAME: 'Hernoemen',
-  ENABLE_MODBUS: 'Modbus inschakelen', // DeepL
-  VIEW_LOG: 'Bekijk het logboek om problemen op te sporen', // DeepL
-  SERVICES: 'Diensten', // DeepL
-  ALLVALUES: 'Alle waarden', // DeepL
-  WAIT_FIRMWARE: 'De firmware wordt geüpload en geïnstalleerd', // DeepL
+  ENABLE_MODBUS: 'Modbus inschakelen',
+  VIEW_LOG: 'Bekijk het logboek om problemen op te sporen',
+  SERVICES: 'Diensten',
+  ALLVALUES: 'Alle waarden',
+  WAIT_FIRMWARE: 'De firmware wordt geüpload en geïnstalleerd',
   INSTALL_VERSION: 'Dit installeert versie {0}',
   UPDATE_AVAILABLE: 'update beschikbaar',
   LATEST_VERSION: 'Je gebruikt de nieuwste firmwareversie ({0})',
-  PLEASE_WAIT: 'Even geduld a.u.b.', // DeepL
-  RESTARTING_PRE: 'Opstarten', // DeepL
+  PLEASE_WAIT: 'Even geduld a.u.b.',
+  RESTARTING_PRE: 'Opstarten',
   RESTARTING_POST: 'Voorbereiding',
-  AUTO_SCROLL: 'Automatisch scrollen', // DeepL
+  AUTO_SCROLL: 'Automatisch scrollen',
   DASHBOARD: 'Dashboard',
   DEVELOPER_MODE: 'Ontwikkelaarsmodus',
-  DISABLE_RESET: 'Fabrieksinstellingen resetten uitschakelen', // DeepL
-  AUTO_FW_CHECK: 'Controleer automatisch op firmware-updates', // DeepL
+  DISABLE_RESET: 'Fabrieksinstellingen resetten uitschakelen',
+  AUTO_FW_CHECK: 'Controleer automatisch op firmware-updates',
   BYTES: 'Bytes',
-  BITMASK: 'Bitmasker', // DeepL
+  BITMASK: 'Bitmasker',
   DUPLICATE: 'Duplicaat',
   DASHBOARD_1:
-    'Alle actieve EMS-entiteiten die als favoriet zijn gemarkeerd, worden hieronder weergegeven, plus alle aangepaste entiteiten, schema’s en externe sensoren.', // DeepL
+    'Alle actieve EMS-entiteiten die als favoriet zijn gemarkeerd, worden hieronder weergegeven, plus alle aangepaste entiteiten, schema’s en externe sensoren.',
   NO_GPIO: 'Er is geen beschikbare GPIO gevonden',
   PLATFORM: 'Platform',
-  RELEASE_TYPE: 'Release Type', // DeepL
-  FIRMWARE_VERSION_INFO: 'Firmwareversie-informatie', // DeepL
+  RELEASE_TYPE: 'Release Type',
+  FIRMWARE_VERSION_INFO: 'Firmwareversie-informatie',
   USER_PROFILE: 'Gebruikersprofiel',
   ONLINE_HELP: 'online hulp',
-  UPGRADE_IMPORTANT_MESSAGES: 'Belangrijke Upgradeberichten', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES: 'Belangrijke Upgradeberichten',
   UPGRADE_IMPORTANT_MESSAGES_2:
-    'Je gaat upgraden naar een nieuwe hoofdversie. Het is aan te raden om eerst een back-up van het systeem te maken. Kijk ook even in de online help of er belangrijke wijzigingen zijn.', // DeepL
+    'Je gaat upgraden naar een nieuwe hoofdversie. Het is aan te raden om eerst een back-up van het systeem te maken. Kijk ook even in de online help of er belangrijke wijzigingen zijn.',
   UPGRADE_IMPORTANT_MESSAGES_3:
-    'Versie 3.10 bevat ingrijpende beveiligingswijzigingen. Maak eerst een systeemback-up: na de upgrade worden de wachtwoorden gehashte opgeslagen en kunnen oudere versies ze niet meer lezen, dus om terug te gaan heb je deze back-up nodig. Elke API-aanroep heeft dan een API-sleutel nodig, dus integraties zoals Home Assistant moeten worden bijgewerkt. Lees de ingrijpende wijzigingen in de online help voordat je verdergaat.', // DeepL
+    'Versie 3.10 bevat ingrijpende beveiligingswijzigingen. Maak eerst een systeemback-up: na de upgrade worden de wachtwoorden gehashte opgeslagen en kunnen oudere versies ze niet meer lezen, dus om terug te gaan heb je deze back-up nodig. Elke API-aanroep heeft dan een API-sleutel nodig, dus integraties zoals Home Assistant moeten worden bijgewerkt. Lees de ingrijpende wijzigingen in de online help voordat je verdergaat.',
   WARNING_SYSTEM_BACKUP:
-    "Hiermee maak je een back-up van je volledige systeemconfiguratie en instellingen. Wachtwoorden en sleutels worden weggelaten, tenzij je ze hieronder opgeeft; bij het terugzetten van de back-up blijven de wachtwoorden die al op het Apparaat staan behouden. Commando's worden altijd meegenomen en kunnen inloggegevens bevatten, dus wees voorzichtig met het delen ervan. Wil je doorgaan?", // DeepL
+    "Hiermee maak je een back-up van je volledige systeemconfiguratie en instellingen. Wachtwoorden en sleutels worden weggelaten, tenzij je ze hieronder opgeeft; bij het terugzetten van de back-up blijven de wachtwoorden die al op het Apparaat staan behouden. Commando's worden altijd meegenomen en kunnen inloggegevens bevatten, dus wees voorzichtig met het delen ervan. Wil je doorgaan?",
   BACKUP_INCLUDE_SECRETS:
-    'Vermeld ook wachtwoorden en sleutels (nodig om op een nieuw apparaat te herstellen)', // DeepL
+    'Vermeld ook wachtwoorden en sleutels (nodig om op een nieuw apparaat te herstellen)',
   TEST_EMAIL_SUCCESSFUL: 'Testmail verzonden',
   SYSTEM_NAME: 'Systeemnaam',
   COMMANDS: "Commando's",
   COMMANDS_HELP_1:
-    'Definieer hieronder herbruikbare, benoemde commando’s. Deze kun je uitvoeren via de console, API/MQTT, of ernaar verwijzen vanuit de Scheduler', // DeepL
+    'Definieer hieronder herbruikbare, benoemde commando’s. Deze kun je uitvoeren via de console, API/MQTT, of ernaar verwijzen vanuit de Scheduler',
   COMMAND_EXECUTED: 'Commando uitgevoerd',
-  PROFILES: 'Profielen', // DeepL
-  PROFILE: 'Profiel', // DeepL
+  PROFILES: 'Profielen',
+  PROFILE: 'Profiel',
   PROFILES_HELP_1:
-    'Definieer hieronder benoemde bundels met instellingen. De planner kan een profiel in één keer toepassen; elke stap is een commando met een waarde', // DeepL
-  PROFILES_UPDATED: 'Profielen bijgewerkt', // DeepL
-  PROFILE_EXECUTED: 'Profiel uitgevoerd', // DeepL
-  PROFILE_GUEST: 'Gasten mogen dit profiel uitvoeren', // DeepL
-  PROFILE_NONE: 'Geen profielen gevonden', // DeepL
-  PROFILE_STEPS: 'Stappen', // DeepL
-  PROFILE_STEP_N: 'Stap {num}', // DeepL
-  ADD_PROFILE: 'Profiel toevoegen', // DeepL
-  EDIT_PROFILE: 'Profiel bewerken', // DeepL
-  ADD_STEP: 'Stap toevoegen', // DeepL
-  MOVE_UP: 'Omhoog', // DeepL
-  MOVE_DOWN: 'Omlaag', // DeepL
-  TARGET: 'Doel', // DeepL
-  SCHEDULER_NO_PROFILES: 'Voeg eerst een profiel toe op de pagina Profielen', // DeepL
-  ALERTS: 'Meldingen', // DeepL
+    'Definieer hieronder benoemde bundels met instellingen. De planner kan een profiel in één keer toepassen; elke stap is een commando met een waarde',
+  PROFILES_UPDATED: 'Profielen bijgewerkt',
+  PROFILE_EXECUTED: 'Profiel uitgevoerd',
+  PROFILE_GUEST: 'Gasten mogen dit profiel uitvoeren',
+  PROFILE_NONE: 'Geen profielen gevonden',
+  PROFILE_STEPS: 'Stappen',
+  PROFILE_STEP_N: 'Stap {num}',
+  ADD_PROFILE: 'Profiel toevoegen',
+  EDIT_PROFILE: 'Profiel bewerken',
+  ADD_STEP: 'Stap toevoegen',
+  MOVE_UP: 'Omhoog',
+  MOVE_DOWN: 'Omlaag',
+  TARGET: 'Doel',
+  SCHEDULER_NO_PROFILES: 'Voeg eerst een profiel toe op de pagina Profielen',
+  ALERTS: 'Meldingen',
   ALERTS_HELP_1:
-    'Meld wanneer een waarde een drempel overschrijdt. Via e-mail, MQTT-bericht of webhook', // DeepL
-  ALERTS_UPDATED: 'Meldingen bijgewerkt', // DeepL
-  ALERT_NONE: 'Geen meldingen gevonden', // DeepL
-  ADD_ALERT: 'Melding toevoegen', // DeepL
-  EDIT_ALERT: 'Melding bewerken', // DeepL
+    'Meld wanneer een waarde een drempel overschrijdt. Via e-mail, MQTT-bericht of webhook',
+  ALERTS_UPDATED: 'Meldingen bijgewerkt',
+  ALERT_NONE: 'Geen meldingen gevonden',
+  ADD_ALERT: 'Melding toevoegen',
+  EDIT_ALERT: 'Melding bewerken',
   ALERT_STATE: 'Status',
-  ALERT_CHANNELS: 'Kanalen', // DeepL
+  ALERT_CHANNELS: 'Kanalen',
   ALERT_OK: 'OK',
-  ALERT_TRIGGERED: 'Geactiveerd', // DeepL
-  ALERT_RESTORED: 'Hersteld', // DeepL
-  ALERT_BOTH: 'Beide', // DeepL
-  ALERT_ENTITY: 'Entiteit', // DeepL
-  ALERT_TEST_SENT: 'Testmelding verzonden', // DeepL
-  THRESHOLD: 'Drempel', // DeepL
-  HYSTERESIS: 'Hysterese', // DeepL
-  COOLDOWN_MIN: 'Cooldown (minuten)', // DeepL
-  NOTIFY_ON: 'Melden bij', // DeepL
-  ALERT_EMAIL_DISABLED: 'Schakel e-mail eerst in bij Toepassingsinstellingen', // DeepL
-  ALERT_MQTT_DISABLED: 'Schakel MQTT eerst in bij MQTT-instellingen', // DeepL
-  ALERT_WEBHOOK_DISABLED: 'Schakel eerst de webhook hierboven in', // DeepL
-  ALERT_ENTITY_HELP: 'Een entiteit of een berekening zoals boiler/flowtemp - boiler/rettemp', // DeepL
-  ALERT_THRESHOLD_HELP: 'Een getal, een tekst of een berekening zoals boiler/rettemp + 20', // DeepL
+  ALERT_TRIGGERED: 'Geactiveerd',
+  ALERT_RESTORED: 'Hersteld',
+  ALERT_BOTH: 'Beide',
+  ALERT_ENTITY: 'Entiteit',
+  ALERT_TEST_SENT: 'Testmelding verzonden',
+  THRESHOLD: 'Drempel',
+  HYSTERESIS: 'Hysterese',
+  COOLDOWN_MIN: 'Cooldown (minuten)',
+  NOTIFY_ON: 'Melden bij',
+  ALERT_EMAIL_DISABLED: 'Schakel e-mail eerst in bij Toepassingsinstellingen',
+  ALERT_MQTT_DISABLED: 'Schakel MQTT eerst in bij MQTT-instellingen',
+  ALERT_WEBHOOK_DISABLED: 'Schakel eerst de webhook hierboven in',
+  ALERT_ENTITY_HELP: 'Een entiteit of een berekening zoals boiler/flowtemp - boiler/rettemp',
+  ALERT_THRESHOLD_HELP: 'Een getal, een tekst of een berekening zoals boiler/rettemp + 20',
   CHANNEL_EMAIL: 'E-mail',
-  CHANNEL_MQTT: 'MQTT-bericht', // DeepL
+  CHANNEL_MQTT: 'MQTT-bericht',
   CHANNEL_WEBHOOK: 'Webhook',
-  MESSAGE_TRIG: 'Bericht bij activering (optioneel)', // DeepL
-  MESSAGE_REST: 'Bericht bij herstel (optioneel)', // DeepL
+  MESSAGE_TRIG: 'Bericht bij activering (optioneel)',
+  MESSAGE_REST: 'Bericht bij herstel (optioneel)',
   WEBHOOK: 'Webhook',
-  WEBHOOK_HELP: 'Gedeelde URL voor meldingen met webhook-kanaal', // DeepL
+  WEBHOOK_HELP: 'Gedeelde URL voor meldingen met webhook-kanaal',
   WEBHOOK_URL: 'Webhook-URL',
-  ENABLE_WEBHOOK: 'Webhook inschakelen', // DeepL
-  WEBHOOK_SERVICE: 'Dienst', // DeepL
-  WEBHOOK_GENERIC: 'Algemeen', // DeepL
-  WEBHOOK_GENERIC_HELP: 'Stuurt de melding als JSON naar je eigen URL, bijv. Home Assistant of Node-RED', // DeepL
-  WEBHOOK_NTFY_HELP: 'Pushmeldingen via ntfy.sh of je eigen ntfy-server. Abonneer op hetzelfde topic in de ntfy-app', // DeepL
-  WEBHOOK_PUSHOVER_HELP: 'Maak een applicatie aan op pushover.net en vul het API-token en je user key in', // DeepL
-  WEBHOOK_TELEGRAM_HELP: 'Maak een bot met @BotFather, stuur hem een bericht en vul zijn token en je chat-id in', // DeepL
-  WEBHOOK_TOPIC_URL: 'Topic-URL', // DeepL
-  WEBHOOK_ACCESS_TOKEN: 'Toegangstoken (optioneel)', // DeepL
-  WEBHOOK_APP_TOKEN: 'API-token', // DeepL
-  WEBHOOK_USER_KEY: 'User key', // DeepL
-  WEBHOOK_BOT_TOKEN: 'Bot-token', // DeepL
-  WEBHOOK_CHAT_ID: 'Chat-id', // DeepL
+  ENABLE_WEBHOOK: 'Webhook inschakelen',
+  WEBHOOK_SERVICE: 'Dienst',
+  WEBHOOK_GENERIC: 'Algemeen',
+  WEBHOOK_GENERIC_HELP: 'Stuurt de melding als JSON naar je eigen URL, bijv. Home Assistant of Node-RED',
+  WEBHOOK_NTFY_HELP: 'Pushmeldingen via ntfy.sh of je eigen ntfy-server. Abonneer op hetzelfde topic in de ntfy-app',
+  WEBHOOK_PUSHOVER_HELP: 'Maak een applicatie aan op pushover.net en vul het API-token en je user key in',
+  WEBHOOK_TELEGRAM_HELP: 'Maak een bot met @BotFather, stuur hem een bericht en vul zijn token en je chat-id in',
+  WEBHOOK_TOPIC_URL: 'Topic-URL',
+  WEBHOOK_ACCESS_TOKEN: 'Toegangstoken (optioneel)',
+  WEBHOOK_APP_TOKEN: 'API-token',
+  WEBHOOK_USER_KEY: 'User key',
+  WEBHOOK_BOT_TOKEN: 'Bot-token',
+  WEBHOOK_CHAT_ID: 'Chat-id',
 
-  SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP:
-    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER:
-    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
-  ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
-  PRICE_REGION: 'Region', // DeepL
-  PRICE_VAT: 'VAT %', // DeepL
-  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
-  PRICE_PROVIDER: 'Provider', // DeepL
+  SPOT_PRICE: 'Spotprijs',
+  SPOT_PRICE_HELP: 'Haal de dag-vooruit-elektriciteitsprijzen op en pas een profiel toe wanneer een scenario overeenkomt',
+  SPOT_PRICE_DISCLAIMER: 'Jij bent verantwoordelijk voor het comfort; de prijsfeed is van een derde partij; als het ophalen mislukt, blijven de instellingen ongewijzigd',
+  ENABLE_SPOT_PRICE: 'Spotprijs inschakelen',
+  PRICE_REGION: 'Regio',
+  PRICE_VAT: 'BTW %',
+  PRICE_MARKUP: 'Toeslag (per kWh)',
+  PRICE_PROVIDER: 'Aanbieder',
   PRICE_PROVIDER_URL:
-    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT:
-    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
-  PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
-  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
-  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
-  PRICE_FETCH_NOW: 'Fetch Now', // DeepL
-  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
-  PRICE_CURRENT: 'Current', // DeepL
-  PRICE_AVERAGE: 'Average', // DeepL
-  PRICE_RANK: 'Rank', // DeepL
-  PRICE_MIN: 'Min', // DeepL
-  PRICE_MAX: 'Max', // DeepL
-  PRICE_LAST_FETCH: 'Last Fetch', // DeepL
-  PRICE_UNDER: 'Price Under', // DeepL
-  PRICE_OVER: 'Price Over', // DeepL
-  PCT_OVER_AVG: '% Over Day Average', // DeepL
-  PCT_UNDER_AVG: '% Under Day Average', // DeepL
-  AMONG_LOWEST_N: 'Among Lowest N Hours', // DeepL
-  AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
-  SCENARIOS: 'Scenarios', // DeepL
-  SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP:
-    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
-  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
-  SCENARIO_NONE: 'No Scenarios Found', // DeepL
-  ADD_SCENARIO: 'Add Scenario', // DeepL
-  EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
-  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
-  SCENARIO_DAYS: 'Days', // DeepL
-  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
-  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
-  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Voorwaarden', // DeepL
-  ADD_CONDITION: 'Add Condition', // DeepL
-  HOUR: 'Hour', // DeepL
-  PRICE: 'Price', // DeepL
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD',
+  PRICE_PROVIDER_FORMAT: 'Opmaak: prijzen voor de volgende dag in EUR/MWh (weergegeven als EUR/kWh inclusief btw en toeslag)',
+  PRICE_SHADOW: 'Testmodus (alleen logboek)',
+  PRICE_SHADOW_HELP: 'Registreer het winnende scenario zonder een profiel toe te passen',
+  PRICE_SETTINGS_UPDATED: 'Prijsinstellingen bijgewerkt',
+  PRICE_FETCH_NOW: 'Nu ophalen',
+  PRICE_FETCH_QUEUED: 'Prijsopvraging in de wachtrij',
+  PRICE_CURRENT: 'Huidige prijs',
+  PRICE_AVERAGE: 'Gemiddeld',
+  PRICE_RANK: 'Positie',
+  PRICE_MIN: 'Min',
+  PRICE_MAX: 'Max',
+  PRICE_LAST_FETCH: 'Laatste opvraging',
+  PRICE_UNDER: 'Prijs onder',
+  PRICE_OVER: 'Prijs Over',
+  PCT_OVER_AVG: '% boven het daggemiddelde',
+  PCT_UNDER_AVG: '% onder het daggemiddelde',
+  AMONG_LOWEST_N: 'Onder de laagste N uur',
+  AMONG_HIGHEST_N: 'Onder \'Highest N Hours\'',
+  SCENARIOS: 'Scenario\'s',
+  SCENARIO: 'Scenario',
+  SCENARIOS_HELP: 'Regels die op basis van de huidige prijs een profiel kiezen. Zorg voor een laatste \'catch-all\' voor de normale werking',
+  SCENARIOS_UPDATED: 'Scenario’s bijgewerkt',
+  SCENARIO_NONE: 'Geen scenario\'s gevonden',
+  ADD_SCENARIO: 'Scenario toevoegen',
+  EDIT_SCENARIO: 'Scenario bewerken',
+  SCENARIO_PREVIEW_TITLE: 'Voorbeeld - {date}',
+  SCENARIO_RUN_OK: 'Scenario beoordeeld',
+  SCENARIO_DAYS: 'Dagen',
+  SCENARIO_DAYS_ALWAYS: 'Altijd',
+  SCENARIO_DAYS_WEEKDAYS: 'Maandag tot en met vrijdag',
+  SCENARIO_DAYS_WEEKEND: 'Weekend',
+  CONDITIONS: 'Voorwaarden',
+  ADD_CONDITION: 'Voorwaarde toevoegen',
+  HOUR: 'Uur',
+  PRICE: 'Prijs',
   TEST: 'Test',
-  RUN: 'Uitvoeren', // DeepL
-  INTERNET_CONNECTION_CHECK: 'Online kijken welke versies er beschikbaar zijn', // DeepL
+  RUN: 'Uitvoeren',
+  INTERNET_CONNECTION_CHECK: 'Online kijken welke versies er beschikbaar zijn',
   UPLOAD_BACKUP_TEXT:
-    'Klik om te selecteren, of sleep hier een back-upbestand (.json) naar toe', // DeepL
+    'Klik om te selecteren, of sleep hier een back-upbestand (.json) naar toe',
   UPLOAD_FIRMWARE_TEXT:
-    'Klik om te selecteren, of sleep hier een firmwarebestand (.bin/.md5) naar toe', // DeepL
+    'Klik om te selecteren, of sleep hier een firmwarebestand (.bin/.md5) naar toe',
   UPLOAD_MD5_RECEIVED:
-    'Digest ontvangen, upload nu het .bin-bestand met de firmware', // DeepL
-  UPLOAD_MD5_MATCHED: 'MD5-vergelijking, firmware installeren…', // DeepL
+    'Digest ontvangen, upload nu het .bin-bestand met de firmware',
+  UPLOAD_MD5_MATCHED: 'MD5-vergelijking, firmware installeren…',
   UPLOAD_NOT_OFFICIAL:
-    'Dit is geen officiële EMS-ESP-build. Installeer alleen firmware die je vertrouwt', // DeepL
-  UPLOAD_NOT_OFFICIAL_HELP: 'Over officiële en aangepaste versies', // DeepL
-  UPLOAD_INSTALL_ANYWAY: 'Installeer het toch maar', // DeepL
+    'Dit is geen officiële EMS-ESP-build. Installeer alleen firmware die je vertrouwt',
+  UPLOAD_NOT_OFFICIAL_HELP: 'Over officiële en aangepaste versies',
+  UPLOAD_INSTALL_ANYWAY: 'Installeer het toch maar',
   OFFICIAL_BUILD: 'Officiële Build',
-  CUSTOM_BUILD: 'Aangepaste Build', // DeepL
-  USING_CUSTOM_FIRMWARE: 'U gebruikt een aangepaste firmware', // DeepL
-  PASSWORD_CONFIRM_TITLE: 'Voer je wachtwoord nogmaals in', // DeepL
+  CUSTOM_BUILD: 'Aangepaste Build',
+  USING_CUSTOM_FIRMWARE: 'U gebruikt een aangepaste firmware',
+  PASSWORD_CONFIRM_TITLE: 'Voer je wachtwoord nogmaals in',
   PASSWORD_CONFIRM_TEXT:
-    'Voer voor je eigen veiligheid je wachtwoord in voordat je deze wijziging doorvoert. Je hoeft het de komende 5 minuten niet nog een keer in te voeren.', // DeepL
-  PASSWORD_CONFIRM_BUTTON: 'Bevestig', // DeepL
-  PASSWORD_WRONG: 'Verkeerd wachtwoord', // DeepL
+    'Voer voor je eigen veiligheid je wachtwoord in voordat je deze wijziging doorvoert. Je hoeft het de komende 5 minuten niet nog een keer in te voeren.',
+  PASSWORD_CONFIRM_BUTTON: 'Bevestig',
+  PASSWORD_WRONG: 'Verkeerd wachtwoord',
   PASSWORD_NOT_CONFIRMED: 'Geannuleerd, het wachtwoord is niet ingevoerd',
-  RECOVERY_APP: 'Recovery-app', // DeepL
+  RECOVERY_APP: 'Recovery-app',
   RECOVERY_NOT_INSTALLED: 'Niet geïnstalleerd',
   RECOVERY_INSTALLED: 'Herstelfirmware geïnstalleerd',
-  RESTART_INTO_RECOVERY: 'Opnieuw opstarten in de Recovery-app', // DeepL
-  RECOVERY_NOT_FOUND: 'Recovery-app niet online gevonden', // DeepL
+  RESTART_INTO_RECOVERY: 'Opnieuw opstarten in de Recovery-app',
+  RECOVERY_NOT_FOUND: 'Recovery-app niet online gevonden',
   RECOVERY_START_FAILED:
-    'De Recovery-app kan niet worden gestart; deze is mogelijk verouderd of beschadigd. Installeer eerst de nieuwste versie', // DeepL
+    'De Recovery-app kan niet worden gestart; deze is mogelijk verouderd of beschadigd. Installeer eerst de nieuwste versie',
   PARTITION_START_FAILED:
-    'Deze firmware kan niet worden gestart; mogelijk is deze beschadigd', // DeepL
+    'Deze firmware kan niet worden gestart; mogelijk is deze beschadigd',
   INSTALLED_VERSIONS: 'Geïnstalleerde versies',
-  EMSESP_APP: 'EMS-ESP-app', // DeepL
+  EMSESP_APP: 'EMS-ESP-app',
   EMSESP_FIRMWARE: 'EMS-ESP Firmware',
   NO_UPDATES_AVAILABLE: 'geen updates beschikbaar',
-  SWITCH_TO_DEV: 'Schakel over naar dev {0}', // DeepL
-  SWITCH_TO_STABLE: 'Schakel over naar de stabiele versie {0}', // DeepL
+  SWITCH_TO_DEV: 'Schakel over naar dev {0}',
+  SWITCH_TO_STABLE: 'Schakel over naar de stabiele versie {0}',
   SAVE: 'Opslaan',
-  NEEDS_RESTART: 'moet opnieuw worden opgestart', // DeepL
+  NEEDS_RESTART: 'moet opnieuw worden opgestart',
   CHANGED_SETTINGS: '{num} gewijzigde instelling{{en}}',
   SAVED_RESTART:
-    'Opgeslagen. Start EMS-ESP opnieuw op om de nieuwe instellingen te gebruiken.', // DeepL
-  RESTART_NOW: 'Nu opnieuw opstarten', // DeepL
-  COPY_FAILED: 'Kon niet kopiëren, selecteer de tekst en kopieer hem zelf', // DeepL
+    'Opgeslagen. Start EMS-ESP opnieuw op om de nieuwe instellingen te gebruiken.',
+  RESTART_NOW: 'Nu opnieuw opstarten',
+  COPY_FAILED: 'Kon niet kopiëren, selecteer de tekst en kopieer hem zelf',
   DOCUMENTATION: 'Documentatie',
   COMMUNITY_CHAT: 'Community-chat',
-  REPORT_ISSUE: 'Meld een bug of vraag een functie aan', // DeepL
+  REPORT_ISSUE: 'Meld een bug of vraag een functie aan',
   SUPPORT_PROJECT: 'Steun het project',
-  GET_HELP: 'Hulp zoeken', // DeepL
+  GET_HELP: 'Hulp zoeken',
   REPORT_PROBLEM: 'Een probleem melden',
   REPORT_STEP_1: 'Download de systeeminformatie',
   REPORT_STEP_1_TEXT:
-    'versie, printplaat, status van de EMS-bus, aangesloten apparaten en instellingen, zonder wachtwoorden', // DeepL
+    'versie, printplaat, status van de EMS-bus, aangesloten apparaten en instellingen, zonder wachtwoorden',
   REPORT_STEP_2: 'Sla het recente logboek op',
   REPORT_STEP_2_TEXT:
-    'Stel het logniveau eerst in op TRACE als het probleem bij een apparaat ligt', // DeepL
-  REPORT_STEP_3: 'Maak een issue aan of stel je vraag op Discord', // DeepL
+    'Stel het logniveau eerst in op TRACE als het probleem bij een apparaat ligt',
+  REPORT_STEP_3: 'Maak een issue aan of stel je vraag op Discord',
   REPORT_STEP_3_TEXT:
-    'Voeg beide bestanden toe, of plak de korte samenvatting hieronder in een chat', // DeepL
-  NEW_ISSUE: 'Nieuw probleem', // DeepL
+    'Voeg beide bestanden toe, of plak de korte samenvatting hieronder in een chat',
+  NEW_ISSUE: 'Nieuw probleem',
   SHORT_SUMMARY: 'Korte samenvatting',
   LICENSE_TEXT: 'open source onder de LGPL-3.0-licentie',
   ADMIN_ACCESS_TEXT: 'volledige toegang tot instellingen, apparaten en de API',
   GUEST_ACCESS_TEXT:
-    "kun je waarden bekijken en de Commando's uitvoeren die gasten kunnen uitvoeren", // DeepL
-  LANGUAGE_BROWSER_ONLY: 'dit geldt alleen voor deze browser', // DeepL
+    "kun je waarden bekijken en de Commando's uitvoeren die gasten kunnen uitvoeren",
+  LANGUAGE_BROWSER_ONLY: 'dit geldt alleen voor deze browser',
   LANGUAGE_ENTITIES_HINT:
-    'De taal voor de namen van apparaatentiteiten in MQTT en de API wordt ingesteld in', // DeepL
+    'De taal voor de namen van apparaatentiteiten in MQTT en de API wordt ingesteld in',
   ADMINISTRATION: 'Beheer',
-  API_KEYS_SHORT: 'toetsen voor Home Assistant en scripts', // DeepL
+  API_KEYS_SHORT: 'toetsen voor Home Assistant en scripts',
   ADDRESSES: 'Adressen',
-  SEARCH_SETTINGS: 'Zoekinstellingen', // DeepL
-  NO_SETTINGS_MATCH: 'Er zijn geen instellingen die aan je zoekopdracht voldoen', // DeepL
+  SEARCH_SETTINGS: 'Zoekinstellingen',
+  NO_SETTINGS_MATCH: 'Er zijn geen instellingen die aan je zoekopdracht voldoen',
   GENERAL: 'Algemeen',
-  BOARD: 'Forum', // DeepL
+  BOARD: 'Forum',
   ADVANCED: 'Geavanceerd',
-  EMS_BUS_DESC: 'Hoe EMS-ESP met je verwarmingssysteem communiceert.', // DeepL
+  EMS_BUS_DESC: 'Hoe EMS-ESP met je verwarmingssysteem communiceert.',
   BOARD_DESC:
-    'De pinnen komen uit het bordprofiel. Om ze zelf in te stellen, schakel je de ontwikkelaarsmodus in en kies je ‘Aangepast’.', // DeepL
-  FORMAT_DESC: 'Hoe waarden eruitzien in de webinterface en in MQTT/API-payloads.', // DeepL
-  BOARD_PINS: 'Pins uit het profiel', // DeepL
-  ENABLE_EMAIL: 'Schakel e-mailmeldingen in', // DeepL
-  SEND_TEST_EMAIL: 'Stuur een testmail', // DeepL
+    'De pinnen komen uit het bordprofiel. Om ze zelf in te stellen, schakel je de ontwikkelaarsmodus in en kies je ‘Aangepast’.',
+  FORMAT_DESC: 'Hoe waarden eruitzien in de webinterface en in MQTT/API-payloads.',
+  BOARD_PINS: 'Pins uit het profiel',
+  ENABLE_EMAIL: 'Schakel e-mailmeldingen in',
+  SEND_TEST_EMAIL: 'Stuur een testmail',
   EMAIL_FROM: 'Van',
-  EMAIL_TO: 'Naar', // DeepL
+  EMAIL_TO: 'Naar',
   EMAIL_SUBJECT: 'Onderwerp',
-  WIFI_SCAN: 'Wi-Fi-scan', // DeepL
-  SCAN: 'Scannen', // DeepL
+  WIFI_SCAN: 'Wi-Fi-scan',
+  SCAN: 'Scannen',
   NETWORKS_NEARBY: 'Netwerken in de buurt',
   SIGNAL: 'Signaal',
   CHANNEL: 'Kanaal',
   WIFI_OPEN: 'open',
   WIFI_SAVED: 'opgeslagen',
   NETWORK_ETHERNET_INFO:
-    'Nu verbonden via Ethernet ({ip}). Wi-Fi wordt alleen gebruikt als er geen kabel is.', // DeepL
+    'Nu verbonden via Ethernet ({ip}). Wi-Fi wordt alleen gebruikt als er geen kabel is.',
   HOSTNAME_ACCESS: 'Hostnaam en toegang',
   IP_ADDRESS: 'IP-adres',
-  NETWORK_ETH_10MBIT: 'Forceer 10 Mbit half-duplex', // DeepL
-  NETWORK_ETH_10MBIT_HELP: 'alleen voor probleemschakelaars of lange kabels', // DeepL
-  NETWORK_DISABLE_SLEEP_HELP: 'betrouwbaarder, verbruikt iets meer stroom', // DeepL
-  NETWORK_MDNS_HELP: 'Je kunt het bereiken via {host}.local met mDNS', // DeepL
+  NETWORK_ETH_10MBIT: 'Forceer 10 Mbit half-duplex',
+  NETWORK_ETH_10MBIT_HELP: 'alleen voor probleemschakelaars of lange kabels',
+  NETWORK_DISABLE_SLEEP_HELP: 'betrouwbaarder, verbruikt iets meer stroom',
+  NETWORK_MDNS_HELP: 'Je kunt het bereiken via {host}.local met mDNS',
   NETWORK_FIXED_IP_HELP: 'anders wordt DHCP gebruikt',
   NETWORK_CORS_HELP: 'alleen nodig als een andere webpagina de API aanroept',
   NTP_TIME_ON_DEVICE: 'tijd op EMS-ESP',
   NTP_TIME_SERVER: 'Tijdserver',
-  NTP_THERMOSTAT_CLOCK: 'Thermostaatklok', // DeepL
-  NTP_THERMOSTAT_SYNC: 'Stel de klok van de thermostaat in', // DeepL
-  NTP_THERMOSTAT_SYNC_HELP: 'stelt de datum en tijd in op de EMS-thermostaat', // DeepL
-  NTP_THERMOSTAT_SYNC_1: 'Aan, EMS-ESP-tijdzone', // DeepL
+  NTP_THERMOSTAT_CLOCK: 'Thermostaatklok',
+  NTP_THERMOSTAT_SYNC: 'Stel de klok van de thermostaat in',
+  NTP_THERMOSTAT_SYNC_HELP: 'stelt de datum en tijd in op de EMS-thermostaat',
+  NTP_THERMOSTAT_SYNC_1: 'Aan, EMS-ESP-tijdzone',
   NTP_THERMOSTAT_SYNC_2: 'Aan, eigen tijdzone',
   NTP_THERMOSTAT_TZ: 'Tijdzone van de thermostaat',
-  MQTT_PREVIEW: 'Wat er wordt gepubliceerd', // DeepL
-  MQTT_PREVIEW_CMD: 'wordt als een commando geaccepteerd', // DeepL
+  MQTT_PREVIEW: 'Wat er wordt gepubliceerd',
+  MQTT_PREVIEW_CMD: 'wordt als een commando geaccepteerd',
   MQTT_PREVIEW_RESPONSE: "uitvoer van commando's",
   MQTT_BEHAVIOUR: 'Gedrag',
-  MQTT_TOPICS: 'Onderwerpen en payloads', // DeepL
-  MQTT_DISCOVERY: 'Ontdekking', // DeepL
+  MQTT_TOPICS: 'Onderwerpen en payloads',
+  MQTT_DISCOVERY: 'Ontdekking',
   MQTT_INTERVALS_HELP:
-    'Aantal seconden tussen publicaties, 0 = publiceren bij elke wijziging.', // DeepL
-  MQTT_SINGLE_NO_DISCOVERY: 'niet beschikbaar bij discovery op', // DeepL
-  MQTT_DISCOVERY_NO_SINGLE: 'niet beschikbaar bij onderwerpen met één waarde op', // DeepL
+    'Aantal seconden tussen publicaties, 0 = publiceren bij elke wijziging.',
+  MQTT_SINGLE_NO_DISCOVERY: 'niet beschikbaar bij discovery op',
+  MQTT_DISCOVERY_NO_SINGLE: 'niet beschikbaar bij onderwerpen met één waarde op',
   MQTT_DISCOVERY_HELP:
     'maakt de entiteiten automatisch aan in Home Assistant of Domoticz',
   MQTT_ENTITY_FORMAT_WARN:
-    'Als je dit verandert, worden alle entiteiten in Home Assistant hernoemd', // DeepL
+    'Als je dit verandert, worden alle entiteiten in Home Assistant hernoemd',
   USERS: 'Gebruikers',
   USERS_TEXT:
-    "Beheerders kunnen alles aanpassen. Gasten kunnen rondkijken en commando's uitvoeren die voor gasten zijn gemarkeerd.", // DeepL
+    "Beheerders kunnen alles aanpassen. Gasten kunnen rondkijken en commando's uitvoeren die voor gasten zijn gemarkeerd.",
   ADD_USER: 'Gebruiker toevoegen',
   EDIT_USER: 'Gebruiker bewerken',
   ROLE: 'Rol',
-  ROLE_ADMIN: 'admin', // DeepL
+  ROLE_ADMIN: 'admin',
   ROLE_GUEST: 'gast',
-  ADMIN: 'Beheer', // DeepL
+  ADMIN: 'Beheer',
   YOU: 'jij',
   NEW_PASSWORD: 'Nieuw wachtwoord',
   UNSAVED_CHANGES: '{num} niet-opgeslagen wijziging{{en}}',
-  CREATE_KEY: 'Sleutel Maken', // DeepL
+  CREATE_KEY: 'Sleutel Maken',
   NEW_API_KEY: 'Nieuwe API-sleutel',
   NO_API_KEYS: 'Nog geen API-sleutels',
-  API_KEYS_LIMIT: 'Je kunt maximaal {num} toetsen hebben.', // DeepL
+  API_KEYS_LIMIT: 'Je kunt maximaal {num} toetsen hebben.',
   REVOKE: 'Intrekken',
   REVOKE_KEY: 'API-sleutel Intrekken',
-  REVOKE_KEY_TEXT: 'Alles waarin „{name}“ voorkomt, werkt meteen niet meer.', // DeepL
+  REVOKE_KEY_TEXT: 'Alles waarin „{name}“ voorkomt, werkt meteen niet meer.',
   MODULES_TEXT:
-    'Optionele functies die in deze firmware zijn ingebouwd. Je kunt ze hier in- of uitschakelen.', // DeepL
+    'Optionele functies die in deze firmware zijn ingebouwd. Je kunt ze hier in- of uitschakelen.',
   BY_AUTHOR: 'door {name}',
   LICENSE_KEY: 'Licentiesleutel',
   MODULE_ACTIVATED: 'geactiveerd',
-  MODULE_PENDING: 'in afwachting van activering', // DeepL
+  MODULE_PENDING: 'in afwachting van activering',
   ENABLED: 'Ingeschakeld',
   UNDO: 'Ongedaan maken',
   FW_UPDATES: 'Updates',
   FW_VERSION_AVAILABLE: '{version} is beschikbaar',
-  FW_RELEASE_NOTES: 'Release-opmerkingen', // DeepL
+  FW_RELEASE_NOTES: 'Release-opmerkingen',
   FW_UPDATES_OFFLINE:
-    'Er kon niet online worden gecontroleerd of er nieuwe versies beschikbaar zijn. EMS-ESP heeft hiervoor een internetverbinding nodig.', // DeepL
-  FW_RESTART_RESET: 'Opnieuw Opstarten en Reset', // DeepL
+    'Er kon niet online worden gecontroleerd of er nieuwe versies beschikbaar zijn. EMS-ESP heeft hiervoor een internetverbinding nodig.',
+  FW_RESTART_RESET: 'Opnieuw Opstarten en Reset',
   FW_RECOVERY_TEXT:
-    'Opnieuw opstarten via de Recovery-app? Deze maakt verbinding met je netwerk en start ook een eigen toegangspunt, waar je firmware kunt uploaden.', // DeepL
+    'Opnieuw opstarten via de Recovery-app? Deze maakt verbinding met je netwerk en start ook een eigen toegangspunt, waar je firmware kunt uploaden.',
   FW_SIZE: 'Grootte',
   FW_INSTALL_DATE: 'Geïnstalleerd op',
   UPLOAD_FAILED: 'Uploaden mislukt',
   FW_UPLOAD_FAILED:
-    'Uploaden mislukt: verkeerd bestandstype of firmware voor een ander bord', // DeepL
+    'Uploaden mislukt: verkeerd bestandstype of firmware voor een ander bord',
   FILE_TYPE_INVALID:
     'Dit bestandstype wordt niet ondersteund, kies een {types}-bestand',
-  WHO_CAN_RUN: 'Wie kan het gebruiken', // DeepL
+  WHO_CAN_RUN: 'Wie kan het gebruiken',
   CMD_NONE: "Geen commando's gevonden",
-  CMD_NONE_MATCH: 'Er zijn geen resultaten gevonden voor je zoekopdracht', // DeepL
-  SCHEDULE_NONE: 'Er zijn geen schema’s gevonden', // DeepL
-  SCHEDULE_NONE_MATCH: 'Er zijn geen schema’s die aan je zoekopdracht voldoen', // DeepL
+  CMD_NONE_MATCH: 'Er zijn geen resultaten gevonden voor je zoekopdracht',
+  SCHEDULE_NONE: 'Er zijn geen schema’s gevonden',
+  SCHEDULE_NONE_MATCH: 'Er zijn geen schema’s die aan je zoekopdracht voldoen',
   CE_NONE: 'Geen entiteiten gevonden',
-  CE_ALL: 'Alles', // DeepL
+  CE_ALL: 'Alles',
   CE_STORAGE: 'Opslag',
   CE_SOURCE: 'Bron',
   CE_EMS_SOURCE: 'apparaat {device} · telegram {type} · offset {offset}',
-  CE_RAM_TEXT: 'blijft behouden tot de herstart', // DeepL
-  CE_NVS_TEXT: 'blijft behouden bij het opnieuw opstarten', // DeepL
+  CE_RAM_TEXT: 'blijft behouden tot de herstart',
+  CE_NVS_TEXT: 'blijft behouden bij het opnieuw opstarten',
   CE_EXCLUDED: 'niet in API/MQTT',
-  SEARCH_SENSORS: 'Zoek op naam, ID of GPIO', // DeepL
-  NO_SENSORS: 'Geen Sensoren gevonden', // DeepL
-  NO_SENSORS_MATCH: 'Er zijn geen Sensoren die aan je zoekopdracht voldoen', // DeepL
+  SEARCH_SENSORS: 'Zoek op naam, ID of GPIO',
+  NO_SENSORS: 'Geen Sensoren gevonden',
+  NO_SENSORS_MATCH: 'Er zijn geen Sensoren die aan je zoekopdracht voldoen',
   SENSORS_HELP_1:
-    'Beheer temperatuursensoren en analoge sensoren die op dit apparaat zijn aangesloten', // DeepL
+    'Beheer temperatuursensoren en analoge sensoren die op dit apparaat zijn aangesloten',
   TEMP_SENSORS_HELP:
-    'Automatisch gevonden. Klik op een Sensor om hem een andere naam te geven of een offset in te stellen', // DeepL
+    'Automatisch gevonden. Klik op een Sensor om hem een andere naam te geven of een offset in te stellen',
   FREE_GPIOS: "Vrije GPIO's",
   SYSTEM_SENSOR: 'Systeemsensor',
-  MASK_FAVORITE: 'Favorieten', // DeepL
-  MASK_READONLY: 'Schrijf uitgeschakeld', // DeepL
+  MASK_FAVORITE: 'Favorieten',
+  MASK_READONLY: 'Schrijf uitgeschakeld',
   MASK_NO_API: 'Geen MQTT/API',
   MASK_HIDDEN: 'Verborgen',
   MASK_REMOVED: 'Verwijderd',
-  FILTER_ALL: 'Alles', // DeepL
+  FILTER_ALL: 'Alles',
   NUM_SELECTED: 'Geselecteerd: {num}',
-  ALL_SHOWN: 'Alles weergeven: {num}', // DeepL
+  ALL_SHOWN: 'Alles weergeven: {num}',
   BULK_HINT:
-    'De knoppen wijzigen de aangevinkte rijen, of alle weergegeven rijen als er geen zijn aangevinkt.', // DeepL
-  CLEAR_SELECTION: 'Duidelijke selectie', // DeepL
-  NO_ENTITIES_MATCH: 'Er zijn geen overeenkomende entiteiten', // DeepL
-  LIMIT_HELP: 'laat leeg voor de ingebouwde limiet', // DeepL
-  MIN_ABOVE_MAX: 'Het minimum mag niet hoger zijn dan het maximum', // DeepL
+    'De knoppen wijzigen de aangevinkte rijen, of alle weergegeven rijen als er geen zijn aangevinkt.',
+  CLEAR_SELECTION: 'Duidelijke selectie',
+  NO_ENTITIES_MATCH: 'Er zijn geen overeenkomende entiteiten',
+  LIMIT_HELP: 'laat leeg voor de ingebouwde limiet',
+  MIN_ABOVE_MAX: 'Het minimum mag niet hoger zijn dan het maximum',
   RENAME_DEVICE: 'Apparaat Hernoemen',
   WEEKLY: 'Wekelijks',
   EVERY_DAY: 'Elke dag',
@@ -839,36 +835,36 @@ const nl: Translation = {
   SCHEDULER_NO_COMMANDS: "Voeg eerst een commando toe op de pagina Commando's",
   DU_SETTINGS: 'EMS-ESP-instellingen',
   DU_SETTINGS_TEXT:
-    'Back-up van de EMS-ESP-instellingen: netwerk, MQTT, Aanpassingen, Scheduler, aangepaste entiteiten en modules. Als je een instellingen- of back-upbestand uploadt, wordt EMS-ESP opnieuw opgestart.', // DeepL
+    'Back-up van de EMS-ESP-instellingen: netwerk, MQTT, Aanpassingen, Scheduler, aangepaste entiteiten en modules. Als je een instellingen- of back-upbestand uploadt, wordt EMS-ESP opnieuw opgestart.',
   HB_TITLE: 'Verwarmingsinstellingen',
   HB_TEXT:
-    "Slaat de huidige waarden van je ketel, thermostaat en andere EMS-apparaten op, zodat je ze later weer kunt terugzetten, bijvoorbeeld na het vervangen van een apparaat. Alleen-lezen entiteiten en commando's worden nooit gewijzigd door een herstelbewerking.", // DeepL
-  HB_BACKUP: 'Verwarmingsinstellingen Back-uppen', // DeepL
+    "Slaat de huidige waarden van je ketel, thermostaat en andere EMS-apparaten op, zodat je ze later weer kunt terugzetten, bijvoorbeeld na het vervangen van een apparaat. Alleen-lezen entiteiten en commando's worden nooit gewijzigd door een herstelbewerking.",
+  HB_BACKUP: 'Verwarmingsinstellingen Back-uppen',
   HB_RESTORE: 'Verwarmingsinstellingen herstellen',
-  DATA_EXPORT: 'Gegevens exporteren', // DeepL
+  DATA_EXPORT: 'Gegevens exporteren',
   DATA_EXPORT_TEXT:
-    'Voor ondersteuning en analyse. Deze bestanden kunnen niet opnieuw worden geüpload.', // DeepL
+    'Voor ondersteuning en analyse. Deze bestanden kunnen niet opnieuw worden geüpload.',
   NUM_VALUES: '{num} waarde{{n}}',
   HB_NOTHING: 'niets om te back-uppen',
   FILE_NAME: 'Bestandsnaam',
   HB_NOTE:
-    'Opmerking (optioneel, wordt opnieuw weergegeven wanneer je de instellingen herstelt)', // DeepL
+    'Opmerking (optioneel, wordt opnieuw weergegeven wanneer je de instellingen herstelt)',
   HB_INCOMPLETE:
-    'Waarden die nog niet van de bus zijn gelezen, worden weggelaten. Wacht na een herstart een paar minuten op een volledige back-up.', // DeepL
+    'Waarden die nog niet van de bus zijn gelezen, worden weggelaten. Wacht na een herstart een paar minuten op een volledige back-up.',
   HB_RESTORE_TEXT:
-    'Kies een back-up voor je verwarmingsinstellingen. Er wordt niets opgeslagen totdat je de wijzigingen hebt gecontroleerd en bevestigd.', // DeepL
+    'Kies een back-up voor je verwarmingsinstellingen. Er wordt niets opgeslagen totdat je de wijzigingen hebt gecontroleerd en bevestigd.',
   HB_DROP:
-    'Klik om te selecteren, of sleep hier een back-upbestand van je verwarmingssysteem (.json) naar toe', // DeepL
-  HB_INVALID: 'Dit is geen back-up van de verwarmingsinstellingen', // DeepL
-  HB_OTHER_FILE: 'Kies een ander bestand', // DeepL
-  HB_SAME_DEVICE: 'hetzelfde apparaat', // DeepL
-  HB_NOT_CONNECTED: 'niet aangesloten', // DeepL
+    'Klik om te selecteren, of sleep hier een back-upbestand van je verwarmingssysteem (.json) naar toe',
+  HB_INVALID: 'Dit is geen back-up van de verwarmingsinstellingen',
+  HB_OTHER_FILE: 'Kies een ander bestand',
+  HB_SAME_DEVICE: 'hetzelfde apparaat',
+  HB_NOT_CONNECTED: 'niet aangesloten',
   HB_OTHER_DEVICE:
-    'ander apparaat (product-ID {backup} in de back-up, {now} aangesloten), overgeslagen', // DeepL
+    'ander apparaat (product-ID {backup} in de back-up, {now} aangesloten), overgeslagen',
   HB_UNIT_MISMATCH:
-    'Deze back-up bevat temperaturen in {unit}. Pas de temperatuureenheid aan in de instellingen van de app voordat je de back-up terugzet.', // DeepL
+    'Deze back-up bevat temperaturen in {unit}. Pas de temperatuureenheid aan in de instellingen van de app voordat je de back-up terugzet.',
   HB_CHANGED: 'Gewijzigd',
-  ALL: 'Alles', // DeepL
+  ALL: 'Alles',
   HB_NOW: 'Nu',
   HB_BACKUP_VALUE: 'Back-up',
   HB_NOT_AVAILABLE: 'niet beschikbaar',
@@ -876,33 +872,33 @@ const nl: Translation = {
   HB_SENDING: 'verzenden',
   HB_WRITTEN: 'geschreven',
   HB_RESTORE_NUM: '{num} waarde{{n}} herstellen',
-  RESTORE: 'Terugzetten', // DeepL
+  RESTORE: 'Terugzetten',
   HB_CONFIRM: '{num} waarde{{n}} uit {file} naar de EMS-apparaten schrijven?',
   HB_CONFIRM_TEXT:
-    'Waarden worden één voor één verzonden. Als een apparaat er één afwijst, worden de rest toch verzonden.', // DeepL
+    'Waarden worden één voor één verzonden. Als een apparaat er één afwijst, worden de rest toch verzonden.',
   HB_DONE: '{num} waarde{{n}} geschreven',
   HB_DONE_FAILED:
-    '{num} is mislukt. Apparaten weigeren vaak waarden op installateursniveau; in het systeemlogboek vind je de details.', // DeepL
-  HB_NO_CHANGES: 'Er is niets anders dan in de back-up', // DeepL
+    '{num} is mislukt. Apparaten weigeren vaak waarden op installateursniveau; in het systeemlogboek vind je de details.',
+  HB_NO_CHANGES: 'Er is niets anders dan in de back-up',
   HB_DIFFERENT_DEVICE: 'ander apparaat',
   SELECT_ALL: 'Alles selecteren',
-  DASHBOARD_EMPTY: 'Er is nog niets te zien', // DeepL
-  NO_DEVICES: 'Er zijn nog geen EMS-apparaten gevonden', // DeepL
+  DASHBOARD_EMPTY: 'Er is nog niets te zien',
+  NO_DEVICES: 'Er zijn nog geen EMS-apparaten gevonden',
   ADD_COMMAND: 'Commando toevoegen',
-  EDIT_COMMAND: 'Bewerk commando', // DeepL
+  EDIT_COMMAND: 'Bewerk commando',
   RUN_COMMAND: 'Commando uitvoeren',
   ADD_SCHEDULE: 'Schema toevoegen',
-  EDIT_SCHEDULE: 'Schema bewerken', // DeepL
+  EDIT_SCHEDULE: 'Schema bewerken',
   ADD_ENTITY: 'Entiteit toevoegen',
-  EDIT_ENTITY: 'Entiteit Bewerken', // DeepL
-  ADD_ANALOG_SENSOR: 'Analoge Sensor toevoegen', // DeepL
-  EDIT_ANALOG_SENSOR: 'Analoge Sensoren bewerken', // DeepL
-  REMOVE_ANALOG_SENSOR: 'Analoge Sensor Verwijderen', // DeepL
-  REMOVE_SENSOR_TEXT: 'De Sensor „{name}“ wordt meteen verwijderd.', // DeepL
-  EDIT_TEMP_SENSOR: 'Temperatuursensor Bewerken', // DeepL
+  EDIT_ENTITY: 'Entiteit Bewerken',
+  ADD_ANALOG_SENSOR: 'Analoge Sensor toevoegen',
+  EDIT_ANALOG_SENSOR: 'Analoge Sensoren bewerken',
+  REMOVE_ANALOG_SENSOR: 'Analoge Sensor Verwijderen',
+  REMOVE_SENSOR_TEXT: 'De Sensor „{name}“ wordt meteen verwijderd.',
+  EDIT_TEMP_SENSOR: 'Temperatuursensor Bewerken',
   INSTALL_FIRMWARE: 'Firmware Installeren ({channel})',
-  PARTITION: 'Sectie', // DeepL
-  PULSE: 'Pulse', // DeepL
+  PARTITION: 'Sectie',
+  PULSE: 'Pulse',
   SYS_HOME: 'Thuis', 
   SYS_HOME_HELP:
     'Een snel overzicht - tik op het potlood om kaarten te herschikken of te verbergen, of sleep een kaarttitel op desktop. Al het andere vind je in het menu.', 
@@ -1042,7 +1038,7 @@ const nl: Translation = {
   SYS_DAY_SU: 'zo', 
   SYS_OVERRIDE_UNTIL: 'Gezet op {temp}° tot {time}', 
   SYS_OVERRIDE_NEXT: 'Gezet op {temp}° tot het volgende schakelpunt', 
-  SYS_OVERRIDE_STOP: 'Stop', 
+  SYS_OVERRIDE_STOP: 'Stop',
   SYS_SEC_MODE: 'Bedrijf', 
   SYS_SEC_TEMPS: 'Temperaturen', 
   SYS_SEC_STATUS: 'Status', 

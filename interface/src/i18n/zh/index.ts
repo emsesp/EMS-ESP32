@@ -171,8 +171,8 @@ const zh: Translation = {
   UPLOAD: '上传',
   DOWNLOAD: '下载',
   INSTALL: '安装',
-  REINSTALL: '重新安装', // DeepL
-  REINSTALL_CONFIRM: '您确定要重新安装版本 {0} 吗？', // DeepL
+  REINSTALL: '重新安装',
+  REINSTALL_CONFIRM: '您确定要重新安装版本 {0} 吗？',
   FAILED: '失败',
   SYSTEM: '系统',
   SYSTEM_LOG: '系统日志',
@@ -199,10 +199,10 @@ const zh: Translation = {
   DEVELOPMENT: '开发版',
   UPTIME: '系统运行时间',
   LAST_RESTART: '上次重启',
-  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_POWER_ON: '开机',
   RESET_REASON_EXT: 'Reset pin',
   RESET_REASON_SW: 'Software restart',
-  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_CRASH: '崩溃',
   RESET_REASON_INT_WDT: 'Interrupt watchdog',
   RESET_REASON_TASK_WDT: 'Task watchdog',
   RESET_REASON_WDT: 'Watchdog',
@@ -431,7 +431,7 @@ const zh: Translation = {
   TLS_CHECK_FINGERPRINT: '证书指纹（SHA-1）',
   TLS_CHECK_NONE: '不验证',
   TLS_NOT_CHECKED: '连接已加密，但未验证 Broker，因此网络中的其他设备可能冒充它',
-  TLS_CA_NEEDS_TIME: '证书日期检查需要正确的设备时间 - 启用 NTP，或手动设置时间', // DeepL
+  TLS_CA_NEEDS_TIME: '证书日期检查需要正确的设备时间 - 启用 NTP，或手动设置时间',
   ON: '开',
   OFF: '关',
   POLARITY: '极性',
@@ -509,102 +509,97 @@ const zh: Translation = {
   MOVE_DOWN: '下移',
   TARGET: '目标',
   SCHEDULER_NO_PROFILES: '请先在配置页面添加配置',
-  ALERTS: 'Alerts',
-  ALERTS_HELP_1:
-    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook',
-  ALERTS_UPDATED: 'Alerts Updated',
-  ALERT_NONE: 'No Alerts Found',
-  ADD_ALERT: 'Add Alert',
-  EDIT_ALERT: 'Edit Alert',
-  ALERT_STATE: 'State',
-  ALERT_CHANNELS: 'Channels',
-  ALERT_OK: 'OK',
-  ALERT_TRIGGERED: 'Triggered',
-  ALERT_RESTORED: 'Restored',
-  ALERT_BOTH: 'Both',
-  ALERT_ENTITY: 'Entity',
-  ALERT_TEST_SENT: 'Test notification sent',
-  THRESHOLD: 'Threshold',
-  HYSTERESIS: 'Hysteresis',
-  COOLDOWN_MIN: 'Cooldown (minutes)',
-  NOTIFY_ON: 'Notify On',
-  ALERT_EMAIL_DISABLED: '请先在应用设置中启用电子邮件', // DeepL
-  ALERT_MQTT_DISABLED: '请先在 MQTT 设置中启用 MQTT', // DeepL
-  ALERT_WEBHOOK_DISABLED: '请先启用上方的 webhook', // DeepL
-  ALERT_ENTITY_HELP: '实体或计算式，例如 boiler/flowtemp - boiler/rettemp', // DeepL
-  ALERT_THRESHOLD_HELP: '数字、文本或计算式，例如 boiler/rettemp + 20', // DeepL
-  CHANNEL_EMAIL: 'Email',
-  CHANNEL_MQTT: 'MQTT message',
+  ALERTS: '警报',
+  ALERTS_HELP_1: '当数值超过阈值时发送通知。可通过电子邮件、MQTT 消息或 Webhook 实现',
+  ALERTS_UPDATED: '警报已更新',
+  ALERT_NONE: '未找到任何警报',
+  ADD_ALERT: '添加警报',
+  EDIT_ALERT: '编辑警报',
+  ALERT_STATE: '状态',
+  ALERT_CHANNELS: '通道',
+  ALERT_OK: '好的',
+  ALERT_TRIGGERED: '已触发',
+  ALERT_RESTORED: '恢复正常',
+  ALERT_BOTH: '两者',
+  ALERT_ENTITY: '实体',
+  ALERT_TEST_SENT: '已发送测试通知',
+  THRESHOLD: '阈值',
+  HYSTERESIS: '滞后',
+  COOLDOWN_MIN: '通知间隔的最短时间（分钟）',
+  NOTIFY_ON: '启用通知',
+  ALERT_EMAIL_DISABLED: '请先在应用设置中启用电子邮件',
+  ALERT_MQTT_DISABLED: '请先在 MQTT 设置中启用 MQTT',
+  ALERT_WEBHOOK_DISABLED: '请先启用上方的 webhook',
+  ALERT_ENTITY_HELP: '实体或计算式，例如 boiler/flowtemp - boiler/rettemp',
+  ALERT_THRESHOLD_HELP: '数字、文本或计算式，例如 boiler/rettemp + 20',
+  CHANNEL_EMAIL: '电子邮件',
+  CHANNEL_MQTT: 'MQTT 消息',
   CHANNEL_WEBHOOK: 'Webhook',
-  MESSAGE_TRIG: 'Triggered message (optional)',
-  MESSAGE_REST: 'Restored message (optional)',
+  MESSAGE_TRIG: '触发时的提示信息（可选）',
+  MESSAGE_REST: '恢复正常时的提示信息（可选）',
   WEBHOOK: 'Webhook',
-  WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel',
+  WEBHOOK_HELP: '用于启用 webhook 通道的警报所使用的共享 URL',
   WEBHOOK_URL: 'Webhook URL',
-  ENABLE_WEBHOOK: 'Enable Webhook',
-  WEBHOOK_SERVICE: '服务', // DeepL
-  WEBHOOK_GENERIC: '通用', // DeepL
-  WEBHOOK_GENERIC_HELP: '以 JSON 格式将警报发送到您自己的 URL，例如 Home Assistant 或 Node-RED', // DeepL
-  WEBHOOK_NTFY_HELP: '通过 ntfy.sh 或您自己的 ntfy 服务器推送通知。在 ntfy 应用中订阅相同的主题', // DeepL
-  WEBHOOK_PUSHOVER_HELP: '在 pushover.net 创建一个应用，并填写其 API 令牌和您的用户密钥', // DeepL
-  WEBHOOK_TELEGRAM_HELP: '通过 @BotFather 创建一个机器人，给它发一条消息，然后填写它的令牌和您的聊天 ID', // DeepL
-  WEBHOOK_TOPIC_URL: '主题 URL', // DeepL
-  WEBHOOK_ACCESS_TOKEN: '访问令牌（可选）', // DeepL
-  WEBHOOK_APP_TOKEN: 'API 令牌', // DeepL
-  WEBHOOK_USER_KEY: '用户密钥', // DeepL
-  WEBHOOK_BOT_TOKEN: '机器人令牌', // DeepL
-  WEBHOOK_CHAT_ID: '聊天 ID', // DeepL
+  ENABLE_WEBHOOK: '启用 Webhook',
+  WEBHOOK_SERVICE: '服务',
+  WEBHOOK_GENERIC: '通用',
+  WEBHOOK_GENERIC_HELP: '以 JSON 格式将警报发送到您自己的 URL，例如 Home Assistant 或 Node-RED',
+  WEBHOOK_NTFY_HELP: '通过 ntfy.sh 或您自己的 ntfy 服务器推送通知。在 ntfy 应用中订阅相同的主题',
+  WEBHOOK_PUSHOVER_HELP: '在 pushover.net 创建一个应用，并填写其 API 令牌和您的用户密钥',
+  WEBHOOK_TELEGRAM_HELP: '通过 @BotFather 创建一个机器人，给它发一条消息，然后填写它的令牌和您的聊天 ID',
+  WEBHOOK_TOPIC_URL: '主题 URL',
+  WEBHOOK_ACCESS_TOKEN: '访问令牌（可选）',
+  WEBHOOK_APP_TOKEN: 'API 令牌',
+  WEBHOOK_USER_KEY: '用户密钥',
+  WEBHOOK_BOT_TOKEN: '机器人令牌',
+  WEBHOOK_CHAT_ID: '聊天 ID',
 
-  SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP:
-    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER:
-    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
-  ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
-  PRICE_REGION: 'Region', // DeepL
-  PRICE_VAT: 'VAT %', // DeepL
-  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
-  PRICE_PROVIDER: 'Provider', // DeepL
+  SPOT_PRICE: '现货价格',
+  SPOT_PRICE_HELP: '获取次日电力价格，并在场景匹配时应用相应配置',
+  SPOT_PRICE_DISCLAIMER: '您负责确保使用体验舒适；电价数据源自第三方；若数据获取失败，设置将保持不变',
+  ENABLE_SPOT_PRICE: '启用现货价格',
+  PRICE_REGION: '地区',
+  PRICE_VAT: '增值税税率',
+  PRICE_MARKUP: '附加费（每千瓦时）',
+  PRICE_PROVIDER: '提供商',
   PRICE_PROVIDER_URL:
-    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT:
-    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
-  PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
-  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
-  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
-  PRICE_FETCH_NOW: 'Fetch Now', // DeepL
-  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
-  PRICE_CURRENT: 'Current', // DeepL
-  PRICE_AVERAGE: 'Average', // DeepL
-  PRICE_RANK: 'Rank', // DeepL
-  PRICE_MIN: 'Min', // DeepL
-  PRICE_MAX: 'Max', // DeepL
-  PRICE_LAST_FETCH: 'Last Fetch', // DeepL
-  PRICE_UNDER: 'Price Under', // DeepL
-  PRICE_OVER: 'Price Over', // DeepL
-  PCT_OVER_AVG: '% Over Day Average', // DeepL
-  PCT_UNDER_AVG: '% Under Day Average', // DeepL
-  AMONG_LOWEST_N: 'Among Lowest N Hours', // DeepL
-  AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
-  SCENARIOS: 'Scenarios', // DeepL
-  SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP:
-    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
-  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
-  SCENARIO_NONE: 'No Scenarios Found', // DeepL
-  ADD_SCENARIO: 'Add Scenario', // DeepL
-  EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
-  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
-  SCENARIO_DAYS: 'Days', // DeepL
-  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
-  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
-  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: '条件', // DeepL
-  ADD_CONDITION: 'Add Condition', // DeepL
-  HOUR: 'Hour', // DeepL
-  PRICE: 'Price', // DeepL
-  TEST: 'Test',
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD',
+  PRICE_PROVIDER_FORMAT: '格式：次日电价以欧元/兆瓦时（含增值税和附加费后显示为欧元/千瓦时）',
+  PRICE_SHADOW: '测试模式（仅记录日志）',
+  PRICE_SHADOW_HELP: '记录未应用“配置”的优胜方案',
+  PRICE_SETTINGS_UPDATED: '价格设置已更新',
+  PRICE_FETCH_NOW: '立即获取',
+  PRICE_FETCH_QUEUED: '价格获取已入队',
+  PRICE_CURRENT: '当前价格',
+  PRICE_AVERAGE: '平均',
+  PRICE_RANK: '排名',
+  PRICE_MIN: 'Min',
+  PRICE_MAX: 'Max',
+  PRICE_LAST_FETCH: '最后一次获取',
+  PRICE_UNDER: '价格低于',
+  PRICE_OVER: '价格超限',
+  PCT_OVER_AVG: '高于日均值的%',
+  PCT_UNDER_AVG: '低于日均值的%',
+  AMONG_LOWEST_N: '过去 N 小时内的最低值',
+  AMONG_HIGHEST_N: '过去 N 小时内的最高值',
+  SCENARIOS: '使用场景',
+  SCENARIO: '场景',
+  SCENARIOS_HELP: '根据当前价格选择“配置”的有序规则。保留一个用于正常运行的最终“catch-all”规则',
+  SCENARIOS_UPDATED: '场景更新',
+  SCENARIO_NONE: '未找到任何场景',
+  ADD_SCENARIO: '添加场景',
+  EDIT_SCENARIO: '编辑场景',
+  SCENARIO_PREVIEW_TITLE: '预览 - {date}',
+  SCENARIO_RUN_OK: '评估场景',
+  SCENARIO_DAYS: '天',
+  SCENARIO_DAYS_ALWAYS: '始终',
+  SCENARIO_DAYS_WEEKDAYS: '周一至周五',
+  SCENARIO_DAYS_WEEKEND: '周末',
+  CONDITIONS: '条件',
+  ADD_CONDITION: '添加条件',
+  HOUR: '小时',
+  PRICE: '价格',
+  TEST: '测试',
   RUN: '运行',
   INTERNET_CONNECTION_CHECK: '正在在线检查可用版本',
   UPLOAD_BACKUP_TEXT: '点击选择，或将备份文件（.json）拖放到此处',
@@ -766,7 +761,7 @@ const zh: Translation = {
   SEARCH_SENSORS: '搜索名称、ID 或 GPIO',
   NO_SENSORS: '未找到传感器',
   NO_SENSORS_MATCH: '没有与搜索匹配的传感器',
-  SENSORS_HELP_1: '管理连接到此设备的温度探头和模拟传感器', // DeepL
+  SENSORS_HELP_1: '管理连接到此设备的温度探头和模拟传感器',
   TEMP_SENSORS_HELP: '自动检测。单击传感器可重命名或设置偏移量',
   FREE_GPIOS: '可用 GPIO',
   SYSTEM_SENSOR: '系统传感器',
@@ -1099,7 +1094,7 @@ const zh: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: '已连接',
   DISCONNECTED_STATUS: '已断开',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: '心跳检测'
 };
 
 export default zh;

@@ -3,7 +3,7 @@ import type { Translation } from '../i18n-types';
 const cs: Translation = {
   LANGUAGE: 'Jazyk',
   RETRY: 'Zkusit znovu',
-  IS_REQUIRED: 'Pole {0} je povinné', // DeepL
+  IS_REQUIRED: 'Pole {0} je povinné',
   SIGN_IN: 'Přihlásit se',
   SIGN_IN_SUBTITLE: 'Brána pro topné systémy EMS',
   SIGN_OUT: 'Odhlásit se',
@@ -17,16 +17,16 @@ const cs: Translation = {
   EMS_BUS_SETTINGS: 'Nastavení sběrnice EMS',
   HELP: 'Nápověda',
   LOGGED_IN: 'Přihlášen jako {name}',
-  IDLE_LOGOUT: 'Odhlášeno z důvodu nečinnosti', // DeepL
-  IDLE_TIMEOUT: 'Odhlásit při nečinnosti', // DeepL
-  PLEASE_SIGNIN: 'Přihlaste se, prosím, abyste mohli pokračovat', // DeepL
-  UPLOAD_SUCCESSFUL: 'Nahrání proběhlo úspěšně', // DeepL
-  DOWNLOAD_SUCCESSFUL: 'Stáhnout úspěšně', // DeepL
-  INVALID_LOGIN: 'Nesprávné uživatelské jméno nebo heslo', // DeepL
+  IDLE_LOGOUT: 'Odhlášeno z důvodu nečinnosti',
+  IDLE_TIMEOUT: 'Odhlásit při nečinnosti',
+  PLEASE_SIGNIN: 'Přihlaste se, prosím, abyste mohli pokračovat',
+  UPLOAD_SUCCESSFUL: 'Nahrání proběhlo úspěšně',
+  DOWNLOAD_SUCCESSFUL: 'Stáhnout úspěšně',
+  INVALID_LOGIN: 'Nesprávné uživatelské jméno nebo heslo',
   NETWORK: 'Síť',
   SECURITY: 'Zabezpečení',
   ONOFF_CAP: 'ZAP/VYP',
-  ONOFF: 'zapnuto/vypnuto', // DeepL
+  ONOFF: 'zapnuto/vypnuto',
   TYPE: 'Typ',
   ENTITIES: 'entity',
   EXPORT: 'Exportovat',
@@ -51,8 +51,8 @@ const cs: Translation = {
   CANCEL: 'Zrušit',
   REMOVE_ALL: 'Odebrat Vše',
   APPLY_CHANGES: 'Použít změny ({0})',
-  UPDATE: 'Aktualizace', // DeepL
-  REMOVE: 'Odstranit', // DeepL
+  UPDATE: 'Aktualizace',
+  REMOVE: 'Odstranit',
   RESET: 'Obnovit',
   PROBLEM_UPDATING: 'Problém s aktualizací',
   PROBLEM_LOADING: 'Problém s načítáním',
@@ -64,23 +64,23 @@ const cs: Translation = {
   ANALOG_SENSOR_UPDATED: 'Analogový senzor aktualizován',
   OFFSET: 'Offset',
   FACTOR: 'Faktor',
-  FREQ: 'Četnost', // DeepL
+  FREQ: 'Četnost',
   DUTY_CYCLE: 'Pracovní cyklus',
-  UNIT: 'UoM', // DeepL
+  UNIT: 'UoM',
   STARTVALUE: 'Počáteční hodnota',
   EDIT: 'Upravit',
   TEMP_SENSORS: 'Teplotní senzory',
-  WRITE_CMD_SENT: 'Odeslán příkaz', // DeepL
+  WRITE_CMD_SENT: 'Odeslán příkaz',
   EMS_BUS_WARNING:
-    'Sběrnice EMS je odpojena. Pokud toto varování přetrvává i po několika sekundách, zkontrolujte prosím nastavení a profil desky.', // DeepL
+    'Sběrnice EMS je odpojena. Pokud toto varování přetrvává i po několika sekundách, zkontrolujte prosím nastavení a profil desky.',
   CONNECTED: 'Připojeno',
-  TX_ISSUES: 'Problémy s vysíláním – zkontrolujte režim vysílání', // DeepL
+  TX_ISSUES: 'Problémy s vysíláním – zkontrolujte režim vysílání',
   DISCONNECTED: 'Odpojeno',
   EMS_BUS_STATUS: 'EMS {0}',
   DATA_TRAFFIC: 'Datový provoz',
-  EMS_DEVICE: 'Zařízení EMS', // DeepL
+  EMS_DEVICE: 'Zařízení EMS',
   SUCCESS: 'ÚSPĚCH',
-  FAIL: 'NEÚSPĚCH', // DeepL
+  FAIL: 'NEÚSPĚCH',
   QUALITY: 'KVALITA',
   STATUS_NAMES: [
     'Přijaté EMS telegramy (Rx)',
@@ -101,87 +101,87 @@ const cs: Translation = {
   APPLICATION_RESTARTING: 'EMS-ESP se restartuje',
   BOARD_PROFILE: 'Profil desky',
   CUSTOM: 'Vlastní',
-  GPIO_OF: '{0} GPIO', // DeepL
+  GPIO_OF: '{0} GPIO',
   BUTTON: 'Tlačítko',
   TEMPERATURE: 'Teplota',
   PHY_TYPE: 'Typ Eth PHY',
   DISABLED: 'zakázáno',
-  TX_MODE: 'Režim EMS Tx', // DeepL
+  TX_MODE: 'Režim EMS Tx',
   EMS_BUS: 'EMS Bus',
   EMS_BUS_ID: 'ID EMS Bus',
   HARDWARE: 'Hardware',
   LANGUAGE_ENTITIES: 'Jazyk (pro entity zařízení)',
   HIDE_LED: 'Skrýt LED',
-  ENABLE_TELNET: 'Zapnout konzoli Telnet', // DeepL
+  ENABLE_TELNET: 'Zapnout konzoli Telnet',
   ENABLE_ANALOG: 'Povolit analogové senzory',
-  CONVERT_FAHRENHEIT: 'Převádějte hodnoty teploty na stupně Fahrenheita', // DeepL
+  CONVERT_FAHRENHEIT: 'Převádějte hodnoty teploty na stupně Fahrenheita',
   READONLY:
-    'Zapněte režim pouze pro čtení (blokuje všechny odchozí příkazy EMS Tx pro zápis)', // DeepL
-  WRITE_PROTECTION: 'Chraňte zařízení EMS před opakovaným a častým zapisováním', // DeepL
-  WRITE_LIMIT: 'Max. počet zápisů za minutu (0 = bez omezení)', // DeepL
+    'Zapněte režim pouze pro čtení (blokuje všechny odchozí příkazy EMS Tx pro zápis)',
+  WRITE_PROTECTION: 'Chraňte zařízení EMS před opakovaným a častým zapisováním',
+  WRITE_LIMIT: 'Max. počet zápisů za minutu (0 = bez omezení)',
   WRITE_LIMIT_REFUSE:
-    'Zápisy přesahující limit se odmítají (v opačném případě se zaznamená pouze varování)', // DeepL
-  UNDERCLOCK_CPU: 'Snižte taktovací frekvenci procesoru', // DeepL
-  REMOTE_TIMEOUT: 'Časový limit pro vzdálené připojení', // DeepL
-  REMOTE_TIMEOUT_EN: 'Vypnout dálkové ovládání při chybějící teplotě v místnosti', // DeepL
-  HEATINGOFF: 'Spustit kotel s vypnutým nuceným vytápěním', // DeepL
-  MIN_DURATION: 'Doba čekání', // DeepL
-  ENABLE_SHOWER_TIMER: 'Zapnout časovač sprchy', // DeepL
-  ENABLE_SHOWER_ALERT: 'Zapnout upozornění na sprchu', // DeepL
+    'Zápisy přesahující limit se odmítají (v opačném případě se zaznamená pouze varování)',
+  UNDERCLOCK_CPU: 'Snižte taktovací frekvenci procesoru',
+  REMOTE_TIMEOUT: 'Časový limit pro vzdálené připojení',
+  REMOTE_TIMEOUT_EN: 'Vypnout dálkové ovládání při chybějící teplotě v místnosti',
+  HEATINGOFF: 'Spustit kotel s vypnutým nuceným vytápěním',
+  MIN_DURATION: 'Doba čekání',
+  ENABLE_SHOWER_TIMER: 'Zapnout časovač sprchy',
+  ENABLE_SHOWER_ALERT: 'Zapnout upozornění na sprchu',
   TRIGGER_TIME: 'Čas spuštění',
-  COLD_SHOT_DURATION: 'Doba trvání studeného spouštění', // DeepL
+  COLD_SHOT_DURATION: 'Doba trvání studeného spouštění',
   FORMATTING_OPTIONS: 'Možnosti formátování',
-  BOOLEAN_FORMAT_DASHBOARD: 'Web ve formátu Boolean', // DeepL
-  BOOLEAN_FORMAT_API: 'Boolovský formát API/MQTT', // DeepL
-  ENUM_FORMAT: 'Formát Enum API/MQTT', // DeepL
-  INDEX: 'Rejstřík', // DeepL
-  ENABLE_PARASITE: 'Zapnout napájení z 1-Wire', // DeepL
-  LOG_HEX: 'Zaznamenávejte telegramy EMS v hexadecimálním formátu', // DeepL
-  ENABLE_SYSLOG: 'Zapnout Syslog', // DeepL
+  BOOLEAN_FORMAT_DASHBOARD: 'Web ve formátu Boolean',
+  BOOLEAN_FORMAT_API: 'Boolovský formát API/MQTT',
+  ENUM_FORMAT: 'Formát Enum API/MQTT',
+  INDEX: 'Rejstřík',
+  ENABLE_PARASITE: 'Zapnout napájení z 1-Wire',
+  LOG_HEX: 'Zaznamenávejte telegramy EMS v hexadecimálním formátu',
+  ENABLE_SYSLOG: 'Zapnout Syslog',
   LOG_LEVEL: 'Úroveň protokolování',
   LOG_RECORD_LEVEL: 'Úroveň záznamu', 
   LOG_SHOW_LEVEL: 'Úroveň zobrazení', 
-  MARK_INTERVAL: 'Označit interval', // DeepL
-  SECONDS: 'sekund', // DeepL
-  MINUTES: 'minut', // DeepL
+  MARK_INTERVAL: 'Označit interval',
+  SECONDS: 'sekund',
+  MINUTES: 'minut',
   HOURS: 'hodiny',
-  RESTART: 'Restartovat', // DeepL
+  RESTART: 'Restartovat',
   RESTART_TEXT:
-    'Aby se změna nastavení systému projevila, je třeba EMS-ESP restartovat', // DeepL
-  RESTART_CONFIRM: 'Opravdu chcete restartovat EMS-ESP?', // DeepL
+    'Aby se změna nastavení systému projevila, je třeba EMS-ESP restartovat',
+  RESTART_CONFIRM: 'Opravdu chcete restartovat EMS-ESP?',
   COMMAND: 'Příkaz',
-  CUSTOMIZATIONS_RESTART: 'Všechna přizpůsobení byla odstraněna. Restartuji…', // DeepL
+  CUSTOMIZATIONS_RESTART: 'Všechna přizpůsobení byla odstraněna. Restartuji…',
   CUSTOMIZATIONS_FULL:
-    'Počet vybraných entit překročil limit. Ukládejte prosím po částech.', // DeepL
-  CUSTOMIZATIONS_SAVED: 'Aktualizovány přizpůsobení', // DeepL
-  CUSTOMIZATIONS_HELP_1: 'Vyberte zařízení a přizpůsobte si možnosti entit', // DeepL
+    'Počet vybraných entit překročil limit. Ukládejte prosím po částech.',
+  CUSTOMIZATIONS_SAVED: 'Aktualizovány přizpůsobení',
+  CUSTOMIZATIONS_HELP_1: 'Vyberte zařízení a přizpůsobte si možnosti entit',
   CUSTOMIZATIONS_HELP_2: 'označit jako oblíbené',
   CUSTOMIZATIONS_HELP_3: 'zakázat akci zápisu',
   CUSTOMIZATIONS_HELP_4: 'vyloučit z MQTT a API',
-  CUSTOMIZATIONS_HELP_5: 'skrýt ze zařízení', // DeepL
-  CUSTOMIZATIONS_HELP_6: 'vymazat z paměti', // DeepL
+  CUSTOMIZATIONS_HELP_5: 'skrýt ze zařízení',
+  CUSTOMIZATIONS_HELP_6: 'vymazat z paměti',
   SELECT_DEVICE: 'Vyberte zařízení',
-  MODIFIED: 'Upraveno', // DeepL
-  RESET_SELECTED: 'Vynulovat výběr', // DeepL
+  MODIFIED: 'Upraveno',
+  RESET_SELECTED: 'Vynulovat výběr',
   OPTIONS: 'Možnosti',
   NAME: 'Název',
   CUSTOMIZATIONS_RESET: 'Opravdu chcete odstranit všechna přizpůsobení?',
   SYSTEM_INFORMATION: 'Informace o systému',
   HELP_INFORMATION_1:
-    'Navštivte online wiki, kde najdete pokyny k nastavení EMS-ESP', // DeepL
+    'Navštivte online wiki, kde najdete pokyny k nastavení EMS-ESP',
   HELP_INFORMATION_2:
-    'Chcete-li se zapojit do živého komunitního chatu, připojte se k našemu serveru Discord', // DeepL
-  HELP_INFORMATION_3: 'Chcete-li požádat o novou funkci nebo nahlásit chybu', // DeepL
+    'Chcete-li se zapojit do živého komunitního chatu, připojte se k našemu serveru Discord',
+  HELP_INFORMATION_3: 'Chcete-li požádat o novou funkci nebo nahlásit chybu',
   HELP_INFORMATION_4:
-    'Při hlášení problému uveďte informace o svém systému, aby byla reakce rychlejší', // DeepL
+    'Při hlášení problému uveďte informace o svém systému, aby byla reakce rychlejší',
   HELP_INFORMATION_5:
     'EMS-ESP vytvářejí dobrovolníci. Spropitné na Ko-fi pomáhá projektu pokračovat',
   UPLOAD: 'Nahrát',
   DOWNLOAD: 'Stáhnout',
-  INSTALL: 'Instalace', // DeepL
-  REINSTALL: 'Přeinstalovat', // DeepL
-  REINSTALL_CONFIRM: 'Opravdu chcete přeinstalovat verzi {0}?', // DeepL
-  FAILED: 'selhalo', // DeepL
+  INSTALL: 'Instalace',
+  REINSTALL: 'Přeinstalovat',
+  REINSTALL_CONFIRM: 'Opravdu chcete přeinstalovat verzi {0}?',
+  FAILED: 'selhalo',
   SYSTEM: 'Systém',
   SYSTEM_LOG: 'Systémový protokol',
   STATUS: 'Stav',
@@ -189,29 +189,29 @@ const cs: Translation = {
   CLOSE: 'Zavřít',
   COMMAND_GUEST: 'Hosté mohou spustit tento příkaz',
   TOKENS_RESET:
-    'Tato aktualizace podepisuje přístupové tokeny novým klíčem zařízení, takže stávající přístupové tokeny API již nefungují. Vytvořte klíč API pro každou integraci, která API využívá, například Home Assistant, a použijte jej namísto starého tokenu.', // DeepL
+    'Tato aktualizace podepisuje přístupové tokeny novým klíčem zařízení, takže stávající přístupové tokeny API již nefungují. Vytvořte klíč API pro každou integraci, která API využívá, například Home Assistant, a použijte jej namísto starého tokenu.',
   API_KEYS: 'Klíče API',
   API_KEYS_TEXT:
-    'Díky API klíčům mohou integrace, jako je Home Assistant, a skripty využívat API. Klíč odešlete v hlavičce „Authorization: Bearer <KLÍČ>“. Klíče typu „Read“ mohou číst hodnoty a spouštět příkazy, které mohou spouštět hosté, zatímco klíče typu „Read“ a „Write“ mohou provádět vše, co může správce provádět prostřednictvím API.', // DeepL
+    'Díky API klíčům mohou integrace, jako je Home Assistant, a skripty využívat API. Klíč odešlete v hlavičce „Authorization: Bearer <KLÍČ>“. Klíče typu „Read“ mohou číst hodnoty a spouštět příkazy, které mohou spouštět hosté, zatímco klíče typu „Read“ a „Write“ mohou provádět vše, co může správce provádět prostřednictvím API.',
   API_KEY_ACCESS: 'Přístup',
-  API_KEY_READ: 'Číst', // DeepL
-  API_KEY_READ_WRITE: 'Čtení a Zápis', // DeepL
+  API_KEY_READ: 'Číst',
+  API_KEY_READ_WRITE: 'Čtení a Zápis',
   API_KEY_SHOW_ONCE:
-    'Zkopírujte si tento klíč hned teď a uschovejte jej na bezpečném místě. Znovu se již nezobrazí.', // DeepL
+    'Zkopírujte si tento klíč hned teď a uschovejte jej na bezpečném místě. Znovu se již nezobrazí.',
   CREATED: 'Vytvořeno',
-  COPY: 'Text', // DeepL
+  COPY: 'Text',
   COPIED: 'Zkopírováno',
-  USE: 'Použijte', // DeepL
+  USE: 'Použijte',
   FACTORY_RESET: 'Tovární Reset',
-  SYSTEM_FACTORY_TEXT_DIALOG: 'Opravdu chcete obnovit tovární nastavení EMS-ESP?', // DeepL
+  SYSTEM_FACTORY_TEXT_DIALOG: 'Opravdu chcete obnovit tovární nastavení EMS-ESP?',
   STABLE: 'Stabilní',
-  DEVELOPMENT: 'Vývoj', // DeepL
-  UPTIME: 'Dostupnost systému', // DeepL
+  DEVELOPMENT: 'Vývoj',
+  UPTIME: 'Dostupnost systému',
   LAST_RESTART: 'Poslední restart',
-  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_POWER_ON: 'Zapnutí',
   RESET_REASON_EXT: 'Reset pin',
   RESET_REASON_SW: 'Software restart',
-  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_CRASH: 'Hlášení o selhání',
   RESET_REASON_INT_WDT: 'Interrupt watchdog',
   RESET_REASON_TASK_WDT: 'Task watchdog',
   RESET_REASON_WDT: 'Watchdog',
@@ -220,46 +220,46 @@ const cs: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: 'Napájení a reset', // DeepL
+  POWER_AND_RESET: 'Napájení a reset',
   FREE_MEMORY: 'Volná paměť',
   BUFFER_SIZE: 'Maximální velikost vyrovnávací paměti',
-  COMPACT: 'Stručně', // DeepL
-  SUMMARY: 'Shrnutí', // DeepL
+  COMPACT: 'Stručně',
+  SUMMARY: 'Shrnutí',
   SHOW_MORE: 'Zobrazit dalších {n}',
   SHOW_LESS: 'Zobrazit méně',
-  COREDUMP: 'Crash Dump', // DeepL
-  DOWNLOAD_SYSTEM_BACKUP: 'Záloha Systému', // DeepL
-  ERROR: 'Došlo k neočekávané chybě, zkuste to prosím znovu', // DeepL
-  TIME_SET: 'Nastavený čas', // DeepL
-  MANAGE_USERS: 'Správa uživatelů', // DeepL
+  COREDUMP: 'Crash Dump',
+  DOWNLOAD_SYSTEM_BACKUP: 'Záloha Systému',
+  ERROR: 'Došlo k neočekávané chybě, zkuste to prosím znovu',
+  TIME_SET: 'Nastavený čas',
+  MANAGE_USERS: 'Správa uživatelů',
   USER_WARNING:
-    'Musíte mít nakonfigurovaného alespoň jednoho uživatele s oprávněními správce', // DeepL
+    'Musíte mít nakonfigurovaného alespoň jednoho uživatele s oprávněními správce',
   ADD: 'Přidat',
   TELNET_ENABLED:
-    'Telnetová konzole je zapnutá. Telnet není šifrovaný, proto jej v nastavení aplikace vypněte, pokud jej nepoužíváte.', // DeepL
+    'Telnetová konzole je zapnutá. Telnet není šifrovaný, proto jej v nastavení aplikace vypněte, pokud jej nepoužíváte.',
   TOO_MANY_LOGINS:
-    'Došlo k příliš mnoha neúspěšným pokusům o přihlášení, zkuste to znovu za několik minut', // DeepL
-  PASSWORD_KEEP: 'Nechte pole prázdné, chcete-li zachovat aktuální heslo', // DeepL
+    'Došlo k příliš mnoha neúspěšným pokusům o přihlášení, zkuste to znovu za několik minut',
+  PASSWORD_KEEP: 'Nechte pole prázdné, chcete-li zachovat aktuální heslo',
   SETUP_TITLE: 'Nastavte si hesla',
   SETUP_TEXT:
-    'Toto zařízení stále používá výchozí hesla. Než budete pokračovat, nastavte si vlastní.', // DeepL
+    'Toto zařízení stále používá výchozí hesla. Než budete pokračovat, nastavte si vlastní.',
   SETUP_ADMIN_PASSWORD: 'Nové heslo pro {name}',
-  SETUP_AP_PASSWORD: 'Nové heslo k přístupovému bodu', // DeepL
+  SETUP_AP_PASSWORD: 'Nové heslo k přístupovému bodu',
   SETUP_AP_REQUIRED:
-    'Wi-Fi síť zatím není nastavena, takže přístupovým bodem je vstupní brána. 8–63 znaků, použije se při příštím spuštění přístupového bodu.', // DeepL
+    'Wi-Fi síť zatím není nastavena, takže přístupovým bodem je vstupní brána. 8–63 znaků, použije se při příštím spuštění přístupového bodu.',
   SETUP_AP_OPTIONAL:
-    'Doporučeno: 8–63 znaků, použije se při příštím spuštění přístupového bodu. Nechte pole prázdné, chcete-li zachovat aktuální hodnotu.', // DeepL
+    'Doporučeno: 8–63 znaků, použije se při příštím spuštění přístupového bodu. Nechte pole prázdné, chcete-li zachovat aktuální hodnotu.',
   SETUP_AP_DEFAULT:
     'Přístupový bod stále používá tovární heslo. Nastavte si vlastní v nastavení přístupového bodu.',
-  SETUP_VIEW_USER: 'Volitelně: přidejte hosta s právy pouze pro prohlížení.', // DeepL
+  SETUP_VIEW_USER: 'Volitelně: přidejte hosta s právy pouze pro prohlížení.',
   NETWORK_CORS_ORIGIN_HELP:
-    'Webová adresa umožňující volání API z prohlížeče, například http://homeassistant.local:8123', // DeepL
+    'Webová adresa umožňující volání API z prohlížeče, například http://homeassistant.local:8123',
   NETWORK_CORS_WILDCARD:
-    'Pomocí * může API volat jakákoli webová stránka otevřená v prohlížeči ve vaší síti. Místo toho zadejte přesnou adresu.', // DeepL
-  NETWORK_ALLOWED_HOSTS: 'Povolené názvy hostitelů', // DeepL
+    'Pomocí * může API volat jakákoli webová stránka otevřená v prohlížeči ve vaší síti. Místo toho zadejte přesnou adresu.',
+  NETWORK_ALLOWED_HOSTS: 'Povolené názvy hostitelů',
   NETWORK_ALLOWED_HOSTS_HELP:
-    'Další názvy, pod kterými lze toto zařízení otevřít v prohlížeči, jsou například ems-esp.fritz.box nebo název reverzního proxy serveru. Jeho IP adresa, název hostitele a hostname.local fungují vždy.', // DeepL
-  NOT_ENABLED: 'Není povoleno', // DeepL
+    'Další názvy, pod kterými lze toto zařízení otevřít v prohlížeči, jsou například ems-esp.fritz.box nebo název reverzního proxy serveru. Jeho IP adresa, název hostitele a hostname.local fungují vždy.',
+  NOT_ENABLED: 'Není povoleno',
   MQTT_ERRORS: 'Chyby MQTT',
   DISCONNECT_REASON: 'Důvod odpojení',
   MQTT_BASE_TOPIC: 'Základní téma',
@@ -267,102 +267,102 @@ const cs: Translation = {
   CONNECTED_SINCE: 'Připojeno od',
   ENABLE_MQTT: 'Povolit MQTT',
   BROKER: 'Broker',
-  BASE_TOPIC: 'Základ', // DeepL
-  MQTT_FORMAT: 'Formát tématu/užitečného obsahu', // DeepL
-  MQTT_NEST_1: 'Vnořeno do jediného tématu', // DeepL
-  MQTT_NEST_2: 'Jako jednotlivá témata', // DeepL
-  MQTT_RESPONSE: 'Zveřejňujte výstup příkazů do tématu `response`', // DeepL
-  MQTT_PUBLISH_TEXT_1: 'Publikujte témata s jednou hodnotou při změně', // DeepL
-  MQTT_PUBLISH_TEXT_2: 'Publikujte do témat příkazů (ioBroker)', // DeepL
-  MQTT_PUBLISH_TEXT_3: 'Povolit vyhledávání MQTT', // DeepL
-  MQTT_PUBLISH_TEXT_4: 'Předpona pro témata vyhledávání', // DeepL
-  MQTT_PUBLISH_TEXT_5: 'Typ zjištění', // DeepL
-  MQTT_INPUT_NUMBER_FORMAT: 'Formát zadávaných čísel', // DeepL
+  BASE_TOPIC: 'Základ',
+  MQTT_FORMAT: 'Formát tématu/užitečného obsahu',
+  MQTT_NEST_1: 'Vnořeno do jediného tématu',
+  MQTT_NEST_2: 'Jako jednotlivá témata',
+  MQTT_RESPONSE: 'Zveřejňujte výstup příkazů do tématu `response`',
+  MQTT_PUBLISH_TEXT_1: 'Publikujte témata s jednou hodnotou při změně',
+  MQTT_PUBLISH_TEXT_2: 'Publikujte do témat příkazů (ioBroker)',
+  MQTT_PUBLISH_TEXT_3: 'Povolit vyhledávání MQTT',
+  MQTT_PUBLISH_TEXT_4: 'Předpona pro témata vyhledávání',
+  MQTT_PUBLISH_TEXT_5: 'Typ zjištění',
+  MQTT_INPUT_NUMBER_FORMAT: 'Formát zadávaných čísel',
   MQTT_PUBLISH_INTERVALS: 'Intervaly publikování',
   MQTT_INT_BOILER: 'Kotle a tepelná čerpadla',
   MQTT_INT_THERMOSTATS: 'Termostaty',
   MQTT_INT_SOLAR: 'Solární moduly',
-  MQTT_INT_MIXER: 'Moduly směšovačů', // DeepL
+  MQTT_INT_MIXER: 'Moduly směšovačů',
   MQTT_INT_WATER: 'Vodní moduly',
-  MQTT_QUEUE: 'Fronta MQTT', // DeepL
-  DEFAULT: 'Výchozí nastavení', // DeepL
-  MQTT_ENTITY_FORMAT: 'Formát identifikátoru entity', // DeepL
-  MQTT_ENTITY_FORMAT_0: 'Jedna instance, dlouhý název (v3.4)', // DeepL
-  MQTT_ENTITY_FORMAT_1: 'Jedna instance, krátký název', // DeepL
+  MQTT_QUEUE: 'Fronta MQTT',
+  DEFAULT: 'Výchozí nastavení',
+  MQTT_ENTITY_FORMAT: 'Formát identifikátoru entity',
+  MQTT_ENTITY_FORMAT_0: 'Jedna instance, dlouhý název (v3.4)',
+  MQTT_ENTITY_FORMAT_1: 'Jedna instance, krátký název',
   MQTT_ENTITY_FORMAT_2: 'Více instancí, krátký název',
   MQTT_CLEAN_SESSION: 'Nastavit čistou relaci',
-  MQTT_RETAIN_FLAG: 'Vždy nastavte příznak zachování', // DeepL
+  MQTT_RETAIN_FLAG: 'Vždy nastavte příznak zachování',
   MQTT_COMMANDS: 'Příkazy přijaté přes MQTT',
   MQTT_COMMANDS_0: 'Vypnuto, pouze čtení hodnot',
-  MQTT_COMMANDS_1: 'Změna hodnot a spouštění příkazů', // DeepL
-  MQTT_COMMANDS_2: 'Vše, včetně systémových příkazů', // DeepL
+  MQTT_COMMANDS_1: 'Změna hodnot a spouštění příkazů',
+  MQTT_COMMANDS_2: 'Vše, včetně systémových příkazů',
   INACTIVE: 'Neaktivní',
   ACTIVE: 'Aktivní',
   UNKNOWN: 'Neznámé',
   SET_TIME: 'Nastavit Čas',
-  SET_TIME_TEXT: 'Zadejte níže místní datum a čas pro nastavení času', // DeepL
+  SET_TIME_TEXT: 'Zadejte níže místní datum a čas pro nastavení času',
   LOCAL_TIME: 'Místní čas',
   UTC_TIME: 'Čas UTC',
-  ENABLE_NTP: 'Zapněte NTP', // DeepL
-  NTP_SERVER: 'Server NTP', // DeepL
-  TIME_ZONE: 'Časové pásmo', // DeepL
+  ENABLE_NTP: 'Zapněte NTP',
+  NTP_SERVER: 'Server NTP',
+  TIME_ZONE: 'Časové pásmo',
   ACCESS_POINT: 'Přístupový bod',
-  AP_PROVIDE: 'Zapnout přístupový bod', // DeepL
-  AP_PROVIDE_TEXT_2: 'Pokud není nalezeno síťové připojení', // DeepL
+  AP_PROVIDE: 'Zapnout přístupový bod',
+  AP_PROVIDE_TEXT_2: 'Pokud není nalezeno síťové připojení',
   AP_PROVIDE_TEXT_3: 'Nikdy',
   AP_PREFERRED_CHANNEL: 'Preferovaný kanál',
   AP_HIDE_SSID: 'Skrýt SSID',
   AP_CLIENTS: 'Klienti AP',
   AP_MAX_CLIENTS: 'Maximální počet klientů',
-  AP_LOCAL_IP: 'Lokální IP adresa', // DeepL
-  IDLE: 'Nečinnost', // DeepL
-  SCAN_AGAIN: 'Zkontrolujte znovu', // DeepL
-  NETWORK_NO_WIFI: 'Nebyly nalezeny žádné sítě Wi-Fi', // DeepL
-  NETWORK_BLANK_BSSID: 'nechte prázdné, chcete-li použít pouze SSID', // DeepL
-  TX_POWER: 'Výkon vysílače', // DeepL
+  AP_LOCAL_IP: 'Lokální IP adresa',
+  IDLE: 'Nečinnost',
+  SCAN_AGAIN: 'Zkontrolujte znovu',
+  NETWORK_NO_WIFI: 'Nebyly nalezeny žádné sítě Wi-Fi',
+  NETWORK_BLANK_BSSID: 'nechte prázdné, chcete-li použít pouze SSID',
+  TX_POWER: 'Výkon vysílače',
   HOSTNAME: 'Název hostitele',
-  NETWORK_DISABLE_SLEEP: 'Vypněte režim spánku Wi-Fi', // DeepL
-  NETWORK_LOW_BAND: 'Využijte nižší šířku pásma Wi-Fi', // DeepL
-  NETWORK_USE_DNS: 'Povolte službu mDNS', // DeepL
+  NETWORK_DISABLE_SLEEP: 'Vypněte režim spánku Wi-Fi',
+  NETWORK_LOW_BAND: 'Využijte nižší šířku pásma Wi-Fi',
+  NETWORK_USE_DNS: 'Povolte službu mDNS',
   NETWORK_ENABLE_CORS: 'Povolit CORS',
   NETWORK_CORS_ORIGIN: 'Původ CORS',
-  NETWORK_FIXED_IP: 'Používejte pevnou IP adresu', // DeepL
+  NETWORK_FIXED_IP: 'Používejte pevnou IP adresu',
   NETWORK_GATEWAY: 'Brána',
   NETWORK_SUBNET: 'Maska podsítě',
   NETWORK_DNS: 'DNS servery',
-  ADDRESS_OF: 'Adresa {0}', // DeepL
-  ADMINISTRATOR: 'Správce', // DeepL
+  ADDRESS_OF: 'Adresa {0}',
+  ADMINISTRATOR: 'Správce',
   GUEST: 'Host',
-  NEW: 'Nové', // DeepL
+  NEW: 'Nové',
   NEW_ENTITY_NAME: 'Nový název entity',
   MIN: 'min',
   MAX: 'max',
   BLOCK_NAVIGATE_1: 'Máte neuložené změny',
   BLOCK_NAVIGATE_2:
-    'Pokud přejdete na jinou stránku, vaše neuložené změny budou ztraceny. Opravdu chcete tuto stránku opustit?', // DeepL
-  UPLOAD_ABORTED: 'Nahrávání bylo přerušeno', // DeepL
-  BLOCK_BUSY_1: 'Stále ve vývoji', // DeepL
-  BLOCK_BUSY_2: 'Opuštění této stránky ji zastaví. Opravdu chcete stránku opustit?', // DeepL
-  DISCARD: 'Zrušit', // DeepL
-  COMMANDS_UPDATED: 'Aktualizované příkazy', // DeepL
+    'Pokud přejdete na jinou stránku, vaše neuložené změny budou ztraceny. Opravdu chcete tuto stránku opustit?',
+  UPLOAD_ABORTED: 'Nahrávání bylo přerušeno',
+  BLOCK_BUSY_1: 'Stále ve vývoji',
+  BLOCK_BUSY_2: 'Opuštění této stránky ji zastaví. Opravdu chcete stránku opustit?',
+  DISCARD: 'Zrušit',
+  COMMANDS_UPDATED: 'Aktualizované příkazy',
   V_REQUIRED: 'Povinné',
-  V_BETWEEN: 'Musí být v rozmezí {min} a {max}', // DeepL
-  V_MAX_CHARS: 'Musí mít maximálně {max} znaků', // DeepL
+  V_BETWEEN: 'Musí být v rozmezí {min} a {max}',
+  V_MAX_CHARS: 'Musí mít maximálně {max} znaků',
   V_CHARS: 'Musí mít {min}–{max} znaků',
-  V_IN_USE: 'Již v používání', // DeepL
-  V_IP: 'Musí se jednat o IP adresu', // DeepL
-  V_HOSTNAME: 'Musí se jednat o platný název hostitele', // DeepL
-  V_IP_OR_HOSTNAME: 'Musí se jednat o IP adresu nebo název hostitele', // DeepL
-  V_NAME: 'Maximálně {max} znaků: písmena, číslice nebo _', // DeepL
-  V_USERNAME: 'Maximálně {max} znaků: písmena, číslice, _ nebo .', // DeepL
+  V_IN_USE: 'Již v používání',
+  V_IP: 'Musí se jednat o IP adresu',
+  V_HOSTNAME: 'Musí se jednat o platný název hostitele',
+  V_IP_OR_HOSTNAME: 'Musí se jednat o IP adresu nebo název hostitele',
+  V_NAME: 'Maximálně {max} znaků: písmena, číslice nebo _',
+  V_USERNAME: 'Maximálně {max} znaků: písmena, číslice, _ nebo .',
   V_DAY: 'Vyberte alespoň jeden den',
-  V_HEX: 'Musí se jednat o hexadecimální číslo', // DeepL
-  V_FINGERPRINT: 'Musí se jednat o otisk SHA-1 (40 hexadecimálních číslic)', // DeepL
-  V_EXAMPLE: 'Musí vypadat takto: {example}', // DeepL
+  V_HEX: 'Musí se jednat o hexadecimální číslo',
+  V_FINGERPRINT: 'Musí se jednat o otisk SHA-1 (40 hexadecimálních číslic)',
+  V_EXAMPLE: 'Musí vypadat takto: {example}',
   V_NOT_DEFAULT: 'Zvolte jiné heslo',
   V_NO_JSON: 'Webové požadavky zde nejsou povoleny', 
   ZERO_DISABLES: '0 vypne',
-  MINUS_ONE_DISABLES: '-1 vypne zařízení', // DeepL
+  MINUS_ONE_DISABLES: '-1 vypne zařízení',
   LED_TYPE: 'Typ LED',
   PHY_POWER: 'Napájení PHY',
   PHY_CLOCK: 'Hodiny PHY',
@@ -370,462 +370,457 @@ const cs: Translation = {
   PORT: 'Port',
   TIMEOUT: 'Časový limit',
   HOST: 'Hostitel',
-  SMTP_SERVER: 'SMTP server', // DeepL
-  KEEP_ALIVE: 'Udržujte spojení', // DeepL
+  SMTP_SERVER: 'SMTP server',
+  KEEP_ALIVE: 'Udržujte spojení',
   MQTT_REFRESH: 'Obnovit MQTT',
-  MQTT_REFRESHED: 'MQTT aktualizováno', // DeepL
+  MQTT_REFRESHED: 'MQTT aktualizováno',
   MQTT_R_USER: 'Odpojeno uživatelem',
-  MQTT_R_TCP: 'TCP připojení uzavřeno', // DeepL
-  MQTT_R_PROTOCOL: 'Verze protokolu není přijata', // DeepL
-  MQTT_R_ID: 'ID klienta bylo odmítnuto', // DeepL
-  MQTT_R_SERVER: 'Server není k dispozici', // DeepL
-  MQTT_R_CREDENTIALS: 'Nesprávně zadané přihlašovací údaje', // DeepL
-  MQTT_R_AUTH: 'Bez oprávnění', // DeepL
-  MQTT_R_FINGERPRINT: 'Otisek TLS se neshoduje', // DeepL
-  GPIO_INVALID: 'Neplatná nastavení GPIO', // DeepL
+  MQTT_R_TCP: 'TCP připojení uzavřeno',
+  MQTT_R_PROTOCOL: 'Verze protokolu není přijata',
+  MQTT_R_ID: 'ID klienta bylo odmítnuto',
+  MQTT_R_SERVER: 'Server není k dispozici',
+  MQTT_R_CREDENTIALS: 'Nesprávně zadané přihlašovací údaje',
+  MQTT_R_AUTH: 'Bez oprávnění',
+  MQTT_R_FINGERPRINT: 'Otisek TLS se neshoduje',
+  GPIO_INVALID: 'Neplatná nastavení GPIO',
   CONNECTED_VIA: 'Připojeno přes {0}',
-  NETWORK_NOT_FOUND: 'Síť nebyla nalezena', // DeepL
-  CONNECTION_FAILED: 'Připojení se nezdařilo', // DeepL
-  CONNECTION_LOST: 'Ztráta připojení', // DeepL
-  AP_LINGERING: 'Čekání v nečinnosti', // DeepL
+  NETWORK_NOT_FOUND: 'Síť nebyla nalezena',
+  CONNECTION_FAILED: 'Připojení se nezdařilo',
+  CONNECTION_LOST: 'Ztráta připojení',
+  AP_LINGERING: 'Čekání v nečinnosti',
   NONE: 'Žádné',
-  LOG_NO_CONNECTION: 'Žádné připojení ke službě protokolování', // DeepL
-  CHECK_SYSTEM_LOG: 'Zkontrolujte systémový protokol, zda nenajdete možné příčiny', // DeepL
+  LOG_NO_CONNECTION: 'Žádné připojení ke službě protokolování',
+  CHECK_SYSTEM_LOG: 'Zkontrolujte systémový protokol, zda nenajdete možné příčiny',
   VALUE_TYPE: 'Typ hodnoty',
   DEFAULT_VALUE: 'Výchozí hodnota',
   DEFAULT_NAME: 'Výchozí název',
   ALWAYS_OFF: 'Vždy vypnuto',
   ALWAYS_ON: 'Vždy zapnuto',
   NO_DATA:
-    'Zatím žádné oblíbené entity. Označte je v sekci {customizations} nebo si prohlédněte všechny entity v sekci {devices}.', // DeepL
-  STAY: 'Zůstaňte', // DeepL
-  LEAVE: 'Nechte', // DeepL
+    'Zatím žádné oblíbené entity. Označte je v sekci {customizations} nebo si prohlédněte všechny entity v sekci {devices}.',
+  STAY: 'Zůstaňte',
+  LEAVE: 'Nechte',
   MENU: 'Nabídka',
   MORE: 'Více',
   SHOW_PASSWORD: 'Zobrazit heslo',
-  STATUS_RUNNING: 'EMS-ESP je spuštěno', // DeepL
+  STATUS_RUNNING: 'EMS-ESP je spuštěno',
   NUM_ERRORS: '{num} {{chyb|chyba|chyby|chyby|chyb|chyb}}',
   NUM_WARNINGS: '{num} varování',
   HEAP: 'Heap',
-  METER_USED: '{used} / {total} {unit} spotřebováno', // DeepL
-  MAX_BLOCK: 'Maximální velikost bloku {num} KB', // DeepL
+  METER_USED: '{used} / {total} {unit} spotřebováno',
+  MAX_BLOCK: 'Maximální velikost bloku {num} KB',
   MAX_BLOCK_HELP:
-    'Max block je největší část paměti heap, kterou lze najednou alokovat. Při velikosti pod 40 KB může dojít k selhání webového rozhraní a protokolu MQTT.', // DeepL
-  FLASH_CHIP: 'Čip Flash', // DeepL
+    'Max block je největší část paměti heap, kterou lze najednou alokovat. Při velikosti pod 40 KB může dojít k selhání webového rozhraní a protokolu MQTT.',
+  FLASH_CHIP: 'Čip Flash',
   FILE_SYSTEM: 'Souborový systém',
   DETAILS: 'Podrobnosti',
-  RECONNECTS: 'Opětovné připojení', // DeepL
-  CONNECTS: 'Připojuje', // DeepL
+  RECONNECTS: 'Opětovné připojení',
+  CONNECTS: 'Připojuje',
   ACTIVITY_HELP:
-    'Několik selhání příjmu (Rx) je normální. Mnoho selhání vysílání (Tx) obvykle znamená, že je pro váš kotel nastaven nesprávný režim vysílání.', // DeepL
-  PAUSE: 'Pauza', // DeepL
-  RESUME: 'Životopis', // DeepL
-  LOG_PAUSED: 'Pozastaveno, nové řádky zadrženy: {num}', // DeepL
+    'Několik selhání příjmu (Rx) je normální. Mnoho selhání vysílání (Tx) obvykle znamená, že je pro váš kotel nastaven nesprávný režim vysílání.',
+  PAUSE: 'Pauza',
+  RESUME: 'Životopis',
+  LOG_PAUSED: 'Pozastaveno, nové řádky zadrženy: {num}',
   CLEAR: 'Vymazat',
-  FILTER_LINES: 'Řádky filtru', // DeepL
+  FILTER_LINES: 'Řádky filtru',
   SCHEDULER: 'Plánovač',
   SCHEDULER_HELP_1: 'Automatizujte příkazy přidáním naplánovaných událostí níže',
-  SCHEDULER_HELP_2: 'při spuštění', // DeepL
-  SCHEDULE: 'Časový plán', // DeepL
+  SCHEDULER_HELP_2: 'při spuštění',
+  SCHEDULE: 'Časový plán',
   TIME: 'Čas',
   TIMER: 'Časovač',
   ONCHANGE: 'Při změně',
   CONDITION: 'Podmínka',
-  SCHEDULE_UPDATED: 'Aktualizovaný rozvrh', // DeepL
+  SCHEDULE_UPDATED: 'Aktualizovaný rozvrh',
   CUSTOM_ENTITIES: 'Vlastní entity',
   ENTITIES_HELP_1:
-    'Definujte vlastní entity EMS nebo dynamické uživatelské proměnné', // DeepL
-  ENTITIES_UPDATED: 'Aktualizované entity', // DeepL
-  WRITEABLE: 'Upravitelné', // DeepL
-  SHOWING: 'Zobrazit', // DeepL
+    'Definujte vlastní entity EMS nebo dynamické uživatelské proměnné',
+  ENTITIES_UPDATED: 'Aktualizované entity',
+  WRITEABLE: 'Upravitelné',
+  SHOWING: 'Zobrazit',
   SEARCH: 'Hledat',
   CERT: 'Certifikát CA (PEM)',
-  ENABLE_TLS: 'Zapněte TLS', // DeepL
-  TLS_CHECK: 'Zkontrolujte zprostředkovatele pomocí', // DeepL
+  ENABLE_TLS: 'Zapněte TLS',
+  TLS_CHECK: 'Zkontrolujte zprostředkovatele pomocí',
   TLS_CHECK_CA: 'Certifikát CA',
   TLS_CHECK_FINGERPRINT: 'Otisk certifikátu (SHA-1)',
-  TLS_CHECK_NONE: 'Nic, nezaškrtnuto', // DeepL
+  TLS_CHECK_NONE: 'Nic, nezaškrtnuto',
   TLS_NOT_CHECKED:
-    'Připojení je šifrované, ale zprostředkovatel není ověřován, takže se za něj může vydávat jiné zařízení v síti', // DeepL
+    'Připojení je šifrované, ale zprostředkovatel není ověřován, takže se za něj může vydávat jiné zařízení v síti',
   TLS_CA_NEEDS_TIME:
-    'Kontrola data certifikátu vyžaduje správný čas zařízení - zapněte NTP, nebo nastavte čas ručně', // DeepL
-  ON: 'Na', // DeepL
+    'Kontrola data certifikátu vyžaduje správný čas zařízení - zapněte NTP, nebo nastavte čas ručně',
+  ON: 'Na',
   OFF: 'Vypnuto',
   POLARITY: 'Polarita',
-  ACTIVEHIGH: 'Aktivní vysoká úroveň', // DeepL
-  ACTIVELOW: 'Aktivní nízká úroveň', // DeepL
-  UNCHANGED: 'Beze změn', // DeepL
-  SECURITY_1: 'Přidání nebo odebrání uživatelů', // DeepL
-  DOWNLOAD_UPLOAD_1: 'Stahování a nahrávání nastavení', // DeepL
+  ACTIVEHIGH: 'Aktivní vysoká úroveň',
+  ACTIVELOW: 'Aktivní nízká úroveň',
+  UNCHANGED: 'Beze změn',
+  SECURITY_1: 'Přidání nebo odebrání uživatelů',
+  DOWNLOAD_UPLOAD_1: 'Stahování a nahrávání nastavení',
   MODULES: 'Moduly',
-  MODULES_1: 'Aktivace nebo deaktivace externích modulů', // DeepL
+  MODULES_1: 'Aktivace nebo deaktivace externích modulů',
   NETWORK_DESC: 'Wi-Fi, Ethernet a název hostitele',
   AP_DESC: 'Vlastní hotspot pro nastavení a záložní přístup',
   MQTT_DESC: 'Broker, témata a discovery',
   APPLICATION_DESC: 'Sběrnice EMS, deska, senzory a formátování',
   NTP_DESC: 'Časový server a časové pásmo',
   FIRMWARE_DESC: 'Verze, aktualizace a obnova',
-  MODULES_UPDATED: 'Aktualizované moduly', // DeepL
-  MODULES_NONE: 'Nebyly detekovány žádné externí moduly', // DeepL
+  MODULES_UPDATED: 'Aktualizované moduly',
+  MODULES_NONE: 'Nebyly detekovány žádné externí moduly',
   RENAME: 'Přejmenovat',
   ENABLE_MODBUS: 'Povolit Modbus',
-  VIEW_LOG: 'Prohlédněte si protokol a diagnostikujte problémy', // DeepL
+  VIEW_LOG: 'Prohlédněte si protokol a diagnostikujte problémy',
   SERVICES: 'Služby',
   ALLVALUES: 'Všechny hodnoty',
-  WAIT_FIRMWARE: 'Probíhá nahrávání a instalace firmwaru', // DeepL
+  WAIT_FIRMWARE: 'Probíhá nahrávání a instalace firmwaru',
   INSTALL_VERSION: 'Tím se nainstaluje verze {0}',
-  UPDATE_AVAILABLE: 'k dispozici je aktualizace', // DeepL
+  UPDATE_AVAILABLE: 'k dispozici je aktualizace',
   LATEST_VERSION: 'Používáte nejnovější verzi firmwaru ({0})',
-  PLEASE_WAIT: 'Prosím, počkejte', // DeepL
-  RESTARTING_PRE: 'Spouštění', // DeepL
+  PLEASE_WAIT: 'Prosím, počkejte',
+  RESTARTING_PRE: 'Spouštění',
   RESTARTING_POST: 'Příprava',
-  AUTO_SCROLL: 'Automatické posouvání', // DeepL
+  AUTO_SCROLL: 'Automatické posouvání',
   DASHBOARD: 'Dashboard',
-  DEVELOPER_MODE: 'Režim pro vývojáře', // DeepL
+  DEVELOPER_MODE: 'Režim pro vývojáře',
   DISABLE_RESET: 'Zakázat obnovení továrního nastavení',
-  AUTO_FW_CHECK: 'Automaticky kontrolovat dostupnost aktualizací firmwaru', // DeepL
+  AUTO_FW_CHECK: 'Automaticky kontrolovat dostupnost aktualizací firmwaru',
   BYTES: 'Bajty',
-  BITMASK: 'Bitová maska', // DeepL
+  BITMASK: 'Bitová maska',
   DUPLICATE: 'Duplikát',
   DASHBOARD_1:
-    'Níže jsou zobrazeny všechny aktivní entity systému EMS označené jako oblíbené, plus všechny vlastní entity, časové plány a externí senzory.', // DeepL
-  NO_GPIO: 'Nebylo nalezeno žádné dostupné GPIO', // DeepL
+    'Níže jsou zobrazeny všechny aktivní entity systému EMS označené jako oblíbené, plus všechny vlastní entity, časové plány a externí senzory.',
+  NO_GPIO: 'Nebylo nalezeno žádné dostupné GPIO',
   PLATFORM: 'Platforma',
-  RELEASE_TYPE: 'Typ Vydání', // DeepL
+  RELEASE_TYPE: 'Typ Vydání',
   FIRMWARE_VERSION_INFO: 'Informace o Verzi Firmwaru',
-  USER_PROFILE: 'Profil uživatele', // DeepL
+  USER_PROFILE: 'Profil uživatele',
   ONLINE_HELP: 'online nápověda',
-  UPGRADE_IMPORTANT_MESSAGES: 'Důležité Zprávy o Aktualizacích', // DeepL
+  UPGRADE_IMPORTANT_MESSAGES: 'Důležité Zprávy o Aktualizacích',
   UPGRADE_IMPORTANT_MESSAGES_2:
-    'Provádíte aktualizaci na novou hlavní verzi. Doporučujeme nejprve vytvořit zálohu systému. Zkontrolujte také online nápovědu, zda neobsahuje nějaké zásadní změny.', // DeepL
+    'Provádíte aktualizaci na novou hlavní verzi. Doporučujeme nejprve vytvořit zálohu systému. Zkontrolujte také online nápovědu, zda neobsahuje nějaké zásadní změny.',
   UPGRADE_IMPORTANT_MESSAGES_3:
-    'Verze 3.10 obsahuje zásadní změny v oblasti zabezpečení. Nejprve si vytvořte zálohu systému: po aktualizaci jsou hesla ukládána v hashované podobě a starší verze je nedokážou přečíst, takže pro návrat k původnímu stavu je tato záloha nezbytná. Každé volání API pak vyžaduje API klíč, takže je nutné aktualizovat integrace, jako je například Home Assistant. Než budete pokračovat, přečtěte si informace o zásadních změnách v online nápovědě.', // DeepL
+    'Verze 3.10 obsahuje zásadní změny v oblasti zabezpečení. Nejprve si vytvořte zálohu systému: po aktualizaci jsou hesla ukládána v hashované podobě a starší verze je nedokážou přečíst, takže pro návrat k původnímu stavu je tato záloha nezbytná. Každé volání API pak vyžaduje API klíč, takže je nutné aktualizovat integrace, jako je například Home Assistant. Než budete pokračovat, přečtěte si informace o zásadních změnách v online nápovědě.',
   WARNING_SYSTEM_BACKUP:
-    'Tímto se vytvoří záloha celé konfigurace a nastavení vašeho systému. Hesla a klíče nejsou zahrnuty, pokud je níže neuvedete; při obnovení zálohy zůstanou hesla již uložená v zařízení zachována. Příkazy jsou vždy zahrnuty a mohou obsahovat přihlašovací údaje, proto buďte při sdílení opatrní. Chcete pokračovat?', // DeepL
+    'Tímto se vytvoří záloha celé konfigurace a nastavení vašeho systému. Hesla a klíče nejsou zahrnuty, pokud je níže neuvedete; při obnovení zálohy zůstanou hesla již uložená v zařízení zachována. Příkazy jsou vždy zahrnuty a mohou obsahovat přihlašovací údaje, proto buďte při sdílení opatrní. Chcete pokračovat?',
   BACKUP_INCLUDE_SECRETS:
-    'Uveďte hesla a klíče (potřebné k obnovení na novém zařízení)', // DeepL
-  TEST_EMAIL_SUCCESSFUL: 'Odeslán testovací e-mail', // DeepL
+    'Uveďte hesla a klíče (potřebné k obnovení na novém zařízení)',
+  TEST_EMAIL_SUCCESSFUL: 'Odeslán testovací e-mail',
   SYSTEM_NAME: 'Název systému',
   COMMANDS: 'Příkazy',
   COMMANDS_HELP_1:
-    'Níže definujte opakovaně použitelné pojmenované příkazy. Ty lze spouštět z konzole, přes API/MQTT nebo na ně odkazovat v Plánovači', // DeepL
-  COMMAND_EXECUTED: 'Příkaz proveden', // DeepL
-  PROFILES: 'Profily', // DeepL
-  PROFILE: 'Profil', // DeepL
+    'Níže definujte opakovaně použitelné pojmenované příkazy. Ty lze spouštět z konzole, přes API/MQTT nebo na ně odkazovat v Plánovači',
+  COMMAND_EXECUTED: 'Příkaz proveden',
+  PROFILES: 'Profily',
+  PROFILE: 'Profil',
   PROFILES_HELP_1:
-    'Níže definujte pojmenované sady nastavení. Plánovač může profil použít najednou; každý krok je příkaz s hodnotou', // DeepL
-  PROFILES_UPDATED: 'Profily aktualizovány', // DeepL
-  PROFILE_EXECUTED: 'Profil proveden', // DeepL
-  PROFILE_GUEST: 'Hosté mohou tento profil spustit', // DeepL
-  PROFILE_NONE: 'Nebyly nalezeny žádné profily', // DeepL
-  PROFILE_STEPS: 'Kroky', // DeepL
-  PROFILE_STEP_N: 'Krok {num}', // DeepL
-  ADD_PROFILE: 'Přidat profil', // DeepL
-  EDIT_PROFILE: 'Upravit profil', // DeepL
-  ADD_STEP: 'Přidat krok', // DeepL
-  MOVE_UP: 'Posunout nahoru', // DeepL
-  MOVE_DOWN: 'Posunout dolů', // DeepL
-  TARGET: 'Cíl', // DeepL
-  SCHEDULER_NO_PROFILES: 'Nejprve přidejte profil na stránce Profily', // DeepL
-  ALERTS: 'Alerts', // DeepL
-  ALERTS_HELP_1:
-    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
-  ALERTS_UPDATED: 'Alerts Updated', // DeepL
-  ALERT_NONE: 'No Alerts Found', // DeepL
-  ADD_ALERT: 'Add Alert', // DeepL
-  EDIT_ALERT: 'Edit Alert', // DeepL
-  ALERT_STATE: 'State', // DeepL
-  ALERT_CHANNELS: 'Channels', // DeepL
-  ALERT_OK: 'OK', // DeepL
-  ALERT_TRIGGERED: 'Triggered', // DeepL
-  ALERT_RESTORED: 'Restored', // DeepL
-  ALERT_BOTH: 'Both', // DeepL
-  ALERT_ENTITY: 'Entity', // DeepL
-  ALERT_TEST_SENT: 'Test notification sent', // DeepL
-  THRESHOLD: 'Threshold', // DeepL
-  HYSTERESIS: 'Hysteresis', // DeepL
-  COOLDOWN_MIN: 'Cooldown (minutes)', // DeepL
-  NOTIFY_ON: 'Notify On', // DeepL
-  ALERT_EMAIL_DISABLED: 'Nejprve povolte e-mail v Nastavení aplikace', // DeepL
-  ALERT_MQTT_DISABLED: 'Nejprve povolte MQTT v Nastavení MQTT', // DeepL
-  ALERT_WEBHOOK_DISABLED: 'Nejprve povolte webhook výše', // DeepL
-  ALERT_ENTITY_HELP: 'Entita nebo výpočet, např. boiler/flowtemp - boiler/rettemp', // DeepL
-  ALERT_THRESHOLD_HELP: 'Číslo, text nebo výpočet, např. boiler/rettemp + 20', // DeepL
-  CHANNEL_EMAIL: 'Email', // DeepL
-  CHANNEL_MQTT: 'MQTT message', // DeepL
-  CHANNEL_WEBHOOK: 'Webhook', // DeepL
-  MESSAGE_TRIG: 'Triggered message (optional)', // DeepL
-  MESSAGE_REST: 'Restored message (optional)', // DeepL
-  WEBHOOK: 'Webhook', // DeepL
-  WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
-  WEBHOOK_URL: 'Webhook URL', // DeepL
-  ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
-  WEBHOOK_SERVICE: 'Služba', // DeepL
-  WEBHOOK_GENERIC: 'Obecný', // DeepL
-  WEBHOOK_GENERIC_HELP: 'Odešle upozornění jako JSON na vlastní URL, např. Home Assistant nebo Node-RED', // DeepL
-  WEBHOOK_NTFY_HELP: 'Push oznámení přes ntfy.sh nebo vlastní ntfy server. V aplikaci ntfy se přihlaste k odběru stejného tématu', // DeepL
-  WEBHOOK_PUSHOVER_HELP: 'Na pushover.net vytvořte aplikaci a zadejte její API token a váš uživatelský klíč', // DeepL
-  WEBHOOK_TELEGRAM_HELP: 'Vytvořte bota přes @BotFather, napište mu a zadejte jeho token a své chat ID', // DeepL
-  WEBHOOK_TOPIC_URL: 'URL tématu', // DeepL
-  WEBHOOK_ACCESS_TOKEN: 'Přístupový token (volitelný)', // DeepL
-  WEBHOOK_APP_TOKEN: 'API token', // DeepL
-  WEBHOOK_USER_KEY: 'Uživatelský klíč', // DeepL
-  WEBHOOK_BOT_TOKEN: 'Token bota', // DeepL
-  WEBHOOK_CHAT_ID: 'Chat ID', // DeepL
+    'Níže definujte pojmenované sady nastavení. Plánovač může profil použít najednou; každý krok je příkaz s hodnotou',
+  PROFILES_UPDATED: 'Profily aktualizovány',
+  PROFILE_EXECUTED: 'Profil proveden',
+  PROFILE_GUEST: 'Hosté mohou tento profil spustit',
+  PROFILE_NONE: 'Nebyly nalezeny žádné profily',
+  PROFILE_STEPS: 'Kroky',
+  PROFILE_STEP_N: 'Krok {num}',
+  ADD_PROFILE: 'Přidat profil',
+  EDIT_PROFILE: 'Upravit profil',
+  ADD_STEP: 'Přidat krok',
+  MOVE_UP: 'Posunout nahoru',
+  MOVE_DOWN: 'Posunout dolů',
+  TARGET: 'Cíl',
+  SCHEDULER_NO_PROFILES: 'Nejprve přidejte profil na stránce Profily',
+  ALERTS: 'Upozornění',
+  ALERTS_HELP_1: 'Upozornit, když hodnota překročí prahovou hodnotu. Použijte e-mail, zprávu MQTT nebo webhook',
+  ALERTS_UPDATED: 'Aktualizované upozornění',
+  ALERT_NONE: 'Nebyly nalezeny žádné upozornění',
+  ADD_ALERT: 'Přidat upozornění',
+  EDIT_ALERT: 'Upravit upozornění',
+  ALERT_STATE: 'Stát',
+  ALERT_CHANNELS: 'Kanály',
+  ALERT_OK: 'OK',
+  ALERT_TRIGGERED: 'Spuštěno',
+  ALERT_RESTORED: 'Zpět k normálu',
+  ALERT_BOTH: 'Oba',
+  ALERT_ENTITY: 'Entita',
+  ALERT_TEST_SENT: 'Odesláno testovací oznámení',
+  THRESHOLD: 'Prahová hodnota',
+  HYSTERESIS: 'Hysteréza',
+  COOLDOWN_MIN: 'Minimální doba mezi oznámeními (minuty)',
+  NOTIFY_ON: 'Upozornit při',
+  ALERT_EMAIL_DISABLED: 'Nejprve povolte e-mail v Nastavení aplikace',
+  ALERT_MQTT_DISABLED: 'Nejprve povolte MQTT v Nastavení MQTT',
+  ALERT_WEBHOOK_DISABLED: 'Nejprve povolte webhook výše',
+  ALERT_ENTITY_HELP: 'Entita nebo výpočet, např. boiler/flowtemp - boiler/rettemp',
+  ALERT_THRESHOLD_HELP: 'Číslo, text nebo výpočet, např. boiler/rettemp + 20',
+  CHANNEL_EMAIL: 'E-mail',
+  CHANNEL_MQTT: 'Zpráva MQTT',
+  CHANNEL_WEBHOOK: 'Webhook',
+  MESSAGE_TRIG: 'Zpráva při spuštění (volitelné)',
+  MESSAGE_REST: 'Zpráva při návratu do normálního stavu (volitelné)',
+  WEBHOOK: 'Webhook',
+  WEBHOOK_HELP: 'Sdílená URL adresa používaná pro upozornění, která aktivují kanál webhook',
+  WEBHOOK_URL: 'Webhook URL',
+  ENABLE_WEBHOOK: 'Povolit webhook',
+  WEBHOOK_SERVICE: 'Služba',
+  WEBHOOK_GENERIC: 'Obecný',
+  WEBHOOK_GENERIC_HELP: 'Odešle upozornění jako JSON na vlastní URL, např. Home Assistant nebo Node-RED',
+  WEBHOOK_NTFY_HELP: 'Push oznámení přes ntfy.sh nebo vlastní ntfy server. V aplikaci ntfy se přihlaste k odběru stejného tématu',
+  WEBHOOK_PUSHOVER_HELP: 'Na pushover.net vytvořte aplikaci a zadejte její API token a váš uživatelský klíč',
+  WEBHOOK_TELEGRAM_HELP: 'Vytvořte bota přes @BotFather, napište mu a zadejte jeho token a své chat ID',
+  WEBHOOK_TOPIC_URL: 'URL tématu',
+  WEBHOOK_ACCESS_TOKEN: 'Přístupový token (volitelný)',
+  WEBHOOK_APP_TOKEN: 'API token',
+  WEBHOOK_USER_KEY: 'Uživatelský klíč',
+  WEBHOOK_BOT_TOKEN: 'Token bota',
+  WEBHOOK_CHAT_ID: 'Chat ID',
 
-  SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP:
-    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER:
-    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
-  ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
-  PRICE_REGION: 'Region', // DeepL
-  PRICE_VAT: 'VAT %', // DeepL
-  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
-  PRICE_PROVIDER: 'Provider', // DeepL
+  SPOT_PRICE: 'Spotová cena',
+  SPOT_PRICE_HELP: 'Načtěte ceny elektřiny na následující den a použijte profil, pokud se scénář shoduje',
+  SPOT_PRICE_DISCLAIMER: 'Jste zodpovědní za správné fungování; údaje o cenách pocházejí od třetí strany; v případě selhání načítání zůstanou nastavení beze změny',
+  ENABLE_SPOT_PRICE: 'Povolit spotovou cenu',
+  PRICE_REGION: 'Region',
+  PRICE_VAT: 'Sazba DPH',
+  PRICE_MARKUP: 'Příplatek (za kWh)',
+  PRICE_PROVIDER: 'Poskytovatel',
   PRICE_PROVIDER_URL:
-    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT:
-    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
-  PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
-  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
-  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
-  PRICE_FETCH_NOW: 'Fetch Now', // DeepL
-  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
-  PRICE_CURRENT: 'Current', // DeepL
-  PRICE_AVERAGE: 'Average', // DeepL
-  PRICE_RANK: 'Rank', // DeepL
-  PRICE_MIN: 'Min', // DeepL
-  PRICE_MAX: 'Max', // DeepL
-  PRICE_LAST_FETCH: 'Last Fetch', // DeepL
-  PRICE_UNDER: 'Price Under', // DeepL
-  PRICE_OVER: 'Price Over', // DeepL
-  PCT_OVER_AVG: '% Over Day Average', // DeepL
-  PCT_UNDER_AVG: '% Under Day Average', // DeepL
-  AMONG_LOWEST_N: 'Among Lowest N Hours', // DeepL
-  AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
-  SCENARIOS: 'Scenarios', // DeepL
-  SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP:
-    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
-  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
-  SCENARIO_NONE: 'No Scenarios Found', // DeepL
-  ADD_SCENARIO: 'Add Scenario', // DeepL
-  EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
-  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
-  SCENARIO_DAYS: 'Days', // DeepL
-  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
-  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
-  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Podmínky', // DeepL
-  ADD_CONDITION: 'Add Condition', // DeepL
-  HOUR: 'Hour', // DeepL
-  PRICE: 'Price', // DeepL
-  TEST: 'Test', // DeepL
-  RUN: 'Spustit', // DeepL
-  INTERNET_CONNECTION_CHECK: 'Kontrola dostupných verzí online', // DeepL
-  UPLOAD_BACKUP_TEXT: 'Kliknutím vyberte nebo sem přetáhněte záložní soubor (.json)', // DeepL
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD',
+  PRICE_PROVIDER_FORMAT: 'Formát: ceny na následující den v EUR/MWh (zobrazené jako EUR/kWh po započítání DPH a příplatku)',
+  PRICE_SHADOW: 'Testovací režim (pouze protokolování)',
+  PRICE_SHADOW_HELP: 'Zaznamenejte vítězný scénář bez použití profilu',
+  PRICE_SETTINGS_UPDATED: 'Aktualizováno nastavení cen',
+  PRICE_FETCH_NOW: 'Načíst nyní',
+  PRICE_FETCH_QUEUED: 'Načtení cen zařazeno do fronty',
+  PRICE_CURRENT: 'Aktuální cena',
+  PRICE_AVERAGE: 'Průměr',
+  PRICE_RANK: 'Pozice',
+  PRICE_MIN: 'Min',
+  PRICE_MAX: 'Max',
+  PRICE_LAST_FETCH: 'Poslední načtení',
+  PRICE_UNDER: 'Cena do',
+  PRICE_OVER: 'Cena nad',
+  PCT_OVER_AVG: '% nad denním průměrem',
+  PCT_UNDER_AVG: '% pod denním průměrem',
+  AMONG_LOWEST_N: 'Mezi nejnižšími hodnotami za posledních N hodin',
+  AMONG_HIGHEST_N: 'Mezi nejvyššími hodnotami za N hodin',
+  SCENARIOS: 'Scénáře',
+  SCENARIO: 'Scénář',
+  SCENARIOS_HELP: 'Seřazená pravidla, která vybírají profil na základě aktuální ceny. Pro běžný provoz ponechte závěrečnou univerzální výjimku',
+  SCENARIOS_UPDATED: 'Aktualizované scénáře',
+  SCENARIO_NONE: 'Nebyly nalezeny žádné scénáře',
+  ADD_SCENARIO: 'Přidat scénář',
+  EDIT_SCENARIO: 'Upravit scénář',
+  SCENARIO_PREVIEW_TITLE: 'Náhled – {date}',
+  SCENARIO_RUN_OK: 'Vyhodnocený scénář',
+  SCENARIO_DAYS: 'Dny',
+  SCENARIO_DAYS_ALWAYS: 'Vždy',
+  SCENARIO_DAYS_WEEKDAYS: 'Pondělí až pátek',
+  SCENARIO_DAYS_WEEKEND: 'Víkend',
+  CONDITIONS: 'Podmínky',
+  ADD_CONDITION: 'Přidat podmínku',
+  HOUR: 'Hodina',
+  PRICE: 'Cena',
+  TEST: 'Test',
+  RUN: 'Spustit',
+  INTERNET_CONNECTION_CHECK: 'Kontrola dostupných verzí online',
+  UPLOAD_BACKUP_TEXT: 'Kliknutím vyberte nebo sem přetáhněte záložní soubor (.json)',
   UPLOAD_FIRMWARE_TEXT:
-    'Kliknutím vyberte nebo sem přetáhněte soubor firmwaru ve formátu .bin/.md5', // DeepL
-  UPLOAD_MD5_RECEIVED: 'Shrnutí přijato, nyní nahrajte soubor firmwaru .bin', // DeepL
-  UPLOAD_MD5_MATCHED: 'Shody MD5, instalace firmwaru…', // DeepL
+    'Kliknutím vyberte nebo sem přetáhněte soubor firmwaru ve formátu .bin/.md5',
+  UPLOAD_MD5_RECEIVED: 'Shrnutí přijato, nyní nahrajte soubor firmwaru .bin',
+  UPLOAD_MD5_MATCHED: 'Shody MD5, instalace firmwaru…',
   UPLOAD_NOT_OFFICIAL:
-    'Toto není oficiální verze EMS-ESP. Instalujte pouze firmware, kterému důvěřujete.', // DeepL
+    'Toto není oficiální verze EMS-ESP. Instalujte pouze firmware, kterému důvěřujete.',
   UPLOAD_NOT_OFFICIAL_HELP: 'O oficiálních a vlastních sestaveních',
-  UPLOAD_INSTALL_ANYWAY: 'Nainstalujte to i tak', // DeepL
+  UPLOAD_INSTALL_ANYWAY: 'Nainstalujte to i tak',
   OFFICIAL_BUILD: 'Oficiální Sestavení',
   CUSTOM_BUILD: 'Vlastní Sestavení',
   USING_CUSTOM_FIRMWARE: 'Používáte vlastní firmware',
-  PASSWORD_CONFIRM_TITLE: 'Zadejte heslo znovu', // DeepL
+  PASSWORD_CONFIRM_TITLE: 'Zadejte heslo znovu',
   PASSWORD_CONFIRM_TEXT:
-    'Z bezpečnostních důvodů zadejte před provedením této změny své heslo. Po dobu 5 minut již nebudete znovu vyzváni k jeho zadání.', // DeepL
+    'Z bezpečnostních důvodů zadejte před provedením této změny své heslo. Po dobu 5 minut již nebudete znovu vyzváni k jeho zadání.',
   PASSWORD_CONFIRM_BUTTON: 'Potvrdit',
   PASSWORD_WRONG: 'Nesprávné heslo',
   PASSWORD_NOT_CONFIRMED: 'Zrušeno, heslo nebylo zadáno',
-  RECOVERY_APP: 'Aplikace pro obnovení', // DeepL
-  RECOVERY_NOT_INSTALLED: 'Není nainstalováno', // DeepL
-  RECOVERY_INSTALLED: 'Nainstalován obnovovací firmware', // DeepL
-  RESTART_INTO_RECOVERY: 'Restartovat do aplikace Recovery', // DeepL
-  RECOVERY_NOT_FOUND: 'Aplikace Recovery nebyla nalezena online', // DeepL
+  RECOVERY_APP: 'Aplikace pro obnovení',
+  RECOVERY_NOT_INSTALLED: 'Není nainstalováno',
+  RECOVERY_INSTALLED: 'Nainstalován obnovovací firmware',
+  RESTART_INTO_RECOVERY: 'Restartovat do aplikace Recovery',
+  RECOVERY_NOT_FOUND: 'Aplikace Recovery nebyla nalezena online',
   RECOVERY_START_FAILED:
-    'Aplikaci Recovery nelze spustit, může být zastaralá nebo poškozená. Nejprve nainstalujte nejnovější verzi', // DeepL
-  PARTITION_START_FAILED: 'Tento firmware nelze spustit, může být poškozen', // DeepL
+    'Aplikaci Recovery nelze spustit, může být zastaralá nebo poškozená. Nejprve nainstalujte nejnovější verzi',
+  PARTITION_START_FAILED: 'Tento firmware nelze spustit, může být poškozen',
   INSTALLED_VERSIONS: 'Nainstalované verze',
   EMSESP_APP: 'Aplikace EMS-ESP',
   EMSESP_FIRMWARE: 'EMS-ESP Firmware',
-  NO_UPDATES_AVAILABLE: 'nejsou k dispozici žádné aktualizace', // DeepL
-  SWITCH_TO_DEV: 'Přepněte na dev {0}', // DeepL
-  SWITCH_TO_STABLE: 'Přepněte na stabilní verzi {0}', // DeepL
+  NO_UPDATES_AVAILABLE: 'nejsou k dispozici žádné aktualizace',
+  SWITCH_TO_DEV: 'Přepněte na dev {0}',
+  SWITCH_TO_STABLE: 'Přepněte na stabilní verzi {0}',
   SAVE: 'Uložit',
-  NEEDS_RESTART: 'je třeba restartovat', // DeepL
+  NEEDS_RESTART: 'je třeba restartovat',
   CHANGED_SETTINGS:
     '{num} {{změněných nastavení|změněné nastavení|změněná nastavení|změněná nastavení|změněných nastavení|změněného nastavení}}',
-  SAVED_RESTART: 'Uloženo. Restartujte EMS-ESP, aby se nová nastavení uplatnila.', // DeepL
+  SAVED_RESTART: 'Uloženo. Restartujte EMS-ESP, aby se nová nastavení uplatnila.',
   RESTART_NOW: 'Restartovat nyní',
-  COPY_FAILED: 'Kopírování se nezdařilo, vyberte text a zkopírujte jej ručně', // DeepL
+  COPY_FAILED: 'Kopírování se nezdařilo, vyberte text a zkopírujte jej ručně',
   DOCUMENTATION: 'Dokumentace',
   COMMUNITY_CHAT: 'Komunitní chat',
-  REPORT_ISSUE: 'Nahlásit chybu nebo požádat o novou funkci', // DeepL
+  REPORT_ISSUE: 'Nahlásit chybu nebo požádat o novou funkci',
   SUPPORT_PROJECT: 'Podpořte projekt',
-  GET_HELP: 'Nápověda', // DeepL
-  REPORT_PROBLEM: 'Nahlásit problém', // DeepL
-  REPORT_STEP_1: 'Stáhnout informace o systému', // DeepL
+  GET_HELP: 'Nápověda',
+  REPORT_PROBLEM: 'Nahlásit problém',
+  REPORT_STEP_1: 'Stáhnout informace o systému',
   REPORT_STEP_1_TEXT:
-    'verze, deska, stav sběrnice EMS, připojená zařízení a nastavení, bez hesel', // DeepL
-  REPORT_STEP_2: 'Uložit poslední záznam', // DeepL
+    'verze, deska, stav sběrnice EMS, připojená zařízení a nastavení, bez hesel',
+  REPORT_STEP_2: 'Uložit poslední záznam',
   REPORT_STEP_2_TEXT:
-    'Pokud se problém týká zařízení, nejprve nastavte úroveň protokolování na TRACE', // DeepL
-  REPORT_STEP_3: 'Otevřete ticket nebo se zeptejte na Discord', // DeepL
+    'Pokud se problém týká zařízení, nejprve nastavte úroveň protokolování na TRACE',
+  REPORT_STEP_3: 'Otevřete ticket nebo se zeptejte na Discord',
   REPORT_STEP_3_TEXT:
-    'připojte oba soubory, nebo vložte krátké shrnutí níže do chatu', // DeepL
-  NEW_ISSUE: 'Nový problém', // DeepL
-  SHORT_SUMMARY: 'Stručné shrnutí', // DeepL
+    'připojte oba soubory, nebo vložte krátké shrnutí níže do chatu',
+  NEW_ISSUE: 'Nový problém',
+  SHORT_SUMMARY: 'Stručné shrnutí',
   LICENSE_TEXT: 'open source pod licencí LGPL-3.0',
-  ADMIN_ACCESS_TEXT: 'plný přístup k nastavením, zařízením a API', // DeepL
+  ADMIN_ACCESS_TEXT: 'plný přístup k nastavením, zařízením a API',
   GUEST_ACCESS_TEXT:
-    'mohou zobrazovat hodnoty a spouštět příkazy, které mohou spouštět hosté', // DeepL
-  LANGUAGE_BROWSER_ONLY: 'tato změna se týká pouze tohoto prohlížeče', // DeepL
+    'mohou zobrazovat hodnoty a spouštět příkazy, které mohou spouštět hosté',
+  LANGUAGE_BROWSER_ONLY: 'tato změna se týká pouze tohoto prohlížeče',
   LANGUAGE_ENTITIES_HINT:
-    'Jazyk pro názvy entit zařízení v MQTT a API se nastavuje v', // DeepL
+    'Jazyk pro názvy entit zařízení v MQTT a API se nastavuje v',
   ADMINISTRATION: 'Správa',
   API_KEYS_SHORT: 'klíče pro Home Assistant a skripty',
   ADDRESSES: 'Adresy',
-  SEARCH_SETTINGS: 'Nastavení vyhledávání', // DeepL
-  NO_SETTINGS_MATCH: 'Vašemu vyhledávání neodpovídá žádné nastavení', // DeepL
-  GENERAL: 'Obecné informace', // DeepL
+  SEARCH_SETTINGS: 'Nastavení vyhledávání',
+  NO_SETTINGS_MATCH: 'Vašemu vyhledávání neodpovídá žádné nastavení',
+  GENERAL: 'Obecné informace',
   BOARD: 'Deska',
   ADVANCED: 'Pokročilé',
-  EMS_BUS_DESC: 'Jak EMS-ESP komunikuje s vaším topným systémem.', // DeepL
+  EMS_BUS_DESC: 'Jak EMS-ESP komunikuje s vaším topným systémem.',
   BOARD_DESC:
-    'Piny jsou převzaty z profilu desky. Chcete-li je nastavit sami, zapněte režim pro vývojáře a vyberte možnost Vlastní.', // DeepL
+    'Piny jsou převzaty z profilu desky. Chcete-li je nastavit sami, zapněte režim pro vývojáře a vyberte možnost Vlastní.',
   FORMAT_DESC:
-    'Jak hodnoty vypadají ve webovém uživatelském rozhraní a v datových paketech MQTT/API.', // DeepL
+    'Jak hodnoty vypadají ve webovém uživatelském rozhraní a v datových paketech MQTT/API.',
   BOARD_PINS: 'Piny z profilu',
-  ENABLE_EMAIL: 'Zapněte e-mailová upozornění', // DeepL
+  ENABLE_EMAIL: 'Zapněte e-mailová upozornění',
   SEND_TEST_EMAIL: 'Odeslat testovací e-mail',
-  EMAIL_FROM: 'Z', // DeepL
-  EMAIL_TO: 'K', // DeepL
+  EMAIL_FROM: 'Z',
+  EMAIL_TO: 'K',
   EMAIL_SUBJECT: 'Předmět',
-  WIFI_SCAN: 'Skenování Wi-Fi', // DeepL
-  SCAN: 'Prohlédnout', // DeepL
+  WIFI_SCAN: 'Skenování Wi-Fi',
+  SCAN: 'Prohlédnout',
   NETWORKS_NEARBY: 'Sítě v okolí',
   SIGNAL: 'Signál',
   CHANNEL: 'Kanál',
-  WIFI_OPEN: 'otevřít', // DeepL
-  WIFI_SAVED: 'uloženo', // DeepL
+  WIFI_OPEN: 'otevřít',
+  WIFI_SAVED: 'uloženo',
   NETWORK_ETHERNET_INFO:
-    'Nyní připojeno přes Ethernet ({ip}). Wi-Fi se používá pouze bez kabelu.', // DeepL
+    'Nyní připojeno přes Ethernet ({ip}). Wi-Fi se používá pouze bez kabelu.',
   HOSTNAME_ACCESS: 'Název hostitele a přístup',
   IP_ADDRESS: 'IP Adresa',
-  NETWORK_ETH_10MBIT: 'Nastavit 10 Mbit v režimu half-duplex', // DeepL
-  NETWORK_ETH_10MBIT_HELP: 'pouze pro poruchové spínače nebo dlouhé kabely', // DeepL
-  NETWORK_DISABLE_SLEEP_HELP: 'spolehlivější, spotřebovává o něco více energie', // DeepL
-  NETWORK_MDNS_HELP: 'přístup k ní je možný jako {host}.local pomocí mDNS', // DeepL
-  NETWORK_FIXED_IP_HELP: 'v opačném případě se používá DHCP', // DeepL
-  NETWORK_CORS_HELP: 'potřebné pouze v případě, že API volá jiná webová stránka', // DeepL
-  NTP_TIME_ON_DEVICE: 'čas strávený na EMS-ESP', // DeepL
+  NETWORK_ETH_10MBIT: 'Nastavit 10 Mbit v režimu half-duplex',
+  NETWORK_ETH_10MBIT_HELP: 'pouze pro poruchové spínače nebo dlouhé kabely',
+  NETWORK_DISABLE_SLEEP_HELP: 'spolehlivější, spotřebovává o něco více energie',
+  NETWORK_MDNS_HELP: 'přístup k ní je možný jako {host}.local pomocí mDNS',
+  NETWORK_FIXED_IP_HELP: 'v opačném případě se používá DHCP',
+  NETWORK_CORS_HELP: 'potřebné pouze v případě, že API volá jiná webová stránka',
+  NTP_TIME_ON_DEVICE: 'čas strávený na EMS-ESP',
   NTP_TIME_SERVER: 'Časový server',
   NTP_THERMOSTAT_CLOCK: 'Hodiny termostatu',
-  NTP_THERMOSTAT_SYNC: 'Nastavte hodiny na termostatu', // DeepL
+  NTP_THERMOSTAT_SYNC: 'Nastavte hodiny na termostatu',
   NTP_THERMOSTAT_SYNC_HELP: 'nastaví datum a čas na termostatu EMS',
-  NTP_THERMOSTAT_SYNC_1: 'Zapnuto, časové pásmo EMS-ESP', // DeepL
-  NTP_THERMOSTAT_SYNC_2: 'Zapnuto, vlastní časové pásmo', // DeepL
+  NTP_THERMOSTAT_SYNC_1: 'Zapnuto, časové pásmo EMS-ESP',
+  NTP_THERMOSTAT_SYNC_2: 'Zapnuto, vlastní časové pásmo',
   NTP_THERMOSTAT_TZ: 'Časové pásmo termostatu',
-  MQTT_PREVIEW: 'Co se zveřejňuje', // DeepL
+  MQTT_PREVIEW: 'Co se zveřejňuje',
   MQTT_PREVIEW_CMD: 'přijato jako příkaz',
   MQTT_PREVIEW_RESPONSE: 'výstup příkazů',
   MQTT_BEHAVIOUR: 'Chování',
-  MQTT_TOPICS: 'Témata a užitečná data', // DeepL
-  MQTT_DISCOVERY: 'Objevování', // DeepL
+  MQTT_TOPICS: 'Témata a užitečná data',
+  MQTT_DISCOVERY: 'Objevování',
   MQTT_INTERVALS_HELP:
-    'Interval v sekundách mezi publikacemi, 0 = publikovat při každé změně.', // DeepL
-  MQTT_SINGLE_NO_DISCOVERY: 'není k dispozici při vyhledávání na', // DeepL
-  MQTT_DISCOVERY_NO_SINGLE: 'není k dispozici u témat s jednou hodnotou na', // DeepL
+    'Interval v sekundách mezi publikacemi, 0 = publikovat při každé změně.',
+  MQTT_SINGLE_NO_DISCOVERY: 'není k dispozici při vyhledávání na',
+  MQTT_DISCOVERY_NO_SINGLE: 'není k dispozici u témat s jednou hodnotou na',
   MQTT_DISCOVERY_HELP: 'automaticky vytvoří entity v Home Assistant nebo Domoticz',
   MQTT_ENTITY_FORMAT_WARN:
-    'Změna tohoto nastavení přejmenuje všechny entity v Home Assistant', // DeepL
+    'Změna tohoto nastavení přejmenuje všechny entity v Home Assistant',
   USERS: 'Uživatelé',
   USERS_TEXT:
-    'Správci mohou měnit vše. Hosté mohou prohlížet obsah a spouštět příkazy označené pro hosty.', // DeepL
+    'Správci mohou měnit vše. Hosté mohou prohlížet obsah a spouštět příkazy označené pro hosty.',
   ADD_USER: 'Přidat uživatele',
   EDIT_USER: 'Upravit uživatele',
   ROLE: 'Role',
-  ROLE_ADMIN: 'admin', // DeepL
+  ROLE_ADMIN: 'admin',
   ROLE_GUEST: 'host',
-  ADMIN: 'Admin', // DeepL
+  ADMIN: 'Admin',
   YOU: 'vy',
   NEW_PASSWORD: 'Nové heslo',
   UNSAVED_CHANGES:
     '{num} {{neuložených změn|neuložená změna|neuložené změny|neuložené změny|neuložených změn|neuložené změny}}',
   CREATE_KEY: 'Vytvořit Klíč',
   NEW_API_KEY: 'Nový Klíč API',
-  NO_API_KEYS: 'Zatím nejsou k dispozici žádné klíče API', // DeepL
-  API_KEYS_LIMIT: 'Můžete mít maximálně {num} kláves.', // DeepL
-  REVOKE: 'Zrušit', // DeepL
-  REVOKE_KEY: 'Zrušit Klíč API', // DeepL
-  REVOKE_KEY_TEXT: 'Cokoli, co obsahuje „{name}“, přestane okamžitě fungovat.', // DeepL
+  NO_API_KEYS: 'Zatím nejsou k dispozici žádné klíče API',
+  API_KEYS_LIMIT: 'Můžete mít maximálně {num} kláves.',
+  REVOKE: 'Zrušit',
+  REVOKE_KEY: 'Zrušit Klíč API',
+  REVOKE_KEY_TEXT: 'Cokoli, co obsahuje „{name}“, přestane okamžitě fungovat.',
   MODULES_TEXT:
-    'Volitelné funkce zabudované do tohoto firmwaru. Zde je můžete zapnout nebo vypnout.', // DeepL
+    'Volitelné funkce zabudované do tohoto firmwaru. Zde je můžete zapnout nebo vypnout.',
   BY_AUTHOR: 'autor: {name}',
   LICENSE_KEY: 'Licenční klíč',
   MODULE_ACTIVATED: 'aktivováno',
   MODULE_PENDING: 'čeká na aktivaci',
-  ENABLED: 'Povoleno', // DeepL
-  UNDO: 'Zpět', // DeepL
+  ENABLED: 'Povoleno',
+  UNDO: 'Zpět',
   FW_UPDATES: 'Aktualizace',
   FW_VERSION_AVAILABLE: 'K dispozici je {version}',
   FW_RELEASE_NOTES: 'Poznámky k vydání',
   FW_UPDATES_OFFLINE:
-    'Nelze online zkontrolovat, zda jsou k dispozici nové verze. EMS-ESP k tomu potřebuje připojení k internetu.', // DeepL
-  FW_RESTART_RESET: 'Restart a Reset', // DeepL
+    'Nelze online zkontrolovat, zda jsou k dispozici nové verze. EMS-ESP k tomu potřebuje připojení k internetu.',
+  FW_RESTART_RESET: 'Restart a Reset',
   FW_RECOVERY_TEXT:
-    'Restartovat do aplikace Recovery? Aplikace se připojí k vaší síti a zároveň spustí vlastní přístupový bod, do kterého můžete nahrát firmware.', // DeepL
+    'Restartovat do aplikace Recovery? Aplikace se připojí k vaší síti a zároveň spustí vlastní přístupový bod, do kterého můžete nahrát firmware.',
   FW_SIZE: 'Velikost',
-  FW_INSTALL_DATE: 'Nainstalováno na', // DeepL
+  FW_INSTALL_DATE: 'Nainstalováno na',
   UPLOAD_FAILED: 'Nahrání se nezdařilo',
   FW_UPLOAD_FAILED:
-    'Nahrání se nezdařilo: nesprávný typ souboru nebo firmware pro jinou desku', // DeepL
+    'Nahrání se nezdařilo: nesprávný typ souboru nebo firmware pro jinou desku',
   FILE_TYPE_INVALID:
-    'Tento typ souboru není podporován, vyberte soubor typu {types}', // DeepL
+    'Tento typ souboru není podporován, vyberte soubor typu {types}',
   WHO_CAN_RUN: 'Kdo může spustit',
-  CMD_NONE: 'Nebyly nalezeny žádné příkazy', // DeepL
-  CMD_NONE_MATCH: 'Vašemu vyhledávání neodpovídá žádný příkaz', // DeepL
-  SCHEDULE_NONE: 'Nebyly nalezeny žádné časové plány', // DeepL
-  SCHEDULE_NONE_MATCH: 'Vašemu vyhledávání neodpovídá žádný časový plán v Plánovači', // DeepL
-  CE_NONE: 'Nebyly nalezeny žádné entity', // DeepL
+  CMD_NONE: 'Nebyly nalezeny žádné příkazy',
+  CMD_NONE_MATCH: 'Vašemu vyhledávání neodpovídá žádný příkaz',
+  SCHEDULE_NONE: 'Nebyly nalezeny žádné časové plány',
+  SCHEDULE_NONE_MATCH: 'Vašemu vyhledávání neodpovídá žádný časový plán v Plánovači',
+  CE_NONE: 'Nebyly nalezeny žádné entity',
   CE_ALL: 'Vše',
   CE_STORAGE: 'Úložiště',
   CE_SOURCE: 'Zdroj',
   CE_EMS_SOURCE: 'zařízení {device} · telegram {type} · offset {offset}',
   CE_RAM_TEXT: 'uchováno do restartu',
-  CE_NVS_TEXT: 'zachovávají se i po restartu', // DeepL
-  CE_EXCLUDED: 'ne v API/MQTT', // DeepL
-  SEARCH_SENSORS: 'Vyhledat podle názvu, ID nebo GPIO', // DeepL
+  CE_NVS_TEXT: 'zachovávají se i po restartu',
+  CE_EXCLUDED: 'ne v API/MQTT',
+  SEARCH_SENSORS: 'Vyhledat podle názvu, ID nebo GPIO',
   NO_SENSORS: 'Nebyly nalezeny žádné senzory',
-  NO_SENSORS_MATCH: 'Žádný senzor neodpovídá vašemu vyhledávání', // DeepL
+  NO_SENSORS_MATCH: 'Žádný senzor neodpovídá vašemu vyhledávání',
   SENSORS_HELP_1:
-    'Spravujte teplotní a analogové senzory připojené k tomuto zařízení', // DeepL
+    'Spravujte teplotní a analogové senzory připojené k tomuto zařízení',
   TEMP_SENSORS_HELP:
-    'Nalezeno automaticky. Kliknutím na senzor jej můžete přejmenovat nebo nastavit odchylku', // DeepL
+    'Nalezeno automaticky. Kliknutím na senzor jej můžete přejmenovat nebo nastavit odchylku',
   FREE_GPIOS: 'Volné GPIO',
   SYSTEM_SENSOR: 'Systémový senzor',
   MASK_FAVORITE: 'Oblíbené',
-  MASK_READONLY: 'Psát s omezením', // DeepL
-  MASK_NO_API: 'Žádné MQTT/API', // DeepL
+  MASK_READONLY: 'Psát s omezením',
+  MASK_NO_API: 'Žádné MQTT/API',
   MASK_HIDDEN: 'Skryté',
-  MASK_REMOVED: 'Odstraněno', // DeepL
+  MASK_REMOVED: 'Odstraněno',
   FILTER_ALL: 'Vše',
   NUM_SELECTED: 'Vybráno: {num}',
-  ALL_SHOWN: 'Zobrazit vše: {num}', // DeepL
+  ALL_SHOWN: 'Zobrazit vše: {num}',
   BULK_HINT:
-    'Tlačítka mění zaškrtnuté řádky, případně zobrazují všechny řádky, pokud není zaškrtnut žádný.', // DeepL
-  CLEAR_SELECTION: 'Jasný výběr', // DeepL
-  NO_ENTITIES_MATCH: 'Nenašly se žádné odpovídající entity', // DeepL
-  LIMIT_HELP: 'nechte prázdné pro vestavěný limit', // DeepL
-  MIN_ABOVE_MAX: 'Minimální hodnota nesmí být vyšší než maximální hodnota', // DeepL
+    'Tlačítka mění zaškrtnuté řádky, případně zobrazují všechny řádky, pokud není zaškrtnut žádný.',
+  CLEAR_SELECTION: 'Jasný výběr',
+  NO_ENTITIES_MATCH: 'Nenašly se žádné odpovídající entity',
+  LIMIT_HELP: 'nechte prázdné pro vestavěný limit',
+  MIN_ABOVE_MAX: 'Minimální hodnota nesmí být vyšší než maximální hodnota',
   RENAME_DEVICE: 'Přejmenovat Zařízení',
-  WEEKLY: 'Týdenní', // DeepL
+  WEEKLY: 'Týdenní',
   EVERY_DAY: 'Každý den',
   EVERY_MONTH: 'Každý měsíc',
   SCHEDULE_MONTHS: 'Měsíce',
@@ -833,69 +828,69 @@ const cs: Translation = {
   SCHEDULER_NO_COMMANDS: 'Nejprve přidejte příkaz na stránce Příkazy',
   DU_SETTINGS: 'Nastavení EMS-ESP',
   DU_SETTINGS_TEXT:
-    'Zálohování nastavení EMS-ESP: síť, MQTT, Přizpůsobení, Plánovač, vlastní entity a Moduly. Nahrání souboru s nastavením nebo zálohou způsobí restart EMS-ESP.', // DeepL
+    'Zálohování nastavení EMS-ESP: síť, MQTT, Přizpůsobení, Plánovač, vlastní entity a Moduly. Nahrání souboru s nastavením nebo zálohou způsobí restart EMS-ESP.',
   HB_TITLE: 'Nastavení vytápění',
   HB_TEXT:
-    'Ukládá aktuální hodnoty vašeho kotle, termostatu a dalších zařízení EMS, abyste je mohli později obnovit, například po výměně zařízení. Entity a Příkazy určené pouze ke čtení se při obnově nikdy nemění.', // DeepL
-  HB_BACKUP: 'Zálohovat Nastavení Vytápění', // DeepL
+    'Ukládá aktuální hodnoty vašeho kotle, termostatu a dalších zařízení EMS, abyste je mohli později obnovit, například po výměně zařízení. Entity a Příkazy určené pouze ke čtení se při obnově nikdy nemění.',
+  HB_BACKUP: 'Zálohovat Nastavení Vytápění',
   HB_RESTORE: 'Obnovit nastavení vytápění',
   DATA_EXPORT: 'Export dat',
-  DATA_EXPORT_TEXT: 'Pro účely podpory a analýzy. Tyto soubory nelze nahrát zpět.', // DeepL
+  DATA_EXPORT_TEXT: 'Pro účely podpory a analýzy. Tyto soubory nelze nahrát zpět.',
   NUM_VALUES: '{num} {{hodnot|hodnota|hodnoty|hodnoty|hodnot|hodnoty}}',
-  HB_NOTHING: 'není co zálohovat', // DeepL
+  HB_NOTHING: 'není co zálohovat',
   FILE_NAME: 'Název souboru',
-  HB_NOTE: 'Poznámka (volitelná, zobrazí se znovu při obnovení)', // DeepL
+  HB_NOTE: 'Poznámka (volitelná, zobrazí se znovu při obnovení)',
   HB_INCOMPLETE:
-    'Hodnoty, které ještě nebyly načteny ze sběrnice, nejsou zobrazeny. Po restartu počkejte několik minut, než se načte kompletní záloha.', // DeepL
+    'Hodnoty, které ještě nebyly načteny ze sběrnice, nejsou zobrazeny. Po restartu počkejte několik minut, než se načte kompletní záloha.',
   HB_RESTORE_TEXT:
-    'Vyberte si záložní nastavení vytápění. Dokud změny nezkontrolujete a nepotvrdíte, nic se nezapíše.', // DeepL
-  HB_DROP: 'Kliknutím vyberte nebo sem přetáhněte záložní soubor topení (.json)', // DeepL
-  HB_INVALID: 'Nejedná se o zálohu nastavení vytápění', // DeepL
-  HB_OTHER_FILE: 'Vyberte jiný soubor', // DeepL
+    'Vyberte si záložní nastavení vytápění. Dokud změny nezkontrolujete a nepotvrdíte, nic se nezapíše.',
+  HB_DROP: 'Kliknutím vyberte nebo sem přetáhněte záložní soubor topení (.json)',
+  HB_INVALID: 'Nejedná se o zálohu nastavení vytápění',
+  HB_OTHER_FILE: 'Vyberte jiný soubor',
   HB_SAME_DEVICE: 'stejné zařízení',
-  HB_NOT_CONNECTED: 'není připojeno', // DeepL
+  HB_NOT_CONNECTED: 'není připojeno',
   HB_OTHER_DEVICE:
-    'jiné zařízení (ID produktu {backup} v záloze, {now} připojeno), přeskočeno', // DeepL
+    'jiné zařízení (ID produktu {backup} v záloze, {now} připojeno), přeskočeno',
   HB_UNIT_MISMATCH:
-    'Tato záloha obsahuje teploty v jednotkách {unit}. Před obnovením zálohy změňte jednotku teploty v nastavení aplikace.', // DeepL
-  HB_CHANGED: 'Změněno', // DeepL
+    'Tato záloha obsahuje teploty v jednotkách {unit}. Před obnovením zálohy změňte jednotku teploty v nastavení aplikace.',
+  HB_CHANGED: 'Změněno',
   ALL: 'Vše',
   HB_NOW: 'Nyní',
   HB_BACKUP_VALUE: 'Záloha',
-  HB_NOT_AVAILABLE: 'není k dispozici', // DeepL
+  HB_NOT_AVAILABLE: 'není k dispozici',
   HB_AMBIGUOUS: 'více zařízení',
-  HB_SENDING: 'odesílání', // DeepL
-  HB_WRITTEN: 'napsáno', // DeepL
+  HB_SENDING: 'odesílání',
+  HB_WRITTEN: 'napsáno',
   HB_RESTORE_NUM: 'Obnovit {num} {{hodnot|hodnotu|hodnoty|hodnoty|hodnot|hodnoty}}',
   RESTORE: 'Obnovit',
   HB_CONFIRM:
     'Zapsat {num} {{hodnot|hodnotu|hodnoty|hodnoty|hodnot|hodnoty}} ze souboru {file} do zařízení EMS?',
   HB_CONFIRM_TEXT:
-    'Hodnoty se odesílají po jedné. Pokud zařízení jednu z nich odmítne, ostatní se i tak odešlou.', // DeepL
+    'Hodnoty se odesílají po jedné. Pokud zařízení jednu z nich odmítne, ostatní se i tak odešlou.',
   HB_DONE:
     '{num} {{hodnot zapsáno|hodnota zapsána|hodnoty zapsány|hodnoty zapsány|hodnot zapsáno|hodnoty zapsáno}}',
   HB_DONE_FAILED:
-    'Došlo k chybě {num}. Zařízení často odmítají hodnoty na úrovni instalátora; podrobnosti najdete v systémovém protokolu.', // DeepL
-  HB_NO_CHANGES: 'Nic se neliší od záložní verze', // DeepL
-  HB_DIFFERENT_DEVICE: 'různá zařízení', // DeepL
+    'Došlo k chybě {num}. Zařízení často odmítají hodnoty na úrovni instalátora; podrobnosti najdete v systémovém protokolu.',
+  HB_NO_CHANGES: 'Nic se neliší od záložní verze',
+  HB_DIFFERENT_DEVICE: 'různá zařízení',
   SELECT_ALL: 'Vybrat vše',
   DASHBOARD_EMPTY: 'Zatím není co zobrazit',
   NO_DEVICES: 'Zatím nebyla nalezena žádná zařízení EMS',
   ADD_COMMAND: 'Přidat příkaz',
   EDIT_COMMAND: 'Upravit příkaz',
   RUN_COMMAND: 'Spustit příkaz',
-  ADD_SCHEDULE: 'Přidat časový plán', // DeepL
-  EDIT_SCHEDULE: 'Upravit plán', // DeepL
+  ADD_SCHEDULE: 'Přidat časový plán',
+  EDIT_SCHEDULE: 'Upravit plán',
   ADD_ENTITY: 'Přidat entitu',
   EDIT_ENTITY: 'Upravit Entitu',
   ADD_ANALOG_SENSOR: 'Přidat analogový senzor',
   EDIT_ANALOG_SENSOR: 'Upravit analogový senzor',
-  REMOVE_ANALOG_SENSOR: 'Odstranit Analogový Senzor', // DeepL
-  REMOVE_SENSOR_TEXT: 'Senzor „{name}“ je okamžitě odstraněn.', // DeepL
+  REMOVE_ANALOG_SENSOR: 'Odstranit Analogový Senzor',
+  REMOVE_SENSOR_TEXT: 'Senzor „{name}“ je okamžitě odstraněn.',
   EDIT_TEMP_SENSOR: 'Upravit Teplotní Senzor',
-  INSTALL_FIRMWARE: 'Nainstalovat Firmware ({channel})', // DeepL
+  INSTALL_FIRMWARE: 'Nainstalovat Firmware ({channel})',
   PARTITION: 'Oddíl',
-  PULSE: 'Pulse', // DeepL
+  PULSE: 'Pulse',
   SYS_HOME: 'Domů', 
   SYS_HOME_HELP:
     'Rychlý přehled - klepnutím na tužku změníte pořadí karet nebo je skryjete, na počítači můžete přetáhnout název. Vše ostatní je v nabídce.', 
@@ -1034,7 +1029,7 @@ const cs: Translation = {
   SYS_DAY_SU: 'ne', 
   SYS_OVERRIDE_UNTIL: 'Nastaveno na {temp}° do {time}', 
   SYS_OVERRIDE_NEXT: 'Nastaveno na {temp}° do dalšího spínacího bodu', 
-  SYS_OVERRIDE_STOP: 'Stop', 
+  SYS_OVERRIDE_STOP: 'Zastavit',
   SYS_SEC_MODE: 'Provoz', 
   SYS_SEC_TEMPS: 'Teploty', 
   SYS_SEC_STATUS: 'Stav', 
