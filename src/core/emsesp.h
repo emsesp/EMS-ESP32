@@ -215,6 +215,7 @@ class EMSESP {
     static void    device_active(const uint8_t device_id, const bool active);
     static bool    cmd_is_readonly(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id);
     static int16_t cmd_value_type(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id);
+    static bool    cmd_enum_is(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id, const char * value);
     static bool
     cmd_value_in_range(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id, const char * value, int16_t & min, uint32_t & max);
     static uint8_t device_id_from_cmd(const uint8_t device_type, const char * cmd, const int8_t id);
@@ -402,20 +403,20 @@ class EMSESP {
 
     static uint8_t free_unique_id();
 
-    static uint16_t watch_id_;
-    static uint8_t  watch_;
-    static uint16_t read_id_;
+    static uint16_t             watch_id_;
+    static uint8_t              watch_;
+    static uint16_t             read_id_;
     static std::atomic<uint8_t> read_next_; // parts requested by the UART task that the main loop hasn't processed yet
-    static uint16_t publish_id_;
-    static uint16_t response_id_;
-    static bool     tap_water_active_;
-    static uint8_t  publish_all_idx_;
-    static bool     trace_raw_;
-    static uint16_t wait_validate_;
-    static bool     wait_km_;
-    static uint32_t last_fetch_;
-    static uint32_t last_device_status_;
-    static bool     device_status_force_;
+    static uint16_t             publish_id_;
+    static uint16_t             response_id_;
+    static bool                 tap_water_active_;
+    static uint8_t              publish_all_idx_;
+    static bool                 trace_raw_;
+    static uint16_t             wait_validate_;
+    static bool                 wait_km_;
+    static uint32_t             last_fetch_;
+    static uint32_t             last_device_status_;
+    static bool                 device_status_force_;
 
     // entity/telegram registration tracking, used to trigger a one-time vector compaction
     static constexpr uint32_t ENTITY_COMPACT_DELAY = 60000; // ms of stability before compacting
