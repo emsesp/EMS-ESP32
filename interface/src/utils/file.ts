@@ -32,3 +32,18 @@ export const saveFile = (
   });
   saveBlob(blob, `emsesp_${filename}${extension}`);
 };
+
+// navigator.clipboard only exists on https/localhost; the device is served over plain http,
+// so fall back to execCommand. The textarea goes inside the open modal <dialog>, as the rest of the page is inert.
+export const copyText = (text: string): Promise<void> => {
+  if (navigator.clipboard) return navigator.clipboard.writeText(text);
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  (document.querySelector('dialog[open]') ?? document.body).appendChild(area);
+  area.select();
+  const ok = document.execCommand('copy');
+  area.remove();
+  return ok ? Promise.resolve() : Promise.reject(new Error('copy failed'));
+};

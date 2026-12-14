@@ -14,7 +14,7 @@ import {
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 import { NetworkConnectionStatus, type SystemStatus } from 'types';
-import { saveFile } from 'utils';
+import { copyText, saveFile } from 'utils';
 
 import { API, callAction, readActivity, readCoreData } from '../../api/app';
 import './Help.css';
@@ -134,8 +134,7 @@ const Help = () => {
     });
 
   const copySummary = (text: string) => {
-    navigator.clipboard
-      .writeText(text)
+    copyText(text)
       .then(() => toast.success(LL.COPIED()))
       .catch(() => toast.error(LL.COPY_FAILED()));
   };
