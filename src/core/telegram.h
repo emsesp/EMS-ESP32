@@ -493,12 +493,6 @@ class TxService : public EMSbus {
     static constexpr uint8_t  MAXIMUM_TX_RETRIES = 3;
     static constexpr uint32_t POST_SEND_DELAY    = 2000;
 
-    // uptime wraps at 2^32 ms, so compare deadlines with a signed difference; 0 means no delay
-    static uint32_t delay_deadline(uint32_t delay_ms) {
-        const uint32_t deadline = uuid::get_uptime() + delay_ms;
-        return deadline ? deadline : 1;
-    }
-
     // drop a queued Tx telegram sent from another id if the master hasn't polled that id after this many polls (~3-10 seconds)
     static constexpr uint32_t MAX_POLLS_WITHOUT_MASTER = 500;
 
@@ -514,7 +508,7 @@ class TxService : public EMSbus {
     std::shared_ptr<Telegram> telegram_last_;
     uint16_t                  telegram_last_post_send_query_; // which type ID to query after a successful send, to read back the values just written
     uint8_t                   retry_count_  = 0;              // count for # Tx retries
-    uint32_t                  delayed_send_ = 0;              // manage delay for post send query
+    uint64_t                  delayed_send_ = 0;              // manage delay for post send query
 
     uint8_t tx_telegram_id_ = 0; // queue counter
 
