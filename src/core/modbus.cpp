@@ -158,19 +158,6 @@ int8_t Modbus::tag_to_type(int8_t tag) {
     }
 }
 
-/* DEBUG
-template <typename TInputIter>
-std::string make_hex_string(TInputIter first, TInputIter last) {
-    std::ostringstream ss;
-    ss << std::hex << std::setfill('0');
-
-    while (first != last)
-        ss << std::setw(2) << static_cast<int>(*first++);
-
-    return ss.str();
-}
-*/
-
 /**
  *
  * @param request
@@ -178,7 +165,7 @@ std::string make_hex_string(TInputIter first, TInputIter last) {
  */
 ModbusMessage Modbus::handleSystemRead(const ModbusMessage & request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    ModbusMessage response;
+    ModbusMessage                 response;
 
     uint16_t start_address = 0;
     uint16_t num_words     = 0;
@@ -223,7 +210,7 @@ ModbusMessage Modbus::handleSystemRead(const ModbusMessage & request) {
 
 ModbusMessage Modbus::handleRead(const ModbusMessage & request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    ModbusMessage response;
+    ModbusMessage                 response;
 
     uint8_t  device_type   = request.getServerID(); // the server ID is the same as the device type
     uint16_t start_address = 0;
@@ -301,7 +288,7 @@ ModbusMessage Modbus::handleRead(const ModbusMessage & request) {
 
 ModbusMessage Modbus::handleWrite(const ModbusMessage & request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    ModbusMessage response;
+    ModbusMessage                 response;
 
     uint8_t              device_type   = request.getServerID(); // the server ID is the same as the device type
     uint8_t              function_code = request.getFunctionCode();
@@ -397,11 +384,11 @@ ModbusMessage Modbus::handleWrite(const ModbusMessage & request) {
                + modbusInfo->short_name;
     }
 
-    LOG_DEBUG("path: %s\n", path.c_str());
+    LOG_DEBUG("path: %s", path.c_str());
 
     std::string inputStr;
     serializeJson(input, inputStr);
-    LOG_DEBUG("input: %s\n", inputStr.c_str());
+    LOG_DEBUG("input: %s", inputStr.c_str());
 
     JsonDocument          output_doc;
     JsonObject            output = output_doc.to<JsonObject>();
