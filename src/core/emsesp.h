@@ -414,6 +414,7 @@ class EMSESP {
     static bool                 trace_raw_;
     static uint16_t             wait_validate_;
     static bool                 wait_km_;
+    static bool                 own_ack_glued_; // only used in the UART task
     static uint32_t             last_fetch_;
     static uint32_t             last_device_status_;
     static bool                 device_status_force_;

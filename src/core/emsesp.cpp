@@ -51,6 +51,7 @@ uint8_t              EMSESP::publish_all_idx_  = 0;
 bool                 EMSESP::trace_raw_        = false;
 uint16_t             EMSESP::wait_validate_    = 0;
 bool                 EMSESP::wait_km_          = false;
+bool                 EMSESP::own_ack_glued_    = false;
 uint32_t             EMSESP::last_fetch_       = 0;
 
 uint32_t EMSESP::last_device_status_  = 0;
@@ -1900,6 +1901,8 @@ bool EMSESP::split_own_echo(uint8_t * data, const uint8_t length) {
     if (rest > 1 || data[echo_len] != 0xFF) {
         incoming_telegram(data + echo_len, rest);
     }
+    // "49 89": the master missed the <BRK> of our poll reply, so the bus takes it as the start of a telegram to 0x09
+    own_ack_glued_ = echo_len == 1 && rest == 1 && data[1] != 0xFF;
     return true;
 }
 
@@ -1911,6 +1914,16 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
     static uint32_t rx_time_ = 0;
 #endif
     if (split_own_echo(data, length)) {
+        return;
+    }
+
+    // after "49 89" the controller rejects our "telegram" with 04. Close the bus as after a rejected write,
+    // else it waits about 1.2 seconds and the broadcasts due then are skipped, e.g. the 0x19 the thermostat needs (#3549)
+    const bool close_bus = own_ack_glued_ && length == 1 && (data[0] == TxService::TX_WRITE_FAIL || data[0] == TxService::TX_WRITE_SUCCESS);
+    own_ack_glued_       = false;
+    if (close_bus) {
+        LOG_TRACE("Closing the bus after our poll reply was taken as a telegram, reply 0x%02X", data[0]);
+        txservice_.send_poll();
         return;
     }
 
