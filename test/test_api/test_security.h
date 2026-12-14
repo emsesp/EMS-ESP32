@@ -577,6 +577,10 @@ void security_test_private_nvs_keys() {
     TEST_ASSERT_FALSE(SettingsSecrets::is_private_nvs_key("boiler_x"));
     TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key(EMSESP_NVS_JWT_KEY));
     TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key(EMSESP_NVS_TOKENS_RESET));
+    TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key("app1"));
+    TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key("d_app0"));
+    TEST_ASSERT_FALSE(SettingsSecrets::is_private_nvs_key("d_"));
+    TEST_ASSERT_FALSE(SettingsSecrets::is_private_nvs_key("nrgheat"));
 }
 
 static String hex(const uint8_t * data, size_t len) {
@@ -968,6 +972,10 @@ void security_test_write_limiter_repeat() {
 
     TEST_ASSERT_TRUE(limiter.check("boiler/selflowtemp", "45.000", now, ms, log) == WriteLimiter::Verdict::SEND);
     limiter.sent("boiler/selflowtemp", "45.000", now);
+    TEST_ASSERT_TRUE(limiter.repeat("boiler/selflowtemp", "45.000", now + 12000));
+    TEST_ASSERT_FALSE(limiter.repeat("boiler/selflowtemp", "46.000", now + 12000));
+    TEST_ASSERT_TRUE(limiter.check("boiler/selflowtemp", "45.000", now + 12000, ms, log, false) == WriteLimiter::Verdict::SEND);
+    TEST_ASSERT_EQUAL_UINT32(0, limiter.skipped());
     TEST_ASSERT_TRUE(limiter.check("boiler/selflowtemp", "45.000", now + 12000, ms, log) == WriteLimiter::Verdict::SKIP);
     TEST_ASSERT_EQUAL_UINT32(12000, ms);
     TEST_ASSERT_EQUAL_UINT32(1, limiter.skipped());
@@ -1041,7 +1049,8 @@ void security_test_write_limiter_global() {
     TEST_ASSERT_TRUE(limiter.check(nullptr, "0B 08 1A 00 3C", now + WriteLimiter::WINDOW_MS, ms, log) == WriteLimiter::Verdict::SEND);
 }
 
-// through Command::call: "61" and "61.0" are the same write, an out of range value isn't counted, a refused write gets its own code
+// through Command::call: "45" and "45.0" are the same write, an out of range value isn't counted, a refused write gets its own code.
+// A repeat is only skipped while the device still has the value, here the native boiler never takes a write
 void security_test_write_limiter_command() {
     auto &       limiter = WriteLimiter::instance();
     JsonDocument doc_in;
@@ -1052,23 +1061,64 @@ void security_test_write_limiter_command() {
     limiter.configure(true, 2, true);
     const uint32_t skipped = limiter.skipped();
 
-    input["value"] = "61";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp/value", true, input, output));
+    const std::string current = output["api_data"] | "";
+    TEST_ASSERT_FALSE(current.empty());
+    TEST_ASSERT_NOT_EQUAL(62, atoi(current.c_str()));
+
+    input["value"] = current;
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp", true, input, output));
-    input["value"] = "61.0";
+    input["value"] = current + ".0";
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp", true, input, output));
     TEST_ASSERT_EQUAL_UINT32(skipped + 1, limiter.skipped());
     input["value"] = "95";
     TEST_ASSERT_EQUAL(CommandRet::INVALID, Command::process("/api/boiler/selflowtemp", true, input, output));
     input["value"] = "62";
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp", true, input, output));
-    input["value"] = "63";
+    // the boiler still has the old value, so the repeat is sent and meets the limit
     TEST_ASSERT_EQUAL(CommandRet::TOO_MANY_WRITES, Command::process("/api/boiler/selflowtemp", true, input, output));
+    TEST_ASSERT_EQUAL_UINT32(skipped + 1, limiter.skipped());
     TEST_ASSERT_NOT_NULL(strstr(output["message"] | "", "too many writes to boiler/selflowtemp, try again in"));
 
     // reads aren't limited
     input.clear();
     output.clear();
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp", true, input, output));
+
+    limiter.configure(EMSESP_DEFAULT_WRITE_PROTECTION, EMSESP_DEFAULT_WRITE_LIMIT, EMSESP_DEFAULT_WRITE_LIMIT_REFUSE);
+    limiter.reset();
+}
+
+// an enum repeat is skipped while the device has that option, whatever case it's written in
+void security_test_write_limiter_enum() {
+    auto &       limiter = WriteLimiter::instance();
+    JsonDocument doc_in;
+    JsonDocument doc_out;
+    JsonObject   input  = doc_in.to<JsonObject>();
+    JsonObject   output = doc_out.to<JsonObject>();
+    limiter.reset();
+    limiter.configure(true, 0, false);
+    const uint32_t skipped = limiter.skipped();
+
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort/value", true, input, output));
+    TEST_ASSERT_EQUAL_STRING("hot", output["api_data"] | "");
+
+    input["value"] = "hot";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    input["value"] = "HOT";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL_UINT32(skipped + 1, limiter.skipped());
+    // by its number, "hot" is option 0
+    input["value"] = "0";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL_UINT32(skipped + 2, limiter.skipped());
+
+    // the native boiler never takes the write, so it still has "hot" and the repeat is sent
+    input["value"] = "eco";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL_UINT32(skipped + 2, limiter.skipped());
 
     limiter.configure(EMSESP_DEFAULT_WRITE_PROTECTION, EMSESP_DEFAULT_WRITE_LIMIT, EMSESP_DEFAULT_WRITE_LIMIT_REFUSE);
     limiter.reset();
@@ -1173,6 +1223,7 @@ void run_security_tests() {
     RUN_TEST(security_test_write_limiter_limit);
     RUN_TEST(security_test_write_limiter_global);
     RUN_TEST(security_test_write_limiter_command);
+    RUN_TEST(security_test_write_limiter_enum);
     RUN_TEST(security_test_readonly_raw);
     RUN_TEST(security_test_caller_source);
     RUN_TEST(security_test_mqtt_tls);
