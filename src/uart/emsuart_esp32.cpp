@@ -235,6 +235,8 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
         } while ((rx1 == rx0) && (--timeoutcnt));
     }
 
+    // a late echo can end the wait above early, so make sure the CRC is fully out before the <BRK> (#3549)
+    uart_wait_tx_done(EMSUART_NUM, pdMS_TO_TICKS(50));
     delayMicroseconds(EMSUART_TX_BRK_GAP);
     send_break(EMSUART_TX_BRK_EMS);
     return EMS_TX_STATUS_OK;
