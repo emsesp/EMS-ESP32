@@ -109,6 +109,15 @@ class System {
     static bool    command_info(const char * value, const int8_t id, JsonObject output);
     static bool    command_response(const char * value, const int8_t id, JsonObject output);
     static uint8_t command_service(const char * cmd, const char * value, const bool is_admin); // returns a CommandRet
+    // the settings command_service() changes, listed with the system commands
+    static constexpr const char * SERVICE_COMMANDS[] = {"settings/showertimer",
+                                                        "settings/showeralert",
+                                                        "settings/hideled",
+                                                        "settings/analogenabled",
+                                                        "mqtt/enabled",
+                                                        "ap/enabled",
+                                                        "ntp/enabled",
+                                                        "syslog/enabled"};
 #ifndef NO_EMSESP_FEATURE_MAIL
     static bool command_sendmail(const char * value, const int8_t id);
     static bool send_alert_mail(const char * body);
@@ -201,7 +210,7 @@ class System {
     static bool valid_bus_id(const uint8_t id) {
         return (id >= 0x0A && id <= 0x0F && id != 0x0C) || (id >= 0x49 && id <= 0x4D);
     }
-    static void         restore_gpios(const GpioSnapshot & snapshot);
+    static void restore_gpios(const GpioSnapshot & snapshot);
 
     static bool readCommand(const char * data);
 
@@ -472,7 +481,7 @@ class System {
 
     // firmware upload from URL
     static constexpr uint32_t FIRMWARE_UPLOAD_RESPONSE_TIMEOUT = 8000;  // max wait for the first byte of the response headers/body (in ms) - 8 seconds
-    static constexpr uint32_t FIRMWARE_UPLOAD_READ_TIMEOUT_S   = 15;    // socket and Stream::readBytes timeout used by Update (in seconds)
+    static constexpr uint32_t FIRMWARE_UPLOAD_READ_TIMEOUT_S   = 10;    // TCP connect and TLS read timeout (in seconds)
     static constexpr uint32_t FIRMWARE_UPLOAD_STALL_TIMEOUT    = 30000; // abort if no data arrives for a chunk (in ms) - 30 seconds
     static constexpr size_t   FIRMWARE_UPLOAD_CHUNK_SIZE       = 1024;  // read buffer, on the stack
 
