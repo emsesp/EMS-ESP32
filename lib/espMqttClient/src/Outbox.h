@@ -14,6 +14,9 @@ the LICENSE file.
   #include "Config.h"
 #else
   #include <new>  // new (std::nothrow)
+  #ifndef EMSESP_STANDALONE
+    #include <esp32-hal-psram.h>  // ps_malloc
+  #endif
 #endif
 #include <utility>  // std::forward
 
@@ -62,6 +65,20 @@ class Outbox {
 
     T data;
     Node* next;
+
+    #if !EMC_USE_MEMPOOL && !defined(EMSESP_STANDALONE)
+    // EMS-ESP: nodes in PSRAM like the payloads (Packet.cpp), else internal RAM. Up to 300 queue during HA discovery
+    static void* operator new(size_t size, const std::nothrow_t&) noexcept {
+      void* p = ps_malloc(size);
+      return p ? p : malloc(size);
+    }
+    static void operator delete(void* p) noexcept {
+      free(p);
+    }
+    static void operator delete(void* p, const std::nothrow_t&) noexcept {
+      free(p);
+    }
+    #endif
   };
 
   class Iterator {
