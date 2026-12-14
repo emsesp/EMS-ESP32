@@ -196,35 +196,19 @@ bool WebCommandService::computesOwnValue(const std::string & cmd) {
 }
 
 // true if a value expression contains an embedded {"url":...} JSON snippet, which compute()
-// will resolve with a blocking HTTP request. Mirrors the scan compute() does in shuntingYard.cpp
+// will resolve with a blocking HTTP request
 bool WebCommandService::valueContainsUrl(const std::string & value) {
-    auto f = value.find_first_of('{');
-    while (f != std::string::npos) {
-        // find the matching closing brace, like compute() does
-        auto e = f + 1;
-        for (uint8_t i = 1; i > 0; e++) {
-            if (e >= value.length()) {
-                return false; // unbalanced braces, compute() will give up too
-            } else if (value[e] == '}') {
-                i--;
-            } else if (value[e] == '{') {
-                i++;
+    std::string text  = value;
+    bool        found = false;
+    each_json_block(text, [&found](JsonObject block, size_t, std::optional<std::string> &) {
+        for (JsonPair p : block) {
+            if (Helpers::toLower(p.key().c_str()) == "url") {
+                found = true;
             }
         }
-
-        JsonDocument doc;
-        if (deserializeJson(doc, value.substr(f, e - f)) == DeserializationError::Ok) {
-            for (JsonPairConst p : doc.as<JsonObjectConst>()) {
-                if (Helpers::toLower(p.key().c_str()) == "url") {
-                    return true;
-                }
-            }
-        }
-
-        f = value.find_first_of('{', e);
-    }
-
-    return false;
+        return !found;
+    });
+    return found;
 }
 
 // smart dispatch: commands that will do a blocking HTTP/TLS request - either a URL command or an
@@ -544,7 +528,7 @@ bool WebCommandService::get_value_info(JsonObject output, const char * cmd) {
 }
 
 std::string WebCommandService::get_metrics_prometheus() {
-    Lock lock(*this);
+    Lock        lock(*this);
     std::string result;
     result.reserve(commandItems_->size() * 100);
     for (const CommandItem & ci : *commandItems_) {
