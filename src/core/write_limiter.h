@@ -19,6 +19,7 @@
 #ifndef EMSESP_WRITE_LIMITER_H
 #define EMSESP_WRITE_LIMITER_H
 
+#include "fnv1a.h"
 #include "spin_lock.h"
 
 #include <array>
@@ -50,12 +51,24 @@ class WriteLimiter {
         refuse_      = refuse;
     }
 
+    // true if check() would skip this write as a repeat
+    bool repeat(const char * entity, const char * value, uint32_t now) {
+        if (!entity) {
+            return false;
+        }
+        const uint32_t            k = fnv1a(entity);
+        const uint32_t            v = fnv1a(value);
+        std::lock_guard<SpinLock> lock(lock_);
+        return is_repeat(find(k), v, now);
+    }
+
     // entity nullptr is a raw telegram, which only counts towards the global limit.
     // ms is how long ago the value was sent for SKIP, and the wait for REFUSE.
-    // log is set for the first OVER_LIMIT or REFUSE of an entity in a window
-    Verdict check(const char * entity, const char * value, uint32_t now, uint32_t & ms, bool & log) {
-        const uint32_t            k = entity ? key(entity) : 0;
-        const uint32_t            v = entity ? key(value) : 0;
+    // log is set for the first OVER_LIMIT or REFUSE of an entity in a window.
+    // skip false sends a repeat anyway, for a device whose value has changed since
+    Verdict check(const char * entity, const char * value, uint32_t now, uint32_t & ms, bool & log, bool skip = true) {
+        const uint32_t            k = entity ? fnv1a(entity) : 0;
+        const uint32_t            v = entity ? fnv1a(value) : 0;
         std::lock_guard<SpinLock> lock(lock_);
         ms  = 0;
         log = false;
@@ -63,7 +76,7 @@ class WriteLimiter {
         Entry * entry = nullptr;
         if (entity) {
             entry = find(k);
-            if (entry && skip_repeat_ && entry->sent_value && entry->value == v && now - entry->sent < REPEAT_MS) {
+            if (skip && is_repeat(entry, v, now)) {
                 skipped_++;
                 ms = now - entry->sent;
                 return Verdict::SKIP;
@@ -121,8 +134,8 @@ class WriteLimiter {
 
     // after the command took the value
     void sent(const char * entity, const char * value, uint32_t now) {
-        const uint32_t            k = entity ? key(entity) : 0;
-        const uint32_t            v = entity ? key(value) : 0;
+        const uint32_t            k = entity ? fnv1a(entity) : 0;
+        const uint32_t            v = entity ? fnv1a(value) : 0;
         std::lock_guard<SpinLock> lock(lock_);
         if (global_count_ < UINT16_MAX) {
             global_count_++;
@@ -182,12 +195,8 @@ class WriteLimiter {
     uint32_t                        limited_       = 0;
     SpinLock                        lock_;
 
-    static uint32_t key(const char * s) {
-        uint32_t hash = 2166136261u; // FNV-1a
-        for (; *s; s++) {
-            hash = (hash ^ static_cast<uint8_t>(*s)) * 16777619u;
-        }
-        return hash;
+    bool is_repeat(const Entry * entry, uint32_t v, uint32_t now) const {
+        return entry && skip_repeat_ && entry->sent_value && entry->value == v && now - entry->sent < REPEAT_MS;
     }
 
     Entry * find(uint32_t k) {
