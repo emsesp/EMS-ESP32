@@ -200,9 +200,10 @@ void WebAPIService::parse(AsyncWebServerRequest * request, JsonObject input) {
     // 404 (not found)
     // 401 (unauthorized)
     // 400 (invalid)
-    int ret_codes[9] = {400, 200, 404, 400, 401, 400, 404, SecurityManager::PASSWORD_REQUIRED, 429};
+    static const int ret_codes[] = {400, 200, 404, 400, 401, 400, 404, SecurityManager::PASSWORD_REQUIRED, 429};
+    const int        http_code   = return_code < std::size(ret_codes) ? ret_codes[return_code] : 400;
 
-    response->setCode(return_code < 9 ? ret_codes[return_code] : 400);
+    response->setCode(http_code);
     response->setLength();
     response->setContentType("application/json; charset=utf-8");
     request->send(response);
@@ -218,8 +219,8 @@ void WebAPIService::parse(AsyncWebServerRequest * request, JsonObject input) {
                   COLOR_WHITE,
                   COLOR_BRIGHT_CYAN,
                   request->url().c_str(),
-                  ret_codes[return_code] == 200 ? COLOR_BRIGHT_GREEN : COLOR_BRIGHT_RED,
-                  ret_codes[return_code],
+                  http_code == 200 ? COLOR_BRIGHT_GREEN : COLOR_BRIGHT_RED,
+                  http_code,
                   COLOR_YELLOW,
                   output_str.c_str(),
                   COLOR_RESET);
