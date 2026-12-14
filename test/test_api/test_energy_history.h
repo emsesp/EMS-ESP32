@@ -134,7 +134,7 @@ void energy_history_widen_test() {
     for (JsonObject pt : points) {
         if (pt["d"].as<uint32_t>() == 20261201 && !pt["t"].is<const char *>()) {
             found = true;
-            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::GAS_HEAT].as<double>() == 0);
+            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::GAS_HEAT].isNull()); // not recorded the day before
         }
     }
     TEST_ASSERT_TRUE(found);
@@ -178,8 +178,9 @@ void energy_history_widen_starts_test() {
         const uint32_t d = pt["d"];
         if (d == 20261210) {
             seen++;
-            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_STARTS].as<double>() == 0);
-            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_MIN].as<double>() == 0);
+            // first day with the new slots: no data yet, not 0 starts
+            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_STARTS].isNull());
+            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_MIN].isNull());
         } else if (d == 20261211) {
             seen++;
             TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_STARTS].as<double>() == 12);

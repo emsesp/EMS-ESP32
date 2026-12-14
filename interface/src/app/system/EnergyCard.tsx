@@ -4,6 +4,7 @@ import {
   type EnergyHistory,
   type EnergyHistoryPeriod,
   type EnergyHistoryPoint,
+  HISTORY_MONTHS,
   readEnergyHistory,
   toggleEnergyDay
 } from 'api/app';
@@ -173,7 +174,8 @@ const shortYmd = (
   ymd: number,
   period: HistPeriod,
   locale: string,
-  first: boolean
+  first: boolean,
+  withYear = true
 ): string => {
   const y = Math.floor(ymd / 10000);
   const m = Math.floor((ymd % 10000) / 100);
@@ -183,10 +185,15 @@ const shortYmd = (
     const mon = new Date(y, m - 1, 1)
       .toLocaleDateString(locale, { month: 'short' })
       .replace(/\.$/, '');
-    return first || m === 1 ? `${mon} ${String(y % 100).padStart(2, '0')}` : mon;
+    return withYear && (first || m === 1)
+      ? `${mon} ${String(y % 100).padStart(2, '0')}`
+      : mon;
   }
   return String(y);
 };
+
+/** More bars than this (the day view has 14) get the dense, smaller labels. */
+export const MAX_ROOMY_COLS = 14;
 
 /** More bars than this get the short axis labels. */
 const MAX_LONG_LABELS = 6;
@@ -221,6 +228,8 @@ interface HistBar {
   label: string;
   /** label for a crowded chart */
   short: string;
+  /** label for a dense chart: the month without its year (that is in the tooltip) */
+  tiny?: string;
   /** the running day (Today) or month */
   running?: boolean;
   compr: number;
@@ -418,6 +427,9 @@ const pointToBar = (
     key: pt.t === 'today' ? 'today' : String(pt.d ?? pt.i ?? idx),
     label: gap ? `${base}+` : base,
     short: gap ? `${shortBase}+` : shortBase,
+    ...(period === 'month' && typeof pt.d === 'number'
+      ? { tiny: shortYmd(pt.d, period, locale, false, false) + (gap ? '+' : '') }
+      : {}),
     running: !!pt.t,
     compr,
     boost,
@@ -603,6 +615,9 @@ const HistoryChart = ({
   const colW = `${(barW / (width - x0)) * 100}%`;
   const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
   const compact = bars.length > MAX_LONG_LABELS;
+  // the month view: smaller labels that may reach into the gap next to them
+  const dense = bars.length > MAX_ROOMY_COLS;
+  const denseCls = dense ? ' dense' : '';
   const thinCops = n > MAX_COP_LABELS;
 
   return (
@@ -675,7 +690,7 @@ const HistoryChart = ({
           );
         })}
       </svg>
-      <div className="sys-energy-hist-axis" style={rowPad}>
+      <div className={`sys-energy-hist-axis${denseCls}`} style={rowPad}>
         {bars.map((b) => (
           <span
             key={b.key}
@@ -687,12 +702,12 @@ const HistoryChart = ({
                 : (b.title ?? (compact ? b.label : undefined))
             }
           >
-            {compact ? b.short : b.label}
+            {compact ? (dense && b.tiny ? b.tiny : b.short) : b.label}
           </span>
         ))}
       </div>
       {showCops && (
-        <div className="sys-energy-hist-cops" style={rowPad}>
+        <div className={`sys-energy-hist-cops${denseCls}`} style={rowPad}>
           {bars.map((b, i) => (
             <span
               key={b.key}
@@ -708,7 +723,7 @@ const HistoryChart = ({
         </div>
       )}
       {showTempRow && (
-        <div className="sys-energy-hist-cops temps" style={rowPad}>
+        <div className={`sys-energy-hist-cops temps${denseCls}`} style={rowPad}>
           {bars.map((b) => (
             <span
               key={b.key}
@@ -766,7 +781,7 @@ export const EnergyCard = ({
     (period: EnergyHistoryPeriod = 'day') => {
       // year view is aggregated from months in the browser
       if (period === 'year') return readEnergyHistory('month', 60);
-      return readEnergyHistory(period, period === 'day' ? 14 : 24);
+      return readEnergyHistory(period, period === 'day' ? 14 : HISTORY_MONTHS);
     },
     {
       immediate: true,

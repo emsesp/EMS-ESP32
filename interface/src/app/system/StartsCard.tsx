@@ -3,6 +3,7 @@ import { type ReactNode, useContext, useMemo, useState } from 'react';
 import {
   type EnergyHistory,
   type EnergyHistoryPoint,
+  HISTORY_MONTHS,
   readEnergyHistory
 } from 'api/app';
 
@@ -12,22 +13,32 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 import { usePersistState } from 'utils';
 
+import { MAX_ROOMY_COLS } from './EnergyCard';
 import { Tile, type TileDrag } from './Tiles';
 import { findItem } from './model';
 import type { SysItem } from './model';
 
-// Starts and average run length per day/month from the energy history, for the
-// burner of a gas boiler and the compressor of a heat pump. Many short runs
-// (short cycling) wear the burner or compressor, so those bars get an amber top and amber minutes.
+// Run time and starts per day/month from the energy history, for the burner of a
+// gas boiler and the compressor of a heat pump. The bar is the run time (full = ran
+// the whole period), so a heat pump that runs through shows up; the row below has the
+// starts. Many short runs (short cycling) wear the burner or compressor, so those bars
+// get an amber top and amber starts.
 
 type Source = 'burner' | 'compressor';
 type Period = 'day' | 'month';
 
-const SOURCES: Record<Source, { starts: string; min: string; heatStarts?: string }> =
-  {
-    burner: { starts: 'burn_starts', min: 'burn_min', heatStarts: 'heat_starts' },
-    compressor: { starts: 'comp_starts', min: 'comp_min' }
-  };
+const SOURCES: Record<
+  Source,
+  { starts: string; min: string; heatStarts?: string; heatMin?: string }
+> = {
+  burner: {
+    starts: 'burn_starts',
+    min: 'burn_min',
+    heatStarts: 'heat_starts',
+    heatMin: 'heat_min'
+  },
+  compressor: { starts: 'comp_starts', min: 'comp_min' }
+};
 
 /** Average run (minutes) below which a bar counts as short cycling. */
 export type ShortLimits = Record<Source, number>;
@@ -60,6 +71,10 @@ export const useShortLimits = (): [ShortLimits, (l: ShortLimits) => void] => {
 const MIN_STARTS_PER_DAY = 3;
 
 const MIN_COLS = 7;
+
+/** Narrowest column (viewBox units) that still fits a start count under the bar;
+ * a narrower chart has the starts in the tooltip and the summary only. */
+const MIN_NUM_W = 12;
 
 const COLORS = {
   heat: '#ff8a65',
@@ -96,34 +111,55 @@ interface Bar {
   /** tooltip: Today, or the label */
   title: string;
   running: boolean;
-  starts: number;
-  heatStarts: number;
-  /** average run in minutes, when run time is known */
+  /** null: not recorded (e.g. before the firmware had the counter), not 0 */
+  starts: number | null;
+  /** run minutes, null when not recorded */
+  min: number | null;
+  /** bar height, 0..1: share of the period's minutes with run time, or of the most starts */
+  frac: number;
+  /** heating share of the bar (burner), 0..1; the rest is hot water */
+  heat: number;
+  /** average run in minutes, when run time and starts are known */
   avg?: number | undefined;
   short: boolean;
   dim: boolean;
+  noData: boolean;
 }
 
-const at = (v: readonly (number | null)[], idx: number): number =>
-  idx >= 0 && typeof v[idx] === 'number' && Number.isFinite(v[idx]) ? v[idx] : 0;
+const val = (v: readonly (number | null)[], idx: number): number | null => {
+  const x = idx >= 0 ? v[idx] : null;
+  return typeof x === 'number' && Number.isFinite(x) ? x : null;
+};
+
+const ymdDate = (ymd: number | undefined): Date | undefined => {
+  if (!ymd) return undefined;
+  const y = Math.floor(ymd / 10000);
+  const m = Math.floor((ymd % 10000) / 100);
+  if (y < 2000 || m < 1 || m > 12) return undefined;
+  return new Date(y, m - 1, ymd % 100, 12);
+};
 
 /** Day of the month or short month name; Today keeps its date so it fits a narrow column. */
 const fmtLabel = (pt: EnergyHistoryPoint, period: Period, locale: string) => {
-  const d = pt.d ?? 0;
-  const y = Math.floor(d / 10000);
-  const m = Math.floor((d % 10000) / 100);
-  if (y < 2000 || m < 1 || m > 12) return String(pt.i ?? '');
-  if (period === 'day') return String(d % 100);
-  return new Date(y, m - 1, 1)
+  const date = ymdDate(pt.d);
+  if (!date) return String(pt.i ?? '');
+  if (period === 'day') return String(date.getDate());
+  return new Date(date.getFullYear(), date.getMonth(), 1)
     .toLocaleDateString(locale, { month: 'short' })
     .replace(/\.$/, '');
 };
 
-/** Calendar days a point covers, for the per-day short-cycling threshold. */
+/** Calendar days a point covers: from the previous sample to its own date
+ * (a gap of several days, a month so far, a month that starts mid-month). */
 const spanDays = (pt: EnergyHistoryPoint, period: Period): number => {
+  const from = ymdDate(pt.p);
+  const to = ymdDate(pt.d);
+  if (from && to) {
+    const days = Math.round((to.getTime() - from.getTime()) / 86400000);
+    if (days > 0) return days;
+  }
   if (period === 'day') return 1;
-  if (pt.t || typeof pt.d !== 'number') return 30;
-  return pt.d % 100;
+  return pt.d ? pt.d % 100 || 30 : 30;
 };
 
 const toBars = (
@@ -136,28 +172,52 @@ const toBars = (
 ): Bar[] => {
   if (!data) return [];
   const s = SOURCES[src];
-  const iStarts = data.counters.indexOf(s.starts);
-  const iMin = data.counters.indexOf(s.min);
-  const iHeat = s.heatStarts ? data.counters.indexOf(s.heatStarts) : -1;
+  const idx = (id: string | undefined) => (id ? data.counters.indexOf(id) : -1);
+  const iStarts = idx(s.starts);
+  const iMin = idx(s.min);
+  const iHeatStarts = idx(s.heatStarts);
+  const iHeatMin = idx(s.heatMin);
   if (iStarts < 0) return [];
-  const hasMin = data.present?.includes(s.min) ?? false;
-  return data.points.map((pt, idx) => {
-    const starts = at(pt.v, iStarts);
-    const min = at(pt.v, iMin);
-    const avg = hasMin && starts > 0 ? min / starts : undefined;
+  const hasMin = iMin >= 0 && (data.present?.includes(s.min) ?? false);
+  const rows = data.points.map((pt) => {
+    const starts = val(pt.v, iStarts);
+    const min = hasMin ? val(pt.v, iMin) : null;
+    return { pt, starts, min, span: spanDays(pt, period) };
+  });
+  const maxStarts = Math.max(1, ...rows.map((r) => r.starts ?? 0));
+  return rows.map(({ pt, starts, min, span }, i) => {
+    const avg =
+      min !== null && starts !== null && starts > 0 ? min / starts : undefined;
+    const noData = hasMin ? min === null : starts === null;
+    const frac = noData
+      ? 0
+      : hasMin
+        ? Math.min(1, (min ?? 0) / (span * 1440))
+        : (starts ?? 0) / maxStarts;
+    // burner: heating part of the run time (or of the starts without run time)
+    const heatPart = hasMin
+      ? val(pt.v, iHeatMin) !== null && min
+        ? (val(pt.v, iHeatMin) ?? 0) / min
+        : 0
+      : val(pt.v, iHeatStarts) !== null && starts
+        ? (val(pt.v, iHeatStarts) ?? 0) / starts
+        : 0;
     return {
-      key: pt.t ?? String(pt.d ?? idx),
+      key: pt.t ?? String(pt.d ?? i),
       label: fmtLabel(pt, period, locale),
       title: pt.t === 'today' ? todayLabel : fmtLabel(pt, period, locale),
       running: !!pt.t,
       starts,
-      heatStarts: Math.min(starts, at(pt.v, iHeat)),
+      min,
+      frac,
+      heat: Math.max(0, Math.min(1, heatPart)),
       avg,
       short:
         avg !== undefined &&
         avg < shortMin &&
-        starts >= MIN_STARTS_PER_DAY * spanDays(pt, period),
-      dim: !!pt.g || !!pt.x
+        (starts ?? 0) >= MIN_STARTS_PER_DAY * span,
+      dim: !!pt.g || !!pt.x,
+      noData
     };
   });
 };
@@ -182,7 +242,7 @@ export const StartsCard = ({
   const [limits] = useShortLimits();
 
   const { data: history, send: load } = useRequest(
-    (p: Period = 'day') => readEnergyHistory(p, p === 'day' ? 14 : 24),
+    (p: Period = 'day') => readEnergyHistory(p, p === 'day' ? 14 : HISTORY_MONTHS),
     { immediate: true, force: true }
   );
 
@@ -216,16 +276,18 @@ export const StartsCard = ({
 
   if (!active) return null;
 
+  const hasMin = bars.some((b) => b.min !== null);
   const completed = bars.filter((b) => !b.running && !b.dim);
-  const recent = period === 'day' ? completed.slice(-7) : completed;
-  const sumStarts = recent.reduce((s, b) => s + b.starts, 0);
-  const sumMin = recent.reduce((s, b) => s + (b.avg ?? 0) * b.starts, 0);
-  const withMin = recent.some((b) => b.avg !== undefined);
+  // the last 7 calendar days, of those only the ones with data
+  const recent = (period === 'day' ? completed.slice(-7) : completed).filter(
+    (b) => !b.noData && b.starts !== null
+  );
+  const sumStarts = recent.reduce((s, b) => s + (b.starts ?? 0), 0);
+  const sumMin = recent.reduce((s, b) => s + (b.min ?? 0), 0);
   const today = bars.find((b) => b.running && period === 'day');
   const anyShort = bars.some((b) => b.short);
-  const split = active === 'burner' && bars.some((b) => b.heatStarts > 0);
+  const split = active === 'burner' && bars.some((b) => b.heat > 0);
 
-  const max = Math.max(1, ...bars.map((b) => b.starts));
   const h = 72;
   const gap = 3;
   const n = Math.max(1, bars.length);
@@ -235,18 +297,41 @@ export const StartsCard = ({
   const x0 = (cols - n) * (barW + gap);
   const colW = `${(barW / (width - x0)) * 100}%`;
   const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
+  const denseCls = bars.length > MAX_ROOMY_COLS ? ' dense' : '';
+  // the starts row, and the note that explains it, when the columns are wide enough
+  const showNums = hasMin && barW >= MIN_NUM_W;
 
+  const hours = (min: number) => fmtMin(min / 60, locale);
+  const startsText = (b: Bar) =>
+    b.starts === null ? '–' : b.starts.toLocaleString(locale);
+  const barTitle = (b: Bar) =>
+    b.noData
+      ? LL.SYS_STARTS_NO_DATA(b.title)
+      : hasMin
+        ? LL.SYS_STARTS_BAR(b.title, hours(b.min ?? 0), startsText(b))
+        : `${b.title}: ${LL.SYS_STARTS_RANGE_COUNT(startsText(b))}`;
+
+  const avgAll = sumStarts > 0 ? fmtMin(sumMin / sumStarts, locale) : '';
+  const startsAll = sumStarts.toLocaleString(locale);
   const summaryText =
     recent.length === 0
       ? undefined
-      : withMin && sumStarts > 0
-        ? (period === 'day' ? LL.SYS_STARTS_WEEK : LL.SYS_STARTS_RANGE)(
-            sumStarts.toLocaleString(locale),
-            fmtMin(sumMin / sumStarts, locale)
+      : !hasMin
+        ? (period === 'day' ? LL.SYS_STARTS_WEEK_COUNT : LL.SYS_STARTS_RANGE_COUNT)(
+            startsAll
           )
-        : (period === 'day' ? LL.SYS_STARTS_WEEK_COUNT : LL.SYS_STARTS_RANGE_COUNT)(
-            sumStarts.toLocaleString(locale)
-          );
+        : period === 'day'
+          ? sumStarts > 0
+            ? LL.SYS_STARTS_RUN_DAYS_AVG(
+                recent.length,
+                hours(sumMin),
+                startsAll,
+                avgAll
+              )
+            : LL.SYS_STARTS_RUN_DAYS(recent.length, hours(sumMin), startsAll)
+          : sumStarts > 0
+            ? LL.SYS_STARTS_RUN_AVG(hours(sumMin), startsAll, avgAll)
+            : LL.SYS_STARTS_RUN(hours(sumMin), startsAll);
 
   return (
     <Tile
@@ -265,7 +350,9 @@ export const StartsCard = ({
       pinned={pinned}
       drag={drag}
       summary={
-        today ? LL.SYS_STARTS_TODAY(today.starts.toLocaleString(locale)) : undefined
+        today && today.starts !== null
+          ? LL.SYS_STARTS_TODAY(today.starts.toLocaleString(locale))
+          : undefined
       }
     >
       <div className="sys-energy-hist-head">
@@ -314,8 +401,8 @@ export const StartsCard = ({
           >
             {bars.map((b, i) => {
               const x = x0 + i * (barW + gap);
-              const total = (b.starts / max) * h;
-              const heat = split ? (b.heatStarts / max) * h : 0;
+              const total = b.frac * h;
+              const heat = split ? total * b.heat : 0;
               const base = active === 'burner' ? COLORS.dhw : COLORS.compressor;
               return (
                 <g key={b.key} opacity={b.dim ? 0.55 : 1}>
@@ -354,20 +441,20 @@ export const StartsCard = ({
               );
             })}
           </svg>
-          <div className="sys-energy-hist-axis" style={rowPad}>
+          <div className={`sys-energy-hist-axis${denseCls}`} style={rowPad}>
             {bars.map((b) => (
               <span
                 key={b.key}
                 className={b.running ? 'running' : undefined}
                 style={{ flex: `0 1 ${colW}` }}
-                title={LL.SYS_STARTS_BAR(b.title, b.starts.toLocaleString(locale))}
+                title={barTitle(b)}
               >
                 {b.label}
               </span>
             ))}
           </div>
-          {withMin && (
-            <div className="sys-energy-hist-cops" style={rowPad}>
+          {showNums && (
+            <div className={`sys-energy-hist-cops${denseCls}`} style={rowPad}>
               {bars.map((b) => (
                 <span
                   key={b.key}
@@ -379,7 +466,7 @@ export const StartsCard = ({
                       : ''
                   }
                 >
-                  {b.avg !== undefined ? fmtMin(b.avg, locale) : ''}
+                  {startsText(b)}
                 </span>
               ))}
             </div>
@@ -397,7 +484,7 @@ export const StartsCard = ({
             </div>
           )}
           {summaryText && <p className="sys-energy-hist-summary">{summaryText}</p>}
-          {withMin && (
+          {showNums && (
             <p className={anyShort ? 'sys-starts-note warn' : 'sys-starts-note'}>
               {LL.SYS_STARTS_SHORT(String(shortMin))}
             </p>

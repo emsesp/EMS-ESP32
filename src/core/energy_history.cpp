@@ -1131,6 +1131,12 @@ void EnergyHistory::emit_values(JsonObject pt, const Sample & older, const Sampl
             continue;
         }
 #endif
+        // not recorded at one end (e.g. a counter added by a newer build): no value, not 0,
+        // so the UI can tell a day without data from a day without use
+        if (newer.c[i] == MISSING || older.c[i] == MISSING) {
+            vals.add(nullptr);
+            continue;
+        }
         uint32_t d = delta_centi(newer.c[i], older.c[i]);
         if (minus) {
             d = d > minus[i] ? d - minus[i] : 0;
