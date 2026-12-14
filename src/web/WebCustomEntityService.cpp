@@ -108,8 +108,8 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
                 // the length in bytes, the Web UI's limit isn't checked by the API or a restored backup
                 entityItem.factor = std::min(std::max(std::round(entityItem.factor), 1.0), 255.0);
                 entityItem.raw    = new uint8_t[(size_t)entityItem.factor + 1];
-                entityItem.data = "";
-                entityItem.uom  = 0;
+                entityItem.data   = "";
+                entityItem.uom    = 0;
             } else if (entityItem.value_type == DeviceValueType::BOOL) {
                 entityItem.value = EMS_VALUE_DEFAULT_BOOL;
                 entityItem.uom   = 0;
@@ -178,7 +178,8 @@ static uint8_t value_length(const CustomEntityItem & entity) {
     if (entity.value_type == DeviceValueType::STRING) {
         return static_cast<uint8_t>(entity.factor);
     }
-    return entity.value_type < sizeof(len) ? len[entity.value_type] : 1;
+    const auto type = static_cast<uint8_t>(entity.value_type); // a negative type falls back to 1
+    return type < sizeof(len) ? len[type] : 1;
 }
 
 bool WebCustomEntityService::get_raw_min_max(CustomEntityItem const & entity, int32_t & min, int32_t & max) {
@@ -480,7 +481,7 @@ bool WebCustomEntityService::get_value_info(JsonObject output, const char * cmd)
 
 // generate Prometheus metrics format from custom entities
 std::string WebCustomEntityService::get_metrics_prometheus() {
-    Lock lock(*this);
+    Lock        lock(*this);
     std::string result;
     result.reserve(customEntityItems_->size() * 140);
     char val[32];
@@ -718,7 +719,7 @@ uint8_t WebCustomEntityService::count_entities() {
 
 // send to dashboard, msgpack don't like serialized, use number
 void WebCustomEntityService::generate_value_web(JsonObject output, const bool is_dashboard) {
-    Lock lock(*this);
+    Lock      lock(*this);
     JsonArray nodes = output["nodes"].to<JsonArray>();
     uint8_t   index = 0;
 
@@ -833,12 +834,12 @@ void WebCustomEntityService::fetch() {
 
     for (auto const & entity : *customEntityItems_) {
         if (entity.device_id > 0 && entity.type_id > 0) { // this excludes also RAM type
-            bool    needFetch  = true;
-            uint8_t fetchblock = entity.type_id > 0x0FF ? 25 : 27;
-            uint8_t start      = entity.offset % fetchblock;
-            const uint8_t length = value_length(entity);
-            uint8_t stop       = (entity.offset + length) % fetchblock;
-            bool    is_fetched = start < fetchblock && stop < fetchblock; // make sure the complete value is a a fetched block
+            bool          needFetch  = true;
+            uint8_t       fetchblock = entity.type_id > 0x0FF ? 25 : 27;
+            uint8_t       start      = entity.offset % fetchblock;
+            const uint8_t length     = value_length(entity);
+            uint8_t       stop       = (entity.offset + length) % fetchblock;
+            bool          is_fetched = start < fetchblock && stop < fetchblock; // make sure the complete value is a a fetched block
             for (const auto & emsdevice : EMSESP::emsdevices) {
                 if (emsdevice->is_device_id(entity.device_id) && emsdevice->is_fetch(entity.type_id, entity.offset + length)
                     && (is_fetched || entity.value_type == DeviceValueType::STRING)) {
@@ -848,10 +849,7 @@ void WebCustomEntityService::fetch() {
             }
 
             if (needFetch) {
-                EMSESP::send_read_request(entity.type_id,
-                                          entity.device_id,
-                                          entity.offset,
-                                          length);
+                EMSESP::send_read_request(entity.type_id, entity.device_id, entity.offset, length);
             }
         }
     }
