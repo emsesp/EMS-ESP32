@@ -4176,7 +4176,7 @@ bool System::readCommand(const char * data) {
     uint8_t num_args = 0;
     while (p != nullptr) {
         if ((p = strtok_r(nullptr, " ,", &save))) { // delimiter comma or space
-            strlcpy(value, p, sizeof(value)); // get string
+            strlcpy(value, p, sizeof(value));       // get string
             if (num_args == 0) {
                 type_id = (uint16_t)Helpers::hextoint(value); // convert hex to int
             } else if (num_args == 1) {
