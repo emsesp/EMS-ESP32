@@ -392,6 +392,7 @@ class EMSdevice {
     bool    is_readonly(const std::string & cmd, const int8_t id) const;
     bool    value_in_range(const std::string & cmd, const int8_t id, const char * value, int16_t & min, uint32_t & max);
     int16_t value_type(const std::string & cmd, const int8_t id) const;
+    bool    enum_is(const std::string & cmd, const int8_t id, const char * value) const;
     bool    has_command(const void * value_p) const;
     void    set_minmax(const void * value_p, int16_t min, uint32_t max);
     void    extend_minmax(const void * value_p, int32_t value, int32_t ceiling = 0);
@@ -466,7 +467,6 @@ class EMSdevice {
         PRICE,   // spot-price feed + scenarios (virtual)
         UNKNOWN
     };
-
 
     // keep fetching telegrams the bus master doesn't recognise for this long after boot, then give up (in seconds) - 10 minutes
     static constexpr uint32_t FETCH_RETRY_DURATION_SEC = 600;
