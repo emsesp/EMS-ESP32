@@ -436,7 +436,7 @@ Solar::Solar(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(heatAssistOff),
                               DeviceValueUOM::K,
-                              MAKE_CF_CB(set_solarHeatAssistOn));
+                              MAKE_CF_CB(set_solarHeatAssistOff));
     }
 }
 

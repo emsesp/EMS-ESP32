@@ -90,6 +90,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- solar module (SM200/MS200): writing `heatassistoff` changed `heatassiston` instead [#3600](https://github.com/emsesp/EMS-ESP32/issues/3600)
 - remote emulation (RC20, RC100H, FB10 and others) answered telegrams damaged by bus noise, sometimes for the wrong heating circuit. A damaged request is now ignored and the thermostat asks again
 - an analog RGB output accepted any number, so a value above 999999 showed the wrong colour. Values outside `RRGGBB` (0 to 99 per colour) are now refused
 - the shower sensors (shower active and shower duration) could disappear from Home Assistant after the MQTT broker reconnected, and the shower active state was not sent again. Both are now re-sent on every MQTT connection
