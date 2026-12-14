@@ -1429,6 +1429,11 @@ void System::show_users(uuid::console::Shell & shell) {
     shell.println();
 }
 
+#ifndef EMSESP_STANDALONE
+// tasks with a fixed stack in internal RAM, besides the loop task, whose high-water mark is shown to size them
+static constexpr const char * STACK_TASKS[] = {"async_tcp", "mqttclient", "uart_event_task", "command_task"};
+#endif
+
 // shell command 'show system'
 void System::show_system(uuid::console::Shell & shell) {
     refreshHeapMem(); // refresh free heap and max alloc heap
@@ -1459,7 +1464,7 @@ void System::show_system(uuid::console::Shell & shell) {
 #endif
 
     // Memory
-    shell.println("Memory:");
+    shell.println(" Memory:");
 #ifndef EMSESP_STANDALONE
     // Free heap = current; Min free = all-time low watermark (lowest free
     // heap has ever been since boot). Min free is the actual metric that
@@ -1483,7 +1488,7 @@ void System::show_system(uuid::console::Shell & shell) {
     }
     // the same for the other tasks with a fixed stack in internal RAM, to see which can be made smaller
     std::string stacks;
-    for (const char * name : {"async_tcp", "mqttclient", "uart_event_task", "command_task"}) {
+    for (const char * name : STACK_TASKS) {
         TaskHandle_t task = xTaskGetHandle(name);
         if (task != nullptr) {
             stacks += std::string("  ") + name + " " + std::to_string(uxTaskGetStackHighWaterMark(task));
@@ -3003,6 +3008,17 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
     if (EMSESP::system_.PSram()) {
         node["psramSize"] = EMSESP::system_.PSram();
         node["freePsram"] = ESP.getFreePsram() / 1024;
+    }
+    node["freeInternal"]     = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024;          // kilobytes
+    node["maxAllocInternal"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024; // kilobytes
+    // lowest free stack since boot in bytes, per task (tasks not running are left out), to measure without a console
+    JsonObject stacks = node["stackMinFree"].to<JsonObject>();
+    stacks["loopTask"] = uxTaskGetStackHighWaterMark(xTaskGetHandle("loopTask"));
+    for (const char * name : STACK_TASKS) {
+        TaskHandle_t task = xTaskGetHandle(name);
+        if (task != nullptr) {
+            stacks[name] = uxTaskGetStackHighWaterMark(task);
+        }
     }
 
     node["model"] = EMSESP::system_.getBBQKeesGatewayDetails();
