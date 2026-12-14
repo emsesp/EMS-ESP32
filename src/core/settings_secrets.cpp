@@ -18,6 +18,7 @@
 
 #include "settings_secrets.h"
 #include "emsesp.h"
+#include "shuntingYard.h"
 
 #include <functional>
 
@@ -77,31 +78,17 @@ static std::string header_key(JsonObject block) {
     return {};
 }
 
-// calls fn with each top-level {...} JSON object in text and its position, rewriting it when fn returns true
+// rewrites a JSON block in place when fn changed it
 static bool each_url_block(std::string & text, const std::function<bool(JsonObject, size_t)> & fn) {
-    bool   changed = false;
-    size_t index   = 0;
-    size_t f       = text.find('{');
-    while (f != std::string::npos) {
-        size_t e     = f + 1;
-        int    depth = 1;
-        for (; e < text.size() && depth; e++) {
-            depth += text[e] == '{' ? 1 : text[e] == '}' ? -1 : 0;
-        }
-        if (depth) {
-            break;
-        }
-        JsonDocument doc;
-        if (!deserializeJson(doc, text.substr(f, e - f)) && doc.is<JsonObject>() && fn(doc.as<JsonObject>(), index)) {
-            std::string s;
-            serializeJson(doc, s);
-            text.replace(f, e - f, s);
-            e       = f + s.size();
+    bool changed = false;
+    each_json_block(text, [&](JsonObject block, size_t index, std::optional<std::string> & replacement) {
+        if (fn(block, index)) {
+            replacement.emplace();
+            serializeJson(block, *replacement);
             changed = true;
         }
-        index++;
-        f = text.find('{', e);
-    }
+        return true;
+    });
     return changed;
 }
 
@@ -141,12 +128,14 @@ void SettingsSecrets::redact(const char * section, JsonObject settings) {
                 }
             }
         };
-        for (JsonObject entry : settings[l.list].as<JsonArray>()) {
+        JsonArray list = settings[l.list];
+        for (JsonObject entry : list) {
             if (!l.steps) {
                 redact_row(entry);
                 continue;
             }
-            for (JsonObject step : entry[l.steps].as<JsonArray>()) {
+            JsonArray steps = entry[l.steps];
+            for (JsonObject step : steps) {
                 redact_row(step);
             }
         }
@@ -215,8 +204,7 @@ void SettingsSecrets::merge(const char * section, JsonObject restored, JsonObjec
 
                 std::string text = entry[field] | "";
                 if (each_url_block(text, [&](JsonObject block, size_t i) {
-                        if (i >= headers.size() || headers[i].key.empty() || !header_key(block).empty()
-                            || headers[i].url != (block["url"] | "")) {
+                        if (i >= headers.size() || headers[i].key.empty() || !header_key(block).empty() || headers[i].url != (block["url"] | "")) {
                             return false;
                         }
                         JsonDocument header;
@@ -228,7 +216,8 @@ void SettingsSecrets::merge(const char * section, JsonObject restored, JsonObjec
                 }
             }
         };
-        for (JsonObject entry : restored[l.list].as<JsonArray>()) {
+        JsonArray list = restored[l.list];
+        for (JsonObject entry : list) {
             const char * name = entry["name"] | "";
             if (!*name) {
                 continue;
@@ -243,7 +232,8 @@ void SettingsSecrets::merge(const char * section, JsonObject restored, JsonObjec
                 }
                 JsonArrayConst existing_steps = existing[l.steps];
                 size_t         i              = 0;
-                for (JsonObject step : entry[l.steps].as<JsonArray>()) {
+                JsonArray      steps          = entry[l.steps];
+                for (JsonObject step : steps) {
                     if (i >= existing_steps.size()) {
                         break;
                     }
@@ -256,7 +246,17 @@ void SettingsSecrets::merge(const char * section, JsonObject restored, JsonObjec
 }
 
 bool SettingsSecrets::is_private_nvs_key(const char * key) {
-    return !strcmp(key, EMSESP_NVS_JWT_KEY) || !strcmp(key, EMSESP_NVS_TOKENS_RESET);
+    if (!strcmp(key, EMSESP_NVS_JWT_KEY) || !strcmp(key, EMSESP_NVS_TOKENS_RESET)) {
+        return true;
+    }
+    // the version and install date ("d_" prefix) of each firmware partition describe this board's flash, not the settings
+    const char * label = strncmp(key, "d_", 2) ? key : key + 2;
+    for (const char * part : {"app0", "app1", "boot", "factory"}) {
+        if (!strcmp(label, part)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace emsesp
