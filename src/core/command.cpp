@@ -32,7 +32,7 @@ thread_local bool            Command::caller_password_confirmed_ = true;
 thread_local const char *    Command::caller_source_             = nullptr;
 
 std::vector<Command::CmdFunction, AllocatorPSRAM<Command::CmdFunction>> Command::cmdfunctions_;
-std::recursive_mutex                                                     Command::mutex_;
+std::recursive_mutex                                                    Command::mutex_;
 
 // takes a URI path and a json body, parses the data and calls the command
 // the path is leading so if duplicate keys are in the input JSON it will be ignored
@@ -262,8 +262,6 @@ const char * Command::parse_command_string(const char * command, int8_t & id) {
     const char * cmd_org = command;
     int8_t       id_org  = id;
 
-    // Optimized: Use stack buffer instead of strdup() to avoid heap allocation
-    // Most command strings are short, 64 bytes is more than enough
     char   lowerCmd[64];
     size_t len = strlen(command);
     if (len >= sizeof(lowerCmd)) {
@@ -312,8 +310,6 @@ const char * Command::parse_command_string(const char * command, int8_t & id) {
         id = DeviceValueTAG::TAG_DHW1;
         command += 3;
     }
-
-    // No free() needed - stack buffer is automatically cleaned up
 
     // return original if no seperator
     if (command[0] != '/' && command[0] != '.') {
@@ -388,6 +384,18 @@ uint8_t Command::call(const uint8_t device_type, const char * cmd, const char * 
 
 // false if the write doesn't reach the EMS bus, so isn't limited. An empty entity is a raw telegram.
 // The value is normalised so that "45", "45.0" and 45, or "on", "1" and true, are the same write.
+static void normalise_write(const int16_t type, const char * value, char * written, size_t written_len) {
+    float f;
+    bool  b;
+    if (type == DeviceValueType::BOOL && Helpers::value2bool(value, b)) {
+        snprintf(written, written_len, "%d", b ? 1 : 0);
+    } else if (type != DeviceValueType::STRING && Helpers::value2float(value, f)) {
+        snprintf(written, written_len, "%.3f", f);
+    } else {
+        strlcpy(written, Helpers::toLower(value).c_str(), written_len);
+    }
+}
+
 static bool write_limit_key(const uint8_t device_type,
                             const uint8_t device_id,
                             const char *  cmd,
@@ -396,9 +404,10 @@ static bool write_limit_key(const uint8_t device_type,
                             char *        entity,
                             size_t        entity_len,
                             char *        written,
-                            size_t        written_len) {
-    entity[0]    = '\0';
-    int16_t type = -1;
+                            size_t        written_len,
+                            int16_t &     type) {
+    entity[0] = '\0';
+    type      = -1;
     if (device_type == EMSdevice::DeviceType::SYSTEM) {
         if (strcmp(cmd, F_(send))) {
             return false;
@@ -425,16 +434,28 @@ static bool write_limit_key(const uint8_t device_type,
         snprintf(entity, entity_len, "%s/%s", dname, cmd);
     }
 
-    float f;
-    bool  b;
-    if (type == DeviceValueType::BOOL && Helpers::value2bool(value, b)) {
-        snprintf(written, written_len, "%d", b ? 1 : 0);
-    } else if (type != DeviceValueType::STRING && Helpers::value2float(value, f)) {
-        snprintf(written, written_len, "%.3f", f);
-    } else {
-        strlcpy(written, Helpers::toLower(value).c_str(), written_len);
-    }
+    normalise_write(type, value, written, written_len);
     return true;
+}
+
+// false only when the entity has a value and it differs from the write, e.g. changed on the thermostat itself.
+// An enum option can be written by its English or translated name or its number, the device knows them all
+static bool
+may_skip_repeat(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id, const int16_t type, const char * value, const char * written) {
+    if (type == DeviceValueType::ENUM) {
+        return EMSESP::cmd_enum_is(device_type, device_id, cmd, id, value);
+    }
+
+    char attribute[COMMAND_MAX_LENGTH];
+    snprintf(attribute, sizeof(attribute), "%s/value", cmd);
+    JsonDocument doc;
+    JsonObject   current = doc.to<JsonObject>();
+    if (!EMSESP::get_device_value_info(current, attribute, id, device_type) || !current["api_data"].is<const char *>()) {
+        return true;
+    }
+    char now[24];
+    normalise_write(type, current["api_data"], now, sizeof(now));
+    return !strcmp(now, written);
 }
 
 // calls a command. Takes a json object for output.
@@ -529,8 +550,8 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
             // EMS entities, sensors, custom entities and prices can exist without a value yet. A profile or schedule has no value
             auto       attribute_s = Command::get_attribute(cmd);
             const bool may_lack    = (device_type >= EMSdevice::DeviceType::BOILER && device_type < EMSdevice::DeviceType::PROFILE)
-                                  || device_type == EMSdevice::DeviceType::TEMPERATURESENSOR || device_type == EMSdevice::DeviceType::CUSTOM
-                                  || device_type == EMSdevice::DeviceType::PRICE;
+                                     || device_type == EMSdevice::DeviceType::TEMPERATURESENSOR || device_type == EMSdevice::DeviceType::CUSTOM
+                                     || device_type == EMSdevice::DeviceType::PRICE;
             if (attribute_s && may_lack) {
                 if (strcmp(attribute_s, "value") == 0) {
                     return CommandRet::NO_VALUE;
@@ -573,10 +594,10 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
 
     // call the function based on command function type
     // commands return true or false only (bool)
-    uint8_t  return_code = CommandRet::OK;
-    char     reason[40]  = "";
-    int16_t  min         = 0;
-    uint32_t max         = 0;
+    uint8_t    return_code     = CommandRet::OK;
+    char       reason[40]      = "";
+    int16_t    min             = 0;
+    uint32_t   max             = 0;
     const auto cmd_description = cf->description_;
     const auto cmd_function    = cf->cmdfunction_;
     const bool has_json_output = cf->has_json_output_;
@@ -589,17 +610,20 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
             return_code = CommandRet::INVALID;
             snprintf(reason, sizeof(reason), "out of range %d to %lu", min, static_cast<unsigned long>(max));
         } else {
-            char       entity[64]  = "";
-            char       written[24] = "";
-            const bool limited     = !has_json_output && !single_command
-                                 && write_limit_key(device_type, device_id, cmd, id, value, entity, sizeof(entity), written, sizeof(written));
+            char         entity[64]     = "";
+            char         written[24]    = "";
+            int16_t      type           = -1;
+            const bool   limited        = !has_json_output && !single_command
+                                          && write_limit_key(device_type, device_id, cmd, id, value, entity, sizeof(entity), written, sizeof(written), type);
             const char * limited_entity = entity[0] ? entity : nullptr;
             if (limited) {
                 auto &       limiter = WriteLimiter::instance();
                 uint32_t     ms;
                 bool         log;
-                const char * by      = caller_source_ ? caller_source_ : "unknown";
-                const auto   verdict = limiter.check(limited_entity, written, uuid::get_uptime(), ms, log);
+                const char * by = caller_source_ ? caller_source_ : "unknown";
+                const bool   skip =
+                    !limiter.repeat(limited_entity, written, uuid::get_uptime()) || may_skip_repeat(device_type, device_id, cmd, id, type, value, written);
+                const auto   verdict = limiter.check(limited_entity, written, uuid::get_uptime(), ms, log, skip);
                 const char * name    = limited_entity ? limited_entity : "system/send";
                 if (verdict == WriteLimiter::Verdict::SKIP) {
                     LOG_DEBUG("Write %s %s skipped, same value sent %lus ago (by %s)", name, value, static_cast<unsigned long>(ms / 1000), by);
@@ -799,70 +823,49 @@ bool Command::list(const uint8_t device_type, JsonObject output) {
     output[F_(entities)] = Helpers::translated_word(FL_(entities_cmd));
 
     if (device_type == EMSdevice::DeviceType::SYSTEM) {
-        output["settings/showertimer"]   = Helpers::translated_word(FL_(system_cmd));
-        output["settings/showeralert"]   = Helpers::translated_word(FL_(system_cmd));
-        output["settings/hideled"]       = Helpers::translated_word(FL_(system_cmd));
-        output["settings/analogenabled"] = Helpers::translated_word(FL_(system_cmd));
-        output["mqtt/enabled"]           = Helpers::translated_word(FL_(system_cmd));
-        output["ntp/enabled"]            = Helpers::translated_word(FL_(system_cmd));
-        output["ap/enabled"]             = Helpers::translated_word(FL_(system_cmd));
-        output["syslog/enabled"]         = Helpers::translated_word(FL_(system_cmd));
-    }
-
-    // create a list of commands we have registered, and sort them
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    std::list<std::string>                sorted_cmds;
-    for (const auto & cf : cmdfunctions_) {
-        if ((cf.device_type_ == device_type) && !cf.has_flags(CommandFlag::HIDDEN)) {
-            sorted_cmds.push_back(tagged_cmd(cf.cmd_, cf.flags_));
+        for (const char * name : System::SERVICE_COMMANDS) {
+            output[name] = Helpers::translated_word(FL_(system_cmd));
         }
     }
 
-    sorted_cmds.sort();
-
-    for (const auto & cl : sorted_cmds) {
-        for (const auto & cf : cmdfunctions_) {
-            if ((cf.device_type_ == device_type) && !cf.has_flags(CommandFlag::HIDDEN) && cf.description_ && (cl == tagged_cmd(cf.cmd_, cf.flags_))) {
-                output[cl] = Helpers::translated_word(cf.description_);
-            }
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    for (const auto & cmd : sorted_commands(device_type, false)) {
+        if (cmd.second && cmd.second->description_) {
+            output[cmd.first] = Helpers::translated_word(cmd.second->description_);
         }
     }
 
     return true;
 }
 
-// output list of all commands to console for a specific DeviceType
-void Command::show(uuid::console::Shell & shell, uint8_t device_type, bool verbose) {
-    // create list of commands we have registered
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    std::list<std::string>                sorted_cmds;
+// the visible commands of a device type with their tagged names, sorted by name. Call with mutex_ held
+// with_service adds the system service commands, which have no CmdFunction
+std::vector<std::pair<std::string, const Command::CmdFunction *>> Command::sorted_commands(const uint8_t device_type, const bool with_service) {
+    std::vector<std::pair<std::string, const CmdFunction *>> cmds;
     for (const auto & cf : cmdfunctions_) {
         if ((cf.device_type_ == device_type) && !cf.has_flags(CommandFlag::HIDDEN)) {
-            sorted_cmds.push_back(tagged_cmd(cf.cmd_, cf.flags_));
+            cmds.emplace_back(tagged_cmd(cf.cmd_, cf.flags_), &cf);
         }
     }
-
-    if (device_type == EMSdevice::DeviceType::SYSTEM) {
-        sorted_cmds.emplace_back("settings/showertimer");
-        sorted_cmds.emplace_back("settings/showeralert");
-        sorted_cmds.emplace_back("settings/hideled");
-        sorted_cmds.emplace_back("settings/analogenabled");
-        sorted_cmds.emplace_back("mqtt/enabled");
-        sorted_cmds.emplace_back("ntp/enabled");
-        sorted_cmds.emplace_back("ap/enabled");
-        sorted_cmds.emplace_back("syslog/enabled");
+    if (with_service && device_type == EMSdevice::DeviceType::SYSTEM) {
+        for (const char * name : System::SERVICE_COMMANDS) {
+            cmds.emplace_back(name, nullptr);
+        }
     }
+    std::sort(cmds.begin(), cmds.end(), [](const auto & a, const auto & b) { return a.first < b.first; });
+    return cmds;
+}
 
-    sorted_cmds.sort(); // sort them
+// output list of all commands to console for a specific DeviceType
+void Command::show(uuid::console::Shell & shell, uint8_t device_type, bool verbose) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    auto                                  cmds = sorted_commands(device_type, true);
 
     // if not in verbose mode, just print them on a single line and exit
     if (!verbose) {
-        sorted_cmds.emplace_front(F_(info));
-        sorted_cmds.emplace_front(F_(commands));
-        sorted_cmds.emplace_front(F_(values));
-        sorted_cmds.emplace_front(F_(entities));
-        for (const auto & cl : sorted_cmds) {
-            shell.print(cl);
+        shell.printf("%s %s %s %s ", F_(entities), F_(values), F_(commands), F_(info));
+        for (const auto & cmd : cmds) {
+            shell.print(cmd.first);
             shell.print(" ");
         }
 
@@ -873,47 +876,46 @@ void Command::show(uuid::console::Shell & shell, uint8_t device_type, bool verbo
     // verbose mode
     shell.printfln("\n%s%s %s:%s", COLOR_BOLD_ON, COLOR_YELLOW, EMSdevice::device_type_2_device_name(device_type), COLOR_RESET);
 
-    for (const auto & cl : sorted_cmds) {
-        // find and print the description
-        for (const auto & cf : cmdfunctions_) {
-            if ((cf.device_type_ == device_type) && !cf.has_flags(CommandFlag::HIDDEN) && cf.description_ && (cl == tagged_cmd(cf.cmd_, cf.flags_))) {
-                uint8_t i = cl.length();
-                shell.print("  ");
-                shell.print(cl);
-                // pad with spaces
-                while (i++ < 30) {
-                    shell.print(' ');
-                }
-
-                shell.print(COLOR_BRIGHT_CYAN);
-                if (cf.has_flags(CommandFlag::CMD_FLAG_HC)) {
-                    shell.print(Helpers::translated_word(FL_(tag_hcx)));
-                    shell.print(' ');
-                } else if (cf.has_flags(CommandFlag::CMD_FLAG_DHW)) {
-                    shell.print(Helpers::translated_word(FL_(tag_dhwx)));
-                    shell.print(' ');
-                } else if (cf.has_flags(CommandFlag::CMD_FLAG_AHS)) {
-                    shell.print(Helpers::translated_word(FL_(tag_ahsx)));
-                    shell.print(' ');
-                } else if (cf.has_flags(CommandFlag::CMD_FLAG_HS)) {
-                    shell.print(Helpers::translated_word(FL_(tag_hsx)));
-                    shell.print(' ');
-                } else if (cf.has_flags(CommandFlag::CMD_FLAG_SRC)) {
-                    shell.print(Helpers::translated_word(FL_(tag_srcx)));
-                    shell.print(' ');
-                }
-
-                shell.print(Helpers::translated_word(cf.description_));
-                if (!cf.has_flags(CommandFlag::ADMIN_ONLY)) {
-                    shell.print(' ');
-                    shell.print(COLOR_BRIGHT_GREEN);
-                    shell.print('*');
-                }
-
-                shell.print(COLOR_RESET);
-                shell.println();
-            }
+    for (const auto & cmd : cmds) {
+        if (!cmd.second || !cmd.second->description_) {
+            continue;
         }
+        const auto & cf = *cmd.second;
+        uint8_t      i  = cmd.first.length();
+        shell.print("  ");
+        shell.print(cmd.first);
+        // pad with spaces
+        while (i++ < 30) {
+            shell.print(' ');
+        }
+
+        shell.print(COLOR_BRIGHT_CYAN);
+        if (cf.has_flags(CommandFlag::CMD_FLAG_HC)) {
+            shell.print(Helpers::translated_word(FL_(tag_hcx)));
+            shell.print(' ');
+        } else if (cf.has_flags(CommandFlag::CMD_FLAG_DHW)) {
+            shell.print(Helpers::translated_word(FL_(tag_dhwx)));
+            shell.print(' ');
+        } else if (cf.has_flags(CommandFlag::CMD_FLAG_AHS)) {
+            shell.print(Helpers::translated_word(FL_(tag_ahsx)));
+            shell.print(' ');
+        } else if (cf.has_flags(CommandFlag::CMD_FLAG_HS)) {
+            shell.print(Helpers::translated_word(FL_(tag_hsx)));
+            shell.print(' ');
+        } else if (cf.has_flags(CommandFlag::CMD_FLAG_SRC)) {
+            shell.print(Helpers::translated_word(FL_(tag_srcx)));
+            shell.print(' ');
+        }
+
+        shell.print(Helpers::translated_word(cf.description_));
+        if (!cf.has_flags(CommandFlag::ADMIN_ONLY)) {
+            shell.print(' ');
+            shell.print(COLOR_BRIGHT_GREEN);
+            shell.print('*');
+        }
+
+        shell.print(COLOR_RESET);
+        shell.println();
     }
 }
 
