@@ -371,8 +371,6 @@ void TxService::start() {
 
 // sends a 1 byte poll which is our own deviceID
 void TxService::send_poll() const {
-    // LOG_DEBUG("Ack %02X",ems_bus_id() ^ ems_mask());
-    // if (tx_mode() != EMS_TXMODE_OFF && ems_bus_id() != 0x0D) { // use 0x0D for tests without poll-Ack
     if (tx_mode() != EMS_TXMODE_OFF) {
         EMSuart::send_poll(ems_bus_id() ^ ems_mask());
     }
@@ -733,7 +731,6 @@ void TxService::add(uint8_t operation, const uint8_t * data, const uint8_t lengt
             operation = Telegram::Operation::NONE; // do not check reply/ack for other ids and broadcasts
         } else if (dest & 0x80) {
             // keep operation RAW to set the response when sending
-            // Mqtt::clear_response(); // set here when receiving command or when sending?
         } else {
             operation   = Telegram::Operation::TX_WRITE;
             validate_id = type_id;
@@ -829,8 +826,8 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
     if (++retry_count_ > MAXIMUM_TX_RETRIES) {
         // a failed write, a read asked for by the user (read command, raw send) or a read that validates a write is an error
         // a failed background fetch is not, it's read again with the next fetch
-        const uint16_t type_id  = telegram_last_->type_id;
-        const bool     is_error = (operation != Telegram::Operation::TX_READ) || EMSESP::wait_validate()
+        const uint16_t type_id = telegram_last_->type_id;
+        const bool is_error = (operation != Telegram::Operation::TX_READ) || EMSESP::wait_validate()
                               || (EMSESP::response_id() != 0 && EMSESP::response_id() == type_id) || (EMSESP::read_id() != 0 && EMSESP::read_id() == type_id);
 
         reset_retry_count();      // give up
@@ -945,7 +942,6 @@ uint16_t TxService::post_send_query() {
         uint8_t  offset      = (this->telegram_last_->type_id == post_typeid) ? this->telegram_last_->offset : 0;
         uint32_t delay_until = (this->telegram_last_->type_id == post_typeid) ? 0 : (uuid::get_uptime() + POST_SEND_DELAY);
         this->add(Telegram::Operation::TX_READ, dest, post_typeid, offset, &length, 1, 0, true); // add to top/front of queue
-        // read_request(telegram_last_post_send_query_, dest, 0); // no offset
         LOG_DEBUG("Sending post validate read, type ID 0x%02X to dest 0x%02X", post_typeid, dest);
         set_post_send_query(0); // reset
         // delay the request if we have a different type_id for post_send_query
