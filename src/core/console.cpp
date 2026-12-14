@@ -711,15 +711,6 @@ std::string EMSESPShell::hostname_text() {
 
 std::string EMSESPShell::context_text() {
     return std::string{};
-
-    // auto shell_context = static_cast<ShellContext>(context());
-    // if (shell_context == ShellContext::MAIN) {
-    //     return std::string{'/'};
-    // } else if (shell_context == ShellContext::FILESYSTEM) {
-    //         return "/fs");
-    // } else {
-    //         return std::string{};
-    // }
 }
 
 // when in su (admin) show # as the prompt suffix
