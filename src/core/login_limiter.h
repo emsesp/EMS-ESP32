@@ -21,6 +21,7 @@
 #ifndef EMSESP_LOGIN_LIMITER_H
 #define EMSESP_LOGIN_LIMITER_H
 
+#include "fnv1a.h"
 #include "spin_lock.h"
 
 #include <array>
@@ -47,7 +48,7 @@ class LoginLimiter {
 
     // milliseconds until the source may try again, 0 if it may try now
     uint32_t retry_after(const char * source, uint64_t now) {
-        const uint32_t            k = key(source);
+        const uint32_t            k = fnv1a(source);
         std::lock_guard<SpinLock> lock(lock_);
 
         uint64_t wait = 0;
@@ -63,7 +64,7 @@ class LoginLimiter {
     }
 
     void failed(const char * source, uint64_t now) {
-        const uint32_t            k = key(source);
+        const uint32_t            k = fnv1a(source);
         std::lock_guard<SpinLock> lock(lock_);
 
         Entry * entry = find(k);
@@ -96,7 +97,7 @@ class LoginLimiter {
     }
 
     void succeeded(const char * source) {
-        const uint32_t            k = key(source);
+        const uint32_t            k = fnv1a(source);
         std::lock_guard<SpinLock> lock(lock_);
 
         Entry * entry = find(k);
@@ -120,14 +121,6 @@ class LoginLimiter {
     uint64_t                       global_locked_until_ = 0;
     bool                           global_locked_       = false;
     SpinLock                       lock_;
-
-    static uint32_t key(const char * source) {
-        uint32_t hash = 2166136261u; // FNV-1a
-        for (; *source; source++) {
-            hash = (hash ^ static_cast<uint8_t>(*source)) * 16777619u;
-        }
-        return hash;
-    }
 
     Entry * find(uint32_t k) {
         for (auto & entry : entries_) {
