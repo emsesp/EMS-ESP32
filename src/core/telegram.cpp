@@ -797,10 +797,11 @@ bool TxService::send_raw(const char * telegram_data) {
     uint8_t data[EMS_MAX_TELEGRAM_LENGTH];
 
     // get values
-    char * p = strtok(telegram, " ,"); // delimiter
+    char * save;
+    char * p = strtok_r(telegram, " ,", &save); // delimiter
     while (p != nullptr && count < EMS_MAX_TELEGRAM_LENGTH) {
-        data[count++] = (uint8_t)strtol(p, 0, 16);
-        p             = strtok(nullptr, " ,");
+        data[count++] = (uint8_t)strtol(p, nullptr, 16);
+        p             = strtok_r(nullptr, " ,", &save);
     }
 
     free(telegram);

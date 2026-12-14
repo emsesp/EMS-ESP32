@@ -1415,7 +1415,8 @@ void Boiler::check_active() {
         has_update(nrgTotal_, (uint32_t)(nrgHeatF_ + nrgWwF_ + 0.5));
         // check for store values
         time_t now = time(nullptr);
-        tm *   tm_ = localtime(&now);
+        tm     tm_buf;
+        tm *   tm_ = localtime_r(&now, &tm_buf);
         if (tm_->tm_hour != lastSaveHour) {
             lastSaveHour = tm_->tm_hour;
             store_energy();
@@ -1554,7 +1555,7 @@ void Boiler::process_UBAMonitorFast(const std::shared_ptr<const Telegram> & tele
 
     // read the service code / installation status as appears on the display
     if ((telegram->message_length > 18) && (telegram->offset == 0)) {
-        char serviceCode[4];
+        char serviceCode[4] = {0};
         telegram->read_value(serviceCode[0], 18);
         // 0xF0 for 3 stacked horizontal lines like greek capital Xi
         // serviceCode[0] = (serviceCode[0] == (char)0xF0) ? '~' : serviceCode[0];
@@ -1746,13 +1747,18 @@ void Boiler::process_UBAMonitorFastPlus(const std::shared_ptr<const Telegram> & 
     // 0xE4 offset 36: some HPs interleave a second telegram with 0xFFFF alongside a valid flow (#3224).
     // Ignore those single invalids, but clear after sustained 0xFFFF (genuine no-flow, #3385).
     // see also https://github.com/emsesp/EMS-ESP32/issues/2001
-    uint16_t pc0flow;
-    if (telegram->read_value(pc0flow, 36)) {
+    // read_value() returns true only if the value changed, so start with one 2 bytes can't hold to get true whenever offset 36 is present
+    uint32_t pc0flow_raw = 0xFFFFFFFF;
+    if (telegram->read_value(pc0flow_raw, 36, 2)) {
+        auto pc0flow = static_cast<uint16_t>(pc0flow_raw);
         if (Helpers::hasValue(pc0flow)) {
             pc0FlowInvalidCount_ = 0;
             has_update(pc0Flow_, pc0flow);
-        } else if (pc0FlowInvalidCount_ < 3 && ++pc0FlowInvalidCount_ == 3) {
-            has_update(pc0Flow_, pc0flow);
+        } else if (pc0FlowInvalidCount_ < 3) {
+            pc0FlowInvalidCount_++;
+            if (pc0FlowInvalidCount_ == 3) {
+                has_update(pc0Flow_, pc0flow);
+            }
         }
     }
 
@@ -2225,6 +2231,7 @@ void Boiler::process_UBASetPoints2(const std::shared_ptr<const Telegram> & teleg
 
 // 0x35 - not yet implemented, not readable, only for settings
 void Boiler::process_UBAFlags(const std::shared_ptr<const Telegram> &) {
+    // registered so the telegram isn't reported as unknown
 }
 
 // 0x1C

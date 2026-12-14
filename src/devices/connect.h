@@ -29,7 +29,7 @@ class Connect : public EMSdevice {
 
     class RoomCircuit {
       public:
-        RoomCircuit(const uint8_t num)
+        explicit RoomCircuit(const uint8_t num)
             : room_(num) {
         }
 

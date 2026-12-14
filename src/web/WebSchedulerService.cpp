@@ -437,7 +437,8 @@ void WebSchedulerService::loop() {
     uint32_t  uptime_sec = uuid::get_uptime_sec() / 10;
     uint32_t  uptime_min = uuid::get_uptime_sec() / 60;
     time_t    now        = time(nullptr);
-    struct tm tm         = *localtime(&now); // copy, running a command may call localtime() again
+    struct tm tm;
+    localtime_r(&now, &tm);
 
     const bool check_condition = last_uptime_sec != uptime_sec && uptime_sec > 5; // every 10 seconds, start after one minute
     const bool check_startup   = last_tm_min == -2;                               // once

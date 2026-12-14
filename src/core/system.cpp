@@ -1215,7 +1215,8 @@ void System::send_info_mqtt() {
     if (time(nullptr) > 1500000000L) {
         char   time_string[25];
         time_t now = time(nullptr) - uuid::get_uptime_sec();
-        strftime(time_string, 25, "%FT%T%z", localtime(&now));
+        tm     tm_buf;
+        strftime(time_string, 25, "%FT%T%z", localtime_r(&now, &tm_buf));
         doc["bootTime"] = time_string;
     }
 
@@ -1540,7 +1541,8 @@ void System::show_system(uuid::console::Shell & shell) {
         if (partition.second.install_date > 0) {
             char   time_string[25];
             time_t d = partition.second.install_date;
-            strftime(time_string, sizeof(time_string), "%FT%T", localtime(&d));
+            tm     tm_buf;
+            strftime(time_string, sizeof(time_string), "%FT%T", localtime_r(&d, &tm_buf));
             installed = std::string(", installed on ") + time_string;
         }
 
@@ -2274,7 +2276,8 @@ void System::exportSystemBackup(JsonObject output, const bool include_secrets) {
         time_t now = time(nullptr);
         if (now > 1500000000L) {
             char t[25];
-            strftime(t, sizeof(t), "%FT%T", localtime(&now));
+            tm   tm_buf;
+            strftime(t, sizeof(t), "%FT%T", localtime_r(&now, &tm_buf));
             output["date"] = t;
         }
     }
@@ -4147,6 +4150,7 @@ bool System::readCommand(const char * data) {
 
     // extract <deviceID> <type ID> [offset] [length] from string
     char * p;
+    char * save;
     char   value[11];
 
     // make a copy so we can iterate, e.g. "0x08 0x01A5 0x00 0x19"
@@ -4159,7 +4163,7 @@ bool System::readCommand(const char * data) {
     uint8_t  offset    = 0;
 
     // first check deviceID
-    if ((p = strtok(data_args, " ,"))) {               // delimiter comma or space
+    if ((p = strtok_r(data_args, " ,", &save))) {      // delimiter comma or space
         strlcpy(value, p, sizeof(value));              // get string
         device_id = (uint8_t)Helpers::hextoint(value); // convert hex to int
         if (!EMSESP::valid_device(device_id)) {
@@ -4170,8 +4174,8 @@ bool System::readCommand(const char * data) {
 
     // iterate until end
     uint8_t num_args = 0;
-    while (p != 0) {
-        if ((p = strtok(nullptr, " ,"))) {    // delimiter comma or space
+    while (p != nullptr) {
+        if ((p = strtok_r(nullptr, " ,", &save))) { // delimiter comma or space
             strlcpy(value, p, sizeof(value)); // get string
             if (num_args == 0) {
                 type_id = (uint16_t)Helpers::hextoint(value); // convert hex to int

@@ -815,6 +815,7 @@ std::string EMSESPWebShell::console_name() {
 
 // exit would log a closed session that was never opened
 void EMSESPWebShell::stopped() {
+    // nothing to do
 }
 
 void EMSESPWebShell::run(const std::string & line) {

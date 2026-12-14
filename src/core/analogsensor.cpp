@@ -589,7 +589,8 @@ void AnalogSensor::measure() {
     // store counter-values only every hour to reduce flash wear
     static uint8_t lastSaveHour = 0;
     time_t         now          = time(nullptr);
-    tm *           tm_          = localtime(&now);
+    tm             tm_buf;
+    tm *           tm_ = localtime_r(&now, &tm_buf);
     if (tm_->tm_hour != lastSaveHour) {
         lastSaveHour = tm_->tm_hour;
         store_counters();

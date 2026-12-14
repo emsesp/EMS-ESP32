@@ -271,7 +271,8 @@ bool WebCustomEntityService::setvalue_(WebCustomEntity & webEntity, const char *
                 // hex bytes separated by spaces or commas, e.g. "01 2a,ff". Nothing is sent if any of them isn't one
                 std::vector<uint8_t> data;
                 std::string          telegram(value);
-                for (char * p = strtok(&telegram[0], " ,"); p != nullptr; p = strtok(nullptr, " ,")) {
+                char *               save;
+                for (char * p = strtok_r(&telegram[0], " ,", &save); p != nullptr; p = strtok_r(nullptr, " ,", &save)) {
                     char *     end;
                     const long hex = strtol(p, &end, 16);
                     if (*end != '\0' || hex < 0 || hex > 0xFF) {

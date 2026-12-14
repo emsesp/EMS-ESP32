@@ -202,7 +202,7 @@ class Thermostat : public EMSdevice {
 
     class DhwCircuit {
       public:
-        DhwCircuit(const uint8_t offset)
+        explicit DhwCircuit(const uint8_t offset)
             : dhw_num_(offset) {
             memset(wwSwitchRaw_, 0xFE, sizeof(wwSwitchRaw_));
             memset(wwCircRaw_, 0xFE, sizeof(wwCircRaw_));

@@ -238,7 +238,8 @@ void EnergyHistory::start() {
 
     if (clock_ok()) {
         time_t now = time(nullptr);
-        tm *   tm_ = localtime(&now);
+        tm     tm_buf;
+        tm *   tm_ = localtime_r(&now, &tm_buf);
         if (tm_) {
             last_mday_ = tm_->tm_mday;
             close_missed_day();
@@ -291,7 +292,8 @@ void EnergyHistory::loop() {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the Energy page and the history command run on other tasks
 
     time_t now = time(nullptr);
-    tm *   tm_ = localtime(&now);
+    tm     tm_buf;
+    tm *   tm_ = localtime_r(&now, &tm_buf);
     if (!tm_) {
         return;
     }
@@ -749,7 +751,8 @@ void EnergyHistory::fill_outdoor(Sample & s, const Sample * prev, bool day_end) 
 #endif
         if (minute < 0) {
             time_t now = time(nullptr);
-            tm *   tm_ = localtime(&now);
+            tm     tm_buf;
+            tm *   tm_ = localtime_r(&now, &tm_buf);
             minute     = tm_ ? tm_->tm_hour * 60 + tm_->tm_min : 0;
         }
         hdd = hdd * (uint32_t)minute / 1440;
@@ -820,13 +823,15 @@ bool EnergyHistory::month_temps(uint32_t ym, Sample & out, int32_t extra_sum, ui
 
 bool EnergyHistory::clock_ok() {
     time_t now = time(nullptr);
-    tm *   tm_ = localtime(&now);
+    tm     tm_buf;
+    tm *   tm_ = localtime_r(&now, &tm_buf);
     return tm_ && tm_->tm_year >= (2020 - 1900);
 }
 
 uint32_t EnergyHistory::ymd_today() {
     time_t now = time(nullptr);
-    tm *   tm_ = localtime(&now);
+    tm     tm_buf;
+    tm *   tm_ = localtime_r(&now, &tm_buf);
     if (!tm_) {
         return 0;
     }

@@ -228,7 +228,8 @@ char * WebLogService::messagetime(char * out, const uint64_t t, const size_t buf
         int64_t wall_ms = offset_ms + (int64_t)t;
         time_t  t1      = (time_t)(wall_ms / 1000);
         char    timestr[25];
-        strftime(timestr, 25, "%FT%T", localtime(&t1));
+        tm      tm_buf;
+        strftime(timestr, 25, "%FT%T", localtime_r(&t1, &tm_buf));
         snprintf(out, bufsize, "%s.%03d", timestr, (int)(wall_ms % 1000));
     }
 

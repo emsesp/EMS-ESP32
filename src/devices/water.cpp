@@ -203,6 +203,7 @@ void Water::process_MMPLUSConfigMessage_WWC(const std::shared_ptr<const Telegram
 // Thermostat(0x10) -> Mixer(0x28), ?(0x33B), data: 01 01 00
 // Thermostat -> Mixing Module, type 0x023B, telegram: 90 28 FF 00 02 3B 00 02 00 (CRC=68)
 void Water::process_MMPLUSSetMessage_WWC(const std::shared_ptr<const Telegram> & telegram) {
+    // content unknown, the telegram type is not registered yet
 }
 
 // MMPLUS telegram 0x345 unknown

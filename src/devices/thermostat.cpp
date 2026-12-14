@@ -1209,7 +1209,7 @@ void Thermostat::process_JunkersWW(const std::shared_ptr<const Telegram> & teleg
 
 // 0x11E
 void Thermostat::process_JunkersDisp(const std::shared_ptr<const Telegram> & telegram) {
-    uint8_t contrast;
+    uint8_t contrast = 0; // raw is 10..30, so 0 never hides a real value
     if (telegram->read_value(contrast, 0)) {
         has_update(ibaContrast_, (uint8_t)(contrast * 5)); // raw 10..30, factor 2.5 => 25..75 %, stored *2
     }
@@ -2010,7 +2010,7 @@ void Thermostat::process_auxHeaterMode(const std::shared_ptr<const Telegram> & t
 // Thermostat(0x10) -> All(0x00), ?(0x067B), data: FF 40
 // offset 0: mode 0-off, 1-on, FF-auto; offset 1: flow temperature
 void Thermostat::process_RC300Pool(const std::shared_ptr<const Telegram> & telegram) {
-    uint8_t mode;
+    uint8_t mode = 2; // not a valid mode, so read_value() returns true for every valid one
     if (telegram->read_value(mode, 0) && (mode <= 1 || mode == 0xFF)) {
         has_update(poolMode_, mode == 0xFF ? 2 : mode);
     }
@@ -4928,7 +4928,8 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
         const char * tok[4] = {nullptr, nullptr, nullptr, nullptr};
         strlcpy(buf, value, sizeof(buf));
         uint8_t ntok = 0;
-        for (char * p = strtok(buf, " "); p != nullptr && ntok < 4; p = strtok(nullptr, " ")) {
+        char *  save;
+        for (char * p = strtok_r(buf, " ", &save); p != nullptr && ntok < 4; p = strtok_r(nullptr, " ", &save)) {
             tok[ntok++] = p;
         }
 

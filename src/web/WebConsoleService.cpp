@@ -72,6 +72,7 @@ class CaptureStream : public ::Stream {
         return size;
     }
     void flush() override {
+        // output is kept in memory, nothing to flush
     }
 
     const stringPSRAM & output() const {

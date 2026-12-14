@@ -160,7 +160,8 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
         time_t now = time(nullptr);
         if (now > 1500000000L) {
             char t[25];
-            strftime(t, sizeof(t), "%FT%T", localtime(&now));
+            tm   tm_buf;
+            strftime(t, sizeof(t), "%FT%T", localtime_r(&now, &tm_buf));
             root["ntp_time"] = t; // optional string
         }
     }
@@ -278,7 +279,8 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
         if (partition.second.install_date > 0) {
             char   time_string[25];
             time_t d = partition.second.install_date;
-            strftime(time_string, sizeof(time_string), "%FT%T", localtime(&d));
+            tm     tm_buf;
+            strftime(time_string, sizeof(time_string), "%FT%T", localtime_r(&d, &tm_buf));
             part["install_date"] = time_string;
         } else {
             part["install_date"] = "";
@@ -521,7 +523,8 @@ void WebStatusService::getVersions(JsonObject root) {
         if (it != info.end() && it->second.install_date > 0) {
             char   time_string[25];
             time_t d = it->second.install_date;
-            strftime(time_string, sizeof(time_string), "%FT%T", localtime(&d));
+            tm     tm_buf;
+            strftime(time_string, sizeof(time_string), "%FT%T", localtime_r(&d, &tm_buf));
             current["date"] = time_string;
         }
     }
