@@ -64,7 +64,6 @@ Heatpump::Heatpump(uint8_t device_type, uint8_t device_id, uint8_t product_id, c
     register_telegram_type(0x4AA, "HPPower", false, MAKE_PF_CB(process_HpPower));
     register_telegram_type(0x9A8, "HPVolume", false, MAKE_PF_CB(process_HPVolume));
     register_telegram_type(0x99D, "HPComp2", false, MAKE_PF_CB(process_HPComp2));
-    register_telegram_type(0x4AA, "HPPower", false, MAKE_PF_CB(process_HpPower));
 
     // device values
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &airHumidity_, DeviceValueType::UINT8, FL_(airHumidity), DeviceValueUOM::PERCENT);
