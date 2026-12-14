@@ -159,7 +159,7 @@ void AnalogSensor::release_output(const Sensor & sensor) {
 
 void AnalogSensor::reload(bool get_nvs) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the web task reads sensors_
-    store_counters(); // counters are set back to their saved value below, which is only written hourly
+    store_counters();                                           // counters are set back to their saved value below, which is only written hourly
     exclude_types_.clear();
     EMSESP::webSettingsService.read([&](WebSettings & settings) { analog_enabled_ = settings.analog_enabled; });
 
@@ -280,9 +280,6 @@ void AnalogSensor::reload(bool get_nvs) {
         return true;
     });
 
-    // sort the list based on GPIO (id)
-    // std::sort(sensors_.begin(), sensors_.end(), [](const Sensor & a, const Sensor & b) { return a.id() < b.id(); });
-
     // activate each sensor
     for (auto & sensor : sensors_) {
         sensor.ha_registered = false; // force HA configs to be re-created
@@ -334,7 +331,7 @@ void AnalogSensor::reload(bool get_nvs) {
             LOG_DEBUG("I/O Counter on GPIO %02d", sensor.gpio());
             sensor.polltime_     = 0;
             sensor.poll_         = digitalRead(sensor.gpio());
-            sensor.last_reading_ = sensor.poll_; // the reading of a previous type isn't an edge
+            sensor.last_reading_ = sensor.poll_;                      // the reading of a previous type isn't an edge
             if (EMSESP::nvs_.isKey(nvs_key(sensor.gpio()).c_str())) { // a saved 0 is a value too
                 sensor.set_value(EMSESP::nvs_.getDouble(nvs_key(sensor.gpio()).c_str(), 0));
             }
@@ -561,7 +558,6 @@ void AnalogSensor::measure() {
                 } else if (!sensor.poll_) { // falling edge
                     if (sensor.type() == AnalogType::COUNTER) {
                         sensor.set_value(old_value + sensor.factor());
-                        // EMSESP::nvs_.putDouble(sensor.name(), sensor.value());
                     } else if (sensor.type() == AnalogType::RATE) { // default uom: Hz (1/sec) with factor 1
                         if (sensor.polltime_ != sensor.last_polltime_) {
                             sensor.set_value(sensor.factor() * 1000 / (sensor.polltime_ - sensor.last_polltime_));
@@ -915,8 +911,6 @@ void AnalogSensor::publish_values(const bool force) {
                 snprintf(topic, sizeof(topic), "sensor/%s/%s_%02d/config", Mqtt::basename().c_str(), F_(analogsensor), sensor.gpio());
                 snprintf(command_topic, sizeof(command_topic), "%s/%s/%s", Mqtt::base().c_str(), F_(analogsensor), sensor.name());
                 config["cmd_t"] = command_topic;
-                // config["mode"]  = "box"; // auto, slider or box
-                // config["step"]  = sensor.factor();
             } else if (sensor.type() == AnalogType::DIGITAL_IN) {
                 snprintf(topic, sizeof(topic), "binary_sensor/%s/%s_%02d/config", Mqtt::basename().c_str(), F_(analogsensor), sensor.gpio());
                 Mqtt::add_ha_bool(config.as<JsonObject>());
@@ -1091,7 +1085,7 @@ AnalogSensor::Sensor::Sensor(const uint8_t gpio, const char * name, const double
 // set the dig_out/counter/DAC/PWM value, id is gpio-no
 bool AnalogSensor::command_setvalue(const char * value, const int8_t gpio) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // called from the web and command tasks, reload() changes sensors_
-    float val;
+    float                         val;
     if (!Helpers::value2float(value, val)) {
         bool b;
         if (!Helpers::value2bool(value, b)) {
@@ -1106,10 +1100,8 @@ bool AnalogSensor::command_setvalue(const char * value, const int8_t gpio) {
             double oldoffset = sensor.offset();
             if (sensor.type() == AnalogType::COUNTER || (sensor.type() >= AnalogType::CNT_0 && sensor.type() <= AnalogType::CNT_2)) {
                 if (val < 0 || value[0] == '+') { // sign corrects values
-                    // sensor.set_offset(sensor.value() + val);
                     sensor.set_value(sensor.value() + val);
                 } else { // positive values are set
-                    // sensor.set_offset(val);
                     sensor.set_value(val);
                 }
 
@@ -1120,6 +1112,9 @@ bool AnalogSensor::command_setvalue(const char * value, const int8_t gpio) {
             } else if (sensor.type() == AnalogType::ADC) {
                 sensor.set_offset(val);
             } else if (sensor.type() == AnalogType::RGB) {
+                if (val < 0 || val > 999999) {
+                    return false; // RRGGBB, 0 to 99 for each colour
+                }
                 uint32_t v = val;
                 sensor.set_offset(v);
                 sensor.set_value(v);
