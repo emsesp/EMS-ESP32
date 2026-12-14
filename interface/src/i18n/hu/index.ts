@@ -515,7 +515,7 @@ const hu: Translation = {
   SYSTEM_NAME: 'Rendszer neve',
   COMMANDS: 'Parancsok',
   COMMANDS_HELP_1:
-    'Az alábbiakban határozza meg az újrafelhasználható, névvel ellátott parancsokat. Ezeket a konzolról, API/MQTT-n keresztül lehet végrehajtani, vagy az Ütemező hivatkozhat rájuk.', // DeepL
+    'Az alábbiakban határozza meg az újrafelhasználható, névvel ellátott parancsokat. Ezeket a konzolról, API/MQTT-n keresztül lehet végrehajtani, vagy az Ütemező hivatkozhat rájuk', // DeepL
   COMMAND_EXECUTED: 'Parancsok végrehajtva', // DeepL
   PROFILES: 'Profilok', // DeepL
   PROFILE: 'Profil', // DeepL
@@ -625,7 +625,7 @@ const hu: Translation = {
   SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
   SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
   SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
+  CONDITIONS: 'Feltételek', // DeepL
   ADD_CONDITION: 'Add Condition', // DeepL
   HOUR: 'Hour', // DeepL
   PRICE: 'Price', // DeepL
@@ -1164,8 +1164,6 @@ const hu: Translation = {
   NUM_DEVICES: '{num} Eszközök',
   MAC_ADDRESS: 'MAC cím',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: 'Aktív',
-  INACTIVE_STATUS: 'Inaktív',
   CONNECTED_STATUS: 'Csatlakoztatva',
   DISCONNECTED_STATUS: 'Nincs kapcsolat',
   MQTT_HEARTBEAT: 'Heartbeat'

@@ -610,7 +610,7 @@ const bg: Translation = {
   SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
   SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
   SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
+  CONDITIONS: 'Условия', // DeepL
   ADD_CONDITION: 'Add Condition', // DeepL
   HOUR: 'Hour', // DeepL
   PRICE: 'Price', // DeepL
@@ -1150,8 +1150,6 @@ const bg: Translation = {
   NUM_DEVICES: '{num} {{устройство|устройства}}',
   MAC_ADDRESS: 'MAC адрес',
   MQTT_STATUS: 'MQTT: {0}',
-  ACTIVE_STATUS: '{{активен|активна|активна}}',
-  INACTIVE_STATUS: '{{неактивен|неактивна|неактивна}}',
   CONNECTED_STATUS: 'свързан',
   DISCONNECTED_STATUS: 'не е свързан',
   MQTT_HEARTBEAT: 'Периодично съобщение за състоянието (Heartbeat)'

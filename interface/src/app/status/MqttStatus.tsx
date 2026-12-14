@@ -94,12 +94,12 @@ const MqttStatus = () => {
           />
           <Stat
             value={formatNumber(data.mqtt_fails, locale)}
-            label={LL.MQTT_ERRORS()}
+            label={LL.MQTT_ERRORS(data.mqtt_fails)}
             warn={data.mqtt_fails > 0}
           />
           <Stat
             value={formatNumber(data.connect_count, locale)}
-            label={LL.CONNECTS()}
+            label={LL.CONNECTS(data.connect_count)}
           />
         </StatRow>
       )}

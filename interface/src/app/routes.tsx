@@ -86,7 +86,7 @@ export const routes: AppRoute[] = [
   { path: '/status/version', element: () => <Navigate replace to="/settings/version" />, title: (LL) => LL.EMSESP_FIRMWARE(), icon: 'new_releases', parent: '/settings' },
 
   { path: '/settings', element: Settings, title: (LL) => LL.SETTINGS(0), icon: 'settings', menu: 'system', badge: 'update' },
-  { path: '/settings/application', element: ApplicationSettings, title: (LL) => LL.APPLICATION(), icon: 'settings_applications', parent: '/settings', admin: true },
+  { path: '/settings/application', element: ApplicationSettings, title: (LL) => LL.APPLICATION(0), icon: 'settings_applications', parent: '/settings', admin: true },
   {
     path: '/settings/network',
     element: Network,

@@ -622,7 +622,7 @@ const nl: Translation = {
   SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
   SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
   SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
+  CONDITIONS: 'Voorwaarden', // DeepL
   ADD_CONDITION: 'Add Condition', // DeepL
   HOUR: 'Hour', // DeepL
   PRICE: 'Price', // DeepL
@@ -1161,8 +1161,6 @@ const nl: Translation = {
   NUM_DEVICES: '{num} Apparaten',
   MAC_ADDRESS: 'MAC-adres',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: 'Actief',
-  INACTIVE_STATUS: 'Inactief',
   CONNECTED_STATUS: 'Verbonden',
   DISCONNECTED_STATUS: 'Geen verbinding',
   MQTT_HEARTBEAT: 'Heartbeat'

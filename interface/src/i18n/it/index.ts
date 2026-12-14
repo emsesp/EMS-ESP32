@@ -624,7 +624,7 @@ const it: Translation = {
   SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
   SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
   SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
+  CONDITIONS: 'Condizioni', // DeepL
   ADD_CONDITION: 'Add Condition', // DeepL
   HOUR: 'Hour', // DeepL
   PRICE: 'Price', // DeepL
@@ -1160,8 +1160,6 @@ const it: Translation = {
   NUM_DEVICES: '{num} Dispositivi',
   MAC_ADDRESS: 'Indirizzo MAC',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: 'Attivo',
-  INACTIVE_STATUS: 'Inattivo',
   CONNECTED_STATUS: 'Connesso',
   DISCONNECTED_STATUS: 'Disconnesso',
   MQTT_HEARTBEAT: 'Heartbeat'

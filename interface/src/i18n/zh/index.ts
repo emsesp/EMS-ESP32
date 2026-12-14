@@ -600,7 +600,7 @@ const zh: Translation = {
   SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
   SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
   SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
+  CONDITIONS: '条件', // DeepL
   ADD_CONDITION: 'Add Condition', // DeepL
   HOUR: 'Hour', // DeepL
   PRICE: 'Price', // DeepL
@@ -1097,8 +1097,6 @@ const zh: Translation = {
   NUM_DEVICES: '{num} 设备',
   MAC_ADDRESS: 'MAC 地址',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: '激活',
-  INACTIVE_STATUS: '未激活',
   CONNECTED_STATUS: '已连接',
   DISCONNECTED_STATUS: '已断开',
   MQTT_HEARTBEAT: 'Heartbeat'

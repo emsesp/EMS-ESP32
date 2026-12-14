@@ -513,7 +513,7 @@ const tr: Translation = {
   SYSTEM_NAME: 'Sistem adı', // DeepL
   COMMANDS: 'Komutlar',
   COMMANDS_HELP_1:
-    'Aşağıda yeniden kullanılabilir, adlandırılmış komutları tanımlayın. Bunlar konsoldan, API/MQTT üzerinden çalıştırılabilir veya Zamanlayıcı tarafından referans alınabilir.', // DeepL
+    'Aşağıda yeniden kullanılabilir, adlandırılmış komutları tanımlayın. Bunlar konsoldan, API/MQTT üzerinden çalıştırılabilir veya Zamanlayıcı tarafından referans alınabilir', // DeepL
   COMMAND_EXECUTED: 'Komut yürütüldü', // DeepL
   PROFILES: 'Profiller', // DeepL
   PROFILE: 'Profil', // DeepL
@@ -623,7 +623,7 @@ const tr: Translation = {
   SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
   SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
   SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
+  CONDITIONS: 'Koşullar', // DeepL
   ADD_CONDITION: 'Add Condition', // DeepL
   HOUR: 'Hour', // DeepL
   PRICE: 'Price', // DeepL
@@ -1157,8 +1157,6 @@ const tr: Translation = {
   NUM_DEVICES: '{num} Cihazlar',
   MAC_ADDRESS: 'MAC adresi',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: 'Etkin',
-  INACTIVE_STATUS: 'Etkin değil',
   CONNECTED_STATUS: 'Bağlı',
   DISCONNECTED_STATUS: 'Bağlantı kesildi',
   MQTT_HEARTBEAT: 'Heartbeat'

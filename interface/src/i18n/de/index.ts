@@ -518,7 +518,7 @@ const de: Translation = {
   SYSTEM_NAME: 'Systemname',
   COMMANDS: 'Befehle',
   COMMANDS_HELP_1:
-    'Definieren Sie im Folgenden wiederverwendbare, benannte Befehle. Diese können über die Konsole, die API/MQTT ausgeführt oder vom Planer aufgerufen werden.', // DeepL
+    'Definieren Sie im Folgenden wiederverwendbare, benannte Befehle. Diese können über die Konsole, die API/MQTT ausgeführt oder vom Planer aufgerufen werden', // DeepL
   COMMAND_EXECUTED: 'Befehl ausgeführt', // DeepL
   PROFILES: 'Profile',
   PROFILE: 'Profil',
@@ -628,7 +628,7 @@ const de: Translation = {
   SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
   SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
   SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
+  CONDITIONS: 'Bedingungen', // DeepL
   ADD_CONDITION: 'Add Condition', // DeepL
   HOUR: 'Hour', // DeepL
   PRICE: 'Price', // DeepL
@@ -1172,8 +1172,6 @@ const de: Translation = {
   NUM_DEVICES: '{num} Geräte',
   MAC_ADDRESS: 'MAC-Adresse',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: 'Aktiv',
-  INACTIVE_STATUS: 'Inaktiv',
   CONNECTED_STATUS: 'Verbunden',
   DISCONNECTED_STATUS: 'Keine Verbindung',
   MQTT_HEARTBEAT: 'Heartbeat'

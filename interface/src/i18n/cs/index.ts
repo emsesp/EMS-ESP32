@@ -508,7 +508,7 @@ const cs: Translation = {
   SYSTEM_NAME: 'Název systému',
   COMMANDS: 'Příkazy',
   COMMANDS_HELP_1:
-    'Níže definujte opakovaně použitelné pojmenované příkazy. Ty lze spouštět z konzole, přes API/MQTT nebo na ně odkazovat v Plánovači.', // DeepL
+    'Níže definujte opakovaně použitelné pojmenované příkazy. Ty lze spouštět z konzole, přes API/MQTT nebo na ně odkazovat v Plánovači', // DeepL
   COMMAND_EXECUTED: 'Příkaz proveden', // DeepL
   PROFILES: 'Profily', // DeepL
   PROFILE: 'Profil', // DeepL
@@ -618,7 +618,7 @@ const cs: Translation = {
   SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
   SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
   SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
+  CONDITIONS: 'Podmínky', // DeepL
   ADD_CONDITION: 'Add Condition', // DeepL
   HOUR: 'Hour', // DeepL
   PRICE: 'Price', // DeepL
@@ -1151,8 +1151,6 @@ const cs: Translation = {
   NUM_DEVICES: '{num} Zařízení',
   MAC_ADDRESS: 'Adresa MAC',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: 'Aktivní',
-  INACTIVE_STATUS: 'Neaktivní',
   CONNECTED_STATUS: 'Připojeno',
   DISCONNECTED_STATUS: 'Odpojeno',
   MQTT_HEARTBEAT: 'Heartbeat'

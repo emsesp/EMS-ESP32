@@ -556,7 +556,7 @@ const Gallery = () => {
         </div>
         <StatRow>
           <Stat value="1" label={LL.MQTT_QUEUE()} />
-          <Stat value="3" label={LL.MQTT_ERRORS()} warn />
+          <Stat value="3" label={LL.MQTT_ERRORS(3)} warn />
         </StatRow>
       </Sample>
 

@@ -518,7 +518,7 @@ const fr: Translation = {
   SYSTEM_NAME: 'Nom du système',
   COMMANDS: 'Commandes',
   COMMANDS_HELP_1:
-    'Définissez ci-dessous des commandes nommées réutilisables. Celles-ci peuvent être exécutées depuis la console, via l’API/MQTT, ou référencées par le Scheduler.', // DeepL
+    'Définissez ci-dessous des commandes nommées réutilisables. Celles-ci peuvent être exécutées depuis la console, via l’API/MQTT, ou référencées par le Scheduler', // DeepL
   COMMAND_EXECUTED: 'Commande exécutée', // DeepL
   PROFILES: 'Profils', // DeepL
   PROFILE: 'Profil', // DeepL
@@ -1171,8 +1171,6 @@ const fr: Translation = {
   NUM_DEVICES: '{num} Appareils',
   MAC_ADDRESS: 'Adresse MAC',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: 'Actif',
-  INACTIVE_STATUS: 'Inactif',
   CONNECTED_STATUS: 'Connecté',
   DISCONNECTED_STATUS: 'Déconnecté',
   MQTT_HEARTBEAT: 'Heartbeat'

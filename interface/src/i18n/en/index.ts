@@ -96,7 +96,7 @@ const en: BaseTranslation = {
   NUM_SECONDS: '{num} second{{s}}',
   NUM_HOURS: '{num} hour{{s}}',
   NUM_MINUTES: '{num} minute{{s}}',
-  APPLICATION: 'Application',
+  APPLICATION: '{{Application|Application}}',
   CUSTOMIZATIONS: 'Customizations',
   APPLICATION_RESTARTING: 'EMS-ESP Is Restarting',
   BOARD_PROFILE: 'Board Profile',
@@ -256,7 +256,7 @@ const en: BaseTranslation = {
   NETWORK_ALLOWED_HOSTS_HELP:
     'Extra names this device may be opened as in a browser, for example ems-esp.fritz.box or a reverse proxy name. Its IP address, hostname and hostname.local always work',
   NOT_ENABLED: '{{Not Enabled|Not Enabled|Not Enabled}}',
-  MQTT_ERRORS: 'MQTT Errors',
+  MQTT_ERRORS: 'MQTT {{Error|Errors}}',
   DISCONNECT_REASON: 'Disconnect Reason',
   MQTT_BASE_TOPIC: 'Base Topic',
   LAST_DISCONNECT: 'Last Disconnect',
@@ -411,7 +411,7 @@ const en: BaseTranslation = {
   FILE_SYSTEM: 'File System',
   DETAILS: 'Details',
   RECONNECTS: 'Reconnects',
-  CONNECTS: 'Connects',
+  CONNECTS: '{{Connect|Connects}}',
   ACTIVITY_HELP:
     'A few Rx fails are normal. Many Tx fails usually mean the wrong Tx mode for your boiler.',
   PAUSE: 'Pause',
@@ -1139,8 +1139,6 @@ const en: BaseTranslation = {
   NUM_DEVICES: '{num} {{Device|Devices}}',
   MAC_ADDRESS: 'MAC Address',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: '{{Active|Active|Active}}',
-  INACTIVE_STATUS: '{{Inactive|Inactive|Inactive}}',
   CONNECTED_STATUS: 'Connected',
   DISCONNECTED_STATUS: 'Disconnected',
   MQTT_HEARTBEAT: 'Heartbeat'
