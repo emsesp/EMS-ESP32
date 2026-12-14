@@ -192,8 +192,8 @@ const shortYmd = (
   return String(y);
 };
 
-/** More bars than this (the day view has 14) get the dense, smaller labels. */
-export const MAX_ROOMY_COLS = 14;
+/** More bars than this (the day view: 14 days and Today) get the dense, smaller labels. */
+export const MAX_ROOMY_COLS = 15;
 
 /** More bars than this get the short axis labels. */
 const MAX_LONG_LABELS = 6;
