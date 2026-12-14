@@ -90,6 +90,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- devices without entities, such as the OpenTherm Converter, kept being removed and re-detected as an unknown generic device on busy or noisy buses [#3593](https://github.com/emsesp/EMS-ESP32/issues/3593)
 - solar module (SM200/MS200): writing `heatassistoff` changed `heatassiston` instead [#3600](https://github.com/emsesp/EMS-ESP32/issues/3600)
 - remote emulation (RC20, RC100H, FB10 and others) answered telegrams damaged by bus noise, sometimes for the wrong heating circuit. A damaged request is now ignored and the thermostat asks again
 - an analog RGB output accepted any number, so a value above 999999 showed the wrong colour. Values outside `RRGGBB` (0 to 99 per colour) are now refused

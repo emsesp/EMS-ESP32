@@ -1167,6 +1167,10 @@ void EMSESP::process_UBADevices(const std::shared_ptr<const Telegram> & telegram
         return;
     }
 
+    // a device without entities is only removed when missing from two lists in a row,
+    // otherwise one dropped bit removes it and a failed version read re-adds it as generic (#3593)
+    static std::bitset<128> missing_once;
+
     // for each byte, check the bits and determine the device_id
     for (uint8_t data_byte = 0; data_byte < telegram->message_length; data_byte++) {
         uint8_t next_byte = telegram->message_data[data_byte];
@@ -1174,6 +1178,7 @@ void EMSESP::process_UBADevices(const std::shared_ptr<const Telegram> & telegram
             uint8_t device_id = ((data_byte + 1) * 8) + bit;
             EMSESP::device_active(device_id, next_byte & 0x01);
             if (next_byte & 0x01) {
+                missing_once.reset(device_id & 0x7F);
                 // if we haven't already detected this device, request it's version details, unless its us (EMS-ESP)
                 // when the version info is received, it will automagically add the device
                 if ((device_id != EMSbus::ems_bus_id()) && !(device_exists(device_id))) {
@@ -1181,8 +1186,13 @@ void EMSESP::process_UBADevices(const std::shared_ptr<const Telegram> & telegram
                     send_read_request(EMSdevice::EMS_TYPE_VERSION, device_id);
                 }
             } else if (device_exists(device_id) && !device_hasEntities(device_id)) {
-                LOG_DEBUG("Remove EMS device with ID 0x%02X", device_id);
-                erase_device(device_id); //
+                if (!missing_once.test(device_id & 0x7F)) {
+                    missing_once.set(device_id & 0x7F);
+                } else {
+                    missing_once.reset(device_id & 0x7F);
+                    LOG_DEBUG("Remove EMS device with ID 0x%02X", device_id);
+                    erase_device(device_id);
+                }
             }
 
             next_byte = next_byte >> 1; // advance 1 bit
@@ -1376,7 +1386,8 @@ bool EMSESP::process_telegram(const std::shared_ptr<const Telegram> & telegram) 
         return true;
     } else if (telegram->type_id == EMSdevice::EMS_TYPE_UBADevices) {
         // do not flood tx-queue with version requests while waiting for km200
-        if (!wait_km_) {
+        // only the boiler's full list, a partial or foreign 0x07 would shift the bits and drop devices (#3593)
+        if (!wait_km_ && telegram->offset == 0 && telegram->src == EMSdevice::EMS_DEVICE_ID_BOILER) {
             process_UBADevices(telegram);
         }
 
