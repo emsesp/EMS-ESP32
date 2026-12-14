@@ -1,23 +1,24 @@
 // Regenerates the WebUI screenshots in media/ that are shown in README.md.
 //
-// Usage:
-//   1. Start the standalone WebUI with the mock API (serves on http://localhost:3000):
-//        cd interface && pnpm standalone
-//   2. In another terminal, from the repo root:
-//        node scripts/update_screenshots.mjs              # all screenshots
-//        node scripts/update_screenshots.mjs web_log      # only the named ones
-//   3. Check the images in media/ and commit them.
+// Usage, from the repo root:
+//   node scripts/update_screenshots.mjs              # all screenshots
+//   node scripts/update_screenshots.mjs web_log      # only the named ones
+// then check the images in media/ and commit them.
+//
+// If nothing answers on http://localhost:3000 the standalone WebUI with the mock API
+// (cd interface && pnpm standalone) is started, and stopped again when done.
 //
 // Uses playwright-core from interface/node_modules. If Chromium is missing, install it with:
 //   cd interface && npx playwright-core install chromium
 //
 // Options (environment variables):
-//   BASE_URL  WebUI address (default http://localhost:3000)
+//   BASE_URL  WebUI address (default http://localhost:3000, no server is started when set)
 //   OUT_DIR   output folder (default media/)
 //
 // Screenshots are 1280x800 in dark mode, signed in as admin/admin.
 // console0.png and ha_lovelace.png are not covered, they come from telnet and Home Assistant.
 
+import { spawn } from 'child_process';
 import { createRequire } from 'module';
 import path from 'path';
 
@@ -54,6 +55,30 @@ const SHOTS = [
   // the mock streams a log line every 0.5s, ~7s fills the panel without scrolling
   { name: 'web_log', path: '/status/log', prep: (page) => page.waitForTimeout(7000) }
 ];
+
+const up = () =>
+  fetch(BASE).then(
+    () => true,
+    () => false
+  );
+
+let server;
+if (!process.env.BASE_URL && !(await up())) {
+  console.log('starting pnpm standalone');
+  // own process group, so the whole pnpm/concurrently tree can be stopped
+  server = spawn('pnpm', ['standalone'], { cwd: path.join(ROOT, 'interface'), detached: true, stdio: 'ignore' });
+  // don't let the child keep node alive, the exit handler stops it
+  server.unref();
+  const stop = () => {
+    try {
+      process.kill(-server.pid);
+    } catch {}
+  };
+  process.on('exit', stop);
+  process.on('SIGINT', () => process.exit(130));
+  for (let i = 0; i < 60 && !(await up()); i++) await new Promise((r) => setTimeout(r, 1000));
+  if (!(await up())) throw new Error(`${BASE} did not come up within 60s`);
+}
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });

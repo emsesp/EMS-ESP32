@@ -9,6 +9,7 @@
 #   CLEAN=1 ./scripts/update_all.sh          # wipe node_modules + pio clean
 #   ./scripts/update_all.sh --web-only       # skip PlatformIO
 #   ./scripts/update_all.sh --skip-pio       # same as --web-only
+#   ./scripts/update_all.sh --screenshots    # also regenerate the WebUI screenshots in media/
 #
 # Needs: pnpm (or Corepack), node/npx, platformio + clang-format (unless --web-only), python3
 
@@ -23,11 +24,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 WEB_ONLY=0
+SCREENSHOTS=0
 for arg in "$@"; do
   case "$arg" in
     --web-only | --skip-pio) WEB_ONLY=1 ;;
+    --screenshots) SCREENSHOTS=1 ;;
     -h | --help)
-      sed -n '3,12p' "$0"
+      sed -n '3,13p' "$0"
       exit 0
       ;;
     *)
@@ -150,6 +153,12 @@ if [[ $WEB_ONLY -eq 0 ]]; then
   "${PIO[@]}" run -e native-test -t exec
 else
   step 33 "Skipping PlatformIO (--web-only)"
+fi
+
+if [[ $SCREENSHOTS -eq 1 ]]; then
+  step 33 "Screenshots"
+  node scripts/update_screenshots.mjs
+  note "check the images in media/ and commit them"
 fi
 
 # Last so typos don't skip firmware builds/tests; still fails the script if dirty.
