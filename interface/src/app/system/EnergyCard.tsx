@@ -336,6 +336,8 @@ const Donut = ({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const total = slices.reduce((s, x) => s + x.value, 0);
+  // a gap between slices, else the anti-aliased ends blend into each other; none with a single slice
+  const gap = slices.filter((s) => s.value > 0).length > 1 ? 2 : 0;
   let offset = 0;
   return (
     <div className="sys-donut">
@@ -351,6 +353,7 @@ const Donut = ({
         {total > 0 &&
           slices.map((s) => {
             const len = (s.value / total) * c;
+            const g = len > gap * 2 ? gap : 0; // a tiny slice keeps all of its length
             const el = (
               <circle
                 key={s.id}
@@ -360,8 +363,8 @@ const Donut = ({
                 fill="none"
                 stroke={s.color}
                 strokeWidth={stroke}
-                strokeDasharray={`${len} ${c - len}`}
-                strokeDashoffset={-offset}
+                strokeDasharray={`${len - g} ${c - len + g}`}
+                strokeDashoffset={-(offset + g / 2)}
                 transform={`rotate(-90 ${size / 2} ${size / 2})`}
               />
             );
