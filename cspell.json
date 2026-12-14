@@ -15,6 +15,7 @@
     "compile_commands.json", 
     "WWWData.h",
     "WWWData_en_de.h",
+    "sonar-project.properties",
     "**/venv/**", 
     "lib/eModbus", 
     "lib/ESPAsyncWebServer", 
