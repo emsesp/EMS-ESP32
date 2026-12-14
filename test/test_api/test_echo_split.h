@@ -188,6 +188,82 @@ void mqtt_own_echo_test() {
     TEST_ASSERT_FALSE(Mqtt::own_echo("ems-esp/boiler/selflowtemp", "40", 2));
 }
 
+// the emulated remote answers a read for it, not one with a damaged CRC, and a short 0xF7 query gets no 0xF7 reply
+void roomctrl_crc_test() {
+    const uint8_t hc   = 3; // RC20 on hc4 answers on 0x1B
+    const uint8_t addr = 0x18 + hc;
+    Roomctrl::set_remotetemp(Roomctrl::RC20, hc, 215);
+
+    std::vector<uint8_t> read;
+    es_append(read, {0x10, static_cast<uint8_t>(addr | 0x80), 0xAF, 0x00, 0x03});
+    EMSuart::send_poll(0);
+    Roomctrl::check(read[1], read.data(), read.size());
+    TEST_ASSERT_EQUAL_UINT8(8, EMSuart::last_tx_len()); // RC20 temperature reply
+
+    read.back() ^= 0x01;
+    EMSuart::send_poll(0);
+    Roomctrl::check(read[1], read.data(), read.size());
+    TEST_ASSERT_EQUAL_UINT8(1, EMSuart::last_tx_len()); // nothing sent since the poll
+
+    std::vector<uint8_t> f7;
+    es_append(f7, {0x10, static_cast<uint8_t>(addr | 0x80), 0xF7, 0x00, 0x03});
+    EMSuart::send_poll(0);
+    Roomctrl::check(f7[1], f7.data(), f7.size());
+    TEST_ASSERT_NOT_EQUAL(10, EMSuart::last_tx_len()); // no 0xF7 reply built from bytes after the telegram
+
+    Roomctrl::set_remotetemp(Roomctrl::RC20, hc, EMS_VALUE_INT16_NOTSET);
+}
+
+static void shower_run(uint32_t seconds) {
+    while (seconds--) {
+        delay(1000000); // the native uptime clock counts in microseconds
+        uuid::set_uptime();
+        EMSESP::shower_.loop();
+    }
+}
+
+static bool boiler_tap_activated() {
+    JsonDocument doc_in;
+    JsonDocument doc_out;
+    JsonObject   input  = doc_in.to<JsonObject>();
+    JsonObject   output = doc_out.to<JsonObject>();
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/tapactivated/value", true, input, output));
+    return output["api_data"].as<std::string>() == "on";
+}
+
+// after 7 minutes of hot water the shower alert turns it off for 10 seconds, and turning the timer off during that restores it
+void shower_coldshot_test() {
+    WriteLimiter::instance().reset();
+    // a flow-type dhw (UBAMonitorWW byte 8) and the next UBAMonitorFast give the boiler its tapactivated value
+    uart_telegram({0x08, 0x00, 0x34, 0x00, 0x30, 0x01, 0xBA, 0x7D, 0x00, 0x21, 0x00, 0x00, 0x01, 0x00, 0x01, 0x22, 0x2B, 0x00, 0x19, 0x5B});
+    uart_telegram({0x08, 0x00, 0x18, 0x00, 0x00, 0x02, 0x5A, 0x73, 0x3D, 0x0A, 0x10, 0x65, 0x40, 0x02, 0x1A,
+                   0x80, 0x00, 0x01, 0xE1, 0x01, 0x76, 0x0E, 0x3D, 0x48, 0x00, 0xC9, 0x44, 0x02, 0x00});
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_TRUE(boiler_tap_activated());
+    EMSESP::shower_.shower_timer(true);
+    EMSESP::shower_.shower_alert(true);
+    EMSESP::tap_water_active(true);
+
+    shower_run(1);   // hot water starts
+    shower_run(420); // 7 minutes, not over yet
+    TEST_ASSERT_TRUE(boiler_tap_activated());
+    shower_run(1);
+    TEST_ASSERT_FALSE(boiler_tap_activated()); // cold shot
+    shower_run(10);
+    TEST_ASSERT_FALSE(boiler_tap_activated());
+    shower_run(1);
+    TEST_ASSERT_TRUE(boiler_tap_activated()); // back to hot after 10 seconds
+
+    shower_run(409); // the next alert is 7 minutes later
+    TEST_ASSERT_FALSE(boiler_tap_activated());
+    EMSESP::shower_.shower_timer(false);
+    shower_run(1);
+    TEST_ASSERT_TRUE(boiler_tap_activated());
+
+    EMSESP::shower_.shower_alert(false);
+    EMSESP::tap_water_active(false);
+}
+
 void run_echo_split_tests() {
     RUN_TEST(echo_split_poll_reply_test);
     RUN_TEST(echo_split_write_ack_test);
@@ -197,4 +273,6 @@ void run_echo_split_tests() {
     RUN_TEST(echo_split_bad_crc_test);
     RUN_TEST(raw_read_multipart_test);
     RUN_TEST(mqtt_own_echo_test);
+    RUN_TEST(roomctrl_crc_test);
+    RUN_TEST(shower_coldshot_test);
 }
