@@ -77,7 +77,7 @@ static constexpr uint32_t       CRASH_COUNT_MAGIC = 0x43524153;
 RTC_NOINIT_ATTR static uint32_t crash_count_magic_;
 RTC_NOINIT_ATTR static uint32_t crash_count_;
 
-static constexpr uint32_t       LOOP_STALL_MS    = 120000;     // well above any blocking call in the loop, below the 5 min device offline timeout
+static constexpr uint32_t       LOOP_STALL_MS    = 120000; // well above any blocking call in the loop, below the 5 min device offline timeout
 static constexpr uint32_t       LOOP_STALL_MAGIC = 0x53544C4C;
 RTC_NOINIT_ATTR static uint32_t loop_stall_magic_;
 static volatile uint32_t        loop_alive_ms_ = 0;
@@ -369,15 +369,7 @@ bool System::sendmail(const char * value, bool alert) {
     msg.headers.add(rfc822_from, sender);
     msg.headers.add(rfc822_to, recp);
 
-    // Use addCustom to add custom header e.g. Importance and Priority.
-    // msg.headers.addCustom("Importance", PRIORITY);
-    // msg.headers.addCustom("X-MSMail-Priority", PRIORITY);
-    // msg.headers.addCustom("X-Priority", PRIORITY_NUM);
     msg.text.body(body);
-
-    // bodyText.replace("\r\n", "<br>\r\n");
-    // msg.html.body("<html><body><div style=\"color:#cc0066;\">" + bodyText + "</div></body></html>");
-    // msg.html.transferEncoding("base64");
 
     // With embedFile function, the html message will send as attachment.
     // if (EMBED_MESSAGE)
@@ -458,7 +450,7 @@ bool System::command_fetch(const char * value, const int8_t id) {
 // mqtt publish
 bool System::command_publish(const char * value, const int8_t id) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the sensor lists too, Command::call only locks for EMS devices
-    std::string value_s;
+    std::string                   value_s;
     if (Helpers::value2string(value, value_s)) {
         if (value_s == "ha") {
             EMSESP::publish_all(true); // includes HA
@@ -830,7 +822,6 @@ void System::syslog_init() {
         syslog_.loop();
         syslog_.log_level(uuid::log::Level::OFF); // stop server
         syslog_.mark_interval(0);
-        // syslog_.destination("");
     }
 
     if (Mqtt::publish_single()) {
@@ -1035,8 +1026,6 @@ void System::start() {
 
     read_coredump();
 
-    // disable bluetooth module
-    // periph_module_disable(PERIPH_BT_MODULE);
     if (low_clock_) {
 #if CONFIG_IDF_TARGET_ESP32C3
         setCpuFrequencyMhz(80);
@@ -1207,7 +1196,7 @@ void System::send_info_mqtt() {
     static uint8_t  _connection   = 0;
     static uint16_t _mqtt_connect = 0;
     uint8_t         connection    = (EMSESP::network_.ethernet_connected() ? 1 : 0) + (EMSESP::network_.wifi_connected() ? 2 : 0) + (ntp_connected_ ? 4 : 0)
-                         + (EMSESP::network_.has_ipv6() ? 8 : 0);
+                                    + (EMSESP::network_.has_ipv6() ? 8 : 0);
     // check if connection status has changed, or the broker was reconnected (it may have lost the retained topic)
     if (!Mqtt::connected() || (connection == _connection && Mqtt::connect_count() == _mqtt_connect)) {
         return;
@@ -1376,7 +1365,6 @@ void System::system_check() {
 // commands - takes static function pointers
 // can be called via Console using 'call system <cmd>'
 void System::commands_init() {
-
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(read), MAKE_CF_CB_STATIC(System::command_read), FL_(read_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(send), MAKE_CF_CB_STATIC(System::command_send), FL_(send_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(fetch), MAKE_CF_CB_STATIC(System::command_fetch), FL_(fetch_cmd), CommandFlag::ADMIN_ONLY);
@@ -1764,22 +1752,7 @@ bool System::check_restore() {
                         saveSettings(NTP_SETTINGS_FILE, section);
                         saveSettings(SECURITY_SETTINGS_FILE, section);
 
-                        // next is application settings
-                        // we need to set the EMS Bus ID to 0x49 if it's 0x0B and coming from a version which is < v3.9.0
-                        std::string     settingsVersion = section["Settings"]["version"];
-                        FirmwareVersion settings_version(settingsVersion);
-                        if (settings_version < FirmwareVersion("3.9.0")) {
-                            if (section["Settings"]["ems_bus_id"].is<int>()) {
-                                int ems_bus_id = section["Settings"]["ems_bus_id"];
-                                if (ems_bus_id == 0x0B) {
-                                    // set to EMSESP_DEFAULT_EMS_BUS_ID
-                                    section["Settings"]["ems_bus_id"] = EMSESP_DEFAULT_EMS_BUS_ID;
-                                    LOG_INFO("Overriding EMS Bus ID to %02X (was %02X)", EMSESP_DEFAULT_EMS_BUS_ID, ems_bus_id);
-                                }
-                            }
-                        }
-
-                        // continue processing the rest of the sections
+                        // keeps its version, so check_upgrade() migrates it after the restart
                         saveSettings(EMSESP_SETTINGS_FILE, section);
                     }
 
@@ -1864,7 +1837,7 @@ bool System::check_restore() {
                                 if (entry["value"].is<JsonVariantConst>()) {
                                     int32_t v = entry["value"];
                                     EMSESP::nvs_.putInt(key.c_str(), v);
-                                    LOG_DEBUG("Restored NVS value: %s = %d", key.c_str(), v);
+                                    LOG_DEBUG("Restored NVS value: %s = %ld", key.c_str(), (long)v);
                                 }
 
                                 break;
@@ -1872,7 +1845,7 @@ bool System::check_restore() {
                                 if (entry["value"].is<JsonVariantConst>()) {
                                     uint32_t v = entry["value"];
                                     EMSESP::nvs_.putUInt(key.c_str(), v);
-                                    LOG_DEBUG("Restored NVS value: %s = %d", key.c_str(), v);
+                                    LOG_DEBUG("Restored NVS value: %s = %lu", key.c_str(), (unsigned long)v);
                                 }
 
                                 break;
@@ -1880,7 +1853,7 @@ bool System::check_restore() {
                                 if (entry["value"].is<JsonVariantConst>()) {
                                     int64_t v = entry["value"];
                                     EMSESP::nvs_.putLong64(key.c_str(), v);
-                                    LOG_DEBUG("Restored NVS value: %s = %d", key.c_str(), v);
+                                    LOG_DEBUG("Restored NVS value: %s = %lld", key.c_str(), (long long)v);
                                 }
 
                                 break;
@@ -1888,7 +1861,7 @@ bool System::check_restore() {
                                 if (entry["value"].is<JsonVariantConst>()) {
                                     uint64_t v = entry["value"];
                                     EMSESP::nvs_.putULong64(key.c_str(), v);
-                                    LOG_DEBUG("Restored NVS value: %s = %d", key.c_str(), v);
+                                    LOG_DEBUG("Restored NVS value: %s = %llu", key.c_str(), (unsigned long long)v);
                                 }
 
                                 break;
@@ -1897,7 +1870,7 @@ bool System::check_restore() {
                                 if (entry["value"].is<JsonVariantConst>()) {
                                     double v = entry["value"];
                                     EMSESP::nvs_.putDouble(key.c_str(), v);
-                                    LOG_DEBUG("Restored NVS value: %s = %d", key.c_str(), v);
+                                    LOG_DEBUG("Restored NVS value: %s = %f", key.c_str(), v);
                                 }
 
                                 break;
@@ -2067,15 +2040,6 @@ bool System::check_upgrade() {
         // changes going to v3.9+ from an 3.8.x or earlier
         if (settings_version.major() == 3 && settings_version.minor() < 9) {
 #ifndef EMSESP_STANDALONE
-            // AP_MODE_ALWAYS has been removed
-            EMSESP::esp32React.getAPSettingsService()->update([&](APSettings & apSettings) {
-                if (apSettings.provisionMode == 0) {
-                    apSettings.provisionMode = AP_MODE_DISCONNECTED; // AP_MODE_DISCONNECTED is the new default
-                    LOG_INFO("Upgrade: setting AP provision mode to on disconnect");
-                    return StateUpdateResult::CHANGED;
-                }
-                return StateUpdateResult::UNCHANGED;
-            });
             // Scheduler name is now mandatory, update FS if name is empty
             uint8_t i                = 0;
             bool    schedule_changed = false;
@@ -2180,8 +2144,8 @@ bool System::check_upgrade() {
                 changed                = true;
             }
 
-            // if we're coming from < v3.9.0 and the Bus ID is the service key (0x0B), set it to the new default
-            if (settings.ems_bus_id == 0x0B && settings_version.major() <= 3 && settings_version.minor() < 9) {
+            // the default was the service key (0x0B) until 3.8.2-dev.22, from 3.9.0-dev on it was chosen by the user
+            if (settings.ems_bus_id == 0x0B && settings_version < FirmwareVersion("3.9.0-dev.0")) {
                 settings.ems_bus_id = EMSESP_DEFAULT_EMS_BUS_ID;
                 changed             = true;
             }
@@ -2498,17 +2462,8 @@ bool System::saveSettings([[maybe_unused]] const char * filename, [[maybe_unused
 // set a entity of services 'network', 'settings', 'mqtt', etc.
 // returns NOT_FOUND if cmd is not a service command so the caller can try the command functions
 uint8_t System::command_service(const char * cmd, const char * value, const bool is_admin) {
-    static constexpr const char * service_commands[] = {"settings/showertimer",
-                                                        "settings/showeralert",
-                                                        "settings/hideled",
-                                                        "settings/analogenabled",
-                                                        "mqtt/enabled",
-                                                        "ap/enabled",
-                                                        "ntp/enabled",
-                                                        "syslog/enabled"};
-
     bool found = false;
-    for (const char * service_command : service_commands) {
+    for (const char * service_command : SERVICE_COMMANDS) {
         if (!strcmp(cmd, service_command)) {
             found = true;
             break;
@@ -3044,41 +2999,19 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
     node["txpause"] = EMSbus::tx_mode() == EMS_TXMODE_OFF;
 
     // GPIO information
-    const auto  gpios = snapshot_gpios();
-    std::string gpios_allowed_str;
-    for (const auto & gpio : gpios.valid) {
-        if (!gpios_allowed_str.empty()) {
-            gpios_allowed_str += ", ";
+    auto join = [](const auto & list, auto pin) {
+        std::string s;
+        for (const auto & item : list) {
+            s += (s.empty() ? "" : ", ") + Helpers::itoa(pin(item));
         }
-
-        gpios_allowed_str += Helpers::itoa(gpio);
-    }
-
-    node["gpios_allowed"] = gpios_allowed_str;
-
-    std::string gpios_in_use_str;
-    auto        sorted_gpios = gpios.used;
+        return s;
+    };
+    const auto gpios        = snapshot_gpios();
+    auto       sorted_gpios = gpios.used;
     std::sort(sorted_gpios.begin(), sorted_gpios.end(), [](const GpioUsage & a, const GpioUsage & b) { return a.pin < b.pin; });
-    for (const auto & gpio : sorted_gpios) {
-        if (!gpios_in_use_str.empty()) {
-            gpios_in_use_str += ", ";
-        }
-
-        gpios_in_use_str += Helpers::itoa(gpio.pin);
-    }
-
-    node["gpios_in_use"] = gpios_in_use_str;
-
-    std::string gpios_available_str;
-    for (const auto & gpio : available_gpios()) {
-        if (!gpios_available_str.empty()) {
-            gpios_available_str += ", ";
-        }
-
-        gpios_available_str += Helpers::itoa(gpio);
-    }
-
-    node["gpios_available"] = gpios_available_str;
+    node["gpios_allowed"]   = join(gpios.valid, [](uint8_t p) { return p; });
+    node["gpios_in_use"]    = join(sorted_gpios, [](const GpioUsage & g) { return g.pin; });
+    node["gpios_available"] = join(available_gpios(), [](uint8_t p) { return p; });
 
     // Network Status
     node = output["network"].to<JsonObject>();
@@ -3086,25 +3019,11 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
     if (EMSESP::network_.ethernet_connected()) {
         node["network"]  = "Ethernet";
         node["hostname"] = ETH.getHostname();
-        // node["MAC"]             = ETH.macAddress();
-        // node["IPv4 address"]    = uuid::printable_to_string(ETH.localIP()) + "/" + uuid::printable_to_string(ETH.subnetMask());
-        // node["IPv4 gateway"]    = uuid::printable_to_string(ETH.gatewayIP());
-        // node["IPv4 nameserver"] = uuid::printable_to_string(ETH.dnsIP());
-        // if (ETH.localIPv6().toString() != "0000:0000:0000:0000:0000:0000:0000:0000") {
-        //     node["IPv6 address"] = uuid::printable_to_string(ETH.localIPv6());
-        // }
     } else if (WiFi.status() == WL_CONNECTED) {
         node["network"]        = "WiFi";
         node["hostname"]       = WiFi.getHostname();
         node["RSSI"]           = WiFi.RSSI();
         node["WIFIReconnects"] = EMSESP::network_.getNetworkReconnects();
-        // node["MAC"]             = WiFi.macAddress();
-        // node["IPv4 address"]    = uuid::printable_to_string(WiFi.localIP()) + "/" + uuid::printable_to_string(WiFi.subnetMask());
-        // node["IPv4 gateway"]    = uuid::printable_to_string(WiFi.gatewayIP());
-        // node["IPv4 nameserver"] = uuid::printable_to_string(WiFi.dnsIP());
-        // if (WiFi.localIPv6().toString() != "0000:0000:0000:0000:0000:0000:0000:0000") {
-        //     node["IPv6 address"] = uuid::printable_to_string(WiFi.localIPv6());
-        // }
     }
 #else
     // for testing
@@ -3340,7 +3259,7 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
     });
 
     // Devices - show EMS devices if we have any
-    JsonArray                             devices = output["devices"].to<JsonArray>();
+    JsonArray                     devices = output["devices"].to<JsonArray>();
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     if (!EMSESP::emsdevices.empty()) {
         for (const auto & device_class : EMSFactory::device_handlers()) {
@@ -3449,16 +3368,16 @@ bool System::load_board_profile(std::vector<int8_t> & data, const std::string & 
     if (board_profile == "default") {
         return false; // unknown, return false
     } else if (board_profile == "S32") {
-        data                = {2, 18, 23, 5, 0, PHY_type::PHY_TYPE_NONE, 0, 0, 0, 0}; // BBQKees Gateway S32
+        data  = {2, 18, 23, 5, 0, PHY_type::PHY_TYPE_NONE, 0, 0, 0, 0}; // BBQKees Gateway S32
         gpios = {0, 2, 5, 18, 23};
     } else if (board_profile == "E32") {
-        data                = {2, 4, 5, 17, 33, PHY_type::PHY_TYPE_LAN8720, 16, 1, 0, 0}; // BBQKees Gateway E32
+        data  = {2, 4, 5, 17, 33, PHY_type::PHY_TYPE_LAN8720, 16, 1, 0, 0}; // BBQKees Gateway E32
         gpios = {0, 2, 4, 5, 16, 17, 33};
     } else if (board_profile == "E32V2") {
-        data                = {2, 14, 4, 5, 34, PHY_type::PHY_TYPE_LAN8720, 15, 0, 1, 0}; // BBQKees Gateway E32 V2
+        data  = {2, 14, 4, 5, 34, PHY_type::PHY_TYPE_LAN8720, 15, 0, 1, 0}; // BBQKees Gateway E32 V2
         gpios = {0, 2, 4, 5, 14, 15, 34};
     } else if (board_profile == "E32V2_2") {
-        data                = {32, 14, 4, 5, 34, PHY_type::PHY_TYPE_LAN8720, 15, 0, 1, 1}; // BBQKees Gateway E32 V2.2, rgb led
+        data  = {32, 14, 4, 5, 34, PHY_type::PHY_TYPE_LAN8720, 15, 0, 1, 1}; // BBQKees Gateway E32 V2.2, rgb led
         gpios = {0, 2, 4, 5, 14, 15, 32, 34, 36, 39};                        // system analogs 36, 39, led 2
     } else if (board_profile == "MH-ET") {
         data = {2, 18, 23, 5, 0, PHY_type::PHY_TYPE_NONE, 0, 0, 0, 0}; // MH-ET Live D1 Mini
@@ -3487,7 +3406,7 @@ bool System::load_board_profile(std::vector<int8_t> & data, const std::string & 
         // uart0 = 1, 3; SD-card = 2, 14, 15; button = 34;
         gpios = {4, 34, 36, 12, 13, 21, 22, 25, 26, 27, 32, 33, 39};
     } else if (board_profile == "OLIMEXPOEW") {
-        data                = {0, 0, 36, 4, 34, PHY_type::PHY_TYPE_LAN8720, 12, 0, 1, 0}; // Olimex ESP32-POE-ISO WROVER (PSRAM)
+        data  = {0, 0, 36, 4, 34, PHY_type::PHY_TYPE_LAN8720, 12, 0, 1, 0}; // Olimex ESP32-POE-ISO WROVER (PSRAM)
         gpios = {4, 34, 36, 12, 13, 21, 22, 25, 26, 27, 32, 33, 39};
     } else if (board_profile == "C3MINI") {
 #if defined(BOARD_C3_MINI_V1)
@@ -3506,7 +3425,7 @@ bool System::load_board_profile(std::vector<int8_t> & data, const std::string & 
         // https://lilygo.cc/products/t7-s3
         board_gpios = true;
     } else if (board_profile == "S32S3") {
-        data                = {2, 18, 5, 17, 0, PHY_type::PHY_TYPE_NONE, 0, 0, 0, 0}; // BBQKees Gateway S3
+        data  = {2, 18, 5, 17, 0, PHY_type::PHY_TYPE_NONE, 0, 0, 0, 0}; // BBQKees Gateway S3
         gpios = {0, 2, 5, 17, 18};
     } else {
         return false; // unknown, return false
@@ -3571,7 +3490,7 @@ bool System::command_txpause(const char * value, const int8_t) {
     }
 
     if (!arg) {
-        // arg = false: Tx mode to 0 (disabled) to pause
+        // false resumes: restore the Tx mode from the settings
         if (EMSbus::tx_mode() == EMS_TXMODE_OFF) {
             EMSESP::webSettingsService.read([&](WebSettings & settings) {
                 EMSbus::tx_mode(settings.tx_mode);
@@ -3583,7 +3502,7 @@ bool System::command_txpause(const char * value, const int8_t) {
             });
         }
     } else {
-        // pause = true: Tx mode to 0 (disabled) to pause
+        // true pauses: Tx mode 0 (off)
         if (EMSbus::tx_mode() != EMS_TXMODE_OFF) {
             EMSbus::tx_mode(EMS_TXMODE_OFF);
 #ifdef EMSESP_DEBUG
@@ -3890,8 +3809,8 @@ bool System::uploadFirmwareURL(const char * url, bool allow_custom) {
     ssl_client.setBufferSizes(HttpClient::TLS_RX_BUFFER_SIZE, HttpClient::TLS_TX_BUFFER_SIZE);
     ssl_client.setSessionTimeout(HttpClient::TLS_SESSION_TIMEOUT_S);
 
-    basic_client.setTimeout(FIRMWARE_UPLOAD_READ_TIMEOUT_S * 1000); // socket-level read timeout, in ms
-    ssl_client.setTimeout(FIRMWARE_UPLOAD_READ_TIMEOUT_S);          // Stream::readBytes timeout
+    basic_client.setConnectionTimeout(FIRMWARE_UPLOAD_READ_TIMEOUT_S * 1000); // TCP connect, the core defaults to 3s
+    ssl_client.setTimeout(FIRMWARE_UPLOAD_READ_TIMEOUT_S);                    // Stream::readBytes timeout
     ssl_client.setClient(&basic_client, true);
 
     const uint16_t port           = 443;
@@ -4303,71 +4222,34 @@ uint8_t System::systemStatus() {
 //  the second is a string range of GPIOs to exclude, like "6-11, 1, 23, 24-48"
 // returns a vector array of GPIOs that are valid for use
 std::vector<uint8_t, AllocatorPSRAM<uint8_t>> System::string_range_to_vector(const std::string & range, const std::string & exclude) {
-    std::vector<uint8_t, AllocatorPSRAM<uint8_t>> gpios;
-    std::string::size_type                        pos  = 0;
-    std::string::size_type                        prev = 0;
-
-    auto process_part = [&gpios](std::string part) {
-        // trim whitespace
-        part.erase(0, part.find_first_not_of(" \t"));
-        part.erase(part.find_last_not_of(" \t") + 1);
-
-        // check if it's a range (contains '-')
-        std::string::size_type dash_pos = part.find('-');
-        if (dash_pos != std::string::npos) {
-            // it's a range like "6-11"
-            int start = std::stoi(part.substr(0, dash_pos));
-            int end   = std::stoi(part.substr(dash_pos + 1));
-            for (int i = start; i <= end; i++) {
-                gpios.push_back(static_cast<uint8_t>(i));
+    // parses a list like "6-11, 1, 23" into out
+    auto parse = [](const std::string & list, std::vector<uint8_t, AllocatorPSRAM<uint8_t>> & out) {
+        std::string::size_type prev = 0;
+        while (prev <= list.size()) {
+            auto pos = list.find(',', prev);
+            if (pos == std::string::npos) {
+                pos = list.size();
             }
-        } else {
-            gpios.push_back(static_cast<uint8_t>(std::stoi(part)));
+            const std::string part = list.substr(prev, pos - prev);
+            prev                   = pos + 1;
+            if (part.find_first_of("0123456789") == std::string::npos) {
+                continue;
+            }
+            const auto dash  = part.find('-');
+            const long start = strtol(part.c_str(), nullptr, 10);
+            const long end   = dash == std::string::npos ? start : strtol(part.c_str() + dash + 1, nullptr, 10);
+            for (long i = start; i <= end; i++) {
+                out.push_back(static_cast<uint8_t>(i));
+            }
         }
     };
 
-    while ((pos = range.find(',', prev)) != std::string::npos) {
-        process_part(range.substr(prev, pos - prev));
-        prev = pos + 1;
-    }
+    std::vector<uint8_t, AllocatorPSRAM<uint8_t>> gpios;
+    parse(range, gpios);
 
-    // handle the last part
-    process_part(range.substr(prev));
-
-    // if exclude list is provided, parse it and remove excluded GPIOs
     if (!exclude.empty()) {
         std::vector<uint8_t, AllocatorPSRAM<uint8_t>> exclude_gpios;
-        pos  = 0;
-        prev = 0;
-
-        auto process_exclude = [&exclude_gpios](std::string part) {
-            // trim whitespace
-            part.erase(0, part.find_first_not_of(" \t"));
-            part.erase(part.find_last_not_of(" \t") + 1);
-
-            // check if it's a range (contains '-')
-            std::string::size_type dash_pos = part.find('-');
-            if (dash_pos != std::string::npos) {
-                // it's a range like "6-11"
-                int start = std::stoi(part.substr(0, dash_pos));
-                int end   = std::stoi(part.substr(dash_pos + 1));
-                for (int i = start; i <= end; i++) {
-                    exclude_gpios.push_back(static_cast<uint8_t>(i));
-                }
-            } else {
-                exclude_gpios.push_back(static_cast<uint8_t>(std::stoi(part)));
-            }
-        };
-
-        while ((pos = exclude.find(',', prev)) != std::string::npos) {
-            process_exclude(exclude.substr(prev, pos - prev));
-            prev = pos + 1;
-        }
-
-        // handle the last part
-        process_exclude(exclude.substr(prev));
-
-        // remove excluded GPIOs from the main list
+        parse(exclude, exclude_gpios);
         gpios.erase(std::remove_if(gpios.begin(),
                                    gpios.end(),
                                    [&exclude_gpios](uint8_t gpio) { return std::find(exclude_gpios.begin(), exclude_gpios.end(), gpio) != exclude_gpios.end(); }),
