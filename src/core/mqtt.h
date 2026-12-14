@@ -341,7 +341,7 @@ class Mqtt {
         uint32_t hash;
         uint32_t time;
     };
-    static OwnPublish own_publishes_[OWN_PUBLISHES];
+    static std::vector<OwnPublish, AllocatorPSRAM<OwnPublish>> own_publishes_; // allocated only while publish_single2cmd_ is on
     static uint16_t   own_publish_pos_;
     static std::mutex own_publishes_mutex_; // published from the main and web tasks, checked on the MQTT task
     static bool       send_response_;
