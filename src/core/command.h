@@ -259,7 +259,8 @@ class Command {
     // the main loop and the command worker look commands up. Never held while a command runs
     static std::recursive_mutex mutex_;
 
-    static CmdFunction * find_command(const uint8_t device_type, const uint8_t device_id, const char * cmd, const uint8_t flag); // caller holds mutex_
+    static CmdFunction * find_command(const uint8_t device_type, const uint8_t device_id, const char * cmd, const uint8_t flag);         // caller holds mutex_
+    static std::vector<std::pair<std::string, const CmdFunction *>> sorted_commands(const uint8_t device_type, const bool with_service); // caller holds mutex_
 
     static uint8_t json_message(uint8_t error_code, const char * message, JsonObject output, const char * object = nullptr);
     static bool    caller_may(const uint8_t device_type, const char * cmd);
