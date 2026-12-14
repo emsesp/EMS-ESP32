@@ -164,7 +164,6 @@ void TemperatureSensor::loop() {
                             // add new sensor. this will create the id string, empty name and offset
                             if (!found && (sensors_.size() < MAX_SENSORS)) {
                                 std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the web task reads sensors_
-                                // LOG_NOTICE("Adding new sensor for %s", Sensor(addr).id().c_str());
                                 sensors_.emplace_back(addr);
                                 sensors_.back().read = true;
                                 sensors_.back().set_is_system(false);
@@ -173,8 +172,6 @@ void TemperatureSensor::loop() {
                                 sensors_.back().apply_customization();
                                 sensors_.back().temperature_c = t + sensors_.back().offset();
                                 publish_sensor(sensors_.back()); // call publish single
-                                // sort the sensors based on name
-                                // std::sort(sensors_.begin(), sensors_.end(), [](const Sensor & a, const Sensor & b) { return a.name() < b.name(); });
                             }
                         } else {
                             sensorfails_++;
@@ -240,8 +237,6 @@ void TemperatureSensor::loop() {
                             return StateUpdateResult::CHANGED;
                         });
                     }
-
-                    // LOG_NOTICE("Adding %d sensor(s) from first scan", firstscan_);
                 } else if ((scancnt_ <= 0) && (firstscan_ != sensors_.size())) { // check 2 times for no change of sensor #
                     scancnt_ = SCAN_START;
                     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
