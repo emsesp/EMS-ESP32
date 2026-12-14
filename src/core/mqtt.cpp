@@ -20,38 +20,39 @@
 #include "emsesp.h"
 #include "emsdevice.h"
 #include "firmware_url.h"
+#include "fnv1a.h"
 
 namespace emsesp {
 
 MqttClient * Mqtt::mqttClient_;
 
 // static parameters we make global
-std::string Mqtt::mqtt_base_;
-std::string Mqtt::mqtt_basename_; // base name for MQTT topics with / replaced with _. Used for uniq_id in HA
-uint8_t     Mqtt::mqtt_qos_;
-bool        Mqtt::mqtt_retain_;
-uint32_t    Mqtt::publish_time_boiler_;
-uint32_t    Mqtt::publish_time_thermostat_;
-uint32_t    Mqtt::publish_time_solar_;
-uint32_t    Mqtt::publish_time_mixer_;
-uint32_t    Mqtt::publish_time_water_;
-uint32_t    Mqtt::publish_time_sensor_;
-uint32_t    Mqtt::publish_time_other_;
-uint32_t    Mqtt::publish_time_heartbeat_;
-bool        Mqtt::mqtt_enabled_;
-uint8_t     Mqtt::entity_format_;
-bool        Mqtt::ha_enabled_;
-uint8_t     Mqtt::nested_format_;
-std::string Mqtt::discovery_prefix_;
-uint8_t     Mqtt::discovery_type_;
-uint8_t     Mqtt::ha_number_mode_;
-bool        Mqtt::send_response_;
-uint8_t     Mqtt::mqtt_commands_ = Mqtt::Commands::COMMANDS_VALUES;
-bool        Mqtt::publish_single_;
-bool        Mqtt::publish_single2cmd_;
+std::string      Mqtt::mqtt_base_;
+std::string      Mqtt::mqtt_basename_; // base name for MQTT topics with / replaced with _. Used for uniq_id in HA
+uint8_t          Mqtt::mqtt_qos_;
+bool             Mqtt::mqtt_retain_;
+uint32_t         Mqtt::publish_time_boiler_;
+uint32_t         Mqtt::publish_time_thermostat_;
+uint32_t         Mqtt::publish_time_solar_;
+uint32_t         Mqtt::publish_time_mixer_;
+uint32_t         Mqtt::publish_time_water_;
+uint32_t         Mqtt::publish_time_sensor_;
+uint32_t         Mqtt::publish_time_other_;
+uint32_t         Mqtt::publish_time_heartbeat_;
+bool             Mqtt::mqtt_enabled_;
+uint8_t          Mqtt::entity_format_;
+bool             Mqtt::ha_enabled_;
+uint8_t          Mqtt::nested_format_;
+std::string      Mqtt::discovery_prefix_;
+uint8_t          Mqtt::discovery_type_;
+uint8_t          Mqtt::ha_number_mode_;
+bool             Mqtt::send_response_;
+uint8_t          Mqtt::mqtt_commands_ = Mqtt::Commands::COMMANDS_VALUES;
+bool             Mqtt::publish_single_;
+bool             Mqtt::publish_single2cmd_;
 Mqtt::OwnPublish Mqtt::own_publishes_[Mqtt::OWN_PUBLISHES] = {};
-uint16_t    Mqtt::own_publish_pos_                    = 0;
-std::mutex  Mqtt::own_publishes_mutex_;
+uint16_t         Mqtt::own_publish_pos_                    = 0;
+std::mutex       Mqtt::own_publishes_mutex_;
 
 std::vector<Mqtt::MQTTSubFunction, AllocatorPSRAM<Mqtt::MQTTSubFunction>> Mqtt::mqtt_subfunctions_;
 
@@ -63,8 +64,8 @@ uint16_t Mqtt::connectcount_       = 0;
 uint32_t Mqtt::mqtt_message_id_    = 0;
 
 std::atomic<bool> Mqtt::reset_pending_{false};
-std::string Mqtt::lastresponse_ = "";
-std::mutex  Mqtt::response_mutex_;
+std::string       Mqtt::lastresponse_ = "";
+std::mutex        Mqtt::response_mutex_;
 
 // Home Assistant specific
 // icons from https://materialdesignicons.com used with the UOMs (unit of measurements)
@@ -207,17 +208,9 @@ void Mqtt::incoming(const char * topic, const char * payload) {
 }
 #endif
 
-// FNV-1a of topic and payload, to recognise our own publishes coming back
+// topic and payload, to recognise our own publishes coming back. The topic's terminator separates the two
 static uint32_t message_hash(const char * topic, const char * payload, size_t len) {
-    uint32_t h = 2166136261u;
-    for (const char * p = topic; *p; p++) {
-        h = (h ^ (uint8_t)*p) * 16777619u;
-    }
-    h = (h ^ 0) * 16777619u;
-    for (size_t i = 0; i < len; i++) {
-        h = (h ^ (uint8_t)payload[i]) * 16777619u;
-    }
-    return h;
+    return fnv1a(reinterpret_cast<const uint8_t *>(payload), len, fnv1a(reinterpret_cast<const uint8_t *>(topic), strlen(topic) + 1));
 }
 
 // with "publish to command topics" our own values arrive on the command topics, MQTT 3.1.1 can't filter them out
@@ -317,7 +310,7 @@ void Mqtt::on_message(const char * topic, const uint8_t * payload, size_t len, c
                                  mqtt_commands_ == Commands::COMMANDS_OFF      ? "read only, MQTT commands are turned off in the MQTT settings"
                                  : mqtt_commands_ == Commands::COMMANDS_VALUES ? "system commands over MQTT are turned off in the MQTT settings"
                                                                                : "not allowed over MQTT");
-    uint8_t return_code = Command::process(topic, true, input, output); // mqtt is always authenticated
+    uint8_t               return_code = Command::process(topic, true, input, output); // mqtt is always authenticated
 
     if (return_code != CommandRet::OK) {
         char error[100];
