@@ -41,7 +41,9 @@ void lock_order_check_test() {
     fflush(nullptr);
     const pid_t pid = fork();
     if (pid == 0) {
-        freopen("/dev/null", "w", stderr);
+        if (!freopen("/dev/null", "w", stderr)) {
+            _exit(1);
+        }
         EMSESP::webSettingsService.read([](WebSettings &) { std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); });
         _exit(0);
     }
