@@ -575,14 +575,18 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
         });
 }
 
-std::shared_ptr<Commands> EMSESPShell::commands_ = [] {
-    auto commands = std::make_shared<Commands>();
-    setup_commands(commands);
+// built the first time a console starts instead of at boot, as most gateways never open one (M8)
+std::shared_ptr<Commands> & EMSESPShell::commands() {
+    static std::shared_ptr<Commands> commands = [] {
+        auto c = std::make_shared<Commands>();
+        setup_commands(c);
+        return c;
+    }();
     return commands;
-}();
+}
 
 EMSESPShell::EMSESPShell(EMSESP & emsesp, Stream & stream, unsigned int context, unsigned int flags)
-    : Shell(stream, commands_, context, flags)
+    : Shell(stream, commands(), context, flags)
     , emsesp_(emsesp) {
 }
 
@@ -828,7 +832,7 @@ void EMSESPWebShell::run(const std::string & line) {
 
         uuid::console::CommandLine command_line{line.substr(start, end - start)};
         if (!command_line->empty()) {
-            auto execution = commands_->execute_command(*this, std::move(command_line));
+            auto execution = commands()->execute_command(*this, std::move(command_line));
             if (execution.error != nullptr) {
                 println(execution.error);
             }
