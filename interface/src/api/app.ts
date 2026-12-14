@@ -240,6 +240,8 @@ export interface EnergyHistory {
   months?: number;
   points: EnergyHistoryPoint[];
 }
+/** Month bars in the Energy and Starts cards: 15 still leave room for the labels and values. */
+export const HISTORY_MONTHS = 15;
 export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day', n?: number) =>
   alovaInstance.Get<EnergyHistory>('/rest/energyHistory', {
     params: n !== undefined ? { period, n } : { period }

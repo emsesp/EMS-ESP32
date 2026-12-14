@@ -545,6 +545,15 @@
   text-overflow: clip;
   white-space: nowrap;
 }
+/* dense chart (15 months): smaller text, centred on its bar and allowed into the gap */
+.sys-energy-hist-axis.dense span,
+.sys-energy-hist-cops.dense span {
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+  font-size: 9px;
+  letter-spacing: -0.2px;
+}
 /* Today / running month in a crowded chart: its date, highlighted */
 .sys-energy-hist-axis span.running {
   color: var(--primary);

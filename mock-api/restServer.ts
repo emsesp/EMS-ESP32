@@ -6868,8 +6868,12 @@ router
     const today = new Date();
     // starts and run minutes per bar; every 5th (heat pump) or 6th (gas) bar is short cycling
     const per = period === 'month' ? 30 : 1;
-    const startsOf = (i: number): number[] => {
+    const startsOf = (i: number): (number | null)[] => {
       if (hp) {
+        // like a gateway updated to a build with these counters: no data for the oldest days
+        if (period === 'day' && i <= 2) return [0, 0, 0, 0, null, null];
+        // running through without a start
+        if (period === 'day' && i % 7 === 3) return [0, 0, 0, 0, 0, 1440];
         const starts = i % 5 === 0 ? 28 : 6 + ((i * 5) % 9);
         const avg = i % 5 === 0 ? 7 : 35 + ((i * 7) % 30);
         return [0, 0, 0, 0, starts * per, starts * avg * per];
