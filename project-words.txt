@@ -1492,3 +1492,5 @@ ODTR
 MIIB
 rescanned
 normalises
+normalise
+RRGGBB
