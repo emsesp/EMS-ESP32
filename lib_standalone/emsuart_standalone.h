@@ -49,10 +49,7 @@ class EMSuart {
     static uint8_t  last_tx_len() {
         return last_tx_len_;
     }
-    static uint32_t brk_repeats() {
-        return 0;
-    }
-    static uint32_t brk_failed() {
+    static uint32_t brk_missed() {
         return 0;
     }
 

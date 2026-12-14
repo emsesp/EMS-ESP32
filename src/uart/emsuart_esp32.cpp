@@ -36,8 +36,7 @@
 namespace emsesp {
 uint8_t  EMSuart::last_tx_src_ = 0;
 uint8_t  EMSuart::last_tx_len_ = 0;
-uint32_t EMSuart::brk_repeats_ = 0;
-uint32_t EMSuart::brk_failed_  = 0;
+uint32_t EMSuart::brk_missed_ = 0;
 
 static QueueHandle_t uart_queue;
 uint8_t              tx_mode_     = EMS_TXMODE_INIT;
@@ -149,28 +148,23 @@ void IRAM_ATTR EMSuart::uart_gen_break(uint32_t length_us) {
     portEXIT_CRITICAL(&mux);
 }
 
-// the bus master echoes our <BRK> after it ends. If it doesn't, no device sees the end of what we sent and the bus
-// stalls, skipping broadcasts like 0x19 (#3549). The echoed <BRK> arrives as a 0x00 byte, so wait for Rx and repeat once.
+// the bus master echoes our <BRK> after it ends. If it doesn't, no device sees the end of what we sent (#3549).
+// The echoed <BRK> arrives as a 0x00 byte, so wait for Rx and count the misses. Not repeated: once missed, the master
+// ignores a second <BRK> and waits for its timeout anyway.
 // Not for hardware mode, there the echo of our last byte can still arrive after the <BRK> and would be taken as its echo
 void EMSuart::send_break(uint32_t length_us) {
     size_t rx0, rx1;
     uart_get_buffered_data_len(EMSUART_NUM, &rx0);
-    for (uint8_t tries = 0; tries < 2; tries++) {
-        uart_gen_break(length_us);
-        // the echo takes about one <BRK> length, wait twice that. Well within the ~30ms before the master polls the next device
-        uint16_t timeoutcnt = 2 * length_us / EMSUART_TX_BUSY_WAIT;
-        do {
-            delayMicroseconds(EMSUART_TX_BUSY_WAIT);
-            uart_get_buffered_data_len(EMSUART_NUM, &rx1);
-        } while ((rx1 == rx0) && (--timeoutcnt));
-        if (timeoutcnt) {
-            return;
-        }
-        if (tries == 0) {
-            brk_repeats_++;
-        }
+    uart_gen_break(length_us);
+    // the echo takes about one <BRK> length, wait twice that
+    uint16_t timeoutcnt = 2 * length_us / EMSUART_TX_BUSY_WAIT;
+    do {
+        delayMicroseconds(EMSUART_TX_BUSY_WAIT);
+        uart_get_buffered_data_len(EMSUART_NUM, &rx1);
+    } while ((rx1 == rx0) && (--timeoutcnt));
+    if (!timeoutcnt) {
+        brk_missed_++;
     }
-    brk_failed_++;
 }
 
 // Sends a 1-byte poll, ending with a <BRK>
