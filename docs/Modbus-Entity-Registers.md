@@ -78,6 +78,7 @@ uint16
 | dhw.nrg | energy | uint24 | kWh | false | DHW | 0 | 2 | 1/100 |
 | nrgheat | energy heating | uint24 | kWh | false | DEVICE_DATA | 91 | 2 | 1/100 |
 | nrgcool | energy cooling | uint24 | kWh | false | DEVICE_DATA | 93 | 2 | 1/100 |
+| nrgdefrost | energy defrost | uint24 | kWh | false | DEVICE_DATA | 309 | 2 | 1/100 |
 | metertotal | meter total | uint24 | kWh | false | DEVICE_DATA | 95 | 2 | 1/100 |
 | metercomp | meter compressor | uint24 | kWh | false | DEVICE_DATA | 97 | 2 | 1/100 |
 | metereheat | meter e-heater | uint24 | kWh | false | DEVICE_DATA | 99 | 2 | 1/100 |
@@ -342,6 +343,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -503,6 +506,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -666,6 +671,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -827,6 +834,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -1152,6 +1161,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -1313,6 +1324,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -1638,6 +1651,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -1799,6 +1814,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -1962,6 +1979,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -2123,6 +2142,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -2286,6 +2307,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -2447,6 +2470,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -2610,6 +2635,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -2771,6 +2798,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -2934,6 +2963,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -3095,6 +3126,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -3420,6 +3453,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -3620,6 +3655,7 @@ uint16
 | dhw.nrg | energy | uint24 | kWh | false | DHW | 0 | 2 | 1/100 |
 | nrgheat | energy heating | uint24 | kWh | false | DEVICE_DATA | 91 | 2 | 1/100 |
 | nrgcool | energy cooling | uint24 | kWh | false | DEVICE_DATA | 93 | 2 | 1/100 |
+| nrgdefrost | energy defrost | uint24 | kWh | false | DEVICE_DATA | 309 | 2 | 1/100 |
 | metertotal | meter total | uint24 | kWh | false | DEVICE_DATA | 95 | 2 | 1/100 |
 | metercomp | meter compressor | uint24 | kWh | false | DEVICE_DATA | 97 | 2 | 1/100 |
 | metereheat | meter e-heater | uint24 | kWh | false | DEVICE_DATA | 99 | 2 | 1/100 |
@@ -3907,6 +3943,7 @@ uint16
 | dhw.nrg | energy | uint24 | kWh | false | DHW | 0 | 2 | 1/100 |
 | nrgheat | energy heating | uint24 | kWh | false | DEVICE_DATA | 91 | 2 | 1/100 |
 | nrgcool | energy cooling | uint24 | kWh | false | DEVICE_DATA | 93 | 2 | 1/100 |
+| nrgdefrost | energy defrost | uint24 | kWh | false | DEVICE_DATA | 309 | 2 | 1/100 |
 | metertotal | meter total | uint24 | kWh | false | DEVICE_DATA | 95 | 2 | 1/100 |
 | metercomp | meter compressor | uint24 | kWh | false | DEVICE_DATA | 97 | 2 | 1/100 |
 | metereheat | meter e-heater | uint24 | kWh | false | DEVICE_DATA | 99 | 2 | 1/100 |
@@ -4156,6 +4193,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -4317,6 +4356,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -4480,6 +4521,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -4641,6 +4684,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -4804,6 +4849,8 @@ uint8
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
 uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
+uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
@@ -4965,6 +5012,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -5257,6 +5306,8 @@ uint8
 | burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
 uint8
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
+uint8
+| burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
 uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
@@ -5700,7 +5751,6 @@ int16
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.switchtime1 | own1 program switchtime | string |   | true | HC | 98 | 8 | 1 |
-| hc1.switchtime2 | own2 program switchtime | string |   | true | HC | 106 | 8 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
 | dhw.progmode | program | enum |   | true | DHW | 13 | 1 | 1 |

@@ -42,7 +42,7 @@ export const useSensors = (): Sensors => {
     const temps: SensorRow[] = (data?.ts ?? []).map((s) => ({
       key: `t${s.id}`,
       name: s.n,
-      value: formatValue(LL, s.t, s.u, locale),
+      value: formatValue(LL, s.t, s.u, locale) || '–',
       system: s.s
     }));
     const analogs: SensorRow[] = (data?.as ?? []).map((s) => ({
@@ -52,7 +52,7 @@ export const useSensors = (): Sensors => {
         ? s.v
           ? LL.ON()
           : LL.OFF()
-        : formatValue(LL, s.v, s.u, locale),
+        : formatValue(LL, s.v, s.u, locale) || '–',
       system: s.s
     }));
     return { temps, analogs };

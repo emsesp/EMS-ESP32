@@ -17,6 +17,7 @@
  */
 
 #include "emsesp.h"
+#include "../devices/thermostat.h"
 
 #ifndef EMSESP_STANDALONE
 #include "esp_ota_ops.h"
@@ -490,10 +491,19 @@ void EMSESP::dump_all_telegrams(uuid::console::Shell & shell) {
 
     auto num_entries = telegram_functions_dump.size();
 
-    // sort based on typeID
-    std::sort(telegram_functions_dump.begin(),
-              telegram_functions_dump.end(),
-              [](const EMSdevice::TelegramFunctionDump & a, const EMSdevice::TelegramFunctionDump & b) { return a.type_id_ < b.type_id_; });
+    // Sort by type id. The same id is registered by more than one device, and std::sort
+    // may reorder those ties differently on libc++ and libstdc++. A total order makes
+    // std::unique keep the same row on every platform: a fetched registration wins,
+    // otherwise the alphabetically first name.
+    std::sort(telegram_functions_dump.begin(), telegram_functions_dump.end(), [](const EMSdevice::TelegramFunctionDump & a, const EMSdevice::TelegramFunctionDump & b) {
+        if (a.type_id_ != b.type_id_) {
+            return a.type_id_ < b.type_id_;
+        }
+        if (a.fetch_ != b.fetch_) {
+            return a.fetch_ && !b.fetch_;
+        }
+        return strcmp(a.name_, b.name_) < 0;
+    });
 
     // Get the iterator for the modified vector
     auto it = std::unique(telegram_functions_dump.begin(),
@@ -1187,6 +1197,10 @@ void EMSESP::process_version(const std::shared_ptr<const Telegram> & telegram) {
 
     if (msg_len < 3) {
         (void)add_device(telegram->src, telegram->message_data[0], "00.00", 0);
+        // a short reply to another device's read, ask for the full version ourselves
+        if (telegram->dest != EMSbus::ems_bus_id()) {
+            send_read_request(EMSdevice::EMS_TYPE_VERSION, telegram->src);
+        }
         send_read_request(EMSdevice::EMS_TYPE_NAME, telegram->src, 27);
         return;
     }
@@ -1792,6 +1806,15 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 #ifdef EMSESP_UART_DEBUG
     static uint32_t rx_time_ = 0;
 #endif
+    // if the <BRK> after our own poll reply is missed, its echo is glued to the front of the next telegram
+    // drop that byte if what follows is a valid telegram. last_tx_src() is 0 if the last thing we sent was a poll reply
+    if (length > 5 && EMSbus::bus_connected() && EMSuart::last_tx_src() == 0 && data[0] == (EMSbus::ems_bus_id() ^ EMSbus::ems_mask())
+        && EMSbus::calculate_crc(data, length - 1) != data[length - 1] && EMSbus::calculate_crc(data + 1, length - 2) == data[length - 1]) {
+        LOG_TRACE("Removed poll echo from Rx: %s", Helpers::data_to_hex(data, length).c_str());
+        incoming_telegram(data + 1, length - 1);
+        return;
+    }
+
     // check first for echo
     uint8_t first_value = data[0];
     if (((first_value & 0x7F) == EMSbus::ems_bus_id()) && (length > 1)) {
@@ -1928,6 +1951,19 @@ void EMSESP::check_device_status() {
 
     for (const auto & emsdevice : emsdevices) {
         emsdevice->publish_status(force);
+    }
+}
+
+void EMSESP::remote_timeouts() {
+    uint8_t hc_mask = Roomctrl::take_timeouts();
+    if (!hc_mask) {
+        return;
+    }
+
+    for (const auto & emsdevice : emsdevices) {
+        if (emsdevice->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
+            static_cast<Thermostat *>(emsdevice.get())->remote_timeout(hc_mask);
+        }
     }
 }
 
@@ -2237,6 +2273,7 @@ void EMSESP::loop() {
 #ifndef NO_EMSESP_FEATURE_PRICE
         webPriceService.loop(); // spot-price fetch + scenario evaluation
 #endif
+        remote_timeouts();            // show remotetemp as off on thermostats whose remote emulation timed out
         scheduled_fetch_values();     // force a query on the EMS devices to fetch latest data at a set interval (1 min)
         check_device_status();        // publish EMS devices going offline or coming back
         compact_entities_if_stable(); // reclaim over-reserved entity vector capacity once device discovery settles

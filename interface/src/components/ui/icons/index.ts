@@ -5,6 +5,7 @@ import account_circle from './account_circle.svg?raw';
 import add from './add.svg?raw';
 import admin_panel_settings from './admin_panel_settings.svg?raw';
 import arrow_back from './arrow_back.svg?raw';
+import arrow_downward from './arrow_downward.svg?raw';
 import arrow_upward from './arrow_upward.svg?raw';
 import assessment from './assessment.svg?raw';
 import badge from './badge.svg?raw';
@@ -78,7 +79,6 @@ import playlist_add from './playlist_add.svg?raw';
 import playlist_play from './playlist_play.svg?raw';
 import pool from './pool.svg?raw';
 import power_settings_new from './power_settings_new.svg?raw';
-import preview from './preview.svg?raw';
 import refresh from './refresh.svg?raw';
 import restart_alt from './restart_alt.svg?raw';
 import router from './router.svg?raw';
@@ -129,6 +129,7 @@ export const icons = {
   add,
   admin_panel_settings,
   arrow_back,
+  arrow_downward,
   arrow_upward,
   assessment,
   badge,
@@ -202,7 +203,6 @@ export const icons = {
   playlist_play,
   pool,
   power_settings_new,
-  preview,
   refresh,
   restart_alt,
   router,

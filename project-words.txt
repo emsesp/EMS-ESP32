@@ -1472,3 +1472,13 @@ hpdefrostpossible
 centi
 EMSH
 rollup
+noask
+noconfirm
+burnpowerlimit
+hppumpflow
+Unshown
+capitalised
+mday
+hpstate
+hpodustate
+hpseqstate

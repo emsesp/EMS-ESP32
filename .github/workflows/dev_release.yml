@@ -328,12 +328,18 @@ jobs:
           version=`grep -E '^#define EMSESP_APP_VERSION' ./src/emsesp_version.h | awk -F'"' '{print $2}'`
           echo "VERSION=$version" >> $GITHUB_OUTPUT
 
-      # must run before the release moves the 'latest' tag to this build
+      # must run before the release moves the 'latest' tag to this build.
+      # A fork's first release has neither tag, so REF is left empty.
       - name: Find the previous dev release
         id: previous
         run: |
-          prev=`git rev-parse -q --verify 'refs/tags/latest^{commit}' || git describe --tags --abbrev=0 --match 'v*'`
-          echo "REF=$prev" >> $GITHUB_OUTPUT
+          prev=$(git rev-parse -q --verify 'refs/tags/latest^{commit}' \
+            || git describe --tags --abbrev=0 --match 'v*' 2>/dev/null \
+            || true)
+          if [ -z "$prev" ]; then
+            echo "No previous release tag. Writing notes for a first dev release."
+          fi
+          echo "REF=$prev" >> "$GITHUB_OUTPUT"
 
       - name: Restore generated modbus header
         uses: actions/download-artifact@v8

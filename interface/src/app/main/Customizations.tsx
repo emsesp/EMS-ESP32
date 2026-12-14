@@ -59,10 +59,11 @@ const hasChanged = (de: DeviceEntity, o: DeviceEntity | undefined) =>
   (de.cn || '') !== (o.cn || '') ||
   de.m !== o.m ||
   de.mi !== o.mi ||
-  de.ma !== o.ma;
+  de.ma !== o.ma ||
+  (de.cl ?? 0) !== (o.cl ?? 0);
 
 const resetEntity = (de: DeviceEntity): DeviceEntity => {
-  const next: DeviceEntity = { ...de, m: 0, cn: '', c: false };
+  const next: DeviceEntity = { ...de, m: 0, cn: '', c: false, cl: 0 };
   if (de.mi !== undefined) next.mi = null;
   if (de.ma !== undefined) next.ma = null;
   return next;

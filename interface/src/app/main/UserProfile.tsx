@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react';
 import { Link } from 'react-router';
 
+import { noConfirmKey } from 'app/system/useConfirmWrite';
 import {
   Button,
   Icon,
@@ -28,6 +29,10 @@ const UserProfile = () => {
   const [dashOrder, setDashOrder] = usePersistState<string[]>(
     [],
     `dashboard-order:${me.username}`
+  );
+  const [noConfirm, setNoConfirm] = usePersistState<boolean>(
+    false,
+    noConfirmKey(me.username)
   );
 
   const idleOptions = IDLE_LOGOUT_OPTIONS.map((m) => ({
@@ -106,14 +111,30 @@ const UserProfile = () => {
         icon="assessment"
         desc={LL.LANGUAGE_BROWSER_ONLY()}
       >
-        <p className="cap profile-note">{LL.SYS_DASHBOARD_ORDER_HELP()}</p>
+        <p className="cap profile-note before-btn">
+          {LL.SYS_DASHBOARD_ORDER_HELP()}
+        </p>
         <Button
           color="neutral"
+          icon="settings_backup_restore"
           disabled={dashOrder.length === 0}
           onClick={() => setDashOrder([])}
         >
           {LL.SYS_DASHBOARD_ORDER_RESET()}
         </Button>
+        {me.admin && (
+          <>
+            <p className="cap profile-note before-btn">{LL.SYS_CONFIRM_HELP()}</p>
+            <Button
+              color="neutral"
+              icon="warning"
+              disabled={!noConfirm}
+              onClick={() => setNoConfirm(false)}
+            >
+              {LL.SYS_CONFIRM_RESET()}
+            </Button>
+          </>
+        )}
       </Section>
 
       {me.admin && (

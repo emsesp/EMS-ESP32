@@ -25,7 +25,8 @@ export interface Favorites {
 
 const maskOf = (i: SysItem): number => parseInt(i.dv.id.slice(0, 2), 16);
 
-// entity list when present; otherwise the write command of the value is enough to favorite it
+// entity list when present; otherwise the write command of the value is enough to favorite it.
+// The value's min/max are the effective limits, not custom ones, so they are not passed on.
 const entityOf = (i: SysItem): DeviceEntity | undefined => {
   if (i.ent) return i.ent;
   if (!i.dv.c) return undefined;
@@ -33,9 +34,7 @@ const entityOf = (i: SysItem): DeviceEntity | undefined => {
     id: i.dv.c,
     n: i.dv.id.slice(2),
     m: maskOf(i),
-    w: true,
-    ...(i.dv.m !== undefined ? { mi: i.dv.m } : {}),
-    ...(i.dv.x !== undefined ? { ma: i.dv.x } : {})
+    w: true
   };
 };
 

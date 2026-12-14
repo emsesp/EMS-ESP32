@@ -55,6 +55,25 @@ export const str = (v: unknown): string =>
       ? String(v)
       : '';
 
+// lower-case acronyms in the firmware's names, optionally numbered (hc1, dhw2)
+const ACRONYMS = /\b(dhw|hc|wwc|ahs|hs|hp|pv|cop|voc|mqtt|ems|sg)(\d*)\b/g;
+
+// firmware entity names and enum texts are lower case, e.g. "pump status" / "off"
+export const cap1 = (s: string): string => {
+  if (!s) return s;
+  const t = s.replace(ACRONYMS, (_, a: string, n: string) => a.toUpperCase() + n);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+// a value in the lists: only plain words (enum texts like "off" or "eco+") are capitalised, so
+// free text such as a switch program, a date or a URL is shown as it is
+export const capValue = (s: string): string =>
+  /^\p{Ll}[\p{L} +-]*$/u.test(s) ? cap1(s) : s;
+
+// user-chosen names (custom entities, renamed entities) keep their spelling
+export const capLabel = (i: SysItem): string =>
+  i.devType === 'custom' || i.ent?.cn ? i.label : cap1(i.label);
+
 export const TAG_PATTERN = /^(hc\d|wwc\d|dhw\d*|ahs\d|hs\d+|src\d+)$/;
 
 const tagNorm = (tag: string): string =>

@@ -42,6 +42,8 @@ class ScheduleItem {
     boolean     active;             // on or off
     uint8_t     flags;              // bit flags, see SCHEDULEFLAG_* defines
     uint16_t    elapsed_min;        // total mins from 00:00
+    uint16_t    months = 0;         // day schedule only: bit 0 = January .. bit 11 = December, 0 = every month
+    uint8_t     mday   = 0;         // day schedule only: day of the month 1-31, 0 = every day
     stringPSRAM time;               // HH:MM
     stringPSRAM cmd_name;           // references a named Command or Profile
     bool        is_profile = false; // true = Profile, false = Command

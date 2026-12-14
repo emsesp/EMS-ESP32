@@ -381,6 +381,34 @@ void manual_test10() {
     }
 }
 
+void test_mqtt_climate_action_boolean_formats() {
+    const struct {
+        uint8_t      format;
+        const char * literal;
+    } cases[] = {
+        {BOOL_FORMAT_ONOFF_STR, "'an'"},
+        {BOOL_FORMAT_ONOFF_STR_CAP, "'AN'"},
+        {BOOL_FORMAT_TRUEFALSE_STR, "'true'"},
+        {BOOL_FORMAT_TRUEFALSE, "true"},
+        {BOOL_FORMAT_10_STR, "'1'"},
+        {BOOL_FORMAT_10, "1"},
+    };
+
+    const auto old_format = EMSESP::system_.bool_format();
+    const auto old_locale = EMSESP::system_.locale();
+    for (const auto & item : cases) {
+        EMSESP::system_.locale("de");
+        EMSESP::system_.bool_format(item.format);
+        JsonDocument discovery;
+        Mqtt::add_ha_climate_action(discovery.to<JsonObject>());
+        EMSESP::system_.bool_format(old_format);
+        EMSESP::system_.locale(old_locale.c_str());
+
+        const std::string comparison = std::string("value_json.heatingactive==") + item.literal + "%}";
+        TEST_ASSERT_NOT_NULL_MESSAGE(strstr(discovery["act_tpl"] | "", comparison.c_str()), item.literal);
+    }
+}
+
 void run_manual_tests() {
     RUN_TEST(manual_test1);
     RUN_TEST(manual_test2);
@@ -392,6 +420,7 @@ void run_manual_tests() {
     RUN_TEST(manual_test8);
     RUN_TEST(manual_test9);
     RUN_TEST(manual_test10);
+    RUN_TEST(test_mqtt_climate_action_boolean_formats);
 }
 
 const char * run_console_command(const char * command) {
@@ -584,6 +613,31 @@ void switchprog_test() {
     TEST_ASSERT_NOT_NULL(strstr(dhw, "mo 05:30 comfort, 08:00 off, 15:30 eco, 19:30 off"));
 }
 
+// a poll to EMS-ESP needs 3 valid telegrams before it until the bus is connected, then 1 is enough
+// so a single incomplete telegram on a busy bus doesn't drop the connection, see https://github.com/emsesp/EMS-ESP32/issues/3576
+void poll_trust_test() {
+    EMSbus::rx_error();
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(true));
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(false));
+
+    EMSbus::rx_valid();
+    TEST_ASSERT_TRUE(EMSbus::poll_trusted(true));
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(false));
+
+    EMSbus::rx_valid();
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(false));
+
+    EMSbus::rx_valid();
+    TEST_ASSERT_TRUE(EMSbus::poll_trusted(false));
+
+    EMSbus::rx_error();
+    TEST_ASSERT_FALSE(EMSbus::poll_trusted(true));
+
+    for (uint8_t i = 0; i < 3; i++) {
+        EMSbus::rx_valid();
+    }
+}
+
 // a polled device that stays silent is reported offline, and is back online with its next telegram
 // moves the clock forward, so must run last
 void device_status_test() {
@@ -663,6 +717,7 @@ void tx_write_order_test() {
 
 #include "test_security.h"
 #include "test_firmware_signature.h"
+#include "test_energy_history.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -709,8 +764,10 @@ int main() {
     run_console_tests();      // execute some console tests
     run_shuntingYard_tests(); // execute the shuntingYard tests
     run_firmware_signature_tests();
+    run_energy_history_tests();
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     run_security_tests();      // execute the permission tests, last as they change settings
+    RUN_TEST(poll_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
 

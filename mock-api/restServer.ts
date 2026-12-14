@@ -207,6 +207,9 @@ let system_status = {
   mqtt_port: 1883,
   log_errors: 2, // since boot
   log_warnings: 5,
+  // newest of each since boot, age in seconds: the error was long ago, the warning is recent
+  log_last_error: { age: 200000, text: 'MQTT connection lost' },
+  log_last_warning: { age: 1800, text: "Command failed: no 'foo' in system" },
   reset_reason: 'Software restart', // why the board last restarted, English text from the firmware
   bus_id: 0x0b,
   tx_mode: 2, // EMS+
@@ -303,6 +306,9 @@ interface MockData {
   psram: boolean; // board has PSRAM
   model: string; // BBQKees eFuse model string, '' when not a BBQKees gateway
   board: string; // eFuse board ID (system status board), independent of settings.board_profile
+  // 'heatpump': Compress 7000i with a gas meter (hybrid), 'gas': GB125 with gas meter,
+  // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power)
+  heating: string;
 }
 
 const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
@@ -381,6 +387,14 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   {
     name: 'no model set (generic board, not BBQKees)',
     values: { model: '', board: '' }
+  },
+  {
+    name: 'gas boiler with gas meter, no heat pump (Energy card Gas tab)',
+    values: { heating: 'gas' }
+  },
+  {
+    name: 'gas boiler without gas meter (calculated energy)',
+    values: { heating: 'gas-nrg' }
   }
 ];
 
@@ -399,7 +413,8 @@ const MOCK_DATA_DEFAULT: MockData = {
   flash: '16MB',
   psram: true,
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024073',
-  board: 'E32V2_2'
+  board: 'E32V2_2',
+  heating: 'heatpump'
 };
 
 // matches interface BOARD_PROFILES keys, plus CUSTOM
@@ -621,11 +636,12 @@ const enum DeviceTypeUniqueID {
 function updateMask(entity: any, de: any, dd: any) {
   const current_mask = parseInt(entity.slice(0, 2), 16);
 
-  // strip of any min/max ranges
-  const shortname_with_customname = entity.slice(2).split('>')[0];
+  // strip of any min/max ranges, written as |name>min<max, each part optional
+  const shortname_with_customname = entity.slice(2).split(/[<>]/)[0];
   const shortname = shortname_with_customname.split('|')[0];
   const new_custom_name = shortname_with_customname.split('|')[1];
-  const has_min_max = entity.slice(2).split('>')[1];
+  const min_match = entity.match(/>(-?\d+)/);
+  const max_match = entity.match(/<(\d+)/);
 
   // find in de
   const de_objIndex = de.findIndex((obj: any) => obj.id === shortname);
@@ -675,25 +691,32 @@ function updateMask(entity: any, de: any, dd: any) {
       // get current min/max values if they exist
       const current_min = dd.nodes[dd_objIndex].min;
       const current_max = dd.nodes[dd_objIndex].max;
-      let new_min = current_min;
-      let new_max = current_max;
-      if (has_min_max) {
-        new_min = parseInt(has_min_max.split('<')[0]);
-        new_max = parseInt(has_min_max.split('<')[1]);
-        if (current_min !== new_min || current_max !== new_max) {
-          changed = true;
-          console.log('min/max has changed to ' + new_min + '/' + new_max);
-        }
+      const new_min = min_match ? parseInt(min_match[1]) : current_min;
+      const new_max = max_match ? parseInt(max_match[1]) : current_max;
+      // like the firmware: 1 = custom min, 2 = custom max
+      const new_cl = (min_match ? 1 : 0) | (max_match ? 2 : 0);
+      if (
+        current_min !== new_min ||
+        current_max !== new_max ||
+        (de[de_objIndex].cl ?? 0) !== new_cl
+      ) {
+        changed = true;
+        console.log('min/max has changed to ' + new_min + '/' + new_max);
       }
 
       if (changed === true) {
         de[de_objIndex].m = current_mask;
         de[de_objIndex].cn = new_fullname;
-        if (new_min) {
+        if (new_min !== undefined) {
           de[de_objIndex].mi = new_min;
         }
-        if (new_max) {
+        if (new_max !== undefined) {
           de[de_objIndex].ma = new_max;
+        }
+        if (new_cl) {
+          de[de_objIndex].cl = new_cl;
+        } else {
+          delete de[de_objIndex].cl;
         }
         dd.nodes[dd_objIndex].id =
           current_mask.toString(16).padStart(2, '0') + new_fullname;
@@ -967,6 +990,10 @@ ${choices('model', ['', 'BBQKees Electronics E32V2.2 rev.2.2/2024073', 'BBQKees 
 ${choices('board', boardChoices)}
 </ul>
 <p>Board profile is set in Application settings (not here).</p>
+<h3>Heating system</h3>
+<ul>
+${choices('heating', ['heatpump', 'gas', 'gas-nrg'])}
+</ul>
 <h3>User</h3>
 <p>Signed in as: <b id="user">?</b> <a href="#" data-token="admin">admin</a> | <a href="#" data-token="guest">guest</a></p>
 <p id="origin" style="color:orange;display:none">The Web UI keeps its login per address, so open this page through the Web UI's address, e.g. http://localhost:3000/rest/mockData</p>
@@ -1280,6 +1307,9 @@ const EMSESP_DEVICEENTITIES_ENDPOINT2 = REST_ENDPOINT_ROOT + 'deviceEntities/:id
 
 const EMSESP_DASHBOARD_DATA_ENDPOINT = REST_ENDPOINT_ROOT + 'dashboardData';
 const EMSESP_ENERGY_HISTORY_ENDPOINT = REST_ENDPOINT_ROOT + 'energyHistory';
+// `api/system/history exclude <ymd>` and `reset`, kept until the mock restarts
+const energyExcludedDays = new Set<number>();
+let energyHistoryCleared = false;
 const EMSESP_SWITCH_PROGRAM_ENDPOINT = REST_ENDPOINT_ROOT + 'switchProgram';
 
 const EMSESP_BOARDPROFILE_ENDPOINT = REST_ENDPOINT_ROOT + 'boardProfile';
@@ -1402,6 +1432,7 @@ const emsesp_heatingbackup = {
         heatingtemp: 70,
         burnmaxpower: 100,
         burnminpower: 30,
+        burnpowerlimit: 100,
         boilhyston: -5,
         boilhystoff: 5,
         burnminperiod: 10,
@@ -2382,7 +2413,7 @@ const emsesp_devicedata_2 = {
       u: 0,
       id: '00hc1 mode',
       c: 'hc1/mode',
-      l: ['off', 'on', 'auto']
+      l: ['off', 'manual', 'auto']
     },
     {
       v: '00 mo 00:00 T1',
@@ -2583,6 +2614,15 @@ const emsesp_devicedata_3 = {
       u: 3,
       id: '00burner min power',
       c: 'burnminpower',
+      m: 0,
+      x: 100,
+      s: 1
+    },
+    {
+      v: 100,
+      u: 3,
+      id: '00burner power limit',
+      c: 'burnpowerlimit',
       m: 0,
       x: 100,
       s: 1
@@ -3157,6 +3197,7 @@ const emsesp_devicedata_7 = {
     { v: 1, u: 8, id: '00pump delay', c: 'pumpdelay' },
     { v: 10, u: 8, id: '00burner min period', c: 'burnminperiod' },
     { v: 0, u: 3, id: '00burner min power', c: 'burnminpower' },
+    { v: 100, u: 3, id: '00burner power limit', c: 'burnpowerlimit' },
     { v: 50, u: 3, id: '00burner max power', c: 'burnmaxpower' },
     { v: -6, u: 2, id: '00hysteresis on temperature', c: 'boilhyston' },
     { v: 6, u: 2, id: '00hysteresis off temperature', c: 'boilhystoff' },
@@ -3275,7 +3316,16 @@ const emsesp_devicedata_8 = {
       u: 0,
       id: '00reset',
       c: 'reset',
-      l: ['-', 'maintenance', 'error', 'history', 'message']
+      l: [
+        '-',
+        'maintenance',
+        'error',
+        'history',
+        'message',
+        'hp error',
+        'burner starts',
+        'factory'
+      ]
     },
     {
       v: 'off',
@@ -3554,10 +3604,26 @@ const emsesp_devicedata_8 = {
       u: 5,
       id: '00total energy supplied pool'
     },
+    // hybrid demo: gas boiler side, so the Energy card shows the Gas tab
+    {
+      v: 8420.5,
+      u: 5,
+      id: '00gas meter heating'
+    },
+    {
+      v: 2310.2,
+      u: 5,
+      id: '00dhw gas meter'
+    },
     {
       v: 4.5,
       u: 11,
       id: '00compressor power output'
+    },
+    {
+      v: 1250,
+      u: 12,
+      id: '00compressor current power'
     },
     {
       v: 100,
@@ -3595,6 +3661,11 @@ const emsesp_devicedata_8 = {
       id: '00compressor speed'
     },
     {
+      v: 62,
+      u: 3,
+      id: '00fan speed'
+    },
+    {
       v: 33,
       u: 3,
       id: '00circulation pump speed'
@@ -3610,12 +3681,12 @@ const emsesp_devicedata_8 = {
       id: '00brine out/condenser'
     },
     {
-      v: 21.39,
+      v: 30.1,
       u: 1,
       id: '00heat carrier return (TC0)'
     },
     {
-      v: 17.5,
+      v: 35.4,
       u: 1,
       id: '00heat carrier forward (TC1)'
     },
@@ -3694,7 +3765,7 @@ const emsesp_devicedata_8 = {
       id: '00input 1 state'
     },
     {
-      // inv=0, pv bit set — live PV signal for the schematic
+      // inv=0, pv bit set - live PV signal for the schematic
       v: '000000000100000',
       u: 0,
       id: '00input 1 options',
@@ -3792,8 +3863,9 @@ const emsesp_devicedata_8 = {
       l: ['off', 'on']
     },
     {
-      v: 0,
-      u: 3,
+      v: 'heating',
+      n: 1,
+      u: 0,
       id: '00aux heater status'
     },
     {
@@ -4626,7 +4698,7 @@ const emsesp_devicedata_10 = {
       h: '<day> | <day> <0-5> <hh:mm> <off|eco|eco+|comfort|on> | <day> <0-5> not_set'
     },
     {
-      v: 21,
+      v: -1,
       u: 1,
       id: '00hc1 temporary set temperature automode',
       c: 'hc1/tempautotemp',
@@ -4765,7 +4837,7 @@ const emsesp_devicedata_10 = {
       u: 0,
       id: '00dhw mode',
       c: 'dhw/mode',
-      l: ['off', 'normal', 'comfort', 'auto', 'own prog']
+      l: ['off', 'normal', 'comfort', 'auto', 'own prog', 'eco+']
     },
     {
       v: 'on',
@@ -5182,6 +5254,65 @@ const mock_price_hours = [
   0.32, 0.31, 0.35, 0.45, 0.55, 0.5, 0.4, 0.3, 0.25, 0.2
 ];
 
+// each region gets its own level, so a changed region shows other prices. The base prices include 25% VAT
+const mock_region_prices = () => {
+  const { region, vat_percent, markup } = emsesp_price_settings;
+  const level =
+    region === 'NL'
+      ? 1
+      : 0.7 + ([...region].reduce((n, c) => n + c.charCodeAt(0), 0) % 60) / 100;
+  return mock_price_hours.map((p) =>
+    Number(((p * level * (1 + vat_percent / 100)) / 1.25 + markup).toFixed(4))
+  );
+};
+
+// like the firmware: the prices belong to the region they were fetched for, a fetch takes a moment
+const MOCK_PRICE_FETCH_MS = 2000;
+let mock_price_region = 'NL';
+let mock_price_fetch_until = 0;
+
+const mockPriceFetch = () => {
+  mock_price_fetch_until = Date.now() + MOCK_PRICE_FETCH_MS;
+};
+
+const mockPriceFetching = () => {
+  if (!mock_price_fetch_until) return false;
+  if (Date.now() < mock_price_fetch_until) return true;
+  mock_price_fetch_until = 0;
+  mock_price_region = emsesp_price_settings.region;
+  emsesp_price.fetched_at = Math.floor(Date.now() / 1000);
+  return false;
+};
+
+const mockPrice = () => {
+  const fetching = mockPriceFetching();
+  const { enabled, region } = emsesp_price_settings;
+  if (mock_price_region !== region) {
+    const { current, average, min, max, rank, next, hours, ...rest } = emsesp_price;
+    return {
+      ...rest,
+      enabled,
+      status: enabled ? 'stale' : 'disabled',
+      date: '',
+      fetched_at: 0,
+      fetching
+    };
+  }
+  const hours = mock_region_prices();
+  return {
+    ...emsesp_price,
+    enabled,
+    status: enabled ? 'ok' : 'disabled',
+    current: hours[8],
+    average: Number((hours.reduce((a, b) => a + b, 0) / hours.length).toFixed(4)),
+    min: Math.min(...hours),
+    max: Math.max(...hours),
+    next: hours[9],
+    hours,
+    fetching
+  };
+};
+
 let emsesp_price = {
   enabled: false,
   status: 'disabled',
@@ -5371,6 +5502,16 @@ let emsesp_schedule = {
       time: '',
       cmd_name: 'send_message',
       name: 'on_boot'
+    },
+    {
+      id: 8,
+      active: false,
+      flags: 127,
+      time: '00:05',
+      months: 0x400, // November
+      mday: 1,
+      cmd_name: 'send_message',
+      name: 'winter_start'
     }
   ]
 };
@@ -5497,13 +5638,17 @@ const HP_SHORT_NAMES: Readonly<Record<string, string>> = {
   'dhw total energy warm supplied': 'dhw/nrgsupp',
   'total energy supplied cooling': 'nrgsuppcooling',
   'total energy supplied pool': 'nrgsupppool',
+  'gas meter heating': 'gasmeterheat',
+  'dhw gas meter': 'dhw/gasmeter',
   'compressor power output': 'hppower',
+  'compressor current power': 'hpcurrpower',
   'hp compressor': 'hpcompon',
   'compressor activity': 'hpactivity',
   'brine pump speed': 'hpbrinepumpspd',
   'switch valve': 'hpswitchvalve',
   'defrost possible': 'hpdefrostpossible',
   'compressor speed': 'hpcompspd',
+  'fan speed': 'fanspd',
   'circulation pump speed': 'hpcircspd',
   'brine in/evaporator': 'hpbrinein',
   'brine out/condenser': 'hpbrineout',
@@ -5536,6 +5681,7 @@ const emsesp_deviceentities_8 = entitiesFromData(
 const emsesp_deviceentities_9 = entitiesFromData(emsesp_devicedata_9);
 const RC310_SHORT_NAMES: Readonly<Record<string, string>> = {
   'hc1 relative air humidity': 'hc1/airhumidity',
+  'hc1 current room temperature': 'hc1/currtemp',
   'error code': 'errorcode',
   absent: 'absent',
   'vacation dates 1': 'vacations1',
@@ -5589,7 +5735,7 @@ const emsesp_deviceentities_2 = [
   {
     v: 22.6,
     n: 'hc1 current room temperature',
-    id: 'hc1/curtemp',
+    id: 'hc1/currtemp',
     m: 8,
     w: false
   },
@@ -5615,7 +5761,7 @@ const emsesp_deviceentities_4 = [
   {
     v: 18.5,
     n: 'hc2 current room temperature',
-    id: 'hc2/curtemp',
+    id: 'hc2/currtemp',
     m: 2,
     w: false
   },
@@ -5690,6 +5836,15 @@ const emsesp_deviceentities_7 = [
   { v: 1, n: 'pump delay', id: 'pumpdelay', m: 0, w: false },
   { v: 10, n: 'burner min period', id: 'burnminperiod', m: 0, w: false },
   { v: 0, n: 'burner min power', id: 'burnminpower', m: 0, w: false },
+  {
+    v: 100,
+    n: 'burner power limit',
+    id: 'burnpowerlimit',
+    m: 0,
+    mi: 0,
+    ma: 100,
+    w: true
+  },
   {
     v: 50,
     n: 'burner max power',
@@ -6139,6 +6294,32 @@ const DEVICE_ENTITIES_MAP: Record<number, any> = {
   11: emsesp_deviceentities_11
 };
 
+// energy counters of the GB125 (device 3) when mock_data.heating is 'gas' or 'gas-nrg',
+// with the firmware short names the Energy card looks for
+const GAS_BOILER_NODES = {
+  gas: [
+    { v: 9650.4, u: 5, id: '00gas meter heating' },
+    { v: 2875.1, u: 5, id: '00dhw gas meter' },
+    { v: 8612.7, u: 5, id: '00energy heating' },
+    { v: 2540.3, u: 5, id: '00dhw energy' },
+    { v: 24, u: 11, id: '00nominal Power' }
+  ],
+  'gas-nrg': [
+    { v: 7421.3, u: 5, id: '00energy heating' },
+    { v: 1630.8, u: 5, id: '00dhw energy' },
+    { v: 24, u: 11, id: '00nominal Power' }
+  ]
+} as const;
+const GAS_SHORT_NAMES: Readonly<Record<string, string>> = {
+  'gas meter heating': 'gasmeterheat',
+  'dhw gas meter': 'dhw/gasmeter',
+  'energy heating': 'nrgheat',
+  'dhw energy': 'dhw/nrg',
+  'nominal Power': 'nompower'
+};
+const gasBoilerNodes = () =>
+  GAS_BOILER_NODES[mock_data.heating as keyof typeof GAS_BOILER_NODES] ?? [];
+
 function deviceData(id: number) {
   if (id === 8) {
     // test changing the selected flow temp on a Bosch Compress 7000i AW Heat Pump (Boiler/HP)
@@ -6146,12 +6327,21 @@ function deviceData(id: number) {
   }
 
   // a device without values, like a gateway, has an empty list; it is not an error
-  const data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
+  let data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
+  if (id === 3 && gasBoilerNodes().length) {
+    data = { nodes: [...data.nodes, ...gasBoilerNodes()] };
+  }
   return new Response(encoder.encode(data) as BodyInit, { headers });
 }
 
 function deviceEntities(id: number) {
-  const data = DEVICE_ENTITIES_MAP[id] || emsesp_deviceentities_none;
+  let data = DEVICE_ENTITIES_MAP[id] || emsesp_deviceentities_none;
+  if (id === 3 && gasBoilerNodes().length) {
+    data = [
+      ...data,
+      ...entitiesFromData({ nodes: [...gasBoilerNodes()] }, GAS_SHORT_NAMES)
+    ];
+  }
   return new Response(encoder.encode(data) as BodyInit, { headers });
 }
 
@@ -6204,7 +6394,10 @@ router
     //   (item) => item.t !== 11 && item.t !== 12
     // );
     // sort by type, like its done in the C++ code
-    let sorted_devices = [...emsesp_coredata.devices].sort((a, b) => a.t - b.t);
+    // a gas-only system has no heat pump boiler
+    let sorted_devices = emsesp_coredata.devices
+      .filter((d) => mock_data.heating === 'heatpump' || d.id !== 8)
+      .sort((a, b) => a.t - b.t);
     // append emsesp_coredata to sorted_devices so Custom is always at the end of the list
     sorted_devices.push(emsesp_coredata_custom);
     // return { connected: false, devices: [] }; // uncomment if simulating no devices...
@@ -6262,6 +6455,7 @@ router
       // pick EMS devices from coredata
       for (const element of emsesp_coredata.devices) {
         const id = element.id;
+        if (id === 8 && mock_data.heating !== 'heatpump') continue;
 
         dashboard_object = {
           id: id,
@@ -6438,7 +6632,7 @@ router
     return new Response(encoder.encode(dashboardData) as BodyInit, { headers }); // msgpack it
   })
 
-  // GET /rest/switchProgram?hc=1 — all 7 RC300 switch days (read-only, from switchraw_)
+  // GET /rest/switchProgram?hc=1 - all 7 RC300 switch days (read-only, from switchraw_)
   .get(EMSESP_SWITCH_PROGRAM_ENDPOINT, (request: any) => {
     const url = new URL(request.url, 'http://localhost');
     const hc = Number(url.searchParams.get('hc') || '1') || 1;
@@ -6460,7 +6654,7 @@ router
     return { hc, tag: `hc${hc}`, rc300: true, absolute: false, days };
   })
 
-  // GET /rest/energyHistory?period=day|month|year&n=14 — synthetic local history for the Energy card
+  // GET /rest/energyHistory?period=day|month|year&n=14 - synthetic local history for the Energy card
   .get(EMSESP_ENERGY_HISTORY_ENDPOINT, (request: any) => {
     const url = new URL(request.url, 'http://localhost');
     let period = url.searchParams.get('period') || 'day';
@@ -6478,8 +6672,44 @@ router
       'supp_dhw',
       'solar',
       'cons_total',
-      'meter_total'
+      'meter_total',
+      'gas_heat',
+      'gas_dhw',
+      'nrg_heat',
+      'nrg_dhw',
+      'meter_heat',
+      'meter_dhw',
+      'compr_cool',
+      'supp_cool'
     ];
+    if (energyHistoryCleared) {
+      return {
+        counters,
+        present: [],
+        period,
+        unit: 'kWh',
+        days: 0,
+        months: 0,
+        points: []
+      };
+    }
+    // hybrid: heat pump slots plus the gas meter (matches gasmeterheat / dhw/gasmeter on the boiler);
+    // gas boilers only have the gas slots, like their live values in deviceData(3)
+    const heating = mock_data.heating;
+    const present =
+      heating === 'gas'
+        ? ['gas_heat', 'gas_dhw', 'nrg_heat', 'nrg_dhw']
+        : heating === 'gas-nrg'
+          ? ['nrg_heat', 'nrg_dhw']
+          : [
+              ...counters.slice(0, 11),
+              'gas_heat',
+              'gas_dhw',
+              'compr_cool',
+              'supp_cool'
+            ];
+    const hp = heating === 'heatpump';
+    const hasMeter = heating !== 'gas-nrg';
     const defaultN = period === 'month' ? 12 : 14;
     const n =
       nParam > 0 && nParam <= 366 ? Math.min(nParam, defaultN * 2) : defaultN;
@@ -6496,21 +6726,39 @@ router
       const heat_b = boost;
       const heat_s = env - 2;
       const solar = i % 3 === 0 ? 1.5 : 0.4;
+      const gas_heat = 12 + ((i * 7) % 9);
+      const gas_dhw = 3 + (i % 4);
+      // burner energy is about 90 % of the gas used
+      const nrg_heat = hp ? 0 : Math.round(gas_heat * 9) / 10;
+      const nrg_dhw = hp ? 0 : Math.round(gas_dhw * 9) / 10;
       const v = [
-        compr,
-        boost,
-        compr + boost + env,
-        heat_c,
-        heat_b,
-        heat_c + heat_b + heat_s,
-        dhw_c,
-        dhw_b,
-        dhw_s,
-        solar,
-        compr + boost,
-        0
+        ...(hp
+          ? [
+              compr,
+              boost,
+              compr + boost + env,
+              heat_c,
+              heat_b,
+              heat_c + heat_b + heat_s,
+              dhw_c,
+              dhw_b,
+              dhw_s,
+              solar,
+              compr + boost
+            ]
+          : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        0,
+        hasMeter ? gas_heat : 0,
+        hasMeter ? gas_dhw : 0,
+        nrg_heat,
+        nrg_dhw,
+        0,
+        0,
+        // cooling on a few days
+        hp && i % 3 === 0 ? 1.5 : 0,
+        hp && i % 3 === 0 ? 5 : 0
       ];
-      const cons = compr + boost;
+      const cons = hp ? compr + boost : 0;
       const supp = compr + boost + env;
       // synthetic YYYYMMDD: day view = last n calendar days; month view = end of each prior month
       const when = new Date(today);
@@ -6542,8 +6790,14 @@ router
         cop?: number;
         t?: string;
         g?: boolean;
+        x?: boolean;
       } = { i, v, d, p };
-      if (cons > 0) pt.cop = Math.round((supp / cons) * 100) / 100;
+      if (period === 'day' && energyExcludedDays.has(d)) {
+        pt.v = v.map(() => 0);
+        pt.x = true;
+      } else if (cons > 0) {
+        pt.cop = Math.round((supp / cons) * 100) / 100;
+      }
       points.push(pt);
     }
     if (period === 'day') {
@@ -6553,20 +6807,53 @@ router
       yest.setDate(yest.getDate() - 1);
       const p =
         yest.getFullYear() * 10000 + (yest.getMonth() + 1) * 100 + yest.getDate();
-      points.push({
-        t: 'today',
-        d,
-        p,
-        v: [3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0],
-        cop: 3.56
-      });
+      points.push(
+        hp
+          ? {
+              t: 'today',
+              d,
+              p,
+              v: [
+                3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0, 6.5, 1.8, 0,
+                0, 0, 0
+              ],
+              cop: 3.56
+            }
+          : {
+              t: 'today',
+              d,
+              p,
+              v: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                hasMeter ? 6.5 : 0,
+                hasMeter ? 1.8 : 0,
+                5.9,
+                1.6,
+                0,
+                0
+              ]
+            }
+      );
     }
     return {
       counters,
+      present,
       period,
       unit: 'kWh',
-      days: period === 'day' ? n : undefined,
-      months: period === 'month' ? n : undefined,
+      // like the firmware: both counts in every response (the reset dialog shows them)
+      days: 28,
+      months: 24,
       points
     };
   })
@@ -6643,6 +6930,10 @@ router
   })
   .post(EMSESP_PRICE_SETTINGS_ENDPOINT, async (request: any) => {
     const content = await request.json();
+    // like the firmware: no fetch when the prices of this region are already there
+    if (content.enabled && content.region !== mock_price_region) {
+      mockPriceFetch();
+    }
     emsesp_price_settings = content;
     emsesp_price = {
       ...emsesp_price,
@@ -6664,28 +6955,22 @@ router
     return status(200);
   })
   .get(EMSESP_SCENARIOS_ENDPOINT, () => emsesp_scenarios)
-  .get(EMSESP_PRICE_ENDPOINT, () => ({
-    ...emsesp_price,
-    enabled: emsesp_price_settings.enabled,
-    status: emsesp_price_settings.enabled ? emsesp_price.status || 'ok' : 'disabled'
-  }))
+  .get(EMSESP_PRICE_ENDPOINT, () => mockPrice())
   .post(EMSESP_PRICE_FETCH_ENDPOINT, async () => {
-    emsesp_price = {
-      ...emsesp_price,
-      status: emsesp_price_settings.enabled ? 'ok' : 'disabled',
-      fetched_at: Math.floor(Date.now() / 1000)
-    };
+    mockPriceFetch();
     console.log('price fetch');
     return status(200);
   })
   .post(EMSESP_SCENARIOS_PREVIEW_ENDPOINT, async () => {
-    const hours = mock_price_hours.map((price, hour) => {
+    const prices = mockPrice().hours ?? [];
+    const avg = prices.reduce((a, b) => a + b, 0) / (prices.length || 1);
+    const hours = prices.map((price, hour) => {
       let scenario = 'baseline';
       let profile = 'baseline';
       if (price < 0.2) {
         scenario = 'cheap';
         profile = 'baseline';
-      } else if (price > 0.31 * 1.4) {
+      } else if (price > avg * 1.4) {
         scenario = 'expensive';
         profile = 'eco_high_price';
       }
@@ -7213,6 +7498,22 @@ router
       } else if (cmd === 'coredump') {
         console.log('erasing the crash dump');
         if (!DEMO) system_status.coredump = '';
+        return status(200);
+      } else if (cmd === 'history') {
+        const value = String(data.data ?? data.value ?? '');
+        if (value === 'reset') {
+          console.log('energy history deleted');
+          energyHistoryCleared = true;
+          energyExcludedDays.clear();
+          return { result: 'reset' };
+        }
+        if (value.startsWith('exclude')) {
+          const ymd = Number(value.slice(7).trim());
+          if (!ymd || energyHistoryCleared) return { message: 'day not found' };
+          if (energyExcludedDays.has(ymd)) energyExcludedDays.delete(ymd);
+          else energyExcludedDays.add(ymd);
+          return { ymd, excluded: energyExcludedDays.has(ymd) };
+        }
         return status(200);
       }
     } else if (data.device) {

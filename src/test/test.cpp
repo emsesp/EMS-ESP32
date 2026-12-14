@@ -243,16 +243,16 @@ bool Test::test(const std::string & cmd, int8_t id1, int8_t id2) {
             }
         };
 
-        // UBAFactory 0x04 — offsets 4/5/6 = 25 kW, min 21%, max 46%
+        // UBAFactory 0x04 - offsets 4/5/6 = 25 kW, min 21%, max 46%
         uart_telegram({0x08, 0x00, 0x04, 0x00, 0x04, 0xE2, 0x02, 0x40, 0x19, 0x15, 0x2E, 0x00, 0x00,
                        0x69, 0x6D, 0x29, 0x00, 0x00, 0x48, 0x00, 0x00, 0x00, 0x00, 0x19, 0x00});
         dump_limits("after_factory");
 
-        // UBAParameters 0x16 — offset 2 = burnmaxpower 65% (selburnpow still unknown)
+        // UBAParameters 0x16 - offset 2 = burnmaxpower 65% (selburnpow still unknown)
         uart_telegram({0x08, 0x00, 0x16, 0x00, 0xFF, 0x5A, 0x41, 0x00, 0x06, 0xFA, 0x0A, 0x01, 0x05, 0x46, 0x1E, 0x01});
         dump_limits("after_burnmax");
 
-        // UBAMonitorFast 0x18 — offset 3 = selburnpow 65%
+        // UBAMonitorFast 0x18 - offset 3 = selburnpow 65%
         uart_telegram({0x08, 0x00, 0x18, 0x00, 0x2A, 0x01, 0x89, 0x41, 0x00, 0x01, 0x01, 0x20, 0x60, 0x80, 0x00,
                        0x02, 0x54, 0x01, 0x82, 0x00, 0x00, 0x0E, 0x30, 0x59, 0x00, 0xCC, 0x00, 0x00, 0x00});
         dump_limits("after_selburn");
@@ -390,6 +390,16 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
 
         shell.printfln("Testing adding a device (deviceID 0x%02X, product_id %d), with all values...", id1, id2);
         test("add", id1, id2);
+        shell.invoke_command("show devices");
+        ok = true;
+    }
+
+    // devices without a brand show the boiler's, see https://github.com/emsesp/EMS-ESP32/discussions/2482
+    if (command == "brand") {
+        shell.printfln("Testing brand of devices without one...");
+        uart_telegram("08 0B 02 00 83 01 1B 4B 04 1F 00 00 00 03"); // GB212, Buderus
+        uart_telegram("10 0B 02 00 9E 0B 09 9E 00 00 00 00 00");    // RC300, no brand
+        uart_telegram("21 0B 02 00 A0 36 03 00 FF 00 00 00 00 00"); // MM100, brand byte 0
         shell.invoke_command("show devices");
         ok = true;
     }

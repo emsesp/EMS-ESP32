@@ -232,6 +232,10 @@ class EMSESP {
         return response_id_;
     }
 
+    static uint16_t read_id() {
+        return read_id_;
+    }
+
     static bool wait_validate() {
         return (wait_validate_ != 0);
     }
@@ -263,6 +267,7 @@ class EMSESP {
     static void fetch_device_values_type(const uint8_t device_type);
     static bool valid_device(const uint8_t device_id);
     static void scheduled_fetch_values();
+    static void remote_timeouts();
 
     static bool add_device(const uint8_t device_id, const uint8_t product_id, const char * version, const uint8_t brand);
     static void scan_devices();

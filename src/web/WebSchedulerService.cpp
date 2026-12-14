@@ -57,6 +57,12 @@ void WebScheduler::read(WebScheduler & webScheduler, JsonObject root) {
         si["active"]   = scheduleItem.active;
         si["time"]     = scheduleItem.time;
         si["cmd_name"] = scheduleItem.cmd_name;
+        if (scheduleItem.months) {
+            si["months"] = scheduleItem.months;
+        }
+        if (scheduleItem.mday) {
+            si["mday"] = scheduleItem.mday;
+        }
         if (scheduleItem.is_profile) {
             si["target"] = "profile";
         }
@@ -88,6 +94,11 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
         si.time       = schedule["time"].as<std::string>();
         si.cmd_name   = schedule["cmd_name"].as<std::string>();
         si.is_profile = !strcmp(schedule["target"] | "", "profile");
+        if (si.flags < SCHEDULEFLAG_SCHEDULE_TIMER) {
+            si.months = (schedule["months"] | 0) & 0x0FFF;
+            int mday  = schedule["mday"] | 0;
+            si.mday   = (mday >= 0 && mday <= 31) ? mday : 0;
+        }
         strlcpy(si.name, schedule["name"].as<const char *>(), sizeof(si.name));
 
         // calculated elapsed minutes
@@ -225,6 +236,12 @@ void WebSchedulerService::get_value_json(JsonObject output, const ScheduleItem &
         output["timer"] = scheduleItem.time;
     } else {
         output["time"] = scheduleItem.time;
+        if (scheduleItem.months) {
+            output["months"] = scheduleItem.months;
+        }
+        if (scheduleItem.mday) {
+            output["mday"] = scheduleItem.mday;
+        }
     }
 
     output["cmd_name"] = scheduleItem.cmd_name;
@@ -456,7 +473,8 @@ void WebSchedulerService::loop() {
 
         for (const ScheduleItem & scheduleItem : *scheduleItems_) {
             uint8_t dow = scheduleItem.flags & SCHEDULEFLAG_SCHEDULE_TIMER ? 0 : scheduleItem.flags;
-            if (scheduleItem.active && (real_dow & dow) && real_min == scheduleItem.elapsed_min) {
+            if (scheduleItem.active && (real_dow & dow) && real_min == scheduleItem.elapsed_min
+                && (!scheduleItem.months || (scheduleItem.months & (1 << tm->tm_mon))) && (!scheduleItem.mday || scheduleItem.mday == tm->tm_mday)) {
                 runScheduleCommand(scheduleItem);
             }
         }

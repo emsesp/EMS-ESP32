@@ -36,55 +36,32 @@
 }
 
 /* ----- Home: outdoor / all-OK header ----- */
+/* one slim line of page info, deliberately not a card so it isn't mistaken for a tile */
 .sys-home-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px 20px;
-  margin: 0 0 14px;
-  padding: 12px 14px;
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  gap: 6px 20px;
+  margin: 0 2px 12px;
 }
 .sys-home-weather {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 28px;
-}
-.sys-home-outdoor-now {
-  display: block;
-  font-size: 32px;
-  font-weight: 500;
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-.sys-home-outdoor-cap {
-  display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--text-3);
-}
-.sys-home-outdoor-range {
-  display: block;
-  margin-top: 4px;
+  align-items: baseline;
+  gap: 4px 18px;
   font-size: 13px;
-  color: var(--text-2, var(--text-3));
-  font-variant-numeric: tabular-nums;
-}
-.sys-home-humid {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
   color: var(--text-3);
 }
-.sys-home-humid strong {
+.sys-home-weather strong {
+  margin-right: 6px;
   font-size: 18px;
   font-weight: 500;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-home-outdoor-range {
+  margin-left: 10px;
   font-variant-numeric: tabular-nums;
 }
 .sys-home-ok {
@@ -107,44 +84,39 @@
 }
 
 /* ----- Away / holiday ----- */
+/* plain rows like .sys-kv; tap a row to edit its dates */
 .sys-away-slots {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 12px;
 }
 .sys-away-slot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg, var(--paper));
+  padding: 0;
+  border: 0;
+  background: none;
   font: inherit;
   text-align: left;
   color: var(--text);
   cursor: pointer;
 }
 .sys-away-slot:disabled {
-  opacity: 0.65;
   cursor: default;
 }
-.sys-away-slot:not(:disabled):hover {
-  border-color: var(--primary);
+.sys-away-slot:not(:disabled):hover .val {
+  color: var(--primary);
 }
 .sys-away-slot .lab {
-  font-size: 12px;
   color: var(--text-3);
 }
 .sys-away-slot .val {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-}
-.sys-away-slot .empty {
-  color: var(--text-3);
-  font-style: italic;
 }
 .sys-away-edit {
   display: flex;
@@ -160,6 +132,9 @@
 .sys-away-edit .input {
   max-width: 220px;
 }
+.sys-away-edit .cap {
+  color: var(--warning);
+}
 
 /* ----- Home: tiles ----- */
 .sys-layout-bar {
@@ -172,11 +147,22 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
-  align-items: stretch;
+  align-items: start;
   margin: 0 0 12px;
+}
+/* row size and gap must match MASONRY_ROW / MASONRY_GAP in Home.tsx */
+.sys-tiles-masonry {
+  grid-auto-rows: 4px;
+  grid-auto-flow: row dense;
+  row-gap: 0;
 }
 .sys-tiles-one {
   grid-template-columns: minmax(280px, 420px);
+  margin: 0 0 14px;
+}
+/* a page about one card, e.g. Energy: room for its chart */
+.sys-tiles-wide {
+  grid-template-columns: minmax(280px, 760px);
   margin: 0 0 14px;
 }
 .sys-card {
@@ -194,9 +180,12 @@
 }
 .sys-card-editing > .sys-tile {
   padding-right: 44px;
-  /* reorder buttons sit outside the tile — block card controls while editing layout */
+  /* reorder buttons sit outside the tile - block card controls while editing layout */
   pointer-events: none;
   user-select: none;
+}
+.sys-card-hidden > .sys-tile {
+  opacity: 0.4;
 }
 .sys-card-reorder {
   position: absolute;
@@ -207,9 +196,6 @@
   flex-direction: column;
   gap: 2px;
   pointer-events: auto;
-}
-.sys-card-reorder-down {
-  transform: rotate(180deg);
 }
 .sys-tile {
   display: flex;
@@ -248,53 +234,80 @@
 .sys-tile-handle:active {
   cursor: grabbing;
 }
+.sys-tile-foldable {
+  cursor: pointer;
+}
+.sys-tile-foldable .sys-tile-title:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sys-tile-foldable:hover .sys-tile-title .grow {
+  color: var(--primary);
+}
+.sys-tile-chevron {
+  flex: none;
+  color: var(--text-3);
+  transform: rotate(90deg);
+  transition: transform 0.15s;
+}
+.sys-tile-collapsed .sys-tile-chevron {
+  transform: none;
+}
+.sys-tile-collapsed .sys-tile-title .grow {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sys-tile-summary {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 60%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
 .sys-pinned {
   margin-top: auto;
   padding-top: 10px;
-  border-top: 1px solid var(--border);
 }
 .sys-pinned .sys-kv {
   margin-bottom: 0;
 }
-.sys-mode-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+.sys-tile-actions {
+  display: flex;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: auto;
+  padding-top: 12px;
 }
-.sys-mode-tile {
-  padding: 12px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg, var(--paper));
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  text-align: center;
-  text-transform: capitalize;
-  color: var(--text);
-  cursor: pointer;
+.sys-tile-actions > * {
+  flex: 1;
 }
-.sys-mode-tile.on {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 14%, var(--paper));
-  color: var(--primary);
+.sys-pinned + .sys-tile-actions {
+  margin-top: 0;
 }
-.sys-mode-tile:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
-.sys-mode-tile:not(:disabled):hover {
-  border-color: var(--primary);
+.sys-confirm-noask {
+  margin-top: 12px;
 }
 .sys-tile-sub {
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 20px;
+  margin-top: 1px;
   margin-bottom: 10px;
   font-size: 12px;
   color: var(--text-3);
+}
+.sys-tile-sub:empty {
+  min-height: 0;
+  margin-top: 0;
 }
 .sys-big {
   font-size: 36px;
@@ -330,6 +343,13 @@
 .sys-kv > :nth-child(odd) {
   color: var(--text-3);
 }
+/* which device a pinned value is from, when there are two of a kind */
+.sys-kv-dev {
+  display: block;
+  font-size: 11px;
+  color: var(--text-3);
+  opacity: 0.8;
+}
 .sys-kv > :nth-child(even) {
   font-weight: 500;
   text-align: right;
@@ -343,22 +363,33 @@
 .sys-note .t {
   font-size: 12px;
 }
+.sys-note-action {
+  margin-top: 6px;
+}
+.sys-note-ok {
+  border-left-color: var(--success, #2e7d32);
+}
+/* separates the active fault (or "no active faults") from the fault history below */
+.sys-note + .sys-kv {
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+}
 
 /* ----- Energy donut ----- */
 .sys-energy-tabs {
   margin-bottom: 12px;
 }
+/* donut and legend side by side, also on a narrow tile (labels shorten before they wrap) */
 .sys-energy-body {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 16px 24px;
+  gap: 12px;
 }
 .sys-donut {
   position: relative;
   flex: none;
-  width: 160px;
-  height: 160px;
+  width: 100px;
+  height: 100px;
 }
 .sys-donut-centre {
   position: absolute;
@@ -370,10 +401,13 @@
   pointer-events: none;
 }
 .sys-donut-centre strong {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 500;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
+}
+.sys-donut-centre strong.long {
+  font-size: 17px; /* gas total in kWh */
 }
 .sys-donut-centre span {
   font-size: 12px;
@@ -381,7 +415,7 @@
 }
 .sys-energy-legend {
   flex: 1;
-  min-width: 140px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -400,11 +434,16 @@
 }
 .sys-energy-leg .grow {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap; /* the value keeps its room, a long label is cut */
   color: var(--text-3);
 }
 .sys-energy-leg .val {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* number and kWh on one line */
 }
 .sys-energy-leg.total {
   margin-top: 4px;
@@ -414,6 +453,14 @@
 .sys-energy-leg.total .grow {
   color: var(--text);
   font-weight: 500;
+}
+/* defrost rows below the supplied heat: secondary, the supplied heat stays the main figure */
+.sys-energy-leg.sub {
+  font-size: 12px;
+}
+.sys-energy-leg.sub .val {
+  font-weight: 400;
+  color: var(--text-3);
 }
 .sys-energy-note {
   margin: 12px 0 0;
@@ -454,11 +501,16 @@
 }
 .sys-energy-hist-axis span,
 .sys-energy-hist-cops span {
-  flex: 1;
+  min-width: 0;
   text-align: center;
   overflow: hidden;
   text-overflow: clip;
   white-space: nowrap;
+}
+/* Today / running month in a crowded chart: its date, highlighted */
+.sys-energy-hist-axis span.running {
+  color: var(--primary);
+  font-weight: 600;
 }
 .sys-energy-hist-cops {
   color: var(--text-2);
@@ -576,25 +628,18 @@
   flex-direction: column;
   gap: 12px;
 }
+/* time | mode | delete: the mode fills the middle so the delete buttons line up */
 .sys-sched-point {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
 }
-.sys-sched-point input[type='time'],
-.sys-sched-point input[type='number'] {
-  height: 34px;
-  padding: 0 8px;
-  border: 1px solid var(--outline);
-  border-radius: var(--radius-sm);
-  background: var(--fill);
-  color: inherit;
-  font: inherit;
-}
-
 /* ----- Heat pump schematic ----- */
 .sys-hp-svg {
+  --hp-warm: #e57373;
+  --hp-cold: var(--secondary);
+  --hp-pv: #ffd54f;
   display: block;
   width: 100%;
   max-width: 320px;
@@ -605,13 +650,52 @@
   font-size: 10px;
   fill: var(--text-3);
 }
+.sys-hp-lbl.warm {
+  fill: var(--hp-warm);
+}
+.sys-hp-lbl.cold {
+  fill: var(--hp-cold);
+}
+/* live values (fan, compressor, tank): full text colour, white in the dark theme */
+.sys-hp-lbl.sys-hp-val,
+.sys-hp-lbl .sys-hp-val {
+  fill: var(--text);
+  font-weight: 600;
+}
+.sys-hp-lbl.sys-hp-small {
+  font-size: 8px;
+}
+.sys-hp-room {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}
 .sys-hp-spin {
-  transform-origin: 20px 20px;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: sys-hp-spin 1.2s linear infinite;
 }
 @keyframes sys-hp-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+/* dots moving along a pipe while water flows */
+.sys-hp-flow {
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+  animation: sys-hp-flow 0.9s linear infinite;
+}
+@keyframes sys-hp-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sys-hp-spin,
+  .sys-hp-flow {
+    animation: none;
   }
 }
 .sys-hp-stats {
@@ -632,6 +716,10 @@
 .sys-hp-stat .val {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+/* enum texts from the firmware are lower case, e.g. the booster's "heating" */
+.sys-hp-stat .val::first-letter {
+  text-transform: uppercase;
 }
 
 /* ----- System menu ----- */

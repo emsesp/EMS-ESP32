@@ -1,4 +1,4 @@
-// Fault code packs (see docs/faults_README.md): the explanations of a manufacturer's fault codes, one file per
+// Fault code packs (see docs/Fault-Codes.md): the explanations of a manufacturer's fault codes, one file per
 // brand and language. They are stored on the gateway, so every browser sees them, also without internet.
 // A pack is installed from a file on the Download/Upload page; the Web UI validates it, compresses it and
 // uploads it to the gateway.

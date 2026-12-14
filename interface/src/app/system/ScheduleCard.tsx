@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useContext, useEffect, useState } from 're
 
 import { readSwitchProgram, writeDeviceValue } from 'api/app';
 
-import { Button, Dialog, Listbox, toast } from 'components/ui';
+import { Button, Dialog, IconButton, Listbox, toast } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
@@ -16,6 +16,7 @@ import {
   type SwitchDay,
   type SwitchPoint,
   findSwitchItem,
+  isHcManual,
   isRc300Switchtime,
   isRc300Thermostat,
   modeLabel,
@@ -63,6 +64,29 @@ const samePoint = (
   !!b &&
   a.minutes === b.minutes &&
   a.mode.toLowerCase() === b.mode.toLowerCase();
+
+// Pack into slots 0..n-1. Compare/clear by raw slot number from the API so a
+// mid-list gap on the thermostat is wiped (dense index alone left duplicates).
+const changedSlots = (
+  previous: readonly SwitchPoint[],
+  sorted: readonly SwitchPoint[]
+): number[] => {
+  const prevBySlot = new Map<number, SwitchPoint>();
+  for (const p of previous) {
+    if (typeof p.no === 'number' && p.no >= 0 && p.no <= 5) {
+      prevBySlot.set(p.no, p);
+    }
+  }
+  const slots: number[] = [];
+  for (let slot = 0; slot < 6; slot++) {
+    const next = sorted[slot];
+    const prev = prevBySlot.size > 0 ? prevBySlot.get(slot) : previous[slot];
+    if (next && samePoint(next, prev)) continue;
+    if (!next && !prev) continue;
+    slots.push(slot);
+  }
+  return slots;
+};
 
 export const ScheduleCard = ({
   items,
@@ -195,25 +219,11 @@ export const ScheduleCard = ({
     }
     setSaving(true);
     try {
-      // Pack into slots 0..n-1. Compare/clear by raw slot number from the API so a
-      // mid-list gap on the thermostat is wiped (dense index alone left duplicates).
-      const previous = cache[editDay]?.points ?? [];
-      const prevBySlot = new Map<number, SwitchPoint>();
-      for (const p of previous) {
-        if (typeof p.no === 'number' && p.no >= 0 && p.no <= 5) {
-          prevBySlot.set(p.no, p);
-        }
-      }
-
-      for (let slot = 0; slot < 6; slot++) {
-        const next = sorted[slot] ?? null;
-        const prev = prevBySlot.size > 0 ? prevBySlot.get(slot) : previous[slot];
-        if (next && samePoint(next, prev)) continue;
-        if (!next && !prev) continue;
+      for (const slot of changedSlots(cache[editDay]?.points ?? [], sorted)) {
         await writeDeviceValue({
           id: item.devId,
           c: item.dv.c,
-          v: writePointCmd(editDay, slot, next)
+          v: writePointCmd(editDay, slot, sorted[slot] ?? null)
         });
       }
       toast.success(LL.WRITE_CMD_SENT());
@@ -223,7 +233,7 @@ export const ScheduleCard = ({
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setSaving(false);
-      // always refresh — a mid-loop failure can leave the day half-written
+      // always refresh - a mid-loop failure can leave the day half-written
       try {
         await loadWeek();
       } catch {
@@ -234,13 +244,24 @@ export const ScheduleCard = ({
 
   if (!item || !tag) return null;
 
+  const changes = editDay
+    ? changedSlots(
+        cache[editDay]?.points ?? [],
+        draft.slice().sort((a, b) => a.minutes - b.minutes)
+      ).length
+    : 0;
+
   return (
     <>
       <Tile
         icon="more_time"
         title={LL.SYS_SCHEDULE()}
         link={to ? { to, label: LL.SYS_HC(tag.slice(2)) } : undefined}
-        sub={LL.SYS_HC(tag.slice(2))}
+        sub={
+          isHcManual(items, tag)
+            ? `${LL.SYS_HC(tag.slice(2))} · ${LL.SYS_SCHEDULE_UNUSED()}`
+            : LL.SYS_HC(tag.slice(2))
+        }
         pinned={pinned}
         drag={drag}
       >
@@ -280,11 +301,15 @@ export const ScheduleCard = ({
         size="md"
         actions={
           <>
-            <Button color="neutral" onClick={() => setEditDay(null)}>
+            <Button color="neutral" icon="cancel" onClick={() => setEditDay(null)}>
               {LL.CANCEL()}
             </Button>
-            <Button onClick={() => void saveEdit()} disabled={saving || !canWrite}>
-              {LL.APPLY_CHANGES(draft.length)}
+            <Button
+              icon="check"
+              onClick={() => void saveEdit()}
+              disabled={saving || !canWrite || changes === 0}
+            >
+              {LL.APPLY_CHANGES(changes)}
             </Button>
           </>
         }
@@ -300,6 +325,7 @@ export const ScheduleCard = ({
               <div key={i} className="sys-sched-point">
                 <input
                   type="time"
+                  className="input"
                   step={900}
                   value={p.time}
                   onChange={(e) => {
@@ -322,6 +348,7 @@ export const ScheduleCard = ({
                 {absolute ? (
                   <input
                     type="number"
+                    className="input"
                     min={5}
                     max={30}
                     step={0.5}
@@ -336,6 +363,7 @@ export const ScheduleCard = ({
                 ) : (
                   <Listbox
                     hideLabel
+                    fullWidth
                     label={LL.SYS_SEC_MODE()}
                     value={p.mode}
                     options={LEVEL_MODES.map((m) => ({
@@ -349,17 +377,16 @@ export const ScheduleCard = ({
                     }
                   />
                 )}
-                <Button
-                  color="neutral"
+                <IconButton
+                  icon="delete"
+                  label={LL.REMOVE()}
                   onClick={() => setDraft((prev) => prev.filter((_, j) => j !== i))}
-                >
-                  {LL.REMOVE()}
-                </Button>
+                />
               </div>
             ))}
             {draft.length < 6 && (
               <Button
-                color="neutral"
+                icon="add"
                 onClick={() =>
                   setDraft((prev) =>
                     [

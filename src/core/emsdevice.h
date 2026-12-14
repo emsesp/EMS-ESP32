@@ -74,6 +74,7 @@ class EMSdevice {
     bool         has_cmd(const char * cmd, const int8_t id) const;
     std::string  brand_to_char();
     const char * brand_to_cstr() const;
+    const char * shown_brand_cstr() const;
     std::string  to_string();
     std::string  to_string_short();
     std::string  to_string_version();

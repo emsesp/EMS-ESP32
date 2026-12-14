@@ -6,8 +6,13 @@ import { alovaInstance } from './endpoints';
 export const readSystemStatus = () =>
   alovaInstance.Get<SystemStatus>('/rest/systemStatus');
 
+const COREDUMP_TIMEOUT = 60000; // 1 minute
+
 export const readCoreDump = () =>
-  alovaInstance.Get<Blob>('/rest/coredump', { responseType: 'blob' });
+  alovaInstance.Get<Blob>('/rest/coredump', {
+    responseType: 'blob',
+    timeout: COREDUMP_TIMEOUT
+  });
 
 // SystemLog
 export const readLogSettings = () =>

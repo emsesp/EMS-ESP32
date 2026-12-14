@@ -230,7 +230,7 @@ const Help = () => {
                 {LL.REPORT_STEP_2()}
                 <span className="cap">{LL.REPORT_STEP_2_TEXT()}</span>
               </span>
-              <ButtonLink to="/status/log" color="secondary" icon="list_alt">
+              <ButtonLink to="/status/log" icon="list_alt">
                 {LL.SYSTEM_LOG()}
               </ButtonLink>
             </li>
@@ -241,7 +241,7 @@ const Help = () => {
               {LL.REPORT_STEP_3()}
               <span className="cap">{LL.REPORT_STEP_3_TEXT()}</span>
             </span>
-            <ButtonLink href={ISSUE_URL} color="secondary" icon="open_in_new">
+            <ButtonLink href={ISSUE_URL} icon="open_in_new">
               {LL.NEW_ISSUE()}
             </ButtonLink>
           </li>

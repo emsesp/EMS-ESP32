@@ -7,8 +7,10 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { Tile, type TileDrag } from './Tiles';
+import { useFormat } from './ValueRow';
 import { findItem, str } from './model';
 import type { SysItem } from './model';
+import { useConfirmWrite } from './useConfirmWrite';
 
 // Away / holiday card: one-tap absent, and the vacation/holiday date slots as dd.mm.yyyy-dd.mm.yyyy.
 
@@ -120,6 +122,8 @@ export const AwayCard = ({
   const [edit, setEdit] = useState<SysItem | null>(null);
   const [fromIsoVal, setFromIsoVal] = useState('');
   const [toIsoVal, setToIsoVal] = useState('');
+  const format = useFormat();
+  const { ask, dialog } = useConfirmWrite();
 
   const absent = findItem(items, 'thermostat:absent');
   const slots = useMemo(() => dateSlots(items), [items]);
@@ -170,12 +174,14 @@ export const AwayCard = ({
     setEdit(null);
   };
 
+  // only the periods that are set are listed; "Add" fills the first free slot
+  const used = slots.filter((s) => !isEmptyRange(s.dv.v));
+  const free = slots.find((s) => isEmptyRange(s.dv.v) && s.dv.c);
   let slotBody: ReactNode = null;
-  if (slots.length > 0) {
+  if (used.length > 0) {
     slotBody = (
       <div className="sys-away-slots">
-        {slots.map((item, idx) => {
-          const empty = isEmptyRange(item.dv.v);
+        {used.map((item, idx) => {
           const num = /vacations(\d+)/.exec(item.key)?.[1] ?? String(idx + 1);
           const label =
             slots.length === 1 ? LL.SYS_VACATION() : LL.SYS_VACATION_N(num);
@@ -188,9 +194,7 @@ export const AwayCard = ({
               onClick={() => openEdit(item)}
             >
               <span className="lab">{label}</span>
-              <span className={empty ? 'empty' : 'val'}>
-                {empty ? LL.SYS_AWAY_EMPTY() : displayRange(item.dv.v)}
-              </span>
+              <span className="val">{displayRange(item.dv.v)}</span>
             </button>
           );
         })}
@@ -213,22 +217,41 @@ export const AwayCard = ({
               : LL.SYS_AWAY_NONE()
         }
         actions={
-          absent?.dv.c ? (
-            <Button
-              size="sm"
-              color={isOn(absent) ? 'warning' : 'neutral'}
-              disabled={!canWrite || busy}
-              onClick={() => void writeNow(absent, isOn(absent) ? false : true)}
-            >
-              {isOn(absent) ? LL.SYS_AWAY_BACK() : LL.SYS_AWAY_SET()}
-            </Button>
+          absent?.dv.c || (free && canWrite) ? (
+            <>
+              {free && canWrite && (
+                <Button
+                  color="neutral"
+                  icon="add"
+                  disabled={busy}
+                  onClick={() => openEdit(free)}
+                >
+                  {LL.ADD(0)}
+                </Button>
+              )}
+              {absent?.dv.c && (
+                <Button
+                  color={isOn(absent) ? 'warning' : 'neutral'}
+                  icon={isOn(absent) ? 'login' : 'logout'}
+                  disabled={!canWrite || busy}
+                  onClick={() => {
+                    const v = !isOn(absent);
+                    ask({
+                      item: absent,
+                      from: format(absent.dv.v, absent.dv.u),
+                      to: format(v, absent.dv.u),
+                      send: () => writeNow(absent, v)
+                    });
+                  }}
+                >
+                  {isOn(absent) ? LL.SYS_AWAY_BACK() : LL.SYS_AWAY_SET()}
+                </Button>
+              )}
+            </>
           ) : undefined
         }
       >
         {slotBody}
-        {!slotBody && !absent && (
-          <p className="sys-energy-note">{LL.SYS_AWAY_NONE()}</p>
-        )}
       </Tile>
 
       <Dialog
@@ -245,19 +268,21 @@ export const AwayCard = ({
         size="sm"
         actions={
           <>
-            <Button color="neutral" onClick={() => setEdit(null)}>
-              {LL.CANCEL()}
-            </Button>
             {edit && !isEmptyRange(edit.dv.v) && (
               <Button
-                color="neutral"
+                color="error"
+                icon="delete"
                 disabled={busy}
                 onClick={() => void clearEdit()}
               >
                 {LL.SYS_AWAY_CLEAR()}
               </Button>
             )}
-            <Button disabled={busy} onClick={() => void saveEdit()}>
+            <span className="grow" />
+            <Button color="neutral" icon="cancel" onClick={() => setEdit(null)}>
+              {LL.CANCEL()}
+            </Button>
+            <Button icon="check" disabled={busy} onClick={() => void saveEdit()}>
               {LL.UPDATE()}
             </Button>
           </>
@@ -285,6 +310,7 @@ export const AwayCard = ({
           <p className="cap">{LL.SYS_AWAY_HINT()}</p>
         </div>
       </Dialog>
+      {dialog}
     </>
   );
 };

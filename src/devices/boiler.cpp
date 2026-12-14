@@ -102,6 +102,7 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0x4AF, "HPMeters", true, MAKE_PF_CB(process_HpMeters), 56);
         register_telegram_type(0x4A5, "HPFan", true, MAKE_PF_CB(process_HpFan), 15);
         register_telegram_type(0x4AA, "HPPower2", true, MAKE_PF_CB(process_HpPower2), 2);
+        register_telegram_type(0x4CA, "HPState", false, MAKE_PF_CB(process_HpState)); // broadcast every minute, #2965
         register_telegram_type(0x4A7, "HPPowerLimit", true, MAKE_PF_CB(process_HpPowerLimit), 2);
         register_telegram_type(0x4D8, "EebusPowerLimit", false, MAKE_PF_CB(process_EebusPowerLimit), 2);
         register_telegram_type(0x2D6, "HPPump2", true, MAKE_PF_CB(process_HpPump2), 11);
@@ -240,6 +241,18 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
                               MAKE_CF_CB(set_max_power),
                               0,
                               254);
+        // 0xE6 offset 6 is the ceiling the boiler enforces on burnMaxPower).
+        // EMS 1.0, HT3 and hybrid have no such byte. #2918
+        if (model() != EMSdevice::EMS_DEVICE_FLAG_EMS && model() != EMSdevice::EMS_DEVICE_FLAG_HT3 && model() != EMSdevice::EMS_DEVICE_FLAG_HYBRID) {
+            register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                                  &burnPowerLimit_,
+                                  DeviceValueType::UINT8,
+                                  FL_(burnPowerLimit),
+                                  DeviceValueUOM::PERCENT,
+                                  MAKE_CF_CB(set_power_limit),
+                                  0,
+                                  100);
+        }
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &burnMinPeriod_,
                               DeviceValueType::UINT8,
@@ -511,6 +524,12 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
                               FL_(nrgCool),
                               DeviceValueUOM::KWH);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                              &nrgDefrost_,
+                              DeviceValueType::UINT24,
+                              DeviceValueNumOp::DV_NUMOP_DIV100,
+                              FL_(nrgDefrost),
+                              DeviceValueUOM::KWH);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &meterTotal_,
                               DeviceValueType::UINT24,
                               DeviceValueNumOp::DV_NUMOP_DIV100,
@@ -656,6 +675,9 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpCompSpd_, DeviceValueType::UINT8, FL_(hpCompSpd), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpTargetSpd_, DeviceValueType::UINT8, FL_(hpTargetSpd), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpCircSpd_, DeviceValueType::UINT8, FL_(hpCircSpd), DeviceValueUOM::PERCENT);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpState_, DeviceValueType::UINT8, FL_(hpState), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpOduState_, DeviceValueType::UINT8, FL_(hpOduState), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpSeqState_, DeviceValueType::UINT8, FL_(hpSeqState), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &receiverValveVr0_, DeviceValueType::UINT8, FL_(receiverValveVr0), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &expansionValveVr1_, DeviceValueType::UINT8, FL_(expansionValveVr1), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
@@ -1535,6 +1557,21 @@ void Boiler::process_UBAMonitorFast(const std::shared_ptr<const Telegram> & tele
         // serviceCode[0] = (serviceCode[0] == (char)0xF0) ? '~' : serviceCode[0];
         telegram->read_value(serviceCode[1], 19);
         serviceCode[2] = '\0'; // null terminate string
+        // some boilers publish zero, but manual/faultcode library expects codenumbers 200, 201,...
+        uint16_t no = serviceCodeNumber_;
+        telegram->read_value(no, 20);
+        if (no == 0) {
+            if (!strcmp(serviceCode, "0Y")) {
+                no = 204;
+            } else if (!strcmp(serviceCode, "0H")) {
+                no = 203;
+            } else if (!strcmp(serviceCode, "-H")) {
+                no = 200;
+            } else if (!strcmp(serviceCode, "=H")) {
+                no = 201;
+            }
+        }
+        has_update(serviceCodeNumber_, no);
         has_update(serviceCode_, serviceCode, sizeof(serviceCode_));
     }
 
@@ -1825,6 +1862,7 @@ void Boiler::process_UBAParametersPlus(const std::shared_ptr<const Telegram> & t
     has_update(telegram, burnMaxPower_, 4);
     fit_power_range(burnMaxPower_);
     has_update(telegram, burnMinPower_, 5); // removed #2918
+    has_update(telegram, burnPowerLimit_, 6); // MC110 ceiling for offset 4, #2918
     has_update(telegram, boilHystOff_, 8);
     has_update(telegram, boilHystOn_, 9);
     has_update(telegram, burnMinPeriod_, 10);
@@ -1993,8 +2031,12 @@ void Boiler::process_HpPower(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, hpTargetSpd_, 22);
     has_update(telegram, receiverValveVr0_, 15);
     has_update(telegram, expansionValveVr1_, 16);
-    // 0x48D/19 is CUHP.HP1.G3FanSpeed (brine/ground loop). Stays 0 on air/water units. #3505
-    has_update(telegram, fanspd_, 19);
+    // 0x48D/19 is CUHP.HP1.G3FanSpeed. XCU_THH (CS6800) sends the outdoor fan here, older CUHP air/water units (Enviline, WLW196i AR)
+    // always send 0, so on those it stays unset until the fan is seen running. #2702 #3574
+    uint8_t fanspd = 0;
+    if (telegram->read_value(fanspd, 19) && (fanspd || Helpers::hasValue(fanspd_) || model() == EMSdevice::EMS_DEVICE_FLAG_CS6800)) {
+        has_update(fanspd_, fanspd);
+    }
     if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
         has_bitupdate(telegram, hpDefrostPossible_, 20, 5); // CUHP.HP1.DefrostPossible, #3504
     }
@@ -2221,13 +2263,17 @@ void Boiler::process_ErrorMessage(const std::shared_ptr<const Telegram> & telegr
         }
     }
 
-    // refresh first three error-history records
-    EMSESP::send_read_request(0xC2, device_id(), 0, 20);
-    EMSESP::send_read_request(0xC2, device_id(), 20, 20);
-    EMSESP::send_read_request(0xC2, device_id(), 40, 20);
-    EMSESP::send_read_request(0xC6, device_id(), 0, 21);
-    EMSESP::send_read_request(0xC6, device_id(), 21, 21);
-    EMSESP::send_read_request(0xC6, device_id(), 42, 21);
+    // refresh first three error-history records for ems+
+    if (has_telegram_id(0xC2)) {
+        EMSESP::send_read_request(0xC2, device_id(), 0, 20);
+        EMSESP::send_read_request(0xC2, device_id(), 20, 20);
+        EMSESP::send_read_request(0xC2, device_id(), 40, 20);
+    }
+    if (has_telegram_id(0xC6)) {
+        EMSESP::send_read_request(0xC6, device_id(), 0, 21);
+        EMSESP::send_read_request(0xC6, device_id(), 21, 21);
+        EMSESP::send_read_request(0xC6, device_id(), 42, 21);
+    }
 }
 
 // 0x10, 0x11
@@ -2238,15 +2284,21 @@ void Boiler::process_UBAErrorMessage(const std::shared_ptr<const Telegram> & tel
 
     // data: displaycode(2), errornumber(2), year, month, hour, day, minute, duration(2), src-addr
     static uint32_t lastCodeDate_ = 0; // last code date
-    uint8_t         code[3]       = {telegram->message_data[0], telegram->message_data[1], 0};
-    uint16_t        codeNo        = telegram->message_data[2] * 256 + telegram->message_data[3];
-    uint16_t        year          = (telegram->message_data[4] & 0x7F) + 2000;
-    uint8_t         month         = telegram->message_data[5];
-    uint8_t         day           = telegram->message_data[7];
-    uint8_t         hour          = telegram->message_data[6];
-    uint8_t         min           = telegram->message_data[8];
-    uint16_t        duration      = telegram->message_data[9] * 256 + telegram->message_data[10];
-    uint32_t        date          = (year - 2000) * 535680UL + month * 44640UL + day * 1440UL + hour * 60 + min + duration;
+    uint8_t         code[4]       = {telegram->message_data[0], telegram->message_data[1], 0, 0};
+    // 2-digit-codes needs to be prefixed with A to match faultcodes
+    if (code[0] >= '0' && code[0] <= '9' && code[1] >= '0' && code[1] <= '9') {
+        code[2] = code[1];
+        code[1] = code[0];
+        code[0] = 'A';
+    }
+    uint16_t codeNo   = telegram->message_data[2] * 256 + telegram->message_data[3];
+    uint16_t year     = (telegram->message_data[4] & 0x7F) + 2000;
+    uint8_t  month    = telegram->message_data[5];
+    uint8_t  day      = telegram->message_data[7];
+    uint8_t  hour     = telegram->message_data[6];
+    uint8_t  min      = telegram->message_data[8];
+    uint16_t duration = telegram->message_data[9] * 256 + telegram->message_data[10];
+    uint32_t date     = (year - 2000) * 535680UL + month * 44640UL + day * 1440UL + hour * 60 + min + duration;
     // check valid https://github.com/emsesp/EMS-ESP32/issues/2189
     if (day == 0 || day > 31 || month == 0 || month > 12 || !std::isprint(code[0]) || !std::isprint(code[1])) {
         if (!lastCodeDate_ && std::isprint(code[0]) && std::isprint(code[1])) {
@@ -2274,8 +2326,9 @@ bool Boiler::update_lastCode(const char * code, uint16_t codeNo, uint32_t date, 
     if (is_open) {
         take = !lastCodeOpen_ || date >= lastCodeDate_;
     } else if (lastCodeOpen_) {
-        // finished entry replaces open only when it is the same fault resolving
-        take = (codeNo == lastCodeNo_);
+        // finished entry replaces open only when it is the same fault resolving, not an older
+        // entry with the same code (the history is read newest first)
+        take = (codeNo == lastCodeNo_ && date >= lastCodeDate_);
     } else {
         take = date > lastCodeDate_;
     }
@@ -2289,6 +2342,18 @@ bool Boiler::update_lastCode(const char * code, uint16_t codeNo, uint32_t date, 
     lastCodeNo_   = codeNo;
     has_update(lastCode_, code, sizeof(lastCode_));
     return true;
+}
+
+// the 5-byte end of a fault record with a start date is empty while the fault persists,
+// all 0x00 (seen on Bosch) or all 0xFF (unwritten flash)
+static bool fault_end_empty(const uint8_t * end) {
+    bool zero = true;
+    bool ff   = true;
+    for (uint8_t i = 0; i < 5; i++) {
+        zero &= (end[i] == 0x00);
+        ff &= (end[i] == 0xFF);
+    }
+    return zero || ff;
 }
 
 // 0xC2, without clock in system it stores 3 bytes uptime in 11 and 16, with clock date in 10-14, and 15-19
@@ -2341,10 +2406,27 @@ void Boiler::process_UBAErrorMessage2(const std::shared_ptr<const Telegram> & te
                      end_year,
                      end_hour,
                      end_min);
-        } else { // no valid end date means error still persists
-            is_open = true;
-            date    = (start_year - 2000) * 535680UL + start_month * 44640UL + start_day * 1440UL + start_hour * 60 + start_min;
-            snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
+        } else {
+            date = (start_year - 2000) * 535680UL + start_month * 44640UL + start_day * 1440UL + start_hour * 60 + start_min;
+            // the end has no date: an empty end means the fault still persists, otherwise the device
+            // closed it while it had no clock and stored its uptime instead (as in the no-clock layout)
+            uint32_t endtime = 0;
+            telegram->read_value(endtime, telegram->offset + 16, 3);
+            if (fault_end_empty(&telegram->message_data[15])) {
+                is_open = true;
+                snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
+            } else {
+                snprintf(&code[3],
+                         sizeof(code) - 3,
+                         "(%d) %02d.%02d.%04d %02d:%02d - @uptime %lu min",
+                         codeNo,
+                         start_day,
+                         start_month,
+                         start_year,
+                         start_hour,
+                         start_min,
+                         endtime);
+            }
         }
     } else { // no clock, the uptime is stored https://github.com/emsesp/EMS-ESP32/issues/121
         uint32_t starttime = 0;
@@ -2408,10 +2490,27 @@ void Boiler::process_UBAErrorMessage3(const std::shared_ptr<const Telegram> & te
                      end_year,
                      end_hour,
                      end_min);
-        } else { // no valid end date means error still persists
-            is_open = true;
-            date    = (start_year - 2000) * 535680UL + start_month * 44640UL + start_day * 1440UL + start_hour * 60 + start_min;
-            snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
+        } else {
+            date = (start_year - 2000) * 535680UL + start_month * 44640UL + start_day * 1440UL + start_hour * 60 + start_min;
+            // the end has no date: an empty end means the fault still persists, otherwise the device
+            // closed it while it had no clock and stored its uptime instead (as in the no-clock layout)
+            uint32_t endtime = 0;
+            telegram->read_value(endtime, telegram->offset + 17, 3);
+            if (fault_end_empty(&telegram->message_data[16])) {
+                is_open = true;
+                snprintf(&code[3], sizeof(code) - 3, "(%d) %02d.%02d.%04d %02d:%02d - now", codeNo, start_day, start_month, start_year, start_hour, start_min);
+            } else {
+                snprintf(&code[3],
+                         sizeof(code) - 3,
+                         "(%d) %02d.%02d.%04d %02d:%02d - @uptime %lu min",
+                         codeNo,
+                         start_day,
+                         start_month,
+                         start_year,
+                         start_hour,
+                         start_min,
+                         endtime);
+            }
         }
     } else { // no clock, the uptime is stored https://github.com/emsesp/EMS-ESP32/issues/121
         uint32_t starttime = 0;
@@ -2572,6 +2671,7 @@ void Boiler::process_HpEnergy(const std::shared_ptr<const Telegram> & telegram) 
     has_update(telegram, nrgTotal_, 0);
     has_update(telegram, nrgHeat_, 4);
     has_update(telegram, nrgWw_, 12);
+    has_update(telegram, nrgDefrost_, 8); // counts up only while defrosting
     has_update(telegram, nrgCool_, 20);
 }
 
@@ -2602,6 +2702,17 @@ void Boiler::process_HpFan(const std::shared_ptr<const Telegram> & telegram) {
 // 0x4AA
 void Boiler::process_HpPower2(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, hpCurrPower_, 0);
+}
+
+// 0x4CA, broadcast by the heat pump every minute, see discussion #2965
+// Values seen on a WLW176i AR, meaning inferred from logs:
+// offset 0  operating state: 0 standby, 35 heating, 40 pump kick, 101 defrost, 110 air purge, 120 function test
+// offset 1  outdoor unit (compressor) state: 0 idle, 1 starting, 2 heating, 3 cooling (not seen yet), 4 defrost, 6 stopping, 11 seen in function test
+// offset 32 sequence state: 0 init, 1 idle, 2 source init, 3 running, 4 stopping, 5 finished
+void Boiler::process_HpState(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, hpState_, 0);
+    has_update(telegram, hpOduState_, 1);
+    has_update(telegram, hpSeqState_, 32);
 }
 
 // 0x4A7
@@ -2985,6 +3096,21 @@ bool Boiler::set_max_power(const char * value, const int8_t id) {
         write_command(EMS_TYPE_UBAParameters, 2, v, EMS_TYPE_UBAParameters);
     }
 
+    return true;
+}
+
+// set the ceiling for max boiler output (0xE6 offset 6). The boiler rejects a higher burnMaxPower. #2918
+bool Boiler::set_power_limit(const char * value, const int8_t id) {
+    int v;
+    if (!Helpers::value2number(value, v)) {
+        return false;
+    }
+
+    if (!is_received(EMS_TYPE_UBAParametersPlus)) {
+        return false;
+    }
+
+    write_command(EMS_TYPE_UBAParametersPlus, 6, v, EMS_TYPE_UBAParametersPlus);
     return true;
 }
 

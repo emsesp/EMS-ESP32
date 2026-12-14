@@ -5,7 +5,7 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { formatValue } from '../main/deviceValue';
-import { isFavorite, rangeOf, str } from './model';
+import { capLabel, capValue, isFavorite, rangeOf, str } from './model';
 import type { SysItem } from './model';
 import type { Edits } from './useSystemData';
 
@@ -49,9 +49,10 @@ export const ValueControl = ({
   const format = useFormat();
   const { dv } = item;
   const tile = variant === 'tile';
+  const label = capLabel(item);
 
   if (!dv.c || !me.admin) {
-    const text = format(value ?? dv.v, dv.u);
+    const text = capValue(format(value ?? dv.v, dv.u));
     return <span className="sys-ro">{text === '' ? '–' : text}</span>;
   }
 
@@ -65,13 +66,13 @@ export const ValueControl = ({
 
   if (dv.l && dv.l.length > 0) {
     const current = str(value);
-    const options = dv.l.map((o) => ({ value: o, label: o }));
+    const options = dv.l.map((o) => ({ value: o, label: capValue(o) }));
     if (dv.l.length <= 3 || (tile && dv.l.length <= 6)) {
       return (
         <Segmented
           hideLabel
           fullWidth={tile}
-          label={item.label}
+          label={label}
           options={options}
           value={current}
           onChange={onChange}
@@ -81,7 +82,7 @@ export const ValueControl = ({
     return (
       <Listbox
         hideLabel
-        label={item.label}
+        label={label}
         options={options}
         value={dv.l.includes(current) ? current : ''}
         onChange={onChange}
@@ -99,7 +100,7 @@ export const ValueControl = ({
           <input
             type="range"
             className="sys-range"
-            aria-label={item.label}
+            aria-label={label}
             min={range.min}
             max={range.max}
             step={range.step}
@@ -131,7 +132,7 @@ export const ValueControl = ({
   return (
     <input
       className="input"
-      aria-label={item.label}
+      aria-label={label}
       defaultValue={str(value)}
       key={str(item.dv.v)}
       title={dv.h ?? ''}
@@ -196,11 +197,12 @@ export const ValueRow = memo(
             </button>
           )}
           <span className="txt">
-            <b>{item.label}</b>
+            <b>{capLabel(item)}</b>
             <small>
               {where ? `${where} · ` : ''}
               {item.dv.c ?? shortId(item)}
-              {changed && ` · ${LL.SYS_CHANGED_WAS(format(item.dv.v, item.dv.u))}`}
+              {changed &&
+                ` · ${LL.SYS_CHANGED_WAS(capValue(format(item.dv.v, item.dv.u)))}`}
             </small>
           </span>
         </div>

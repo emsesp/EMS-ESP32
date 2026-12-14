@@ -1635,11 +1635,7 @@ bool Mqtt::publish_ha_climate_config(const DeviceValue &   dv,
     doc["temp_step"]  = "0.5";
     doc["mode_cmd_t"] = mode_cmd_s;
 
-    // add hvac_action - https://github.com/emsesp/EMS-ESP32/discussions/2562
-    doc["act_t"] = "~/boiler_data";
-    char on_string[12];
-    doc["act_tpl"] = "{% if value_json.hpactivity=='cooling'%}cooling{%elif value_json.heatingactive=='" + std::string(Helpers::render_boolean(on_string, true))
-                     + "'%}heating{%else%}idle{%endif%}"; // uses boolean translation for on/true
+    add_ha_climate_action(doc.as<JsonObject>());
 
     // map EMS modes to HA climate modes
     // EMS modes: auto, manual, heat, off, night, day, nofrost, eco, comfort, cool
@@ -1825,6 +1821,19 @@ void Mqtt::add_ha_avty_section(JsonObject doc, const char * status_topic) {
     }
 
     doc["avty_mode"] = "all";
+}
+
+void Mqtt::add_ha_climate_action(JsonObject doc) {
+    // Match the JSON type published in boiler_data. Only the string formats need quotes in Jinja.
+    char        on_string[12];
+    std::string on_literal = Helpers::render_boolean(on_string, true);
+    const auto  format     = EMSESP::system_.bool_format();
+    if (format != BOOL_FORMAT_10 && format != BOOL_FORMAT_TRUEFALSE) {
+        on_literal = "'" + on_literal + "'";
+    }
+
+    doc["act_t"]   = "~/boiler_data";
+    doc["act_tpl"] = "{% if value_json.hpactivity=='cooling'%}cooling{%elif value_json.heatingactive==" + on_literal + "%}heating{%else%}idle{%endif%}";
 }
 
 // adds the pl_on and pl_off sections to the doc

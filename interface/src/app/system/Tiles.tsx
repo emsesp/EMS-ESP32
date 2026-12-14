@@ -1,4 +1,13 @@
-import { type DragEvent, type ReactNode, useContext, useState } from 'react';
+import {
+  type DragEvent,
+  Fragment,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  createContext,
+  useContext,
+  useState
+} from 'react';
 import { Link } from 'react-router';
 
 import { writeDeviceValue } from 'api/app';
@@ -8,12 +17,19 @@ import type { IconName, StatusState } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { faultSummary, useFaultCards } from './Faults';
+import { activeFaultText, faultSummary, useFaultCards } from './Faults';
 import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
-import { findItem, rangeOf, str } from './model';
+import { cap1, capLabel, capValue, findItem, rangeOf, str } from './model';
 import type { SysItem } from './model';
-import { findSwitchItem, nextPoint, parseSwitchDay, todayCode } from './switchtime';
+import {
+  findSwitchItem,
+  isHcManual,
+  nextPoint,
+  parseSwitchDay,
+  todayCode
+} from './switchtime';
+import { useConfirmWrite } from './useConfirmWrite';
 import type { Edits } from './useSystemData';
 
 // The tiles: the most important things of a heating circuit, hot water, the boiler and the notes. They are
@@ -51,10 +67,19 @@ export interface TileDrag {
   onDragEnd: () => void;
 }
 
+// set by Home around each card: tapping the title folds the tile to one line with its summary
+export interface TileFold {
+  collapsed: boolean;
+  toggle: () => void;
+}
+
+export const TileFoldContext = createContext<TileFold | null>(null);
+
 export const Tile = ({
   icon,
   title,
   sub,
+  summary,
   link,
   actions,
   pinned,
@@ -64,28 +89,57 @@ export const Tile = ({
   icon: IconName;
   title: string;
   sub?: ReactNode;
+  // shown in the header when folded, falls back to `sub`
+  summary?: ReactNode;
   link?: TileLink | undefined;
+  // buttons at the bottom of the card
   actions?: ReactNode;
   pinned?: ReactNode;
   drag?: TileDrag | undefined;
   children: ReactNode;
 }) => {
   const { LL } = useI18nContext();
+  const fold = useContext(TileFoldContext);
+  const collapsed = !!fold?.collapsed;
+  const foldLabel = collapsed ? LL.SYS_TILE_EXPAND() : LL.SYS_TILE_COLLAPSE();
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fold?.toggle();
+    }
+  };
+  // the whole header folds, except the page link
+  const onHeadClick = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest('a, button')) return;
+    fold?.toggle();
+  };
   return (
-    <section className="sys-tile">
-      <div className="sys-tile-head">
+    <section className={cx('sys-tile', collapsed && 'sys-tile-collapsed')}>
+      <div
+        className={cx('sys-tile-head', fold && 'sys-tile-foldable')}
+        onClick={fold ? onHeadClick : undefined}
+      >
         <span
           className={cx('sys-tile-title', drag && 'sys-tile-handle')}
           draggable={!!drag}
-          title={drag ? LL.SYS_DASHBOARD_DRAG() : undefined}
+          title={fold ? foldLabel : drag ? LL.SYS_DASHBOARD_DRAG() : undefined}
           onDragStart={drag?.onDragStart}
           onDragEnd={drag?.onDragEnd}
+          {...(fold && {
+            role: 'button',
+            tabIndex: 0,
+            'aria-expanded': !collapsed,
+            onKeyDown: onKey
+          })}
         >
           <Icon name={icon} />
           <span className="grow">{title}</span>
         </span>
-        {actions}
-        {link && (
+        {collapsed && <span className="sys-tile-summary">{summary ?? sub}</span>}
+        {fold && (
+          <Icon name="chevron_right" size="xs" className="sys-tile-chevron" />
+        )}
+        {link && !collapsed && (
           <Link
             to={link.to}
             className="sys-sec-link"
@@ -96,9 +150,14 @@ export const Tile = ({
           </Link>
         )}
       </div>
-      <div className="sys-tile-sub">{sub}</div>
-      {children}
-      {pinned}
+      {!collapsed && (
+        <>
+          <div className="sys-tile-sub">{sub}</div>
+          {children}
+          {pinned}
+          {actions && <div className="sys-tile-actions">{actions}</div>}
+        </>
+      )}
     </section>
   );
 };
@@ -136,27 +195,75 @@ const Big = ({ item }: { item: SysItem | undefined }) => {
   );
 };
 
-const Kv = ({ label, item }: { label: string; item: SysItem | undefined }) => {
+const Kv = ({
+  label,
+  item,
+  dev
+}: {
+  label: string;
+  item: SysItem | undefined;
+  dev?: boolean | undefined;
+}) => {
   const format = useFormat();
   const { LL } = useI18nContext();
   if (!item) return null;
-  const text = format(item.dv.v, item.dv.u) || '–';
+  const text = cap1(format(item.dv.v, item.dv.u)) || '–';
   return (
     <>
-      <span>{label}</span>
+      <span>
+        {label === item.label ? capLabel(item) : label}
+        {dev && <small className="sys-kv-dev">{item.devName}</small>}
+      </span>
       <span>{text.replace(/\s*-\s*now$/i, ` ${LL.SYS_FAULT_UNTIL_NOW()}`)}</span>
     </>
   );
 };
 
-export const PinnedFavs = ({ items }: { items: readonly SysItem[] }) => {
-  if (items.length === 0) return null;
+// a command such as reset: writable, but nothing to read back
+const isCommand = (i: SysItem): boolean =>
+  !!i.dv.c && (i.dv.v === undefined || i.dv.v === '');
+
+// multiDev: device types the system has more than one of, e.g. a gas boiler and a heat pump;
+// their pinned values name the device, as the tile itself shows the first one
+export const PinnedFavs = ({
+  items,
+  edits,
+  multiDev
+}: {
+  items: readonly SysItem[];
+  edits?: Edits | undefined;
+  multiDev?: ReadonlySet<string> | undefined;
+}) => {
+  const { me } = useContext(AuthenticatedContext);
+  // commands get their control (options or Run); without write access they show nothing useful
+  const canRun = me.admin && !!edits;
+  const shown = items.filter((i) => canRun || !isCommand(i));
+  if (shown.length === 0) return null;
   return (
     <div className="sys-pinned">
       <div className="sys-kv">
-        {items.map((i) => (
-          <Kv key={i.uid} label={i.label} item={i} />
-        ))}
+        {shown.map((i) =>
+          edits && isCommand(i) ? (
+            <Fragment key={i.uid}>
+              <span>
+                {capLabel(i)}
+                {multiDev?.has(i.devType) && (
+                  <small className="sys-kv-dev">{i.devName}</small>
+                )}
+              </span>
+              <span>
+                <Control item={i} edits={edits} />
+              </span>
+            </Fragment>
+          ) : (
+            <Kv
+              key={i.uid}
+              label={i.label}
+              item={i}
+              dev={multiDev?.has(i.devType)}
+            />
+          )
+        )}
       </div>
     </div>
   );
@@ -217,13 +324,14 @@ export const HcTile = ({
   const { me } = useContext(AuthenticatedContext);
   const format = useFormat();
   const [stopping, setStopping] = useState(false);
+  const { ask, dialog } = useConfirmWrite();
   const f = (key: string) => findItem(items, key, tag);
   const modeType = f('thermostat:hc/modetype');
   const eco = /eco/i.test(str(modeType?.dv.v));
   const sel = f('thermostat:hc/seltemp');
   const autoTemp = f('thermostat:hc/tempautotemp');
   const switchItem = findSwitchItem(items, tag);
-  const schedule = parseSwitchDay(switchItem?.dv.v);
+  const schedule = isHcManual(items, tag) ? null : parseSwitchDay(switchItem?.dv.v);
   const today = todayCode();
   const now = new Date();
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
@@ -266,59 +374,80 @@ export const HcTile = ({
 
   const overrideTemp =
     format(autoVal, autoTemp?.dv.u).replace(/\s*°C?$/, '') || String(autoVal);
+  const room = f('thermostat:hc/currtemp');
+  // some thermostats have no room sensor, then the folded card shows the wish temperature
+  const headTemp = [room, sel]
+    .map((i) => (i ? format(i.dv.v, i.dv.u) : ''))
+    .find((t) => t !== '');
 
   return (
-    <Tile
-      icon="device_thermostat"
-      link={to ? { to, label: LL.SYS_HC(tag.slice(2)) } : undefined}
-      title={LL.SYS_HC(tag.slice(2))}
-      pinned={pinned}
-      drag={drag}
-      sub={
-        modeType && (
-          <Status state={eco ? 'off' : 'warn'}>{str(modeType.dv.v)}</Status>
-        )
-      }
-    >
-      {overrideOn && (
-        <div className="sys-override">
-          <span>
-            {until
-              ? LL.SYS_OVERRIDE_UNTIL({ temp: overrideTemp, time: until.time })
-              : `${overrideTemp}°`}
-          </span>
-          {canStop && (
-            <Button
-              color="neutral"
-              disabled={stopping}
-              onClick={() => void stopOverride()}
-            >
-              {LL.SYS_OVERRIDE_STOP()}
-            </Button>
-          )}
-        </div>
-      )}
-      <Big item={f('thermostat:hc/currtemp')} />
-      <div className="sys-cap">{LL.SYS_ROOM_TEMP()}</div>
-      {sel && (
-        <Line label={LL.SYS_WISH()}>
-          <Control item={sel} edits={edits} />
-        </Line>
-      )}
-      <Control item={f('thermostat:hc/mode')} edits={edits} />
-      {schedule && schedule.day === today && schedule.points.length > 0 && (
-        <div className="sys-sched-today">
-          <ScheduleBar day={schedule} nowMinutes={nowMinutes} showLabels />
-        </div>
-      )}
-      {mixer.length > 0 && (
-        <div className="sys-kv" style={{ marginTop: 10 }}>
-          {mixer.map((i) => (
-            <Kv key={i.uid} label={i.label} item={i} />
-          ))}
-        </div>
-      )}
-    </Tile>
+    <>
+      <Tile
+        icon="device_thermostat"
+        link={to ? { to, label: LL.SYS_HC(tag.slice(2)) } : undefined}
+        title={LL.SYS_HC(tag.slice(2))}
+        pinned={pinned}
+        drag={drag}
+        summary={
+          headTemp && <Status state={eco ? 'off' : 'warn'}>{headTemp}</Status>
+        }
+        sub={
+          modeType && (
+            <Status state={eco ? 'off' : 'warn'}>{cap1(str(modeType.dv.v))}</Status>
+          )
+        }
+      >
+        {overrideOn && (
+          <div className="sys-override">
+            <span>
+              {until
+                ? LL.SYS_OVERRIDE_UNTIL({ temp: overrideTemp, time: until.time })
+                : LL.SYS_OVERRIDE_NEXT({ temp: overrideTemp })}
+            </span>
+            {canStop && (
+              <Button
+                color="neutral"
+                icon="close"
+                disabled={stopping}
+                onClick={() =>
+                  autoTemp &&
+                  ask({
+                    item: autoTemp,
+                    setting: `${LL.SYS_HC(tag.slice(2))} · ${autoTemp.label}`,
+                    from: `${overrideTemp}°`,
+                    to: LL.SYS_OVERRIDE_STOP(),
+                    send: stopOverride
+                  })
+                }
+              >
+                {LL.SYS_OVERRIDE_STOP()}
+              </Button>
+            )}
+          </div>
+        )}
+        <Big item={room} />
+        <div className="sys-cap">{LL.SYS_ROOM_TEMP()}</div>
+        {sel && (
+          <Line label={LL.SYS_WISH()}>
+            <Control item={sel} edits={edits} />
+          </Line>
+        )}
+        <Control item={f('thermostat:hc/mode')} edits={edits} />
+        {schedule && schedule.day === today && schedule.points.length > 0 && (
+          <div className="sys-sched-today">
+            <ScheduleBar day={schedule} nowMinutes={nowMinutes} showLabels />
+          </div>
+        )}
+        {mixer.length > 0 && (
+          <div className="sys-kv" style={{ marginTop: 10 }}>
+            {mixer.map((i) => (
+              <Kv key={i.uid} label={i.label} item={i} />
+            ))}
+          </div>
+        )}
+      </Tile>
+      {dialog}
+    </>
   );
 };
 
@@ -337,7 +466,9 @@ const chargeOffValue = (item: SysItem): unknown => {
 export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
   const { LL } = useI18nContext();
   const { me } = useContext(AuthenticatedContext);
+  const format = useFormat();
   const [busy, setBusy] = useState(false);
+  const { ask, dialog } = useConfirmWrite();
   const f = (key: string) => findItem(items, key);
   const dhwCur = f('boiler:dhw/curtemp');
   // the controller has no target temperature on some systems, then the boiler's counts
@@ -350,7 +481,9 @@ export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
   if (!(dhwMode ?? dhwCur)) return null;
 
   const charging = isOn(dhwCharge);
+  const heating = isOn(f('boiler:tapwateractive')) || charging;
   const canWrite = me.admin;
+  const shown = dhwCur ?? dhwSet;
 
   const writeNow = async (item: SysItem, v: unknown) => {
     if (!item.dv.c) return;
@@ -365,71 +498,68 @@ export const DhwTile = ({ items, edits, to, pinned, drag }: TileProps) => {
     }
   };
 
+  const askWrite = (item: SysItem, v: unknown) =>
+    ask({
+      item,
+      setting: `${LL.SYS_DHW()} · ${item.label}`,
+      from: format(item.dv.v, item.dv.u),
+      to: format(v, item.dv.u),
+      send: () => writeNow(item, v)
+    });
+
   return (
-    <Tile
-      icon="water_drop"
-      link={to ? { to, label: LL.SYS_DHW() } : undefined}
-      title={LL.SYS_DHW()}
-      pinned={pinned}
-      drag={drag}
-      actions={
-        dhwCharge?.dv.c ? (
-          <Button
-            size="sm"
-            color={charging ? 'warning' : 'neutral'}
-            disabled={!canWrite || busy}
-            onClick={() =>
-              void writeNow(
-                dhwCharge,
-                charging ? chargeOffValue(dhwCharge) : chargeOnValue(dhwCharge)
-              )
-            }
-          >
-            {charging ? LL.SYS_DHW_CHARGING() : LL.SYS_ONE_TIME()}
-          </Button>
-        ) : undefined
-      }
-      sub={
-        isOn(f('boiler:tapwateractive')) || charging ? (
-          <Status state="warn">
-            {charging ? LL.SYS_DHW_CHARGING() : LL.SYS_DHW_HEATING()}
-          </Status>
-        ) : (
-          <Status state="ok">{LL.SYS_READY()}</Status>
-        )
-      }
-    >
-      <Big item={dhwCur ?? dhwSet} />
-      <div className="sys-cap">{LL.SYS_CURRENT()}</div>
-      {dhwSet && (
-        <Line label={LL.SYS_WISH()}>
-          <Control item={dhwSet} edits={edits} />
-        </Line>
-      )}
-      {dhwMode?.dv.l && dhwMode.dv.l.length > 0 ? (
-        <div className="sys-mode-grid" role="group" aria-label={dhwMode.label}>
-          {dhwMode.dv.l.map((opt) => {
-            const on = str(dhwMode.dv.v) === opt;
-            return (
-              <button
-                key={opt}
-                type="button"
-                className={cx('sys-mode-tile', on && 'on')}
-                disabled={!canWrite || busy || !dhwMode.dv.c}
-                onClick={() => {
-                  if (on) return;
-                  void writeNow(dhwMode, opt);
-                }}
-              >
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-      ) : (
+    <>
+      <Tile
+        icon="water_drop"
+        link={to ? { to, label: LL.SYS_DHW() } : undefined}
+        title={LL.SYS_DHW()}
+        pinned={pinned}
+        drag={drag}
+        actions={
+          dhwCharge?.dv.c ? (
+            <Button
+              color={charging ? 'warning' : 'neutral'}
+              icon={charging ? 'hourglass_top' : 'water_drop'}
+              disabled={!canWrite || busy}
+              onClick={() =>
+                askWrite(
+                  dhwCharge,
+                  charging ? chargeOffValue(dhwCharge) : chargeOnValue(dhwCharge)
+                )
+              }
+            >
+              {charging ? LL.SYS_DHW_CHARGING() : LL.SYS_ONE_TIME()}
+            </Button>
+          ) : undefined
+        }
+        sub={
+          heating ? (
+            <Status state="warn">
+              {charging ? LL.SYS_DHW_CHARGING() : LL.SYS_DHW_HEATING()}
+            </Status>
+          ) : (
+            <Status state="ok">{LL.SYS_READY()}</Status>
+          )
+        }
+        summary={
+          shown && (
+            <Status state={heating ? 'warn' : 'ok'}>
+              {format(shown.dv.v, shown.dv.u)}
+            </Status>
+          )
+        }
+      >
+        <Big item={shown} />
+        <div className="sys-cap">{LL.SYS_CURRENT()}</div>
+        {dhwSet && (
+          <Line label={LL.SYS_WISH()}>
+            <Control item={dhwSet} edits={edits} />
+          </Line>
+        )}
         <Control item={dhwMode} edits={edits} />
-      )}
-    </Tile>
+      </Tile>
+      {dialog}
+    </>
   );
 };
 
@@ -445,8 +575,13 @@ export const BoilerTile = ({
   drag?: TileDrag | undefined;
 }) => {
   const { LL } = useI18nContext();
+  const format = useFormat();
   const f = (key: string) => findItem(items, key);
-  if (!f('boiler:curflowtemp')) return null;
+  const flow = f('boiler:curflowtemp');
+  if (!flow) return null;
+  // heat pumps and HIUs have no burner, so the firmware doesn't send burngas
+  const burner = f('boiler:burngas');
+  const burning = isOn(burner);
   return (
     <Tile
       icon="local_fire_department"
@@ -464,16 +599,21 @@ export const BoilerTile = ({
       pinned={pinned}
       drag={drag}
       sub={
-        isOn(f('boiler:burngas')) ? (
-          <Status state="warn">{LL.SYS_BURNER_ON()}</Status>
-        ) : (
-          <Status state="ok">{LL.SYS_BURNER_OFF()}</Status>
+        burner && (
+          <Status state={burning ? 'warn' : 'ok'}>
+            {burning ? LL.SYS_BURNER_ON() : LL.SYS_BURNER_OFF()}
+          </Status>
         )
+      }
+      summary={
+        <Status state={burning ? 'warn' : 'ok'}>
+          {LL.SYS_FLOW()} {format(flow.dv.v, flow.dv.u)}
+        </Status>
       }
     >
       <div className="sys-kv">
         <Kv label={LL.SYS_OUTDOOR()} item={f('boiler:outdoortemp')} />
-        <Kv label={LL.SYS_FLOW()} item={f('boiler:curflowtemp')} />
+        <Kv label={LL.SYS_FLOW()} item={flow} />
         <Kv label={LL.SYS_RETURN()} item={f('boiler:rettemp')} />
         <Kv label={LL.SYS_PRESSURE()} item={f('boiler:syspress')} />
         <Kv label={LL.SYS_POWER()} item={f('boiler:curburnpow')} />
@@ -487,76 +627,185 @@ const formatMaintenanceLabel = (label: string, locale: string): string =>
     ? (label[0]?.toLocaleUpperCase(locale) ?? '') + label.slice(1)
     : label;
 
+// options of the boiler's `reset` command (enum_reset in the firmware). A gas boiler clears its active
+// fault with "error" (0x05 offset 0). On a heat pump H-warnings clear with "hp error" (0x05 offset 50,
+// as the HPC400 does) and locking alarms (e.g. 5141) with "message" (0x05 offset 8), so both are sent
+const RESET_ERROR = 2;
+const RESET_MESSAGE = 4;
+const RESET_HP_ERROR = 5;
+// clears the fault memory (3), the burner starts (6) or all settings of the boiler (7): no way back
+const RESET_IRREVERSIBLE = [3, 6, 7];
+
+// a pending boiler reset, which is asked about before it is sent. A system can have two boilers
+// (gas and heat pump), each with its own reset; one that can't be undone is asked about first
+export const pendingReset = (
+  items: readonly SysItem[],
+  pending: ReadonlyMap<string, unknown>
+): { item: SysItem; to: string; irreversible: boolean } | undefined => {
+  const resets = items
+    .filter((i) => i.key === 'boiler:reset' && pending.has(i.uid))
+    .map((item) => {
+      const to = str(pending.get(item.uid));
+      const option = item.dv.l?.indexOf(to) ?? -1;
+      const irreversible = RESET_IRREVERSIBLE.includes(option);
+      return { item, to: capValue(to), option, irreversible };
+    })
+    // option 0 is the dash, the firmware does nothing with it
+    .filter((r) => r.option !== 0);
+  return resets.find((r) => r.irreversible) ?? resets[0];
+};
+
 export const NotesTile = ({
   items,
   pinned,
-  drag
+  drag,
+  onReload
 }: {
   items: readonly SysItem[];
   pinned?: ReactNode;
   drag?: TileDrag | undefined;
+  onReload?: (() => Promise<void>) | undefined;
 }) => {
   const { LL, locale } = useI18nContext();
+  const { me } = useContext(AuthenticatedContext);
+  const [resetting, setResetting] = useState(false);
+  const { ask, dialog } = useConfirmWrite();
   const { cards } = useFaultCards(items);
   const f = (key: string) => findItem(items, key);
   const maintenance = ['boiler:maintenance', 'boiler:maintenancetime'].map((k) =>
     f(k)
   );
-  const last = faultSummary(cards);
+  const last = faultSummary(cards, items);
+  // with fault data but no active fault, keep the place of the highlighted fault and say so,
+  // so a finished "last fault" below is not read as an active one. An active errorcode that
+  // isn't in the history yet has no card, so it must not be reported as "no active faults"
+  const noActiveFault =
+    !last &&
+    !!(f('boiler:lastcode') || f('thermostat:lastcode')) &&
+    activeFaultText(items) === null;
+  // only the boiler / heat pump fault can be reset, a controller fault (thermostat) has no reset command
+  const resetItem = f('boiler:reset');
+  const canReset = me.admin && last?.kind === 'last' && !!resetItem?.dv.c;
+  const heatPump = !!(
+    f('boiler:hpcompon') ??
+    f('boiler:hpactivity') ??
+    f('boiler:hpcompspd')
+  );
+  const resetOptions = heatPump ? [RESET_HP_ERROR, RESET_MESSAGE] : [RESET_ERROR];
+  const lastText = last ? `${last.code}${last.add ? `(${last.add})` : ''}` : '';
+
+  const resetFault = async () => {
+    if (!resetItem?.dv.c) return;
+    setResetting(true);
+    try {
+      for (const v of resetOptions) {
+        await writeDeviceValue({ id: resetItem.devId, c: resetItem.dv.c, v });
+      }
+      toast.success(LL.SYS_FAULT_RESET_SENT());
+      await onReload?.();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setResetting(false);
+    }
+  };
+
   return (
-    <Tile
-      icon="build"
-      title={LL.SYS_NOTES()}
-      sub={LL.SYS_NOTES_SUB()}
-      link={{ to: '/dashboard/service', label: LL.SYS_SERVICE() }}
-      pinned={pinned}
-      drag={drag}
-    >
-      {last && (
-        <div className="sys-note">
-          <strong>
-            {last.code}
-            {last.add ? `(${last.add})` : ''}
-          </strong>{' '}
-          {last.entry && (
-            <Tag kind={last.entry.severity === 'error' ? 'err' : 'warn'}>
-              {last.entry.severity === 'info'
-                ? LL.SYS_SEV_INFO()
-                : last.entry.severity === 'service'
-                  ? LL.SYS_SEV_SERVICE()
-                  : last.entry.severity === 'error'
-                    ? LL.SYS_SEV_ERROR()
-                    : last.entry.severity === 'warn'
-                      ? LL.SYS_SEV_WARN()
-                      : LL.SYS_SEV_UNKNOWN()}
-            </Tag>
-          )}
-          <div className="t">
-            {last.entry
-              ? last.entry.title
-              : last.state === 'unknown'
-                ? LL.SYS_FAULT_UNKNOWN()
-                : last.state === 'nopack'
-                  ? LL.SYS_FAULT_PACK_SHORT()
-                  : ''}
+    <>
+      <Tile
+        icon="build"
+        title={LL.SYS_NOTES()}
+        sub={LL.SYS_NOTES_SUB()}
+        summary={
+          last ? (
+            <Status state={last.entry?.severity === 'error' ? 'err' : 'warn'}>
+              {last.code}
+              {last.add ? `(${last.add})` : ''}
+            </Status>
+          ) : (
+            noActiveFault && <Status state="ok">{LL.SYS_NO_ACTIVE_FAULTS()}</Status>
+          )
+        }
+        link={{ to: '/dashboard/service', label: LL.SYS_SERVICE() }}
+        pinned={pinned}
+        drag={drag}
+      >
+        {noActiveFault && (
+          <div className="sys-note sys-note-ok">
+            <strong>--</strong>
+            <div className="t">{LL.SYS_NO_ACTIVE_FAULTS()}</div>
           </div>
+        )}
+        {last && (
+          <div className="sys-note">
+            <strong>
+              {last.code}
+              {last.add ? `(${last.add})` : ''}
+            </strong>{' '}
+            {last.entry && (
+              <Tag kind={last.entry.severity === 'error' ? 'err' : 'warn'}>
+                {last.entry.severity === 'info'
+                  ? LL.SYS_SEV_INFO()
+                  : last.entry.severity === 'service'
+                    ? LL.SYS_SEV_SERVICE()
+                    : last.entry.severity === 'error'
+                      ? LL.SYS_SEV_ERROR()
+                      : last.entry.severity === 'warn'
+                        ? LL.SYS_SEV_WARN()
+                        : LL.SYS_SEV_UNKNOWN()}
+              </Tag>
+            )}
+            <div className="t">
+              {last.entry
+                ? last.entry.title
+                : last.state === 'unknown'
+                  ? LL.SYS_FAULT_UNKNOWN()
+                  : last.state === 'nopack'
+                    ? LL.SYS_FAULT_PACK_SHORT()
+                    : ''}
+            </div>
+            {canReset && resetItem && (
+              <Button
+                className="sys-note-action"
+                color="neutral"
+                size="sm"
+                icon="refresh"
+                disabled={resetting}
+                onClick={() =>
+                  ask({
+                    item: resetItem,
+                    title: LL.SYS_CONFIRM_TITLE_RESET(),
+                    setting: `${LL.SYS_LAST_FAULT()} · ${resetItem.label}`,
+                    from: lastText,
+                    to: resetOptions
+                      .map((o) => resetItem.dv.l?.[o] ?? LL.SYS_FAULT_RESET())
+                      .join(' + '),
+                    send: resetFault
+                  })
+                }
+              >
+                {LL.SYS_FAULT_RESET()}
+              </Button>
+            )}
+          </div>
+        )}
+        <div className="sys-kv">
+          <Kv label={LL.SYS_LAST_FAULT()} item={f('boiler:lastcode')} />
+          <Kv label={LL.SYS_FAULT_CTRL()} item={f('thermostat:lastcode')} />
+          <Kv label={LL.SYS_FAULT_SERVICE()} item={f('boiler:servicecode')} />
+          <Kv label={LL.SYS_MAINT_MSG()} item={f('boiler:maintenancemessage')} />
+          {maintenance.map((i) => (
+            <Kv
+              key={i?.uid}
+              label={cap1(formatMaintenanceLabel(i?.label ?? '', locale))}
+              item={i}
+            />
+          ))}
+          <Kv label={LL.SYS_NEXT_MAINT()} item={f('boiler:maintenancedate')} />
         </div>
-      )}
-      <div className="sys-kv">
-        <Kv label={LL.SYS_LAST_FAULT()} item={f('boiler:lastcode')} />
-        <Kv label={LL.SYS_FAULT_CTRL()} item={f('thermostat:lastcode')} />
-        <Kv label={LL.SYS_FAULT_SERVICE()} item={f('boiler:servicecode')} />
-        <Kv label={LL.SYS_MAINT_MSG()} item={f('boiler:maintenancemessage')} />
-        {maintenance.map((i) => (
-          <Kv
-            key={i?.uid}
-            label={formatMaintenanceLabel(i?.label ?? '', locale)}
-            item={i}
-          />
-        ))}
-        <Kv label={LL.SYS_NEXT_MAINT()} item={f('boiler:maintenancedate')} />
-      </div>
-    </Tile>
+      </Tile>
+      {dialog}
+    </>
   );
 };
 
@@ -695,15 +944,16 @@ export const SummaryTile = ({
       sub={
         status && (
           <Status state={isOn(status) ? 'warn' : 'off'}>
-            {status.label}: {format(status.dv.v, status.dv.u)}
+            {capLabel(status)}: {cap1(format(status.dv.v, status.dv.u))}
           </Status>
         )
       }
+      summary={big && format(big.dv.v, big.dv.u)}
     >
       {big && (
         <>
           <Big item={big} />
-          <div className="sys-cap">{big.label}</div>
+          <div className="sys-cap">{capLabel(big)}</div>
         </>
       )}
       <div className="sys-kv">

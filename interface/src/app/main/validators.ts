@@ -11,6 +11,7 @@ import type {
   EntityItem,
   ProfileItem,
   ProfileStep,
+  ScenarioCondition,
   ScenarioItem,
   ScheduleItem,
   Settings,
@@ -342,7 +343,22 @@ export const scenarioItemValidation = (
       namePattern(1),
       uniqueScenarioNameValidator(scenarios, originalName)
     ],
-    profile: [required()]
+    profile: [required()],
+    conditions: [
+      {
+        validator(
+          _rule: InternalRuleItem,
+          conditions: ScenarioCondition[],
+          callback: (error?: string) => void
+        ) {
+          callback(
+            conditions?.some((c) => !c.entity?.trim())
+              ? vLL().V_REQUIRED()
+              : undefined
+          );
+        }
+      }
+    ]
   });
 
 export const uniqueCustomNameValidator = (

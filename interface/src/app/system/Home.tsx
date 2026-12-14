@@ -2,7 +2,9 @@ import {
   type DragEvent,
   type ReactNode,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState
 } from 'react';
 
@@ -27,6 +29,7 @@ import {
   PinnedFavs,
   SummaryTile,
   type TileDrag,
+  TileFoldContext,
   boilerVisible,
   dhwVisible,
   favsFor,
@@ -36,6 +39,7 @@ import {
   typeNameOf
 } from './Tiles';
 import type { SysItem } from './model';
+import { isHcManual } from './switchtime';
 import type { Edits } from './useSystemData';
 
 const HC_EXCLUDE = [
@@ -68,6 +72,50 @@ const BOILER_EXCLUDE = [
   'boiler:burngas'
 ];
 
+// the rows NotesTile always shows; a favorite among them would be listed twice
+const NOTES_EXCLUDE = [
+  'boiler:lastcode',
+  'thermostat:lastcode',
+  'boiler:servicecode',
+  'boiler:maintenancemessage',
+  'boiler:maintenance',
+  'boiler:maintenancetime',
+  'boiler:maintenancedate'
+];
+
+// must match .sys-tiles-masonry in System.css
+const MASONRY_ROW = 4;
+const MASONRY_GAP = 12;
+
+// masonry like Home Assistant: every card spans as many small grid rows as it is tall, and dense
+// placement puts it in the column with the most room left, keeping the order of the cards
+const useMasonry = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const grid = ref.current;
+    if (!grid) return;
+    const fit = (el: HTMLElement) => {
+      const h = el.getBoundingClientRect().height;
+      el.style.gridRowEnd = `span ${Math.ceil((h + MASONRY_GAP) / MASONRY_ROW)}`;
+    };
+    const resize = new ResizeObserver((entries) => {
+      for (const e of entries) fit(e.target as HTMLElement);
+    });
+    const watch = () => {
+      resize.disconnect();
+      for (const el of Array.from(grid.children)) resize.observe(el);
+    };
+    watch();
+    const cards = new MutationObserver(watch);
+    cards.observe(grid, { childList: true });
+    return () => {
+      resize.disconnect();
+      cards.disconnect();
+    };
+  }, []);
+  return ref;
+};
+
 const mergeOrder = (saved: string[], available: string[]): string[] => {
   const set = new Set(available);
   const out = saved.filter((id) => set.has(id));
@@ -77,8 +125,20 @@ const mergeOrder = (saved: string[], available: string[]): string[] => {
   return out;
 };
 
+// a reordered list of the shown cards, with the saved cards that aren't shown right now (a time program
+// in manual mode, a device that is offline) kept at their place, so they come back where they were
+const keepUnshown = (saved: string[], next: string[]): string[] => {
+  const shown = new Set(next);
+  const out = [...next];
+  saved.forEach((id, i) => {
+    if (!shown.has(id)) out.splice(Math.min(i, out.length), 0, id);
+  });
+  return out;
+};
+
 // Home, the first page of the Dashboard: the most important things as tiles, easy to operate.
-// Card order is kept per user in this browser. Phones use "Edit layout" + up/down; desktop can also drag.
+// Card order and folded cards are kept per user in this browser. Phones use "Edit layout" + up/down;
+// desktop can also drag.
 const Home = ({
   items,
   edits,
@@ -98,7 +158,16 @@ const Home = ({
     [],
     `dashboard-order:${me.username}`
   );
+  const [collapsed, setCollapsed] = usePersistState<string[]>(
+    [],
+    `dashboard-collapsed:${me.username}`
+  );
+  const [hidden, setHidden] = usePersistState<string[]>(
+    [],
+    `dashboard-hidden:${me.username}`
+  );
   const [editing, setEditing] = useState(false);
+  const masonry = useMasonry();
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
 
@@ -118,18 +187,33 @@ const Home = ({
     };
   };
 
+  const multiDev = useMemo(() => {
+    const devs = new Map<string, Set<number>>();
+    for (const i of items) {
+      if (!devs.has(i.devType)) devs.set(i.devType, new Set());
+      devs.get(i.devType)?.add(i.devId);
+    }
+    return new Set([...devs].filter(([, ids]) => ids.size > 1).map(([t]) => t));
+  }, [items]);
+
   const pin = (list: SysItem[]): ReactNode =>
-    list.length > 0 ? <PinnedFavs items={list} /> : undefined;
+    list.length > 0 ? (
+      <PinnedFavs items={list} edits={edits} multiDev={multiDev} />
+    ) : undefined;
 
   const visibleIds = useMemo(() => {
     const ids: string[] = [];
-    for (const tag of heatingCircuits(items)) ids.push(tag);
+    const hcs = heatingCircuits(items);
+    // time programs, away and holidays aren't used by a circuit in manual mode (still shown on the circuit's page)
+    const onSchedule = hcs.filter((tag) => !isHcManual(items, tag));
+    for (const tag of hcs) ids.push(tag);
     if (dhwVisible(items)) ids.push('dhw');
-    if (hasAway(items)) ids.push('away');
+    if (hasAway(items) && (hcs.length === 0 || onSchedule.length > 0))
+      ids.push('away');
     if (boilerVisible(items)) ids.push('boiler');
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
-    for (const tag of heatingCircuits(items)) {
+    for (const tag of onSchedule) {
       if (hasSchedule(items, tag)) ids.push(`schedule:${tag}`);
     }
     for (const menu of summaryMenus()) {
@@ -143,6 +227,10 @@ const Home = ({
   }, [items, sensors]);
 
   const orderedIds = mergeOrder(order, visibleIds);
+  // hidden cards stay in Edit layout, dimmed, so they can be shown again
+  const shownIds = editing
+    ? orderedIds
+    : orderedIds.filter((id) => !hidden.includes(id));
 
   const move = (fromId: string, toId: string) => {
     if (!fromId || fromId === toId) return;
@@ -153,7 +241,7 @@ const Home = ({
     const next = [...base];
     next.splice(from, 1);
     next.splice(to, 0, fromId);
-    setOrder(next);
+    setOrder(keepUnshown(order, next));
   };
 
   const moveBy = (id: string, delta: -1 | 1) => {
@@ -164,8 +252,18 @@ const Home = ({
     const next = [...base];
     next.splice(from, 1);
     next.splice(to, 0, id);
-    setOrder(next);
+    setOrder(keepUnshown(order, next));
   };
+
+  const toggleHidden = (id: string) =>
+    setHidden(
+      hidden.includes(id) ? hidden.filter((h) => h !== id) : [...hidden, id]
+    );
+
+  const toggleFold = (id: string) =>
+    setCollapsed(
+      collapsed.includes(id) ? collapsed.filter((c) => c !== id) : [...collapsed, id]
+    );
 
   const renderCard = (id: string): ReactNode => {
     const drag = dragOf(id);
@@ -261,8 +359,9 @@ const Home = ({
         return (
           <NotesTile
             items={items}
-            pinned={pin(favsFor(favs, (i) => i.menu === 'service'))}
+            pinned={pin(favsFor(favs, (i) => i.menu === 'service', NOTES_EXCLUDE))}
             drag={drag}
+            onReload={onReload}
           />
         );
       default: {
@@ -303,6 +402,7 @@ const Home = ({
         <Button
           size="sm"
           color={editing ? 'primary' : 'neutral'}
+          icon={editing ? 'check' : 'edit'}
           onClick={() => {
             setEditing((e) => !e);
             setDragging(null);
@@ -312,21 +412,32 @@ const Home = ({
           {editing ? LL.SYS_DASHBOARD_DONE_LAYOUT() : LL.SYS_DASHBOARD_EDIT_LAYOUT()}
         </Button>
         {editing && order.length > 0 && (
-          <Button size="sm" color="neutral" onClick={() => setOrder([])}>
+          <Button
+            size="sm"
+            color="neutral"
+            icon="settings_backup_restore"
+            onClick={() => setOrder([])}
+          >
             {LL.SYS_DASHBOARD_ORDER_RESET()}
           </Button>
         )}
       </div>
-      <div className={cx('sys-tiles', editing && 'sys-tiles-editing')}>
-        {orderedIds.map((id, index) => {
+      <div
+        ref={masonry}
+        className={cx('sys-tiles sys-tiles-masonry', editing && 'sys-tiles-editing')}
+      >
+        {shownIds.map((id, index) => {
           const node = renderCard(id);
           if (!node) return null;
+          const folded = collapsed.includes(id);
+          const isHidden = hidden.includes(id);
           return (
             <div
               key={id}
               className={cx(
                 'sys-card',
                 editing && 'sys-card-editing',
+                editing && isHidden && 'sys-card-hidden',
                 dragging === id && 'dragging',
                 over === id && dragging && dragging !== id && 'drag-over'
               )}
@@ -357,6 +468,16 @@ const Home = ({
               {editing && (
                 <div className="sys-card-reorder">
                   <IconButton
+                    icon={isHidden ? 'visibility' : 'visibility_off'}
+                    label={
+                      isHidden
+                        ? LL.SYS_DASHBOARD_SHOW_CARD()
+                        : LL.SYS_DASHBOARD_HIDE_CARD()
+                    }
+                    plain
+                    onClick={() => toggleHidden(id)}
+                  />
+                  <IconButton
                     icon="arrow_upward"
                     label={LL.MOVE_UP()}
                     plain
@@ -364,16 +485,19 @@ const Home = ({
                     onClick={() => moveBy(id, -1)}
                   />
                   <IconButton
-                    icon="arrow_upward"
+                    icon="arrow_downward"
                     label={LL.MOVE_DOWN()}
                     plain
-                    className="sys-card-reorder-down"
-                    disabled={index === orderedIds.length - 1}
+                    disabled={index === shownIds.length - 1}
                     onClick={() => moveBy(id, 1)}
                   />
                 </div>
               )}
-              {node}
+              <TileFoldContext.Provider
+                value={{ collapsed: folded, toggle: () => toggleFold(id) }}
+              >
+                {node}
+              </TileFoldContext.Provider>
             </div>
           );
         })}

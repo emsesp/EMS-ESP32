@@ -269,6 +269,7 @@ class Mqtt {
                                    const char * brand        = nullptr,
                                    const char * version      = nullptr);
     static void add_ha_avty_section(JsonObject doc, const char * status_topic = nullptr);
+    static void add_ha_climate_action(JsonObject doc);
     static void add_ha_bool(JsonObject doc);
     static void add_value_bool(JsonObject doc, const char * name, bool value);
 

@@ -292,7 +292,7 @@ const AlertsPage = () => {
         desc={`${LL.WEBHOOK_HELP()}.`}
         actions={
           <Button
-            icon="save"
+            icon="check"
             disabled={!webhookDirty}
             onClick={() => void saveWebhook()}
           >

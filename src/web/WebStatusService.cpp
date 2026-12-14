@@ -40,7 +40,7 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
         energyHistory(request);
     });
 
-    // GET /rest/switchProgram?hc=1 — all 7 RC300 switch days from switchraw_ (read-only)
+    // GET /rest/switchProgram?hc=1 - all 7 RC300 switch days from switchraw_ (read-only)
     securityManager->addEndpoint(server, EMSESP_SWITCH_PROGRAM_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
         switchProgram(request);
     });
@@ -84,7 +84,7 @@ void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
     request->send(response);
 }
 
-// /rest/switchProgram?hc=1 — read-only week from thermostat switchraw_ (does not pin switchday_)
+// /rest/switchProgram?hc=1 - read-only week from thermostat switchraw_ (does not pin switchday_)
 void WebStatusService::switchProgram(AsyncWebServerRequest * request) {
     int8_t hc_id = -1;
     if (const AsyncWebParameter * p = request->getParam("hc")) {
@@ -189,6 +189,8 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
 
     root["log_errors"]   = EMSESP::webLogService.num_errors();
     root["log_warnings"] = EMSESP::webLogService.num_warnings();
+    // newest error and warning since boot, also when they are no longer in the log buffer
+    EMSESP::webLogService.last_messages(root);
     root["reset_reason"] = EMSESP::system_.restart_reason();
 
 #if defined(EMSESP_DEBUG)

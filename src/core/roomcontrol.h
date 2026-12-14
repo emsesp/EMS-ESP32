@@ -20,6 +20,8 @@
 
 #include "emsesp.h"
 
+#include <atomic>
+
 namespace emsesp {
 
 class Roomctrl {
@@ -36,6 +38,11 @@ class Roomctrl {
     }
 
     static void set_timeout(uint8_t t); // t in minutes; 0 disables
+
+    // bitmask of heating circuits whose remote timed out since the last call, set from the UART task
+    static uint8_t take_timeouts() {
+        return timeouts_.exchange(0);
+    }
 
   private:
     static constexpr uint32_t SEND_INTERVAL = 15000; // 15 sec
@@ -60,6 +67,8 @@ class Roomctrl {
     static uint8_t  sendtype_[HCS];
     static uint8_t  type_[HCS]; // type is product-id 113 for RC20 or 109 for Junkers FB10
     static uint32_t timeout_;
+
+    static std::atomic<uint8_t> timeouts_;
 };
 
 } // namespace emsesp

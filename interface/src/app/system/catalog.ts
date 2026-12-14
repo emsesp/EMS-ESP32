@@ -111,6 +111,7 @@ const SOURCE = [
   'boiler:selburnpow|status|2',
   'boiler:burnmaxpower|advanced|2',
   'boiler:burnminpower|advanced|2',
+  'boiler:burnpowerlimit|advanced|2',
   'boiler:heatingoff|mode|1',
   'boiler:heatingtemp|temps|1|30:90:1',
   'boiler:summertemp|temps|1|10:30:1',
@@ -135,6 +136,7 @@ const SOURCE = [
   'boiler:ubauptime|energy|1',
   'boiler:nrgtotal|energy|1',
   'boiler:nrgheat|energy|1',
+  'boiler:nrgdefrost|energy|1',
   'boiler:dhw/seltemp|temps|1|30:80:1',
   'boiler:dhw/seltemplow|temps|1|30:80:1',
   'boiler:dhw/seltempsingle|temps|2|30:80:1',
@@ -171,7 +173,7 @@ const SOURCE = [
   'boiler:hpin4|status|1',
   'boiler:hpin4opt|advanced|2',
   'thermostat:pvraiseheat|mode|2',
-  // separate HEATPUMP module (HM200) — real short names only (no hpcompon / flowtemp)
+  // separate HEATPUMP module (HM200) - real short names only (no hpcompon / flowtemp)
   'heatpump:hpactivity|status|1',
   'heatpump:hpcompspd|status|1',
   'heatpump:heatingpumpmod|status|2',

@@ -1,66 +1,129 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useContext, useMemo, useState } from 'react';
 
 import {
   type EnergyHistory,
   type EnergyHistoryPeriod,
   type EnergyHistoryPoint,
-  readEnergyHistory
+  readEnergyHistory,
+  toggleEnergyDay
 } from 'api/app';
 
 import { useRequest } from 'alova/client';
-import { Segmented } from 'components/ui';
+import { ConfirmDialog, IconButton, Segmented, toast } from 'components/ui';
+import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { Tile, type TileDrag } from './Tiles';
+import { downloadEnergyHistory } from './energyExport';
 import { findItem } from './model';
 import type { SysItem } from './model';
 
 // Heat-pump energy breakdown (MyBuderus-style donut): compressor, booster, environment
-// and solar kWh, with COP in the centre. Values are the lifetime counters from the boiler.
+// and solar kWh, with COP in the centre (EER in the Cooling tab). Gas boilers (and hybrids) get a Gas tab with
+// heating vs hot water. Values are the lifetime counters from the boiler.
 // Below the donut: local day/month/year history bars from /rest/energyHistory.
 
-type Tab = 'total' | 'heating' | 'dhw';
+type HpTab = 'total' | 'heating' | 'dhw' | 'cooling';
+type Tab = HpTab | 'gas';
 type HistPeriod = 'day' | 'month' | 'year';
 
-/** Whole-kWh counters make daily CoP noisy — hide below this electricity use. */
+/** Whole-kWh counters make daily CoP noisy - hide below this electricity use. */
 const MIN_COP_KWH = 3;
 
-const KEYS: Record<Tab, { compressor: string; booster: string; supplied: string }> =
-  {
-    total: {
-      compressor: 'boiler:nrgconscomptotal',
-      booster: 'boiler:auxelecheatnrgconstotal',
-      supplied: 'boiler:nrgsupptotal'
-    },
-    heating: {
-      compressor: 'boiler:nrgconscompheating',
-      booster: 'boiler:auxelecheatnrgconsheating',
-      supplied: 'boiler:nrgsuppheating'
-    },
-    dhw: {
-      compressor: 'boiler:dhw/nrgconscomp',
-      booster: 'boiler:dhw/auxelecheatnrgcons',
-      supplied: 'boiler:dhw/nrgsupp'
-    }
-  };
-
-// indices into EnergyHistory.counters / point.v (must match firmware SLOT_ID order)
-const HIST_SLOTS: Record<
-  Tab,
-  { compressor: number; booster: number; supplied: number; solar: number }
+const KEYS: Record<
+  HpTab,
+  { compressor: string; booster?: string; supplied: string }
 > = {
-  total: { compressor: 0, booster: 1, supplied: 2, solar: 9 },
-  heating: { compressor: 3, booster: 4, supplied: 5, solar: -1 },
-  dhw: { compressor: 6, booster: 7, supplied: 8, solar: -1 }
+  total: {
+    compressor: 'boiler:nrgconscomptotal',
+    booster: 'boiler:auxelecheatnrgconstotal',
+    supplied: 'boiler:nrgsupptotal'
+  },
+  heating: {
+    compressor: 'boiler:nrgconscompheating',
+    booster: 'boiler:auxelecheatnrgconsheating',
+    supplied: 'boiler:nrgsuppheating'
+  },
+  dhw: {
+    compressor: 'boiler:dhw/nrgconscomp',
+    booster: 'boiler:dhw/auxelecheatnrgcons',
+    supplied: 'boiler:dhw/nrgsupp'
+  },
+  // no booster when cooling
+  cooling: {
+    compressor: 'boiler:nrgconscompcooling',
+    supplied: 'boiler:nrgsuppcooling'
+  }
 };
 
+// separate heat pump module (e.g. on a hybrid), used when the boiler has none of KEYS,
+// like the firmware's history fallback; it has no booster counters
+const HP_MODULE_KEYS: Partial<
+  Record<HpTab, { compressor: string[]; supplied: string }>
+> = {
+  total: {
+    compressor: ['heatpump:elheat', 'heatpump:dhw/eldhw'],
+    supplied: 'heatpump:nrgtotal'
+  },
+  heating: { compressor: ['heatpump:elheat'], supplied: 'heatpump:nrgheat' },
+  dhw: { compressor: ['heatpump:dhw/eldhw'], supplied: 'heatpump:dhw/nrg' }
+};
+
+/** Indices into point.v. In the Gas tab compressor = heating and booster = hot water. */
+interface Slots {
+  compressor: number;
+  booster: number;
+  supplied: number;
+  solar: number;
+}
+
+// indices into EnergyHistory.counters / point.v (must match firmware SLOT_ID order)
+const HIST_SLOTS: Record<HpTab, Slots> = {
+  total: { compressor: 0, booster: 1, supplied: 2, solar: 9 },
+  heating: { compressor: 3, booster: 4, supplied: 5, solar: -1 },
+  dhw: { compressor: 6, booster: 7, supplied: 8, solar: -1 },
+  cooling: { compressor: 18, booster: -1, supplied: 19, solar: -1 }
+};
+
+// Gas boiler counters in order of preference: gas used, calculated from burner
+// modulation (needs nominal power), heat meter. On a heat pump boiler the last two
+// short names are heat pump counters, so only the gas meter counts there.
+const GAS_SOURCES = [
+  {
+    heat: 'boiler:gasmeterheat',
+    dhw: 'boiler:dhw/gasmeter',
+    slots: ['gas_heat', 'gas_dhw'],
+    hp: true
+  },
+  {
+    heat: 'boiler:nrgheat',
+    dhw: 'boiler:dhw/nrg',
+    slots: ['nrg_heat', 'nrg_dhw'],
+    hp: false
+  },
+  {
+    heat: 'boiler:meterheat',
+    dhw: 'boiler:dhw/meter',
+    slots: ['meter_heat', 'meter_dhw'],
+    hp: false
+  }
+] as const;
+type GasSource = (typeof GAS_SOURCES)[number];
+
 const SOLAR_KEY = 'solar:energytotal';
+
+// Heat pump defrost counter (0x04AE). Heat supplied is already net of defrosting, so it
+// is shown below it in the Total and Heating tabs; the hot water bytes are unchecked.
+const DEFROST_KEY = 'boiler:nrgdefrost';
 
 const COLORS = {
   compressor: 'var(--primary)',
   booster: 'var(--warning)',
   environment: '#81c784',
-  solar: '#ffd54f'
+  solar: '#ffd54f',
+  gasHeat: '#ff8a65',
+  gasDhw: '#4fc3f7',
+  cooling: '#4dd0e1'
 } as const;
 
 const numOf = (item: SysItem | undefined): number | undefined => {
@@ -73,6 +136,14 @@ const numOf = (item: SysItem | undefined): number | undefined => {
   }
   return undefined;
 };
+
+/** Share as percent with one decimal, e.g. 3,6 %. */
+const fmtPct = (share: number, locale: string): string =>
+  share.toLocaleString(locale, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1
+  });
 
 const fmtKwh = (n: number, locale: string): string =>
   `${n.toLocaleString(locale, { maximumFractionDigits: 0 })} kWh`;
@@ -104,6 +175,35 @@ const fmtYmd = (ymd: number, period: HistPeriod, locale: string): string => {
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 };
 
+/**
+ * Short axis label for a crowded chart: the day of the month, or the month
+ * (with a 2-digit year on the first bar and in January).
+ */
+const shortYmd = (
+  ymd: number,
+  period: HistPeriod,
+  locale: string,
+  first: boolean
+): string => {
+  const y = Math.floor(ymd / 10000);
+  const m = Math.floor((ymd % 10000) / 100);
+  if (y < 2000 || m < 1 || m > 12) return String(ymd);
+  if (period === 'day') return String(ymd % 100);
+  if (period === 'month') {
+    const mon = new Date(y, m - 1, 1)
+      .toLocaleDateString(locale, { month: 'short' })
+      .replace(/\.$/, '');
+    return first || m === 1 ? `${mon} ${String(y % 100).padStart(2, '0')}` : mon;
+  }
+  return String(y);
+};
+
+/** More bars than this get the short axis labels. */
+const MAX_LONG_LABELS = 6;
+
+/** Fewer bars than this keep the width of this many, so a single bar doesn't fill the card. */
+const MIN_COLS = 7;
+
 /** The calendar day after a YYYYMMDD. */
 const nextYmd = (ymd: number): number => {
   const d = new Date(
@@ -119,11 +219,17 @@ interface Slice {
   label: string;
   value: number;
   color: string;
+  /** false: only part of the ring, no legend row */
+  legend?: boolean;
 }
 
 interface HistBar {
   key: string;
   label: string;
+  /** label for a crowded chart */
+  short: string;
+  /** the running day (Today) or month */
+  running?: boolean;
   compr: number;
   boost: number;
   env: number;
@@ -133,18 +239,78 @@ interface HistBar {
   cop?: number | undefined;
   /** bar spans more than one calendar day (power cut / reboot across midnight) */
   gap?: boolean;
-  /** full date range for the tooltip of a gap bar */
+  /** full date range for the tooltip of a gap bar, or of a month recorded only in part */
   title?: string | undefined;
+  /** stored day (not Today), so an admin can hide it */
+  ymd?: number | undefined;
+  /** hidden by an admin */
+  excluded?: boolean;
 }
 
-// true when the system reports at least one of the counters the donut needs
-export const hasEnergyBreakdown = (items: readonly SysItem[]): boolean =>
+const hasHpCounters = (items: readonly SysItem[]): boolean =>
   !!(
     findItem(items, KEYS.total.compressor) ??
     findItem(items, KEYS.total.supplied) ??
     findItem(items, KEYS.heating.compressor) ??
     findItem(items, KEYS.dhw.compressor)
   );
+
+interface HpValues {
+  compressor: number;
+  booster: number;
+  supplied: number | undefined;
+}
+
+/** Live heat pump counters of a tab, from the boiler or else a heat pump module. */
+const hpValues = (items: readonly SysItem[], t: HpTab): HpValues | undefined => {
+  const k = KEYS[t];
+  const c = findItem(items, k.compressor);
+  const b = k.booster ? findItem(items, k.booster) : undefined;
+  const s = findItem(items, k.supplied);
+  // cooling only on systems that have cooled; the counters are there on every heat pump
+  if (t === 'cooling' && !((numOf(c) ?? 0) > 0 || (numOf(s) ?? 0) > 0)) {
+    return undefined;
+  }
+  if (c ?? b ?? s) {
+    return { compressor: numOf(c) ?? 0, booster: numOf(b) ?? 0, supplied: numOf(s) };
+  }
+  const m = HP_MODULE_KEYS[t];
+  if (!m) return undefined;
+  const mc = m.compressor.map((key) => findItem(items, key));
+  const ms = findItem(items, m.supplied);
+  if (!mc.some(Boolean) && !ms) return undefined;
+  return {
+    compressor: mc.reduce((sum, i) => sum + (numOf(i) ?? 0), 0),
+    booster: 0,
+    supplied: numOf(ms)
+  };
+};
+
+const positive = (item: SysItem | undefined): boolean => (numOf(item) ?? 0) > 0;
+
+/** First gas counter pair with data, from the live values or the history's `present` list. */
+const findGasSource = (
+  items: readonly SysItem[],
+  hp: boolean,
+  present?: readonly string[]
+): GasSource | undefined =>
+  GAS_SOURCES.find(
+    (s) =>
+      (s.hp || !hp) &&
+      (positive(findItem(items, s.heat)) ||
+        positive(findItem(items, s.dhw)) ||
+        s.slots.some((id) => present?.includes(id)))
+  );
+
+// true when the system reports at least one of the counters the donut needs
+export const hasEnergyBreakdown = (items: readonly SysItem[]): boolean => {
+  const hp = hasHpCounters(items);
+  return (
+    hp ||
+    hpValues(items, 'total') !== undefined ||
+    findGasSource(items, hp) !== undefined
+  );
+};
 
 const Donut = ({
   slices,
@@ -163,7 +329,7 @@ const Donut = ({
   let offset = 0;
   return (
     <div className="sys-donut">
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden>
+      <svg viewBox={`0 0 ${size} ${size}`} width="100%" height="100%" aria-hidden>
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -194,7 +360,7 @@ const Donut = ({
           })}
       </svg>
       <div className="sys-donut-centre">
-        <strong>{centre}</strong>
+        <strong className={centre.length > 4 ? 'long' : undefined}>{centre}</strong>
         <span>{centreCap}</span>
       </div>
     </div>
@@ -204,7 +370,8 @@ const Donut = ({
 const pointToBar = (
   pt: EnergyHistoryPoint,
   idx: number,
-  slots: (typeof HIST_SLOTS)[Tab],
+  slots: Slots,
+  gas: boolean,
   period: HistPeriod,
   locale: string,
   todayLabel: string
@@ -223,31 +390,40 @@ const pointToBar = (
       : typeof pt.d === 'number'
         ? fmtYmd(pt.d, period, locale)
         : String(pt.i ?? idx + 1);
+  const shortBase =
+    typeof pt.d === 'number' ? shortYmd(pt.d, period, locale, idx === 0) : base;
   // multi-day bar: short "+" marker on the narrow axis, full range in the tooltip.
   // The bar starts the day after the previous sample (p) and ends on d.
+  // A month recorded only in part (history started mid-month) shows its days.
   let title: string | undefined;
-  if (gap && typeof pt.p === 'number' && typeof pt.d === 'number') {
-    title = `${fmtYmd(nextYmd(pt.p), period, locale)}–${fmtYmd(pt.d, period, locale)}`;
+  if ((gap || pt.s) && typeof pt.p === 'number' && typeof pt.d === 'number') {
+    const unit = pt.s ? 'day' : period;
+    title = `${fmtYmd(nextYmd(pt.p), unit, locale)}–${fmtYmd(pt.d, unit, locale)}`;
   }
   return {
     key: pt.t === 'today' ? 'today' : String(pt.d ?? pt.i ?? idx),
     label: gap ? `${base}+` : base,
+    short: gap ? `${shortBase}+` : shortBase,
+    running: !!pt.t,
     compr,
     boost,
     env,
     solar,
     elec,
     heat,
-    cop: reliableCop(elec, heat),
+    cop: gas ? undefined : reliableCop(elec, heat),
     gap,
-    title
+    title,
+    ymd: pt.t !== 'today' ? pt.d : undefined,
+    excluded: !!pt.x
   };
 };
 
 /** Sum month points into one bar per calendar year. */
 const yearBarsFromMonths = (
   points: EnergyHistoryPoint[],
-  slots: (typeof HIST_SLOTS)[Tab]
+  slots: Slots,
+  gas: boolean
 ): HistBar[] => {
   type Acc = {
     y: number;
@@ -281,73 +457,101 @@ const yearBarsFromMonths = (
       return {
         key: String(a.y),
         label: String(a.y),
+        short: String(a.y),
         compr: a.compr,
         boost: a.boost,
         env: a.env,
         solar: a.solar,
         elec,
         heat,
-        cop: reliableCop(elec, heat)
+        cop: gas ? undefined : reliableCop(elec, heat)
       };
     });
 };
 
 const HistoryChart = ({
   data,
-  tab,
+  slots,
+  gas,
   period,
   locale,
   todayLabel,
-  weekCopLabel
+  hiddenLabel,
+  weekCopLabel,
+  metric,
+  envColor,
+  onBar
 }: {
   data: EnergyHistory | undefined;
-  tab: Tab;
+  slots: Slots;
+  gas: boolean;
   period: HistPeriod;
   locale: string;
   todayLabel: string;
+  hiddenLabel: string;
   weekCopLabel: (cop: string) => string;
+  /** COP or EER */
+  metric: string;
+  /** upper part of a bar: environment heat, or the cooling share */
+  envColor: string;
+  /** tap on a stored day (admin, day view) */
+  onBar?: ((b: HistBar) => void) | undefined;
 }) => {
-  const slots = HIST_SLOTS[tab];
   const points = data?.points ?? [];
 
   const bars: HistBar[] = useMemo(() => {
     if (period === 'year') {
-      return yearBarsFromMonths(points, slots);
+      return yearBarsFromMonths(points, slots, gas);
     }
     const mapped = points.map((pt, idx) =>
-      pointToBar(pt, idx, slots, period, locale, todayLabel)
+      pointToBar(pt, idx, slots, gas, period, locale, todayLabel)
     );
     // day view already limited by API n=; keep a soft cap
     if (period === 'day' && mapped.length > 15) {
       return mapped.slice(-15);
     }
     return mapped;
-  }, [points, slots, period, locale, todayLabel]);
+  }, [points, slots, gas, period, locale, todayLabel]);
 
-  // rolling CoP over completed days (exclude "today") when viewing days
+  // rolling CoP over completed days when viewing days, else over completed months (not Today or the running month)
   const periodCop = useMemo(() => {
-    const completed = bars.filter((b) => b.key !== 'today');
+    if (gas) return undefined;
+    const completed =
+      period === 'year'
+        ? points
+            .filter((pt) => !pt.t)
+            .map((pt, idx) =>
+              pointToBar(pt, idx, slots, gas, 'month', locale, todayLabel)
+            )
+        : bars.filter((b) => !b.running);
     if (period === 'day') {
       const week = completed.slice(-7);
       const elec = week.reduce((s, b) => s + b.elec, 0);
       const heat = week.reduce((s, b) => s + b.heat, 0);
       return reliableCop(elec, heat);
     }
-    if (period === 'month' && completed.length > 0) {
+    if (completed.length > 0) {
       const elec = completed.reduce((s, b) => s + b.elec, 0);
       const heat = completed.reduce((s, b) => s + b.heat, 0);
       return reliableCop(elec, heat);
     }
     return undefined;
-  }, [bars, period]);
+  }, [bars, points, slots, period, gas, locale, todayLabel]);
 
   const max = Math.max(1, ...bars.map((b) => b.elec + b.env + b.solar));
   const h = 88;
   const gap = 3;
   const n = Math.max(1, bars.length);
-  const barW = Math.max(4, Math.min(18, (280 - gap * (n - 1)) / n));
-  const width = n * barW + (n - 1) * gap;
+  // the chart is stretched to the card width, so a few bars are laid out in MIN_COLS columns, right-aligned
+  const cols = Math.max(MIN_COLS, n);
+  const barW = Math.max(4, Math.min(18, (280 - gap * (cols - 1)) / cols));
+  const width = cols * barW + (cols - 1) * gap;
+  const x0 = (cols - n) * (barW + gap);
   const showCops = bars.some((b) => b.cop !== undefined);
+  // each label is as wide as its bar; the row's left padding is outside the width a % flex-basis refers to
+  const colW = `${(barW / (width - x0)) * 100}%`;
+  const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
+  const compact = bars.length > MAX_LONG_LABELS;
 
   return (
     <div className="sys-energy-hist-chart" role="img" aria-hidden>
@@ -358,18 +562,45 @@ const HistoryChart = ({
         preserveAspectRatio="none"
       >
         {bars.map((b, i) => {
-          const x = i * (barW + gap);
+          const x = x0 + i * (barW + gap);
           let y = h;
           const stack: { h: number; color: string }[] = [
-            { h: (b.compr / max) * h, color: COLORS.compressor },
-            { h: (b.boost / max) * h, color: COLORS.booster },
-            { h: (b.env / max) * h, color: COLORS.environment }
+            {
+              h: (b.compr / max) * h,
+              color: gas ? COLORS.gasHeat : COLORS.compressor
+            },
+            {
+              h: (b.boost / max) * h,
+              color: gas ? COLORS.gasDhw : COLORS.booster
+            },
+            { h: (b.env / max) * h, color: envColor }
           ];
           if (b.solar > 0) {
             stack.push({ h: (b.solar / max) * h, color: COLORS.solar });
           }
+          const tappable = onBar && b.ymd !== undefined;
           return (
-            <g key={b.key} opacity={b.gap ? 0.55 : 1}>
+            <g
+              key={b.key}
+              opacity={b.gap || b.excluded ? 0.55 : 1}
+              style={tappable ? { cursor: 'pointer' } : undefined}
+              onClick={tappable ? () => onBar(b) : undefined}
+            >
+              {tappable && (
+                <rect x={x} y={0} width={barW} height={h} fill="transparent" />
+              )}
+              {b.excluded && (
+                <rect
+                  x={x + 0.5}
+                  y={h - 6.5}
+                  width={barW - 1}
+                  height={6}
+                  fill="none"
+                  stroke="var(--text-3)"
+                  strokeDasharray="2 2"
+                  rx={1}
+                />
+              )}
               {stack.map((s, si) => {
                 y -= s.h;
                 if (s.h < 0.5) return null;
@@ -392,35 +623,36 @@ const HistoryChart = ({
           );
         })}
       </svg>
-      <div className="sys-energy-hist-axis">
+      <div className="sys-energy-hist-axis" style={rowPad}>
         {bars.map((b) => (
           <span
             key={b.key}
-            style={{ width: barW, flex: `0 0 ${barW}px` }}
-            title={b.title}
+            className={compact && b.running ? 'running' : undefined}
+            style={{ flex: `0 1 ${colW}` }}
+            title={
+              b.excluded
+                ? `${b.label}: ${hiddenLabel}`
+                : (b.title ?? (compact ? b.label : undefined))
+            }
           >
-            {b.label}
+            {compact ? b.short : b.label}
           </span>
         ))}
       </div>
       {showCops && (
-        <div className="sys-energy-hist-cops">
+        <div className="sys-energy-hist-cops" style={rowPad}>
           {bars.map((b) => (
             <span
               key={b.key}
-              title={b.cop !== undefined ? `COP ${fmtCop(b.cop, locale)}` : ''}
+              style={{ flex: `0 1 ${colW}` }}
+              title={b.cop !== undefined ? `${metric} ${fmtCop(b.cop, locale)}` : ''}
             >
               {b.cop !== undefined ? fmtCop(b.cop, locale) : ''}
             </span>
           ))}
         </div>
       )}
-      {periodCop !== undefined && period === 'day' && (
-        <p className="sys-energy-hist-summary">
-          {weekCopLabel(fmtCop(periodCop, locale))}
-        </p>
-      )}
-      {periodCop !== undefined && period === 'month' && (
+      {periodCop !== undefined && (
         <p className="sys-energy-hist-summary">
           {weekCopLabel(fmtCop(periodCop, locale))}
         </p>
@@ -441,8 +673,10 @@ export const EnergyCard = ({
   drag?: TileDrag | undefined;
 }) => {
   const { LL, locale } = useI18nContext();
+  const { me } = useContext(AuthenticatedContext);
   const [tab, setTab] = useState<Tab>('total');
   const [histPeriod, setHistPeriod] = useState<HistPeriod>('day');
+  const [dayBar, setDayBar] = useState<HistBar>();
 
   const { data: history, send: loadHistory } = useRequest(
     (period: EnergyHistoryPeriod = 'day') => {
@@ -456,62 +690,120 @@ export const EnergyCard = ({
     }
   );
 
+  const present = history?.present;
+  const gasSrc = useMemo(
+    () => findGasSource(items, hasHpCounters(items), present),
+    [items, present]
+  );
+
   const available = useMemo(() => {
     const tabs: Tab[] = [];
-    (['total', 'heating', 'dhw'] as const).forEach((t) => {
-      const k = KEYS[t];
-      if (
-        findItem(items, k.compressor) ??
-        findItem(items, k.booster) ??
-        findItem(items, k.supplied)
-      ) {
-        tabs.push(t);
-      }
+    (['total', 'heating', 'dhw', 'cooling'] as const).forEach((t) => {
+      if (hpValues(items, t)) tabs.push(t);
     });
+    if (gasSrc) tabs.push('gas');
     return tabs;
-  }, [items]);
+  }, [items, gasSrc]);
 
   const active: Tab = available.includes(tab) ? tab : (available[0] ?? 'total');
-  const keys = KEYS[active];
-  const compressor = numOf(findItem(items, keys.compressor)) ?? 0;
-  const booster = numOf(findItem(items, keys.booster)) ?? 0;
-  const supplied = numOf(findItem(items, keys.supplied));
+  const isGas = active === 'gas';
+  const isCooling = active === 'cooling';
+  const hpTab: HpTab = active === 'gas' ? 'total' : active;
+  const gasHeat = gasSrc ? (numOf(findItem(items, gasSrc.heat)) ?? 0) : 0;
+  const gasDhw = gasSrc ? (numOf(findItem(items, gasSrc.dhw)) ?? 0) : 0;
+
+  const counterIds = history?.counters;
+  const histSlots: Slots = useMemo(() => {
+    if (!isGas || !gasSrc) return HIST_SLOTS[hpTab];
+    const ids = counterIds ?? [];
+    return {
+      compressor: ids.indexOf(gasSrc.slots[0]),
+      booster: ids.indexOf(gasSrc.slots[1]),
+      supplied: -1,
+      solar: -1
+    };
+  }, [isGas, gasSrc, hpTab, counterIds]);
+  const { compressor, booster, supplied } = hpValues(items, hpTab) ?? {
+    compressor: 0,
+    booster: 0,
+    supplied: undefined
+  };
   // environment heat ≈ heat delivered minus electricity in; clamp if the counter already includes the booster
   const environment =
     supplied !== undefined ? Math.max(0, supplied - compressor - booster) : 0;
   const solar = active === 'total' ? (numOf(findItem(items, SOLAR_KEY)) ?? 0) : 0;
+  const defrost =
+    active === 'total' || active === 'heating'
+      ? (numOf(findItem(items, DEFROST_KEY)) ?? 0)
+      : 0;
+  const showDefrost = supplied !== undefined && supplied > 0 && defrost > 0;
   const consumed = compressor + booster;
   const cop =
     supplied !== undefined && consumed > 0 ? supplied / consumed : undefined;
 
-  const slices = (
-    [
-      {
-        id: 'compressor',
-        label: LL.SYS_ENERGY_COMPRESSOR(),
-        value: compressor,
-        color: COLORS.compressor
-      },
-      {
-        id: 'booster',
-        label: LL.SYS_ENERGY_BOOSTER(),
-        value: booster,
-        color: COLORS.booster
-      },
-      {
-        id: 'environment',
-        label: LL.SYS_ENERGY_ENV(),
-        value: environment,
-        color: COLORS.environment
-      },
-      {
-        id: 'solar',
-        label: LL.SYS_ENERGY_SOLAR(),
-        value: solar,
-        color: COLORS.solar
-      }
-    ] satisfies Slice[]
-  ).filter((s) => s.value > 0);
+  const gasSlices: Slice[] = [
+    {
+      id: 'gasHeat',
+      label: LL.SYS_ENERGY_TAB_HEATING(),
+      value: gasHeat,
+      color: COLORS.gasHeat
+    },
+    { id: 'gasDhw', label: LL.SYS_DHW(), value: gasDhw, color: COLORS.gasDhw }
+  ];
+
+  // cooling: the ring is the cooling supplied, the compressor share is 1/EER (like 1/COP when heating)
+  const coolSlices: Slice[] = [
+    {
+      id: 'compressor',
+      label: LL.SYS_ENERGY_COMPRESSOR(),
+      value: compressor,
+      color: COLORS.compressor
+    },
+    {
+      id: 'cooling',
+      label: LL.SYS_ENERGY_SUPPLIED_COOL(),
+      value: environment,
+      color: COLORS.cooling,
+      legend: false
+    }
+  ];
+
+  const hpSlices: Slice[] = [
+    {
+      id: 'compressor',
+      label: LL.SYS_ENERGY_COMPRESSOR(),
+      value: compressor,
+      color: COLORS.compressor
+    },
+    {
+      id: 'booster',
+      label: LL.SYS_ENERGY_BOOSTER(),
+      value: booster,
+      color: COLORS.booster
+    },
+    {
+      id: 'environment',
+      label: LL.SYS_ENERGY_ENV(),
+      value: environment,
+      color: COLORS.environment
+    },
+    {
+      id: 'solar',
+      label: LL.SYS_ENERGY_SOLAR(),
+      value: solar,
+      color: COLORS.solar
+    }
+  ];
+  const slices = (isGas ? gasSlices : isCooling ? coolSlices : hpSlices).filter(
+    (s) => s.value > 0
+  );
+  const metric = isCooling ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP();
+  const suppliedLabel =
+    active === 'total'
+      ? LL.SYS_ENERGY_SUPPLIED()
+      : isCooling
+        ? LL.SYS_ENERGY_SUPPLIED_COOL()
+        : LL.SYS_ENERGY_SUPPLIED_HEAT();
 
   if (available.length === 0) return null;
 
@@ -520,7 +812,11 @@ export const EnergyCard = ({
       ? LL.SYS_ENERGY_TAB_TOTAL()
       : t === 'heating'
         ? LL.SYS_ENERGY_TAB_HEATING()
-        : LL.SYS_DHW();
+        : t === 'gas'
+          ? LL.SYS_ENERGY_TAB_GAS()
+          : t === 'cooling'
+            ? LL.SYS_ENERGY_TAB_COOLING()
+            : LL.SYS_DHW();
 
   const histLabel = (p: HistPeriod): string =>
     p === 'day'
@@ -531,6 +827,40 @@ export const EnergyCard = ({
 
   const hasHistory = (history?.points?.length ?? 0) > 0;
 
+  const download = () =>
+    downloadEnergyHistory()
+      .then((saved) => {
+        if (!saved) toast.info(LL.SYS_ENERGY_DOWNLOAD_EMPTY());
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof Error ? e.message : String(e))
+      );
+
+  const dayDate =
+    dayBar?.ymd !== undefined
+      ? new Date(
+          Math.floor(dayBar.ymd / 10000),
+          (Math.floor(dayBar.ymd / 100) % 100) - 1,
+          dayBar.ymd % 100
+        ).toLocaleDateString(locale, {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        })
+      : '';
+
+  const toggleDay = async () => {
+    if (dayBar?.ymd === undefined) return;
+    await toggleEnergyDay(dayBar.ymd)
+      .then(() => {
+        setDayBar(undefined);
+        void loadHistory(histPeriod);
+      })
+      .catch((e: unknown) =>
+        toast.error(e instanceof Error ? e.message : String(e))
+      );
+  };
+
   return (
     <Tile
       icon="speed"
@@ -538,6 +868,13 @@ export const EnergyCard = ({
       link={to ? { to, label: LL.SYS_ENERGY() } : undefined}
       pinned={pinned}
       drag={drag}
+      summary={
+        isGas
+          ? fmtKwh(gasHeat + gasDhw, locale)
+          : cop !== undefined
+            ? `${metric} ${fmtCop(cop, locale)}`
+            : undefined
+      }
     >
       {available.length > 1 && (
         <div className="sys-energy-tabs">
@@ -554,30 +891,64 @@ export const EnergyCard = ({
       <div className="sys-energy-body">
         <Donut
           slices={slices}
-          centre={cop !== undefined ? fmtCop(cop, locale) : '–'}
-          centreCap={LL.SYS_ENERGY_COP()}
+          centre={
+            isGas
+              ? (gasHeat + gasDhw).toLocaleString(locale, {
+                  maximumFractionDigits: 0
+                })
+              : cop !== undefined
+                ? fmtCop(cop, locale)
+                : '–'
+          }
+          centreCap={isGas ? `${LL.SYS_ENERGY_TAB_TOTAL()} kWh` : metric}
         />
         <div className="sys-energy-legend">
-          {slices.map((s) => (
-            <div key={s.id} className="sys-energy-leg">
-              <span className="swatch" style={{ background: s.color }} />
-              <span className="grow">{s.label}</span>
-              <span className="val">{fmtKwh(s.value, locale)}</span>
-            </div>
-          ))}
-          {supplied !== undefined && (
+          {slices
+            .filter((s) => s.legend !== false)
+            .map((s) => (
+              <div key={s.id} className="sys-energy-leg">
+                <span className="swatch" style={{ background: s.color }} />
+                <span className="grow" title={s.label}>
+                  {s.label}
+                </span>
+                <span className="val">{fmtKwh(s.value, locale)}</span>
+              </div>
+            ))}
+          {!isGas && supplied !== undefined && (
             <div className="sys-energy-leg total">
-              <span className="grow">{LL.SYS_ENERGY_SUPPLIED()}</span>
+              <span className="grow" title={suppliedLabel}>
+                {suppliedLabel}
+              </span>
               <span className="val">{fmtKwh(supplied, locale)}</span>
+            </div>
+          )}
+          {!isGas && showDefrost && (
+            // already contained in the net value above, so no sum and no sign
+            <div className="sys-energy-leg sub">
+              <span className="grow">
+                {LL.SYS_ENERGY_DEFROST()} ({fmtPct(defrost / supplied, locale)})
+              </span>
+              <span className="val">{fmtKwh(defrost, locale)}</span>
             </div>
           )}
         </div>
       </div>
-      <p className="sys-energy-note">{LL.SYS_ENERGY_CUMULATIVE()}</p>
+      <p className="sys-energy-note">
+        {LL.SYS_ENERGY_CUMULATIVE()}
+        {showDefrost && ` ${LL.SYS_ENERGY_DEFROST_NOTE()}`}
+      </p>
 
       <div className="sys-energy-hist">
         <div className="sys-energy-hist-head">
           <strong>{LL.SYS_ENERGY_HISTORY()}</strong>
+          {hasHistory && (
+            <IconButton
+              icon="download"
+              label={LL.SYS_ENERGY_DOWNLOAD()}
+              plain
+              onClick={() => void download()}
+            />
+          )}
           <Segmented
             hideLabel
             label={LL.SYS_ENERGY_HISTORY()}
@@ -596,20 +967,45 @@ export const EnergyCard = ({
         {hasHistory ? (
           <HistoryChart
             data={history}
-            tab={active}
+            slots={histSlots}
+            gas={isGas}
             period={histPeriod}
             locale={locale}
             todayLabel={LL.SYS_ENERGY_HISTORY_TODAY()}
+            hiddenLabel={LL.SYS_ENERGY_DAY_HIDDEN()}
+            onBar={me.admin && histPeriod === 'day' ? setDayBar : undefined}
+            metric={metric}
+            envColor={isCooling ? COLORS.cooling : COLORS.environment}
             weekCopLabel={(c) =>
-              histPeriod === 'day'
-                ? LL.SYS_ENERGY_COP_WEEK(c)
-                : LL.SYS_ENERGY_COP_RANGE(c)
+              isCooling
+                ? histPeriod === 'day'
+                  ? LL.SYS_ENERGY_EER_WEEK(c)
+                  : LL.SYS_ENERGY_EER_RANGE(c)
+                : histPeriod === 'day'
+                  ? LL.SYS_ENERGY_COP_WEEK(c)
+                  : LL.SYS_ENERGY_COP_RANGE(c)
             }
           />
         ) : (
           <p className="sys-energy-hist-empty">{LL.SYS_ENERGY_HISTORY_EMPTY()}</p>
         )}
       </div>
+      <ConfirmDialog
+        open={dayBar !== undefined}
+        title={
+          dayBar?.excluded ? LL.SYS_ENERGY_SHOW_DAY() : LL.SYS_ENERGY_HIDE_DAY()
+        }
+        label={
+          dayBar?.excluded ? LL.SYS_ENERGY_SHOW_DAY() : LL.SYS_ENERGY_HIDE_DAY()
+        }
+        icon={dayBar?.excluded ? 'visibility' : 'visibility_off'}
+        onConfirm={toggleDay}
+        onClose={() => setDayBar(undefined)}
+      >
+        {dayBar?.excluded
+          ? LL.SYS_ENERGY_SHOW_DAY_TEXT(dayDate)
+          : LL.SYS_ENERGY_HIDE_DAY_TEXT(dayDate)}
+      </ConfirmDialog>
     </Tile>
   );
 };

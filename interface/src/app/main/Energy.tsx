@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBlocker } from 'react-router';
 
 import {
@@ -19,6 +19,7 @@ import {
   Button,
   IconButton,
   Listbox,
+  Loader,
   ProgressBar,
   Section,
   Stat,
@@ -29,7 +30,7 @@ import {
   toast
 } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
-import { formatDateTimeMinutes } from 'utils';
+import { formFields, formatDateTimeMinutes } from 'utils';
 
 import { ChangesBar } from './ChangesBar';
 import './Energy.css';
@@ -105,6 +106,52 @@ const emptyScenario = (id: number, priority: number): ScenarioItem => ({
   profile: ''
 });
 
+type OptKey =
+  | 'price_under'
+  | 'price_over'
+  | 'pct_over_avg'
+  | 'pct_under_avg'
+  | 'among_lowest_n'
+  | 'among_highest_n';
+
+// the input stays open while its text is empty or mid-edit (e.g. "-"); empty is saved as unset
+const OptField = ({
+  label,
+  name,
+  value,
+  onChange
+}: {
+  label: string;
+  name: string;
+  value: string | number | null | undefined;
+  onChange: (v: string | null) => void;
+}) => {
+  const text = value === null || value === undefined ? '' : String(value);
+  const [enabled, setEnabled] = useState(text !== '');
+  return (
+    <>
+      <Switch
+        label={label}
+        checked={enabled}
+        onChange={(on) => {
+          setEnabled(on);
+          onChange(on ? text || '0' : null);
+        }}
+      />
+      {enabled && (
+        <TextField
+          label={label}
+          name={name}
+          type="number"
+          fullWidth
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </>
+  );
+};
+
 // hour rows with a bar scaled to the day's price range (matches the wireframe)
 const PreviewBars = ({ preview }: { preview: PricePreview }) => {
   const prices = preview.hours.map((h) => Number(h.price));
@@ -118,7 +165,7 @@ const PreviewBars = ({ preview }: { preview: PricePreview }) => {
       {preview.hours.map((h) => {
         const p = Number(h.price);
         const pct = Math.max(0, Math.min(100, ((p - min) / span) * 100));
-        const who = [h.scenario, h.profile].filter(Boolean).join(' / ') || '—';
+        const who = [h.scenario, h.profile].filter(Boolean).join(' / ') || '-';
         return (
           <div className="price-prev-row" key={h.hour}>
             <span className="price-prev-h">{String(h.hour).padStart(2, '0')}</span>
@@ -148,9 +195,32 @@ const Energy = () => {
   const [dirtySettings, setDirtySettings] = useState(false);
   const [dirtyScenarios, setDirtyScenarios] = useState(false);
 
+  const { send: doPreview } = useRequest(previewScenarios, { immediate: false })
+    .onSuccess(({ data }) => setPreview(data))
+    .onError((e) => toast.error(String(e.error?.message || e.error)));
+
+  // the hourly prices are loaded with every price update, so they follow a fetch and saved changes
+  const wasFetching = useRef(false);
   const { data: price, send: reloadPrice } = useRequest(readPrice, {
     force: true
+  }).onSuccess(({ data }) => {
+    if (wasFetching.current && !data.fetching && data.status === 'error') {
+      toast.error(LL.PROBLEM_UPDATING());
+    }
+    wasFetching.current = !!data.fetching;
+    if (!data.enabled || !data.hours) {
+      setPreview(undefined);
+    } else if (!data.fetching) {
+      void doPreview();
+    }
   });
+
+  // the gateway fetches in the background, ask again until it is done
+  useEffect(() => {
+    if (!price?.fetching) return;
+    const timer = setInterval(() => void reloadPrice(), 3000);
+    return () => clearInterval(timer);
+  }, [price?.fetching, reloadPrice]);
 
   const lastFetch =
     price?.fetched_at && price.fetched_at > 0
@@ -207,6 +277,7 @@ const Energy = () => {
     .onSuccess(() => {
       setDirtyScenarios(false);
       toast.success(LL.SCENARIOS_UPDATED());
+      void reloadPrice();
     })
     .onError((e) => toast.error(String(e.error?.message || e.error)));
 
@@ -222,7 +293,12 @@ const Energy = () => {
   const save = () => {
     void (async () => {
       if (dirtySettings && settings) {
-        await saveSettings(settings);
+        // number fields can hold partly typed text like "0." or NaN when empty
+        await saveSettings({
+          ...settings,
+          vat_percent: Number(settings.vat_percent) || 0,
+          markup: Number(settings.markup) || 0
+        });
       }
       if (dirtyScenarios) {
         await saveScenarios(scenarios);
@@ -233,12 +309,8 @@ const Energy = () => {
   const { send: doFetch } = useRequest(fetchPrice, { immediate: false })
     .onSuccess(() => {
       toast.success(LL.PRICE_FETCH_QUEUED());
-      setTimeout(() => void reloadPrice(), 1500);
+      void reloadPrice();
     })
-    .onError((e) => toast.error(String(e.error?.message || e.error)));
-
-  const { send: doPreview } = useRequest(previewScenarios, { immediate: false })
-    .onSuccess(({ data }) => setPreview(data))
     .onError((e) => toast.error(String(e.error?.message || e.error)));
 
   const { send: doRun } = useRequest((force: boolean) => runScenarios({ force }), {
@@ -251,6 +323,7 @@ const Energy = () => {
     setSettings((s) => (s ? { ...s, ...patch } : s));
     setDirtySettings(true);
   };
+  const priceFields = formFields(settings, patchSettings);
 
   const move = (index: number, dir: -1 | 1) => {
     const next = [...scenarios];
@@ -282,43 +355,19 @@ const Energy = () => {
     setEditing(undefined);
   };
 
-  type OptKey =
-    | 'price_under'
-    | 'price_over'
-    | 'pct_over_avg'
-    | 'pct_under_avg'
-    | 'among_lowest_n'
-    | 'among_highest_n';
-
   const optField = (
     label: string,
     key: OptKey,
     values: ScenarioItem,
-    set: (v: ScenarioItem) => void
-  ) => {
-    const raw = values[key];
-    const enabled = raw !== null && raw !== undefined && raw !== '';
-    const text = typeof raw === 'string' ? raw : '';
-    return (
-      <>
-        <Switch
-          label={label}
-          checked={enabled}
-          onChange={(on) => set({ ...values, [key]: on ? text || '0' : null })}
-        />
-        {enabled && (
-          <TextField
-            label={label}
-            name={key}
-            type="number"
-            fullWidth
-            value={text}
-            onChange={(e) => set({ ...values, [key]: e.target.value })}
-          />
-        )}
-      </>
-    );
-  };
+    set: (patch: Partial<ScenarioItem>) => void
+  ) => (
+    <OptField
+      label={label}
+      name={key}
+      value={values[key]}
+      onChange={(v) => set({ [key]: v })}
+    />
+  );
 
   return (
     <>
@@ -328,7 +377,7 @@ const Energy = () => {
           <Button
             icon="refresh"
             onClick={() => void doFetch()}
-            disabled={!settings?.enabled}
+            disabled={!price?.enabled || price.fetching}
           >
             {LL.PRICE_FETCH_NOW()}
           </Button>
@@ -352,21 +401,11 @@ const Energy = () => {
               />
               <TextField
                 label={LL.PRICE_VAT()}
-                name="vat_percent"
-                type="number"
-                value={String(settings.vat_percent)}
-                onChange={(e) =>
-                  patchSettings({ vat_percent: Number(e.target.value) || 0 })
-                }
+                {...priceFields.number('vat_percent')}
               />
               <TextField
                 label={LL.PRICE_MARKUP()}
-                name="markup"
-                type="number"
-                value={String(settings.markup)}
-                onChange={(e) =>
-                  patchSettings({ markup: Number(e.target.value) || 0 })
-                }
+                {...priceFields.number('markup')}
               />
               <Listbox
                 className="field-provider"
@@ -408,24 +447,24 @@ const Energy = () => {
         >
           <Stat
             value={
-              price?.current != null ? `${price.current} ${price.currency}/kWh` : '—'
+              price?.current != null ? `${price.current} ${price.currency}/kWh` : '-'
             }
             label={LL.PRICE_CURRENT()}
           />
           <Stat
-            value={price?.average != null ? String(price.average) : '—'}
+            value={price?.average != null ? String(price.average) : '-'}
             label={LL.PRICE_AVERAGE()}
           />
           <Stat
-            value={price?.min != null ? String(price.min) : '—'}
+            value={price?.min != null ? String(price.min) : '-'}
             label={LL.PRICE_MIN()}
           />
           <Stat
-            value={price?.max != null ? String(price.max) : '—'}
+            value={price?.max != null ? String(price.max) : '-'}
             label={LL.PRICE_MAX()}
           />
           <Stat
-            value={price?.rank != null ? `${price.rank}/24` : '—'}
+            value={price?.rank != null ? `${price.rank}/24` : '-'}
             label={LL.PRICE_RANK()}
           />
         </div>
@@ -441,9 +480,6 @@ const Energy = () => {
         desc={`${LL.SCENARIOS_HELP()}.`}
         actions={
           <>
-            <Button icon="preview" onClick={() => void doPreview()}>
-              {LL.SCENARIO_PREVIEW()}
-            </Button>
             <Button icon="play_arrow" onClick={() => void doRun(false)}>
               {LL.RUN()}
             </Button>
@@ -486,13 +522,12 @@ const Energy = () => {
                       }}
                     />
                     <IconButton
-                      icon="arrow_upward"
+                      icon="arrow_downward"
                       label={LL.MOVE_DOWN()}
                       onClick={(e) => {
                         e.stopPropagation();
                         move(i, 1);
                       }}
-                      style={{ transform: 'rotate(180deg)' }}
                     />
                   </td>
                   <td>
@@ -515,6 +550,11 @@ const Energy = () => {
         </div>
       </Section>
 
+      {!preview && price?.fetching && (
+        <Section>
+          <Loader />
+        </Section>
+      )}
       {preview && (
         <Section title={LL.SCENARIO_PREVIEW_TITLE({ date: preview.date })}>
           <PreviewBars preview={preview} />
@@ -541,6 +581,7 @@ const Energy = () => {
           onRemove={
             scenarios.some((s) => s.id === editing.id) ? removeEditing : undefined
           }
+          saveDisabled={() => !profileOptions.length}
           size="md"
         >
           {(f) => (
@@ -576,6 +617,7 @@ const Energy = () => {
                 }
                 value={f.values.profile}
                 onChange={(profile) => f.set({ profile })}
+                error={f.errors?.profile?.[0]?.message}
                 disabled={!profileOptions.length}
               />
               {optField(LL.PRICE_UNDER(), 'price_under', f.values, f.set)}
@@ -596,6 +638,11 @@ const Energy = () => {
                     mono
                     fullWidth
                     value={c.entity}
+                    error={
+                      !c.entity.trim()
+                        ? f.errors?.conditions?.[0]?.message
+                        : undefined
+                    }
                     onChange={(e) => {
                       const conditions = [...f.values.conditions];
                       conditions[i] = { ...c, entity: e.target.value };

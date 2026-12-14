@@ -143,6 +143,7 @@ class Boiler : public EMSdevice {
     uint8_t  burnMinPeriod_;
     uint8_t  burnMinPower_;
     uint8_t  burnMaxPower_;
+    uint8_t  burnPowerLimit_; // 0xE6 offset 6, ceiling for burnMaxPower. #2918
     int8_t   boilHystOn_;
     int8_t   boilHystOff_;
     int8_t   boil2HystOn_;
@@ -212,6 +213,9 @@ class Boiler : public EMSdevice {
     uint8_t  hpCompSpd_;
     uint8_t  hpCircSpd_;
     uint8_t  hpDefrostPossible_; // 0x48D/20 bit 5, #3504
+    uint8_t  hpState_;           // 0x4CA/0 operating state, discussion #2965
+    uint8_t  hpOduState_;        // 0x4CA/1 outdoor unit (compressor) state
+    uint8_t  hpSeqState_;        // 0x4CA/32 sequence state
     uint16_t hpBrineIn_;
     uint16_t hpBrineOut_;
     uint8_t  hpSwitchValve_;
@@ -240,6 +244,7 @@ class Boiler : public EMSdevice {
     uint32_t nrgWw2_;
     uint32_t nrgHeat2_;
     uint32_t nrgCool_;
+    uint32_t nrgDefrost_;
     uint32_t meterTotal_;
     uint32_t meterComp_;
     uint32_t meterEHeat_;
@@ -431,6 +436,7 @@ class Boiler : public EMSdevice {
     void process_WeatherComp(const std::shared_ptr<const Telegram> & telegram);
     void process_HpFan(const std::shared_ptr<const Telegram> & telegram);
     void process_HpPower2(const std::shared_ptr<const Telegram> & telegram);
+    void process_HpState(const std::shared_ptr<const Telegram> & telegram);
     void process_HpPowerLimit(const std::shared_ptr<const Telegram> & telegram);
     void process_EebusPowerLimit(const std::shared_ptr<const Telegram> & telegram);
     void process_PumpKick(const std::shared_ptr<const Telegram> & telegram);
@@ -472,6 +478,7 @@ class Boiler : public EMSdevice {
     bool        set_heating_temp(const char * value, const int8_t id);
     bool        set_min_power(const char * value, const int8_t id);
     bool        set_max_power(const char * value, const int8_t id);
+    bool        set_power_limit(const char * value, const int8_t id);
     bool        set_min_pump(const char * value, const int8_t id);
     bool        set_max_pump(const char * value, const int8_t id);
     bool        set_pumpMode(const char * value, const int8_t id);

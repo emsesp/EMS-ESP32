@@ -108,7 +108,6 @@ class WebAlertService : public StatefulService<WebAlerts> {
 
     HttpEndpoint<WebAlerts>  _httpEndpoint;
     FSPersistence<WebAlerts> _fsPersistence;
-    SecurityManager *        _securityManager;
 
     bool                                              ha_configdone_   = false;
     std::list<AlertItem, AllocatorPSRAM<AlertItem>> * alertItems_      = nullptr;

@@ -81,13 +81,17 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
         monitor_typeids   = {0x3E, 0x48, 0x52, 0x5C};
         set_typeids       = {0x3D, 0x47, 0x51, 0x5B};
         timer_typeids     = {0x3F, 0x49, 0x53, 0x5D};
-        timer2_typeids    = {0x42, 0x4C, 0x56, 0x60};
+        if (hasOwn2()) {
+            timer2_typeids = {0x42, 0x4C, 0x56, 0x60};
+        }
         const size_t size = monitor_typeids.size();
         for (uint8_t i = 0; i < size; i++) {
             register_telegram_type(monitor_typeids[i], "RC35Monitor", false, MAKE_PF_CB(process_RC35Monitor), 15);
             register_telegram_type(set_typeids[i], "RC35Set", false, MAKE_PF_CB(process_RC35Set), 42);
             register_telegram_type(timer_typeids[i], "RC35Timer", false, MAKE_PF_CB(process_RC35Timer), 99);
-            register_telegram_type(timer2_typeids[i], "RC35Timer2", false, MAKE_PF_CB(process_RC35Timer), 99);
+            if (i < timer2_typeids.size()) {
+                register_telegram_type(timer2_typeids[i], "RC35Timer2", false, MAKE_PF_CB(process_RC35Timer), 99);
+            }
         }
 
         register_telegram_type(EMS_TYPE_IBASettings, "IBASettings", true, MAKE_PF_CB(process_IBASettings), 22);
@@ -1448,7 +1452,7 @@ bool Thermostat::store_switchraw(uint8_t * raw, const std::shared_ptr<const Tele
     return true;
 }
 
-// all 7 days from switchraw_ for the Home schedule card — no EMS write, no switchday_ change
+// all 7 days from switchraw_ for the Home schedule card - no EMS write, no switchday_ change
 bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
     if (!isRC300()) {
         return false;
@@ -1473,7 +1477,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
     snprintf(tag, sizeof(tag), "hc%u", hc->hc_num());
     output["hc"]       = hc->hc_num();
     output["tag"]      = tag;
-    output["rc300"]    = true; // firmware model flag — UI must not guess from the device name
+    output["rc300"]    = true; // firmware model flag - UI must not guess from the device name
     output["absolute"] = hc->switch_absolute_;
 
     JsonArray days = output["days"].to<JsonArray>();
@@ -1515,7 +1519,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
                 JsonObject     pt      = pts.add<JsonObject>();
                 char           time_str[6];
                 snprintf(time_str, sizeof(time_str), "%02u:%02u", minutes / 60, minutes % 60);
-                pt["no"]      = i; // raw slot 0–5 (gaps possible — editor must write/clear by slot)
+                pt["no"]      = i; // raw slot 0–5 (gaps possible - editor must write/clear by slot)
                 pt["time"]    = time_str;
                 pt["minutes"] = minutes;
                 pt["mode"]    = mode_str;
@@ -1795,7 +1799,7 @@ void Thermostat::process_RC300WWmode(const std::shared_ptr<const Telegram> & tel
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC100) {
         has_enumupdate(telegram, dhw->wwMode_, 2, {0, 2, 3}); // normal, on, auto
     } else {
-        has_update(telegram, dhw->wwMode_, 2); // 0=off, 1=low, 2=high, 3=auto, 4=own prog
+        has_update(telegram, dhw->wwMode_, 2); // 0=off, 1=low, 2=high, 3=auto, 4=own prog, 5=eco+
     }
 
     has_update(telegram, dhw->wwCircMode_, 3); // 0=off, 1=on, 2=dhw prog (BC400+) / auto, 3=auto (BC400+) / own prog
@@ -2327,13 +2331,16 @@ void Thermostat::process_RCErrorMessage(const std::shared_ptr<const Telegram> & 
     }
 
     // data: displaycode(2), errornumber(2), year, month, hour, day, minute, duration(2), src-addr
-    if (telegram->message_data[4] & 0x80) {          // valid date
-        static uint32_t lastCodeDate_           = 0; // last code date
-        char            code[sizeof(lastCode_)] = {0};
-        uint16_t        codeNo                  = EMS_VALUE_UINT16_NOTSET;
-        code[0]                                 = telegram->message_data[0];
-        code[1]                                 = telegram->message_data[1];
-        code[2]                                 = 0;
+    if (telegram->message_data[4] & 0x80) { // valid date
+        static uint32_t lastCodeDate_ = 0;  // last code date
+        uint16_t        codeNo        = EMS_VALUE_UINT16_NOTSET;
+        char            code[4]       = {(char)telegram->message_data[0], (char)telegram->message_data[1], 0, 0};
+        // 2-digit-codes needs to be prefixed with A to match faultcodes
+        if (code[0] >= '0' && code[0] <= '9' && code[1] >= '0' && code[1] <= '9') {
+            code[2] = code[1];
+            code[1] = code[0];
+            code[0] = 'A';
+        }
         telegram->read_value(codeNo, 2);
         uint16_t year     = (telegram->message_data[4] & 0x7F) + 2000;
         uint8_t  month    = telegram->message_data[5];
@@ -2346,8 +2353,9 @@ void Thermostat::process_RCErrorMessage(const std::shared_ptr<const Telegram> & 
         // store only the newest code from telegrams 12 and 13
         if (date > lastCodeDate_) {
             lastCodeDate_ = date;
-            snprintf(&code[2], sizeof(code) - 2, "(%d) %02d.%02d.%d %02d:%02d (%d min)", codeNo, day, month, year, hour, min, duration);
-            has_update(lastCode_, code, sizeof(lastCode_));
+            char newCode[sizeof(lastCode_)];
+            snprintf(newCode, sizeof(newCode), "%s(%d) %02d.%02d.%d %02d:%02d (%d min)", code, codeNo, day, month, year, hour, min, duration);
+            has_update(lastCode_, newCode, sizeof(lastCode_));
         }
     }
 }
@@ -2388,7 +2396,9 @@ bool Thermostat::update_lastCode(const char * code, uint16_t codeNo, uint32_t da
     if (is_open) {
         take = !lastCodeOpen_ || date >= lastCodeDate_;
     } else if (lastCodeOpen_) {
-        take = (codeNo == lastCodeNo_);
+        // finished entry replaces open only when it is the same fault resolving, not an older
+        // entry with the same code (the history is read newest first)
+        take = (codeNo == lastCodeNo_ && date >= lastCodeDate_);
     } else {
         take = date > lastCodeDate_;
     }
@@ -2823,6 +2833,14 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
     }
 
     return true;
+}
+
+void Thermostat::remote_timeout(const uint8_t hc_mask) {
+    for (const auto & hc : heating_circuits_) {
+        if (hc_mask & (1 << hc->hc())) {
+            has_update(hc->remotetemp, HeatingCircuit::REMOTETEMP_OFF);
+        }
+    }
 }
 
 bool Thermostat::set_remotehum(const char * value, const int8_t id) {
@@ -5049,7 +5067,7 @@ bool Thermostat::set_program(const char * value, const int8_t id) {
             return true;
         }
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC35 || model() == EMSdevice::EMS_DEVICE_FLAG_RC30_N || model() == EMSdevice::EMS_DEVICE_FLAG_RC30) {
-        if (Helpers::value2enum(value, set, FL_(enum_progMode2))) {
+        if (Helpers::value2enum(value, set, hasOwn2() ? FL_(enum_progMode2) : FL_(enum_progMode5))) {
             write_command(timer_typeids[hc->hc()], 84, set, timer_typeids[hc->hc()]);
             return true;
         }
@@ -6485,7 +6503,7 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
         register_device_value(tag, &vacation[4], DeviceValueType::STRING, FL_(tpl_holidays), FL_(vacations5), DeviceValueUOM::NONE, MAKE_CF_CB(set_RC30Vacation5));
         register_device_value(tag, &vacation[5], DeviceValueType::STRING, FL_(tpl_holidays), FL_(vacations6), DeviceValueUOM::NONE, MAKE_CF_CB(set_RC30Vacation6));
         register_device_value(tag, &vacation[6], DeviceValueType::STRING, FL_(tpl_holidays), FL_(vacations7), DeviceValueUOM::NONE, MAKE_CF_CB(set_RC30Vacation7));
-        register_device_value(tag, &hc->program, DeviceValueType::ENUM, FL_(enum_progMode2), FL_(program), DeviceValueUOM::NONE, MAKE_CF_CB(set_program));
+        register_device_value(tag, &hc->program, DeviceValueType::ENUM, FL_(enum_progMode5), FL_(program), DeviceValueUOM::NONE, MAKE_CF_CB(set_program));
         register_device_value(
             tag, &hc->switchtime1, DeviceValueType::STRING, FL_(tpl_switchtime1), FL_(switchtime1), DeviceValueUOM::NONE, MAKE_CF_CB(set_switchtime1));
         register_device_value(
@@ -6580,7 +6598,13 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
         register_device_value(tag, &hc->control, DeviceValueType::ENUM, FL_(enum_control), FL_(control), DeviceValueUOM::NONE, MAKE_CF_CB(set_control));
         register_device_value(tag, &hc->holiday, DeviceValueType::STRING, FL_(tpl_holidays), FL_(holidays), DeviceValueUOM::NONE, MAKE_CF_CB(set_holiday));
         register_device_value(tag, &hc->vacation, DeviceValueType::STRING, FL_(tpl_holidays), FL_(vacations), DeviceValueUOM::NONE, MAKE_CF_CB(set_vacation));
-        register_device_value(tag, &hc->program, DeviceValueType::ENUM, FL_(enum_progMode2), FL_(program), DeviceValueUOM::NONE, MAKE_CF_CB(set_program));
+        register_device_value(tag,
+                              &hc->program,
+                              DeviceValueType::ENUM,
+                              hasOwn2() ? FL_(enum_progMode2) : FL_(enum_progMode5),
+                              FL_(program),
+                              DeviceValueUOM::NONE,
+                              MAKE_CF_CB(set_program));
         register_device_value(tag, &hc->pause, DeviceValueType::UINT8, FL_(pause), DeviceValueUOM::HOURS, MAKE_CF_CB(set_pause), 0, 99);
         register_device_value(tag, &hc->party, DeviceValueType::UINT8, FL_(party), DeviceValueUOM::HOURS, MAKE_CF_CB(set_party), 0, 99);
         register_device_value(tag,
@@ -6616,8 +6640,10 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
                               MAKE_CF_CB(set_switchonoptimization));
         register_device_value(
             tag, &hc->switchtime1, DeviceValueType::STRING, FL_(tpl_switchtime), FL_(switchtime1), DeviceValueUOM::NONE, MAKE_CF_CB(set_switchtime1));
-        register_device_value(
-            tag, &hc->switchtime2, DeviceValueType::STRING, FL_(tpl_switchtime), FL_(switchtime2), DeviceValueUOM::NONE, MAKE_CF_CB(set_switchtime2));
+        if (hasOwn2()) {
+            register_device_value(
+                tag, &hc->switchtime2, DeviceValueType::STRING, FL_(tpl_switchtime), FL_(switchtime2), DeviceValueUOM::NONE, MAKE_CF_CB(set_switchtime2));
+        }
         break;
     case EMSdevice::EMS_DEVICE_FLAG_JUNKERS: {
         // FR50 rejects writes to mode, heattemp and maxflowtemp and re-broadcasts the old value, see #3339

@@ -51,6 +51,19 @@ export const SCHEDULE_TYPES: {
   }
 ];
 
+export const ALL_MONTHS = 0xfff;
+
+// short month names, January first
+export const monthNames = (locale: string) => {
+  const format = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    timeZone: 'UTC'
+  });
+  return Array.from({ length: 12 }, (_, m) =>
+    format.format(new Date(Date.UTC(2017, m, 1)))
+  );
+};
+
 // weekday names in DAY_FLAGS order; 1 Jan 2017 was a Sunday
 export const weekdayNames = (locale: string, style: 'short' | 'narrow') => {
   const format = new Intl.DateTimeFormat(locale, {

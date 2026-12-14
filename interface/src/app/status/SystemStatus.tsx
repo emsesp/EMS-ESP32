@@ -17,7 +17,7 @@ import {
 } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
-import { NTPSyncStatus } from 'types';
+import { type LogLastMessage, NTPSyncStatus } from 'types';
 import { formatDateTime, formatNumber, updateAvailable, useInterval } from 'utils';
 
 import './Status.css';
@@ -35,6 +35,21 @@ import {
   ntpInfo,
   systemInfo
 } from './status';
+
+/** An error or warning younger than this colours the System Log dot. */
+const LOG_RECENT_S = 24 * 3600;
+
+/** When a message was logged, from its age in seconds: the time today, else date and time. */
+const formatAgo = (age: number, locale: string): string => {
+  const when = new Date(Date.now() - age * 1000);
+  const today = new Date().toDateString() === when.toDateString();
+  return when.toLocaleString(
+    locale,
+    today
+      ? { hour: '2-digit', minute: '2-digit' }
+      : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
+  );
+};
 
 const SystemStatus = () => {
   const { LL, locale } = useI18nContext();
@@ -82,6 +97,22 @@ const SystemStatus = () => {
   const errors = data.log_errors ?? 0;
   const warnings = data.log_warnings ?? 0;
   const hasLogCounts = data.log_errors !== undefined;
+  // the dot shows what happened lately; the counts cover the whole time since the restart
+  const recent = (m?: LogLastMessage) => m !== undefined && m.age < LOG_RECENT_S;
+  const logState = recent(data.log_last_error)
+    ? 'err'
+    : recent(data.log_last_warning)
+      ? 'warn'
+      : 'ok';
+  const latest = [data.log_last_error, data.log_last_warning]
+    .filter((m): m is LogLastMessage => m !== undefined)
+    .sort((a, b) => a.age - b.age)[0];
+  const latestText =
+    latest &&
+    LL.LOG_LATEST({
+      time: formatAgo(latest.age, locale),
+      text: latest.text
+    });
   const join = (...parts: (string | false | undefined)[]) =>
     parts.filter(Boolean).join(' · ');
 
@@ -192,16 +223,26 @@ const SystemStatus = () => {
             color="#40828f"
             title={LL.SYSTEM_LOG()}
             text={
-              hasLogCounts
-                ? join(
-                    LL.NUM_ERRORS({ num: errors }),
-                    LL.NUM_WARNINGS({ num: warnings })
-                  )
-                : LL.VIEW_LOG()
+              hasLogCounts ? (
+                <>
+                  <span className="log-line">{LL.LOG_SINCE_START()}</span>
+                  <span className="log-line">
+                    {join(
+                      LL.NUM_ERRORS({ num: errors }),
+                      LL.NUM_WARNINGS({ num: warnings })
+                    )}
+                  </span>
+                  {latestText && (
+                    <span className="log-latest" title={latestText}>
+                      {latestText}
+                    </span>
+                  )}
+                </>
+              ) : (
+                LL.VIEW_LOG()
+              )
             }
-            state={
-              !hasLogCounts ? undefined : errors ? 'err' : warnings ? 'warn' : 'ok'
-            }
+            state={hasLogCounts ? logState : undefined}
           />
         </Tiles>
       </Section>

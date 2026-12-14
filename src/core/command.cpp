@@ -534,8 +534,9 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
         return CommandRet::NOT_ALLOWED; // command not allowed
     }
 
-    // a factory reset from a Web UI session needs the password entered again. API keys, MQTT and the consoles don't
-    if (!caller_password_confirmed_ && device_type == EMSdevice::DeviceType::SYSTEM && !strcmp(cf->cmd_, F_(format))) {
+    // a factory reset or deleting the energy history from a Web UI session needs the password entered again. API keys, MQTT and the consoles don't
+    if (!caller_password_confirmed_ && device_type == EMSdevice::DeviceType::SYSTEM
+        && (!strcmp(cf->cmd_, F_(format)) || (!strcmp(cf->cmd_, F_(history)) && value && !strcmp(value, "reset")))) {
         output["message"] = "password required";
         return CommandRet::PASSWORD_REQUIRED;
     }

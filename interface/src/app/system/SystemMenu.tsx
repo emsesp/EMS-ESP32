@@ -8,6 +8,7 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { ChangesBar } from '../main/ChangesBar';
+import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { FaultPanel } from './Faults';
 import Home from './Home';
@@ -16,11 +17,13 @@ import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
 import {
   BoilerTile,
+  CustomTile,
   DhwTile,
   HcTile,
   SummaryTile,
   hasSummary,
-  heatingCircuits
+  heatingCircuits,
+  pendingReset
 } from './Tiles';
 import { ValueRow } from './ValueRow';
 import type { SectionId } from './catalog';
@@ -28,6 +31,7 @@ import { buildMenus, groupItems } from './model';
 import type { SysItem } from './model';
 import { matchEntries, useModuleIndex } from './moduleSearch';
 import type { ModulePage } from './moduleSearch';
+import { useConfirmWrite } from './useConfirmWrite';
 import { useFavorites } from './useFavorites';
 import { useEdits, useSystemData } from './useSystemData';
 import { SystemBar, useSystemView } from './view';
@@ -90,8 +94,19 @@ const SystemMenu = memo(() => {
   const moduleIndex = useModuleIndex(q.trim() !== '', me.admin);
   const data = useSystemData();
   const edits = useEdits(data);
+  const { ask, dialog } = useConfirmWrite();
   const sensors = useSensors();
   const navigate = useNavigate();
+
+  // a reset of the boiler asks first, on every page; the changes stay pending when it is cancelled
+  const save = () => {
+    const send = () => edits.apply(LL.WRITE_CMD_SENT());
+    const reset = pendingReset(data.items, edits.pending);
+    if (reset)
+      ask({ ...reset, title: LL.SYS_CONFIRM_TITLE_RESET(), from: '', send });
+    else void send();
+  };
+
   const menu = useParams()['*'];
   const fav = useFavorites(data);
   const favs = fav.items;
@@ -255,6 +270,10 @@ const SystemMenu = memo(() => {
     );
   } else if (current === 'energy' && hasEnergyBreakdown(data.items)) {
     tiles = <EnergyCard items={data.items} />;
+  } else if (current === 'thermostat' && hasAway(data.items)) {
+    tiles = <AwayCard items={data.items} onReload={data.reload} />;
+  } else if (current === 'custom') {
+    tiles = <CustomTile items={data.items} />;
   } else if (hasSummary(current)) {
     tiles = (
       <SummaryTile menu={current} title={menuName(current)} items={data.items} />
@@ -266,7 +285,9 @@ const SystemMenu = memo(() => {
         className={
           heatingCircuits(data.items).includes(current) || current === 'boiler'
             ? 'sys-tiles'
-            : 'sys-tiles sys-tiles-one'
+            : current === 'energy'
+              ? 'sys-tiles sys-tiles-wide'
+              : 'sys-tiles sys-tiles-one'
         }
       >
         {tiles}
@@ -481,9 +502,10 @@ const SystemMenu = memo(() => {
           message={LL.UNSAVED_CHANGES({ num: edits.pending.size })}
           saving={edits.saving}
           onDiscard={edits.discard}
-          onSave={() => void edits.apply(LL.WRITE_CMD_SENT())}
+          onSave={save}
         />
       )}
+      {dialog}
     </>
   );
 });
