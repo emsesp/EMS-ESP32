@@ -36,22 +36,22 @@ namespace emsesp {
 
 // Static member definitions
 std::vector<std::unique_ptr<EMSdevice>, AllocatorPSRAM<std::unique_ptr<EMSdevice>>> EMSESP::emsdevices{};
-DevicesMutex EMSESP::devices_mutex_;
+DevicesMutex                                                                        EMSESP::devices_mutex_;
 std::vector<EMSESP::Device_record, AllocatorPSRAM<EMSESP::Device_record>>           EMSESP::device_library_;
 
-uuid::log::Logger EMSESP::logger_{F_(emsesp), uuid::log::Facility::KERN};
-uint16_t          EMSESP::watch_id_         = WATCH_ID_NONE;
-uint8_t           EMSESP::watch_            = 0;
-uint16_t          EMSESP::read_id_          = WATCH_ID_NONE;
+uuid::log::Logger    EMSESP::logger_{F_(emsesp), uuid::log::Facility::KERN};
+uint16_t             EMSESP::watch_id_ = WATCH_ID_NONE;
+uint8_t              EMSESP::watch_    = 0;
+uint16_t             EMSESP::read_id_  = WATCH_ID_NONE;
 std::atomic<uint8_t> EMSESP::read_next_{0};
-uint16_t          EMSESP::publish_id_       = 0;
-uint16_t          EMSESP::response_id_      = 0;
-bool              EMSESP::tap_water_active_ = false;
-uint8_t           EMSESP::publish_all_idx_  = 0;
-bool              EMSESP::trace_raw_        = false;
-uint16_t          EMSESP::wait_validate_    = 0;
-bool              EMSESP::wait_km_          = false;
-uint32_t          EMSESP::last_fetch_       = 0;
+uint16_t             EMSESP::publish_id_       = 0;
+uint16_t             EMSESP::response_id_      = 0;
+bool                 EMSESP::tap_water_active_ = false;
+uint8_t              EMSESP::publish_all_idx_  = 0;
+bool                 EMSESP::trace_raw_        = false;
+uint16_t             EMSESP::wait_validate_    = 0;
+bool                 EMSESP::wait_km_          = false;
+uint32_t             EMSESP::last_fetch_       = 0;
 
 uint32_t EMSESP::last_device_status_  = 0;
 bool     EMSESP::device_status_force_ = false;
@@ -194,6 +194,18 @@ int16_t EMSESP::cmd_value_type(const uint8_t device_type, const uint8_t device_i
     }
 
     return -1;
+}
+
+// true if value names the option the enum entity has now
+bool EMSESP::cmd_enum_is(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id, const char * value) {
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
+    for (const auto & emsdevice : emsdevices) {
+        if (emsdevice && (emsdevice->device_type() == device_type) && (!device_id || emsdevice->device_id() == device_id)) {
+            return emsdevice->enum_is(cmd, id, value);
+        }
+    }
+
+    return false;
 }
 
 // false if a number is outside the entity's min and max, which include the custom limits from Customizations
@@ -761,10 +773,10 @@ void EMSESP::reset_mqtt_ha() {
 // generate_values_json is called to build the device value (dv) object array
 void EMSESP::publish_device_values(uint8_t device_type) {
     std::lock_guard<DevicesMutex> lock(devices_mutex_);
-    JsonDocument doc(PSRAM_DOC);
-    JsonObject   json         = doc.to<JsonObject>();
-    bool         need_publish = false;
-    bool         nested       = (Mqtt::is_nested());
+    JsonDocument                  doc(PSRAM_DOC);
+    JsonObject                    json         = doc.to<JsonObject>();
+    bool                          need_publish = false;
+    bool                          nested       = (Mqtt::is_nested());
 
     // group by device type
     for (int8_t tag = DeviceValueTAG::TAG_DEVICE_DATA; tag <= DeviceValueTAG::TAG_SRC16; tag++) {
@@ -816,9 +828,6 @@ void EMSESP::publish_other_values() {
     publish_device_values(EMSdevice::DeviceType::ALERT);
     publish_device_values(EMSdevice::DeviceType::POOL);
     publish_device_values(EMSdevice::DeviceType::CONNECT);
-    // other EMS devices without values yet
-    // publish_device_values(EMSdevice::DeviceType::GATEWAY);
-    // publish_device_values(EMSdevice::DeviceType::GENERIC);
 
     webSchedulerService.publish();
     webCommandService.publish();
@@ -1344,10 +1353,8 @@ bool EMSESP::process_telegram(const std::shared_ptr<const Telegram> & telegram) 
         LOG_TRACE("%s", pretty_telegram(telegram).c_str());
     }
 
-    // only process broadcast telegrams or ones sent to us on request
-    // if ((telegram->dest != 0x00) && (telegram->dest != EMSbus::ems_bus_id())) {
+    // a read request from another device has no values
     if (telegram->operation == Telegram::Operation::RX_READ) {
-        // LOG_DEBUG("read telegram received, not processing");
         return false;
     }
 
@@ -1584,7 +1591,7 @@ bool EMSESP::add_device(const uint8_t device_id, const uint8_t product_id, const
         emsdevices.push_back(
             EMSFactory::add(DeviceType::GENERIC, device_id, product_id, version, "unknown", DeviceFlags::EMS_DEVICE_FLAG_NONE, EMSdevice::Brand::NO_BRAND));
         emsdevices.back()->unique_id(free_unique_id()); // the web UI addresses devices by this id
-        return false;                                  // not found
+        return false;                                   // not found
     }
 
     auto default_name = device_p->default_name;
@@ -1940,7 +1947,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
                 LOG_ERROR("Last Tx write rejected by host");
                 txservice_.send_poll(); // close the bus
                 txservice_.reset_retry_count();
-                wait_validate(0); // no follow-up read will validate the rejected write
+                wait_validate(0);     // no follow-up read will validate the rejected write
                 tx_successful = true; // no retries
             } else {
                 LOG_TRACE("Last Tx write host reply: 0x%02X", first_value);
@@ -2005,8 +2012,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 
         if (wait_km_) {
             // the master polls all active devices between two polls to us, so if the KM200 wasn't polled by now there is none
-            if (poll_id != EMSdevice::EMS_DEVICE_ID_MODEM && wait_polls < EMS_WAIT_KM_POLLS
-                && (uuid::get_uptime_sec() - connect_time) < EMS_WAIT_KM_TIMEOUT) {
+            if (poll_id != EMSdevice::EMS_DEVICE_ID_MODEM && wait_polls < EMS_WAIT_KM_POLLS && (uuid::get_uptime_sec() - connect_time) < EMS_WAIT_KM_TIMEOUT) {
                 // a remote restored after a restart answers its own polls, else the thermostat raises an error (#3539)
                 // our own polls get an empty reply, unanswered polls make the master poll us only every few seconds
                 if (rxservice_.bus_connected()) {
