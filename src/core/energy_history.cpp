@@ -1009,7 +1009,7 @@ bool EnergyHistory::maybe_rollup_month(uint32_t completed_ymd, const Sample & en
     Sample         last{};
     const uint32_t next_ym = close_ym % 100u == 12 ? close_ym + 89 : close_ym + 1; // the early close is dated in the month after
     const bool     replace = header_.reopened_ym == close_ym && header_.month_count > 0 && read_month(newest, last)
-                         && (ymd_of(last.ymd) / 100u == close_ym || ymd_of(last.ymd) / 100u == next_ym);
+                             && (ymd_of(last.ymd) / 100u == close_ym || ymd_of(last.ymd) / 100u == next_ym);
     header_.reopened_ym    = 0;
     if (replace) {
         slot = newest;

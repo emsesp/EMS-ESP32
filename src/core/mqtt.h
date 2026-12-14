@@ -35,7 +35,6 @@ using uuid::console::Shell;
 
 namespace emsesp {
 
-
 class Mqtt {
   public:
     enum discoveryType : uint8_t { HOMEASSISTANT = 0, DOMOTICZ, DOMOTICZ_LATEST };
@@ -310,8 +309,8 @@ class Mqtt {
     static uint16_t connectcount_;
 
     static std::atomic<bool> reset_pending_;
-    static std::string lastresponse_;
-    static std::mutex  response_mutex_;
+    static std::string       lastresponse_;
+    static std::mutex        response_mutex_;
 
     // settings, copied over
     static std::string mqtt_base_;
@@ -342,11 +341,11 @@ class Mqtt {
         uint32_t hash;
         uint32_t time;
     };
-    static OwnPublish         own_publishes_[OWN_PUBLISHES];
-    static uint16_t           own_publish_pos_;
-    static std::mutex         own_publishes_mutex_; // published from the main and web tasks, checked on the MQTT task
-    static bool        send_response_;
-    static uint8_t     mqtt_commands_;
+    static OwnPublish own_publishes_[OWN_PUBLISHES];
+    static uint16_t   own_publish_pos_;
+    static std::mutex own_publishes_mutex_; // published from the main and web tasks, checked on the MQTT task
+    static bool       send_response_;
+    static uint8_t    mqtt_commands_;
 };
 
 } // namespace emsesp

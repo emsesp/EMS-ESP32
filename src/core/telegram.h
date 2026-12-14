@@ -373,9 +373,9 @@ class RxService : public EMSbus {
     uint32_t quality_last_errors_ = 0;     // telegram_error_count_ at the last quality check
     bool     quality_poor_        = false; // true if the last quality check was above the threshold
 
-    uint8_t                         rx_telegram_id_       = 0; // queue counter
-    uint32_t                        telegram_count_       = 0; // # Rx received
-    uint32_t                        telegram_error_count_ = 0; // # Rx CRC errors
+    uint8_t  rx_telegram_id_       = 0; // queue counter
+    uint32_t telegram_count_       = 0; // # Rx received
+    uint32_t telegram_error_count_ = 0; // # Rx CRC errors
 
     std::deque<QueuedRxTelegram, AllocatorPSRAM<QueuedRxTelegram>> rx_telegrams_; // the Rx Queue
     mutable std::mutex                                             mutex_;        // guards rx_telegrams_ / rx_telegram_id_

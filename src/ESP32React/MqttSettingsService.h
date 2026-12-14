@@ -154,8 +154,8 @@ class MqttSettingsService : public StatefulService<MqttSettings> {
 
     // variable to help manage connection
     volatile bool          _reconfigureMqtt;
-    volatile bool          _restartClient; // settings changed, startClient() and Mqtt::start() run in loop()
-    bool                   _stopping  = false; // the old client is being stopped before it is replaced
+    volatile bool          _restartClient;      // settings changed, startClient() and Mqtt::start() run in loop()
+    bool                   _stopping   = false; // the old client is being stopped before it is replaced
     uint32_t               _stoppingAt = 0;
     volatile unsigned long _disconnectedAt;
 
@@ -185,7 +185,7 @@ class MqttSettingsService : public StatefulService<MqttSettings> {
     size_t                  _tooBigMessages = 0;
     std::mutex              _eventsMutex;
     std::deque<Event>       _events;
-    size_t                  _queuedMessages = 0;
+    size_t                  _queuedMessages  = 0;
     size_t                  _droppedMessages = 0;
     void                    processEvents();
 

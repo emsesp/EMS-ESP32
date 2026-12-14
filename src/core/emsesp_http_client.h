@@ -29,12 +29,8 @@ class HttpClient {
   public:
     // ca_cert: PEM root certificates the HTTPS server must chain up to. Without them the certificate isn't checked,
     // as user-entered URLs (webhooks, values) can point at any server, also with a self-signed certificate
-    static int request(std::string        url,
-                       const std::string & method,
-                       const std::string & value,
-                       JsonObjectConst     headers,
-                       std::string &       result,
-                       const char *        ca_cert = nullptr);
+    static int
+    request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result, const char * ca_cert = nullptr);
 
     // ESP_SSLClient (BearSSL) settings, shared by every TLS client in the project.
     // The RX buffer must hold one full TLS record: servers such as GitHub's CDN send up-to-16 KB

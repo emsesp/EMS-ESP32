@@ -121,7 +121,7 @@ class StatefulService {
     }
 
   private:
-    SemaphoreHandle_t                     _accessMutex;
+    SemaphoreHandle_t                _accessMutex;
     std::vector<StateUpdateCallback> _updateHandlers;
 };
 

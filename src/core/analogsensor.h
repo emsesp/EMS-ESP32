@@ -199,7 +199,7 @@ class AnalogSensor {
     }
 
   private:
-    static void release_output(const Sensor & sensor);
+    static void               release_output(const Sensor & sensor);
     static constexpr double   Beta                    = 4260;
     static constexpr double   T0                      = 273.15;
     static constexpr double   T25                     = 298.15;
@@ -213,10 +213,10 @@ class AnalogSensor {
     static uuid::log::Logger logger_;
 
     std::atomic<bool> reload_pending_{false}; // set from the web task, actioned in loop()
-    void                     remove_ha_topic(const int8_t type, const uint8_t id) const;
-    bool                     command_setvalue(const char * value, const int8_t gpio);
-    void                     measure();
-    void                     get_value_json(JsonObject output, const Sensor & sensor);
+    void              remove_ha_topic(const int8_t type, const uint8_t id) const;
+    bool              command_setvalue(const char * value, const int8_t gpio);
+    void              measure();
+    void              get_value_json(JsonObject output, const Sensor & sensor);
 
     std::vector<Sensor, AllocatorPSRAM<Sensor>> sensors_; // our list of sensors
     static std::vector<uint8_t>                 exclude_types_;

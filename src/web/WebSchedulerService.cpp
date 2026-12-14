@@ -213,7 +213,7 @@ bool WebSchedulerService::get_value_info(JsonObject output, const char * cmd) {
 
 // generate Prometheus metrics format from scheduler values
 std::string WebSchedulerService::get_metrics_prometheus() {
-    Lock lock(*this);
+    Lock        lock(*this);
     std::string result;
     result.reserve(scheduleItems_->size() * 140);
     for (const ScheduleItem & scheduleItem : *scheduleItems_) {

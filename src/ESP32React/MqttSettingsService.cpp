@@ -266,7 +266,8 @@ void MqttSettingsService::onMqttMessage(const espMqttClientTypes::MessagePropert
         return;
     }
     _queuedMessages++;
-    _events.push_back({EventKind::MESSAGE, espMqttClientTypes::DisconnectReason::USER_OK, false, topic, whole.empty() ? std::string(data, len) : std::move(whole)});
+    _events.push_back(
+        {EventKind::MESSAGE, espMqttClientTypes::DisconnectReason::USER_OK, false, topic, whole.empty() ? std::string(data, len) : std::move(whole)});
 }
 
 espMqttClientTypes::DisconnectReason MqttSettingsService::getDisconnectReason() {
@@ -441,11 +442,11 @@ StateUpdateResult MqttSettings::update(JsonObject root, MqttSettings & settings)
     if (newSettings.enableTLS && newSettings.host.length() > emsesp::HttpClient::MAX_HOSTNAME_LENGTH) {
         return StateUpdateResult::ERROR; // ESP_SSLClient strcpy()s the host into a char[64]
     }
-    newSettings.port      = static_cast<uint16_t>(root["port"] | FACTORY_MQTT_PORT);
-    newSettings.base      = root["base"] | FACTORY_MQTT_BASE;
-    newSettings.username  = root["username"] | FACTORY_MQTT_USERNAME;
-    newSettings.password  = root["password"] | FACTORY_MQTT_PASSWORD;
-    newSettings.clientId  = root["client_id"] | "";
+    newSettings.port     = static_cast<uint16_t>(root["port"] | FACTORY_MQTT_PORT);
+    newSettings.base     = root["base"] | FACTORY_MQTT_BASE;
+    newSettings.username = root["username"] | FACTORY_MQTT_USERNAME;
+    newSettings.password = root["password"] | FACTORY_MQTT_PASSWORD;
+    newSettings.clientId = root["client_id"] | "";
     if (newSettings.clientId.isEmpty()) {
         newSettings.clientId = generateClientId();
     }
@@ -466,9 +467,9 @@ StateUpdateResult MqttSettings::update(JsonObject root, MqttSettings & settings)
         newSettings.publish_time_heartbeat = 10; // as the Web UI, 0 would publish on every loop
     }
 
-    newSettings.ha_enabled         = root["ha_enabled"] | EMSESP_DEFAULT_HA_ENABLED;
-    newSettings.nested_format      = static_cast<uint8_t>(root["nested_format"] | EMSESP_DEFAULT_NESTED_FORMAT);
-    newSettings.discovery_prefix   = root["discovery_prefix"] | EMSESP_DEFAULT_DISCOVERY_PREFIX;
+    newSettings.ha_enabled       = root["ha_enabled"] | EMSESP_DEFAULT_HA_ENABLED;
+    newSettings.nested_format    = static_cast<uint8_t>(root["nested_format"] | EMSESP_DEFAULT_NESTED_FORMAT);
+    newSettings.discovery_prefix = root["discovery_prefix"] | EMSESP_DEFAULT_DISCOVERY_PREFIX;
     if (newSettings.discovery_prefix.isEmpty()) {
         newSettings.discovery_prefix = EMSESP_DEFAULT_DISCOVERY_PREFIX; // an empty prefix matches every topic
     }

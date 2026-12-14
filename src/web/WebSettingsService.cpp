@@ -511,8 +511,8 @@ void WebSettingsService::board_profile(AsyncWebServerRequest * request) {
             return;
         }
 
-        auto *     response = new PsramAsyncJsonResponse(false);
-        JsonObject root     = response->getRoot();
+        auto *     response    = new PsramAsyncJsonResponse(false);
+        JsonObject root        = response->getRoot();
         root["board_profile"]  = board_profile;
         root["led_gpio"]       = data[0];
         root["dallas_gpio"]    = data[1];

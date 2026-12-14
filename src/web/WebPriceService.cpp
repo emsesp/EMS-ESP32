@@ -1026,8 +1026,8 @@ void WebPriceService::loop() {
         seen_enabled_ = settings_->enabled;
         strlcpy(seen_region_, settings_->region, sizeof(seen_region_));
         if (status() == PriceStatus::Ok) {
-            last_eval_hour_ = -1; // evaluate the scenarios now
-            if ((int32_t)(now - next_auto_fetch_ms_) >= 0) { // survives the uptime wrap
+            last_eval_hour_ = -1;                                 // evaluate the scenarios now
+            if ((int32_t)(now - next_auto_fetch_ms_) >= 0) {      // survives the uptime wrap
                 next_auto_fetch_ms_ = now + PRICE_FETCH_INTERVAL; // became due while turned off
             }
         } else {

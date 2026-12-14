@@ -751,9 +751,7 @@ bool Helpers::value2enum(const char * value, uint8_t & value_ui, const char * co
     for (value_ui = 0; strs[value_ui]; value_ui++) {
         std::string str1 = toLower(std::string(Helpers::translated_word(strs[value_ui])));
         std::string str2 = toLower((strs[value_ui][0])); // also check for default language
-        if ((str1 != "")
-            && ((str2 == "off" && str == "false") || (str2 == "on" && str == "true") || (str == str1) || (str == str2)
-                || index == value_ui)) {
+        if ((str1 != "") && ((str2 == "off" && str == "false") || (str2 == "on" && str == "true") || (str == str1) || (str == str2) || index == value_ui)) {
             return true;
         }
     }
@@ -967,10 +965,10 @@ const char * Helpers::translated_word(const char * const * strings, const bool f
 
 // "hh:mm" (00:00 to 23:59) or plain minutes, returns TIME_INVALID if malformed
 uint16_t Helpers::string2minutes(const std::string & str) {
-    uint32_t hours   = 0;
-    uint32_t tmp     = 0;
-    bool     colon   = false;
-    bool     digits  = false;
+    uint32_t hours  = 0;
+    uint32_t tmp    = 0;
+    bool     colon  = false;
+    bool     digits = false;
 
     for (const char c : str) {
         if (c >= '0' && c <= '9') {

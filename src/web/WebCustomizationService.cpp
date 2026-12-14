@@ -191,7 +191,7 @@ void WebCustomizationService::reset_customization(AsyncWebServerRequest * reques
 // send back list of device entities
 void WebCustomizationService::device_entities(AsyncWebServerRequest * request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    uint8_t id;
+    uint8_t                       id;
 
     // for testing we hardcode the id to 1 - the boiler
 #if defined(EMSESP_STANDALONE) && defined(EMSESP_TEST)
@@ -298,7 +298,7 @@ void WebCustomizationService::writeDeviceName(AsyncWebServerRequest * request, J
 // and updates the entity list real-time
 void WebCustomizationService::customization_entities(AsyncWebServerRequest * request, JsonVariant json) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    bool need_reboot = false;
+    bool                          need_reboot = false;
     if (json.is<JsonObject>()) {
         // find the device using the unique_id
         for (const auto & emsdevice : EMSESP::emsdevices) {

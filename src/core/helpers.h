@@ -41,21 +41,21 @@ class Helpers {
     static char * render_string(char * result, const char * s, const uint8_t len);
     static char * utf8tolatin1(char * result, const char * s, const uint8_t len);
 
-    static char *      hextoa(char * result, const uint8_t value);
-    static char *      hextoa(char * result, const uint16_t value);
-    static std::string hextoa(const uint8_t value, bool prefix = true);  // default prefix with 0x
-    static std::string hextoa(const uint16_t value, bool prefix = true); // default prefix with 0x
-    static std::string data_to_hex(const uint8_t * data, const uint8_t length);
-    static char *      smallitoa(char * result, const uint8_t value);
-    static char *      smallitoa(char * result, const uint16_t value);
-    static char *      itoa(int32_t value, char * result, const uint8_t base = 10);
-    static std::string itoa(int16_t value);
-    static uint32_t    hextoint(const char * hex);
-    static int         atoint(const char * value);
-    static uint32_t    abs(const int32_t i);
+    static char *             hextoa(char * result, const uint8_t value);
+    static char *             hextoa(char * result, const uint16_t value);
+    static std::string        hextoa(const uint8_t value, bool prefix = true);  // default prefix with 0x
+    static std::string        hextoa(const uint16_t value, bool prefix = true); // default prefix with 0x
+    static std::string        data_to_hex(const uint8_t * data, const uint8_t length);
+    static char *             smallitoa(char * result, const uint8_t value);
+    static char *             smallitoa(char * result, const uint16_t value);
+    static char *             itoa(int32_t value, char * result, const uint8_t base = 10);
+    static std::string        itoa(int16_t value);
+    static uint32_t           hextoint(const char * hex);
+    static int                atoint(const char * value);
+    static uint32_t           abs(const int32_t i);
     static constexpr uint16_t TIME_INVALID = 0xFFFF;
     static uint16_t           string2minutes(const std::string & str);
-    static float       numericoperator2scalefactor(int8_t numeric_operator);
+    static float              numericoperator2scalefactor(int8_t numeric_operator);
 
     static double transformNumFloat(double value, const int8_t numeric_operator = 0, const uint8_t fahrenheit = 0);
 

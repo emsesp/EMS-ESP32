@@ -2340,8 +2340,8 @@ void Thermostat::process_RCTime(const std::shared_ptr<const Telegram> & telegram
     strftime(newdatetime, sizeof(dateTime_), "%d.%m.%Y %H:%M", tm_);
     has_update(dateTime_, newdatetime, sizeof(dateTime_));
 
-    bool ivtclock = (telegram->message_data[0] & 0x80) == 0x80; // dont sync ivt-clock, #439
-    time_t ttime = Helpers::thermostat_mktime(*tm_); // make thermostat time, it decides summer time
+    bool   ivtclock = (telegram->message_data[0] & 0x80) == 0x80; // dont sync ivt-clock, #439
+    time_t ttime    = Helpers::thermostat_mktime(*tm_);           // make thermostat time, it decides summer time
     // correct thermostat clock if we have valid ntp time, and could write the command
     if (sync && !ivtclock && tset_ && EMSESP::system_.ntp_connected() && !EMSESP::system_.readonly_mode() && has_command(&dateTime_)) {
         int difference = difftime(now, ttime);

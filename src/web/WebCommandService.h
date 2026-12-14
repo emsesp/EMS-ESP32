@@ -93,8 +93,8 @@ class WebCommandService : public StatefulService<WebCommands> {
     bool queueCommand(const char * name, const char * value = nullptr);
     bool queueProfile(const char * name);
     bool queueWebhook(const char * url, const char * body, JsonObjectConst headers); // returns false if no worker (caller should run inline)
-    bool queuePriceFetch(const char * region);                                         // returns false if no worker or the queue is full
-    bool queueMail(const char * body);                                                 // returns false if no worker (caller should run inline)
+    bool queuePriceFetch(const char * region);                                       // returns false if no worker or the queue is full
+    bool queueMail(const char * body);                                               // returns false if no worker (caller should run inline)
     bool dispatchCommand(const char * name, const char * value = nullptr);
 
     static bool hasWorker() {
@@ -121,7 +121,7 @@ class WebCommandService : public StatefulService<WebCommands> {
 
   private:
     const CommandItem * find(const char * name); // caller must hold the lock
-    bool copy_(const char * name, std::string * item_name, std::string * item_cmd, std::string * item_value, bool * guest = nullptr);
+    bool                copy_(const char * name, std::string * item_name, std::string * item_cmd, std::string * item_value, bool * guest = nullptr);
 
 #ifndef EMSESP_STANDALONE
     static void          command_task(void * pvParameters);

@@ -70,7 +70,7 @@ class TzRule {
 
   private:
     struct Rule {
-        int month, week, day;
+        int     month, week, day;
         int32_t time = 7200; // seconds after midnight local time, may be negative or past 24h
     };
 
@@ -176,8 +176,8 @@ class TzRule {
         struct tm    tm;
         gmtime_r(&std_local, &tm);
         const int     year  = tm.tm_year + 1900;
-        const int64_t start = rule_day(year, start_) * 86400 + start_.time + std_off_; // start is given in standard time
-        const int64_t end   = rule_day(year, end_) * 86400 + end_.time + dst_off_;     // end in summer time
+        const int64_t start = rule_day(year, start_) * 86400 + start_.time + std_off_;   // start is given in standard time
+        const int64_t end   = rule_day(year, end_) * 86400 + end_.time + dst_off_;       // end in summer time
         return start < end ? (utc >= start && utc < end) : !(utc >= end && utc < start); // southern zones span new year
     }
 };

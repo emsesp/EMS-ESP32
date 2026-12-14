@@ -66,9 +66,9 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
 // /rest/energyHistory?period=day|month|year&n=14
 void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    const AsyncWebParameter * p      = request->getParam("period");
-    const char *              period = (p && p->value().length()) ? p->value().c_str() : "day";
-    uint16_t                  n      = 0;
+    const AsyncWebParameter *     p      = request->getParam("period");
+    const char *                  period = (p && p->value().length()) ? p->value().c_str() : "day";
+    uint16_t                      n      = 0;
     if (const AsyncWebParameter * np = request->getParam("n")) {
         if (np->value().length()) {
             const int v = np->value().toInt();
@@ -88,7 +88,7 @@ void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
 // /rest/switchProgram?hc=1 - read-only week from thermostat switchraw_ (does not pin switchday_)
 void WebStatusService::switchProgram(AsyncWebServerRequest * request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    int8_t hc_id = -1;
+    int8_t                        hc_id = -1;
     if (const AsyncWebParameter * p = request->getParam("hc")) {
         if (p->value().length()) {
             const int n = p->value().toInt();
@@ -732,8 +732,8 @@ std::string WebStatusService::current_latest_version() const {
 // output all the devices and their values, including custom entities, scheduler and sensors
 void WebStatusService::allvalues(JsonObject output) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    JsonObject device_output;
-    auto       value = F_(values);
+    JsonObject                    device_output;
+    auto                          value = F_(values);
 
     // EMS-Device Entities
     for (const auto & emsdevice : EMSESP::emsdevices) {

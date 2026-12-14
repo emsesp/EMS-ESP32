@@ -60,8 +60,8 @@ WebDataService::WebDataService(AsyncWebServer * server, SecurityManager * securi
 // /coreData endpoint
 void WebDataService::core_data(AsyncWebServerRequest * request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    auto *     response = new PsramAsyncJsonResponse(false);
-    JsonObject root     = response->getRoot();
+    auto *                        response = new PsramAsyncJsonResponse(false);
+    JsonObject                    root     = response->getRoot();
 
     // list is already sorted by device type
     JsonArray devices = root["devices"].to<JsonArray>();
@@ -104,8 +104,8 @@ void WebDataService::core_data(AsyncWebServerRequest * request) {
 // /sensorData endpoint
 void WebDataService::sensor_data(AsyncWebServerRequest * request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // the sensor lists change in the main loop
-    auto *     response = new PsramAsyncJsonResponse(false);
-    JsonObject root     = response->getRoot();
+    auto *                        response = new PsramAsyncJsonResponse(false);
+    JsonObject                    root     = response->getRoot();
 
     // temperature sensors
     JsonArray sensors = root["ts"].to<JsonArray>();
@@ -336,7 +336,7 @@ void WebDataService::write_device_value(AsyncWebServerRequest * request, JsonVar
 // via the temperaturesensor service
 void WebDataService::write_temperature_sensor(AsyncWebServerRequest * request, JsonVariant json) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    bool                                  ok = false;
+    bool                          ok = false;
     if (json.is<JsonObject>()) {
         JsonObject sensor = json;
 
@@ -362,7 +362,7 @@ void WebDataService::write_temperature_sensor(AsyncWebServerRequest * request, J
 // update the analog record, or create a new one
 void WebDataService::write_analog_sensor(AsyncWebServerRequest * request, JsonVariant json) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    bool                                  ok = false;
+    bool                          ok = false;
     if (json.is<JsonObject>()) {
         JsonObject analog = json;
 
@@ -385,7 +385,7 @@ void WebDataService::write_analog_sensor(AsyncWebServerRequest * request, JsonVa
 // /dashboardData endpoint
 void WebDataService::dashboard_data(AsyncWebServerRequest * request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    auto * response = new AsyncMessagePackResponse();
+    auto *                        response = new AsyncMessagePackResponse();
 
 #if defined(EMSESP_STANDALONE)
     JsonDocument doc;
