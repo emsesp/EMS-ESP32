@@ -915,6 +915,18 @@ bool EMSdevice::value_in_range(const std::string & cmd, const int8_t id, const c
     return true;
 }
 
+// true if value names the option an enum entity has now, by its name in any language or by its number
+bool EMSdevice::enum_is(const std::string & cmd, const int8_t id, const char * value) const {
+    for (const auto & dv : devicevalues_) {
+        if (dv.has_cmd && std::string(dv.short_name) == cmd && (dv.tag < DeviceValueTAG::TAG_HC1 || dv.tag == id || id == -1)) {
+            uint8_t index;
+            return dv.type == DeviceValueType::ENUM && dv.options && Helpers::value2enum(value, index, dv.options) && index == *(uint8_t *)(dv.value_p);
+        }
+    }
+
+    return false;
+}
+
 // the DeviceValueType of a writable entity, -1 if not found
 int16_t EMSdevice::value_type(const std::string & cmd, const int8_t id) const {
     for (const auto & dv : devicevalues_) {
@@ -1165,8 +1177,6 @@ bool EMSdevice::export_values(uint8_t device_type, JsonObject output, const int8
 // v=value, u=uom, n=name, c=cmd, h=help string, s=step, m=min, x=max
 // see types.ts::DeviceValue for the structure
 void EMSdevice::generate_values_web(JsonObject output, const bool is_dashboard) {
-    // output["label"] = name_;
-
     JsonArray nodes = output["nodes"].to<JsonArray>();
     uint8_t   count = 0;
 
@@ -2393,18 +2403,10 @@ bool EMSdevice::generate_values(JsonObject output, const int8_t tag_filter, cons
             char name[80];
 
             if (output_target == OUTPUT_TARGET::API_VERBOSE || output_target == OUTPUT_TARGET::CONSOLE) {
-                // char short_name[20];
-                // if (output_target == OUTPUT_TARGET::CONSOLE) {
-                //     snprintf(short_name, sizeof(short_name), "(%s)", dv.short_name);
-                // } else {
-                //     strcpy(short_name, "");
-                // }
-
                 // add tag
                 if (have_tag) {
                     snprintf(name, sizeof(name), "%s %s (%s)", tag_to_string(dv.tag), fullname.c_str(), dv.short_name); // prefix tag
                     // TAG https://github.com/emsesp/EMS-ESP32/issues/1338
-                    // snprintf(name, sizeof(name), "%s %s (%s)", fullname.c_str(), tag_to_string(dv.tag), dv.short_name); // suffix tag
                 } else {
                     snprintf(name, sizeof(name), "%s (%s)", fullname.c_str(), dv.short_name);
                 }
@@ -2858,8 +2860,6 @@ int EMSdevice::get_modbus_value(uint8_t tag, const std::string & shortname, std:
 }
 
 int EMSdevice::modbus_value_to_json(uint8_t tag, const std::string & shortname, const std::vector<uint8_t> & modbus_data, JsonObject jsonValue) {
-    // LOG_DEBUG("modbus_value_to_json(%d,%s,[%d bytes])\n", tag, shortname.c_str(), modbus_data.size());
-
     // find device value by shortname
     const auto & it = std::find_if(devicevalues_.begin(), devicevalues_.end(), [&](const DeviceValue & x) { return x.tag == tag && x.short_name == shortname; });
     if (it == devicevalues_.end()) { // this device has no such value
