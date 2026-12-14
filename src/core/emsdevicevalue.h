@@ -24,6 +24,7 @@
 #include <ArduinoJson.h>
 
 #include <memory>
+#include <string_view>
 
 #include "helpers.h"          // for conversions
 #include "default_settings.h" // for enum types
@@ -226,7 +227,7 @@ class DeviceValue {
     bool               get_custom_max(uint32_t & val) const;
     std::string        get_custom_fullname() const;
     std::string        get_fullname() const;
-    static std::string get_name(const std::string & entity);
+    static std::string get_name(std::string_view entity);
 
     // raw stored custom name (including any >min<max suffix), empty if none. Stored on heap only when set.
     const std::string & custom_fullname() const;

@@ -738,7 +738,7 @@ void EMSdevice::add_device_value(int8_t                 tag,              // to 
                         ignore       = (mask & 0x80) == 0x80; // do not register
                         // see if there is a custom name in the entity string
                         if (has_custom_name) {
-                            custom_fullname = entity_id.substr(custom_name_pos + 1);
+                            custom_fullname = entity_id.substr(custom_name_pos + 1).c_str();
                         }
 
                         break;
@@ -1596,7 +1596,7 @@ void EMSdevice::setCustomizationEntity(const std::string & entity_id) {
 }
 
 // populate a string vector with entities that have masks set or have a custom entity name
-void EMSdevice::getCustomizationEntities(std::vector<std::string> & entity_ids) {
+void EMSdevice::getCustomizationEntities(EntityIds & entity_ids) {
     for (const auto & dv : devicevalues_) {
         char name[100];
         name[0] = '\0';
@@ -1620,9 +1620,9 @@ void EMSdevice::getCustomizationEntities(std::vector<std::string> & entity_ids) 
 
         if (!is_set && (mask || dv.has_custom_fullname())) {
             if (!dv.has_custom_fullname()) {
-                entity_ids.push_back(Helpers::hextoa(mask, false) + entity_name);
+                entity_ids.push_back((Helpers::hextoa(mask, false) + entity_name).c_str());
             } else {
-                entity_ids.push_back(Helpers::hextoa(mask, false) + entity_name + "|" + dv.custom_fullname());
+                entity_ids.push_back((Helpers::hextoa(mask, false) + entity_name + "|" + dv.custom_fullname()).c_str());
             }
         }
     }
