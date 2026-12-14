@@ -64,14 +64,13 @@ void Shower::loop() {
         return;
     }
 
-    // if haven't done already send the MQTT topic shower_active with the current state
-    // which creates the HA Discovery topic
-    static bool mqtt_sent_ = false;
-    if (!mqtt_sent_) {
-        if (Mqtt::connected()) {
-            create_ha_discovery();
-            set_shower_state(shower_state_, true); // force publish initial state
-            mqtt_sent_ = true;
+    // (re)create the HA Discovery topics, and publish shower_active once per MQTT connection
+    if (Mqtt::connected()) {
+        create_ha_discovery();
+        static uint16_t sent_for = 0;
+        if (sent_for != Mqtt::connect_count()) {
+            set_shower_state(shower_state_, true);
+            sent_for = Mqtt::connect_count();
         }
     }
 
@@ -121,18 +120,6 @@ void Shower::loop() {
 
                         // duration in seconds
                         doc["duration"] = duration_; // seconds
-                        // time_t now      = time(nullptr);
-                        // // if NTP enabled, publish timestamp
-                        // if (now > 1576800000) { // year 2020
-                        //     // doc["timestamp_s"] = now; // if needed, in seconds
-                        //     tm * tm_ = localtime(&now);
-                        //     char dt[25];
-                        //     strftime(dt, sizeof(dt), "%FT%T%z", tm_);
-                        //     doc["timestamp"] = dt;
-                        //     LOG_INFO("Shower finished %s (duration %lus)", dt, duration_);
-                        // } else {
-                        //     LOG_INFO("Shower finished (duration %lus)", duration_);
-                        // }
                         LOG_INFO("Shower finished (duration %lus)", duration_);
                         Mqtt::queue_publish("shower_data", doc.as<JsonObject>());
                     }
@@ -255,7 +242,6 @@ void Shower::create_ha_discovery() {
         doc["unit_of_meas"] = "s";
         doc["stat_cla"]     = "measurement";
         doc["dev_cla"]      = "duration";
-        // doc["ent_cat"]      = "diagnostic";
 
         Mqtt::add_ha_dev_section(doc.as<JsonObject>(), "Shower Sensors");
         Mqtt::add_ha_avty_section(doc.as<JsonObject>());
