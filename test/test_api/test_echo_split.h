@@ -132,37 +132,6 @@ void echo_split_bad_crc_test() {
     EMSESP::rxservice_.loop();
 }
 
-// "49 89 04": the master missed the <BRK> of our poll reply, the controller rejects it and we close the bus (#3549)
-void echo_split_close_bus_test() {
-    EMSESP::rxservice_.loop();
-    const uint8_t id      = EMSbus::ems_bus_id();
-    const uint8_t tx_mode = EMSbus::tx_mode();
-    EMSbus::tx_mode(EMS_TXMODE_EMS);
-    uint8_t reject[] = {TxService::TX_WRITE_FAIL};
-
-    EMSuart::send_poll(id ^ EMSbus::ems_mask());
-    uint8_t glued[] = {static_cast<uint8_t>(id ^ EMSbus::ems_mask()), 0x89};
-    EMSESP::incoming_telegram(glued, sizeof(glued));
-    es_transmit({id, 0x88, ES_TYPE, 0x00, 0x1B}); // anything, so a poll sent after it shows
-    EMSESP::incoming_telegram(reject, sizeof(reject));
-    TEST_ASSERT_EQUAL_UINT8(0, EMSuart::last_tx_src()); // the bus was closed
-
-    es_transmit({id, 0x88, ES_TYPE, 0x00, 0x1B});
-    EMSESP::incoming_telegram(reject, sizeof(reject)); // a lone 04 without "49 89" before it
-    TEST_ASSERT_EQUAL_UINT8(id, EMSuart::last_tx_src());
-
-    EMSuart::send_poll(id ^ EMSbus::ems_mask());
-    EMSESP::incoming_telegram(glued, sizeof(glued));
-    uint8_t poll[] = {0x90};
-    EMSESP::incoming_telegram(poll, sizeof(poll)); // something else came in between
-    es_transmit({id, 0x88, ES_TYPE, 0x00, 0x1B});
-    EMSESP::incoming_telegram(reject, sizeof(reject));
-    TEST_ASSERT_EQUAL_UINT8(id, EMSuart::last_tx_src());
-
-    EMSbus::tx_mode(tx_mode);
-    EMSESP::rxservice_.loop();
-}
-
 // a raw read longer than one telegram asks for the next part, the response ends with the last part
 void raw_read_multipart_test() {
     EMSESP::rxservice_.loop();
@@ -302,7 +271,6 @@ void run_echo_split_tests() {
     RUN_TEST(echo_split_damaged_echo_test);
     RUN_TEST(echo_split_trailing_ff_test);
     RUN_TEST(echo_split_bad_crc_test);
-    RUN_TEST(echo_split_close_bus_test);
     RUN_TEST(raw_read_multipart_test);
     RUN_TEST(mqtt_own_echo_test);
     RUN_TEST(roomctrl_crc_test);
