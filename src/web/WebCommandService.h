@@ -125,6 +125,7 @@ class WebCommandService : public StatefulService<WebCommands> {
 
 #ifndef EMSESP_STANDALONE
     static void          command_task(void * pvParameters);
+    static bool          send(CommandJob * job);
     static QueueHandle_t commandQueue_;
 #endif
 

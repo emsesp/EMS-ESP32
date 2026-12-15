@@ -46,16 +46,9 @@ void WebCommandService::begin() {
 #ifndef EMSESP_STANDALONE
     // when PSRAM is available, run command execution (potentially blocking, e.g. HTTP) in its own task
     // so it never stalls the main loop. Without PSRAM we execute inline (see queueCommand()).
+    // The task and its stack in internal RAM are only created when the first job is sent, see send()
     if (EMSESP::system_.PSram()) {
         commandQueue_ = xQueueCreate(EMSESP_COMMAND_QUEUE_SIZE, sizeof(CommandJob *));
-        if (commandQueue_ != nullptr) {
-#if defined(CONFIG_FREERTOS_UNICORE) || (EMSESP_COMMAND_RUNNING_CORE < 0)
-            xTaskCreate((TaskFunction_t)command_task, "command_task", EMSESP_COMMAND_STACKSIZE, NULL, EMSESP_COMMAND_PRIORITY, NULL);
-#else
-            xTaskCreatePinnedToCore(
-                (TaskFunction_t)command_task, "command_task", EMSESP_COMMAND_STACKSIZE, NULL, EMSESP_COMMAND_PRIORITY, NULL, EMSESP_COMMAND_RUNNING_CORE);
-#endif
-        }
     }
 #endif
 
@@ -78,7 +71,7 @@ bool WebCommandService::queueCommand(const char * name, const char * value) {
         job->access             = static_cast<uint8_t>(Command::caller_access());
         job->access_reason      = Command::caller_access_reason();
         job->password_confirmed = Command::caller_password_confirmed();
-        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+        if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping '%s'", job->name.c_str());
             delete job;
             return false;
@@ -102,7 +95,7 @@ bool WebCommandService::queueProfile(const char * name) {
         job->access             = static_cast<uint8_t>(Command::caller_access());
         job->access_reason      = Command::caller_access_reason();
         job->password_confirmed = Command::caller_password_confirmed();
-        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+        if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping profile '%s'", job->name.c_str());
             delete job;
             return false;
@@ -126,7 +119,7 @@ bool WebCommandService::queueWebhook(const char * url, const char * body, JsonOb
         if (headers.size()) {
             serializeJson(headers, job->headers);
         }
-        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+        if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping webhook"); // sending it here would stall the main loop
             delete job;
         }
@@ -144,7 +137,7 @@ bool WebCommandService::queueMail(const char * body) {
 
         job->kind  = CommandJob::Kind::Mail;
         job->value = body ? body : "";
-        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+        if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping mail"); // sending it here would stall the main loop
             delete job;
         }
@@ -162,7 +155,7 @@ bool WebCommandService::queuePriceFetch(const char * region) {
 
         job->kind = CommandJob::Kind::PriceFetch;
         job->name = region ? region : "";
-        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+        if (!send(job)) {
             delete job;
             return false;
         }
@@ -238,6 +231,24 @@ bool WebCommandService::dispatchCommand(const char * name, const char * value) {
 }
 
 #ifndef EMSESP_STANDALONE
+// queues a job, starting the worker task with the first one. Called from the loop, async_tcp and mqtt tasks
+bool WebCommandService::send(CommandJob * job) {
+    static std::atomic<bool> started{false};
+    if (!started.exchange(true)) {
+#if defined(CONFIG_FREERTOS_UNICORE) || (EMSESP_COMMAND_RUNNING_CORE < 0)
+        BaseType_t ok = xTaskCreate((TaskFunction_t)command_task, "command_task", EMSESP_COMMAND_STACKSIZE, NULL, EMSESP_COMMAND_PRIORITY, NULL);
+#else
+        BaseType_t ok = xTaskCreatePinnedToCore(
+            (TaskFunction_t)command_task, "command_task", EMSESP_COMMAND_STACKSIZE, NULL, EMSESP_COMMAND_PRIORITY, NULL, EMSESP_COMMAND_RUNNING_CORE);
+#endif
+        if (ok != pdPASS) {
+            started = false; // no memory for the stack, try again with the next job
+            return false;
+        }
+    }
+    return xQueueSend(commandQueue_, &job, 0) == pdPASS;
+}
+
 // worker task: blocks on the queue and executes each command/profile in turn, off the main loop
 void WebCommandService::command_task(void * pvParameters) {
     CommandJob * job = nullptr;
