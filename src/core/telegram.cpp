@@ -408,7 +408,7 @@ void TxService::send() {
     {
         std::lock_guard<std::mutex> lock(mutex_);
         // if there's nothing in the queue to transmit or sending should be delayed, send back a poll and quit
-        if (!(tx_telegrams_.empty() || (delayed_send_ && uuid::get_uptime() < delayed_send_))) {
+        if (!(tx_telegrams_.empty() || (delayed_send_ && uuid::get_uptime_ms() < delayed_send_))) {
             delayed_send_      = 0;
             const auto & front = tx_telegrams_.front();
             telegram           = front.telegram_;
@@ -849,7 +849,7 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
             skip_retry = true;
         } else {
             // for the last try wait 2 sec before sending.
-            delayed_send_ = (retry_count_ < MAXIMUM_TX_RETRIES) ? 0 : (uuid::get_uptime() + POST_SEND_DELAY);
+            delayed_send_ = (retry_count_ < MAXIMUM_TX_RETRIES) ? 0 : (uuid::get_uptime_ms() + POST_SEND_DELAY);
             queue_telegram(std::move(telegram_last_), true, get_post_send_query(), true); // retry goes out before anything else
         }
     }
@@ -909,7 +909,7 @@ uint16_t TxService::post_send_query() {
         // when set a value with large offset before and validate on same type and offset, or complete telegram
         uint8_t  length      = (this->telegram_last_->type_id == post_typeid) ? this->telegram_last_->message_length : 0xFF;
         uint8_t  offset      = (this->telegram_last_->type_id == post_typeid) ? this->telegram_last_->offset : 0;
-        uint32_t delay_until = (this->telegram_last_->type_id == post_typeid) ? 0 : (uuid::get_uptime() + POST_SEND_DELAY);
+        uint64_t delay_until = (this->telegram_last_->type_id == post_typeid) ? 0 : (uuid::get_uptime_ms() + POST_SEND_DELAY);
         this->add(Telegram::Operation::TX_READ, dest, post_typeid, offset, &length, 1, 0, true); // add to top/front of queue
         // read_request(telegram_last_post_send_query_, dest, 0); // no offset
         LOG_DEBUG("Sending post validate read, type ID 0x%02X to dest 0x%02X", post_typeid, dest);
