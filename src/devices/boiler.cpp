@@ -112,6 +112,11 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0xFE07, "HPSwVersionODU", false, MAKE_PF_CB(process_HpSwVersion));
         read_command(0xFE06, 54, 25);
         read_command(0xFE07, 54, 25);
+        // unit names never change, so they are read once. 50 bytes come in two telegrams
+        register_telegram_type(0xFF06, "HPUnitIDU", false, MAKE_PF_CB(process_HpUnitName));
+        register_telegram_type(0xFF07, "HPUnitODU", false, MAKE_PF_CB(process_HpUnitName));
+        read_command(0xFF06, 112, 50);
+        read_command(0xFF07, 112, 50);
     }
 
     // some gas boilers, see #1701
@@ -690,6 +695,8 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpSeqState_, DeviceValueType::UINT8, FL_(hpSeqState), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpIduVersion_, DeviceValueType::STRING, FL_(hpIduVersion), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpOduVersion_, DeviceValueType::STRING, FL_(hpOduVersion), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpIduName_, DeviceValueType::STRING, FL_(hpIduName), DeviceValueUOM::NONE);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpOduName_, DeviceValueType::STRING, FL_(hpOduName), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &receiverValveVr0_, DeviceValueType::UINT8, FL_(receiverValveVr0), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &expansionValveVr1_, DeviceValueType::UINT8, FL_(expansionValveVr1), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
@@ -2054,7 +2061,7 @@ void Boiler::process_HpPower(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, expansionValveVr1_, 16);
     // 0x48D/19 is CUHP.HP1.G3FanSpeed. XCU_THH (CS6800) sends the outdoor fan here, older CUHP air/water units (Enviline, WLW196i AR)
     // always send 0, so on those it stays unset until the fan is seen running. #2702 #3574
-    uint8_t fanspd = 0;
+    uint8_t fanspd = fanspd_; // not 0, read_value() is only true on a change. #3603
     if (telegram->read_value(fanspd, 19) && (fanspd || Helpers::hasValue(fanspd_) || model() == EMSdevice::EMS_DEVICE_FLAG_CS6800)) {
         has_update(fanspd_, fanspd);
     }
@@ -2728,7 +2735,7 @@ void Boiler::process_HpPower2(const std::shared_ptr<const Telegram> & telegram) 
 
 // 0x4CA, broadcast by the heat pump every minute, see discussion #2965
 // Values seen on a WLW176i AR, meaning inferred from logs:
-// offset 0  operating state: 0 standby, 35 heating, 40 pump kick, 101 defrost, 110 air purge, 120 function test
+// offset 0  operating state: 0 standby, 35 heating, 40 pump kick, 101 defrost, 110 air purge, 120 function test, 130 startup check
 // offset 1  outdoor unit (compressor) state: 0 idle, 1 starting, 2 heating, 3 cooling (not seen yet), 4 defrost, 6 stopping, 11 seen in function test
 // offset 32 sequence state: 0 init, 1 idle, 2 source init, 3 running, 4 stopping, 5 finished
 void Boiler::process_HpState(const std::shared_ptr<const Telegram> & telegram) {
@@ -2756,6 +2763,28 @@ void Boiler::process_HpSwVersion(const std::shared_ptr<const Telegram> & telegra
 
     if (version[0] != '\0') {
         has_update(telegram->type_id == 0xFE06 ? hpIduVersion_ : hpOduVersion_, version, sizeof(version));
+    }
+}
+
+// 0xFF06 (indoor unit) and 0xFF07 (outdoor unit), ASCII, zero padded. The heat pump only answers reads that match a field:
+// offset 4 board name (50), 54 hardware version (8), 62 board ID (25), 112 unit name (50), 162 unit ID with the serial number (25)
+// boiler(0x08) -W-> Me(0x0B), ?(0xFF07), data: 4C 6F 67 61 74 68 65 72 6D 20 57 4C 57 20 4D 42 2D 37 20 41 52 00 .. (offset 112)
+void Boiler::process_HpUnitName(const std::shared_ptr<const Telegram> & telegram) {
+    if (telegram->offset != 112 && telegram->offset != 137) {
+        return;
+    }
+
+    char *  unit_name                = telegram->type_id == 0xFF06 ? hpIduName_ : hpOduName_;
+    char    name[sizeof(hpIduName_)] = {'\0'};
+    uint8_t start                    = telegram->offset - 112;
+    strlcpy(name, unit_name, sizeof(name)); // keep the part already received
+    for (uint8_t i = 0; i < 25; i++) {
+        uint8_t c       = i < telegram->message_length ? telegram->message_data[i] : 0;
+        name[start + i] = (c < 0x20 || c > 0x7E) ? '\0' : c;
+    }
+
+    if (name[0] != '\0') {
+        has_update(unit_name, name, sizeof(hpIduName_));
     }
 }
 

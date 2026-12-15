@@ -1499,3 +1499,5 @@ hpodustate
 hpseqstate
 hpiduversion
 hpoduversion
+hpiduname
+hpoduname
