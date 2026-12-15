@@ -36,7 +36,7 @@
 namespace emsesp {
 uint8_t  EMSuart::last_tx_src_ = 0;
 uint8_t  EMSuart::last_tx_len_ = 0;
-uint32_t EMSuart::brk_missed_ = 0;
+uint32_t EMSuart::brk_missed_  = 0;
 
 static QueueHandle_t uart_queue;
 uint8_t              tx_mode_     = EMS_TXMODE_INIT;
