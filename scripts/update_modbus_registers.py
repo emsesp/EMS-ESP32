@@ -40,6 +40,8 @@ string_sizes = {
     "boiler/maintenancedate": 12,
     "boiler/hpiduversion": 26,
     "boiler/hpoduversion": 26,
+    "boiler/hpiduname": 51,
+    "boiler/hpoduname": 51,
     "boiler/hpin1opt": 16,
     "boiler/hpin2opt": 16,
     "boiler/hpin3opt": 16,

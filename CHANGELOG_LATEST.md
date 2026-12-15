@@ -82,6 +82,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Energy Use tile: Cooling tab on heat pumps that have cooled (`nrgsuppcooling` / `nrgconscompcooling` above 0), with the EER (cooling supplied / compressor) in the centre and day/month/year bars. The energy history stores two more counters (`compr_cool`, `supp_cool`); an existing file is extended on start, cooling bars begin with the update. The supplied line is named per tab (heat supplied, cooling supplied, total energy supplied). Heat pump tile: a Cooling status row on heat pumps that have cooled, and the live badge reads EER instead of COP while cooling
 - Heat pump state telegram 0x04CA (read-only, broadcast every minute): `hpstate` (offset 0, operating state, e.g. 40 during the weekly pump kick, 101 defrost, 110 air purge, 120 function test, 130 startup check after a restart), `hpodustate` (offset 1, outdoor unit / compressor state) and `hpseqstate` (offset 32, sequence state). Raw codes, meaning inferred from WLW176i logs [#2965](https://github.com/emsesp/EMS-ESP32/discussions/2965)
 - Heat pump software versions (read-only): `hpiduversion` (indoor unit, telegram 0xFE06) and `hpoduversion` (outdoor unit, telegram 0xFE07), for example `12.17.1-fbbde910`. Read once at start
+- Heat pump unit names (read-only): `hpiduname` (indoor unit, telegram 0xFF06) and `hpoduname` (outdoor unit, telegram 0xFF07), for example `Logatherm WLW176i-12 TP70`. Read once at start
 
 
 ## Fixed

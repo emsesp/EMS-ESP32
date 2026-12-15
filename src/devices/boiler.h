@@ -218,6 +218,8 @@ class Boiler : public EMSdevice {
     uint8_t  hpSeqState_;        // 0x4CA/32 sequence state
     char     hpIduVersion_[26];  // 0xFE06/54 software version of the indoor unit
     char     hpOduVersion_[26];  // 0xFE07/54 software version of the outdoor unit
+    char     hpIduName_[51];     // 0xFF06/112 name of the indoor unit
+    char     hpOduName_[51];     // 0xFF07/112 name of the outdoor unit
     uint16_t hpBrineIn_;
     uint16_t hpBrineOut_;
     uint8_t  hpSwitchValve_;
@@ -440,6 +442,7 @@ class Boiler : public EMSdevice {
     void process_HpPower2(const std::shared_ptr<const Telegram> & telegram);
     void process_HpState(const std::shared_ptr<const Telegram> & telegram);
     void process_HpSwVersion(const std::shared_ptr<const Telegram> & telegram);
+    void process_HpUnitName(const std::shared_ptr<const Telegram> & telegram);
     void process_HpPowerLimit(const std::shared_ptr<const Telegram> & telegram);
     void process_EebusPowerLimit(const std::shared_ptr<const Telegram> & telegram);
     void process_PumpKick(const std::shared_ptr<const Telegram> & telegram);
