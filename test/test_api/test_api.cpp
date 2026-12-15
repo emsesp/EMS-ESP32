@@ -715,6 +715,41 @@ void tx_write_order_test() {
     }
 }
 
+// the unit name of a heat pump is 50 bytes long and comes in two telegrams
+// replaces the boiler, so must run last
+void hp_unit_name_test() {
+    EMSESP::erase_device(0x08);
+    add_device(0x08, 8); // CS6800i/WLW176i
+    EMSESP::rxservice_.loop();
+
+    EMSdevice * boiler = nullptr;
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice->device_id() == 0x08) {
+            boiler = emsdevice.get();
+        }
+    }
+    TEST_ASSERT_NOT_NULL(boiler);
+
+    auto name = [&]() {
+        JsonDocument doc;
+        boiler->get_value_info(doc.to<JsonObject>(), "hpiduname", -1);
+        return std::string(doc["value"] | "");
+    };
+
+    uart_telegram("08 49 FF 70 FE 06 4C 6F 67 61 74 68 65 72 6D 20 57 4C 57 31 37 36 69 2D 31 32 20 54 50 37 30"); // offset 112
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("Logatherm WLW176i-12 TP70", name().c_str());
+
+    uart_telegram("08 49 FF 89 FE 06 20 41 42 43 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"); // offset 137
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("Logatherm WLW176i-12 TP70 ABC", name().c_str());
+
+    // another field of the same telegram doesn't change the name
+    uart_telegram("08 49 FF 04 FE 06 58 43 55 5F 54 48 48");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("Logatherm WLW176i-12 TP70 ABC", name().c_str());
+}
+
 #include "test_security.h"
 #include "test_firmware_signature.h"
 #include "test_energy_history.h"
@@ -770,6 +805,7 @@ int main() {
     RUN_TEST(poll_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
+    RUN_TEST(hp_unit_name_test);
 
     return UNITY_END();
 }
