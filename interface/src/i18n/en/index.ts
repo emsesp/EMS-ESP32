@@ -404,6 +404,7 @@ const en: BaseTranslation = {
   NUM_WARNINGS: '{num} warning{{s}}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} used',
+  METER_FREE: '{free} / {total} {unit} free',
   MAX_BLOCK: '{num} KB max block',
   MAX_BLOCK_HELP:
     'Max block is the largest piece of heap that can be allocated at once. Below 40 KB the web interface and MQTT can fail.',

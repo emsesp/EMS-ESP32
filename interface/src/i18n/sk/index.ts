@@ -411,6 +411,7 @@ const sk: Translation = {
   NUM_WARNINGS: '{num} upozorneni{{í|e|a|a|í|í}}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} spotrebované',
+  METER_FREE: '{free} / {total} {unit} voľné',
   MAX_BLOCK: 'Maximálny blok {num} KB',
   MAX_BLOCK_HELP:
     'Max block je najväčšia časť pamäte, ktorú je možné naraz alokovať. Pri hodnote nižšej ako 40 KB môže dôjsť k zlyhaniu webového rozhrania a protokolu MQTT.',

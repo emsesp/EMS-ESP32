@@ -412,6 +412,7 @@ const pl: Translation = {
   NUM_WARNINGS: '{num} ostrzeże{{ń|nie|nia|nia|ń|nia}}',
   HEAP: 'Sterta',
   METER_USED: '{used} / {total} {unit} zużyte',
+  METER_FREE: '{free} / {total} {unit} wolne',
   MAX_BLOCK: 'Maksymalna długość bloku: {num} KB',
   MAX_BLOCK_HELP: 'Maksymalna długość bloku to największy fragment pamięci dynamicznej, jaki można przydzielić jednorazowo. Przy wartości poniżej 40 KB interfejs internetowy i protokół MQTT mogą przestać działać.',
   FLASH_CHIP: 'Układ pamięci Flash',

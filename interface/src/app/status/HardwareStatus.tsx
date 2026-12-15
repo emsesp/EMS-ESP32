@@ -72,6 +72,7 @@ const HardwareStatus = () => {
             total={data.heap_size}
             unit="KB"
             note={maxBlock}
+            showFree
           />
         ) : (
           <KeyValueList
@@ -90,6 +91,7 @@ const HardwareStatus = () => {
             used={data.psram_size - data.free_psram}
             total={data.psram_size}
             unit="KB"
+            showFree
           />
         )}
         <p className="cap st-help">{LL.MAX_BLOCK_HELP()}</p>

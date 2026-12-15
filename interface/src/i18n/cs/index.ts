@@ -408,6 +408,7 @@ const cs: Translation = {
   NUM_WARNINGS: '{num} varování',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} spotřebováno',
+  METER_FREE: '{free} / {total} {unit} volné',
   MAX_BLOCK: 'Maximální velikost bloku {num} KB',
   MAX_BLOCK_HELP:
     'Max block je největší část paměti heap, kterou lze najednou alokovat. Při velikosti pod 40 KB může dojít k selhání webového rozhraní a protokolu MQTT.',

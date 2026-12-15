@@ -409,6 +409,7 @@ const sv: Translation = {
   NUM_WARNINGS: '{num} varning{{ar}}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} förbrukad',
+  METER_FREE: '{free} / {total} {unit} ledigt',
   MAX_BLOCK: '{num} KB max per block',
   MAX_BLOCK_HELP:
     'Max block är den största mängd minne som kan allokeras på en gång. Under 40 KB kan webbgränssnittet och MQTT sluta fungera.',

@@ -412,6 +412,7 @@ const it: Translation = {
   NUM_WARNINGS: '{num} avvis{{o|i}}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} utilizzata',
+  METER_FREE: '{free} / {total} {unit} libera',
   MAX_BLOCK: 'Blocco massimo di {num} KB',
   MAX_BLOCK_HELP:
     'Il "Max block" è la porzione massima di heap che può essere allocata in una sola volta. Se scende sotto i 40 KB, l\'interfaccia web e MQTT potrebbero smettere di funzionare.',

@@ -411,6 +411,7 @@ const nl: Translation = {
   NUM_WARNINGS: '{num} waarschuwing{{en}}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} gebruikt',
+  METER_FREE: '{free} / {total} {unit} vrij',
   MAX_BLOCK: 'Max. {num} KB per blok',
   MAX_BLOCK_HELP:
     'Max block is het grootste stuk heapgeheugen dat in één keer kan worden toegewezen. Onder de 40 KB kunnen de webinterface en MQTT uitvallen.',

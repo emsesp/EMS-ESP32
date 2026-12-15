@@ -412,6 +412,7 @@ const tr: Translation = {
   NUM_WARNINGS: '{num} uyarı',
   HEAP: 'Yığın',
   METER_USED: '{used} / {total} {unit} kullanıldı',
+  METER_FREE: '{free} / {total} {unit} boş',
   MAX_BLOCK: "{num} KB'lik maksimum blok",
   MAX_BLOCK_HELP:
     "Maksimum blok, tek seferde ayrılabilen en büyük yığın parçasıdır. 40 KB'nin altında kalınmazsa web arayüzü ve MQTT çalışmayabilir.",

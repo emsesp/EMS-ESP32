@@ -394,6 +394,7 @@ const zh: Translation = {
   NUM_WARNINGS: '{num} 个警告',
   HEAP: '堆内存',
   METER_USED: '已使用 {used} / {total} {unit}',
+  METER_FREE: '可用 {free} / {total} {unit}',
   MAX_BLOCK: '最大连续块 {num} KB',
   MAX_BLOCK_HELP:
     '最大连续块是一次可分配的最大堆内存块。低于 40 KB 时，Web 界面和 MQTT 可能会失败。',

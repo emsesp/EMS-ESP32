@@ -414,6 +414,7 @@ const hu: Translation = {
   NUM_WARNINGS: '{num} figyelmeztetés',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} felhasználva',
+  METER_FREE: '{free} / {total} {unit} szabad',
   MAX_BLOCK: '{num} KB maximális blokk',
   MAX_BLOCK_HELP:
     'A „Max block” az a legnagyobb heap-tömb, amelyet egyszerre lehet allokálni. 40 KB alatt a webes felület és a MQTT meghibásodhat.',

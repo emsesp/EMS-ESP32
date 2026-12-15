@@ -416,6 +416,7 @@ const fr: Translation = {
   NUM_WARNINGS: '{num} avertissement{{s}}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} utilisée',
+  METER_FREE: '{free} / {total} {unit} libre',
   MAX_BLOCK: '{num} Ko maximum par bloc',
   MAX_BLOCK_HELP:
     'Le « Max block » correspond à la plus grande partie de mémoire heap pouvant être allouée en une seule fois. En dessous de 40 Ko, l’interface web et MQTT peuvent présenter des dysfonctionnements.',

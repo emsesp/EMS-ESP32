@@ -410,6 +410,7 @@ const no: Translation = {
   NUM_WARNINGS: '{num} {{advarsel|advarsler}}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} brukt',
+  METER_FREE: '{free} / {total} {unit} ledig',
   MAX_BLOCK: '{num} KB maks. blokk',
   MAX_BLOCK_HELP:
     '«Max block» er den største delen av heap-minnet som kan tildeles på én gang. Under 40 KB kan nettgrensesnittet og MQTT svikte.',
