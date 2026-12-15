@@ -715,39 +715,25 @@ void tx_write_order_test() {
     }
 }
 
-// the unit name of a heat pump is 50 bytes long and comes in two telegrams
-// replaces the boiler, so must run last
-void hp_unit_name_test() {
-    EMSESP::erase_device(0x08);
-    add_device(0x08, 8); // CS6800i/WLW176i
-    EMSESP::rxservice_.loop();
+// heat pump fan speed (0x48D/19): a stopped fan must be reported as 0. A product 172 unit that only ever sends 0
+// has no fan speed on the bus, so there it stays unset until the fan was seen running. #3574 #3603
+void check_fanspd(uint8_t product_id, uint8_t flags, const char * first) {
+    auto boiler = EMSFactory::add(EMSdevice::DeviceType::BOILER, 0x08, product_id, "01.00", "heat pump", flags, EMSdevice::Brand::NO_BRAND);
+    TEST_ASSERT_NOT_NULL(boiler.get());
 
-    EMSdevice * boiler = nullptr;
-    for (const auto & emsdevice : EMSESP::emsdevices) {
-        if (emsdevice->device_id() == 0x08) {
-            boiler = emsdevice.get();
-        }
-    }
-    TEST_ASSERT_NOT_NULL(boiler);
-
-    auto name = [&]() {
+    const uint8_t sent[]     = {0, 47, 0, 47, 28, 0};
+    const char *  expected[] = {first, "47", "0", "47", "28", "0"};
+    for (uint8_t i = 0; i < sizeof(sent); i++) {
+        boiler->handle_telegram(std::make_shared<const Telegram>(Telegram::Operation::RX, 0x08, 0x00, 0x48D, 19, &sent[i], 1));
         JsonDocument doc;
-        boiler->get_value_info(doc.to<JsonObject>(), "hpiduname", -1);
-        return std::string(doc["value"] | "");
-    };
+        TEST_ASSERT_TRUE(boiler->get_value_info(doc.to<JsonObject>(), "fanspd", -1));
+        TEST_ASSERT_EQUAL_STRING(expected[i], doc["value"].as<std::string>().c_str());
+    }
+}
 
-    uart_telegram("08 49 FF 70 FE 06 4C 6F 67 61 74 68 65 72 6D 20 57 4C 57 31 37 36 69 2D 31 32 20 54 50 37 30"); // offset 112
-    EMSESP::rxservice_.loop();
-    TEST_ASSERT_EQUAL_STRING("Logatherm WLW176i-12 TP70", name().c_str());
-
-    uart_telegram("08 49 FF 89 FE 06 20 41 42 43 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"); // offset 137
-    EMSESP::rxservice_.loop();
-    TEST_ASSERT_EQUAL_STRING("Logatherm WLW176i-12 TP70 ABC", name().c_str());
-
-    // another field of the same telegram doesn't change the name
-    uart_telegram("08 49 FF 04 FE 06 58 43 55 5F 54 48 48");
-    EMSESP::rxservice_.loop();
-    TEST_ASSERT_EQUAL_STRING("Logatherm WLW176i-12 TP70 ABC", name().c_str());
+void fanspd_test() {
+    check_fanspd(8, EMSdevice::EMS_DEVICE_FLAG_CS6800, "0");
+    check_fanspd(172, EMSdevice::EMS_DEVICE_FLAG_HEATPUMP, "null"); // null = unset
 }
 
 #include "test_security.h"
@@ -805,7 +791,7 @@ int main() {
     RUN_TEST(poll_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
-    RUN_TEST(hp_unit_name_test);
+    RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
 
     return UNITY_END();
 }

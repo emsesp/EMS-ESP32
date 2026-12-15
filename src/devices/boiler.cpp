@@ -2047,7 +2047,7 @@ void Boiler::process_HpPower(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, expansionValveVr1_, 16);
     // 0x48D/19 is CUHP.HP1.G3FanSpeed. XCU_THH (CS6800) sends the outdoor fan here, older CUHP air/water units (Enviline, WLW196i AR)
     // always send 0, so on those it stays unset until the fan is seen running. #2702 #3574
-    uint8_t fanspd = 0;
+    uint8_t fanspd = fanspd_; // not 0, read_value() is only true on a change. #3603
     if (telegram->read_value(fanspd, 19) && (fanspd || Helpers::hasValue(fanspd_) || model() == EMSdevice::EMS_DEVICE_FLAG_CS6800)) {
         has_update(fanspd_, fanspd);
     }
@@ -2720,7 +2720,7 @@ void Boiler::process_HpPower2(const std::shared_ptr<const Telegram> & telegram) 
 
 // 0x4CA, broadcast by the heat pump every minute, see discussion #2965
 // Values seen on a WLW176i AR, meaning inferred from logs:
-// offset 0  operating state: 0 standby, 35 heating, 40 pump kick, 101 defrost, 110 air purge, 120 function test
+// offset 0  operating state: 0 standby, 35 heating, 40 pump kick, 101 defrost, 110 air purge, 120 function test, 130 startup check
 // offset 1  outdoor unit (compressor) state: 0 idle, 1 starting, 2 heating, 3 cooling (not seen yet), 4 defrost, 6 stopping, 11 seen in function test
 // offset 32 sequence state: 0 init, 1 idle, 2 source init, 3 running, 4 stopping, 5 finished
 void Boiler::process_HpState(const std::shared_ptr<const Telegram> & telegram) {
