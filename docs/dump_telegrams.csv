@@ -266,3 +266,5 @@ telegram_type_id,name,is_fetched
 0x09A8,HPVolume, 
 0xFE06,HPSwVersionIDU, 
 0xFE07,HPSwVersionODU, 
+0xFF06,HPUnitIDU, 
+0xFF07,HPUnitODU, 

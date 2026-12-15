@@ -135,6 +135,8 @@ uint8
 | hpseqstate | heat pump sequence state | uint8 |   | false | DEVICE_DATA | 314 | 1 | 1 |
 | hpiduversion | software version indoor unit | string |   | false | DEVICE_DATA | 315 | 13 | 1 |
 | hpoduversion | software version outdoor unit | string |   | false | DEVICE_DATA | 328 | 13 | 1 |
+| hpiduname | name indoor unit | string |   | false | DEVICE_DATA | 341 | 26 | 1 |
+| hpoduname | name outdoor unit | string |   | false | DEVICE_DATA | 367 | 26 | 1 |
 | recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
@@ -3718,6 +3720,8 @@ uint8
 | hpseqstate | heat pump sequence state | uint8 |   | false | DEVICE_DATA | 314 | 1 | 1 |
 | hpiduversion | software version indoor unit | string |   | false | DEVICE_DATA | 315 | 13 | 1 |
 | hpoduversion | software version outdoor unit | string |   | false | DEVICE_DATA | 328 | 13 | 1 |
+| hpiduname | name indoor unit | string |   | false | DEVICE_DATA | 341 | 26 | 1 |
+| hpoduname | name outdoor unit | string |   | false | DEVICE_DATA | 367 | 26 | 1 |
 | recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
@@ -4011,6 +4015,8 @@ uint8
 | hpseqstate | heat pump sequence state | uint8 |   | false | DEVICE_DATA | 314 | 1 | 1 |
 | hpiduversion | software version indoor unit | string |   | false | DEVICE_DATA | 315 | 13 | 1 |
 | hpoduversion | software version outdoor unit | string |   | false | DEVICE_DATA | 328 | 13 | 1 |
+| hpiduname | name indoor unit | string |   | false | DEVICE_DATA | 341 | 26 | 1 |
+| hpoduname | name outdoor unit | string |   | false | DEVICE_DATA | 367 | 26 | 1 |
 | recvalve | expansion valve VR0 (condenser) | uint8 | % | false | DEVICE_DATA | 162 | 1 | 1 |
 | expvalve | expansion valve VR1 | uint8 | % | false | DEVICE_DATA | 163 | 1 | 1 |
 | hpbrinein | brine in/evaporator | int16 | C | false | DEVICE_DATA | 164 | 1 | 1/10 |
