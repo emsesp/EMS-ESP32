@@ -527,7 +527,7 @@ class TxService : public EMSbus {
     std::shared_ptr<Telegram> telegram_last_;
     uint16_t                  telegram_last_post_send_query_; // which type ID to query after a successful send, to read back the values just written
     uint8_t                   retry_count_  = 0;              // count for # Tx retries
-    uint32_t                  delayed_send_ = 0;              // manage delay for post send query
+    uint64_t                  delayed_send_ = 0;              // manage delay for post send query
 
     uint8_t tx_telegram_id_ = 0; // queue counter
 
