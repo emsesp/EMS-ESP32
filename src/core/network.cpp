@@ -816,6 +816,11 @@ void Network::startWIFI() {
         WiFi.mode(WIFI_AP_STA);
     }
 
+    // the static IP is lost whenever the STA stops (e.g. while switching to the AP fallback), and begin() then uses DHCP
+    if (staticIPConfig_ && !WiFi.config(localIP_, gatewayIP_, subnetMask_, dnsIP1_, dnsIP2_)) {
+        LOG_WARNING("Failed to apply static IP, WiFi will use DHCP");
+    }
+
     wifi_connect_pending_ = true;
     wifi_connect_started_ = uuid::get_uptime_ms();
 

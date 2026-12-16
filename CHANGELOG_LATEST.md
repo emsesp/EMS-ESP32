@@ -93,6 +93,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- WiFi with a static IP could come back with an address from the router (DHCP) after a power cut, when the gateway started before the router [#3609](https://github.com/emsesp/EMS-ESP32/issues/3609)
 - devices without entities, such as the OpenTherm Converter, kept being removed and re-detected as an unknown generic device on busy or noisy buses [#3593](https://github.com/emsesp/EMS-ESP32/issues/3593)
 - solar module (SM200/MS200): writing `heatassistoff` changed `heatassiston` instead [#3600](https://github.com/emsesp/EMS-ESP32/issues/3600)
 - remote emulation (RC20, RC100H, FB10 and others) answered telegrams damaged by bus noise, sometimes for the wrong heating circuit. A damaged request is now ignored and the thermostat asks again
