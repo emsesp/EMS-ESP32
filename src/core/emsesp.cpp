@@ -1973,7 +1973,8 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
             // got a telegram with data in it. See if the src/dest matches that from the last one we sent and continue to process it
             uint8_t src  = data[0];
             uint8_t dest = data[1];
-            if (txservice_.is_last_tx(src, dest)) {
+            // a damaged reply would ask for the next part at a wrong offset, so it's retried instead
+            if (txservice_.is_last_tx(src, dest) && EMSbus::calculate_crc(data, length - 1) == data[length - 1]) {
                 LOG_DEBUG("Last Tx read successful");
                 txservice_.increment_telegram_read_count();
                 txservice_.reset_retry_count();

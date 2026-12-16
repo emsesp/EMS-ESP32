@@ -52,7 +52,8 @@
 
 // EMS 1.0
 #define EMSUART_TX_BUSY_WAIT (EMSUART_TX_BIT_TIME / 8) // 13
-#define EMSUART_TX_TIMEOUT (20 * EMSUART_TX_BIT_TIME / EMSUART_TX_BUSY_WAIT)
+// the master echoes a byte only after receiving it, and a busy master takes up to ~11 ms (#3549)
+#define EMSUART_TX_TIMEOUT (120 * EMSUART_TX_BIT_TIME / EMSUART_TX_BUSY_WAIT)
 #define EMSUART_TX_BRK_EMS (EMSUART_TX_BIT_TIME * 10) // a longer <BRK> is missed by EMS 1.0 boilers (#3549)
 // idle before the <BRK>, some bus masters read a <BRK> right after the stop bit as a framing error and miss it (#3549)
 #define EMSUART_TX_BRK_GAP (EMSUART_TX_BIT_TIME * 2)

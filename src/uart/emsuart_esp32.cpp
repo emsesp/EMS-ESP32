@@ -223,7 +223,7 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
         return EMS_TX_STATUS_OK;
     }
 
-    // TXMODE default: wait for echo after each byte
+    // TXMODE default: wait for the echo after each byte, sending on before it arrives makes the master miss the <BRK> (#3549)
     for (uint8_t i = 0; i < len; i++) {
         size_t rx0, rx1;
         uart_get_buffered_data_len(EMSUART_NUM, &rx0);
@@ -233,6 +233,9 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
             delayMicroseconds(EMSUART_TX_BUSY_WAIT); // burn CPU cycles...
             uart_get_buffered_data_len(EMSUART_NUM, &rx1);
         } while ((rx1 == rx0) && (--timeoutcnt));
+        if (!timeoutcnt) {
+            break; // no echo, the master has lost us, end with the <BRK>
+        }
     }
 
     // a late echo can end the wait above early, so make sure the CRC is fully out before the <BRK> (#3549)
