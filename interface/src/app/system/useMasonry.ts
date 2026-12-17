@@ -27,8 +27,13 @@ export const useMasonry = () => {
           css.position !== 'absolute'
         );
       });
-      // a card placed in a column the grid no longer has (it got narrower) would add that column back
-      for (const el of cards) el.style.gridColumn = '';
+      // a card placed in a column the grid no longer has (it got narrower) would add that column back,
+      // and cards keeping their old overlapping rows would add narrow implicit columns to fit side by side
+      for (const el of cards) {
+        el.style.gridColumn = '';
+        el.style.gridRowStart = '';
+        el.style.gridRowEnd = '';
+      }
       const cols = Math.max(
         1,
         getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length
