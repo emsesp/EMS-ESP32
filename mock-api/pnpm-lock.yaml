@@ -248,8 +248,8 @@ packages:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
     engines: {node: 18 || 20 || >=22}
 
-  brace-expansion@5.1.4:
-    resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
+  brace-expansion@5.1.5:
+    resolution: {integrity: sha512-+yXzsV+RwvCAGqV8W0WILg2cuoFtwpbbgup8JMlffopXf4sr/IJIewUK3tzaoO7oapMGKT4OEBFOh6bvxIy3rA==}
     engines: {node: 20 || >=22}
 
   itty-router@5.0.24:
@@ -329,7 +329,7 @@ snapshots:
 
   balanced-match@4.0.4: {}
 
-  brace-expansion@5.1.4:
+  brace-expansion@5.1.5:
     dependencies:
       balanced-match: 4.0.4
 
@@ -342,7 +342,7 @@ snapshots:
   minimatch@11.0.13:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.4
+      brace-expansion: 5.1.5
 
   parse-imports-exports@0.2.4:
     dependencies:
