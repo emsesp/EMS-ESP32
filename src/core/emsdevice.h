@@ -288,7 +288,7 @@ class EMSdevice {
     void set_climate_minmax(int8_t tag, int16_t min, uint32_t max);
     void setValueEnum(const void * value_p, const char * const ** options);
     void setCustomizationEntity(const std::string & entity_id);
-    void getCustomizationEntities(std::vector<std::string> & entity_ids);
+    void getCustomizationEntities(std::vector<stringPSRAM, AllocatorPSRAM<stringPSRAM>> & entity_ids); // EntityIds
 
     void register_telegram_type(const uint16_t telegram_type_id, const char * telegram_type_name, bool fetch, const process_function_p cb, uint8_t length = 0);
     bool handle_telegram(const std::shared_ptr<const Telegram> & telegram);

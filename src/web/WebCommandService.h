@@ -34,7 +34,7 @@
 #define EMSESP_COMMAND_RUNNING_CORE 1
 #endif
 #ifndef EMSESP_COMMAND_STACKSIZE
-#define EMSESP_COMMAND_STACKSIZE 8192 // needed for TLS
+#define EMSESP_COMMAND_STACKSIZE 10240 // a TLS price fetch left 900 of 8192 bytes, webhooks to EC certificate chains need more
 #endif
 #ifndef EMSESP_COMMAND_PRIORITY
 #define EMSESP_COMMAND_PRIORITY 1
@@ -125,6 +125,7 @@ class WebCommandService : public StatefulService<WebCommands> {
 
 #ifndef EMSESP_STANDALONE
     static void          command_task(void * pvParameters);
+    static bool          send(CommandJob * job);
     static QueueHandle_t commandQueue_;
 #endif
 

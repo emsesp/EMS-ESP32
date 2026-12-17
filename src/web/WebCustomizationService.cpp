@@ -159,7 +159,7 @@ StateUpdateResult WebCustomization::update(JsonObject root, WebCustomization & c
             auto masked_entity_ids = masked_entity["entity_ids"].as<JsonArray>();
             for (const JsonVariant masked_entity_id : masked_entity_ids) {
                 if (masked_entity_id.is<std::string>()) {
-                    emsEntity.entity_ids.push_back(masked_entity_id.as<std::string>().c_str()); // add entity list
+                    emsEntity.entity_ids.push_back(masked_entity_id.as<const char *>()); // add entity list
                 }
             }
 
@@ -310,11 +310,11 @@ void WebCustomizationService::customization_entities(AsyncWebServerRequest * req
 
                     // and set the mask and custom names immediately for any listed entities
                     JsonArray                entity_ids_json = json["entity_ids"];
-                    std::vector<std::string> entity_ids;
+                    EntityIds                entity_ids;
                     for (const JsonVariant id : entity_ids_json) {
                         std::string id_s = id.as<std::string>();
                         if (id_s[0] == '8') {
-                            entity_ids.push_back(id_s);
+                            entity_ids.push_back(id_s.c_str());
                             need_reboot = true;
                         } else {
                             emsdevice->setCustomizationEntity(id_s);

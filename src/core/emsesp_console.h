@@ -55,7 +55,7 @@ class EMSESPShell : public uuid::console::Shell {
   protected:
     EMSESPShell(EMSESP & emsesp, Stream & stream, unsigned int context, unsigned int flags);
 
-    static std::shared_ptr<uuid::console::Commands> commands_;
+    static std::shared_ptr<uuid::console::Commands> & commands(); // built when the first console starts
 
     bool login_required_ = false; // telnet, asks for a web user's login before anything else
 

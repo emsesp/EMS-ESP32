@@ -21,6 +21,12 @@
 
 namespace emsesp {
 
+// a telegram is made and freed for every bus message and up to 160 queue at startup, so keep them in PSRAM where available (M7)
+template <typename... Args>
+static std::shared_ptr<Telegram> make_telegram(Args &&... args) {
+    return std::allocate_shared<Telegram>(AllocatorPSRAM<Telegram>(), std::forward<Args>(args)...);
+}
+
 // CRC lookup table with poly 12 for faster checking
 const uint8_t ems_crc_table[] = {0x00, 0x02, 0x04, 0x06, 0x08, 0x0A, 0x0C, 0x0E, 0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x1C, 0x1E, 0x20, 0x22, 0x24, 0x26,
                                  0x28, 0x2A, 0x2C, 0x2E, 0x30, 0x32, 0x34, 0x36, 0x38, 0x3A, 0x3C, 0x3E, 0x40, 0x42, 0x44, 0x46, 0x48, 0x4A, 0x4C, 0x4E,
@@ -327,7 +333,7 @@ void RxService::add(uint8_t * data, uint8_t length) {
     LOG_DEBUG("New Rx telegram, message length %d", message_length);
 
     // create the telegram outside the lock (allocates)
-    auto telegram = std::make_shared<Telegram>(operation, src, dest, type_id, offset, message_data, message_length);
+    auto telegram = make_telegram(operation, src, dest, type_id, offset, message_data, message_length);
 
     std::lock_guard<std::mutex> lock(mutex_);
 // check if queue is full, if so remove top item to make space, except if we're in standalone mode
@@ -342,7 +348,7 @@ void RxService::add(uint8_t * data, uint8_t length) {
 
 // add empty telegram to rx-queue
 void RxService::add_empty(const uint8_t src, const uint8_t dest, const uint16_t type_id, uint8_t offset) {
-    auto                        telegram = std::make_shared<Telegram>(Telegram::Operation::RX, src, dest, type_id, offset, nullptr, 0);
+    auto                        telegram = make_telegram(Telegram::Operation::RX, src, dest, type_id, offset, nullptr, 0);
     std::lock_guard<std::mutex> lock(mutex_);
     // only if queue is not full
     if (rx_telegrams_.size() < MAX_RX_TELEGRAMS) {
@@ -530,7 +536,7 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
     // everything the reply handler needs is set before sending: the reply is received by the UART task and can arrive
     // while this task is still logging (#3549)
     // make a copy of the telegram with new dest (without read-flag)
-    telegram_last_ = std::make_shared<Telegram>(
+    telegram_last_ = make_telegram(
         telegram->operation, telegram->src, dest & 0x7F, telegram->type_id, telegram->offset, telegram->message_data, telegram->message_length);
 
     const bool raw          = (telegram->operation == Telegram::Operation::TX_RAW);
@@ -634,7 +640,7 @@ void TxService::add(const uint8_t  operation,
                     const uint8_t  message_length,
                     const uint16_t validateid,
                     const bool     front) {
-    auto telegram = std::make_shared<Telegram>(operation, ems_bus_id(), dest, type_id, offset, message_data, message_length);
+    auto telegram = make_telegram(operation, ems_bus_id(), dest, type_id, offset, message_data, message_length);
 
 #ifndef EMSESP_STANDALONE
     bool    overflow    = false;
@@ -728,7 +734,7 @@ void TxService::add(uint8_t operation, const uint8_t * data, const uint8_t lengt
         }
     }
 
-    auto telegram = std::make_shared<Telegram>(operation, src, dest, type_id, offset, message_data, message_length); // operation is TX_WRITE or TX_READ
+    auto telegram = make_telegram(operation, src, dest, type_id, offset, message_data, message_length); // operation is TX_WRITE or TX_READ
 
     // a raw read waits behind an unanswered or a waiting raw read; everything else requested at the front still jumps the queue
     bool to_front = front && (operation != Telegram::Operation::TX_RAW || EMSESP::response_id() == 0);

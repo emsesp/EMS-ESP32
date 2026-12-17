@@ -469,16 +469,16 @@ std::string DeviceValue::get_fullname() const {
 }
 
 // returns any custom name defined in the entity_id
-std::string DeviceValue::get_name(const std::string & entity) {
+std::string DeviceValue::get_name(std::string_view entity) {
     if (entity.size() < 2) {
         return {};
     }
     auto pos = entity.find('|');
-    if (pos != std::string::npos) {
-        return entity.substr(2, pos - 2);
+    if (pos != std::string_view::npos) {
+        return std::string(entity.substr(2, pos - 2));
     }
 
-    return entity.substr(2);
+    return std::string(entity.substr(2));
 }
 
 } // namespace emsesp

@@ -1429,6 +1429,11 @@ void System::show_users(uuid::console::Shell & shell) {
     shell.println();
 }
 
+#ifndef EMSESP_STANDALONE
+// tasks with a fixed stack in internal RAM, besides the loop task, whose high-water mark is shown to size them
+static constexpr const char * STACK_TASKS[] = {"async_tcp", "mqttclient", "uart_event_task", "command_task"};
+#endif
+
 // shell command 'show system'
 void System::show_system(uuid::console::Shell & shell) {
     refreshHeapMem(); // refresh free heap and max alloc heap
@@ -1457,43 +1462,57 @@ void System::show_system(uuid::console::Shell & shell) {
 #if CONFIG_IDF_TARGET_ESP32S3 || CONFIG_IDF_TARGET_ESP32C3 || CONFIG_IDF_TARGET_ESP32S2
     shell.printfln(" CPU temperature: %d °C", (int)temperature());
 #endif
+
+    // Memory
+    shell.println(" Memory:");
+#ifndef EMSESP_STANDALONE
     // Free heap = current; Min free = all-time low watermark (lowest free
     // heap has ever been since boot). Min free is the actual metric that
     // reflects optimisations targeting transient peaks (publishes, /api/system,
     // TLS handshakes). If transient peaks are reduced, min_free goes up.
-    shell.printfln(" Free heap/Max alloc/Min free: %lu KB / %lu KB / %lu KB", getHeapMem(), getMaxAllocMem(), getMinFreeMem());
-#ifndef EMSESP_STANDALONE
+    shell.printfln("  Free heap/Max alloc/Min free: %lu KB / %lu KB / %lu KB", getHeapMem(), getMaxAllocMem(), getMinFreeMem());
     // Largest contiguous free block of *internal* SRAM. Network stack
     // (LwIP/mbedTLS/AsyncTCP) and JSON output allocations need this to be
     // healthy - total free heap can look fine while this collapses due to
     // fragmentation. Compare before and after a big API call or MQTT publish.
-    shell.printfln(" Internal heap free/largest block: %u KB / %u KB",
+    shell.printfln("  Internal heap free/largest block: %u KB / %u KB",
                    heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024,
                    heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024);
     // Lowest the loop task's stack has ever been since boot. EMSESP::loop() runs the blocking HTTP
     // client and all the JSON work on this task, and a TLS handshake alone can want several KB
     TaskHandle_t loop_task = xTaskGetHandle("loopTask");
     if (loop_task != nullptr) {
-        shell.printfln(" Loop task stack min free/total: %u / %u bytes",
+        shell.printfln("  Loop task stack min free/total: %u / %u bytes",
                        (unsigned)uxTaskGetStackHighWaterMark(loop_task),
                        (unsigned)getArduinoLoopTaskStackSize());
     }
+    // the same for the other tasks with a fixed stack in internal RAM, to see which can be made smaller
+    std::string stacks;
+    for (const char * name : STACK_TASKS) {
+        TaskHandle_t task = xTaskGetHandle(name);
+        if (task != nullptr) {
+            stacks += std::string("  ") + name + " " + std::to_string(uxTaskGetStackHighWaterMark(task));
+        }
+    }
+    if (!stacks.empty()) {
+        shell.printfln("  Task stack min free (bytes):%s", stacks.c_str());
+    }
 #endif
-    shell.printfln(" App used/free: %lu KB / %lu KB", appUsed(), appFree());
+    shell.printfln("  App used/free: %lu KB / %lu KB", appUsed(), appFree());
     uint32_t FSused = LittleFS.usedBytes() / 1024;
-    shell.printfln(" FS used/free: %lu KB / %lu KB", FSused, FStotal() - FSused);
-    shell.printfln(" Flash size: %lu KB", ESP.getFlashChipSize() / 1024);
+    shell.printfln("  FS used/free: %lu KB / %lu KB", FSused, FStotal() - FSused);
+    shell.printfln("  Flash size: %lu KB", ESP.getFlashChipSize() / 1024);
     if (PSram()) {
 #ifndef EMSESP_STANDALONE
-        shell.printfln(" PSRAM size/free/largest block: %lu KB / %lu KB / %u KB",
+        shell.printfln("  PSRAM size/free/largest block: %lu KB / %lu KB / %u KB",
                        PSram(),
                        ESP.getFreePsram() / 1024,
                        heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) / 1024);
 #else
-        shell.printfln(" PSRAM size/free: %lu KB / %lu KB", PSram(), ESP.getFreePsram() / 1024);
+        shell.printfln("  PSRAM size/free: %lu KB / %lu KB", PSram(), ESP.getFreePsram() / 1024);
 #endif
     } else {
-        shell.printfln(" PSRAM: not available");
+        shell.printfln("  PSRAM: not available");
     }
 
     // GPIOs
@@ -2989,6 +3008,17 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
     if (EMSESP::system_.PSram()) {
         node["psramSize"] = EMSESP::system_.PSram();
         node["freePsram"] = ESP.getFreePsram() / 1024;
+    }
+    node["freeInternal"]     = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024;          // kilobytes
+    node["maxAllocInternal"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024; // kilobytes
+    // lowest free stack since boot in bytes, per task (tasks not running are left out), to measure without a console
+    JsonObject stacks = node["stackMinFree"].to<JsonObject>();
+    stacks["loopTask"] = uxTaskGetStackHighWaterMark(xTaskGetHandle("loopTask"));
+    for (const char * name : STACK_TASKS) {
+        TaskHandle_t task = xTaskGetHandle(name);
+        if (task != nullptr) {
+            stacks[name] = uxTaskGetStackHighWaterMark(task);
+        }
     }
 
     node["model"] = EMSESP::system_.getBBQKeesGatewayDetails();

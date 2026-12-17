@@ -50,7 +50,7 @@ bool             Mqtt::send_response_;
 uint8_t          Mqtt::mqtt_commands_ = Mqtt::Commands::COMMANDS_VALUES;
 bool             Mqtt::publish_single_;
 bool             Mqtt::publish_single2cmd_;
-Mqtt::OwnPublish Mqtt::own_publishes_[Mqtt::OWN_PUBLISHES] = {};
+std::vector<Mqtt::OwnPublish, AllocatorPSRAM<Mqtt::OwnPublish>> Mqtt::own_publishes_;
 uint16_t         Mqtt::own_publish_pos_                    = 0;
 std::mutex       Mqtt::own_publishes_mutex_;
 
@@ -237,6 +237,9 @@ void Mqtt::note_own_publish(const char * topic, const char * payload, size_t len
     }
     const uint32_t              h = message_hash(topic, payload, len);
     std::lock_guard<std::mutex> lock(own_publishes_mutex_);
+    if (own_publishes_.empty()) {
+        return; // the option was just turned on, load_settings() hasn't allocated the ring yet
+    }
     own_publishes_[own_publish_pos_] = {h, uuid::get_uptime()};
     own_publish_pos_                 = (own_publish_pos_ + 1) % OWN_PUBLISHES;
 }
@@ -397,6 +400,18 @@ void Mqtt::load_settings() {
         publish_time_sensor_     = mqttSettings.publish_time_sensor * 1000;
         publish_time_heartbeat_  = mqttSettings.publish_time_heartbeat * 1000;
     });
+
+    // the ring is only needed with "publish to command topics", so it costs no RAM otherwise
+    {
+        std::lock_guard<std::mutex> lock(own_publishes_mutex_);
+        if (!publish_single2cmd_) {
+            own_publishes_.clear();
+            own_publishes_.shrink_to_fit();
+        } else if (own_publishes_.empty()) {
+            own_publishes_.resize(OWN_PUBLISHES);
+            own_publish_pos_ = 0;
+        }
+    }
 
     // create unique ID from the mqtt base replacing all / with underscores, in case it's a path
     basename(mqtt_base_);
