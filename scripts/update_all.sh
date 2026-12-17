@@ -151,6 +151,7 @@ if [[ $WEB_ONLY -eq 0 ]]; then
 
   step 33 "Native tests"
   "${PIO[@]}" run -e native-test -t exec
+  "${PIO[@]}" run -e native-fuzz -t exec
 else
   step 33 "Skipping PlatformIO (--web-only)"
 fi
