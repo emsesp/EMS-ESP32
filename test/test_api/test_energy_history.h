@@ -558,6 +558,15 @@ void energy_history_starts_added_mid_month_test() {
     TEST_ASSERT_EQUAL_STRING("month", pt["t"].as<const char *>());
     TEST_ASSERT_EQUAL_UINT32(20261212, pt["c"].as<uint32_t>());
     TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_MIN].as<double>() == 5700);
+
+    // once the day before the update has left the stored days, the oldest day is not taken as the start
+    const EnergyHistory::Sample later[] = {dec12, dec31};
+    EnergyHistory::test_set(later, 2, months, 2);
+    out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "month");
+    pt = out["points"][0];
+    TEST_ASSERT_TRUE(pt["c"].isNull());
+    TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_MIN].isNull());
 }
 
 // the month the history started in gets a bar up to its first month sample, marked as starting mid-month

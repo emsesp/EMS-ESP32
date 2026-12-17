@@ -1159,8 +1159,8 @@ void EnergyHistory::emit_values(JsonObject pt, const Sample & older, const Sampl
     }
 }
 
-// one pass over the stored days for the month bars: the days the user excluded, and the first day each counter has a value
-void EnergyHistory::scan_days(std::vector<Excluded> & excluded, FirstSeen (&seen)[N_COUNTERS]) {
+// one pass over the stored days for the month bars: the days the user excluded, and the day each starts and run time counter was added
+void EnergyHistory::scan_days(std::vector<Excluded> & excluded, FirstSeen (&seen)[N_SEEN]) {
     for (auto & s : seen) {
         s = {0, MISSING};
     }
@@ -1182,9 +1182,11 @@ void EnergyHistory::scan_days(std::vector<Excluded> & excluded, FirstSeen (&seen
 #else
         cur = day_ring_[idx];
 #endif
-        for (uint8_t i = 0; i < N_COUNTERS; i++) {
-            if (seen[i].c == MISSING && cur.c[i] != MISSING) {
-                seen[i] = {ymd_of(cur.ymd), cur.c[i]};
+        // only a step from missing to present: the oldest stored day may have had the counter for long
+        for (uint8_t i = 0; n > 0 && i < N_SEEN; i++) {
+            const uint8_t k = BURN_STARTS + i;
+            if (seen[i].c == MISSING && prev.c[k] == MISSING && cur.c[k] != MISSING) {
+                seen[i] = {ymd_of(cur.ymd), cur.c[k]};
             }
         }
         if (n > 0 && (cur.ymd & EXCLUDED)) {
@@ -1382,7 +1384,7 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
     if (!strcmp(p, "month")) {
         // month samples are cumulative, so days the user excluded are subtracted from their month
         std::vector<Excluded> excluded;
-        FirstSeen seen[N_COUNTERS];
+        FirstSeen             seen[N_SEEN];
         scan_days(excluded, seen);
         auto emit_month = [&](const Sample & prev, const Sample & cur, int n) {
             uint32_t       minus[N_COUNTERS] = {};
@@ -1397,13 +1399,13 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
             }
             // starts and run time added by an update in this month count from the first day that has them. Only those:
             // the energy and degree days of a bar must cover the same days
-            // shortcut: needs that day in the day ring, so such a bar is empty again after N_DAYS
+            // shortcut: needs that day and the one before in the day ring, so such a bar is empty again after N_DAYS
             Sample   start     = prev;
             uint32_t start_ymd = 0;
-            for (uint8_t i = BURN_STARTS; i <= COMP_MIN; i++) {
-                if (prev.c[i] == MISSING && seen[i].ymd > from && seen[i].ymd < to) {
-                    start.c[i] = seen[i].c;
-                    start_ymd  = std::max(start_ymd, seen[i].ymd);
+            for (uint8_t i = 0; i < N_SEEN; i++) {
+                if (prev.c[BURN_STARTS + i] == MISSING && seen[i].ymd > from && seen[i].ymd < to) {
+                    start.c[BURN_STARTS + i] = seen[i].c;
+                    start_ymd                = std::max(start_ymd, seen[i].ymd);
                 }
             }
             JsonObject pt = points.add<JsonObject>();

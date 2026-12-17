@@ -97,7 +97,7 @@ The Web UI reads the same data from `GET /rest/energyHistory?period=day|month|ye
 | `points[].cop` | supplied heat divided by compressor and booster electricity, when there was electricity use |
 | `points[].g` | the bar covers more than one day (days were missed), or a month bar isn't exactly one calendar month |
 | `points[].s` | month bar that starts mid-month, because the history started then (month view only) |
-| `points[].c` | month bar whose starts and run time count from this date, because an update added them during that month; the energy still counts from `p`. Needs that day in the stored days, so after a year (32 days on 4 MB boards) these values are `null` |
+| `points[].c` | month bar whose starts and run time count from this date, because an update added them during that month; the energy still counts from `p`. Needs that day and the one before in the stored days, so after a year (32 days on 4 MB boards) these values are `null` |
 | `points[].x` | the day is hidden, see below; its values are 0 |
 | `points[].t` | `today` for the running day since the last midnight (day view), `month` for the running month (month view); these bars end at the live counters |
 
@@ -114,7 +114,7 @@ The answer is `{"ymd":20261128,"excluded":true}`. The same command shows the day
 
 ## Deleting the history
 
-`{"value":"reset"}` deletes the whole history. It can't be undone; download it first from the Energy Use card (CSV) if you want to keep the values. The CSV has one row per completed day and month bar; each column name carries its unit (`_kWh`, `_C`, `hdd_Kday`; starts and `_min` columns are counts and minutes), and a value without a reading is an empty cell. A new history starts with the next counter reading. Needs an admin or a "Read and Write" API key. From a Web UI sign-in it asks for the password again (HTTP 428), like a factory reset. In the Web UI it is under Settings > Firmware > Restart / Reset.
+`{"value":"reset"}` deletes the whole history. It can't be undone; download it first from the Energy Use card (CSV) if you want to keep the values. The CSV has one row per completed day and month bar; each column name carries its unit (`_kWh`, `_C`, `hdd_Kday`; starts and `_min` columns are counts and minutes), and a value without a reading is an empty cell. `starts_from` is the `c` date of a month bar. A new history starts with the next counter reading. Needs an admin or a "Read and Write" API key. From a Web UI sign-in it asks for the password again (HTTP 428), like a factory reset. In the Web UI it is under Settings > Firmware > Restart / Reset.
 
 ## MQTT
 

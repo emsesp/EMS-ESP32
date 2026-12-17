@@ -159,7 +159,8 @@ class EnergyHistory {
         uint32_t d[N_COUNTERS];
     };
 
-    // first stored day that has the counter, 0 and MISSING when there is none
+    // first stored day a starts or run time counter appeared on (the day before had none), 0 and MISSING when there is none
+    static constexpr uint8_t N_SEEN = COMP_MIN - BURN_STARTS + 1;
     struct FirstSeen {
         uint32_t ymd;
         uint32_t c;
@@ -197,7 +198,7 @@ class EnergyHistory {
     static uint32_t delta_centi(uint32_t newer, uint32_t older);
     static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily, const uint32_t * minus = nullptr);
     static void     emit_values(JsonObject pt, const Sample & older, const Sample & newer, int span_days, const uint32_t * minus = nullptr);
-    static void     scan_days(std::vector<Excluded> & excluded, FirstSeen (&seen)[N_COUNTERS]);
+    static void     scan_days(std::vector<Excluded> & excluded, FirstSeen (&seen)[N_SEEN]);
     static bool     toggle_exclude(uint32_t ymd, JsonObject output);
 };
 
