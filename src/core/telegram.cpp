@@ -372,7 +372,8 @@ void TxService::start() {
 // sends a 1 byte poll which is our own deviceID
 void TxService::send_poll() const {
     if (tx_mode() != EMS_TXMODE_OFF) {
-        EMSuart::send_poll(ems_bus_id() ^ ems_mask());
+        uint8_t poll = ems_bus_id() ^ ems_mask();
+        EMSuart::transmit(&poll, 1);
     }
 }
 
@@ -554,21 +555,11 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
               id,
               Helpers::data_to_hex(telegram_raw, length - 1).c_str()); // exclude the last CRC byte
 
+    // the master didn't echo what we sent, so no reply will come: retry it now, as after a missing reply
     if (status == EMS_TX_STATUS_ERR) {
-        LOG_ERROR("Failed to transmit Tx via UART.");
-        if (telegram->operation == Telegram::Operation::TX_READ) {
-            increment_telegram_read_fail_count(); // another Tx fail
-        } else {
-            increment_telegram_write_fail_count(); // another Tx fail
-        }
-
-        if (new_response) {
-            EMSESP::set_response_id(0);
-            EMSESP::set_read_id(0);
-        }
-
-        EMSESP::wait_validate(0);
-        tx_state(Telegram::Operation::NONE); // nothing send, tx not in wait state
+        const uint8_t operation = tx_state();
+        tx_state(Telegram::Operation::NONE);
+        retry_tx(operation, nullptr, 0);
     }
 }
 

@@ -39,8 +39,8 @@ uint8_t  EMSuart::last_tx_len_ = 0;
 uint32_t EMSuart::brk_missed_  = 0;
 
 static QueueHandle_t uart_queue;
-uint8_t              tx_mode_     = EMS_TXMODE_INIT;
-uint32_t             inverse_mask = 0;
+static uint8_t       tx_mode_     = EMS_TXMODE_INIT;
+static uint32_t      inverse_mask = 0;
 // set by stop(): bytes are still read so the count stays in step, but not passed on.
 // Suspending the task instead could freeze it holding the log or Rx lock, and hang the upload that stopped it
 static std::atomic<bool> stopped_{false};
@@ -148,28 +148,27 @@ void IRAM_ATTR EMSuart::uart_gen_break(uint32_t length_us) {
     portEXIT_CRITICAL(&mux);
 }
 
-// the bus master echoes our <BRK> after it ends. If it doesn't, no device sees the end of what we sent (#3549).
-// The echoed <BRK> arrives as a 0x00 byte, so wait for Rx and count the misses. Not repeated: once missed, the master
-// ignores a second <BRK> and waits for its timeout anyway.
-// Not for hardware mode, there the echo of our last byte can still arrive after the <BRK> and would be taken as its echo
-void EMSuart::send_break(uint32_t length_us) {
-    size_t rx0, rx1;
-    uart_get_buffered_data_len(EMSUART_NUM, &rx0);
-    uart_gen_break(length_us);
-    // the echo takes about one <BRK> length, wait twice that
-    uint16_t timeoutcnt = 2 * length_us / EMSUART_TX_BUSY_WAIT;
+// busy-wait until Rx holds `want` bytes, false on timeout. Only the UART task sends, so nothing reads Rx meanwhile
+static bool wait_rx(const size_t want, uint16_t timeoutcnt) {
+    size_t rx;
     do {
         delayMicroseconds(EMSUART_TX_BUSY_WAIT);
-        uart_get_buffered_data_len(EMSUART_NUM, &rx1);
-    } while ((rx1 == rx0) && (--timeoutcnt));
-    if (!timeoutcnt) {
-        brk_missed_++;
-    }
+        uart_get_buffered_data_len(EMSUART_NUM, &rx);
+    } while ((rx < want) && (--timeoutcnt));
+    return rx >= want;
 }
 
-// Sends a 1-byte poll, ending with a <BRK>
-void EMSuart::send_poll(const uint8_t data) {
-    transmit(&data, 1);
+// the bus master echoes our <BRK> after it ends. If it doesn't, no device sees the end of what we sent (#3549).
+// The echoed <BRK> arrives as a 0x00 byte after the echo of every byte we sent, so wait until Rx holds all of them
+// (rx_want) and count the misses. A late echo of our last byte can't be taken for the <BRK> this way.
+// Not repeated: once missed, the master ignores a second <BRK> and waits for its timeout anyway.
+// Not for hardware mode, there the bytes go out without waiting for their echo
+void EMSuart::send_break(const uint32_t length_us, const size_t rx_want) {
+    uart_gen_break(length_us);
+    // the echo takes about one <BRK> length, wait twice that
+    if (!wait_rx(rx_want, 2 * length_us / EMSUART_TX_BUSY_WAIT)) {
+        brk_missed_++;
+    }
 }
 
 // Send data to Tx line, ending with a <BRK>
@@ -197,6 +196,9 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
         return EMS_TX_STATUS_OK;
     }
 
+    size_t rx_start; // echoes are counted from here
+    uart_get_buffered_data_len(EMSUART_NUM, &rx_start);
+
     // Auto: EMS+ if boiler monitor 0xE4 seen (is_ems2), else HT3 address mask, else EMS.
     // Do not key off extended telegrams alone - Junkers HT3 uses those too (#3283, #3245).
     auto tx_mode = tx_mode_ != EMS_TXMODE_AUTO ? tx_mode_ : EMSbus::is_ems2() ? EMS_TXMODE_EMSPLUS : EMSbus::is_ht3() ? EMS_TXMODE_HT3 : EMS_TXMODE_EMS;
@@ -208,7 +210,7 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
             delayMicroseconds(EMSUART_TX_WAIT_PLUS);
         }
 
-        send_break(EMSUART_TX_BRK_PLUS);
+        send_break(EMSUART_TX_BRK_PLUS, rx_start + len + 1);
         return EMS_TX_STATUS_OK;
     }
 
@@ -219,30 +221,22 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
             delayMicroseconds(EMSUART_TX_WAIT_HT3);
         }
 
-        send_break(EMSUART_TX_BRK_HT3);
+        send_break(EMSUART_TX_BRK_HT3, rx_start + len + 1);
         return EMS_TX_STATUS_OK;
     }
 
     // TXMODE default: wait for the echo after each byte, sending on before it arrives makes the master miss the <BRK> (#3549)
-    for (uint8_t i = 0; i < len; i++) {
-        size_t rx0, rx1;
-        uart_get_buffered_data_len(EMSUART_NUM, &rx0);
-        uart_write_bytes(EMSUART_NUM, &buf[i], 1);
-        uint16_t timeoutcnt = EMSUART_TX_TIMEOUT;
-        do {
-            delayMicroseconds(EMSUART_TX_BUSY_WAIT); // burn CPU cycles...
-            uart_get_buffered_data_len(EMSUART_NUM, &rx1);
-        } while ((rx1 == rx0) && (--timeoutcnt));
-        if (!timeoutcnt) {
-            break; // no echo, the master has lost us, end with the <BRK>
-        }
+    // no echo: the master has lost us, end with the <BRK> and report the send as failed
+    bool    echoed = true;
+    uint8_t sent   = 0;
+    while (echoed && sent < len) {
+        uart_write_bytes(EMSUART_NUM, &buf[sent++], 1);
+        echoed = wait_rx(rx_start + sent, EMSUART_TX_TIMEOUT);
     }
 
-    // a late echo can end the wait above early, so make sure the CRC is fully out before the <BRK> (#3549)
-    uart_wait_tx_done(EMSUART_NUM, pdMS_TO_TICKS(50));
     delayMicroseconds(EMSUART_TX_BRK_GAP);
-    send_break(EMSUART_TX_BRK_EMS);
-    return EMS_TX_STATUS_OK;
+    send_break(EMSUART_TX_BRK_EMS, rx_start + sent + 1);
+    return echoed ? EMS_TX_STATUS_OK : EMS_TX_STATUS_ERR;
 }
 
 } // namespace emsesp

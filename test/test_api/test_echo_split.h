@@ -27,6 +27,11 @@ static std::vector<uint8_t> es_transmit(std::initializer_list<uint8_t> bytes) {
     return tx;
 }
 
+// our 1-byte poll reply, sets the last Tx like the UART does
+static void es_poll(uint8_t poll) {
+    EMSuart::transmit(&poll, 1);
+}
+
 static const uint8_t ES_TYPE = 0xEE; // a type no device handles, so processing the queue changes nothing
 
 // a boiler broadcast after our poll reply, as in "Dropped Rx: 49 08 00 19 ..."
@@ -34,7 +39,7 @@ static const uint8_t ES_TYPE = 0xEE; // a type no device handles, so processing 
 void echo_split_poll_reply_test() {
     EMSESP::rxservice_.loop();
     const uint8_t id = EMSbus::ems_bus_id();
-    EMSuart::send_poll(id ^ EMSbus::ems_mask());
+    es_poll(id ^ EMSbus::ems_mask());
 
     std::vector<uint8_t> frame{static_cast<uint8_t>(id ^ EMSbus::ems_mask())};
     es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27});
@@ -124,7 +129,7 @@ void echo_split_bad_crc_test() {
     EMSESP::incoming_telegram(frame.data(), frame.size());
     TEST_ASSERT_EQUAL_UINT8(0, es_queued(0x08, ES_TYPE));
 
-    EMSuart::send_poll(id ^ EMSbus::ems_mask());
+    es_poll(id ^ EMSbus::ems_mask());
     frame = {static_cast<uint8_t>((id + 1) ^ EMSbus::ems_mask())};
     es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
     EMSESP::incoming_telegram(frame.data(), frame.size());
@@ -196,18 +201,18 @@ void roomctrl_crc_test() {
 
     std::vector<uint8_t> read;
     es_append(read, {0x10, static_cast<uint8_t>(addr | 0x80), 0xAF, 0x00, 0x03});
-    EMSuart::send_poll(0);
+    es_poll(0);
     Roomctrl::check(read[1], read.data(), read.size());
     TEST_ASSERT_EQUAL_UINT8(8, EMSuart::last_tx_len()); // RC20 temperature reply
 
     read.back() ^= 0x01;
-    EMSuart::send_poll(0);
+    es_poll(0);
     Roomctrl::check(read[1], read.data(), read.size());
     TEST_ASSERT_EQUAL_UINT8(1, EMSuart::last_tx_len()); // nothing sent since the poll
 
     std::vector<uint8_t> f7;
     es_append(f7, {0x10, static_cast<uint8_t>(addr | 0x80), 0xF7, 0x00, 0x03});
-    EMSuart::send_poll(0);
+    es_poll(0);
     Roomctrl::check(f7[1], f7.data(), f7.size());
     TEST_ASSERT_NOT_EQUAL(10, EMSuart::last_tx_len()); // no 0xF7 reply built from bytes after the telegram
 

@@ -35,18 +35,14 @@ namespace emsesp {
 
 class EMSuart {
   public:
-    EMSuart()  = default;
-    ~EMSuart() = default;
-
     static void     start(uint8_t tx_mode, uint8_t rx_gpio, uint8_t tx_gpio);
     static void     stop();
     static void     restart();
-    static void     send_poll(uint8_t data);
     static uint16_t transmit(uint8_t * buf, uint8_t len);
     static uint8_t  last_tx_src() {
         return last_tx_src_;
     }
-    static uint8_t  last_tx_len() {
+    static uint8_t last_tx_len() {
         return last_tx_len_;
     }
     static uint32_t brk_missed() {

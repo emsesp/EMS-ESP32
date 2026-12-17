@@ -247,7 +247,8 @@ void Roomctrl::send(uint8_t addr) {
         }
     } else {
         // acknowledge every poll
-        EMSuart::send_poll(addr | EMSbus::ems_mask());
+        uint8_t ack = addr | EMSbus::ems_mask();
+        EMSuart::transmit(&ack, 1);
     }
 }
 

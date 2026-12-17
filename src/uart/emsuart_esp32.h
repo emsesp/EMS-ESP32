@@ -47,7 +47,6 @@
 #define EMS_TXMODE_HW 4
 #define EMS_TXMODE_AUTO 5
 
-// LEGACY
 #define EMSUART_TX_BIT_TIME 104 // bit time @9600 baud
 
 // EMS 1.0
@@ -74,11 +73,7 @@ namespace emsesp {
 
 class EMSuart {
   public:
-    EMSuart()  = default;
-    ~EMSuart() = default;
-
     static void    start(const uint8_t tx_mode, const uint8_t rx_gpio, const uint8_t tx_gpio);
-    static void    send_poll(const uint8_t data);
     static void    stop();
     static uint8_t transmit(const uint8_t * buf, const uint8_t len);
     static uint8_t last_tx_src() {
@@ -93,7 +88,7 @@ class EMSuart {
 
   private:
     static void IRAM_ATTR uart_gen_break(uint32_t length_us);
-    static void           send_break(uint32_t length_us);
+    static void           send_break(const uint32_t length_us, const size_t rx_want);
     static void           uart_event_task(void * pvParameters);
     static uint8_t        last_tx_src_;
     static uint8_t        last_tx_len_;

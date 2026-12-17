@@ -45,15 +45,6 @@ void EMSuart::restart() {
 }
 
 /*
- * Sends a 1-byte poll, ending with a <BRK>
- * It's a bit dirty. there is no special wait logic per tx_mode type, fifo flushes or error checking
- */
-void EMSuart::send_poll(uint8_t data) {
-    last_tx_src_ = 0;
-    last_tx_len_ = 1;
-}
-
-/*
  * Send data to Tx line, ending with a <BRK>
  * buf contains the CRC and len is #bytes including the CRC
  * returns code, 0=success, 1=brk error, 2=watchdog timeout
