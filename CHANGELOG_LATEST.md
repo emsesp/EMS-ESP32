@@ -303,6 +303,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Spot Price checks the certificate of api.energy-charts.info, so another server on the network path can no longer feed it prices. Webhooks and URLs in custom values still don't check certificates, as they may point to a server with a self-signed one
 - A saved Command now runs within the limits of whoever starts it: over MQTT set to "values only" it can't run system commands, a factory reset never comes from MQTT, and a Web UI session still has to enter its password again first
 - Shower alert: if turning the hot water back on after a cold shot fails, e.g. while the boiler is off the bus, it is tried again every 10 seconds instead of leaving the hot water off
+- Starts & Run Time card: the month stayed empty when the starts and run time counters were added by an update in the middle of it. It now counts from the first day that has them, and the energy history API gives that date as `c`
 
 ## Changed
 

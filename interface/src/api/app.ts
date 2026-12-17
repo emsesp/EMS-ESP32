@@ -225,6 +225,8 @@ export interface EnergyHistoryPoint {
   g?: boolean;
   /** month bar that starts mid-month, where the history begins */
   s?: boolean;
+  /** YYYYMMDD the starts and run time of a month bar count from, when they were added after p */
+  c?: number;
   /** day hidden by an admin (values are 0) */
   x?: boolean;
   v: (number | null)[];

@@ -159,6 +159,12 @@ class EnergyHistory {
         uint32_t d[N_COUNTERS];
     };
 
+    // first stored day that has the counter, 0 and MISSING when there is none
+    struct FirstSeen {
+        uint32_t ymd;
+        uint32_t c;
+    };
+
     static Header   header_;
     static Sample   baseline_; // last midnight (or first) snapshot, kept in RAM
     static bool     loaded_;
@@ -191,7 +197,7 @@ class EnergyHistory {
     static uint32_t delta_centi(uint32_t newer, uint32_t older);
     static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily, const uint32_t * minus = nullptr);
     static void     emit_values(JsonObject pt, const Sample & older, const Sample & newer, int span_days, const uint32_t * minus = nullptr);
-    static void     collect_excluded(std::vector<Excluded> & out);
+    static void     scan_days(std::vector<Excluded> & excluded, FirstSeen (&seen)[N_COUNTERS]);
     static bool     toggle_exclude(uint32_t ymd, JsonObject output);
 };
 
