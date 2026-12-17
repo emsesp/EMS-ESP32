@@ -134,6 +134,7 @@ int HttpClient::request(std::string url, const std::string & method, const std::
         const uint32_t started   = millis();
         uint32_t       last_data = started;
         bool           truncated = false;
+        bool           closed    = false;
         while (millis() - started < TOTAL_TIMEOUT_MS) {
             const int avail = ssl_client->available();
             if (avail > 0) {
@@ -158,6 +159,7 @@ int HttpClient::request(std::string url, const std::string & method, const std::
             }
 
             if (!ssl_client->connected()) {
+                closed = true;
                 break; // closed, with nothing left buffered
             }
 
@@ -192,7 +194,11 @@ int HttpClient::request(std::string url, const std::string & method, const std::
 
         if (httpResult == 0) {
             // the TCP connect worked but nothing usable came back
-            EMSESP::logger().warning("%s no valid response from %s (%u bytes)", is_https ? "HTTPS" : "HTTP", host.c_str(), (unsigned)received);
+            EMSESP::logger().warning("%s no valid response from %s (%u bytes, %s)",
+                                     is_https ? "HTTPS" : "HTTP",
+                                     host.c_str(),
+                                     (unsigned)received,
+                                     closed ? "closed by server" : "timed out");
         }
     } else {
         EMSESP::logger().warning("%s connection to %s failed", is_https ? "HTTPS" : "HTTP", host.c_str());
