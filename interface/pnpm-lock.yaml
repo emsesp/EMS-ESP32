@@ -897,8 +897,8 @@ packages:
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
 
-  electron-to-chromium@1.5.507:
-    resolution: {integrity: sha512-uR9fQz2A5gviIOJueAb53QLIG6TnKByiRDREx3qSw1lNNt1shbwkMd6Is4VvZiJMvSadFtIq4GjmvDpp5HaNbw==}
+  electron-to-chromium@1.5.508:
+    resolution: {integrity: sha512-DfBuqAC5g5yYB89ZFtyngJbzHHFyM2+P5llLo8NqgMxPAAtbCrZ5JMOu/Jb9Xc8iiXfymzyrz8j7xfM4Zj4JVA==}
 
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
@@ -2194,7 +2194,7 @@ snapshots:
     dependencies:
       baseline-browser-mapping: 2.11.44
       caniuse-lite: 1.0.30001834
-      electron-to-chromium: 1.5.507
+      electron-to-chromium: 1.5.508
       node-releases: 2.0.69
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
@@ -2294,7 +2294,7 @@ snapshots:
       domelementtype: 2.3.0
       domhandler: 5.0.3
 
-  electron-to-chromium@1.5.507: {}
+  electron-to-chromium@1.5.508: {}
 
   emoji-regex@10.6.0: {}
 
