@@ -18,6 +18,8 @@ const REF_ROOM = 21;
 const BASE_OUT = 20;
 // live point further than this from the curve gets a note
 export const CURVE_DIFF_NOTE = 3;
+// width (K) over which the comfort offset fades in above the comfort point
+const COMFORT_FADE = 5;
 
 export interface HeatCurve {
   devId: number; // the thermostat the settings come from
@@ -28,7 +30,7 @@ export interface HeatCurve {
   base?: number | undefined; // flow at +20 °C outdoor, linear mode only
   exponent: number;
   offset: number;
-  comfortTemp?: number | undefined; // below this outdoor temperature the comfort offset is added
+  comfortTemp?: number | undefined; // outdoor temperature where the full comfort offset applies
   comfortOffset: number;
   minFlow?: number | undefined;
   maxFlow?: number | undefined;
@@ -134,23 +136,33 @@ export const curveFlow = (c: HeatCurve, outdoor: number): number | null => {
   if (outdoor >= c.room) return null;
   // a lower room setpoint (eco) moves the curve down: 2 K flow per K room on the straight line,
   // about 1.6 K per K on the bent curve
-  let flow: number;
-  if (c.linear && c.base !== undefined) {
-    flow =
-      c.base +
-      ((c.design - c.base) * (BASE_OUT - outdoor)) / (BASE_OUT - c.minExt) +
-      2 * (c.room - REF_ROOM);
-  } else {
-    const ratio = Math.max(0, (c.room - outdoor) / (REF_ROOM - c.minExt));
-    flow = c.room + (c.design - REF_ROOM) * ratio ** (1 / c.exponent);
-  }
-  flow += c.offset;
-  if (
-    c.comfortTemp !== undefined &&
-    c.comfortOffset > 0 &&
-    outdoor <= c.comfortTemp
-  ) {
-    flow += c.comfortOffset;
+  const line = (t: number): number => {
+    if (c.linear && c.base !== undefined) {
+      return (
+        c.base +
+        ((c.design - c.base) * (BASE_OUT - t)) / (BASE_OUT - c.minExt) +
+        2 * (c.room - REF_ROOM) +
+        c.offset
+      );
+    }
+    const ratio = Math.max(0, (c.room - t) / (REF_ROOM - c.minExt));
+    return c.room + (c.design - REF_ROOM) * ratio ** (1 / c.exponent) + c.offset;
+  };
+  let flow = line(outdoor);
+  // comfort offset fades in over COMFORT_FADE K above the comfort point; below it the flow stays
+  // at the peak until the curve catches up (BC400/RT800 readings and Buderus' BC400 simulator, #3596)
+  const C = c.comfortTemp;
+  if (C !== undefined && c.comfortOffset > 0 && outdoor < C + COMFORT_FADE) {
+    const peak = line(C) + c.comfortOffset;
+    if (outdoor >= C) {
+      const top = line(C + COMFORT_FADE);
+      flow = top + ((peak - top) * (C + COMFORT_FADE - outdoor)) / COMFORT_FADE;
+    } else {
+      const low = line(C - COMFORT_FADE);
+      if (low < peak) flow = Math.max(peak, flow);
+      else if (outdoor >= C - COMFORT_FADE)
+        flow = peak + ((low - peak) * (C - outdoor)) / COMFORT_FADE;
+    }
   }
   if (c.minFlow !== undefined && c.minFlow > 0) flow = Math.max(flow, c.minFlow);
   if (c.maxFlow !== undefined && c.maxFlow > 0) flow = Math.min(flow, c.maxFlow);
