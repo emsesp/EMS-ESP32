@@ -521,6 +521,45 @@ void energy_history_running_month_test() {
     TEST_ASSERT_EQUAL_INT32(400, eh_running_month(out));
 }
 
+// starts and run time added by an update in the middle of a month count from the first day that has them
+void energy_history_starts_added_mid_month_test() {
+    EnergyHistory::Sample nov30     = eh_sample(20261130, 1000);
+    EnergyHistory::Sample dec12     = eh_sample(20261212, 2000);
+    dec12.c[EnergyHistory::COMP_STARTS] = 1234500;
+    dec12.c[EnergyHistory::COMP_MIN]    = 9000000;
+    dec12.c[EnergyHistory::HDD]         = 5000;
+    EnergyHistory::Sample dec31     = dec12;
+    dec31.ymd                       = 20261231;
+    dec31.c[EnergyHistory::COMP_TOTAL] = 3500;
+    dec31.c[EnergyHistory::COMP_STARTS] += 300; // 3 starts
+    dec31.c[EnergyHistory::COMP_MIN] += 570000; // 5700 minutes
+    dec31.c[EnergyHistory::HDD] = 9000;
+    const EnergyHistory::Sample days[]   = {nov30, dec12, dec31};
+    const EnergyHistory::Sample months[] = {nov30, dec31};
+    EnergyHistory::test_set(days, 3, months, 2);
+    JsonDocument doc;
+    JsonObject   out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "month");
+    TEST_ASSERT_EQUAL_INT32(2500, eh_bar(out, 20261231)); // the energy still covers the whole month
+    JsonObject pt = out["points"][0];
+    TEST_ASSERT_EQUAL_UINT32(20261231, pt["d"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(20261130, pt["p"].as<uint32_t>());
+    TEST_ASSERT_EQUAL_UINT32(20261212, pt["c"].as<uint32_t>());
+    TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_STARTS].as<double>() == 3);
+    TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_MIN].as<double>() == 5700);
+    TEST_ASSERT_TRUE(pt["v"][EnergyHistory::BURN_STARTS].isNull()); // never reported
+    TEST_ASSERT_TRUE(pt["v"][EnergyHistory::HDD].isNull());         // would not match the energy of the whole month
+
+    // the same while that month is still running (standalone has no devices, so the live counters are the last stored day)
+    EnergyHistory::test_set(days, 3, months, 1);
+    out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "month");
+    pt = out["points"][0];
+    TEST_ASSERT_EQUAL_STRING("month", pt["t"].as<const char *>());
+    TEST_ASSERT_EQUAL_UINT32(20261212, pt["c"].as<uint32_t>());
+    TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_MIN].as<double>() == 5700);
+}
+
 // the month the history started in gets a bar up to its first month sample, marked as starting mid-month
 void energy_history_first_month_test() {
     const EnergyHistory::Sample days[] = {
@@ -661,6 +700,7 @@ void run_energy_history_tests() {
 #endif
     RUN_TEST(energy_history_exclude_test);
     RUN_TEST(energy_history_running_month_test);
+    RUN_TEST(energy_history_starts_added_mid_month_test);
     RUN_TEST(energy_history_first_month_test);
     RUN_TEST(energy_history_start_on_first_test);
     RUN_TEST(energy_history_month_close_test);

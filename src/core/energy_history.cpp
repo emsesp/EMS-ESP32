@@ -1159,7 +1159,11 @@ void EnergyHistory::emit_values(JsonObject pt, const Sample & older, const Sampl
     }
 }
 
-void EnergyHistory::collect_excluded(std::vector<Excluded> & out) {
+// one pass over the stored days for the month bars: the days the user excluded, and the first day each counter has a value
+void EnergyHistory::scan_days(std::vector<Excluded> & excluded, FirstSeen (&seen)[N_COUNTERS]) {
+    for (auto & s : seen) {
+        s = {0, MISSING};
+    }
 #ifndef EMSESP_STANDALONE
     File f = LittleFS.open(FILE_PATH, "r");
     if (!f) {
@@ -1178,13 +1182,18 @@ void EnergyHistory::collect_excluded(std::vector<Excluded> & out) {
 #else
         cur = day_ring_[idx];
 #endif
+        for (uint8_t i = 0; i < N_COUNTERS; i++) {
+            if (seen[i].c == MISSING && cur.c[i] != MISSING) {
+                seen[i] = {ymd_of(cur.ymd), cur.c[i]};
+            }
+        }
         if (n > 0 && (cur.ymd & EXCLUDED)) {
             Excluded e;
             e.ymd = ymd_of(cur.ymd);
             for (uint8_t i = 0; i < N_COUNTERS; i++) {
                 e.d[i] = delta_centi(cur.c[i], prev.c[i]);
             }
-            out.push_back(e);
+            excluded.push_back(e);
         }
         prev = cur;
     }
@@ -1373,7 +1382,8 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
     if (!strcmp(p, "month")) {
         // month samples are cumulative, so days the user excluded are subtracted from their month
         std::vector<Excluded> excluded;
-        collect_excluded(excluded);
+        FirstSeen seen[N_COUNTERS];
+        scan_days(excluded, seen);
         auto emit_month = [&](const Sample & prev, const Sample & cur, int n) {
             uint32_t       minus[N_COUNTERS] = {};
             const uint32_t from              = ymd_of(prev.ymd);
@@ -1385,8 +1395,22 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
                     }
                 }
             }
+            // starts and run time added by an update in this month count from the first day that has them. Only those:
+            // the energy and degree days of a bar must cover the same days
+            // shortcut: needs that day in the day ring, so such a bar is empty again after N_DAYS
+            Sample   start     = prev;
+            uint32_t start_ymd = 0;
+            for (uint8_t i = BURN_STARTS; i <= COMP_MIN; i++) {
+                if (prev.c[i] == MISSING && seen[i].ymd > from && seen[i].ymd < to) {
+                    start.c[i] = seen[i].c;
+                    start_ymd  = std::max(start_ymd, seen[i].ymd);
+                }
+            }
             JsonObject pt = points.add<JsonObject>();
-            emit_delta_point(pt, prev, cur, n, false, excluded.empty() ? nullptr : minus);
+            emit_delta_point(pt, start, cur, n, false, excluded.empty() ? nullptr : minus);
+            if (start_ymd) {
+                pt["c"] = start_ymd;
+            }
             return pt;
         };
 

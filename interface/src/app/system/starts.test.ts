@@ -70,6 +70,18 @@ describe('toBars', () => {
     expect(b?.key).toBe('month');
   });
 
+  it('measures a month from the day the counters were added', () => {
+    const [b] = bars(
+      history(
+        [{ t: 'month', d: 20261217, p: 20261130, c: 20261212, v: [3, 7200] }],
+        'month'
+      ),
+      'month'
+    );
+    expect(b?.frac).toBe(1);
+    expect(b?.noData).toBe(false);
+  });
+
   it('splits the burner bar by heating run time', () => {
     const h = history([{ d: 20261210, p: 20261209, v: [6, 120, 2, 90] }], 'day', [
       'burn_starts',

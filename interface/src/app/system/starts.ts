@@ -68,10 +68,10 @@ const fmtLabel = (pt: EnergyHistoryPoint, period: Period, locale: string) => {
     .replace(/\.$/, '');
 };
 
-/** Calendar days a point covers: from the previous sample to its own date
+/** Calendar days the starts and run time of a point cover: from the previous sample to its own date
  * (a gap of several days, a month so far, a month that starts mid-month). */
 export const spanDays = (pt: EnergyHistoryPoint, period: Period): number => {
-  const from = ymdDate(pt.p);
+  const from = ymdDate(pt.c ?? pt.p);
   const to = ymdDate(pt.d);
   if (from && to) {
     const days = Math.round((to.getTime() - from.getTime()) / 86400000);
