@@ -104,6 +104,10 @@ const Authentication: FC<RequiredChildrenProps> = ({ children }) => {
     void refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    document.title = systemName ? `EMS-ESP ${systemName}` : 'EMS-ESP';
+  }, [systemName]);
+
   if (initialized) {
     return (
       <AuthenticationContext.Provider

@@ -306,6 +306,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- Web UI: the browser tab shows the System Name, for example "EMS-ESP Boiler room", so several gateways are easy to tell apart
 - Web UI opens faster on return visits: the browser keeps the script, style and image files until the next firmware update instead of checking them with the gateway on every page load
 - System Log buffer: when full, the oldest line that is not an error is dropped first, so errors stay longer and the Status overview count matches what the log shows
 - System Log: the level is now "Record Level" (what the gateway keeps, for all viewers), and a new "Show Level" only filters the lines on the page. Lowering the Record Level hides the lines above it straight away
