@@ -27,32 +27,32 @@ namespace emsesp {
 MqttClient * Mqtt::mqttClient_;
 
 // static parameters we make global
-std::string      Mqtt::mqtt_base_;
-std::string      Mqtt::mqtt_basename_; // base name for MQTT topics with / replaced with _. Used for uniq_id in HA
-uint8_t          Mqtt::mqtt_qos_;
-bool             Mqtt::mqtt_retain_;
-uint32_t         Mqtt::publish_time_boiler_;
-uint32_t         Mqtt::publish_time_thermostat_;
-uint32_t         Mqtt::publish_time_solar_;
-uint32_t         Mqtt::publish_time_mixer_;
-uint32_t         Mqtt::publish_time_water_;
-uint32_t         Mqtt::publish_time_sensor_;
-uint32_t         Mqtt::publish_time_other_;
-uint32_t         Mqtt::publish_time_heartbeat_;
-bool             Mqtt::mqtt_enabled_;
-uint8_t          Mqtt::entity_format_;
-bool             Mqtt::ha_enabled_;
-uint8_t          Mqtt::nested_format_;
-std::string      Mqtt::discovery_prefix_;
-uint8_t          Mqtt::discovery_type_;
-uint8_t          Mqtt::ha_number_mode_;
-bool             Mqtt::send_response_;
-uint8_t          Mqtt::mqtt_commands_ = Mqtt::Commands::COMMANDS_VALUES;
-bool             Mqtt::publish_single_;
-bool             Mqtt::publish_single2cmd_;
+std::string Mqtt::mqtt_base_;
+std::string Mqtt::mqtt_basename_; // base name for MQTT topics with / replaced with _. Used for uniq_id in HA
+uint8_t     Mqtt::mqtt_qos_;
+bool        Mqtt::mqtt_retain_;
+uint32_t    Mqtt::publish_time_boiler_;
+uint32_t    Mqtt::publish_time_thermostat_;
+uint32_t    Mqtt::publish_time_solar_;
+uint32_t    Mqtt::publish_time_mixer_;
+uint32_t    Mqtt::publish_time_water_;
+uint32_t    Mqtt::publish_time_sensor_;
+uint32_t    Mqtt::publish_time_other_;
+uint32_t    Mqtt::publish_time_heartbeat_;
+bool        Mqtt::mqtt_enabled_;
+uint8_t     Mqtt::entity_format_;
+bool        Mqtt::ha_enabled_;
+uint8_t     Mqtt::nested_format_;
+std::string Mqtt::discovery_prefix_;
+uint8_t     Mqtt::discovery_type_;
+uint8_t     Mqtt::ha_number_mode_;
+bool        Mqtt::send_response_;
+uint8_t     Mqtt::mqtt_commands_ = Mqtt::Commands::COMMANDS_VALUES;
+bool        Mqtt::publish_single_;
+bool        Mqtt::publish_single2cmd_;
 std::vector<Mqtt::OwnPublish, AllocatorPSRAM<Mqtt::OwnPublish>> Mqtt::own_publishes_;
-uint16_t         Mqtt::own_publish_pos_                    = 0;
-std::mutex       Mqtt::own_publishes_mutex_;
+uint16_t                                                        Mqtt::own_publish_pos_ = 0;
+std::mutex                                                      Mqtt::own_publishes_mutex_;
 
 std::vector<Mqtt::MQTTSubFunction, AllocatorPSRAM<Mqtt::MQTTSubFunction>> Mqtt::mqtt_subfunctions_;
 

@@ -3012,7 +3012,7 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
     node["freeInternal"]     = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024;          // kilobytes
     node["maxAllocInternal"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024; // kilobytes
     // lowest free stack since boot in bytes, per task (tasks not running are left out), to measure without a console
-    JsonObject stacks = node["stackMinFree"].to<JsonObject>();
+    JsonObject stacks  = node["stackMinFree"].to<JsonObject>();
     stacks["loopTask"] = uxTaskGetStackHighWaterMark(xTaskGetHandle("loopTask"));
     for (const char * name : STACK_TASKS) {
         TaskHandle_t task = xTaskGetHandle(name);

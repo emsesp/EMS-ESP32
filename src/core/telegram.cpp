@@ -536,8 +536,8 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
     // everything the reply handler needs is set before sending: the reply is received by the UART task and can arrive
     // while this task is still logging (#3549)
     // make a copy of the telegram with new dest (without read-flag)
-    telegram_last_ = make_telegram(
-        telegram->operation, telegram->src, dest & 0x7F, telegram->type_id, telegram->offset, telegram->message_data, telegram->message_length);
+    telegram_last_ =
+        make_telegram(telegram->operation, telegram->src, dest & 0x7F, telegram->type_id, telegram->offset, telegram->message_data, telegram->message_length);
 
     const bool raw          = (telegram->operation == Telegram::Operation::TX_RAW);
     const bool new_response = raw && EMSESP::response_id() == 0;

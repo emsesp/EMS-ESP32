@@ -309,8 +309,8 @@ void WebCustomizationService::customization_entities(AsyncWebServerRequest * req
                     uint8_t device_id  = emsdevice->device_id();
 
                     // and set the mask and custom names immediately for any listed entities
-                    JsonArray                entity_ids_json = json["entity_ids"];
-                    EntityIds                entity_ids;
+                    JsonArray entity_ids_json = json["entity_ids"];
+                    EntityIds entity_ids;
                     for (const JsonVariant id : entity_ids_json) {
                         std::string id_s = id.as<std::string>();
                         if (id_s[0] == '8') {
