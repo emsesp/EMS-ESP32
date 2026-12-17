@@ -1,9 +1,12 @@
 // Prints the flash used by the web UI as Markdown, from the asset table in WWWData.h
 // (run `pnpm build-webUI` first). Columns match the flash budget table in REDESIGN.md.
-// usage: node size-report.js [path to WWWData.h]
+// usage: node size-report.js [path to WWWData.h] [--help]
 import { readFileSync, statSync } from 'fs';
 
-const file = process.argv[2] ?? '../src/ESP32React/WWWData.h';
+import { scriptArgs } from './script-args.js';
+
+const { positionals } = scriptArgs(import.meta.url, {}, true);
+const file = positionals[0] ?? '../src/ESP32React/WWWData.h';
 const header = readFileSync(file, 'utf8');
 
 // e.g.  {"/assets/index-C_BDjahD.js", "text/javascript", ESP_REACT_DATA_8, 62495, "\"f41f-...\""},

@@ -4,29 +4,29 @@
 // translations). Machine translations are marked `// DeepL`.
 // Strings with plural syntax ({{s}}, {{a|b}}) in English or in the translation, and arrays, are
 // listed for manual translation.
-// usage: DEEPL_API_KEY=... node translate-missing.js [--lang de,nl] [--since <git ref>] [--keys A,B] [--all]
+// Needs DEEPL_API_KEY in the environment, except with --list and --casing.
+// usage: node translate-webui.js [--lang de,nl] [--since <git ref>] [--keys A,B] [--all]
 //        [--list] list what would be translated, no DeepL calls
 //        (default) translate and print, files are not changed
 //        [--write] translate and update src/i18n/<lang>/index.ts
 //        [--casing] rewrite short English labels to title case in src/i18n/en/index.ts
 //                   (no DeepL). Add --write to update the file.
+//        [--help] show this text
 import { execFileSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
-import { parseArgs } from 'util';
 import { transformWithOxc } from 'vite';
 
 import { applyEnglishCasing } from './english-casing.js';
+import { scriptArgs } from './script-args.js';
 
-const { values: args } = parseArgs({
-  options: {
-    lang: { type: 'string' },
-    since: { type: 'string' },
-    keys: { type: 'string' },
-    all: { type: 'boolean', default: false },
-    list: { type: 'boolean', default: false },
-    write: { type: 'boolean', default: false },
-    casing: { type: 'boolean', default: false }
-  }
+const { values: args } = scriptArgs(import.meta.url, {
+  lang: { type: 'string' },
+  since: { type: 'string' },
+  keys: { type: 'string' },
+  all: { type: 'boolean', default: false },
+  list: { type: 'boolean', default: false },
+  write: { type: 'boolean', default: false },
+  casing: { type: 'boolean', default: false }
 });
 
 if (args.casing) {
@@ -164,7 +164,9 @@ for (const lang of langs) {
 }
 
 for (const { lang, todo } of plan) {
-  console.log(`${lang}: ${todo.length ? todo.join(', ') : 'nothing to translate'}`);
+  console.log(
+    `${lang} (${fileOf(lang)}): ${todo.length ? todo.join(', ') : 'nothing to translate'}`
+  );
 }
 if (manual.length) {
   console.log(
@@ -293,7 +295,7 @@ for (const p of plan.filter((x) => x.todo.length)) {
       });
       translations.forEach((t, j) => results.push(restore(t.text, batch[j].found)));
     }
-    console.log(`\n${lang}`);
+    console.log(`\n${lang} (${fileOf(lang)})`);
     let source = p.source;
     todo.forEach((key, i) => {
       const text = results[i];
@@ -327,7 +329,7 @@ if (failed.length) console.log(`\nNot applied:\n  ${failed.join('\n  ')}`);
 if (written.length) {
   execFileSync('npx', ['prettier', '-w', ...written], { stdio: 'ignore' });
   console.log(
-    `\nUpdated ${written.length} file(s). Review the lines marked "${MARK.trim()}", ` +
+    `\nUpdated ${written.join(', ')}. Review the lines marked "${MARK.trim()}", ` +
       'then run `pnpm typesafe-i18n` and `pnpm check-layout`.'
   );
 } else if (!args.write) {

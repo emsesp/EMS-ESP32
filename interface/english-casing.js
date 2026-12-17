@@ -1,5 +1,5 @@
 // Title case for short English web UI labels: "Custom Entities", not "Custom entities".
-// Shared by check-layout.js (report) and translate-missing.js (--casing).
+// Shared by check-layout.js (report) and translate-webui.js (--casing).
 // Firmware names in locale_translations.h are not handled here.
 
 const CASING_ACRONYMS = new Set([
