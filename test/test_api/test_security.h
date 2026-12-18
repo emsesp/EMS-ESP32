@@ -406,6 +406,13 @@ void security_test_compute_bad_input() {
     TEST_ASSERT_EQUAL_STRING("", emsesp::compute("5 % 0").c_str());
     TEST_ASSERT_EQUAL_STRING("", emsesp::compute("hex \"FFFFFFFFFFFF\"").c_str());
     TEST_ASSERT_EQUAL_STRING("255", emsesp::compute("hex \"ff\"").c_str());
+    // a number beyond int: no undefined cast (found by native-fuzz)
+    TEST_ASSERT_EQUAL_STRING("5", emsesp::compute("int 5.7").c_str());
+    TEST_ASSERT_EQUAL_STRING("0", emsesp::compute("int -0.5").c_str());
+    TEST_ASSERT_EQUAL_STRING("99999999999", emsesp::compute("int 99999999999").c_str());
+    TEST_ASSERT_EQUAL_STRING("FF", emsesp::compute("tohex 255").c_str());
+    TEST_ASSERT_EQUAL_STRING("FFFFFFFF", emsesp::compute("tohex -1").c_str());
+    TEST_ASSERT_EQUAL_STRING("", emsesp::compute("tohex 99999999999").c_str());
     TEST_ASSERT_EQUAL_STRING("", emsesp::compute("1 + )").c_str());
     emsesp::compute(std::string(400, '1') + " + 1");
     emsesp::compute(std::string(300, '(') + "1" + std::string(300, ')'));

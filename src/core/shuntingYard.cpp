@@ -550,7 +550,8 @@ std::string calculate(const std::string & expr) {
                 stack.push_back(to_string(-1 * rhd));
                 break;
             case 'i':
-                stack.push_back(to_string(static_cast<int>(rhd)));
+                // trunc, not a cast to int: a value beyond int is undefined behaviour. + 0.0 turns -0 into 0
+                stack.push_back(to_string(std::trunc(rhd) + 0.0));
                 break;
             case 'r':
                 stack.push_back(to_string(std::round(rhd)));
@@ -574,7 +575,11 @@ std::string calculate(const std::string & expr) {
                 stack.push_back(to_string(std::pow(rhd, 2)));
                 break;
             case 'x':
-                stack.push_back(to_hex(static_cast<int>(rhd)));
+                // 32 bits only (NaN fails too), a negative number as before: -1 is FFFFFFFF
+                if (!(rhd > -2147483649.0 && rhd < 4294967296.0)) {
+                    return "";
+                }
+                stack.push_back(to_hex(rhd < 0 ? static_cast<uint32_t>(static_cast<int32_t>(rhd)) : static_cast<uint32_t>(rhd)));
                 break;
             case 'd':
 #ifndef EMSESP_STANDALONE
