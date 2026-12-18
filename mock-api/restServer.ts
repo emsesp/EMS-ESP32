@@ -5286,7 +5286,7 @@ let emsesp_alerts = {
 
 // SPOT PRICE
 let emsesp_price_settings = {
-  enabled: false,
+  enabled: true,
   region: 'NL',
   vat_percent: 25,
   markup: 0,
@@ -5296,8 +5296,8 @@ let emsesp_price_settings = {
 };
 
 const mock_price_hours = [
-  0.18, 0.16, 0.15, 0.14, 0.13, 0.15, 0.22, 0.35, 0.42, 0.4, 0.38, 0.36, 0.34, 0.33,
-  0.32, 0.31, 0.35, 0.45, 0.55, 0.5, 0.4, 0.3, 0.25, 0.2
+  0.18, 0.16, 0.15, 0.14, 0.13, 0.15, 0.22, 0.35, 0.42, 0.4, 0.3, 0.2, 0.08, -0.02,
+  0.1, 0.24, 0.35, 0.45, 0.55, 0.5, 0.4, 0.3, 0.25, 0.2
 ];
 
 // each region gets its own level, so a changed region shows other prices. The base prices include 25% VAT
@@ -5345,23 +5345,39 @@ const mockPrice = () => {
     };
   }
   const hours = mock_region_prices();
+  // like the firmware: now, next and rank follow the clock (rank 1 = cheapest, a tie goes to the earlier hour)
+  const h = new Date().getHours();
+  const cur = hours[h] ?? 0;
+  const rank =
+    1 + hours.filter((p, i) => i !== h && (p < cur || (p === cur && i < h))).length;
+  const average = hours.reduce((a, b) => a + b, 0) / hours.length;
+  // the scenario the preview would pick for this hour
+  const [last_scenario, last_profile] =
+    cur < 0.2
+      ? ['cheap', 'baseline']
+      : cur > average * 1.4
+        ? ['expensive', 'eco_high_price']
+        : ['baseline', 'baseline'];
   return {
     ...emsesp_price,
     enabled,
     status: enabled ? 'ok' : 'disabled',
-    current: hours[8],
-    average: Number((hours.reduce((a, b) => a + b, 0) / hours.length).toFixed(4)),
+    current: cur,
+    average: Number(average.toFixed(4)),
     min: Math.min(...hours),
     max: Math.max(...hours),
-    next: hours[9],
+    rank,
+    next: h < 23 ? hours[h + 1] : null,
     hours,
+    last_scenario: enabled ? last_scenario : '',
+    last_profile: enabled ? last_profile : '',
     fetching
   };
 };
 
 let emsesp_price = {
-  enabled: false,
-  status: 'disabled',
+  enabled: true,
+  status: 'ok',
   region: 'NL',
   currency: 'EUR',
   provider: 'energy-charts',

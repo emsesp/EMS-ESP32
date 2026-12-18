@@ -594,6 +594,93 @@
   margin-right: 4px;
   border-radius: 2px;
 }
+/* ----- Spot Price card ----- */
+.sys-price-now {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sys-price-val {
+  font-size: 28px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.sys-price-val.cheap,
+.sys-price-level.cheap {
+  color: var(--success);
+}
+.sys-price-val.expensive,
+.sys-price-level.expensive {
+  color: var(--warning);
+}
+.sys-price-unit,
+.sys-price-next {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-price-level {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-price-next .up {
+  color: var(--warning);
+}
+.sys-price-next .down {
+  color: var(--success);
+}
+.sys-price-strip {
+  margin-top: 10px;
+}
+.sys-price-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 32px;
+  padding: 2px;
+  background: var(--fill);
+  border-radius: 3px;
+}
+.sys-price-bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0.6;
+}
+.sys-price-bar i {
+  display: block;
+  width: 100%;
+  border-radius: 1px;
+  background: var(--primary);
+}
+.sys-price-bar.cheap i {
+  background: var(--success);
+}
+.sys-price-bar.expensive i {
+  background: var(--warning);
+}
+.sys-price-bar.now {
+  opacity: 1;
+  box-shadow: 0 2px 0 var(--error);
+}
+.sys-price-scen {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-price-badge {
+  padding: 0 6px;
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--warning);
+}
 /* ----- Heat curve ----- */
 .sys-curve svg {
   display: block;

@@ -16,6 +16,7 @@ import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
 import { HomeHeader, TitleActions } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
+import { PriceCard, hasPrice, usePrice } from './PriceCard';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import { SensorsTile } from './SensorsOverview';
 import type { Sensors } from './SensorsOverview';
@@ -142,6 +143,8 @@ const Home = ({
   );
   const collapsed = cardIds(savedCollapsed);
   const hidden = cardIds(savedHidden);
+  const price = usePrice(!hidden.includes('price'));
+  const showPrice = hasPrice(price);
   // the circuit the time program and heat curve cards show
   const [hcPick, setHcPick] = usePersistState<string>(
     '',
@@ -206,6 +209,7 @@ const Home = ({
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
     if (hasStarts(items)) ids.push('starts');
+    if (showPrice) ids.push('price');
     // a tall card: before the short ones, which then fill up the shorter columns
     ids.push('notes');
     if (schedTags.length > 0) ids.push('schedule');
@@ -217,7 +221,7 @@ const Home = ({
     if (sensors.analogs.length > 0) ids.push('sensors-analogs');
     if (items.some((i) => i.devType === 'custom')) ids.push('custom');
     return ids;
-  }, [items, sensors, hcs, schedTags, curveTags]);
+  }, [items, sensors, hcs, schedTags, curveTags, showPrice]);
 
   const orderedIds = mergeOrder(order, visibleIds);
   // hidden cards stay in Edit layout, dimmed, so they can be shown again
@@ -337,6 +341,8 @@ const Home = ({
         );
       case 'starts':
         return <StartsCard items={items} to="/dashboard/boiler" drag={drag} />;
+      case 'price':
+        return price ? <PriceCard price={price} to="/energy" drag={drag} /> : null;
       case 'sensors-temps':
         return (
           <SensorsTile
