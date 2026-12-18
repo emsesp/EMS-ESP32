@@ -58,18 +58,6 @@ class Ventilation : public EMSdevice {
     uint8_t  groundExchanger_      = EMS_VALUE_UINT8_NOTSET;
     uint8_t  elHeater_             = EMS_VALUE_UINT8_NOTSET;
     uint8_t  enthalpyExchanger_    = EMS_VALUE_UINT8_NOTSET;
-    uint8_t  humDryMin_            = EMS_VALUE_UINT8_NOTSET; // fixed ranges of the demand control levels (0x561)
-    uint8_t  humDryMax_            = EMS_VALUE_UINT8_NOTSET;
-    uint8_t  humNormalMin_         = EMS_VALUE_UINT8_NOTSET;
-    uint8_t  humNormalMax_         = EMS_VALUE_UINT8_NOTSET;
-    uint8_t  humHumidMin_          = EMS_VALUE_UINT8_NOTSET;
-    uint8_t  humHumidMax_          = EMS_VALUE_UINT8_NOTSET;
-    uint16_t aqHighMin_            = EMS_VALUE_UINT16_NOTSET;
-    uint16_t aqHighMax_            = EMS_VALUE_UINT16_NOTSET;
-    uint16_t aqNormalMin_          = EMS_VALUE_UINT16_NOTSET;
-    uint16_t aqNormalMax_          = EMS_VALUE_UINT16_NOTSET;
-    uint16_t aqAdequateMin_        = EMS_VALUE_UINT16_NOTSET;
-    uint16_t aqAdequateMax_        = EMS_VALUE_UINT16_NOTSET;
     uint8_t  sleepDuration_        = EMS_VALUE_UINT8_NOTSET; // durations (0x55B), sleep and intensive in 5 min steps, party in hours
     uint8_t  partyDuration_        = EMS_VALUE_UINT8_NOTSET;
     uint8_t  intensiveDuration_    = EMS_VALUE_UINT8_NOTSET;
@@ -119,21 +107,49 @@ class Ventilation : public EMSdevice {
 
     bool set_ventMode(const char * value, const int8_t id);
     bool set_bypass(const char * value, const int8_t id);
-    bool set_bypassMinOutdoorTemp(const char * value, const int8_t id);
-    bool set_bypassMaxSupplyTemp(const char * value, const int8_t id);
+    bool set_bypassMinOutdoorTemp(const char * value, const int8_t id) {
+        return write_number(value, 0x55C, 2);
+    }
+    bool set_bypassMaxSupplyTemp(const char * value, const int8_t id) {
+        return write_number(value, 0x55C, 3);
+    }
     bool set_filterReset(const char * value, const int8_t id);
-    bool set_sleepDuration(const char * value, const int8_t id);
-    bool set_partyDuration(const char * value, const int8_t id);
-    bool set_intensiveDuration(const char * value, const int8_t id);
-    bool set_bypassDuration(const char * value, const int8_t id);
-    bool set_filterInterval(const char * value, const int8_t id);
-    bool set_ventBalance(const char * value, const int8_t id);
-    bool set_humidityControl(const char * value, const int8_t id);
-    bool set_airQualityControl(const char * value, const int8_t id);
-    bool set_level1Pct(const char * value, const int8_t id);
-    bool set_level2Pct(const char * value, const int8_t id);
-    bool set_level4Pct(const char * value, const int8_t id);
+    bool set_sleepDuration(const char * value, const int8_t id) {
+        return write_number(value, 0x55B, 0, 5);
+    }
+    bool set_partyDuration(const char * value, const int8_t id) {
+        return write_number(value, 0x55B, 9);
+    }
+    bool set_intensiveDuration(const char * value, const int8_t id) {
+        return write_number(value, 0x55B, 11, 5);
+    }
+    bool set_bypassDuration(const char * value, const int8_t id) {
+        return write_number(value, 0x55C, 0);
+    }
+    bool set_filterInterval(const char * value, const int8_t id) {
+        return write_number(value, 0x55D, 2);
+    }
+    bool set_ventBalance(const char * value, const int8_t id) {
+        return write_number(value, 0x556, 8);
+    }
+    bool set_humidityControl(const char * value, const int8_t id) {
+        return write_enum(value, FL_(enum_ventHumidityControl), 0x561, 3);
+    }
+    bool set_airQualityControl(const char * value, const int8_t id) {
+        return write_enum(value, FL_(enum_ventAirQualityControl), 0x561, 10);
+    }
+    bool set_level1Pct(const char * value, const int8_t id) {
+        return write_number(value, 0x561, 14);
+    }
+    bool set_level2Pct(const char * value, const int8_t id) {
+        return write_number(value, 0x561, 15);
+    }
+    bool set_level4Pct(const char * value, const int8_t id) {
+        return write_number(value, 0x561, 13);
+    }
     bool set_airflowNominal(const char * value, const int8_t id);
+    bool write_enum(const char * value, const char * const ** options, const uint16_t type_id, const uint8_t offset);
+    bool write_number(const char * value, const uint16_t type_id, const uint8_t offset, const uint8_t step = 1);
 
     void update_mode(); // combines 0x56B and 0x589 into mode_
 };

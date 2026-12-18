@@ -36,7 +36,7 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
     register_telegram_type(0x556, "VentilationBalance", true, MAKE_PF_CB(process_BalanceMessage));
     register_telegram_type(0x561, "VentilationLevel", true, MAKE_PF_CB(process_LevelMessage));
     register_telegram_type(0x557, "VentilationAirflow", true, MAKE_PF_CB(process_AirflowMessage), 3);
-    // The values added for 0x583 (airflow, humidity), 0x585 (filter used time), 0x556 (installer settings), 0x561 (level ranges), 0x58D (fan times),
+    // The values added for 0x583 (airflow, humidity), 0x585 (filter used time), 0x556 (installer settings), 0x58D (fan times),
     // 0x58F and 0x590 were found on a Bosch Vent 5000 C, type V5001C 260 (MV200, software 53.04) without enthalpy
     // exchanger, installed in variant A, with a UI800 controller and a K 40 RF gateway. Other units are untested.
     // The tested unit broadcasts 0x583 in full (offsets 0-48) and 0x58F every 60 s and 0x590 every 5 min. 0x583 is not fetched
@@ -130,19 +130,6 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
                           MAKE_CF_CB(set_filterInterval),
                           1,
                           12);
-    // fixed ranges behind the humidity and air quality levels of the demand control, read only
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humDryMin_, DeviceValueType::UINT8, FL_(ventHumDryMin), DeviceValueUOM::PERCENT);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humDryMax_, DeviceValueType::UINT8, FL_(ventHumDryMax), DeviceValueUOM::PERCENT);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humNormalMin_, DeviceValueType::UINT8, FL_(ventHumNormalMin), DeviceValueUOM::PERCENT);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humNormalMax_, DeviceValueType::UINT8, FL_(ventHumNormalMax), DeviceValueUOM::PERCENT);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humHumidMin_, DeviceValueType::UINT8, FL_(ventHumHumidMin), DeviceValueUOM::PERCENT);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &humHumidMax_, DeviceValueType::UINT8, FL_(ventHumHumidMax), DeviceValueUOM::PERCENT);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &aqHighMin_, DeviceValueType::UINT16, FL_(ventAqHighMin), DeviceValueUOM::NONE);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &aqHighMax_, DeviceValueType::UINT16, FL_(ventAqHighMax), DeviceValueUOM::NONE);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &aqNormalMin_, DeviceValueType::UINT16, FL_(ventAqNormalMin), DeviceValueUOM::NONE);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &aqNormalMax_, DeviceValueType::UINT16, FL_(ventAqNormalMax), DeviceValueUOM::NONE);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &aqAdequateMin_, DeviceValueType::UINT16, FL_(ventAqAdequateMin), DeviceValueUOM::NONE);
-    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &aqAdequateMax_, DeviceValueType::UINT16, FL_(ventAqAdequateMax), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hydrHeater_, DeviceValueType::BOOL, FL_(ventHydrHeater), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &extElPreheater_, DeviceValueType::BOOL, FL_(ventExtElPreheater), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
@@ -220,9 +207,9 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
 }
 
 // message 0x55C (04 5C on the bus), data: 08 01 11 17
-// 1: bypass on/off, 2: bypass minimum outdoor temperature, 3: bypass maximum supply air temperature
+// 0: manual bypass duration in hours, 1: bypass on/off, 2: bypass minimum outdoor temperature, 3: bypass maximum supply air temperature
 void Ventilation::process_SetMessage(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, bypassDuration_, 0); // manual bypass duration in hours, 1-12, default 8
+    has_update(telegram, bypassDuration_, 0);
     has_update(telegram, bypass_, 1);
     has_update(telegram, bypassMinOutdoorTemp_, 2);
     has_update(telegram, bypassMaxSupplyTemp_, 3);
@@ -283,7 +270,6 @@ void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> &
 void Ventilation::process_BlowerMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, ventOutSpeed_, 0);
     has_update(telegram, ventInSpeed_, 1);
-    // Remaining filter time in minutes at offset 6, inferred from Bosch 5000c (MV200) logs.
     has_update(telegram, filterRemainingTime_, 7, 3);
     // Filter time since the last filter change in minutes, 4-byte counter at offset 2 (read as 3 bytes like the other counters).
     // Used time + remaining time = filter interval (518400 min = 12 months on the tested unit).
@@ -394,21 +380,9 @@ void Ventilation::process_LevelMessage(const std::shared_ptr<const Telegram> & t
     has_update(telegram, level4Pct_, 13);
     has_update(telegram, level1Pct_, 14);
     has_update(telegram, level2Pct_, 15);
-    // Fixed ranges of the three levels, lower and upper limit, humidity in %, air quality in ppm. Checked on the tested unit by
-    // switching the air quality level from normal to high and back: only offset 10 changed. The operating manual 6721841221
-    // gives 600-1200 ppm for the level high, the unit reports 600-1300 ppm.
-    has_update(telegram, humNormalMax_, 0);
-    has_update(telegram, humNormalMin_, 4);
-    has_update(telegram, aqNormalMax_, 6);
-    has_update(telegram, aqNormalMin_, 11);
-    has_update(telegram, humHumidMax_, 16);
-    has_update(telegram, humHumidMin_, 17);
-    has_update(telegram, humDryMax_, 22);
-    has_update(telegram, humDryMin_, 23);
-    has_update(telegram, aqHighMax_, 24);
-    has_update(telegram, aqAdequateMax_, 26);
-    has_update(telegram, aqHighMin_, 32);
-    has_update(telegram, aqAdequateMin_, 34);
+    // Fixed limits of the demand control levels, not published as they never change (checked on a Bosch 5000c by
+    // switching the air quality level: only offset 10 changed). Humidity in %: normal max 0, min 4; humid max 16, min 17;
+    // dry max 22, min 23. Air quality in ppm (2 bytes): normal max 6, min 11; high max 24, min 32; adequate max 26, min 34.
 }
 
 bool Ventilation::set_ventMode(const char * value, const int8_t id) {
@@ -444,145 +418,34 @@ bool Ventilation::set_filterReset(const char * value, const int8_t id) {
     return true;
 }
 
-bool Ventilation::set_sleepDuration(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55B, 0, v / 5, 0x55B);
-    return true;
-}
-
-bool Ventilation::set_partyDuration(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55B, 9, v, 0x55B);
-    return true;
-}
-
-bool Ventilation::set_intensiveDuration(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55B, 11, v / 5, 0x55B);
-    return true;
-}
-
-bool Ventilation::set_bypassDuration(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55C, 0, v, 0x55C);
-    return true;
-}
-
-bool Ventilation::set_filterInterval(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55D, 2, v, 0x55D);
-    return true;
-}
-
 bool Ventilation::set_bypass(const char * value, const int8_t id) {
     bool b;
     if (!Helpers::value2bool(value, b)) {
         return false;
     }
 
-    write_command(0x55C, 1, b ? 1 : 0, 0x587);
+    write_command(0x55C, 1, b ? 1 : 0, 0x55C);
     return true;
 }
 
-bool Ventilation::set_ventBalance(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x556, 8, v, 0x556);
-    return true;
-}
-
-bool Ventilation::set_humidityControl(const char * value, const int8_t id) {
+bool Ventilation::write_enum(const char * value, const char * const ** options, const uint16_t type_id, const uint8_t offset) {
     uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_ventHumidityControl))) {
+    if (!Helpers::value2enum(value, v, options)) {
         return false;
     }
 
-    write_command(0x561, 3, v, 0x561);
+    write_command(type_id, offset, v, type_id);
     return true;
 }
 
-bool Ventilation::set_airQualityControl(const char * value, const int8_t id) {
-    uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_ventAirQualityControl))) {
-        return false;
-    }
-
-    write_command(0x561, 10, v, 0x561);
-    return true;
-}
-
-bool Ventilation::set_level1Pct(const char * value, const int8_t id) {
+// writes a single byte setting, value is in the entity's unit and rounded to the device's step
+bool Ventilation::write_number(const char * value, const uint16_t type_id, const uint8_t offset, const uint8_t step) {
     int v;
     if (!Helpers::value2number(value, v)) {
         return false;
     }
 
-    write_command(0x561, 14, v, 0x561);
-    return true;
-}
-
-bool Ventilation::set_level2Pct(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x561, 15, v, 0x561);
-    return true;
-}
-
-bool Ventilation::set_level4Pct(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x561, 13, v, 0x561);
-    return true;
-}
-
-// sets the minimum outdoor temperature for bypass at offset 2 of 0x55C
-bool Ventilation::set_bypassMinOutdoorTemp(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55C, 2, static_cast<uint8_t>(v), 0x55C);
-    return true;
-}
-
-// sets the maximum supply air temperature for bypass at offset 3 of 0x55C
-bool Ventilation::set_bypassMaxSupplyTemp(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55C, 3, static_cast<uint8_t>(v), 0x55C);
+    write_command(type_id, offset, static_cast<uint8_t>((v + step / 2) / step), type_id);
     return true;
 }
 

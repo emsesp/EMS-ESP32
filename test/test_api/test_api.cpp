@@ -615,6 +615,26 @@ void switchprog_test() {
     TEST_ASSERT_NOT_NULL(strstr(dhw, "mo 05:30 comfort, 08:00 off, 15:30 eco, 19:30 off"));
 }
 
+// MV200 power (0x58F) and energy counters (0x590) at the offsets found on a Bosch 5000c #3547
+void ventilation_test() {
+    add_device(0x51, 231);
+    EMSESP::rxservice_.loop(); // creates the device
+    uart_telegram("51 00 FF 00 04 8F 00 16 00 00 00 16 02 83 00 00 00 00");
+    // 0x590 is 48 bytes, sent in two parts. The header holds the type minus 0x100: offsets 16-39, then 40-47
+    uart_telegram("51 00 FF 10 04 90 00 00 01 F4 00 00 01 F4 00 01 E2 40 00 00 00 64 00 01 E1 DC 00 00 00 00");
+    uart_telegram("51 00 FF 28 04 90 00 00 0B B8 00 0F 42 40");
+    EMSESP::rxservice_.loop();
+
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"22\"}]", call_url("/api/ventilation/ventpower/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"22\"}]", call_url("/api/ventilation/fanpower/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"643\"}]", call_url("/api/ventilation/heatrecoverypower/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"500\"}]", call_url("/api/ventilation/nrgcons24h/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"123456\"}]", call_url("/api/ventilation/nrgconstotal/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"123356\"}]", call_url("/api/ventilation/nrgconsfans/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"3000\"}]", call_url("/api/ventilation/nrgrecovered24h/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"1000000\"}]", call_url("/api/ventilation/nrgrecovered/value"));
+}
+
 // a poll to EMS-ESP needs 3 valid telegrams before it until the bus is connected, then 1 is enough
 // so a single incomplete telegram on a busy bus doesn't drop the connection, see https://github.com/emsesp/EMS-ESP32/issues/3576
 void poll_trust_test() {
@@ -1007,6 +1027,7 @@ int main() {
     run_upload_target_tests();
     run_energy_history_tests();
     run_web_services_tests();
+    RUN_TEST(ventilation_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);
