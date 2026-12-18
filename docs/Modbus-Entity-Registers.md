@@ -214,7 +214,7 @@ uint8
 | elheatstep2 | el. heater step 2 | boolean |   | true | DEVICE_DATA | 249 | 1 | 1 |
 | elheatstep3 | el. heater step 3 | boolean |   | true | DEVICE_DATA | 250 | 1 | 1 |
 | hpea0 | condensate reservoir heating (EA0) | boolean |   | false | DEVICE_DATA | 251 | 1 | 1 |
-| hppumpmode | primary heatpump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
+| hppumpmode | primary heating pump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
 uint8
 | fan | fan | uint8 (&gt;=20&lt;=100) | % | true | DEVICE_DATA | 253 | 1 | 1 |
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
@@ -3799,7 +3799,7 @@ uint8
 | elheatstep2 | el. heater step 2 | boolean |   | true | DEVICE_DATA | 249 | 1 | 1 |
 | elheatstep3 | el. heater step 3 | boolean |   | true | DEVICE_DATA | 250 | 1 | 1 |
 | hpea0 | condensate reservoir heating (EA0) | boolean |   | false | DEVICE_DATA | 251 | 1 | 1 |
-| hppumpmode | primary heatpump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
+| hppumpmode | primary heating pump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
 uint8
 | fan | fan | uint8 (&gt;=20&lt;=100) | % | true | DEVICE_DATA | 253 | 1 | 1 |
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
@@ -4094,7 +4094,7 @@ uint8
 | elheatstep2 | el. heater step 2 | boolean |   | true | DEVICE_DATA | 249 | 1 | 1 |
 | elheatstep3 | el. heater step 3 | boolean |   | true | DEVICE_DATA | 250 | 1 | 1 |
 | hpea0 | condensate reservoir heating (EA0) | boolean |   | false | DEVICE_DATA | 251 | 1 | 1 |
-| hppumpmode | primary heatpump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
+| hppumpmode | primary heating pump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
 uint8
 | fan | fan | uint8 (&gt;=20&lt;=100) | % | true | DEVICE_DATA | 253 | 1 | 1 |
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
