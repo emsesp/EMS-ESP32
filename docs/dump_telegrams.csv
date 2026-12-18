@@ -217,7 +217,9 @@ telegram_type_id,name,is_fetched
 0x04D8,EebusPowerLimit, 
 0x0556,VentilationBalance,fetched
 0x0557,VentilationAirflow,fetched
+0x055B,VentilationDuration,fetched
 0x055C,VentilationSet,fetched
+0x055D,VentilationFilter,fetched
 0x0561,VentilationLevel,fetched
 0x056B,VentilationMode,fetched
 0x0583,VentilationMonitor, 
@@ -225,6 +227,8 @@ telegram_type_id,name,is_fetched
 0x0587,Bypass, 
 0x0589,VentilationAutoLevel,fetched
 0x058D,VentilationOperatingTime, 
+0x058F,VentilationPower,fetched
+0x0590,VentilationEnergy,fetched
 0x05BA,HpPoolStatus,fetched
 0x05C4,HpPoolShunt, 
 0x05D9,Airquality, 

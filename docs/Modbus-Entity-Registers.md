@@ -8611,12 +8611,30 @@ uint8
 | ventinspeed | in blower speed | uint8 | % | false | DEVICE_DATA | 4 | 1 | 1 |
 | ventoutspeed | out blower speed | uint8 | % | false | DEVICE_DATA | 5 | 1 | 1 |
 | operatingtime | operating time | time | minutes | false | DEVICE_DATA | 21 | 2 | 1 |
+| fan1operatingtime | fan 1 operating time | time | minutes | false | DEVICE_DATA | 27 | 2 | 1 |
+| fan2operatingtime | fan 2 operating time | time | minutes | false | DEVICE_DATA | 29 | 2 | 1 |
 | filterremainingtime | filter remaining time | time | minutes | false | DEVICE_DATA | 23 | 2 | 1 |
 | ventmode | ventilation mode | enum |   | true | DEVICE_DATA | 6 | 1 | 1 |
 | airquality | air quality (voc) | uint16 |   | false | DEVICE_DATA | 7 | 1 | 1 |
 | airhumidity | relative air humidity | uint8 | % | false | DEVICE_DATA | 8 | 1 | 1 |
 | humiditycontrol | humidity control | enum |   | true | DEVICE_DATA | 25 | 1 | 1 |
 | airqualitycontrol | air quality control | enum |   | true | DEVICE_DATA | 26 | 1 | 1 |
+uint8
+| sleepduration | sleep duration | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 31 | 1 | 5 |
+uint8
+| intensiveduration | intensive ventilation duration | uint8 (&gt;=5&lt;=60) | minutes | true | DEVICE_DATA | 32 | 1 | 5 |
+uint8
+| partyduration | party duration | uint8 (&gt;=1&lt;=12) | hours | true | DEVICE_DATA | 33 | 1 | 1 |
+uint8
+| bypassduration | manual bypass duration | uint8 (&gt;=1&lt;=12) | hours | true | DEVICE_DATA | 34 | 1 | 1 |
+| filterreset | confirm filter change | cmd |   | true | DEVICE_DATA | 35 | 1 | 1 |
+uint8
+| filterinterval | filter interval (months) | uint8 (&gt;=1&lt;=12) |   | true | DEVICE_DATA | 36 | 1 | 1 |
+| hydrheater | hydraulic heater/cooler | boolean |   | false | DEVICE_DATA | 37 | 1 | 1 |
+| extelpreheater | external electric preheater | boolean |   | false | DEVICE_DATA | 38 | 1 | 1 |
+| groundexchanger | ground heat exchanger | enum |   | false | DEVICE_DATA | 39 | 1 | 1 |
+| elheater | electric heater | boolean |   | false | DEVICE_DATA | 40 | 1 | 1 |
+| enthalpyexchanger | enthalpy heat exchanger | boolean |   | false | DEVICE_DATA | 41 | 1 | 1 |
 | bypass | bypass | boolean |   | true | DEVICE_DATA | 9 | 1 | 1 |
 | ventoutrpm | exhaust fan speed | uint16 |   | false | DEVICE_DATA | 10 | 1 | 1 |
 | ventinrpm | supply fan speed | uint16 |   | false | DEVICE_DATA | 11 | 1 | 1 |
@@ -8636,6 +8654,22 @@ uint8
 | bypassmaxsupplytemp | bypass maximum supply air temperature | uint8 (&gt;=21&lt;=30) | C | true | DEVICE_DATA | 19 | 1 | 1 |
 uint16
 | nominalairflow | nominal airflow (m³/h) | uint16 (&gt;=75&lt;=450) |   | true | DEVICE_DATA | 20 | 1 | 1 |
+| filterusedtime | filter time since change | time | minutes | false | DEVICE_DATA | 42 | 2 | 1 |
+| ventinflow | supply airflow (m³/h) | uint16 |   | false | DEVICE_DATA | 44 | 1 | 1 |
+| ventoutflow | extract airflow (m³/h) | uint16 |   | false | DEVICE_DATA | 45 | 1 | 1 |
+| outfreshhumidity | outdoor fresh air humidity | uint8 | % | false | DEVICE_DATA | 46 | 1 | 1 |
+| infreshhumidity | indoor fresh air humidity | uint8 | % | false | DEVICE_DATA | 47 | 1 | 1 |
+| outexhausthumidity | outdoor exhaust air humidity | uint8 | % | false | DEVICE_DATA | 48 | 1 | 1 |
+| inexhausthumidity | indoor exhaust air humidity (unit sensor) | uint8 | % | false | DEVICE_DATA | 49 | 1 | 1 |
+| inexhaustairquality | indoor exhaust air quality (unit sensor) | uint16 |   | false | DEVICE_DATA | 50 | 1 | 1 |
+| ventpower | electrical power | uint16 | W | false | DEVICE_DATA | 51 | 1 | 1 |
+| fanpower | fan power | uint16 | W | false | DEVICE_DATA | 52 | 1 | 1 |
+| heatrecoverypower | heat recovery power | uint16 | W | false | DEVICE_DATA | 53 | 1 | 1 |
+| nrgconstotal | total energy consumption | uint32 | Wh | false | DEVICE_DATA | 54 | 2 | 1 |
+| nrgconsfans | energy consumption fans | uint32 | Wh | false | DEVICE_DATA | 56 | 2 | 1 |
+| nrgcons24h | energy consumption last 24 hours | uint32 | Wh | false | DEVICE_DATA | 58 | 2 | 1 |
+| nrgrecovered | recovered heat | uint32 | Wh | false | DEVICE_DATA | 60 | 2 | 1 |
+| nrgrecovered24h | recovered heat last 24 hours | uint32 | Wh | false | DEVICE_DATA | 62 | 2 | 1 |
 
 ## Devices of type \_water
 

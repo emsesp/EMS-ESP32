@@ -6159,12 +6159,25 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "HRV176, HRV156, 5000c, MV200",ventilation,231,ventinspeed,in blower speed,uint8,%,false,sensor.ventilation_in_blower_speed,sensor.ventilation_ventinspeed,19,0,1,4,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,ventoutspeed,out blower speed,uint8,%,false,sensor.ventilation_out_blower_speed,sensor.ventilation_ventoutspeed,19,0,1,5,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,operatingtime,operating time,time,minutes,false,sensor.ventilation_operating_time,sensor.ventilation_operatingtime,19,0,1,21,2
+"HRV176, HRV156, 5000c, MV200",ventilation,231,fan1operatingtime,fan 1 operating time,time,minutes,false,sensor.ventilation_fan_1_operating_time,sensor.ventilation_fan1operatingtime,19,0,1,27,2
+"HRV176, HRV156, 5000c, MV200",ventilation,231,fan2operatingtime,fan 2 operating time,time,minutes,false,sensor.ventilation_fan_2_operating_time,sensor.ventilation_fan2operatingtime,19,0,1,29,2
 "HRV176, HRV156, 5000c, MV200",ventilation,231,filterremainingtime,filter remaining time,time,minutes,false,sensor.ventilation_filter_remaining_time,sensor.ventilation_filterremainingtime,19,0,1,23,2
 "HRV176, HRV156, 5000c, MV200",ventilation,231,ventmode,ventilation mode,enum [auto\|off\|L1\|L2\|L3\|L4\|demand\|sleep\|intense\|bypass\|party\|fireplace\|autol0\|autol1\|autol2\|autol3\|autol4\|autodemand] (>=0<=0), ,true,select.ventilation_ventilation_mode,select.ventilation_ventmode,19,0,1,6,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,airquality,air quality (voc),uint16, ,false,sensor.ventilation_air_quality_(voc),sensor.ventilation_airquality,19,0,1,7,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,airhumidity,relative air humidity,uint8,%,false,sensor.ventilation_relative_air_humidity,sensor.ventilation_airhumidity,19,0,1,8,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,humiditycontrol,humidity control,enum [drying\|normal\|humid] (>=0<=0), ,true,select.ventilation_humidity_control,select.ventilation_humiditycontrol,19,0,1,25,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,airqualitycontrol,air quality control,enum [adequate\|normal\|high] (>=0<=0), ,true,select.ventilation_air_quality_control,select.ventilation_airqualitycontrol,19,0,1,26,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,sleepduration,sleep duration,uint8 (>=5<=120),minutes,true,number.ventilation_sleep_duration,number.ventilation_sleepduration,19,0,5,31,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,intensiveduration,intensive ventilation duration,uint8 (>=5<=60),minutes,true,number.ventilation_intensive_ventilation_duration,number.ventilation_intensiveduration,19,0,5,32,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,partyduration,party duration,uint8 (>=1<=12),hours,true,number.ventilation_party_duration,number.ventilation_partyduration,19,0,1,33,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,bypassduration,manual bypass duration,uint8 (>=1<=12),hours,true,number.ventilation_manual_bypass_duration,number.ventilation_bypassduration,19,0,1,34,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,filterreset,confirm filter change,cmd [off\|on] (>=0<=0), ,true,sensor.ventilation_confirm_filter_change,sensor.ventilation_filterreset,19,0,1,35,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,filterinterval,filter interval (months),uint8 (>=1<=12), ,true,number.ventilation_filter_interval_(months),number.ventilation_filterinterval,19,0,1,36,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,hydrheater,hydraulic heater/cooler,boolean, ,false,binary_sensor.ventilation_hydraulic_heater/cooler,binary_sensor.ventilation_hydrheater,19,0,1,37,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,extelpreheater,external electric preheater,boolean, ,false,binary_sensor.ventilation_external_electric_preheater,binary_sensor.ventilation_extelpreheater,19,0,1,38,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,groundexchanger,ground heat exchanger,enum [no\|geothermal\|brine], ,false,sensor.ventilation_ground_heat_exchanger,sensor.ventilation_groundexchanger,19,0,1,39,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,elheater,electric heater,boolean, ,false,binary_sensor.ventilation_electric_heater,binary_sensor.ventilation_elheater,19,0,1,40,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,enthalpyexchanger,enthalpy heat exchanger,boolean, ,false,binary_sensor.ventilation_enthalpy_heat_exchanger,binary_sensor.ventilation_enthalpyexchanger,19,0,1,41,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,bypass,bypass,boolean (>=0<=0), ,true,switch.ventilation_bypass,switch.ventilation_bypass,19,0,1,9,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,ventoutrpm,exhaust fan speed,uint16, ,false,sensor.ventilation_exhaust_fan_speed,sensor.ventilation_ventoutrpm,19,0,1,10,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,ventinrpm,supply fan speed,uint16, ,false,sensor.ventilation_supply_fan_speed,sensor.ventilation_ventinrpm,19,0,1,11,1
@@ -6177,6 +6190,22 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "HRV176, HRV156, 5000c, MV200",ventilation,231,bypassminoutdoortemp,bypass minimum outdoor temperature,uint8 (>=12<=19),C,true,number.ventilation_bypass_minimum_outdoor_temperature,number.ventilation_bypassminoutdoortemp,19,0,1,18,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,bypassmaxsupplytemp,bypass maximum supply air temperature,uint8 (>=21<=30),C,true,number.ventilation_bypass_maximum_supply_air_temperature,number.ventilation_bypassmaxsupplytemp,19,0,1,19,1
 "HRV176, HRV156, 5000c, MV200",ventilation,231,nominalairflow,nominal airflow (m³/h),uint16 (>=75<=450), ,true,number.ventilation_nominal_airflow_(m³/h),number.ventilation_nominalairflow,19,0,1,20,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,filterusedtime,filter time since change,time,minutes,false,sensor.ventilation_filter_time_since_change,sensor.ventilation_filterusedtime,19,0,1,42,2
+"HRV176, HRV156, 5000c, MV200",ventilation,231,ventinflow,supply airflow (m³/h),uint16, ,false,sensor.ventilation_supply_airflow_(m³/h),sensor.ventilation_ventinflow,19,0,1,44,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,ventoutflow,extract airflow (m³/h),uint16, ,false,sensor.ventilation_extract_airflow_(m³/h),sensor.ventilation_ventoutflow,19,0,1,45,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,outfreshhumidity,outdoor fresh air humidity,uint8,%,false,sensor.ventilation_outdoor_fresh_air_humidity,sensor.ventilation_outfreshhumidity,19,0,1,46,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,infreshhumidity,indoor fresh air humidity,uint8,%,false,sensor.ventilation_indoor_fresh_air_humidity,sensor.ventilation_infreshhumidity,19,0,1,47,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,outexhausthumidity,outdoor exhaust air humidity,uint8,%,false,sensor.ventilation_outdoor_exhaust_air_humidity,sensor.ventilation_outexhausthumidity,19,0,1,48,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,inexhausthumidity,indoor exhaust air humidity (unit sensor),uint8,%,false,sensor.ventilation_indoor_exhaust_air_humidity_(unit_sensor),sensor.ventilation_inexhausthumidity,19,0,1,49,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,inexhaustairquality,indoor exhaust air quality (unit sensor),uint16, ,false,sensor.ventilation_indoor_exhaust_air_quality_(unit_sensor),sensor.ventilation_inexhaustairquality,19,0,1,50,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,ventpower,electrical power,uint16,W,false,sensor.ventilation_electrical_power,sensor.ventilation_ventpower,19,0,1,51,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,fanpower,fan power,uint16,W,false,sensor.ventilation_fan_power,sensor.ventilation_fanpower,19,0,1,52,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,heatrecoverypower,heat recovery power,uint16,W,false,sensor.ventilation_heat_recovery_power,sensor.ventilation_heatrecoverypower,19,0,1,53,1
+"HRV176, HRV156, 5000c, MV200",ventilation,231,nrgconstotal,total energy consumption,uint32,Wh,false,sensor.ventilation_total_energy_consumption,sensor.ventilation_nrgconstotal,19,0,1,54,2
+"HRV176, HRV156, 5000c, MV200",ventilation,231,nrgconsfans,energy consumption fans,uint32,Wh,false,sensor.ventilation_energy_consumption_fans,sensor.ventilation_nrgconsfans,19,0,1,56,2
+"HRV176, HRV156, 5000c, MV200",ventilation,231,nrgcons24h,energy consumption last 24 hours,uint32,Wh,false,sensor.ventilation_energy_consumption_last_24_hours,sensor.ventilation_nrgcons24h,19,0,1,58,2
+"HRV176, HRV156, 5000c, MV200",ventilation,231,nrgrecovered,recovered heat,uint32,Wh,false,sensor.ventilation_recovered_heat,sensor.ventilation_nrgrecovered,19,0,1,60,2
+"HRV176, HRV156, 5000c, MV200",ventilation,231,nrgrecovered24h,recovered heat last 24 hours,uint32,Wh,false,sensor.ventilation_recovered_heat_last_24_hours,sensor.ventilation_nrgrecovered24h,19,0,1,62,2
 "IPM",water,100,dhw.seltemp,selected temperature,uint8 (>=0<=0),C,true,number.water_dhw_selected_temperature,number.water_dhw_seltemp,20,9,1,0,1
 "IPM",water,100,dhw.temp,current temperature,uint16,C,false,sensor.water_dhw_current_temperature,sensor.water_dhw_temp,20,9,1/10,1,1
 "IPM",water,100,dhw.curtemp2,current extern temperature,uint16,C,false,sensor.water_dhw_current_extern_temperature,sensor.water_dhw_curtemp2,20,9,1/10,2,1
