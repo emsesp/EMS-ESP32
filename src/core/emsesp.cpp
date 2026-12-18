@@ -1979,6 +1979,9 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
                 txservice_.increment_telegram_read_count();
                 txservice_.reset_retry_count();
                 tx_successful = true;
+                if (length == 5 && data[2] == 0xFF) {
+                    txservice_.empty_ems1_reply();
+                }
 
                 // if telegram is longer read next part with offset +25 for ems+ or +27 for ems1.0
                 // not for response to raw send commands without read_id set

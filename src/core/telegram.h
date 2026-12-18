@@ -406,6 +406,7 @@ class TxService : public EMSbus {
     void     send_poll() const;
     void     retry_tx(const uint8_t operation, const uint8_t * data, const uint8_t length);
     bool     is_last_tx(const uint8_t src, const uint8_t dest) const;
+    void     empty_ems1_reply() const;
     uint16_t post_send_query();
     uint16_t read_next_tx(const uint8_t offset, const uint8_t length);
 

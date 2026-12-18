@@ -174,6 +174,34 @@ void raw_read_multipart_test() {
     EMSbus::tx_mode(tx_mode);
 }
 
+// an EMS 1.0 boiler answers an EMS+ read it doesn't know (HPPressure 0x02CC on a GB172) with "08 49 FF 00", without
+// the type. It's queued as an empty reply to 0x02CC, so the fetch is turned off like any unknown telegram (#3549)
+void ems1_empty_reply_test() {
+    EMSESP::rxservice_.loop();
+    const uint8_t id      = EMSbus::ems_bus_id();
+    const uint8_t tx_mode = EMSbus::tx_mode();
+    EMSbus::tx_mode(EMS_TXMODE_OFF); // drops what earlier tests queued
+    while (!EMSESP::txservice_.tx_queue_empty()) {
+        EMSESP::txservice_.send();
+    }
+    EMSbus::tx_mode(1);
+
+    char raw[24];
+    snprintf(raw, sizeof(raw), "%02X 88 FF 00 0A 01 CC", id);
+    TEST_ASSERT_TRUE(EMSESP::txservice_.send_raw(raw));
+    EMSESP::txservice_.send();
+
+    std::vector<uint8_t> frame;
+    es_append(frame, {0x08, id, 0xFF, 0x00});
+    EMSESP::incoming_telegram(frame.data(), frame.size());
+    TEST_ASSERT_EQUAL_UINT8(1, es_queued(0x08, 0x02CC));
+    EMSESP::rxservice_.loop();
+    EMSESP::set_response_id(0);
+    EMSESP::set_read_id(0);
+    EMSbus::tx_state(Telegram::Operation::NONE);
+    EMSbus::tx_mode(tx_mode);
+}
+
 // with "publish to command topics" our own publish comes back once, a later identical command still runs
 void mqtt_own_echo_test() {
     auto set_single2cmd = [](bool on) {
@@ -277,6 +305,7 @@ void run_echo_split_tests() {
     RUN_TEST(echo_split_trailing_ff_test);
     RUN_TEST(echo_split_bad_crc_test);
     RUN_TEST(raw_read_multipart_test);
+    RUN_TEST(ems1_empty_reply_test);
     RUN_TEST(mqtt_own_echo_test);
     RUN_TEST(roomctrl_crc_test);
     RUN_TEST(shower_coldshot_test);

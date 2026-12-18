@@ -207,8 +207,9 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
             register_telegram_type(hpmode_typeids[i], "HPMode", false, MAKE_PF_CB(process_HPMode), 6);
         }
 
-        register_telegram_type(0x2F5, "RC300WWmode", true, MAKE_PF_CB(process_RC300WWmode), 21);
-        register_telegram_type(0x2F6, "RC300WW2mode", true, MAKE_PF_CB(process_RC300WWmode), 21);
+        // the reply is 20 bytes, only the first 12 are used; a custom entity further on reads it itself (#3549)
+        register_telegram_type(0x2F5, "RC300WWmode", true, MAKE_PF_CB(process_RC300WWmode), 12);
+        register_telegram_type(0x2F6, "RC300WW2mode", true, MAKE_PF_CB(process_RC300WWmode), 12);
         register_telegram_type(0x31B, "RC300WWtemp", true, MAKE_PF_CB(process_RC300WWtemp), 2);
         register_telegram_type(0x31D, "RC300WWmode2", false, MAKE_PF_CB(process_RC300WWmode2), 9);
         register_telegram_type(0x31E, "RC300WWmode2", false, MAKE_PF_CB(process_RC300WWmode2), 9);
@@ -1855,6 +1856,10 @@ void Thermostat::process_RC300WWmode(const std::shared_ptr<const Telegram> & tel
     telegram->read_value(circuit, 0); // 00-no circuit, 01-boiler, 02-mixer
     auto dhw = dhw_circuit(telegram->type_id - 0x2F5, circuit != 0);
     if (dhw == nullptr) {
+        // circuit 0: the thermostat has no such hot water circuit, stop asking every minute (#3549)
+        if (telegram->offset == 0 && telegram->message_length > 0) {
+            toggle_fetch(telegram->type_id, false);
+        }
         return;
     }
 
