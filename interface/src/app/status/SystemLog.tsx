@@ -18,7 +18,6 @@ import {
 import { useRequest, useSSE } from 'alova/client';
 import {
   Button,
-  IconButton,
   Listbox,
   Loader,
   SearchField,
@@ -32,6 +31,7 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { LogEntry, LogSettings } from 'types';
 import { LogLevel } from 'types';
+import { saveBlob } from 'utils';
 
 import './SystemLog.css';
 
@@ -124,6 +124,8 @@ const SystemLog = () => {
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [blocks, setBlocks] = useState<ConsoleBlock[]>([]);
   const [query, setQuery] = useState('');
+  // most detailed level shown; undefined follows the record level
+  const [showLevel, setShowLevel] = useState<number>();
   const [autoScroll, setAutoScroll] = useState(true);
   // id of the last line shown; later lines are held back while paused
   const [pausedAt, setPausedAt] = useState<number>();
@@ -131,34 +133,51 @@ const SystemLog = () => {
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const consoleRef = useRef<HTMLDivElement>(null);
+  // the browser retries a lost stream every few seconds; one message until it is back
+  const connectionLost = useRef(false);
 
   useSSE(fetchLogES, { immediate: true, interceptByGlobalResponded: false })
     .onMessage((message: { data: string }) => {
+      connectionLost.current = false;
       const entry = JSON.parse(message.data) as LogEntry;
       setEntries((log) => {
         const last = log[log.length - 1];
         if (last && entry.i <= last.i) {
-          return log;
+          // the gateway sends its whole buffer again whenever a page opens the log
+          const same = log.find((e) => e.i === entry.i);
+          if (same && same.t === entry.t && same.m === entry.m) {
+            return log;
+          }
+          // the gateway restarted and counts from 1 again
+          return [entry];
         }
         const next = [...log, entry];
         return next.length > MAX_LINES ? next.slice(-MAX_LINES) : next;
       });
     })
     .onError(() => {
+      if (connectionLost.current) return;
+      connectionLost.current = true;
       toast.error(LL.LOG_NO_CONNECTION());
     });
+
+  const recordLevel = settings?.level ?? LogLevel.ALL;
+  const viewLevel = Math.min(showLevel ?? recordLevel, recordLevel);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return entries.filter(
       (e) =>
+        e.l <= viewLevel &&
         (pausedAt === undefined || e.i <= pausedAt) &&
         (!q || `${e.t} ${levelLabel(e.l)} ${e.n} ${e.m}`.toLowerCase().includes(q))
     );
-  }, [entries, query, pausedAt]);
+  }, [entries, query, pausedAt, viewLevel]);
 
   const held =
-    pausedAt === undefined ? 0 : entries.filter((e) => e.i > pausedAt).length;
+    pausedAt === undefined
+      ? 0
+      : entries.filter((e) => e.i > pausedAt && e.l <= viewLevel).length;
 
   const blocksAfter = useMemo(() => {
     const map = new Map<number, ConsoleBlock[]>();
@@ -183,6 +202,9 @@ const SystemLog = () => {
 
   const compact = settings.compact;
   const showConsole = me.admin && settings.developer_mode;
+  const showOptions = LEVEL_OPTIONS.filter(
+    (o) => Number(o.value) >= LogLevel.ERROR && Number(o.value) <= recordLevel
+  );
 
   // admins change the device setting straight away, guests only change the view
   const changeSetting = async (change: Partial<LogSettings>) => {
@@ -213,12 +235,7 @@ const SystemLog = () => {
     const text = entries
       .map((e) => `${e.t} ${levelLabel(e.l)} ${e.i}: [${e.n}] ${e.m}`)
       .join('\n');
-    const a = document.createElement('a');
-    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
-    a.download = 'log.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    saveBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'log.txt');
   };
 
   const runCommand = async () => {
@@ -276,12 +293,23 @@ const SystemLog = () => {
     <Section className="log-page">
       <div className="log-toolbar">
         <Listbox
-          label={LL.LOG_LEVEL()}
+          label={LL.LOG_RECORD_LEVEL()}
           options={LEVEL_OPTIONS}
           value={String(settings.level)}
           disabled={!me.admin}
-          onChange={(v) => void changeSetting({ level: Number(v) })}
+          onChange={(v) => {
+            setShowLevel(undefined);
+            void changeSetting({ level: Number(v) });
+          }}
         />
+        {showOptions.length > 0 && (
+          <Listbox
+            label={LL.LOG_SHOW_LEVEL()}
+            options={showOptions}
+            value={String(viewLevel)}
+            onChange={(v) => setShowLevel(Number(v))}
+          />
+        )}
         {settings.psram && (
           <Listbox
             label={LL.BUFFER_SIZE()}
@@ -296,7 +324,29 @@ const SystemLog = () => {
           value={query}
           onInput={(e) => setQuery(e.currentTarget.value)}
         />
-        <span className="grow" />
+        {showConsole && (
+          <div className="cmdline">
+            <span className="mono lb">#</span>
+            <input
+              className="input mono grow"
+              aria-label={LL.COMMAND(0)}
+              placeholder={LL.COMMAND(0)}
+              value={command}
+              maxLength={200}
+              spellCheck={false}
+              autoComplete="off"
+              enterKeyHint="go"
+              disabled={consoleBusy}
+              onInput={(e) => {
+                setCommand(e.currentTarget.value);
+                setHistoryIndex(-1);
+              }}
+              onKeyDown={onCommandKeyDown}
+            />
+          </div>
+        )}
+      </div>
+      <div className="log-toolbar log-actions">
         <ToggleGroup>
           <ToggleButton
             on={compact}
@@ -348,33 +398,6 @@ const SystemLog = () => {
         ))}
         {held > 0 && <div className="ln muted">{LL.LOG_PAUSED({ num: held })}</div>}
       </div>
-
-      {showConsole && (
-        <div className="cmdline">
-          <span className="mono lb">#</span>
-          <input
-            className="input mono grow"
-            aria-label={LL.COMMAND(0)}
-            placeholder={LL.COMMAND(0)}
-            value={command}
-            maxLength={200}
-            spellCheck={false}
-            autoComplete="off"
-            disabled={consoleBusy}
-            onInput={(e) => {
-              setCommand(e.currentTarget.value);
-              setHistoryIndex(-1);
-            }}
-            onKeyDown={onCommandKeyDown}
-          />
-          <IconButton
-            icon="play_arrow"
-            label={LL.RUN()}
-            disabled={consoleBusy || command.trim() === ''}
-            onClick={() => void runCommand()}
-          />
-        </div>
-      )}
     </Section>
   );
 };

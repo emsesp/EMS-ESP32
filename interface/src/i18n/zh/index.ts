@@ -137,6 +137,8 @@ const zh: Translation = {
   LOG_HEX: '以十六进制记录 EMS 报文',
   ENABLE_SYSLOG: '启用 Syslog',
   LOG_LEVEL: '日志级别',
+  LOG_RECORD_LEVEL: '记录级别', 
+  LOG_SHOW_LEVEL: '显示级别', 
   MARK_INTERVAL: '标记间隔',
   SECONDS: '秒',
   MINUTES: '分钟',
@@ -169,8 +171,8 @@ const zh: Translation = {
   UPLOAD: '上传',
   DOWNLOAD: '下载',
   INSTALL: '安装',
-  REINSTALL: '重新安装', // DeepL
-  REINSTALL_CONFIRM: '您确定要重新安装版本 {0} 吗？', // DeepL
+  REINSTALL: '重新安装',
+  REINSTALL_CONFIRM: '您确定要重新安装版本 {0} 吗？',
   FAILED: '失败',
   SYSTEM: '系统',
   SYSTEM_LOG: '系统日志',
@@ -197,10 +199,10 @@ const zh: Translation = {
   DEVELOPMENT: '开发版',
   UPTIME: '系统运行时间',
   LAST_RESTART: '上次重启',
-  RESET_REASON_POWER_ON: 'Power on',
+  RESET_REASON_POWER_ON: '开机',
   RESET_REASON_EXT: 'Reset pin',
   RESET_REASON_SW: 'Software restart',
-  RESET_REASON_CRASH: 'Crash',
+  RESET_REASON_CRASH: '崩溃',
   RESET_REASON_INT_WDT: 'Interrupt watchdog',
   RESET_REASON_TASK_WDT: 'Task watchdog',
   RESET_REASON_WDT: 'Watchdog',
@@ -344,6 +346,7 @@ const zh: Translation = {
   V_FINGERPRINT: '必须是 SHA-1 指纹（40 个十六进制数字）',
   V_EXAMPLE: '格式必须类似 {example}',
   V_NOT_DEFAULT: '请选择其他密码',
+  V_NO_JSON: '此处不允许网络请求', 
   ZERO_DISABLES: '0 表示关闭',
   MINUS_ONE_DISABLES: '-1 表示关闭',
   LED_TYPE: 'LED 类型',
@@ -389,10 +392,9 @@ const zh: Translation = {
   STATUS_RUNNING: 'EMS-ESP 正在运行',
   NUM_ERRORS: '{num} 个错误',
   NUM_WARNINGS: '{num} 个警告',
-  LOG_SINCE_START: '自重启以来：', // draft, please review
-  LOG_LATEST: '最近 {time}：{text}', // draft, please review
   HEAP: '堆内存',
   METER_USED: '已使用 {used} / {total} {unit}',
+  METER_FREE: '可用 {free} / {total} {unit}',
   MAX_BLOCK: '最大连续块 {num} KB',
   MAX_BLOCK_HELP:
     '最大连续块是一次可分配的最大堆内存块。低于 40 KB 时，Web 界面和 MQTT 可能会失败。',
@@ -430,7 +432,7 @@ const zh: Translation = {
   TLS_CHECK_FINGERPRINT: '证书指纹（SHA-1）',
   TLS_CHECK_NONE: '不验证',
   TLS_NOT_CHECKED: '连接已加密，但未验证 Broker，因此网络中的其他设备可能冒充它',
-  TLS_CA_NEEDS_TIME: '证书日期检查需要正确的设备时间 - 启用 NTP，或手动设置时间', // DeepL
+  TLS_CA_NEEDS_TIME: '证书日期检查需要正确的设备时间 - 启用 NTP，或手动设置时间',
   ON: '开',
   OFF: '关',
   POLARITY: '极性',
@@ -508,88 +510,106 @@ const zh: Translation = {
   MOVE_DOWN: '下移',
   TARGET: '目标',
   SCHEDULER_NO_PROFILES: '请先在配置页面添加配置',
-  ALERTS: 'Alerts',
-  ALERTS_HELP_1:
-    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook',
-  ALERTS_UPDATED: 'Alerts Updated',
-  ALERT_NONE: 'No Alerts Found',
-  ADD_ALERT: 'Add Alert',
-  EDIT_ALERT: 'Edit Alert',
-  ALERT_STATE: 'State',
-  ALERT_CHANNELS: 'Channels',
-  ALERT_OK: 'OK',
-  ALERT_TRIGGERED: 'Triggered',
-  ALERT_RESTORED: 'Restored',
-  ALERT_BOTH: 'Both',
-  ALERT_ENTITY: 'Entity',
-  ALERT_TEST_SENT: 'Test notification sent',
-  THRESHOLD: 'Threshold',
-  HYSTERESIS: 'Hysteresis',
-  COOLDOWN_MIN: 'Cooldown (minutes)',
-  NOTIFY_ON: 'Notify On',
-  ALERT_EMAIL_DISABLED: '请先在应用设置中启用电子邮件', // DeepL
-  ALERT_MQTT_DISABLED: '请先在 MQTT 设置中启用 MQTT', // DeepL
-  ALERT_WEBHOOK_DISABLED: '请先启用上方的 webhook', // DeepL
-  CHANNEL_EMAIL: 'Email',
-  CHANNEL_MQTT: 'MQTT message',
+  ALERTS: '警报',
+  ALERTS_HELP_1: '当数值超过阈值时发送通知。可通过电子邮件、MQTT 消息或 Webhook 实现',
+  ALERTS_UPDATED: '警报已更新',
+  ALERT_NONE: '未找到任何警报',
+  ADD_ALERT: '添加警报',
+  EDIT_ALERT: '编辑警报',
+  ALERT_STATE: '状态',
+  ALERT_CHANNELS: '通道',
+  ALERT_OK: '好的',
+  ALERT_TRIGGERED: '已触发',
+  ALERT_RESTORED: '恢复正常',
+  ALERT_BOTH: '两者',
+  ALERT_ENTITY: '实体',
+  ALERT_TEST_SENT: '已发送测试通知',
+  THRESHOLD: '阈值',
+  HYSTERESIS: '滞后',
+  COOLDOWN_MIN: '通知间隔的最短时间（分钟）',
+  NOTIFY_ON: '启用通知',
+  ALERT_EMAIL_DISABLED: '请先在应用设置中启用电子邮件',
+  ALERT_MQTT_DISABLED: '请先在 MQTT 设置中启用 MQTT',
+  ALERT_WEBHOOK_DISABLED: '请先启用上方的 webhook',
+  ALERT_ENTITY_HELP: '实体或计算式，例如 boiler/flowtemp - boiler/rettemp',
+  ALERT_THRESHOLD_HELP: '数字、文本或计算式，例如 boiler/rettemp + 20',
+  CHANNEL_EMAIL: '电子邮件',
+  CHANNEL_MQTT: 'MQTT 消息',
   CHANNEL_WEBHOOK: 'Webhook',
-  MESSAGE_TRIG: 'Triggered message (optional)',
-  MESSAGE_REST: 'Restored message (optional)',
+  MESSAGE_TRIG: '触发时的提示信息（可选）',
+  MESSAGE_REST: '恢复正常时的提示信息（可选）',
   WEBHOOK: 'Webhook',
-  WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel',
+  WEBHOOK_HELP: '用于启用 webhook 通道的警报所使用的共享 URL',
   WEBHOOK_URL: 'Webhook URL',
-  ENABLE_WEBHOOK: 'Enable Webhook',
+  ENABLE_WEBHOOK: '启用 Webhook',
+  WEBHOOK_SERVICE: '服务',
+  WEBHOOK_GENERIC: '通用',
+  WEBHOOK_GENERIC_HELP: '以 JSON 格式将警报发送到您自己的 URL，例如 Home Assistant 或 Node-RED',
+  WEBHOOK_NTFY_HELP: '通过 ntfy.sh 或您自己的 ntfy 服务器推送通知。在 ntfy 应用中订阅相同的主题',
+  WEBHOOK_PUSHOVER_HELP: '在 pushover.net 创建一个应用，并填写其 API 令牌和您的用户密钥',
+  WEBHOOK_TELEGRAM_HELP: '通过 @BotFather 创建一个机器人，给它发一条消息，然后填写它的令牌和您的聊天 ID',
+  WEBHOOK_TOPIC_URL: '主题 URL',
+  WEBHOOK_ACCESS_TOKEN: '访问令牌（可选）',
+  WEBHOOK_APP_TOKEN: 'API 令牌',
+  WEBHOOK_USER_KEY: '用户密钥',
+  WEBHOOK_BOT_TOKEN: '机器人令牌',
+  WEBHOOK_CHAT_ID: '聊天 ID',
 
-  SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP:
-    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER:
-    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
-  ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
-  PRICE_REGION: 'Region', // DeepL
-  PRICE_VAT: 'VAT %', // DeepL
-  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
-  PRICE_PROVIDER: 'Provider', // DeepL
+  SPOT_PRICE: '现货价格',
+  SPOT_PRICE_HELP: '获取次日电力价格，并在场景匹配时应用相应配置',
+  SPOT_PRICE_DISCLAIMER: '您负责确保使用体验舒适；电价数据源自第三方；若数据获取失败，设置将保持不变',
+  ENABLE_SPOT_PRICE: '启用现货价格',
+  PRICE_REGION: '地区',
+  PRICE_VAT: '增值税税率',
+  PRICE_MARKUP: '附加费（每千瓦时）',
+  PRICE_PROVIDER: '提供商',
   PRICE_PROVIDER_URL:
-    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT:
-    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
-  PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
-  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
-  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
-  PRICE_FETCH_NOW: 'Fetch Now', // DeepL
-  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
-  PRICE_CURRENT: 'Current', // DeepL
-  PRICE_AVERAGE: 'Average', // DeepL
-  PRICE_RANK: 'Rank', // DeepL
-  PRICE_MIN: 'Min', // DeepL
-  PRICE_MAX: 'Max', // DeepL
-  PRICE_LAST_FETCH: 'Last Fetch', // DeepL
-  PRICE_UNDER: 'Price Under', // DeepL
-  PRICE_OVER: 'Price Over', // DeepL
-  PCT_OVER_AVG: '% Over Day Average', // DeepL
-  PCT_UNDER_AVG: '% Under Day Average', // DeepL
-  AMONG_LOWEST_N: 'Among Lowest N Hours', // DeepL
-  AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
-  SCENARIOS: 'Scenarios', // DeepL
-  SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP:
-    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
-  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
-  SCENARIO_NONE: 'No Scenarios Found', // DeepL
-  ADD_SCENARIO: 'Add Scenario', // DeepL
-  EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
-  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
-  SCENARIO_DAYS: 'Days', // DeepL
-  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
-  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
-  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
-  ADD_CONDITION: 'Add Condition', // DeepL
-  HOUR: 'Hour', // DeepL
-  PRICE: 'Price', // DeepL
-  TEST: 'Test',
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD',
+  PRICE_PROVIDER_FORMAT: '格式：次日电价以欧元/兆瓦时（含增值税和附加费后显示为欧元/千瓦时）',
+  PRICE_SHADOW: '测试模式（仅记录日志）',
+  PRICE_SHADOW_HELP: '记录未应用“配置”的优胜方案',
+  PRICE_SETTINGS_UPDATED: '价格设置已更新',
+  PRICE_FETCH_NOW: '立即获取',
+  PRICE_FETCH_QUEUED: '价格获取已入队',
+  PRICE_CURRENT: '当前价格',
+  PRICE_AVERAGE: '平均',
+  PRICE_RANK: '排名',
+  PRICE_MIN: 'Min',
+  PRICE_MAX: 'Max',
+  PRICE_LAST_FETCH: '最后一次获取',
+  PRICE_UNDER: '价格低于',
+  PRICE_OVER: '价格超限',
+  PRICE_NEXT_HOUR: '下一小时',
+  PRICE_NO_SCENARIO: '无场景',
+  PRICE_SHADOW_BADGE: '测试模式',
+  PRICE_STALE: '价格已过期',
+  PRICE_FETCH_FAILED: '获取失败',
+  PRICE_FETCHING: '正在获取…',
+  PRICE_CHEAP: '便宜',
+  PRICE_NORMAL: '正常',
+  PRICE_EXPENSIVE: '昂贵',
+  PCT_OVER_AVG: '高于日均值的%',
+  PCT_UNDER_AVG: '低于日均值的%',
+  AMONG_LOWEST_N: '过去 N 小时内的最低值',
+  AMONG_HIGHEST_N: '过去 N 小时内的最高值',
+  SCENARIOS: '使用场景',
+  SCENARIO: '场景',
+  SCENARIOS_HELP: '根据当前价格选择“配置”的有序规则。保留一个用于正常运行的最终“catch-all”规则',
+  SCENARIOS_UPDATED: '场景更新',
+  SCENARIO_NONE: '未找到任何场景',
+  ADD_SCENARIO: '添加场景',
+  EDIT_SCENARIO: '编辑场景',
+  SCENARIO_PREVIEW_TITLE: '预览 - {date}',
+  SCENARIO_RUN_OK: '评估场景',
+  SCENARIO_DAYS: '天',
+  SCENARIO_DAYS_ALWAYS: '始终',
+  SCENARIO_DAYS_WEEKDAYS: '周一至周五',
+  SCENARIO_DAYS_WEEKEND: '周末',
+  CONDITIONS: '条件',
+  ADD_CONDITION: '添加条件',
+  HOUR: '小时',
+  PRICE: '价格',
+  TEST: '测试',
   RUN: '运行',
   INTERNET_CONNECTION_CHECK: '正在在线检查可用版本',
   UPLOAD_BACKUP_TEXT: '点击选择，或将备份文件（.json）拖放到此处',
@@ -732,6 +752,7 @@ const zh: Translation = {
     '重启进入恢复应用？它会连接到您的网络，并启动自己的接入点，您可以在那里上传固件。',
   FW_SIZE: '大小',
   FW_INSTALL_DATE: '安装于',
+  UPLOAD_FAILED: '上传失败',
   FW_UPLOAD_FAILED: '上传失败：文件类型错误或固件不适用于此板卡',
   FILE_TYPE_INVALID: '不支持此文件类型，请选择 {types} 文件',
   WHO_CAN_RUN: '谁可以运行',
@@ -750,7 +771,7 @@ const zh: Translation = {
   SEARCH_SENSORS: '搜索名称、ID 或 GPIO',
   NO_SENSORS: '未找到传感器',
   NO_SENSORS_MATCH: '没有与搜索匹配的传感器',
-  SENSORS_HELP_1: '管理连接到此设备的温度探头和模拟传感器', // DeepL
+  SENSORS_HELP_1: '管理连接到此设备的温度探头和模拟传感器',
   TEMP_SENSORS_HELP: '自动检测。单击传感器可重命名或设置偏移量',
   FREE_GPIOS: '可用 GPIO',
   SYSTEM_SENSOR: '系统传感器',
@@ -804,6 +825,7 @@ const zh: Translation = {
   HB_NOW: '当前',
   HB_BACKUP_VALUE: '备份',
   HB_NOT_AVAILABLE: '不可用',
+  HB_AMBIGUOUS: '多个设备',
   HB_SENDING: '正在发送',
   HB_WRITTEN: '已写入',
   HB_RESTORE_NUM: '恢复 {num} 个数值',
@@ -834,218 +856,249 @@ const zh: Translation = {
   INSTALL_FIRMWARE: '安装固件（{channel}）',
   PARTITION: '分区',
   PULSE: '脉冲',
-  SYS_HOME: '主页', // draft, please review
-  SYS_HOME_HELP: '快速概览 - 拖动卡片标题即可重新排序。其他内容请见菜单。', // draft, please review
-  SYS_DASHBOARD_DRAG: '拖动以重新排序', // draft, please review
-  SYS_TILE_COLLAPSE: '收起', // draft, please review
-  SYS_TILE_EXPAND: '展开', // draft, please review
-  SYS_CONFIRM_TITLE: '更改供暖设置？', // draft, please review
-  SYS_CONFIRM_TITLE_RESET: '发送复位？', // draft, please review
-  SYS_CONFIRM_TEXT: '此更改将立即发送到您的供暖系统。', // draft, please review
-  SYS_CONFIRM_IRREVERSIBLE: '此操作无法撤销。', // draft, please review
-  SYS_CONFIRM_SETTING: '设置', // draft, please review
-  SYS_CONFIRM_CHANGE: '更改', // draft, please review
-  SYS_CONFIRM_NO_ASK: '在此浏览器中不再询问', // draft, please review
-  SYS_CONFIRM_SEND: '发送', // draft, please review
+  SYS_HOME: '主页', 
+  SYS_HOME_HELP: '快速概览 - 点铅笔可重新排序或隐藏卡片，电脑上也可拖动卡片标题。其他内容请见菜单。', 
+  SYS_DASHBOARD_DRAG: '拖动以重新排序', 
+  SYS_TILE_COLLAPSE: '收起', 
+  SYS_TILE_EXPAND: '展开', 
+  SYS_CONFIRM_TITLE: '更改供暖设置？', 
+  SYS_CONFIRM_TITLE_RESET: '发送复位？', 
+  SYS_CONFIRM_TEXT: '此更改将立即发送到您的供暖系统。', 
+  SYS_CONFIRM_IRREVERSIBLE: '此操作无法撤销。', 
+  SYS_CONFIRM_SETTING: '设置', 
+  SYS_CONFIRM_CHANGE: '更改', 
+  SYS_CONFIRM_NO_ASK: '在此浏览器中不再询问', 
+  SYS_CONFIRM_SEND: '发送', 
   SYS_CONFIRM_HELP:
-    '主页上的按钮在更改供暖系统前会先询问。如果您已关闭此提示，可在此重新开启。', // draft, please review
-  SYS_CONFIRM_RESET: '更改前重新询问', // draft, please review
-  SYS_DASHBOARD_EDIT_LAYOUT: '编辑布局', // draft, please review
-  SYS_DASHBOARD_DONE_LAYOUT: '完成', // draft, please review
+    '主页上的按钮在更改供暖系统前会先询问。如果您已关闭此提示，可在此重新开启。', 
+  SYS_CONFIRM_RESET: '更改前重新询问', 
+  SYS_DASHBOARD_EDIT_LAYOUT: '编辑布局', 
+  SYS_DASHBOARD_DONE_LAYOUT: '完成', 
   SYS_DASHBOARD_ORDER_HELP:
-    '在仪表盘主页点“编辑布局”，用箭头调整卡片顺序（电脑上也可拖动标题）。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', // draft, please review
-  SYS_DASHBOARD_ORDER_RESET: '重置卡片顺序', // draft, please review
-  SYS_DASHBOARD_HIDE_CARD: '隐藏卡片', // draft, please review
-  SYS_DASHBOARD_SHOW_CARD: '显示卡片', // draft, please review
-  SYS_SENSORS_HELP: '连接到网关的传感器。如需更改，请在主菜单中打开“传感器”。', // draft, please review
-  SYS_MENU: '系统菜单', // draft, please review
-  SYS_MENU_HELP: '系统中 {name} 的所有数值。', // draft, please review
-  SYS_SEARCH_HELP: '所有设备中匹配的数值。', // draft, please review
-  SYS_FAV_HELP: '您最重要的设备实体。点击数值旁的星标即可修改此列表。', // draft, please review
-  SYS_FAV_NONE: '暂无收藏。用星标标记数值。', // draft, please review
-  SYS_FAV_REMOVED: '已从收藏中移除', // draft, please review
-  SYS_GROUP_HEATING: '供暖', // draft, please review
-  SYS_GROUP_PLANT: '设备', // draft, please review
-  SYS_GROUP_OVERVIEW: '概览', // draft, please review
-  SYS_LEVEL_MOVE_ALL: '仅在“全部值”中显示', // draft, please review
+    '在仪表盘主页点铅笔（编辑布局），用箭头调整卡片顺序，用眼睛图标隐藏卡片（电脑上也可拖动标题）。收藏的值也会固定显示在对应卡片中。仅保存在本浏览器。', 
+  SYS_DASHBOARD_ORDER_RESET: '重置卡片顺序', 
+  SYS_DASHBOARD_HIDE_CARD: '隐藏卡片', 
+  SYS_DASHBOARD_SHOW_CARD: '显示卡片', 
+  SYS_OPEN_PAGE: '打开{0}页面', 
+  SYS_OPEN_PAGE_FROM: '从{card}打开{page}页面', 
+  SYS_STEP_DOWN: '降低{0}', 
+  SYS_STEP_UP: '提高{0}', 
+  SYS_SCHEDULE_EDIT_DAY: '编辑{day}，{circuit}', 
+  SYS_SENSORS_HELP: '连接到网关的传感器。如需更改，请在主菜单中打开“传感器”。', 
+  SYS_MENU: '系统菜单', 
+  SYS_MENU_HELP: '系统中 {name} 的所有数值。', 
+  SYS_SEARCH_HELP: '所有设备中匹配的数值。', 
+  SYS_FAV_HELP: '您最重要的设备实体。点击数值旁的星标即可修改此列表。', 
+  SYS_FAV_NONE: '暂无收藏。用星标标记数值。', 
+  SYS_FAV_REMOVED: '已从收藏中移除', 
+  SYS_GROUP_HEATING: '供暖', 
+  SYS_GROUP_PLANT: '设备', 
+  SYS_GROUP_OVERVIEW: '概览', 
+  SYS_LEVEL_MOVE_ALL: '仅在“全部值”中显示', 
   SYS_LEVEL_MOVE_NORMAL: '在“必要”视图中显示',
-  SYS_LEVEL_NOW_ALL: '现在仅在“全部值”中显示', // draft, please review
+  SYS_LEVEL_NOW_ALL: '现在仅在“全部值”中显示', 
   SYS_LEVEL_NOW_NORMAL: '现在也在“必要”视图中显示',
-  SYS_HC: '供暖回路 {0}', // draft, please review
-  SYS_DHW: '热水', // draft, please review
-  SYS_AHS: '辅助加热', // draft, please review
-  SYS_HS: '热源', // draft, please review
-  SYS_SRC: '来源', // draft, please review
-  SYS_OTHER_DEVICES: '其他设备', // draft, please review
-  SYS_SERVICE: '维护与故障', // draft, please review
-  SYS_ENERGY: '能耗与运行时间', // draft, please review
-  SYS_ENERGY_USE: '能耗', // draft, please review
-  SYS_ENERGY_TAB_TOTAL: '总计', // draft, please review
-  SYS_ENERGY_TAB_HEATING: '供暖', // draft, please review
-  SYS_ENERGY_TAB_GAS: '燃气', // draft, please review
-  SYS_ENERGY_TAB_COOLING: '制冷', // draft, please review
-  SYS_ENERGY_DOWNLOAD: '下载历史记录 (CSV)', // draft, please review
-  SYS_ENERGY_DOWNLOAD_EMPTY: '暂无可下载的数据。第一天的数据将在午夜保存。', // draft, please review
-  SYS_ENERGY_HIDE_DAY: '隐藏这一天', // draft, please review
+  SYS_HC: '供暖回路 {0}', 
+  SYS_DHW: '热水', 
+  SYS_AHS: '辅助加热', 
+  SYS_HS: '热源', 
+  SYS_SRC: '来源', 
+  SYS_OTHER_DEVICES: '其他设备', 
+  SYS_SERVICE: '维护与故障', 
+  SYS_ENERGY: '能耗与运行时间', 
+  SYS_ENERGY_USE: '能耗', 
+  SYS_ENERGY_TAB_TOTAL: '总计', 
+  SYS_ENERGY_TAB_HEATING: '供暖', 
+  SYS_ENERGY_TAB_GAS: '燃气', 
+  SYS_ENERGY_TAB_COOLING: '制冷', 
+  SYS_ENERGY_DOWNLOAD: '下载历史记录 (CSV)', 
+  SYS_ENERGY_DOWNLOAD_EMPTY: '暂无可下载的数据。第一天的数据将在午夜保存。', 
+  SYS_ENERGY_HIDE_DAY: '隐藏这一天', 
   SYS_ENERGY_HIDE_DAY_TEXT:
-    '要在历史记录中隐藏 {0} 吗？适用于计数器被重置或修改导致的异常峰值。再次点击该天即可重新显示。', // draft, please review
-  SYS_ENERGY_SHOW_DAY: '显示这一天', // draft, please review
-  SYS_ENERGY_SHOW_DAY_TEXT: '要在历史记录中重新显示 {0} 吗？', // draft, please review
-  SYS_ENERGY_DAY_HIDDEN: '已隐藏', // draft, please review
-  SYS_ENERGY_DELETE: '删除能量历史', // draft, please review
+    '要在历史记录中隐藏 {0} 吗？适用于计数器被重置或修改导致的异常峰值。再次点击该天即可重新显示。', 
+  SYS_ENERGY_SHOW_DAY: '显示这一天', 
+  SYS_ENERGY_SHOW_DAY_TEXT: '要在历史记录中重新显示 {0} 吗？', 
+  SYS_ENERGY_DAY_HIDDEN: '已隐藏', 
+  SYS_ENERGY_DELETE: '删除能量历史', 
   SYS_ENERGY_DELETE_TEXT:
-    '这将从网关删除 {0} 天和 {1} 个月的能量历史，且无法撤销。如需留存这些数值，请先下载为 CSV 文件。该文件无法再上传恢复。', // draft, please review
-  SYS_ENERGY_DELETED: '能量历史已删除', // draft, please review
-  SYS_ENERGY_COMPRESSOR: '压缩机', // draft, please review
-  SYS_ENERGY_BOOSTER: '辅助加热', // draft, please review
-  SYS_ENERGY_ENV: '环境', // draft, please review
-  SYS_ENERGY_SOLAR: '太阳能', // draft, please review
-  SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: '供能量', // draft, please review
-  SYS_ENERGY_SUPPLIED_HEAT: '供热量', // draft, please review
-  SYS_ENERGY_SUPPLIED_COOL: '供冷量', // draft, please review
-  SYS_ENERGY_DEFROST: '除霜能量', // draft, please review
-  SYS_ENERGY_DEFROST_NOTE: '供热量为净值：除霜时从供暖回路取回的热量已扣除。', // draft, please review
-  SYS_ENERGY_CUMULATIVE: '数值为自投运或控制器复位以来的累计值。', // draft, please review
-  SYS_ENERGY_HISTORY: '历史', // draft, please review
-  SYS_ENERGY_HISTORY_DAY: '日', // draft, please review
-  SYS_ENERGY_HISTORY_MONTH: '月', // draft, please review
-  SYS_ENERGY_HISTORY_YEAR: '年', // draft, please review
-  SYS_ENERGY_HISTORY_TODAY: '今天', // draft, please review
-  SYS_ENERGY_HISTORY_EMPTY: '时钟设置完成并读取到第一批能耗计数器后开始记录历史。', // draft, please review
-  SYS_ENERGY_COP_WEEK: '7 日能效比 {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: '时段能效比 {0}', // draft, please review
-  SYS_ENERGY_EER_WEEK: '7 日制冷能效比 {0}', // draft, please review
-  SYS_ENERGY_EER_RANGE: '时段制冷能效比 {0}', // draft, please review
-  SYS_HP_OVERVIEW: '热泵', // draft, please review
-  SYS_HP_MODE_HEAT: '按需供暖', // draft, please review
-  SYS_HP_MODE_IDLE: '待机', // draft, please review
-  SYS_HP_ACTIVE: '运行', // draft, please review
-  SYS_HP_OFF: '关闭', // draft, please review
-  SYS_HP_DEFROST: '除霜', // draft, please review
-  SYS_HP_UTILITY_BLOCK: '电网封锁', // draft, please review
-  SYS_HP_BLOCKED: '已封锁', // draft, please review
-  SYS_SCHED_MODE_ECO: '节能', // draft, please review
-  SYS_SCHED_MODE_ECOPLUS: '节能+', // draft, please review
-  SYS_SCHED_MODE_COMFORT: '舒适', // draft, please review
-  SYS_SCHEDULE: '时间程序', // draft, please review
-  SYS_SCHEDULE_UNUSED: '手动模式下不使用', // draft, please review
-  SYS_SCHEDULE_LOAD: '点按加载', // draft, please review
-  SYS_SCHEDULE_HINT: '点按某天以查看或编辑切换时间。', // draft, please review
-  SYS_SCHEDULE_INVALID: '请检查时间：使用唯一的 15 分钟步长。', // draft, please review
-  SYS_DAY_MO: '一', // draft, please review
-  SYS_DAY_TU: '二', // draft, please review
-  SYS_DAY_WE: '三', // draft, please review
-  SYS_DAY_TH: '四', // draft, please review
-  SYS_DAY_FR: '五', // draft, please review
-  SYS_DAY_SA: '六', // draft, please review
-  SYS_DAY_SU: '日', // draft, please review
-  SYS_OVERRIDE_UNTIL: '已设为 {temp}°，至 {time}', // draft, please review
-  SYS_OVERRIDE_NEXT: '已设为 {temp}°，至下一个切换点', // draft, please review
-  SYS_OVERRIDE_STOP: '停止', // draft, please review
-  SYS_SEC_MODE: '运行', // draft, please review
-  SYS_SEC_TEMPS: '温度', // draft, please review
-  SYS_SEC_STATUS: '状态', // draft, please review
-  SYS_SEC_ADVANCED: '供暖曲线与安装', // draft, please review
-  SYS_SEC_MEASURE: '测量值', // draft, please review
-  SYS_SEC_OTHER: '其他数值', // draft, please review
+    '这将从网关删除 {0} 天和 {1} 个月的能量历史，且无法撤销。如需留存这些数值，请先下载为 CSV 文件。该文件无法再上传恢复。', 
+  SYS_ENERGY_DELETED: '能量历史已删除', 
+  SYS_ENERGY_COMPRESSOR: '压缩机', 
+  SYS_ENERGY_BOOSTER: '辅助加热', 
+  SYS_ENERGY_ENV: '环境', 
+  SYS_ENERGY_SOLAR: '太阳能', 
+  SYS_ENERGY_COP: 'COP', 
+  SYS_ENERGY_EER: 'EER', 
+  SYS_ENERGY_SUPPLIED: '供能量', 
+  SYS_ENERGY_SUPPLIED_HEAT: '供热量', 
+  SYS_ENERGY_SUPPLIED_COOL: '供冷量', 
+  SYS_ENERGY_DEFROST: '除霜能量', 
+  SYS_ENERGY_DEFROST_NOTE: '供热量为净值：除霜时从供暖回路取回的热量已扣除。', 
+  SYS_ENERGY_CUMULATIVE: '数值为自投运或控制器复位以来的累计值。', 
+  SYS_ENERGY_HISTORY: '历史', 
+  SYS_ENERGY_HISTORY_DAY: '日', 
+  SYS_ENERGY_HISTORY_MONTH: '月', 
+  SYS_ENERGY_HISTORY_YEAR: '年', 
+  SYS_ENERGY_HISTORY_TODAY: '今天', 
+  SYS_ENERGY_HISTORY_EMPTY: '时钟设置完成并读取到第一批能耗计数器后开始记录历史。', 
+  SYS_ENERGY_COP_WEEK: '7 日能效比 {0}', 
+  SYS_ENERGY_COP_RANGE: '时段能效比 {0}', 
+  SYS_ENERGY_PER_HDD: '每度日 {0} kWh', 
+  SYS_ENERGY_HDD_HINT: '供暖能耗除以采暖度日数（15.5 °C 减去室外日平均温度）。越低越好；可比较不同周或冬季。', 
+  SYS_STARTS: '启动次数与运行时间', 
+  SYS_STARTS_BURNER: '燃烧器', 
+  SYS_STARTS_TODAY: '今天启动 {0} 次', 
+  SYS_STARTS_RUN_DAYS: '{0} 天：运行 {1} 小时，启动 {2} 次',
+  SYS_STARTS_RUN_DAYS_AVG: '{0} 天：运行 {1} 小时，启动 {2} 次，平均运行 {3} 分钟',
+  SYS_STARTS_RUN: '运行 {0} 小时，启动 {1} 次',
+  SYS_STARTS_RUN_AVG: '运行 {0} 小时，启动 {1} 次，平均运行 {2} 分钟',
+  SYS_STARTS_WEEK_COUNT: '7 天：启动 {0} 次', 
+  SYS_STARTS_RANGE_COUNT: '启动 {0} 次', 
+  SYS_STARTS_EMPTY: '时钟设置好并收到首个启动计数后开始记录历史。', 
+  SYS_STARTS_BAR: '{0}：运行 {1} 小时，启动 {2} 次',
+  SYS_STARTS_NO_DATA: '{0}：无数据',
+  SYS_STARTS_AVG: '平均运行 {0} 分钟', 
+  SYS_STARTS_SHORT: '柱形：运行时间（满格 = 持续运行）。下行：启动次数。橙色表示平均运行低于 {0} 分钟（频繁启停）。',
+  SYS_STARTS_LIMIT_HELP: '启动次数与运行时间卡片：平均运行时间短于此值时柱状图显示为橙色（频繁启停）', 
+  SYS_CURVE: '供暖曲线', 
+  SYS_CURVE_NOW: '室外 {outdoor} 时供水 {flow}', 
+  SYS_CURVE_ESTIMATE: '根据回路设置估算；温控器自身的曲线可能略有不同。圆点是它当前请求的供水温度。', 
+  SYS_CURVE_LINE: '根据回路设置：从基点到设计点的一条直线。圆点是温控器当前请求的供水温度。', 
+  SYS_CURVE_DIFF: '温控器当前请求的温度相对此曲线 {0}，例如由于房间影响或临时更改。', 
+  SYS_ENERGY_EER_WEEK: '7 日制冷能效比 {0}', 
+  SYS_ENERGY_EER_RANGE: '时段制冷能效比 {0}', 
+  SYS_HP_OVERVIEW: '热泵', 
+  SYS_HP_MODE_HEAT: '按需供暖', 
+  SYS_HP_MODE_IDLE: '待机', 
+  SYS_HP_ACTIVE: '运行', 
+  SYS_HP_OFF: '关闭', 
+  SYS_VENT_EFFICIENCY: '热回收效率',
+  SYS_VENT_SUPPLY_FAN: '送风机',
+  SYS_VENT_EXTRACT_FAN: '排风机',
+  SYS_VENT_PREHEATER: '预热器',
+  SYS_HP_DEFROST: '除霜', 
+  SYS_HP_UTILITY_BLOCK: '电网封锁', 
+  SYS_HP_BLOCKED: '已封锁', 
+  SYS_SCHED_MODE_ECO: '节能', 
+  SYS_SCHED_MODE_ECOPLUS: '节能+', 
+  SYS_SCHED_MODE_COMFORT: '舒适', 
+  SYS_SCHEDULE: '时间程序', 
+  SYS_SCHEDULE_UNUSED: '手动模式下不使用', 
+  SYS_SCHEDULE_LOAD: '点按加载', 
+  SYS_SCHEDULE_HINT: '点按某天以查看或编辑切换时间。', 
+  SYS_SCHEDULE_INVALID: '请检查时间：使用唯一的 15 分钟步长。', 
+  SYS_DAY_MO: '一', 
+  SYS_DAY_TU: '二', 
+  SYS_DAY_WE: '三', 
+  SYS_DAY_TH: '四', 
+  SYS_DAY_FR: '五', 
+  SYS_DAY_SA: '六', 
+  SYS_DAY_SU: '日', 
+  SYS_OVERRIDE_UNTIL: '已设为 {temp}°，至 {time}', 
+  SYS_OVERRIDE_NEXT: '已设为 {temp}°，至下一个切换点', 
+  SYS_OVERRIDE_STOP: '停止', 
+  SYS_SEC_MODE: '运行', 
+  SYS_SEC_TEMPS: '温度', 
+  SYS_SEC_STATUS: '状态', 
+  SYS_SEC_ADVANCED: '供暖曲线与安装', 
+  SYS_SEC_MEASURE: '测量值', 
+  SYS_SEC_OTHER: '其他数值', 
   SYS_LEVEL_NORMAL: '必要',
-  SYS_NO_RESULTS: '未找到结果。请尝试显示所有数值或更换关键词。', // draft, please review
-  SYS_SEARCH_PLACES: '页面和模块', // draft, please review
+  SYS_NO_RESULTS: '未找到结果。请尝试显示所有数值或更换关键词。', 
+  SYS_SEARCH_PLACES: '页面和模块', 
   SYS_NOTHING_HERE: '在“必要”级别下此处没有可显示的内容。',
   SYS_HIDDEN: '{num} 隐藏',
-  SYS_SEARCH_RESULTS: '搜索结果', // draft, please review
-  SYS_CHANGED_WAS: '已更改(原值:{0})', // draft, please review
-  SYS_NO_DEVICES: '尚未找到设备。', // draft, please review
-  SYS_ROOM_TEMP: '室温', // draft, please review
-  SYS_WISH: '目标', // draft, please review
-  SYS_CURRENT: '当前温度', // draft, please review
-  SYS_OUTDOOR: '室外温度', // draft, please review
-  SYS_OUTDOOR_TODAY: '今日 {min}° – {max}°', // draft, please review
-  SYS_HUMIDITY: '湿度', // draft, please review
-  SYS_NO_ACTIVE_FAULTS: '无活动故障', // draft, please review
-  SYS_FAULT_RESET: '复位故障', // draft, please review
-  SYS_FAULT_RESET_SENT: '复位已发送。如果原因仍然存在，故障会再次出现。', // draft, please review
-  SYS_ACTIVE_FAULT: '活动故障：{code}', // draft, please review
-  SYS_AWAY: '外出与假期', // draft, please review
-  SYS_AWAY_SET: '我外出了', // draft, please review
-  SYS_AWAY_BACK: '我回来了', // draft, please review
-  SYS_AWAY_ACTIVE: '外出模式已开启', // draft, please review
-  SYS_AWAY_PLANNED: '已设置假期日期', // draft, please review
-  SYS_AWAY_NONE: '无外出或假期日期', // draft, please review
-  SYS_AWAY_EMPTY: '未设置', // draft, please review
-  SYS_AWAY_FROM: '开始', // draft, please review
-  SYS_AWAY_TO: '结束', // draft, please review
-  SYS_AWAY_CLEAR: '清除', // draft, please review
-  SYS_AWAY_HINT: '选择开始和结束日期。恒温器会将其存为假期时段。', // draft, please review
-  SYS_AWAY_DATE_ORDER: '结束日期必须不早于开始日期。', // draft, please review
-  SYS_VACATION: '假期', // draft, please review
-  SYS_VACATION_N: '假期 {0}', // draft, please review
-  SYS_HOLIDAY: '节日', // draft, please review
-  SYS_FLOW: '供水', // draft, please review
-  SYS_RETURN: '回水', // draft, please review
-  SYS_PRESSURE: '系统压力', // draft, please review
-  SYS_POWER: '功率', // draft, please review
-  SYS_BURNER_ON: '燃烧器运行中', // draft, please review
-  SYS_BURNER_OFF: '燃烧器已关闭', // draft, please review
-  SYS_DHW_HEATING: '正在加热', // draft, please review
-  SYS_READY: '就绪', // draft, please review
-  SYS_ONE_TIME: '单次加热', // draft, please review
-  SYS_DHW_CHARGING: '加热中…', // draft, please review
-  SYS_NOTES: '提示', // draft, please review
-  SYS_NOTES_SUB: '故障与维护', // draft, please review
-  SYS_LAST_FAULT: '最近故障', // draft, please review
-  SYS_MAINT_MSG: '维护信息', // draft, please review
-  SYS_NEXT_MAINT: '下次维护', // draft, please review
-  SYS_FAULT_LAST: '最近故障/信息', // draft, please review
-  SYS_FAULT_CTRL: '控制器最近故障', // draft, please review
-  SYS_FAULT_SERVICE: '服务代码', // draft, please review
-  SYS_FAULT_CAUSE: '可能原因', // draft, please review
-  SYS_FAULT_FIX: '处理措施', // draft, please review
-  SYS_FAULT_CLASS: '故障等级', // draft, please review
-  SYS_FAULT_ADD: '附加代码 {0}', // draft, please review
-  SYS_FAULT_UNKNOWN: '数据库中没有', // draft, please review
-  SYS_FAULT_SCOPE: '仅适用于:{0}', // draft, please review
-  SYS_FAULT_MACHINE: '机器翻译,未经审核。', // draft, please review
-  SYS_FAULT_FALLBACK: '尚未翻译:这是原语言的文本。', // draft, please review
-  SYS_FAULT_RAW_ONLY: '此设备没有可用的说明。', // draft, please review
-  SYS_FAULT_SEARCH: '查询故障代码', // draft, please review
-  SYS_FAULT_SEARCH_HINT: '输入显示屏上的代码和附加代码,例如 H08、6A 227 或 1018。', // draft, please review
-  SYS_FAULT_SOURCE: '{0} · {1} · 版本 {2} · {3} 条', // draft, please review
+  SYS_SEARCH_RESULTS: '搜索结果', 
+  SYS_CHANGED_WAS: '已更改(原值:{0})', 
+  SYS_NO_DEVICES: '尚未找到设备。', 
+  SYS_ROOM_TEMP: '室温', 
+  SYS_WISH: '目标', 
+  SYS_CURRENT: '当前温度', 
+  SYS_OUTDOOR: '室外温度', 
+  SYS_OUTDOOR_TODAY: '今日 {min}° – {max}°', 
+  SYS_HUMIDITY: '湿度', 
+  SYS_NO_ACTIVE_FAULTS: '无活动故障', 
+  SYS_FAULT_RESET: '复位故障', 
+  SYS_FAULT_RESET_SENT: '复位已发送。如果原因仍然存在，故障会再次出现。', 
+  SYS_ACTIVE_FAULT: '活动故障：{code}', 
+  SYS_AWAY: '外出与假期', 
+  SYS_AWAY_SET: '我外出了', 
+  SYS_AWAY_BACK: '我回来了', 
+  SYS_AWAY_ACTIVE: '外出模式已开启', 
+  SYS_AWAY_PLANNED: '已设置假期日期', 
+  SYS_AWAY_NONE: '无外出或假期日期', 
+  SYS_AWAY_EMPTY: '未设置', 
+  SYS_AWAY_FROM: '开始', 
+  SYS_AWAY_TO: '结束', 
+  SYS_AWAY_CLEAR: '清除', 
+  SYS_AWAY_HINT: '选择开始和结束日期。恒温器会将其存为假期时段。', 
+  SYS_AWAY_DATE_ORDER: '结束日期必须不早于开始日期。', 
+  SYS_VACATION: '假期', 
+  SYS_VACATION_N: '假期 {0}', 
+  SYS_HOLIDAY: '节日', 
+  SYS_FLOW: '供水', 
+  SYS_RETURN: '回水', 
+  SYS_PRESSURE: '系统压力', 
+  SYS_POWER: '功率', 
+  SYS_BURNER_ON: '燃烧器运行中', 
+  SYS_BURNER_OFF: '燃烧器已关闭', 
+  SYS_DHW_HEATING: '正在加热', 
+  SYS_READY: '就绪', 
+  SYS_ONE_TIME: '单次加热', 
+  SYS_DHW_CHARGING: '加热中…', 
+  SYS_NOTES: '提示', 
+  SYS_NOTES_SUB: '故障与维护', 
+  SYS_LAST_FAULT: '最近故障', 
+  SYS_MAINT_MSG: '维护信息', 
+  SYS_NEXT_MAINT: '下次维护', 
+  SYS_FAULT_LAST: '最近故障/信息', 
+  SYS_FAULT_CTRL: '控制器最近故障', 
+  SYS_FAULT_SERVICE: '服务代码', 
+  SYS_FAULT_CAUSE: '可能原因', 
+  SYS_FAULT_FIX: '处理措施', 
+  SYS_FAULT_CLASS: '故障等级', 
+  SYS_FAULT_ADD: '附加代码 {0}', 
+  SYS_FAULT_UNKNOWN: '数据库中没有', 
+  SYS_FAULT_SCOPE: '仅适用于:{0}', 
+  SYS_FAULT_MACHINE: '机器翻译,未经审核。', 
+  SYS_FAULT_FALLBACK: '尚未翻译:这是原语言的文本。', 
+  SYS_FAULT_RAW_ONLY: '此设备没有可用的说明。', 
+  SYS_FAULT_SEARCH: '查询故障代码', 
+  SYS_FAULT_SEARCH_HINT: '输入显示屏上的代码和附加代码,例如 H08、6A 227 或 1018。', 
+  SYS_FAULT_SOURCE: '{0} · {1} · 版本 {2} · {3} 条', 
   SYS_FAULT_PACK_MISSING:
-    '尚未安装 {0} 故障代码的说明。请在“下载/上传”页面安装该包；它会存储在网关上，并可在每个浏览器中使用。', // draft, please review
-  SYS_FAULT_PACK_SHORT: '说明未安装', // draft, please review
-  SYS_FAULT_PACK_REMOVE: '移除', // draft, please review
-  SYS_FAULT_PACK_ERROR: '下载失败：{0}', // draft, please review
+    '尚未安装 {0} 故障代码的说明。请在“下载/上传”页面安装该包；它会存储在网关上，并可在每个浏览器中使用。', 
+  SYS_FAULT_PACK_SHORT: '说明未安装', 
+  SYS_FAULT_PACK_REMOVE: '移除', 
+  SYS_FAULT_PACK_ERROR: '下载失败：{0}', 
   SYS_FAULT_PACK_DISCLAIMER:
-    '说明来自代码包，不保证其准确或完整。使用风险自负，请遵循您产品的文档。', // draft, please review
-  SYS_FAULT_PACK_HELP: '下载适合您的制造商和语言的包，然后在“下载/上传”页面安装。', // draft, please review
-  SYS_FAULT_PACK_DOWNLOAD: '代码包列表', // draft, please review
-  SYS_FAULT_PACK_FILE: '前往下载/上传', // draft, please review
-  SYS_FAULT_PACK_INSTALLED: '故障代码包已安装。', // draft, please review
+    '说明来自代码包，不保证其准确或完整。使用风险自负，请遵循您产品的文档。', 
+  SYS_FAULT_PACK_HELP: '下载适合您的制造商和语言的包，然后在“下载/上传”页面安装。', 
+  SYS_FAULT_PACK_DOWNLOAD: '代码包列表', 
+  SYS_FAULT_PACK_FILE: '前往下载/上传', 
+  SYS_FAULT_PACK_INSTALLED: '故障代码包已安装。', 
   SYS_FAULT_PACK_UPLOAD_HINT:
-    '某个制造商故障代码的说明：代码的含义、可能的原因以及应采取的措施。包（.json）会存储在网关上，无需重启。', // draft, please review
-  SYS_FAULT_PACK_UPLOAD_TEXT: '点击选择，或将故障代码包（.json）拖放到此处', // draft, please review
+    '某个制造商故障代码的说明：代码的含义、可能的原因以及应采取的措施。包（.json）会存储在网关上，无需重启。', 
+  SYS_FAULT_PACK_UPLOAD_TEXT: '点击选择，或将故障代码包（.json）拖放到此处', 
   SYS_FAULT_PACK_NO_DEVICE:
-    '此系统中没有 {0} 设备，因此未安装该包。包仅用于其品牌的设备。', // draft, please review
+    '此系统中没有 {0} 设备，因此未安装该包。包仅用于其品牌的设备。', 
   SYS_FAULT_PACK_NO_BRAND:
-    '该包未安装：没有品牌的设备（例如 {0}）无法使用它。请在“自定义”中设置品牌（选择设备，然后点击“重命名”），再重新安装该包。', // draft, please review
+    '该包未安装：没有品牌的设备（例如 {0}）无法使用它。请在“自定义”中设置品牌（选择设备，然后点击“重命名”），再重新安装该包。', 
   SYS_FAULT_NO_BRAND:
-    '此设备未报告品牌，因此无法解释其故障代码。请在“自定义”中设置品牌：选择设备，然后点击“重命名”。', // draft, please review
-  SYS_FAULT_SET_BRAND: '打开自定义', // draft, please review
-  CZ_NO_BRAND: '无品牌', // draft, please review
-  SYS_FAULT_PACK_TITLE: '故障代码包', // draft, please review
+    '此设备未报告品牌，因此无法解释其故障代码。请在“自定义”中设置品牌：选择设备，然后点击“重命名”。', 
+  SYS_FAULT_SET_BRAND: '打开自定义', 
+  CZ_NO_BRAND: '无品牌', 
+  SYS_FAULT_PACK_TITLE: '故障代码包', 
   SYS_FAULT_PACK_UNSUPPORTED:
-    '此网关无法存储故障代码包。需要更新的固件和至少 16 MB 的闪存。', // draft, please review
-  SYS_FAULT_NONE: '没有已存储的故障。', // draft, please review
-  SYS_FAULT_UNTIL_NOW: '至今', // draft, please review
-  SYS_SEV_INFO: '运行信息', // draft, please review
-  SYS_SEV_SERVICE: '服务/维护', // draft, please review
-  SYS_SEV_WARN: '故障(受限运行)', // draft, please review
-  SYS_SEV_ERROR: '严重故障', // draft, please review
-  SYS_SEV_UNKNOWN: '未知', // draft, please review
-  SYS_MAINTENANCE: '维护', // draft, please review
+    '此网关无法存储故障代码包。需要更新的固件和至少 16 MB 的闪存。', 
+  SYS_FAULT_NONE: '没有已存储的故障。', 
+  SYS_FAULT_UNTIL_NOW: '至今', 
+  SYS_SEV_INFO: '运行信息', 
+  SYS_SEV_SERVICE: '服务/维护', 
+  SYS_SEV_WARN: '故障(受限运行)', 
+  SYS_SEV_ERROR: '严重故障', 
+  SYS_SEV_UNKNOWN: '未知', 
+  SYS_MAINTENANCE: '维护', 
   REQUIRES_HARDWARE: '{0} 为必填项',
   UPLOAD_FIRMWARE: '上传',
   GPIO_RX: 'Rx',
@@ -1056,11 +1109,9 @@ const zh: Translation = {
   NUM_DEVICES: '{num} 设备',
   MAC_ADDRESS: 'MAC 地址',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: '激活',
-  INACTIVE_STATUS: '未激活',
   CONNECTED_STATUS: '已连接',
   DISCONNECTED_STATUS: '已断开',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: '心跳检测'
 };
 
 export default zh;

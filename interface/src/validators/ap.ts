@@ -12,8 +12,8 @@ const SSID_RULES = () => [
   { type: 'string' as const, max: 32, message: vLL().V_MAX_CHARS({ max: 32 }) }
 ];
 
+// empty keeps the current password
 const PASSWORD_RULES = () => [
-  required(),
   {
     type: 'string' as const,
     min: 8,

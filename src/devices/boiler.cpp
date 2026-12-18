@@ -125,6 +125,11 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0x3B, "Energy", false, MAKE_PF_CB(process_Energy));
     }
 
+    // settings and the uptime counter, changes on the boiler itself show up within ~10 minutes (#3549)
+    for (const uint16_t type_id : {0x14, 0x16, 0x33, 0x27, 0xE6, 0xEA, 0xEB, 0x28, 0x492, 0x499}) {
+        slow_fetch(type_id);
+    }
+
     if (model() == EMSdevice::EMS_DEVICE_FLAG_HIU) {
         register_telegram_type(0x772, "HIUSettings", false, MAKE_PF_CB(process_HIUSettings));
         register_telegram_type(0x779, "HIUMonitor", false, MAKE_PF_CB(process_HIUMonitor));
@@ -1263,6 +1268,8 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
             DeviceValueTAG::TAG_DHW1, &emStartTemp_, DeviceValueType::UINT8, FL_(emStartTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_emStartTemp), 32, 48);
         register_device_value(
             DeviceValueTAG::TAG_DHW1, &emT7StopTemp_, DeviceValueType::UINT8, FL_(emT7StopTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_emT7StopTemp), 48, 63);
+        // installer setting, set by the controller. Read only until it's known that a direct write sticks, #3592
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &dhwTank_, DeviceValueType::BOOL, FL_(dhwTank), DeviceValueUOM::NONE);
     }
 
     // fetch some initial data
@@ -1426,7 +1433,8 @@ void Boiler::check_active() {
         has_update(nrgTotal_, (uint32_t)(nrgHeatF_ + nrgWwF_ + 0.5));
         // check for store values
         time_t now = time(nullptr);
-        tm *   tm_ = localtime(&now);
+        tm     tm_buf;
+        tm *   tm_ = localtime_r(&now, &tm_buf);
         if (tm_->tm_hour != lastSaveHour) {
             lastSaveHour = tm_->tm_hour;
             store_energy();
@@ -1565,7 +1573,7 @@ void Boiler::process_UBAMonitorFast(const std::shared_ptr<const Telegram> & tele
 
     // read the service code / installation status as appears on the display
     if ((telegram->message_length > 18) && (telegram->offset == 0)) {
-        char serviceCode[4];
+        char serviceCode[4] = {0};
         telegram->read_value(serviceCode[0], 18);
         // 0xF0 for 3 stacked horizontal lines like greek capital Xi
         // serviceCode[0] = (serviceCode[0] == (char)0xF0) ? '~' : serviceCode[0];
@@ -1757,13 +1765,18 @@ void Boiler::process_UBAMonitorFastPlus(const std::shared_ptr<const Telegram> & 
     // 0xE4 offset 36: some HPs interleave a second telegram with 0xFFFF alongside a valid flow (#3224).
     // Ignore those single invalids, but clear after sustained 0xFFFF (genuine no-flow, #3385).
     // see also https://github.com/emsesp/EMS-ESP32/issues/2001
-    uint16_t pc0flow;
-    if (telegram->read_value(pc0flow, 36)) {
+    // read_value() returns true only if the value changed, so start with one 2 bytes can't hold to get true whenever offset 36 is present
+    uint32_t pc0flow_raw = 0xFFFFFFFF;
+    if (telegram->read_value(pc0flow_raw, 36, 2)) {
+        auto pc0flow = static_cast<uint16_t>(pc0flow_raw);
         if (Helpers::hasValue(pc0flow)) {
             pc0FlowInvalidCount_ = 0;
             has_update(pc0Flow_, pc0flow);
-        } else if (pc0FlowInvalidCount_ < 3 && ++pc0FlowInvalidCount_ == 3) {
-            has_update(pc0Flow_, pc0flow);
+        } else if (pc0FlowInvalidCount_ < 3) {
+            pc0FlowInvalidCount_++;
+            if (pc0FlowInvalidCount_ == 3) {
+                has_update(pc0Flow_, pc0flow);
+            }
         }
     }
 
@@ -1875,7 +1888,7 @@ void Boiler::process_UBAParametersPlus(const std::shared_ptr<const Telegram> & t
     has_update(telegram, heatingTemp_, 1);
     has_update(telegram, burnMaxPower_, 4);
     fit_power_range(burnMaxPower_);
-    has_update(telegram, burnMinPower_, 5); // removed #2918
+    has_update(telegram, burnMinPower_, 5);   // removed #2918
     has_update(telegram, burnPowerLimit_, 6); // MC110 ceiling for offset 4, #2918
     has_update(telegram, boilHystOff_, 8);
     has_update(telegram, boilHystOn_, 9);
@@ -1886,6 +1899,7 @@ void Boiler::process_UBAParametersPlus(const std::shared_ptr<const Telegram> & t
     // has_update(telegram, pumpType_, 11);   // guess, RC300 manual: power controlled, pressure controlled 1-4?
     // CS6800: Src.CHPumpPostPurgeTime, Src.AirPurgeMode, auto-fill pressures. #3504
     if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        has_update(telegram, dhwTank_, 11);        // 0/1, #3592
         has_update(telegram, pumpDelay_, 12);      // minutes, 0..60
         has_update(telegram, airPurgeMode_, 21);   // 0=off, 1=auto, 2=on
         has_update(telegram, minSysPress_, 31);    // bar x10, 2..10
@@ -2235,6 +2249,7 @@ void Boiler::process_UBASetPoints2(const std::shared_ptr<const Telegram> & teleg
 
 // 0x35 - not yet implemented, not readable, only for settings
 void Boiler::process_UBAFlags(const std::shared_ptr<const Telegram> &) {
+    // registered so the telegram isn't reported as unknown
 }
 
 // 0x1C
@@ -3677,20 +3692,8 @@ bool Boiler::set_maintenance(const char * value, const int8_t id) {
         }
     }
 
-    if (strlen(value) == 10) { // date
-        uint8_t day   = (value[0] - '0') * 10 + (value[1] - '0');
-        uint8_t month = (value[3] - '0') * 10 + (value[4] - '0');
-        uint8_t year  = (uint8_t)(Helpers::atoint(&value[6]) - 2000);
-        if (day > 0 && day < 32 && month > 0 && month < 13) {
-            LOG_INFO("Setting maintenance date to %02d.%02d.%04d", day, month, year + 2000);
-            uint8_t data[5] = {2, (uint8_t)(maintenanceTime_ / 100), day, month, year};
-            write_command(0x15, 0, data, 5, 0x15);
-        } else {
-            LOG_WARNING("Setting maintenance: wrong format %d.%d.%d", day, month, year + 2000);
-            return false;
-        }
-
-        return true;
+    if (strlen(value) == 10) {
+        return set_maintenancedate(value, id);
     }
 
     int hrs;
@@ -3732,24 +3735,18 @@ bool Boiler::set_maintenancetime(const char * value, const int8_t id) {
 
 //maintenance
 bool Boiler::set_maintenancedate(const char * value, const int8_t id) {
-    if ((value != nullptr) && strlen(value) == 10) { // date
-        uint8_t day   = (value[0] - '0') * 10 + (value[1] - '0');
-        uint8_t month = (value[3] - '0') * 10 + (value[4] - '0');
-        uint8_t year  = (uint8_t)(Helpers::atoint(&value[6]) - 2000);
-        if (day > 0 && day < 32 && month > 0 && month < 13) {
-            LOG_INFO("Setting maintenance date to %02d.%02d.%04d", day, month, year + 2000);
-            uint8_t data[5] = {2, (uint8_t)(maintenanceTime_ / 100), day, month, year};
-            write_command(0x15, 0, data, 5, 0x15);
-        } else {
-            LOG_WARNING("Setting maintenance: wrong format %d.%d.%d", day, month, year + 2000);
-            return false;
-        }
-
-        return true;
+    // dd.mm.yyyy, the boiler stores the year from 2000 in one byte
+    int day, month, year;
+    if (value == nullptr || strlen(value) != 10 || !Helpers::digits(value, 0, 2, day) || !Helpers::digits(value, 3, 2, month)
+        || !Helpers::digits(value, 6, 4, year) || day < 1 || day > 31 || month < 1 || month > 12 || year < 2000 || year > 2255) {
+        LOG_WARNING("Setting maintenance: wrong format, use dd.mm.yyyy");
+        return false;
     }
 
-    LOG_WARNING("Setting maintenance: wrong format");
-    return false;
+    LOG_INFO("Setting maintenance date to %02d.%02d.%04d", day, month, year);
+    uint8_t data[5] = {2, (uint8_t)(maintenanceTime_ / 100), (uint8_t)day, (uint8_t)month, (uint8_t)(year - 2000)};
+    write_command(0x15, 0, data, 5, 0x15);
+    return true;
 }
 
 // Set the pool temperature 0x48A
@@ -3799,7 +3796,7 @@ bool Boiler::set_emergency_ops(const char * value, const int8_t id) {
 }
 
 bool Boiler::set_HpInLogic(const char * value, const int8_t id) {
-    if (id == 0 || id > 4 || strlen(value) > 15) {
+    if (value == nullptr || id == 0 || id > 4 || strlen(value) > 15) {
         return false;
     }
 
@@ -3880,6 +3877,9 @@ bool Boiler::set_silentFrom(const char * value, const int8_t id) {
     }
 
     auto v = Helpers::string2minutes(value);
+    if (v >= 24 * 60) {
+        return false;
+    }
     write_command(0x484, 52, v / 15, 0x484);
     return true;
 }
@@ -3890,6 +3890,9 @@ bool Boiler::set_silentTo(const char * value, const int8_t id) {
     }
 
     auto v = Helpers::string2minutes(value);
+    if (v >= 24 * 60) {
+        return false;
+    }
     write_command(0x484, 53, v / 15, 0x484);
     return true;
 }
@@ -4365,7 +4368,7 @@ bool Boiler::set_pumpKickHour(const char * value, const int8_t) {
 
 bool Boiler::set_pumpKickDay(const char * value, const int8_t) {
     uint8_t v;
-    if (Helpers::value2enum(value, v, FL_(enum_dayOfWeek))) {
+    if (Helpers::value2enum(value, v, FL_(enum_dayOfWeek)) && v < 7) {
         write_command(0xEB, 1, v + 1, 0xEB);
         return true;
     }

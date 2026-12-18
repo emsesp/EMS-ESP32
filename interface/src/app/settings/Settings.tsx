@@ -97,7 +97,7 @@ const Settings = () => {
               to: 'application',
               icon: 'settings_applications',
               color: '#134ba2',
-              title: LL.APPLICATION(),
+              title: LL.APPLICATION(0),
               text: LL.APPLICATION_DESC(),
               value: data && (data.model || boardProfileName(data.board))
             },

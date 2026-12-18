@@ -4,8 +4,6 @@ import { Link, useBlocker } from 'react-router';
 import * as SystemApi from 'api/system';
 import { API, callAction, readEnergyHistory, resetEnergyHistory } from 'api/app';
 import { REQUEST_FAILED } from 'api/endpoints';
-import { askPassword, passwordCancelledMessage } from 'api/passwordPrompt';
-import { readPasswordConfirmed } from 'api/security';
 
 import { useRequest } from 'alova/client';
 import type { APIcall } from 'app/main/types';
@@ -37,6 +35,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 import type { TranslationFunctions } from 'i18n/i18n-types';
 import type { SystemStatus } from 'types';
 import { formatNumber, prettyDateTime } from 'utils/time';
+import { confirmPasswordForUpload, uploadPercent } from 'utils/upload';
 import {
   CUSTOM_BUILD_URL,
   isNewerVersion,
@@ -79,13 +78,6 @@ const upgradeMessage = (type: number, LL: TranslationFunctions) =>
     : type === 3
       ? LL.UPGRADE_IMPORTANT_MESSAGES_3()
       : undefined;
-
-const uploadPercent = ({ loaded, total }: { loaded: number; total: number }) =>
-  total === 0 || loaded === 0
-    ? 0
-    : loaded <= total
-      ? Math.round((loaded * 100) / total)
-      : Math.round((total * 100) / loaded);
 
 const Version = () => {
   const { LL, locale } = useI18nContext();
@@ -245,12 +237,13 @@ const Version = () => {
 
   const doRestart = async () => {
     setConfirm(undefined);
+    setRestarting(true);
     await sendAPI({ device: 'system', cmd: 'restart', id: 0 }).catch(
       (error: Error) => {
         toast.error(error.message);
+        setRestarting(false);
       }
     );
-    setRestarting(true);
   };
 
   const doFormat = async () => {
@@ -269,14 +262,7 @@ const Version = () => {
   const upload = async (file: File, custom = false) => {
     setUploadWarning(undefined);
     setCustomFile(undefined);
-    // asked before sending, otherwise the whole file is sent first
-    const confirmed = await readPasswordConfirmed()
-      .then((state) => state.confirmed || askPassword())
-      .catch(() => false);
-    if (!confirmed) {
-      toast.warning(passwordCancelledMessage());
-      return;
-    }
+    if (!(await confirmPasswordForUpload())) return;
     await sendUpload(file, custom).catch((error: Error) => {
       if (error.message.includes('The user aborted a request')) {
         toast.warning(LL.UPLOAD_ABORTED());

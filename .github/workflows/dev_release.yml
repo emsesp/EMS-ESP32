@@ -62,8 +62,11 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: wwwdata
-          path: src/ESP32React/WWWData.h
+          path: |
+            src/ESP32React/WWWData.h
+            src/ESP32React/WWWData_en_de.h
           if-no-files-found: error
+          retention-days: 1
 
   modbus:
     name: Build modbus
@@ -79,7 +82,7 @@ jobs:
           python-version: '3.13'
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "latest"
           enable-cache: false
@@ -96,6 +99,7 @@ jobs:
           name: modbus-header
           path: src/core/modbus_entity_parameters.hpp
           if-no-files-found: error
+          retention-days: 1
 
   standalone:
     name: Build standalone
@@ -111,7 +115,7 @@ jobs:
           python-version: '3.13'
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "latest"
           enable-cache: false
@@ -140,6 +144,7 @@ jobs:
             docs/Modbus-Register-Blocks.md
             docs/Modbus-System-Server.md
           if-no-files-found: error
+          retention-days: 1
 
   firmware:
     name: Firmware ${{ matrix.env }}
@@ -160,7 +165,7 @@ jobs:
           python-version: '3.13'
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "latest"
           enable-cache: false
@@ -201,6 +206,7 @@ jobs:
           name: firmware-${{ matrix.env }}
           path: build/firmware
           if-no-files-found: error
+          retention-days: 1
 
   recovery:
     name: Recovery firmware
@@ -217,7 +223,7 @@ jobs:
           python-version: '3.13'
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "latest"
           enable-cache: false
@@ -265,6 +271,7 @@ jobs:
           name: firmware-recovery
           path: build/firmware
           if-no-files-found: error
+          retention-days: 1
 
   # The only job with the signing key: the 'release' environment is limited to dev, main and v* tags and needs an
   # owner's approval. Keep it to GitHub's own actions and sign_firmware.py, nothing else may run with the key.
@@ -311,6 +318,7 @@ jobs:
           name: signed-firmware
           path: build/firmware
           if-no-files-found: error
+          retention-days: 1
 
   release:
     name: Create GitHub Release

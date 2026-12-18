@@ -100,10 +100,10 @@ telegram_type_id,name,is_fetched
 0x0241,RC300Settings,fetched
 0x0267,RC300Floordry, 
 0x0269,RC300Holiday,fetched
-0x0291,HPMode,fetched
-0x0292,HPMode,fetched
-0x0293,HPMode,fetched
-0x0294,HPMode,fetched
+0x0291,HPMode, 
+0x0292,HPMode, 
+0x0293,HPMode, 
+0x0294,HPMode, 
 0x029B,RC300Curves,fetched
 0x029C,RC300Curves, 
 0x029D,RC300Curves, 
@@ -213,10 +213,13 @@ telegram_type_id,name,is_fetched
 0x04AA,HPPower2,fetched
 0x04AE,HPEnergy,fetched
 0x04AF,HPMeters,fetched
+0x04CA,HPState, 
 0x04D8,EebusPowerLimit, 
 0x0556,VentilationBalance,fetched
 0x0557,VentilationAirflow,fetched
+0x055B,VentilationDuration,fetched
 0x055C,VentilationSet,fetched
+0x055D,VentilationFilter,fetched
 0x0561,VentilationLevel,fetched
 0x056B,VentilationMode,fetched
 0x0583,VentilationMonitor, 
@@ -224,6 +227,8 @@ telegram_type_id,name,is_fetched
 0x0587,Bypass, 
 0x0589,VentilationAutoLevel,fetched
 0x058D,VentilationOperatingTime, 
+0x058F,VentilationPower,fetched
+0x0590,VentilationEnergy,fetched
 0x05BA,HpPoolStatus,fetched
 0x05C4,HpPoolShunt, 
 0x05D9,Airquality, 
@@ -263,3 +268,7 @@ telegram_type_id,name,is_fetched
 0x099D,HPComp2, 
 0x09A0,HPTemperature, 
 0x09A8,HPVolume, 
+0xFE06,HPSwVersionIDU, 
+0xFE07,HPSwVersionODU, 
+0xFF06,HPUnitIDU, 
+0xFF07,HPUnitODU, 

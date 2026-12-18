@@ -2,9 +2,7 @@ import {
   type DragEvent,
   type ReactNode,
   useContext,
-  useEffect,
   useMemo,
-  useRef,
   useState
 } from 'react';
 
@@ -15,11 +13,14 @@ import { usePersistState } from 'utils';
 
 import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
-import { HomeHeader } from './HomeHeader';
+import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
+import { HomeHeader, TitleActions } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
+import { PriceCard, hasPrice, usePrice } from './PriceCard';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import { SensorsTile } from './SensorsOverview';
 import type { Sensors } from './SensorsOverview';
+import { StartsCard, hasStarts } from './StartsCard';
 import {
   BoilerTile,
   CustomTile,
@@ -38,8 +39,10 @@ import {
   summaryVisible,
   typeNameOf
 } from './Tiles';
+import { VentCard, hasVentSchematic } from './VentCard';
 import type { SysItem } from './model';
 import { isHcManual } from './switchtime';
+import { useMasonry } from './useMasonry';
 import type { Edits } from './useSystemData';
 
 const HC_EXCLUDE = [
@@ -83,42 +86,15 @@ const NOTES_EXCLUDE = [
   'boiler:maintenancedate'
 ];
 
-// must match .sys-tiles-masonry in System.css
-const MASONRY_ROW = 4;
-const MASONRY_GAP = 12;
-
-// masonry like Home Assistant: every card spans as many small grid rows as it is tall, and dense
-// placement puts it in the column with the most room left, keeping the order of the cards
-const useMasonry = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const grid = ref.current;
-    if (!grid) return;
-    const fit = (el: HTMLElement) => {
-      const h = el.getBoundingClientRect().height;
-      el.style.gridRowEnd = `span ${Math.ceil((h + MASONRY_GAP) / MASONRY_ROW)}`;
-    };
-    const resize = new ResizeObserver((entries) => {
-      for (const e of entries) fit(e.target as HTMLElement);
-    });
-    const watch = () => {
-      resize.disconnect();
-      for (const el of Array.from(grid.children)) resize.observe(el);
-    };
-    watch();
-    const cards = new MutationObserver(watch);
-    cards.observe(grid, { childList: true });
-    return () => {
-      resize.disconnect();
-      cards.disconnect();
-    };
-  }, []);
-  return ref;
-};
+// the time program and heat curve once had a card per circuit (schedule:hc1, curve:hc2)
+const cardId = (id: string): string => id.replace(/^(schedule|curve):hc\d$/, '$1');
+const cardIds = (saved: readonly string[]): string[] => [
+  ...new Set(saved.map(cardId))
+];
 
 const mergeOrder = (saved: string[], available: string[]): string[] => {
   const set = new Set(available);
-  const out = saved.filter((id) => set.has(id));
+  const out = cardIds(saved).filter((id) => set.has(id));
   for (const id of available) {
     if (!out.includes(id)) out.push(id);
   }
@@ -130,7 +106,7 @@ const mergeOrder = (saved: string[], available: string[]): string[] => {
 const keepUnshown = (saved: string[], next: string[]): string[] => {
   const shown = new Set(next);
   const out = [...next];
-  saved.forEach((id, i) => {
+  cardIds(saved).forEach((id, i) => {
     if (!shown.has(id)) out.splice(Math.min(i, out.length), 0, id);
   });
   return out;
@@ -158,13 +134,22 @@ const Home = ({
     [],
     `dashboard-order:${me.username}`
   );
-  const [collapsed, setCollapsed] = usePersistState<string[]>(
+  const [savedCollapsed, setCollapsed] = usePersistState<string[]>(
     [],
     `dashboard-collapsed:${me.username}`
   );
-  const [hidden, setHidden] = usePersistState<string[]>(
+  const [savedHidden, setHidden] = usePersistState<string[]>(
     [],
     `dashboard-hidden:${me.username}`
+  );
+  const collapsed = cardIds(savedCollapsed);
+  const hidden = cardIds(savedHidden);
+  const price = usePrice(!hidden.includes('price'));
+  const showPrice = hasPrice(price);
+  // the circuit the time program and heat curve cards show
+  const [hcPick, setHcPick] = usePersistState<string>(
+    '',
+    `dashboard-circuit:${me.username}`
   );
   const [editing, setEditing] = useState(false);
   const masonry = useMasonry();
@@ -201,10 +186,21 @@ const Home = ({
       <PinnedFavs items={list} edits={edits} multiDev={multiDev} />
     ) : undefined;
 
+  const hcs = useMemo(() => heatingCircuits(items), [items]);
+  // time programs, away and holidays aren't used by a circuit in manual mode (still shown on the circuit's page)
+  const schedTags = useMemo(
+    () => hcs.filter((tag) => !isHcManual(items, tag) && hasSchedule(items, tag)),
+    [hcs, items]
+  );
+  const curveTags = useMemo(
+    () => hcs.filter((tag) => hasHeatCurve(items, tag)),
+    [hcs, items]
+  );
+  const pickOf = (tags: readonly string[]): string =>
+    tags.includes(hcPick) ? hcPick : (tags[0] ?? '');
+
   const visibleIds = useMemo(() => {
     const ids: string[] = [];
-    const hcs = heatingCircuits(items);
-    // time programs, away and holidays aren't used by a circuit in manual mode (still shown on the circuit's page)
     const onSchedule = hcs.filter((tag) => !isHcManual(items, tag));
     for (const tag of hcs) ids.push(tag);
     if (dhwVisible(items)) ids.push('dhw');
@@ -213,18 +209,20 @@ const Home = ({
     if (boilerVisible(items)) ids.push('boiler');
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
-    for (const tag of onSchedule) {
-      if (hasSchedule(items, tag)) ids.push(`schedule:${tag}`);
-    }
+    if (hasStarts(items)) ids.push('starts');
+    if (showPrice) ids.push('price');
+    // a tall card: before the short ones, which then fill up the shorter columns
+    ids.push('notes');
+    if (schedTags.length > 0) ids.push('schedule');
+    if (curveTags.length > 0) ids.push('curve');
     for (const menu of summaryMenus()) {
       if (summaryVisible(menu, items)) ids.push(menu);
     }
     if (sensors.temps.length > 0) ids.push('sensors-temps');
     if (sensors.analogs.length > 0) ids.push('sensors-analogs');
     if (items.some((i) => i.devType === 'custom')) ids.push('custom');
-    ids.push('notes');
     return ids;
-  }, [items, sensors]);
+  }, [items, sensors, hcs, schedTags, curveTags, showPrice]);
 
   const orderedIds = mergeOrder(order, visibleIds);
   // hidden cards stay in Edit layout, dimmed, so they can be shown again
@@ -265,6 +263,12 @@ const Home = ({
       collapsed.includes(id) ? collapsed.filter((c) => c !== id) : [...collapsed, id]
     );
 
+  const toggleEditing = () => {
+    setEditing((e) => !e);
+    setDragging(null);
+    setOver(null);
+  };
+
   const renderCard = (id: string): ReactNode => {
     const drag = dragOf(id);
     if (/^hc\d$/.test(id)) {
@@ -289,6 +293,7 @@ const Home = ({
             to="/dashboard/dhw"
             pinned={pin(favsFor(favs, (i) => i.menu === 'dhw', DHW_EXCLUDE))}
             drag={drag}
+            onReload={onReload}
           />
         );
       case 'away':
@@ -335,6 +340,10 @@ const Home = ({
             drag={drag}
           />
         );
+      case 'starts':
+        return <StartsCard items={items} to="/dashboard/boiler" drag={drag} />;
+      case 'price':
+        return price ? <PriceCard price={price} to="/energy" drag={drag} /> : null;
       case 'sensors-temps':
         return (
           <SensorsTile
@@ -364,16 +373,42 @@ const Home = ({
             onReload={onReload}
           />
         );
+      case 'schedule': {
+        const tag = pickOf(schedTags);
+        return (
+          <ScheduleCard
+            items={items}
+            tag={tag}
+            tags={schedTags}
+            onTag={setHcPick}
+            to={`/dashboard/${tag}`}
+            onReload={onReload}
+            drag={drag}
+          />
+        );
+      }
+      case 'curve': {
+        const tag = pickOf(curveTags);
+        return (
+          <HeatCurveCard
+            items={items}
+            tag={tag}
+            tags={curveTags}
+            onTag={setHcPick}
+            to={`/dashboard/${tag}`}
+            drag={drag}
+          />
+        );
+      }
       default: {
-        const sched = /^schedule:(hc\d)$/.exec(id);
-        if (sched) {
-          const tag = sched[1]!;
+        // same card id as the Ventilation summary it replaces, so its place and fold state stay
+        if (id === 'ventilation' && hasVentSchematic(items)) {
           return (
-            <ScheduleCard
+            <VentCard
               items={items}
-              tag={tag}
-              to={`/dashboard/${tag}`}
-              onReload={onReload}
+              title={typeNameOf(items, id)}
+              to="/dashboard/ventilation"
+              pinned={pin(favsFor(favs, (i) => i.menu === id))}
               drag={drag}
             />
           );
@@ -397,31 +432,33 @@ const Home = ({
 
   return (
     <>
+      {!editing && (
+        <TitleActions>
+          <IconButton
+            icon="edit"
+            label={LL.SYS_DASHBOARD_EDIT_LAYOUT()}
+            onClick={toggleEditing}
+          />
+        </TitleActions>
+      )}
       <HomeHeader items={items} />
-      <div className="sys-layout-bar">
-        <Button
-          size="sm"
-          color={editing ? 'primary' : 'neutral'}
-          icon={editing ? 'check' : 'edit'}
-          onClick={() => {
-            setEditing((e) => !e);
-            setDragging(null);
-            setOver(null);
-          }}
-        >
-          {editing ? LL.SYS_DASHBOARD_DONE_LAYOUT() : LL.SYS_DASHBOARD_EDIT_LAYOUT()}
-        </Button>
-        {editing && order.length > 0 && (
-          <Button
-            size="sm"
-            color="neutral"
-            icon="settings_backup_restore"
-            onClick={() => setOrder([])}
-          >
-            {LL.SYS_DASHBOARD_ORDER_RESET()}
+      {editing && (
+        <div className="sys-layout-bar">
+          <Button size="sm" icon="check" onClick={toggleEditing}>
+            {LL.SYS_DASHBOARD_DONE_LAYOUT()}
           </Button>
-        )}
-      </div>
+          {order.length > 0 && (
+            <Button
+              size="sm"
+              color="neutral"
+              icon="settings_backup_restore"
+              onClick={() => setOrder([])}
+            >
+              {LL.SYS_DASHBOARD_ORDER_RESET()}
+            </Button>
+          )}
+        </div>
+      )}
       <div
         ref={masonry}
         className={cx('sys-tiles sys-tiles-masonry', editing && 'sys-tiles-editing')}

@@ -244,7 +244,10 @@ void Connect::process_roomThermostatData(const std::shared_ptr<const Telegram> &
 
 // schedule for all thermostats
 void Connect::process_roomSchedule(const std::shared_ptr<const Telegram> & telegram) {
-    uint8_t length = ((telegram->offset + telegram->message_length) > 126) ? 126 - telegram->offset : telegram->message_length;
+    if (telegram->offset >= sizeof(schedule_)) {
+        return; // the bus decides the offset, past the end would write outside schedule_
+    }
+    uint8_t length = std::min<size_t>(telegram->message_length, sizeof(schedule_) - telegram->offset);
     memcpy(&schedule_[telegram->offset], telegram->message_data, length);
     for (uint8_t c : schedule_) {
         if (c == 0xFE) {

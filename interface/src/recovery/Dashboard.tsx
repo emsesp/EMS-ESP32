@@ -7,9 +7,9 @@ import {
   Icon,
   IconButton,
   KeyValueList,
+  Listbox,
   Message,
   Section,
-  Select,
   Table,
   Tag,
   toast
@@ -303,12 +303,12 @@ const Dashboard = ({
           After the upload, start the firmware from the list above when you are
           ready. To enable the MD5 check, upload the matching .md5 file first.
         </p>
-        <Select
+        <Listbox
           label="Write to"
           className="rc-target"
           disabled={uploading}
           value={uploadTarget}
-          onChange={(e) => setPickedTarget(e.currentTarget.value)}
+          onChange={setPickedTarget}
           options={otaPartitions.map((p) => ({
             value: p.label,
             label:

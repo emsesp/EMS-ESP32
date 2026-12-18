@@ -4,10 +4,15 @@
 #include "StatefulService.h"
 #include "HttpEndpoint.h"
 #include "FSPersistence.h"
+#include "JsonUtils.h"
 
 #include <espMqttClient.h>
+#include <deque>
+#include <mutex>
+#include <string>
 
 #include <uuid/common.h>
+#include "../core/mqtt_pieces.h"
 #include <default_settings.h>
 
 #define MQTT_RECONNECTION_DELAY 2000 // 2 seconds
@@ -108,6 +113,17 @@ class MqttSettings {
     static uint8_t           commands(JsonObject root);
     static void              read(MqttSettings & settings, JsonObject root);
     static StateUpdateResult update(JsonObject root, MqttSettings & settings);
+
+    static void readForWeb(MqttSettings & settings, JsonObject root) {
+        read(settings, root);
+        root["password"] = "";
+    }
+
+    static StateUpdateResult updateFromWeb(JsonObject root, MqttSettings & settings) {
+        const bool same = String(root["host"] | "") == settings.host && String(root["username"] | "") == settings.username;
+        JsonUtils::keepPassword(root, settings.password, same);
+        return update(root, settings);
+    }
 };
 
 class MqttSettingsService : public StatefulService<MqttSettings> {
@@ -116,7 +132,7 @@ class MqttSettingsService : public StatefulService<MqttSettings> {
     ~MqttSettingsService();
 
     void                                 begin();
-    void                                 startClient();
+    bool                                 startClient();
     void                                 loop();
     bool                                 isEnabled();
     bool                                 isConnected();
@@ -138,6 +154,9 @@ class MqttSettingsService : public StatefulService<MqttSettings> {
 
     // variable to help manage connection
     volatile bool          _reconfigureMqtt;
+    volatile bool          _restartClient;      // settings changed, startClient() and Mqtt::start() run in loop()
+    bool                   _stopping   = false; // the old client is being stopped before it is replaced
+    uint32_t               _stoppingAt = 0;
     volatile unsigned long _disconnectedAt;
 
     // connection status
@@ -148,6 +167,27 @@ class MqttSettingsService : public StatefulService<MqttSettings> {
 
     // the MQTT client instance
     MqttClient * _mqttClient;
+
+    // on boards with PSRAM the client calls back from its own task: the events wait here for loop(),
+    // because Mqtt and the commands it runs share their lists with the main loop
+    enum class EventKind : uint8_t { CONNECT, DISCONNECT, MESSAGE };
+    struct Event {
+        EventKind                            kind;
+        espMqttClientTypes::DisconnectReason reason;
+        bool                                 retain;
+        std::string                          topic;
+        std::string                          payload;
+    };
+    static constexpr size_t MAX_QUEUED_MESSAGES = 50;
+    static constexpr size_t MAX_QUEUED_RETAINED = 200;  // topic only, see onMqttMessage()
+    static constexpr size_t MAX_MESSAGE_SIZE    = 4096; // a longer command is dropped
+    emsesp::MqttPieces      _pieces{MAX_MESSAGE_SIZE};
+    size_t                  _tooBigMessages = 0;
+    std::mutex              _eventsMutex;
+    std::deque<Event>       _events;
+    size_t                  _queuedMessages  = 0;
+    size_t                  _droppedMessages = 0;
+    void                    processEvents();
 
     void onMqttConnect(bool sessionPresent);
     void onMqttDisconnect(espMqttClientTypes::DisconnectReason reason);

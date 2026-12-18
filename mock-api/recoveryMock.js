@@ -2,6 +2,31 @@
 // Sign in with admin/admin. Uploading any *.bin >= 512KB "flashes" it into the next OTA partition,
 // custom*.bin answers 412 (not an official build) until it is sent again with custom=1.
 // It starts as if an update in app1 failed to start and the bootloader fell back to the recovery.
+import fs from 'fs';
+import path from 'path';
+
+// versions come from the firmware headers, so the mock shows the current recovery and dev build
+const readVersion = (file, name, fallback) => {
+  try {
+    const src = fs.readFileSync(
+      path.resolve(import.meta.dirname, '..', file),
+      'utf8'
+    );
+    return new RegExp(`#define\\s+${name}\\s+"([^"]+)"`).exec(src)?.[1] ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const RECOVERY_VERSION = readVersion(
+  'recovery/recovery_version.h',
+  'RECOVERY_VERSION',
+  '1.1.2'
+);
+const EMSESP_VERSION = readVersion(
+  'src/emsesp_version.h',
+  'EMSESP_APP_VERSION',
+  '3.10.0-dev'
+);
 
 const MIN_FIRMWARE_SIZE = 512 * 1024;
 const RESTART_DOWNTIME_MS = 4000;
@@ -24,7 +49,7 @@ const state = {
       valid: true,
       official: true,
       image_size: 0.8 * MB,
-      version: '1.0.0',
+      version: RECOVERY_VERSION,
       install_date: 0,
       ota_state: ''
     },
@@ -36,7 +61,7 @@ const state = {
       valid: true,
       official: true,
       image_size: 1.86 * MB,
-      version: '3.8.1',
+      version: '3.9.1',
       install_date: 1767225600,
       ota_state: 'valid'
     },
@@ -48,7 +73,7 @@ const state = {
       valid: true,
       official: false,
       image_size: 1.91 * MB,
-      version: '3.9.0-dev.16',
+      version: EMSESP_VERSION,
       install_date: 1790000000,
       ota_state: 'aborted'
     }
@@ -70,9 +95,15 @@ const nextUploadTarget = () => {
   ).label;
 };
 
-const status = (authenticated) => ({
-  recovery_version: '1.0.0',
-  authenticated,
+// like the device, only the version until signed in
+const status = (authenticated) =>
+  authenticated
+    ? fullStatus()
+    : { recovery_version: RECOVERY_VERSION, authenticated };
+
+const fullStatus = () => ({
+  recovery_version: RECOVERY_VERSION,
+  authenticated: true,
   hostname: 'ems-esp',
   chip: 'ESP32', // a wired E32V2 with a static IP, WiFi is not used
   flash_size: 16 * MB,
@@ -82,8 +113,8 @@ const status = (authenticated) => ({
   uptime: Math.floor((Date.now() - started) / 1000),
   reason: '',
   reset_reason: 'panic',
-  // like the device, only when signed in. Set state.coredump to '' to test without a dump
-  ...(authenticated && state.coredump && { coredump: state.coredump }),
+  // set state.coredump to '' to test without a dump
+  ...(state.coredump && { coredump: state.coredump }),
   ap_ssid: 'ems-esp-recovery',
   ap_ip: '192.168.4.1',
   ap_clients: 1,
@@ -216,9 +247,11 @@ export default function recoveryMock() {
             filename.endsWith('littlefs.bin') ||
             body.length < MIN_FIRMWARE_SIZE
           ) {
+            state.md5 = null; // like the device, the digest is dropped after a failed upload
             return send(res, 406);
           }
           if (filename.startsWith('EMS-ESP-Recovery')) {
+            state.md5 = null;
             return send(res, 409);
           }
           // a file named custom*.bin acts as an unsigned build: refused until the user agrees
@@ -228,7 +261,10 @@ export default function recoveryMock() {
           const target = state.partitions.find(
             (x) => x.label === (params.get('partition') ?? nextUploadTarget())
           );
-          if (!target || target.factory) return send(res, 400);
+          if (!target || target.factory) {
+            state.md5 = null;
+            return send(res, 400);
+          }
           const official = !filename.startsWith('custom');
           Object.assign(target, {
             valid: true,

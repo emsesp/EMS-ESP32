@@ -50,10 +50,11 @@ void NTPStatus::ntpStatus(AsyncWebServerRequest * request) {
     }();
 
     // the current time in UTC
-    root["utc_time"] = toUTCTimeString(gmtime(&now));
+    tm tm_buf;
+    root["utc_time"] = toUTCTimeString(gmtime_r(&now, &tm_buf));
 
     // local time with offset
-    root["local_time"] = toLocalTimeString(localtime(&now));
+    root["local_time"] = toLocalTimeString(localtime_r(&now, &tm_buf));
 
     // the sntp server name
     root["server"] = esp_sntp_getservername(0);

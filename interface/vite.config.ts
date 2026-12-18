@@ -216,7 +216,11 @@ export default defineConfig(async ({ command, mode }) => {
         await loadMockPlugin('recoveryMock.js')
       ]),
       server: {
-        fs: SERVE_FS,
+        // recovery.html isn't the default index.html entry, so it must be allowed explicitly
+        fs: {
+          ...SERVE_FS,
+          allow: [normalizePath(path.resolve(import.meta.dirname, 'recovery.html'))]
+        },
         open: '/recovery.html',
         port: 3001
       }

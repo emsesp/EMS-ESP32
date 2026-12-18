@@ -28,6 +28,18 @@
   font-size: 22px;
   font-weight: 500;
 }
+/* page title with its controls (Edit layout) at the right end */
+.sys-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sys-title-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 /* help texts have the warning color, like the help of the sections in the rest of the web UI */
 .sys-sub {
   margin: 2px 12px 12px;
@@ -40,10 +52,13 @@
 .sys-home-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 6px 20px;
   margin: 0 2px 12px;
+}
+.sys-home-header > .sys-home-ok {
+  margin-left: auto;
 }
 .sys-home-weather {
   display: flex;
@@ -150,7 +165,7 @@
   align-items: start;
   margin: 0 0 12px;
 }
-/* row size and gap must match MASONRY_ROW / MASONRY_GAP in Home.tsx */
+/* row size and gap must match MASONRY_ROW / MASONRY_GAP in useMasonry.ts */
 .sys-tiles-masonry {
   grid-auto-rows: 4px;
   grid-auto-flow: row dense;
@@ -333,9 +348,10 @@
   gap: 10px;
   margin-bottom: 10px;
 }
+/* one long value (a fault with its date) wraps instead of squeezing every label of the card */
 .sys-kv {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(45%, 1fr) minmax(0, auto);
   row-gap: 6px;
   column-gap: 12px;
   margin-bottom: 12px;
@@ -363,6 +379,16 @@
 .sys-note .t {
   font-size: 12px;
 }
+/* the actions of a command on a tile, e.g. the two resets */
+.sys-cmd-btns {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.sys-hc-switch {
+  margin-bottom: 12px;
+}
 .sys-note-action {
   margin-top: 6px;
 }
@@ -379,7 +405,12 @@
 .sys-energy-tabs {
   margin-bottom: 12px;
 }
-/* donut and legend side by side, also on a narrow tile (labels shorten before they wrap) */
+/* up to four tabs on a narrow card: keep "Hot water" on one line */
+.sys-energy-tabs .toggle-group button {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+/* donut and legend side by side, also on a narrow tile (long labels wrap) */
 .sys-energy-body {
   display: flex;
   align-items: center;
@@ -416,14 +447,16 @@
 .sys-energy-legend {
   flex: 1;
   min-width: 0;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 .sys-energy-leg {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   font-size: 13px;
 }
 .sys-energy-leg .swatch {
@@ -432,15 +465,20 @@
   height: 10px;
   border-radius: 2px;
 }
+/* label and value on one line; on a narrow card every value goes below its label, so the rows match */
 .sys-energy-leg .grow {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap; /* the value keeps its room, a long label is cut */
+  flex: 1 0 auto;
+  line-height: 1.25;
   color: var(--text-3);
 }
+@container (max-width: 200px) {
+  .sys-energy-leg .val {
+    flex-basis: 100%;
+    text-align: right;
+  }
+}
 .sys-energy-leg .val {
+  margin-left: auto;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap; /* number and kWh on one line */
@@ -507,6 +545,15 @@
   text-overflow: clip;
   white-space: nowrap;
 }
+/* dense chart (15 months): smaller text, centred on its bar and allowed into the gap */
+.sys-energy-hist-axis.dense span,
+.sys-energy-hist-cops.dense span {
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+  font-size: 9px;
+  letter-spacing: -0.2px;
+}
 /* Today / running month in a crowded chart: its date, highlighted */
 .sys-energy-hist-axis span.running {
   color: var(--primary);
@@ -515,6 +562,169 @@
 .sys-energy-hist-cops {
   color: var(--text-2);
   font-weight: 500;
+}
+/* outdoor mean under the energy bars */
+.sys-energy-hist-cops.temps {
+  color: var(--text-3);
+  font-weight: 400;
+}
+/* starts card: average run under the short-cycling threshold */
+.sys-energy-hist-cops span.short {
+  color: var(--warning);
+}
+.sys-starts-legend {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.sys-starts-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.sys-starts-note.warn {
+  color: var(--warning);
+}
+.sys-starts-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 2px;
+}
+/* ----- Spot Price card ----- */
+.sys-price-now {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sys-price-val {
+  font-size: 28px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.sys-price-val.cheap,
+.sys-price-level.cheap {
+  color: var(--success);
+}
+.sys-price-val.expensive,
+.sys-price-level.expensive {
+  color: var(--warning);
+}
+.sys-price-unit,
+.sys-price-next {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-price-level {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-price-next .up {
+  color: var(--warning);
+}
+.sys-price-next .down {
+  color: var(--success);
+}
+.sys-price-strip {
+  margin-top: 10px;
+}
+.sys-price-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 32px;
+  padding: 2px;
+  background: var(--fill);
+  border-radius: 3px;
+}
+.sys-price-bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0.6;
+}
+.sys-price-bar i {
+  display: block;
+  width: 100%;
+  border-radius: 1px;
+  background: var(--primary);
+}
+.sys-price-bar.cheap i {
+  background: var(--success);
+}
+.sys-price-bar.expensive i {
+  background: var(--warning);
+}
+.sys-price-bar.now {
+  opacity: 1;
+  box-shadow: 0 2px 0 var(--error);
+}
+.sys-price-scen {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-price-badge {
+  padding: 0 6px;
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  font-size: 11px;
+  color: var(--warning);
+}
+/* ----- Heat curve ----- */
+.sys-curve svg {
+  display: block;
+  overflow: visible;
+}
+.sys-curve-grid {
+  stroke: var(--divider);
+  stroke-width: 1;
+}
+.sys-curve-label {
+  font-size: 9px;
+  fill: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.sys-curve-today {
+  fill: var(--primary);
+  opacity: 0.08;
+}
+.sys-curve-summer {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.sys-curve-line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.sys-curve-line.estimate {
+  stroke-dasharray: 6 3;
+}
+.sys-curve-dot {
+  fill: var(--warning);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+/* the x-axis title, at its end; the y-axis title is at the top of the chart */
+.sys-curve-axis {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--text-3);
 }
 .sys-energy-hist-empty {
   margin: 0;
@@ -568,6 +778,7 @@
   align-items: center;
   justify-content: center;
   font-size: 10px;
+  font-weight: 500;
   color: var(--text);
   overflow: hidden;
   white-space: nowrap;
@@ -1000,10 +1211,8 @@
   margin-top: 12px;
 }
 
-@media (max-width: 860px) {
-  .sys-bar .search {
-    min-width: 0;
-  }
+/* below this the side menu would leave the cards one narrow column: the picker of phones instead */
+@media (max-width: 1199px) {
   .sys-layout {
     flex-direction: column;
     align-items: stretch;
@@ -1013,6 +1222,15 @@
   }
   .sys-nav-select {
     display: block;
+    max-width: 420px;
+  }
+}
+@media (max-width: 860px) {
+  .sys-bar .search {
+    min-width: 0;
+  }
+  .sys-nav-select {
+    max-width: none;
   }
   .sys-row {
     grid-template-columns: 1fr;
@@ -1035,4 +1253,81 @@
 }
 .sys-hit:hover {
   background: var(--hover);
+}
+
+/* ----- Ventilation schematic ----- */
+.sys-vent-tags,
+.sys-vent-fans,
+.sys-vent {
+  --vent-extract: #ff8a65;
+  --vent-outdoor: #64b5f6;
+  --vent-supply: #ffb74d;
+  --vent-exhaust: #90a4ae;
+}
+.sys-vent-tags {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.sys-vent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  row-gap: 16px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.sys-vent-svg {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  width: 96px;
+  height: auto;
+}
+.sys-vent-eff {
+  font-size: 14px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.sys-vent-air.right,
+.sys-vent-fan.right {
+  text-align: right;
+}
+.sys-vent-air-lbl {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-vent-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+.sys-vent-air-val {
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.sys-vent-air-sub {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-vent-fans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sys-vent-fan {
+  background: var(--fill);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.sys-vent-fan-lbl {
+  font-size: 11px;
+  color: var(--text-3);
+}
+.sys-vent-fan-val {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }

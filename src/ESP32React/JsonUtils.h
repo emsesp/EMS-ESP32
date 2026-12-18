@@ -25,6 +25,14 @@ class JsonUtils {
         }
     }
 
+    // the web UI never gets a stored password. An empty one from it keeps the current password when it's for the same network or broker
+    static void keepPassword(JsonObject root, const String & current, bool same) {
+        const String password = root["password"] | "";
+        if (password.isEmpty() && same) {
+            root["password"] = current;
+        }
+    }
+
     static void writeIP(JsonObject root, const String & key, const IPAddress & ip) {
         if (IPUtils::isSet(ip)) {
             char ipStr[16];

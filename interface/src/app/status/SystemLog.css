@@ -18,6 +18,10 @@
 .log-toolbar .lbx {
   min-width: 120px;
 }
+.log-actions {
+  margin-top: 10px;
+  align-items: center;
+}
 
 .console {
   flex: 1;
@@ -83,11 +87,15 @@
   color: var(--success-text);
 }
 
+.log-toolbar .search > .input {
+  width: 150px;
+}
 .cmdline {
   display: flex;
+  flex: 1;
+  min-width: 240px;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
 }
 .cmdline .input {
   padding: 6px 10px;

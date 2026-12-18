@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react';
 import { Link } from 'react-router';
 
+import { SHORT_LIMIT_OPTIONS, useShortLimits } from 'app/system/StartsCard';
 import { noConfirmKey } from 'app/system/useConfirmWrite';
 import {
   Button,
@@ -34,6 +35,11 @@ const UserProfile = () => {
     false,
     noConfirmKey(me.username)
   );
+  const [limits, setLimits] = useShortLimits();
+  const limitOptions = SHORT_LIMIT_OPTIONS.map((m) => ({
+    value: String(m),
+    label: LL.NUM_MINUTES({ num: m })
+  }));
 
   const idleOptions = IDLE_LOGOUT_OPTIONS.map((m) => ({
     value: String(m),
@@ -81,7 +87,7 @@ const UserProfile = () => {
         {me.admin && (
           <p className="cap profile-note">
             {LL.LANGUAGE_ENTITIES_HINT()}{' '}
-            <Link to="/settings/application">{LL.APPLICATION()}</Link>
+            <Link to="/settings/application">{LL.APPLICATION(1)}</Link>
           </p>
         )}
       </Section>
@@ -122,6 +128,23 @@ const UserProfile = () => {
         >
           {LL.SYS_DASHBOARD_ORDER_RESET()}
         </Button>
+        <p className="cap profile-note before-btn">{LL.SYS_STARTS_LIMIT_HELP()}</p>
+        <div className="row wrap">
+          <Listbox
+            label={LL.SYS_STARTS_BURNER()}
+            name="short_burner"
+            options={limitOptions}
+            value={String(limits.burner)}
+            onChange={(v) => setLimits({ ...limits, burner: Number(v) })}
+          />
+          <Listbox
+            label={LL.SYS_ENERGY_COMPRESSOR()}
+            name="short_compressor"
+            options={limitOptions}
+            value={String(limits.compressor)}
+            onChange={(v) => setLimits({ ...limits, compressor: Number(v) })}
+          />
+        </div>
         {me.admin && (
           <>
             <p className="cap profile-note before-btn">{LL.SYS_CONFIRM_HELP()}</p>

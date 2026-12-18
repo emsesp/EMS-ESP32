@@ -4,10 +4,6 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 
-#include <libb64/cdecode.h>
-#include <libb64/cencode.h>
-#include <mbedtls/md.h>
-
 class ArduinoJsonJWT {
   public:
     explicit ArduinoJsonJWT(String secret);
@@ -21,10 +17,10 @@ class ArduinoJsonJWT {
   private:
     String _secret;
 
-    String sign(String & value);
+    String sign(const String & value);
 
-    static String encode(const char * cstr, int len);
-    static String decode(String value);
+    static String encode(const uint8_t * data, size_t len);
+    static String decode(const String & value);
 
     static const String & getJWTHeader() {
         static const String JWT_HEADER = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";

@@ -317,6 +317,13 @@ export const uniqueAlertNameValidator = (
   originalName?: string
 ) => createUniqueNameValidator(alerts, originalName);
 
+// a {"url": ...} value would make the gateway fetch it every 10 seconds, blocking everything else
+const noJson = () => ({
+  type: 'string' as const,
+  pattern: /^[^{]*$/,
+  message: vLL().V_NO_JSON()
+});
+
 export const alertItemValidation = (alerts: AlertItem[], originalName?: string) =>
   new Schema({
     name: [
@@ -324,8 +331,10 @@ export const alertItemValidation = (alerts: AlertItem[], originalName?: string) 
       namePattern(1),
       uniqueAlertNameValidator(alerts, originalName)
     ],
-    entity: [required()],
-    threshold: [required()]
+    entity: [required(), noJson()],
+    threshold: [required(), noJson()],
+    message_trig: [noJson()],
+    message_rest: [noJson()]
   });
 
 export const uniqueScenarioNameValidator = (

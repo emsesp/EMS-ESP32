@@ -26,6 +26,8 @@
 #include <string>
 #include <vector>
 #include <deque>
+#include <functional>
+#include <optional>
 #include <math.h>
 
 namespace emsesp {
@@ -83,6 +85,10 @@ std::string calculate(const std::string & expr);
 
 // check for multiple instances of <cond> ? <expr1> : <expr2>
 std::string compute(const std::string & expr);
+
+// calls fn with each top-level {...} JSON object in text, numbered from 0. When fn sets replacement, the block is
+// replaced with it. fn returns false to stop. False if fn stopped or a '{' has no matching '}'
+bool each_json_block(std::string & text, const std::function<bool(JsonObject block, size_t index, std::optional<std::string> & replacement)> & fn);
 
 } // namespace emsesp
 

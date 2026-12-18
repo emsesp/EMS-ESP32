@@ -2435,6 +2435,7 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
         ok = true;
     }
 
+#ifndef NO_EMSESP_FEATURE_MODBUS
     if (command == "modbus") {
         shell.printfln("Testing Modbus...");
 
@@ -2695,6 +2696,7 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
 
         ok = true;
     }
+#endif
 
     if (command == "poll2") {
         shell.printfln("Testing Tx Sending last message on queue...");

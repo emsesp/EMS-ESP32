@@ -91,7 +91,7 @@ const SystemMonitor = ({ onDone, onInstallCustom }: SystemMonitorProps) => {
   const status = data?.status;
 
   const statusMessage = uploadFailed.current
-    ? 'Upload Failed'
+    ? LL.UPLOAD_FAILED()
     : status && status >= SystemStatusCodes.SYSTEM_STATUS_UPLOADING
       ? LL.WAIT_FIRMWARE()
       : status === SystemStatusCodes.SYSTEM_STATUS_PENDING_RESTART
@@ -100,7 +100,7 @@ const SystemMonitor = ({ onDone, onInstallCustom }: SystemMonitorProps) => {
           ? LL.RESTARTING_PRE()
           : status === SystemStatusCodes.SYSTEM_STATUS_ERROR_UPLOAD ||
               status === SystemStatusCodes.SYSTEM_STATUS_ERROR_NOT_OFFICIAL
-            ? 'Upload Failed'
+            ? LL.UPLOAD_FAILED()
             : LL.RESTARTING_POST();
 
   const isUploading =

@@ -38,7 +38,7 @@ void WebSchedulerService::begin() {
     EMSESP::logger().info("Starting Scheduler service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(scheduler));
-    Mqtt::subscribe(EMSdevice::DeviceType::SCHEDULER, topic, nullptr); // use empty function callback
+    Mqtt::subscribe(EMSdevice::DeviceType::SCHEDULER, topic);
 
 #if defined(EMSESP_TEST)
     load_test_data();
@@ -82,6 +82,7 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
     }
 
     webScheduler.scheduleItems.clear();
+    webScheduler.version++;
     EMSESP::webSchedulerService.ha_reset();
 
     auto scheduleItems = root["schedule"].as<JsonArray>();
@@ -99,11 +100,14 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
             int mday  = schedule["mday"] | 0;
             si.mday   = (mday >= 0 && mday <= 31) ? mday : 0;
         }
-        strlcpy(si.name, schedule["name"].as<const char *>(), sizeof(si.name));
+        strlcpy(si.name, schedule["name"] | "", sizeof(si.name));
 
         // calculated elapsed minutes
         si.elapsed_min = Helpers::string2minutes(si.time.c_str());
         si.retry_cnt   = 0xFF;
+        if (si.flags <= SCHEDULEFLAG_SCHEDULE_TIMER && si.elapsed_min == Helpers::TIME_INVALID) {
+            si.active = false; // a bad time would otherwise fire at boot or never
+        }
 
         webScheduler.scheduleItems.push_back(si);
         char key[sizeof(webScheduler.scheduleItems.back().name) + 2];
@@ -128,6 +132,7 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
 // set active by api command
 // value is a boolean to enable/disable the schedule item
 bool WebSchedulerService::command_setvalue(const char * value, const int8_t id, const char * name) {
+    Lock lock(*this);
     bool v;
     if (!Helpers::value2bool(value, v)) {
         return false;
@@ -158,6 +163,7 @@ bool WebSchedulerService::command_setvalue(const char * value, const int8_t id, 
 
 // process json output for info/commands and value_info
 bool WebSchedulerService::get_value_info(JsonObject output, const char * cmd) {
+    Lock lock(*this);
     if (scheduleItems_->empty()) {
         return true;
     }
@@ -207,6 +213,7 @@ bool WebSchedulerService::get_value_info(JsonObject output, const char * cmd) {
 
 // generate Prometheus metrics format from scheduler values
 std::string WebSchedulerService::get_metrics_prometheus() {
+    Lock        lock(*this);
     std::string result;
     result.reserve(scheduleItems_->size() * 140);
     for (const ScheduleItem & scheduleItem : *scheduleItems_) {
@@ -272,6 +279,7 @@ void WebSchedulerService::publish_single(const char * name, const bool state) {
 
 // publish to Mqtt
 void WebSchedulerService::publish(const bool force) {
+    Lock lock(*this);
     if (!Mqtt::enabled() || scheduleItems_->empty()) {
         return;
     }
@@ -375,12 +383,18 @@ bool WebSchedulerService::runScheduleCommand(const ScheduleItem & si) {
 // queue schedules to be handled executed in WebSchedulerService::loop() called from emsesp.cpp
 bool WebSchedulerService::onChange(const char * cmd) {
     bool changeTriggered = false;
-    for (ScheduleItem & scheduleItem : *scheduleItems_) {
-        if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_ONCHANGE && Helpers::toLower(scheduleItem.time.c_str()) == Helpers::toLower(cmd)) {
-            cmd_changed_.push_back(&scheduleItem);
-            changeTriggered = true;
+    auto lower           = Helpers::toLower(cmd);
+    read([&](WebScheduler & webScheduler) {
+        for (const ScheduleItem & scheduleItem : webScheduler.scheduleItems) {
+            if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_ONCHANGE && Helpers::toLower(scheduleItem.time.c_str()) == lower) {
+                if (std::find(cmd_changed_.begin(), cmd_changed_.end(), lower) == cmd_changed_.end()) {
+                    cmd_changed_.push_back(lower);
+                }
+                changeTriggered = true;
+                return;
+            }
         }
-    }
+    });
 
     // alerts watch the same entity paths
     EMSESP::webAlertService.onChange(cmd);
@@ -388,25 +402,8 @@ bool WebSchedulerService::onChange(const char * cmd) {
     return changeTriggered;
 }
 
-// handle condition schedules, parse string stored in schedule.time field
-void WebSchedulerService::condition() {
-    for (ScheduleItem & scheduleItem : *scheduleItems_) {
-        if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_CONDITION) {
-            auto match = compute(scheduleItem.time.c_str());
-            if (match.length() == 1 && match[0] == '1' && scheduleItem.retry_cnt == 0xFF) {
-                scheduleItem.retry_cnt = runScheduleCommand(scheduleItem) ? 1 : 0xFF;
-            } else if (match.length() == 1 && match[0] == '0' && scheduleItem.retry_cnt == 1) {
-                scheduleItem.retry_cnt = 0xFF;
-            } else if (match.length() != 1) {
-#if defined(EMSESP_DEBUG)
-                EMSESP::logger().debug("condition result: %s", match.c_str());
-#endif
-            }
-        }
-    }
-}
-
-// process any scheduled jobs
+// process any scheduled jobs. Works on copies of the items and holds no lock while computing
+// conditions or running commands, as both may block on HTTP and a web save would have to wait
 void WebSchedulerService::loop() {
     static int8_t   last_tm_min     = -2; // invalid value also used for startup commands
     static uint32_t last_uptime_min = 0;
@@ -422,22 +419,64 @@ void WebSchedulerService::loop() {
     }
 
     // check if we have onChange events
-    while (!cmd_changed_.empty()) {
-        ScheduleItem si = *cmd_changed_.front();
+    std::vector<ScheduleItem> changed;
+    read([&](WebScheduler & webScheduler) {
+        for (const std::string & cmd : cmd_changed_) {
+            for (const ScheduleItem & scheduleItem : webScheduler.scheduleItems) {
+                if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_ONCHANGE && Helpers::toLower(scheduleItem.time.c_str()) == cmd) {
+                    changed.push_back(scheduleItem);
+                }
+            }
+        }
+        cmd_changed_.clear();
+    });
+    for (const ScheduleItem & si : changed) {
         runScheduleCommand(si);
-        cmd_changed_.pop_front();
     }
 
-    // check conditions every 10 seconds, start after one minute
-    uint32_t uptime_sec = uuid::get_uptime_sec() / 10;
-    if (last_uptime_sec != uptime_sec && uptime_sec > 5) {
-        condition();
+    uint32_t  uptime_sec = uuid::get_uptime_sec() / 10;
+    uint32_t  uptime_min = uuid::get_uptime_sec() / 60;
+    time_t    now        = time(nullptr);
+    struct tm tm;
+    localtime_r(&now, &tm);
+
+    const bool check_condition = last_uptime_sec != uptime_sec && uptime_sec > 5; // every 10 seconds, start after one minute
+    const bool check_startup   = last_tm_min == -2;                               // once
+    const bool check_timer     = last_uptime_min != uptime_min;                   // every minute, sync to EMS-ESP clock
+    const bool check_calendar  = tm.tm_min != last_tm_min && tm.tm_year > 120;    // every minute, sync to RTC, only if year is valid
+    if (!check_condition && !check_startup && !check_timer && !check_calendar) {
+        return;
+    }
+
+    std::vector<ScheduleItem> items;
+    uint32_t                  version = 0;
+    read([&](WebScheduler & webScheduler) {
+        items.assign(webScheduler.scheduleItems.begin(), webScheduler.scheduleItems.end());
+        version = webScheduler.version;
+    });
+
+    // handle condition schedules, parse string stored in schedule.time field
+    if (check_condition) {
+        for (ScheduleItem & scheduleItem : items) {
+            if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_CONDITION) {
+                auto match = compute(scheduleItem.time.c_str());
+                if (match.length() == 1 && match[0] == '1' && scheduleItem.retry_cnt == 0xFF) {
+                    scheduleItem.retry_cnt = runScheduleCommand(scheduleItem) ? 1 : 0xFF;
+                } else if (match.length() == 1 && match[0] == '0' && scheduleItem.retry_cnt == 1) {
+                    scheduleItem.retry_cnt = 0xFF;
+                } else if (match.length() != 1) {
+#if defined(EMSESP_DEBUG)
+                    EMSESP::logger().debug("condition result: %s", match.c_str());
+#endif
+                }
+            }
+        }
         last_uptime_sec = uptime_sec;
     }
 
     // check startup commands
-    if (last_tm_min == -2) {
-        for (ScheduleItem & scheduleItem : *scheduleItems_) {
+    if (check_startup) {
+        for (ScheduleItem & scheduleItem : items) {
             if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_TIMER && scheduleItem.elapsed_min == 0) {
                 scheduleItem.retry_cnt = runScheduleCommand(scheduleItem) ? 0xFF : 0;
             }
@@ -446,10 +485,8 @@ void WebSchedulerService::loop() {
         last_tm_min = -1;
     }
 
-    // check timer every minute, sync to EMS-ESP clock
-    uint32_t uptime_min = uuid::get_uptime_sec() / 60;
-    if (last_uptime_min != uptime_min) {
-        for (ScheduleItem & scheduleItem : *scheduleItems_) {
+    if (check_timer) {
+        for (ScheduleItem & scheduleItem : items) {
             if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_TIMER && scheduleItem.elapsed_min == 0
                 && scheduleItem.retry_cnt < MAX_STARTUP_RETRIES) {
                 scheduleItem.retry_cnt = runScheduleCommand(scheduleItem) ? 0xFF : scheduleItem.retry_cnt + 1;
@@ -464,23 +501,31 @@ void WebSchedulerService::loop() {
         last_uptime_min = uptime_min;
     }
 
-    // check calendar, sync to RTC, only execute if year is valid
-    time_t now = time(nullptr);
-    tm *   tm  = localtime(&now);
-    if (tm->tm_min != last_tm_min && tm->tm_year > 120) {
-        uint8_t  real_dow = 1 << tm->tm_wday;
-        uint16_t real_min = tm->tm_hour * 60 + tm->tm_min;
+    if (check_calendar) {
+        uint8_t  real_dow = 1 << tm.tm_wday;
+        uint16_t real_min = tm.tm_hour * 60 + tm.tm_min;
 
-        for (const ScheduleItem & scheduleItem : *scheduleItems_) {
+        for (const ScheduleItem & scheduleItem : items) {
             uint8_t dow = scheduleItem.flags & SCHEDULEFLAG_SCHEDULE_TIMER ? 0 : scheduleItem.flags;
             if (scheduleItem.active && (real_dow & dow) && real_min == scheduleItem.elapsed_min
-                && (!scheduleItem.months || (scheduleItem.months & (1 << tm->tm_mon))) && (!scheduleItem.mday || scheduleItem.mday == tm->tm_mday)) {
+                && (!scheduleItem.months || (scheduleItem.months & (1 << tm.tm_mon))) && (!scheduleItem.mday || scheduleItem.mday == tm.tm_mday)) {
                 runScheduleCommand(scheduleItem);
             }
         }
 
-        last_tm_min = tm->tm_min;
+        last_tm_min = tm.tm_min;
     }
+
+    // keep the retry counters, unless the list was rebuilt meanwhile
+    read([&](WebScheduler & webScheduler) {
+        if (webScheduler.version != version) {
+            return;
+        }
+        auto copy = items.begin();
+        for (ScheduleItem & scheduleItem : webScheduler.scheduleItems) {
+            scheduleItem.retry_cnt = (copy++)->retry_cnt;
+        }
+    });
 }
 
 #if defined(EMSESP_TEST)
@@ -488,6 +533,7 @@ void WebSchedulerService::load_test_data() {
     Command::erase_device_commands(EMSdevice::DeviceType::SCHEDULER);
     update([&](WebScheduler & webScheduler) {
         webScheduler.scheduleItems.clear();
+        webScheduler.version++;
 
         auto si     = ScheduleItem();
         si.active   = true;

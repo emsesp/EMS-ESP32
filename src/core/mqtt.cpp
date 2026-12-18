@@ -20,6 +20,7 @@
 #include "emsesp.h"
 #include "emsdevice.h"
 #include "firmware_url.h"
+#include "fnv1a.h"
 
 namespace emsesp {
 
@@ -49,6 +50,9 @@ bool        Mqtt::send_response_;
 uint8_t     Mqtt::mqtt_commands_ = Mqtt::Commands::COMMANDS_VALUES;
 bool        Mqtt::publish_single_;
 bool        Mqtt::publish_single2cmd_;
+std::vector<Mqtt::OwnPublish, AllocatorPSRAM<Mqtt::OwnPublish>> Mqtt::own_publishes_;
+uint16_t                                                        Mqtt::own_publish_pos_ = 0;
+std::mutex                                                      Mqtt::own_publishes_mutex_;
 
 std::vector<Mqtt::MQTTSubFunction, AllocatorPSRAM<Mqtt::MQTTSubFunction>> Mqtt::mqtt_subfunctions_;
 
@@ -56,11 +60,12 @@ uint32_t Mqtt::mqtt_publish_fails_ = 0;
 bool     Mqtt::connected_          = false;
 bool     Mqtt::initialized_        = false;
 uint16_t Mqtt::queuecount_         = 0;
-uint8_t  Mqtt::connectcount_       = 0;
+uint16_t Mqtt::connectcount_       = 0;
 uint32_t Mqtt::mqtt_message_id_    = 0;
-char     will_topic_[Mqtt::MQTT_TOPIC_MAX_SIZE]; // because MQTT library keeps only char pointer
 
-std::string Mqtt::lastresponse_ = "";
+std::atomic<bool> Mqtt::reset_pending_{false};
+std::string       Mqtt::lastresponse_ = "";
+std::mutex        Mqtt::response_mutex_;
 
 // Home Assistant specific
 // icons from https://materialdesignicons.com used with the UOMs (unit of measurements)
@@ -73,39 +78,23 @@ MAKE_WORD_CUSTOM(iconnum, "mdi:counter")              // DeviceValueUOM::NONE
 
 uuid::log::Logger Mqtt::logger_{F_(mqtt), uuid::log::Facility::DAEMON};
 
-// subscribe to an MQTT topic, and store the associated callback function
-// only if it already hasn't been added
+// subscribe to an MQTT topic, only if it already hasn't been added
 // topics exclude the base
-void Mqtt::subscribe(const uint8_t device_type, const std::string & topic, mqtt_sub_function_p cb) {
+void Mqtt::subscribe(const uint8_t device_type, const std::string & topic) {
     // check if we already have the topic subscribed for this specific device type, if so don't add it again
-    // add the function (in case its not there) and quit because it already exists
-    if (!mqtt_subfunctions_.empty()) {
-        for (auto & mqtt_subfunction : mqtt_subfunctions_) {
-            if ((mqtt_subfunction.device_type_ == device_type) && (strcmp(mqtt_subfunction.topic_.c_str(), topic.c_str()) == 0)) {
-                if (cb) {
-                    mqtt_subfunction.mqtt_subfunction_ = cb;
-                }
-
-                return; // exit - don't add
-            }
+    for (const auto & mqtt_subfunction : mqtt_subfunctions_) {
+        if ((mqtt_subfunction.device_type_ == device_type) && (strcmp(mqtt_subfunction.topic_.c_str(), topic.c_str()) == 0)) {
+            return;
         }
     }
 
-    // register in our libary with the callback function.
-    // We store the original topic string without base
-    // removed std::move(topic) in 3.7.0-dev.43
-    mqtt_subfunctions_.emplace_back(device_type, topic, cb);
+    // stored without the base, resubscribe() adds them again after a reconnect
+    mqtt_subfunctions_.emplace_back(device_type, topic);
 
     if (!enabled() || !connected()) {
         return;
     }
 
-    // add to MQTT queue as a subscribe operation
-    queue_subscribe_message(topic);
-}
-
-// subscribe without storing to subfunctions
-void Mqtt::subscribe(const std::string & topic) {
     // add to MQTT queue as a subscribe operation
     queue_subscribe_message(topic);
 }
@@ -124,6 +113,10 @@ void Mqtt::resubscribe() {
 
 // Main MQTT loop - sends out top item on publish queue
 void Mqtt::loop() {
+    if (reset_pending_.exchange(false)) {
+        reset_mqtt();
+    }
+
     // exit if MQTT is not enabled or if there is no network connection
     if (!connected()) {
         return;
@@ -188,6 +181,7 @@ void Mqtt::loop() {
 
 // print MQTT log and other stuff to console
 void Mqtt::show_mqtt(uuid::console::Shell & shell) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // add_device() subscribes on the main loop
     shell.printfln("MQTT is %s", connected() ? F_(connected) : F_(disconnected));
     shell.printfln("MQTT Entity ID format is %d", entity_format_);
 
@@ -214,6 +208,42 @@ void Mqtt::incoming(const char * topic, const char * payload) {
 }
 #endif
 
+// topic and payload, to recognise our own publishes coming back. The topic's terminator separates the two
+static uint32_t message_hash(const char * topic, const char * payload, size_t len) {
+    return fnv1a(reinterpret_cast<const uint8_t *>(payload), len, fnv1a(reinterpret_cast<const uint8_t *>(topic), strlen(topic) + 1));
+}
+
+// with "publish to command topics" our own values arrive on the command topics, MQTT 3.1.1 can't filter them out
+bool Mqtt::own_echo(const char * topic, const char * payload, size_t len) {
+    if (!publish_single2cmd_) {
+        return false;
+    }
+    const uint32_t              h   = message_hash(topic, payload, len);
+    const uint32_t              now = uuid::get_uptime();
+    std::lock_guard<std::mutex> lock(own_publishes_mutex_);
+    for (auto & own : own_publishes_) {
+        // a lost echo must not swallow the same command sent later
+        if (own.hash == h && now - own.time < OWN_PUBLISH_TIMEOUT) {
+            own = {};
+            return true;
+        }
+    }
+    return false;
+}
+
+void Mqtt::note_own_publish(const char * topic, const char * payload, size_t len) {
+    if (!publish_single2cmd_) {
+        return;
+    }
+    const uint32_t              h = message_hash(topic, payload, len);
+    std::lock_guard<std::mutex> lock(own_publishes_mutex_);
+    if (own_publishes_.empty()) {
+        return; // the option was just turned on, load_settings() hasn't allocated the ring yet
+    }
+    own_publishes_[own_publish_pos_] = {h, uuid::get_uptime()};
+    own_publish_pos_                 = (own_publish_pos_ + 1) % OWN_PUBLISHES;
+}
+
 // received an MQTT message that we subscribed too
 // topic is the full path
 // payload is json or a single string and converted to a json with key 'value'
@@ -234,8 +264,9 @@ void Mqtt::on_message(const char * topic, const uint8_t * payload, size_t len, c
         LOG_DEBUG("Received topic %s", topic);
     }
 #endif
-    // remove HA topics if we don't use discovery
-    if (strncmp(topic, discovery_prefix().c_str(), discovery_prefix().size()) == 0) {
+    // remove HA topics if we don't use discovery. Our own topics first, the base may start with the discovery prefix
+    const bool own_topic = strncmp(topic, mqtt_base_.c_str(), mqtt_base_.size()) == 0 && topic[mqtt_base_.size()] == '/';
+    if (!own_topic && strncmp(topic, discovery_prefix().c_str(), discovery_prefix().size()) == 0) {
         if (!ha_enabled_ && len) { // don't ping pong the empty message
             queue_publish_message(topic, "", true);
             LOG_DEBUG("Remove topic %s", topic);
@@ -253,22 +284,6 @@ void Mqtt::on_message(const char * topic, const uint8_t * payload, size_t len, c
             LOG_WARNING("Ignoring retained command on %s, publish commands without the retain flag", topic);
         }
         return;
-    }
-
-    // check first against any of our subscribed topics
-    for (const auto & mf : mqtt_subfunctions_) {
-        // add the base back
-        char full_topic[MQTT_TOPIC_MAX_SIZE];
-        snprintf(full_topic, sizeof(full_topic), "%s/%s", Mqtt::base().c_str(), mf.topic_.c_str());
-
-        if ((!strcmp(topic, full_topic)) && (mf.mqtt_subfunction_)) {
-            if (!(mf.mqtt_subfunction_)(message)) {
-                LOG_ERROR("error: invalid payload %s for this topic %s", message, topic);
-                Mqtt::queue_publish("response", "error: invalid data");
-            }
-
-            return;
-        }
     }
 
     JsonDocument input_doc;
@@ -298,7 +313,7 @@ void Mqtt::on_message(const char * topic, const uint8_t * payload, size_t len, c
                                  mqtt_commands_ == Commands::COMMANDS_OFF      ? "read only, MQTT commands are turned off in the MQTT settings"
                                  : mqtt_commands_ == Commands::COMMANDS_VALUES ? "system commands over MQTT are turned off in the MQTT settings"
                                                                                : "not allowed over MQTT");
-    uint8_t return_code = Command::process(topic, true, input, output); // mqtt is always authenticated
+    uint8_t               return_code = Command::process(topic, true, input, output); // mqtt is always authenticated
 
     if (return_code != CommandRet::OK) {
         char error[100];
@@ -314,29 +329,6 @@ void Mqtt::on_message(const char * topic, const uint8_t * payload, size_t len, c
         // all good, send back json output from call
         Mqtt::queue_publish("response", output);
     }
-}
-
-// print all the topics related to a specific device type
-void Mqtt::show_topic_handlers(uuid::console::Shell & shell, const uint8_t device_type) {
-    if (std::count_if(mqtt_subfunctions_.cbegin(),
-                      mqtt_subfunctions_.cend(),
-                      [=](MQTTSubFunction const & mqtt_subfunction) { return device_type == mqtt_subfunction.device_type_; })
-        == 0) {
-        return;
-    }
-
-    // shell.print(" Subscribed MQTT topics: ");
-    // for (const auto & mqtt_subfunction : mqtt_subfunctions_) {
-    //     if (mqtt_subfunction.device_type_ == device_type) {
-    //         shell.printf("%s ", mqtt_subfunction.topic_.c_str());
-    //     }
-    // }
-    shell.println();
-}
-
-// called when an MQTT Publish ACK is received
-void Mqtt::on_publish(uint16_t packetId) const {
-    LOG_DEBUG("Packet %d sent successful", packetId);
 }
 
 // gracefully disconnect from the broker by sending a proper MQTT DISCONNECT packet.
@@ -356,8 +348,8 @@ void Mqtt::disconnect() {
     mqttClient_->disconnect(); // graceful - queues the DISCONNECT packet
 
     if (EMSESP::system_.PSram() == 0) {
-        uint32_t start = uuid::get_uptime();
-        while (!mqttClient_->disconnected() && (uuid::get_uptime() - start) < MQTT_DISCONNECT_TIMEOUT) {
+        const uint32_t start = millis(); // uuid::get_uptime() only moves once per loop pass
+        while (!mqttClient_->disconnected() && (millis() - start) < MQTT_DISCONNECT_TIMEOUT) {
             mqttClient_->loop();
             delay(2);
         }
@@ -377,8 +369,7 @@ void Mqtt::reset_mqtt() {
     if (mqttClient_->connected()) {
         mqttClient_->disconnect(true); // force a disconnect
     }
-
-    load_settings(); // reload MQTT settings
+    // settings are reloaded by Mqtt::start() from MqttSettingsService::loop, on the main loop
 }
 
 // load the settings from service
@@ -410,6 +401,18 @@ void Mqtt::load_settings() {
         publish_time_heartbeat_  = mqttSettings.publish_time_heartbeat * 1000;
     });
 
+    // the ring is only needed with "publish to command topics", so it costs no RAM otherwise
+    {
+        std::lock_guard<std::mutex> lock(own_publishes_mutex_);
+        if (!publish_single2cmd_) {
+            own_publishes_.clear();
+            own_publishes_.shrink_to_fit();
+        } else if (own_publishes_.empty()) {
+            own_publishes_.resize(OWN_PUBLISHES);
+            own_publish_pos_ = 0;
+        }
+    }
+
     // create unique ID from the mqtt base replacing all / with underscores, in case it's a path
     basename(mqtt_base_);
 }
@@ -438,38 +441,6 @@ void Mqtt::start() {
 #if defined(EMSESP_STANDALONE)
     Mqtt::on_connect(); // simulate an MQTT connection
 #endif
-}
-
-void Mqtt::set_publish_time_boiler(uint16_t publish_time) {
-    publish_time_boiler_ = publish_time * 1000; // convert to milliseconds
-}
-
-void Mqtt::set_publish_time_thermostat(uint16_t publish_time) {
-    publish_time_thermostat_ = publish_time * 1000; // convert to milliseconds
-}
-
-void Mqtt::set_publish_time_solar(uint16_t publish_time) {
-    publish_time_solar_ = publish_time * 1000; // convert to milliseconds
-}
-
-void Mqtt::set_publish_time_mixer(uint16_t publish_time) {
-    publish_time_mixer_ = publish_time * 1000; // convert to milliseconds
-}
-
-void Mqtt::set_publish_time_water(uint16_t publish_time) {
-    publish_time_water_ = publish_time * 1000; // convert to milliseconds
-}
-
-void Mqtt::set_publish_time_other(uint16_t publish_time) {
-    publish_time_other_ = publish_time * 1000; // convert to milliseconds
-}
-
-void Mqtt::set_publish_time_sensor(uint16_t publish_time) {
-    publish_time_sensor_ = publish_time * 1000; // convert to milliseconds
-}
-
-void Mqtt::set_publish_time_heartbeat(uint16_t publish_time) {
-    publish_time_heartbeat_ = publish_time * 1000; // convert to milliseconds
 }
 
 bool Mqtt::get_publish_onchange(uint8_t device_type) {
@@ -532,13 +503,23 @@ void Mqtt::on_disconnect(espMqttClientTypes::DisconnectReason reason) {
     connected_ = false;
 
     const char * cause = mqtt_disconnect_cause(reason);
-    if (cause) {
+    if (reason == espMqttClientTypes::DisconnectReason::USER_OK) {
+        LOG_INFO("MQTT disconnected");
+    } else if (cause) {
         LOG_ERROR("MQTT connection failure: %s. Retrying...", cause);
     } else {
         LOG_ERROR("MQTT connection failure: code %d. Retrying...", static_cast<int>(reason));
     }
 
-    mqttClient_->clearQueue(true);
+    if (mqttClient_) { // null while the client is replaced
+        mqttClient_->clearQueue(true);
+    }
+
+    // cleared publishes never come back
+    std::lock_guard<std::mutex> lock(own_publishes_mutex_);
+    for (auto & own : own_publishes_) {
+        own = {};
+    }
 }
 
 // MQTT on_connect - when an MQTT connect is established
@@ -575,7 +556,9 @@ void Mqtt::on_connect() {
 
     // send initial MQTT messages for some of our services
     EMSESP::system_.send_heartbeat(); // send heartbeat
-    publish_firmware_update();        // retained firmware versions for HA Update / MQTT consumers
+    if (!ha_enabled_) {
+        publish_firmware_update(); // retained firmware versions for MQTT consumers, ha_status() already sent it
+    }
     EMSESP::webCustomEntityService.publish(true);
     EMSESP::webCommandService.publish(true);
     EMSESP::webSchedulerService.publish(true);
@@ -732,13 +715,17 @@ void Mqtt::ha_status() {
 // the base is not included in the topic
 bool Mqtt::queue_message(const uint8_t operation, const std::string & topic, const std::string & payload, const bool retain) {
     if (topic == "response" && operation == Operation::PUBLISH) {
-        lastresponse_ = payload;
+        {
+            std::lock_guard<std::mutex> lock(response_mutex_);
+            lastresponse_ = payload;
+        }
         if (!send_response_) {
             return true;
         }
     }
 
-    if (!mqtt_enabled_ || topic.empty() || !connected()) {
+    MqttClient * client = mqttClient_; // read once, the main loop clears it while the client is replaced
+    if (!mqtt_enabled_ || topic.empty() || !client || !client->connected()) {
         return false; // quit, not using MQTT
     }
 
@@ -777,20 +764,25 @@ bool Mqtt::queue_message(const uint8_t operation, const std::string & topic, con
     }
 
     if (operation == Operation::PUBLISH) {
-        packet_id = mqttClient_->publish(fulltopic, mqtt_qos_, retain, payload.c_str());
+        packet_id = client->publish(fulltopic, mqtt_qos_, retain, payload.c_str());
         mqtt_message_id_++;
+        if (packet_id != 0) {
+            note_own_publish(fulltopic, payload.c_str(), payload.size());
+        }
         LOG_DEBUG("Publishing topic '%s', pid %d", fulltopic, packet_id);
     } else if (operation == Operation::SUBSCRIBE) {
-        packet_id = mqttClient_->subscribe(fulltopic, mqtt_qos_);
+        packet_id = client->subscribe(fulltopic, mqtt_qos_);
         LOG_DEBUG("Subscribing to topic '%s', pid %d", fulltopic, packet_id);
     } else if (operation == Operation::UNSUBSCRIBE) {
-        packet_id = mqttClient_->unsubscribe(fulltopic);
+        packet_id = client->unsubscribe(fulltopic);
         LOG_DEBUG("Unsubscribing to topic '%s', pid %d", fulltopic, packet_id);
     }
 #ifndef EMSESP_STANDALONE
     if (packet_id == 0) {
         LOG_WARNING("%s failed: %s", operation == Operation::PUBLISH ? "Publish" : operation == Operation::SUBSCRIBE ? "Subscribe" : "Unsubscribe", fulltopic);
         mqtt_publish_fails_++;
+    } else {
+        queuecount_++; // loop() reads the real size, until then a burst (retained HA configs) still meets the limit
     }
 #endif
     return (packet_id != 0);
@@ -1064,7 +1056,7 @@ bool Mqtt::publish_ha_sensor_config(uint8_t               type,        // EMSdev
     }
 
     // build a config topic that will be prefix onto a HA type (e.g. number, switch)
-    char config_topic[70];
+    char config_topic[MQTT_TOPIC_MAX_SIZE];
     snprintf(config_topic, sizeof(config_topic), "%s/%s_%s/config", Mqtt::basename().c_str(), device_name, entity_with_tag);
 
     // create the topic

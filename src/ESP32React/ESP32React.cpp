@@ -1,11 +1,19 @@
 #include "ESP32React.h"
 
-#include "WWWData.h" // include auto-generated static web resources
+// include auto-generated static web resources
+#ifdef EMSESP_EN_DE_ONLY
+#include "WWWData_en_de.h" // only the English and German UI translations, like the entities
+#else
+#include "WWWData.h"
+#endif
 #include "../core/host_check.h"
 
 #include <string.h>
 
 static constexpr const char CACHE_CONTROL[] = "public,max-age=60";
+// files under /assets/ have a content hash in their name, so a new build never reuses a URL
+static constexpr const char CACHE_CONTROL_IMMUTABLE[] = "public,max-age=31536000,immutable";
+static constexpr const char HASHED_ASSETS_PREFIX[]    = "/assets/";
 
 // MUI adds <style> elements at runtime, so styles need 'unsafe-inline'. No frame-ancestors, the WebUI can be embedded in Home Assistant
 static constexpr const char CONTENT_SECURITY_POLICY[] =
@@ -46,7 +54,8 @@ class StaticContentHandler : public AsyncWebHandler {
         AsyncWebServerResponse * response = request->beginResponse(200, asset->contentType, asset->content, asset->len);
         response->addHeader(asyncsrv::T_Content_Encoding, asyncsrv::T_gzip, false);
         response->addHeader(asyncsrv::T_ETag, asset->etag, false);
-        response->addHeader(asyncsrv::T_Cache_Control, CACHE_CONTROL, false);
+        const bool hashed = strncmp(asset->uri, HASHED_ASSETS_PREFIX, sizeof(HASHED_ASSETS_PREFIX) - 1) == 0;
+        response->addHeader(asyncsrv::T_Cache_Control, hashed ? CACHE_CONTROL_IMMUTABLE : CACHE_CONTROL, false);
         response->addHeader("X-Content-Type-Options", "nosniff", false);
         if (asset == index_asset()) {
             response->addHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY, false);

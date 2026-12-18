@@ -6,6 +6,7 @@ import bug_report from 'components/ui/icons/bug_report.svg?raw';
 import build from 'components/ui/icons/build.svg?raw';
 import cancel from 'components/ui/icons/cancel.svg?raw';
 import check_circle from 'components/ui/icons/check_circle.svg?raw';
+import chevron_right from 'components/ui/icons/chevron_right.svg?raw';
 import close from 'components/ui/icons/close.svg?raw';
 import icon_delete from 'components/ui/icons/delete.svg?raw';
 import delete_forever from 'components/ui/icons/delete_forever.svg?raw';
@@ -31,6 +32,7 @@ export const icons: Partial<Record<IconName, string>> = {
   bug_report,
   cancel,
   check_circle,
+  chevron_right,
   close,
   delete: icon_delete,
   delete_forever,

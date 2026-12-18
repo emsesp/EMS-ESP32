@@ -24,6 +24,8 @@
 
 #include "ESPAsyncWebServer.h"
 #include "web/WebAPIService.h"
+#include "devices/thermostat.h"
+#include "core/tz_rule.h"
 #include "test_shuntingYard.h"
 
 using namespace emsesp;
@@ -613,6 +615,26 @@ void switchprog_test() {
     TEST_ASSERT_NOT_NULL(strstr(dhw, "mo 05:30 comfort, 08:00 off, 15:30 eco, 19:30 off"));
 }
 
+// MV200 power (0x58F) and energy counters (0x590) at the offsets found on a Bosch 5000c #3547
+void ventilation_test() {
+    add_device(0x51, 231);
+    EMSESP::rxservice_.loop(); // creates the device
+    uart_telegram("51 00 FF 00 04 8F 00 16 00 00 00 16 02 83 00 00 00 00");
+    // 0x590 is 48 bytes, sent in two parts. The header holds the type minus 0x100: offsets 16-39, then 40-47
+    uart_telegram("51 00 FF 10 04 90 00 00 01 F4 00 00 01 F4 00 01 E2 40 00 00 00 64 00 01 E1 DC 00 00 00 00");
+    uart_telegram("51 00 FF 28 04 90 00 00 0B B8 00 0F 42 40");
+    EMSESP::rxservice_.loop();
+
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"22\"}]", call_url("/api/ventilation/ventpower/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"22\"}]", call_url("/api/ventilation/fanpower/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"643\"}]", call_url("/api/ventilation/heatrecoverypower/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"500\"}]", call_url("/api/ventilation/nrgcons24h/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"123456\"}]", call_url("/api/ventilation/nrgconstotal/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"123356\"}]", call_url("/api/ventilation/nrgconsfans/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"3000\"}]", call_url("/api/ventilation/nrgrecovered24h/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"1000000\"}]", call_url("/api/ventilation/nrgrecovered/value"));
+}
+
 // a poll to EMS-ESP needs 3 valid telegrams before it until the bus is connected, then 1 is enough
 // so a single incomplete telegram on a busy bus doesn't drop the connection, see https://github.com/emsesp/EMS-ESP32/issues/3576
 void poll_trust_test() {
@@ -636,6 +658,26 @@ void poll_trust_test() {
     for (uint8_t i = 0; i < 3; i++) {
         EMSbus::rx_valid();
     }
+}
+
+// once the bus was connected, valid telegrams are still processed while no poll to EMS-ESP comes in
+// but not right after an incomplete one, as that may be noise on a disconnected line, see https://github.com/emsesp/EMS-ESP32/issues/3576
+void rx_trust_test() {
+    delay(1000 * 1000UL); // standalone uptime is esp_timer_get_time() in us, and a timestamp of 0 means never connected
+    uuid::set_uptime();
+    EMSbus::poll_received(uuid::get_uptime(), EMSbus::ems_mask());
+    TEST_ASSERT_TRUE(EMSbus::bus_was_connected());
+
+    EMSbus::rx_error();
+    TEST_ASSERT_TRUE(EMSbus::rx_trusted(true));
+    TEST_ASSERT_FALSE(EMSbus::rx_trusted(false));
+
+    EMSbus::rx_valid();
+    EMSbus::rx_valid();
+    TEST_ASSERT_FALSE(EMSbus::rx_trusted(false));
+
+    EMSbus::rx_valid();
+    TEST_ASSERT_TRUE(EMSbus::rx_trusted(false));
 }
 
 // a polled device that stays silent is reported offline, and is back online with its next telegram
@@ -663,6 +705,21 @@ void device_status_test() {
     EMSESP::rxservice_.loop();
     TEST_ASSERT_TRUE(thermostat->is_online());
     TEST_ASSERT_EQUAL_UINT32(0, thermostat->last_seen_sec());
+}
+
+// a version read that failed all retries ends as an empty reply, which must not add a generic device on its own (#3549)
+// a device that also stays silent on the next scan is still added, so it isn't asked again forever (#3486)
+void empty_version_test() {
+    const uint8_t id = 0x3E;
+    TEST_ASSERT_FALSE(EMSESP::device_exists(id));
+
+    EMSESP::rxservice_.add_empty(id, EMSbus::ems_bus_id(), EMSdevice::EMS_TYPE_VERSION, 0);
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_FALSE(EMSESP::device_exists(id));
+
+    EMSESP::rxservice_.add_empty(id, EMSbus::ems_bus_id(), EMSdevice::EMS_TYPE_VERSION, 0);
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_TRUE(EMSESP::device_exists(id));
 }
 
 // several writes waiting for a bus poll must leave in the order they were requested,
@@ -715,6 +772,185 @@ void tx_write_order_test() {
     }
 }
 
+// a custom entity write sends the bytes it is read from: 4 for UINT32, and a raw string's hex bytes, all or none and never more than its length
+void custom_entity_write_test() {
+    const auto add = [](const char * name, uint16_t type_id, int8_t value_type, double factor) {
+        EMSESP::webCustomEntityService.updateWithoutPropagation([&](WebCustomEntity & webCustomEntity) {
+            auto item       = CustomEntityItem();
+            item.device_id  = 0x08;
+            item.type_id    = type_id;
+            item.offset     = 2;
+            item.factor     = factor;
+            item.value_type = value_type;
+            item.writeable  = true;
+            strcpy(item.name, name);
+            webCustomEntity.customEntityItems.push_back(item);
+            return StateUpdateResult::CHANGED;
+        });
+    };
+    add("test_u32", 0xF6, DeviceValueType::UINT32, 1);
+    add("test_raw", 0xF7, DeviceValueType::STRING, 3);
+
+    const auto write_of = [](uint16_t type_id) -> std::string {
+        for (const auto & item : EMSESP::txservice_.queue()) {
+            const auto & t = *item.telegram_;
+            if (t.type_id == type_id && t.operation == Telegram::Operation::TX_WRITE) {
+                return Helpers::data_to_hex(t.message_data, t.message_length);
+            }
+        }
+        return "";
+    };
+
+    TEST_ASSERT_TRUE(EMSESP::webCustomEntityService.command_setvalue("5", 0, "test_u32"));
+    TEST_ASSERT_EQUAL_STRING("00 00 00 05", write_of(0xF6).c_str());
+
+    TEST_ASSERT_FALSE(EMSESP::webCustomEntityService.command_setvalue("hello", 0, "test_raw"));
+    TEST_ASSERT_FALSE(EMSESP::webCustomEntityService.command_setvalue("1 2 100", 0, "test_raw"));
+    TEST_ASSERT_FALSE(EMSESP::webCustomEntityService.command_setvalue("1 2 3 4", 0, "test_raw")); // longer than its 3 bytes
+    TEST_ASSERT_EQUAL_STRING("", write_of(0xF7).c_str());
+    TEST_ASSERT_TRUE(EMSESP::webCustomEntityService.command_setvalue("1 2,ff", 0, "test_raw"));
+    TEST_ASSERT_EQUAL_STRING("01 02 FF", write_of(0xF7).c_str());
+
+    EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
+        webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0xF6 || e.type_id == 0xF7; });
+        return StateUpdateResult::CHANGED;
+    });
+}
+
+// a saved Command runs with admin rights, but within the limits of whoever started it, e.g. MQTT set to values only
+void command_keeps_caller_limits_test() {
+    TEST_ASSERT_TRUE(EMSESP::webCommandService.executeCommand("test_fetch", std::string("system/fetch"), std::string("")));
+    {
+        Command::CallerAccess values(Command::Access::VALUES, "values only");
+        TEST_ASSERT_FALSE(EMSESP::webCommandService.executeCommand("test_fetch", std::string("system/fetch"), std::string("")));
+    }
+}
+
+// holiday dates: day, month and year - 2000 of both dates, and nothing for anything else
+void holiday_parse_test() {
+    uint8_t d[6] = {};
+    TEST_ASSERT_TRUE(Thermostat::parse_holiday("01.05.2026-10.06.2027", d));
+    const uint8_t expected[6] = {1, 5, 26, 10, 6, 27};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, d, 6);
+    TEST_ASSERT_TRUE(Thermostat::parse_holiday("01.05.2026+10.06.2027", d));
+
+    TEST_ASSERT_FALSE(Thermostat::parse_holiday(nullptr, d));
+    TEST_ASSERT_FALSE(Thermostat::parse_holiday("01.05.2O26-10.05.2026", d)); // letter O
+    TEST_ASSERT_FALSE(Thermostat::parse_holiday("2026-05-01-2026-05-10", d)); // same length, other format
+    TEST_ASSERT_FALSE(Thermostat::parse_holiday("32.05.2026-10.05.2026", d));
+    TEST_ASSERT_FALSE(Thermostat::parse_holiday("01.13.2026-10.05.2026", d));
+    TEST_ASSERT_FALSE(Thermostat::parse_holiday("01.05.2026-10.05.2999", d)); // year doesn't fit its byte
+}
+
+// a Roomschedule telegram placed past the end of the 126-byte copy must be ignored, not written outside it
+// the overflow shows with PLATFORMIO_BUILD_FLAGS="-fsanitize=address,undefined", without it the test only must not crash
+void connect_schedule_offset_test() {
+    add_device(0x50, 17);                                       // MX400 wireless base
+    // type 0x0B65 is sent as 0A 65, EMS+ types are sent minus 256
+    uart_telegram("50 00 FF C8 0A 65 01 02 03 04 05 06 07 08"); // offset 200
+    uart_telegram("50 00 FF 7C 0A 65 01 02 03 04 05 06 07 08"); // offset 124, only 2 bytes fit
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_TRUE(true);
+}
+
+// a console "call" without a value passes nullptr, a setter must refuse it rather than crash
+void null_value_test() {
+    TEST_ASSERT_FALSE(EMSESP::webCustomEntityService.command_setvalue(nullptr, 0, "test_custom"));
+}
+
+// TzRule gives the same local time as the C library's own TZ handling, for the rule forms in tz_zones.h
+void tz_rule_test() {
+    static const char * const zones[] = {"CET-1CEST,M3.5.0,M10.5.0/3",
+                                         "EET-2EEST,M3.5.0/3,M10.5.0/4",
+                                         "GMT0BST,M3.5.0/1,M10.5.0",
+                                         "EST5EDT,M3.2.0,M11.1.0",
+                                         "AEST-10AEDT,M10.1.0,M4.1.0/3",
+                                         "NZST-12NZDT,M9.5.0,M4.1.0/3",
+                                         "ACST-9:30ACDT,M10.1.0,M4.1.0/3",
+                                         "IST-1GMT0,M10.5.0,M3.5.0/1",
+                                         "<+0545>-5:45",
+                                         "GMT0",
+                                         "CET-1CEST,M3.5.0,M10.5.0/3        "}; // padded, as NTPSettings stores it
+    const char * saved = getenv("TZ");
+    const std::string old_tz = saved ? saved : "";
+    for (const char * zone : zones) {
+        TzRule rule;
+        TEST_ASSERT_TRUE_MESSAGE(rule.parse(zone), zone);
+        std::string trimmed(zone);
+        trimmed.erase(trimmed.find_last_not_of(' ') + 1);
+        setenv("TZ", trimmed.c_str(), 1);
+        tzset();
+        for (time_t t = 1735689600; t < 1735689600 + 2 * 365 * 86400; t += 3 * 3600 + 17) { // 2025 and 2026, off the hour
+            struct tm want, got;
+            localtime_r(&t, &want);
+            rule.localtime(t, got);
+            char msg[96];
+            snprintf(msg, sizeof(msg), "%s at %lld", zone, (long long)t);
+            TEST_ASSERT_EQUAL_INT_MESSAGE(want.tm_year, got.tm_year, msg);
+            TEST_ASSERT_EQUAL_INT_MESSAGE(want.tm_yday, got.tm_yday, msg);
+            TEST_ASSERT_EQUAL_INT_MESSAGE(want.tm_hour, got.tm_hour, msg);
+            TEST_ASSERT_EQUAL_INT_MESSAGE(want.tm_min, got.tm_min, msg);
+            TEST_ASSERT_EQUAL_INT_MESSAGE(want.tm_wday, got.tm_wday, msg);
+            TEST_ASSERT_EQUAL_INT_MESSAGE(want.tm_isdst > 0, got.tm_isdst > 0, msg);
+            // a time in the hour repeated when the clocks go back can be read either way
+            struct tm    other;
+            const time_t earlier = t - 3600;
+            const time_t later   = t + 3600;
+            localtime_r(&earlier, &other);
+            bool repeated = other.tm_hour == want.tm_hour && other.tm_yday == want.tm_yday;
+            localtime_r(&later, &other);
+            repeated |= other.tm_hour == want.tm_hour && other.tm_yday == want.tm_yday;
+            if (!repeated) {
+                TEST_ASSERT_EQUAL_INT64_MESSAGE((int64_t)t, (int64_t)rule.mktime(want), msg);
+            }
+        }
+    }
+    if (old_tz.empty()) {
+        unsetenv("TZ");
+    } else {
+        setenv("TZ", old_tz.c_str(), 1);
+    }
+    tzset();
+
+    // negative switch times (America/Nuuk), which the host's C library can't read: summer time starts on the last
+    // Sunday of March at -2:00, that is Saturday 22:00 local standard time, 2025-03-30 01:00 UTC
+    TzRule     rule;
+    struct tm  got;
+    TEST_ASSERT_TRUE(rule.parse("<-03>3<-02>,M3.5.0/-2,M10.5.0/-1"));
+    rule.localtime(1735689600, got); // 2025-01-01 00:00 UTC
+    TEST_ASSERT_EQUAL_INT(124, got.tm_year);
+    TEST_ASSERT_EQUAL_INT(21, got.tm_hour);
+    rule.localtime(1743296400 - 60, got);
+    TEST_ASSERT_EQUAL_INT(21, got.tm_hour);
+    TEST_ASSERT_EQUAL_INT(0, got.tm_isdst);
+    rule.localtime(1743296400 + 60, got);
+    TEST_ASSERT_EQUAL_INT(23, got.tm_hour);
+    TEST_ASSERT_EQUAL_INT(1, got.tm_isdst);
+
+    TEST_ASSERT_FALSE(rule.parse("CET-1CEST,J60,J300")); // a form it doesn't handle, the caller keeps the device's zone
+    TEST_ASSERT_FALSE(rule.parse(""));
+}
+
+// the clock of a thermostat or controller: year from 2000, month, hour, day, minute, second, day of the week from Monday, summer time + 2
+void ems_datetime_test() {
+    uint8_t d[8] = {};
+    TEST_ASSERT_TRUE(Helpers::ems_datetime("01.05.2026-12:30:45-4-1", -1, d));
+    const uint8_t expected[8] = {26, 5, 12, 1, 30, 45, 4, 3};
+    TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, d, 8);
+    TEST_ASSERT_TRUE(Helpers::ems_datetime("01.05.2026-12:30:45-4", -1, d));
+    TEST_ASSERT_EQUAL_UINT8(2, d[7]); // no summer time given
+    TEST_ASSERT_TRUE(Helpers::ems_datetime("01.05.2026 12:30", -1, d));
+    TEST_ASSERT_EQUAL_UINT8(4, d[6]); // 1 May 2026 is a Friday
+
+    TEST_ASSERT_FALSE(Helpers::ems_datetime(nullptr, -1, d));
+    TEST_ASSERT_FALSE(Helpers::ems_datetime("01.05.2O26-12:30:45-4-1", -1, d)); // letter O
+    TEST_ASSERT_FALSE(Helpers::ems_datetime("01.13.2026-12:30:45-4-1", -1, d));
+    TEST_ASSERT_FALSE(Helpers::ems_datetime("01.05.1999-12:30:45-4-1", -1, d)); // before 2000 doesn't fit the byte
+    TEST_ASSERT_FALSE(Helpers::ems_datetime("01.05.2026-24:30:45-4-1", -1, d));
+    TEST_ASSERT_FALSE(Helpers::ems_datetime("01.05.2026-12:30:45-7-1", -1, d));
+    TEST_ASSERT_FALSE(Helpers::ems_datetime("tomorrow", -1, d));
+}
+
 // heat pump fan speed (0x48D/19): a stopped fan must be reported as 0. A product 172 unit that only ever sends 0
 // has no fan speed on the bus, so there it stays unset until the fan was seen running. #3574 #3603
 void check_fanspd(uint8_t product_id, uint8_t flags, const char * first) {
@@ -738,7 +974,10 @@ void fanspd_test() {
 
 #include "test_security.h"
 #include "test_firmware_signature.h"
+#include "test_upload_target.h"
 #include "test_energy_history.h"
+#include "test_echo_split.h"
+#include "test_web_services.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -785,12 +1024,25 @@ int main() {
     run_console_tests();      // execute some console tests
     run_shuntingYard_tests(); // execute the shuntingYard tests
     run_firmware_signature_tests();
+    run_upload_target_tests();
     run_energy_history_tests();
+    run_web_services_tests();
+    RUN_TEST(ventilation_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);
+    RUN_TEST(rx_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
+    RUN_TEST(custom_entity_write_test);
+    RUN_TEST(holiday_parse_test);
+    RUN_TEST(null_value_test);
+    RUN_TEST(tz_rule_test);
+    RUN_TEST(ems_datetime_test);
+    RUN_TEST(connect_schedule_offset_test);
+    RUN_TEST(command_keeps_caller_limits_test);
+    RUN_TEST(empty_version_test);
+    run_echo_split_tests();
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
 
     return UNITY_END();

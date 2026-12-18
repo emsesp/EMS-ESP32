@@ -457,10 +457,15 @@ export interface AlertItem {
   deleted?: boolean;
 }
 
+export type WebhookType = 'generic' | 'ntfy' | 'pushover' | 'telegram';
+
 export interface Alerts {
   readonly alerts: readonly AlertItem[];
   webhook_url: string;
   webhook_enabled: boolean;
+  webhook_type?: WebhookType;
+  webhook_token?: string;
+  webhook_user?: string;
 }
 
 export type PriceStatus = 'ok' | 'stale' | 'error' | 'disabled';

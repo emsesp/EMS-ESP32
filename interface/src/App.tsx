@@ -8,6 +8,7 @@ import TypesafeI18n, { useI18nContext } from 'i18n/i18n-react';
 import type { Locales } from 'i18n/i18n-types';
 import { loadLocaleAsync } from 'i18n/i18n-util.async';
 import { detectLocale, navigatorDetector } from 'typesafe-i18n/detectors';
+import { AVAILABLE_LOCALES } from 'utils/locales';
 import { setValidatorLL } from 'validators/messages';
 
 // keeps the form error messages in the current language
@@ -24,37 +25,6 @@ const DocumentLanguage = () => {
   }, [locale]);
   return null;
 };
-
-const ALL_LOCALES = [
-  'bg',
-  'cs',
-  'de',
-  'en',
-  'fr',
-  'hu',
-  'it',
-  'nl',
-  'no',
-  'pl',
-  'sk',
-  'sv',
-  'tr',
-  'zh'
-] as Locales[];
-
-// Optional build-time allow-list (e.g. VITE_APP_LOCALES="en,de,nl"). When unset,
-// every locale is available. `en` is always kept as the fallback locale, and the
-// progmem generator embeds the matching subset into firmware flash.
-const localeAllowList = (import.meta.env.VITE_APP_LOCALES ?? '')
-  .split(',')
-  .map((locale) => locale.trim())
-  .filter(Boolean);
-
-const AVAILABLE_LOCALES: Locales[] = localeAllowList.length
-  ? ALL_LOCALES.filter(
-      (locale) => locale === 'en' || localeAllowList.includes(locale)
-    )
-  : ALL_LOCALES;
 
 const App = memo(() => {
   const [wasLoaded, setWasLoaded] = useState(false);

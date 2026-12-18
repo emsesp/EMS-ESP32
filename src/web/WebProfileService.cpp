@@ -34,7 +34,7 @@ void WebProfileService::begin() {
     EMSESP::logger().info("Starting Profiles service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(profiles));
-    Mqtt::subscribe(EMSdevice::DeviceType::PROFILE, topic, nullptr);
+    Mqtt::subscribe(EMSdevice::DeviceType::PROFILE, topic);
 
 #if defined(EMSESP_TEST)
     load_test_data();
@@ -125,9 +125,27 @@ const ProfileItem * WebProfileService::find(const char * name) {
     return nullptr;
 }
 
+// copies a profile while holding the lock, a web save may rebuild the list at any time
+bool WebProfileService::copy_(const char * name, ProfileItem & out) {
+    bool found = false;
+    read([&](WebProfiles &) {
+        const ProfileItem * pi = find(name);
+        if (pi != nullptr) {
+            out   = *pi;
+            found = true;
+        }
+    });
+    return found;
+}
+
+bool WebProfileService::exists(const char * name) {
+    ProfileItem pi;
+    return copy_(name, pi);
+}
+
 bool WebProfileService::guest_allowed(const char * name) {
-    const ProfileItem * pi = find(name);
-    return pi != nullptr && pi->guest;
+    ProfileItem pi;
+    return copy_(name, pi) && pi.guest;
 }
 
 bool WebProfileService::needs_worker_(const ProfileItem & pi) const {
@@ -141,31 +159,31 @@ bool WebProfileService::needs_worker_(const ProfileItem & pi) const {
 }
 
 bool WebProfileService::executeProfile(const char * name) {
-    const ProfileItem * pi = find(name);
-    if (!pi) {
+    ProfileItem pi;
+    if (!copy_(name, pi)) {
         EMSESP::logger().warning("Profile '%s' not found", name ? name : "");
         return false;
     }
 
     uint8_t step_no = 0;
-    for (const ProfileStep & step : pi->steps) {
+    for (const ProfileStep & step : pi.steps) {
         step_no++;
-        if (!EMSESP::webCommandService.executeCommand(pi->name, std::string(step.cmd.c_str()), std::string(step.value.c_str()), "profile")) {
-            EMSESP::logger().warning("Profile '%s': stopped at step %u", pi->name, step_no);
+        if (!EMSESP::webCommandService.executeCommand(pi.name, std::string(step.cmd.c_str()), std::string(step.value.c_str()), "profile")) {
+            EMSESP::logger().warning("Profile '%s': stopped at step %u", pi.name, step_no);
             return false;
         }
     }
 
 #if defined(EMSESP_DEBUG)
-    EMSESP::logger().debug("Profile '%s': %u steps completed", pi->name, step_no);
+    EMSESP::logger().debug("Profile '%s': %u steps completed", pi.name, step_no);
 #endif
     return true;
 }
 
 bool WebProfileService::dispatchProfile(const char * name) {
 #ifndef EMSESP_STANDALONE
-    const ProfileItem * pi = find(name);
-    if (pi != nullptr && needs_worker_(*pi)) {
+    ProfileItem pi;
+    if (copy_(name, pi) && needs_worker_(pi)) {
         return EMSESP::webCommandService.queueProfile(name);
     }
 #endif
@@ -173,6 +191,7 @@ bool WebProfileService::dispatchProfile(const char * name) {
 }
 
 bool WebProfileService::get_value_info(JsonObject output, const char * cmd) {
+    Lock lock(*this);
     if (profileItems_ == nullptr || profileItems_->empty()) {
         return true;
     }
@@ -220,6 +239,7 @@ void WebProfileService::get_value_json(JsonObject output, const ProfileItem & pi
 }
 
 void WebProfileService::publish(const bool force) {
+    Lock lock(*this);
     if (!Mqtt::enabled() || profileItems_ == nullptr || profileItems_->empty()) {
         return;
     }

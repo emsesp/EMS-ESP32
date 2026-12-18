@@ -2,6 +2,8 @@
 #define _PREFERENCES_H_
 
 #include "Arduino.h"
+#include <map>
+#include <string>
 
 typedef enum { PT_I8, PT_U8, PT_I16, PT_U16, PT_I32, PT_U32, PT_I64, PT_U64, PT_STR, PT_BLOB, PT_INVALID } PreferenceType;
 
@@ -10,6 +12,7 @@ class Preferences {
     uint32_t _handle;
     bool     _started;
     bool     _readOnly;
+    std::map<std::string, double> _values; // numbers only, the rest is not kept
 
   public:
     Preferences() {};
@@ -23,14 +26,16 @@ class Preferences {
     }
 
     bool remove(const char * key) {
+        _values.erase(key);
         return true;
     }
 
-    int getChar(const char * key, uint8_t defaultValue = 0) {
-        return 0;
+    int8_t getChar(const char * key, int8_t defaultValue = 0) {
+        return isKey(key) ? (int8_t)_values[key] : defaultValue;
     }
     size_t putChar(const char * key, int8_t value) {
-        return 0;
+        _values[key] = value;
+        return 1;
     }
 
     uint8_t getUChar(const char * key, uint8_t defaultValue = 0) {
@@ -41,10 +46,11 @@ class Preferences {
     }
 
     double getDouble(const char * key, double defaultValue = NAN) {
-        return 0;
+        return isKey(key) ? _values[key] : defaultValue;
     }
     size_t putDouble(const char * key, double value) {
-        return 0;
+        _values[key] = value;
+        return sizeof(double);
     }
 
     bool getBool(const char * key, bool defaultValue = false) {
@@ -68,10 +74,11 @@ class Preferences {
         return 0;
     }
     bool isKey(const char * key) {
-        return true;
+        return _values.count(key) > 0;
     }
 
     bool clear() {
+        _values.clear();
         return true;
     }
 

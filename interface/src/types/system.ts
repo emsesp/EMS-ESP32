@@ -86,6 +86,8 @@ export interface SystemStatus {
   disable_reset: boolean;
   languages: string[]; // supported entity languages, depends on the build
   feature_price?: boolean; // false when built with NO_EMSESP_FEATURE_PRICE
+  feature_mail?: boolean; // false when built with NO_EMSESP_FEATURE_MAIL
+  feature_modbus?: boolean; // false when built with NO_EMSESP_FEATURE_MODBUS
   temperature?: number;
 }
 

@@ -62,8 +62,8 @@ class WebProfileService : public StatefulService<WebProfiles> {
     bool executeProfile(const char * name);
     bool dispatchProfile(const char * name);
 
-    const ProfileItem * find(const char * name);
-    bool                guest_allowed(const char * name);
+    bool exists(const char * name);
+    bool guest_allowed(const char * name);
 
     uint8_t count_entities();
 
@@ -72,7 +72,9 @@ class WebProfileService : public StatefulService<WebProfiles> {
 #endif
 
   private:
-    bool needs_worker_(const ProfileItem & pi) const;
+    const ProfileItem * find(const char * name); // caller must hold the lock
+    bool                copy_(const char * name, ProfileItem & out);
+    bool                needs_worker_(const ProfileItem & pi) const;
 
     HttpEndpoint<WebProfiles>  _httpEndpoint;
     FSPersistence<WebProfiles> _fsPersistence;

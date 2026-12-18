@@ -3,8 +3,6 @@ import { Link, useBlocker } from 'react-router';
 
 import * as SystemApi from 'api/system';
 import { API, callAction } from 'api/app';
-import { askPassword, passwordCancelledMessage } from 'api/passwordPrompt';
-import { readPasswordConfirmed } from 'api/security';
 
 import { useRequest } from 'alova/client';
 import type { APIcall } from 'app/main/types';
@@ -13,7 +11,8 @@ import { FaultPackHelp, brandName } from 'app/system/FaultPackManager';
 import {
   NoDeviceForPackError,
   installPackFile,
-  isPackFile
+  isPackFile,
+  useFaultPacks
 } from 'app/system/faultPacks';
 import type { UnbrandedDevice } from 'app/system/faultPacks';
 import BlockNavigation from 'components/routing/BlockNavigation';
@@ -23,24 +22,21 @@ import {
   Checkbox,
   ConfirmDialog,
   FileUpload,
+  Message,
   Section,
   toast
 } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
-import { saveBlob, saveFile } from 'utils';
+import { confirmPasswordForUpload, saveBlob, saveFile, uploadPercent } from 'utils';
 
 import './DownloadUpload.css';
 import HeatingBackupDialog from './HeatingBackupDialog';
 
-const uploadPercent = ({ loaded, total }: { loaded: number; total: number }) =>
-  total === 0 || loaded === 0
-    ? 0
-    : loaded <= total
-      ? Math.round((loaded * 100) / total)
-      : Math.round((total * 100) / loaded);
-
 const DownloadUpload = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
+  // the gateway reports a max_size of 0 when its file system is too small for packs (4MB boards)
+  const { info: packInfo } = useFaultPacks([], locale);
+  const packsUnsupported = !!packInfo && packInfo.max_size === 0;
 
   const [confirmBackup, setConfirmBackup] = useState(false);
   const [includeSecrets, setIncludeSecrets] = useState(false);
@@ -97,18 +93,13 @@ const DownloadUpload = () => {
     }
   };
 
-  // asked before sending, otherwise the whole file is sent first
-  const confirmPassword = async () => {
-    const confirmed = await readPasswordConfirmed()
-      .then((state) => state.confirmed || askPassword())
-      .catch(() => false);
-    if (!confirmed) toast.warning(passwordCancelledMessage());
-    return confirmed;
-  };
-
   // a fault code pack is stored on the gateway, without a restart
   const uploadPack = async (file: File) => {
-    if (!(await confirmPassword())) return;
+    if (packsUnsupported) {
+      toast.error(LL.SYS_FAULT_PACK_UNSUPPORTED());
+      return;
+    }
+    if (!(await confirmPasswordForUpload())) return;
     setUnbranded(undefined);
     try {
       await installPackFile(file);
@@ -134,7 +125,7 @@ const DownloadUpload = () => {
       await uploadPack(file);
       return;
     }
-    if (!(await confirmPassword())) return;
+    if (!(await confirmPasswordForUpload())) return;
     try {
       await sendUpload(file);
       toast.success(LL.UPLOAD_SUCCESSFUL());
@@ -191,13 +182,17 @@ const DownloadUpload = () => {
         title={LL.SYS_FAULT_PACK_TITLE()}
         icon="menu_book"
       >
-        <div className="du-upload">
-          <FileUpload
-            text={LL.SYS_FAULT_PACK_UPLOAD_TEXT()}
-            accept={['.json']}
-            onUpload={(file) => void uploadPack(file)}
-          />
-        </div>
+        {packsUnsupported ? (
+          <Message level="warning">{LL.SYS_FAULT_PACK_UNSUPPORTED()}</Message>
+        ) : (
+          <div className="du-upload">
+            <FileUpload
+              text={LL.SYS_FAULT_PACK_UPLOAD_TEXT()}
+              accept={['.json']}
+              onUpload={(file) => void uploadPack(file)}
+            />
+          </div>
+        )}
         {unbranded && (
           <p className="du-hint" style={{ margin: '8px 0 0' }}>
             {LL.SYS_FAULT_PACK_NO_BRAND(unbranded.name)}{' '}

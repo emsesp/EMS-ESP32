@@ -35,6 +35,15 @@ namespace emsesp {
 
 uuid::log::Logger Network::logger_{F_(network), uuid::log::Facility::KERN};
 
+#if CONFIG_IDF_TARGET_ESP32 && !defined(EMSESP_STANDALONE)
+static char eth_hostname[33] = {0};
+static void ethApplyHostname(void * /*arg*/, esp_event_base_t /*base*/, int32_t /*event_id*/, void * /*event_data*/) {
+    if (eth_hostname[0] != '\0' && ETH.netif() != nullptr) {
+        esp_netif_set_hostname(ETH.netif(), eth_hostname);
+    }
+}
+#endif
+
 void Network::begin() {
 #ifndef EMSESP_STANDALONE
     // pull all settings and store locally
@@ -83,12 +92,26 @@ void Network::begin() {
 
     phase_ = initialPhase();
 
+#if CONFIG_IDF_TARGET_ESP32
+    // startEthernet() only runs once, a new hostname is passed on here
+    if (ethernet_started_ && hostname_ != eth_hostname) {
+        strlcpy(eth_hostname, hostname_.c_str(), sizeof(eth_hostname));
+        ETH.setHostname(eth_hostname);
+        // the DHCP server only learns the new name when the client announces itself again
+        esp_netif_t * eth_netif = ETH.netif();
+        if (eth_netif != nullptr && !staticIPConfig_) {
+            esp_netif_dhcpc_stop(eth_netif);
+            esp_netif_dhcpc_start(eth_netif);
+        }
+    }
+#endif
+
     startWiFiRadio();
 
 #if CONFIG_IDF_TARGET_ESP32
     // Ethernet is switched off but the board still has a PHY wired up. Hold its power/oscillator
     // enable low so an unused LAN8720 isn't left clocked and burning current for the whole uptime.
-    if (phy_type_ == PHY_type::PHY_TYPE_NONE && eth_power_ != -1) {
+    if (phy_type_ == PHY_type::PHY_TYPE_NONE && eth_power_ > 0) { // profiles without Ethernet store 0, often the button
         pinMode(eth_power_, OUTPUT);
         digitalWrite(eth_power_, LOW);
     }
@@ -141,6 +164,9 @@ void Network::begin() {
                 last_disconnect_reason_ = 0;
                 wifi_connect_pending_   = false;
                 wifi_ever_connected_    = true;
+#ifndef BOARD_C3_MINI_V1
+                setWiFiPower(tx_power_); // auto needs the RSSI of the access point, only known now
+#endif
             },
             ARDUINO_EVENT_WIFI_STA_GOT_IP);
 
@@ -518,7 +544,10 @@ void Network::checkConnection() {
             return;
         }
 
+        // a WiFi drop on a board with Ethernet goes on with WiFi, not with the Ethernet phase again
+        const NetPhase phase = phase_;
         begin();
+        phase_ = phase;
     }
 #endif
 }
@@ -549,7 +578,14 @@ void Network::setWiFiPower([[maybe_unused]] uint8_t tx_power) {
     // Assume AP sends with max set by ETSI standard
     // 2.4 GHz: 100 mWatt (20 dBm)
     // US and some other countries allow 1000 mW (30 dBm)
-    int rssi    = WiFi.RSSI() * 10;
+    int rssi = WiFi.RSSI() * 10;
+    if (rssi == 0) {
+        // not associated yet, so there's no RSSI to go by
+        if (!WiFi.setTxPower(WIFI_POWER_19_5dBm)) {
+            LOG_DEBUG("Failed to set WiFi Tx Power");
+        }
+        return;
+    }
     int newrssi = rssi - 200; // We cannot send with over 20 dBm, thus it makes no sense to force higher TX power all the time.
 
     int min_tx_pwr = 0;
@@ -581,10 +617,6 @@ void Network::setWiFiPower([[maybe_unused]] uint8_t tx_power) {
         p = WIFI_POWER_7dBm;
     else if (min_tx_pwr > 20)
         p = WIFI_POWER_5dBm;
-
-#if defined(EMSESP_DEBUG)
-    // emsesp::EMSESP::logger().debug("Recommended WiFi Tx Power (set_power %d, new power %d, rssi %d, threshold %d)", min_tx_pwr / 10, p, rssi, threshold);
-#endif
 
     if (!WiFi.setTxPower(p)) {
         LOG_DEBUG("Failed to set WiFi Tx Power");
@@ -784,6 +816,11 @@ void Network::startWIFI() {
         WiFi.mode(WIFI_AP_STA);
     }
 
+    // the static IP is lost whenever the STA stops (e.g. while switching to the AP fallback), and begin() then uses DHCP
+    if (staticIPConfig_ && !WiFi.config(localIP_, gatewayIP_, subnetMask_, dnsIP1_, dnsIP2_)) {
+        LOG_WARNING("Failed to apply static IP, WiFi will use DHCP");
+    }
+
     wifi_connect_pending_ = true;
     wifi_connect_started_ = uuid::get_uptime_ms();
 
@@ -797,15 +834,6 @@ void Network::startWIFI() {
     }
 #endif
 }
-
-#if CONFIG_IDF_TARGET_ESP32 && !defined(EMSESP_STANDALONE)
-static char eth_hostname[33] = {0};
-static void ethApplyHostname(void * /*arg*/, esp_event_base_t /*base*/, int32_t /*event_id*/, void * /*event_data*/) {
-    if (eth_hostname[0] != '\0' && ETH.netif() != nullptr) {
-        esp_netif_set_hostname(ETH.netif(), eth_hostname);
-    }
-}
-#endif
 
 // Ethernet management
 // Brings up the ETH driver / netif exactly once. After ETH.begin() returns true the driver
@@ -878,7 +906,6 @@ void Network::startEthernet() {
 
     // start the Eth module
     if (ETH.begin(type, eth_phy_addr_, 23, 18, eth_power_, (eth_clock_mode_t)eth_clock_mode_)) {
-        // LOG_DEBUG("Ethernet module found - initialising");
         ethernet_started_         = true;
         ethernet_init_failed_     = false;
         ethernet_connect_pending_ = true;

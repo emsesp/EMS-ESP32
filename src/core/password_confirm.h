@@ -34,7 +34,7 @@ class PasswordConfirm {
     static constexpr size_t   MAX_SESSIONS = 4;
     static constexpr size_t   ID_CHARS     = 16; // of the base64url HMAC-SHA256 signature, 96 bits can't be guessed
 
-    void confirm(const char * token, uint32_t now) {
+    void confirm(const char * token, uint64_t now) {
         Id id;
         if (!signature(token, id)) {
             return;
@@ -50,7 +50,7 @@ class PasswordConfirm {
                     entry = &e;
                     break;
                 }
-                if (before(e.until, entry->until)) {
+                if (e.until < entry->until) {
                     entry = &e; // the one that expires first
                 }
             }
@@ -60,7 +60,7 @@ class PasswordConfirm {
         entry->used  = true;
     }
 
-    bool confirmed(const char * token, uint32_t now) {
+    bool confirmed(const char * token, uint64_t now) {
         Id id;
         if (!signature(token, id)) {
             return false;
@@ -88,19 +88,14 @@ class PasswordConfirm {
     struct Entry {
         Id       id;
         bool     used;
-        uint32_t until;
+        uint64_t until;
     };
 
     std::array<Entry, MAX_SESSIONS> entries_{};
     SpinLock                        lock_;
 
-    // works across the millis() wrap around
-    static bool before(uint32_t a, uint32_t b) {
-        return static_cast<int32_t>(a - b) < 0;
-    }
-
-    static bool active(const Entry & entry, uint32_t now) {
-        return entry.used && before(now, entry.until);
+    static bool active(const Entry & entry, uint64_t now) {
+        return entry.used && now < entry.until;
     }
 
     // the part after the last dot
@@ -121,7 +116,7 @@ class PasswordConfirm {
         return true;
     }
 
-    Entry * find(const Id & id, uint32_t now) {
+    Entry * find(const Id & id, uint64_t now) {
         for (auto & entry : entries_) {
             if (active(entry, now) && entry.id == id) {
                 return &entry;

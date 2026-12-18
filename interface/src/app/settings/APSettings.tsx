@@ -58,6 +58,7 @@ const APSettings = () => {
                   label={LL.PASSWORD()}
                   type="password"
                   autoComplete="new-password"
+                  helperText={LL.PASSWORD_KEEP()}
                   {...form.text('password')}
                 />
                 <Listbox

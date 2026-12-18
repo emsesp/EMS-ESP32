@@ -34,7 +34,7 @@
 #define EMSESP_COMMAND_RUNNING_CORE 1
 #endif
 #ifndef EMSESP_COMMAND_STACKSIZE
-#define EMSESP_COMMAND_STACKSIZE 8192 // needed for TLS
+#define EMSESP_COMMAND_STACKSIZE 10240 // a TLS price fetch left 900 of 8192 bytes, webhooks to EC certificate chains need more
 #endif
 #ifndef EMSESP_COMMAND_PRIORITY
 #define EMSESP_COMMAND_PRIORITY 1
@@ -56,12 +56,18 @@ class CommandItem {
 // a single unit of work handed to the command worker task
 class CommandJob {
   public:
-    enum class Kind : uint8_t { Command, Profile, Webhook };
+    enum class Kind : uint8_t { Command, Profile, Webhook, PriceFetch, Mail };
 
     Kind        kind = Kind::Command;
-    std::string name;  // command/profile name, or webhook URL
-    std::string value; // command value, or webhook JSON body
+    std::string name;    // command/profile name, webhook URL, or price region
+    std::string value;   // command value, webhook or mail body
+    std::string headers; // webhook headers as a JSON object, empty if none
     bool        has_value = false;
+
+    // the limits of whoever queued a Command or profile, as the worker task runs it later. A Command::Access
+    uint8_t      access             = 0;
+    const char * access_reason      = nullptr; // a string literal
+    bool         password_confirmed = true;
 };
 
 class WebCommands {
@@ -86,15 +92,24 @@ class WebCommandService : public StatefulService<WebCommands> {
 
     bool queueCommand(const char * name, const char * value = nullptr);
     bool queueProfile(const char * name);
-    bool queueWebhook(const char * url, const char * body); // returns false if no worker (caller should run inline)
+    bool queueWebhook(const char * url, const char * body, JsonObjectConst headers); // returns false if no worker (caller should run inline)
+    bool queuePriceFetch(const char * region);                                       // returns false if no worker or the queue is full
+    bool queueMail(const char * body);                                               // returns false if no worker (caller should run inline)
     bool dispatchCommand(const char * name, const char * value = nullptr);
+
+    static bool hasWorker() {
+#ifndef EMSESP_STANDALONE
+        return commandQueue_ != nullptr;
+#else
+        return false;
+#endif
+    }
 
     static bool isUrlCommand(const std::string & command);   // true if the command definition is a HTTP/URL command
     static bool valueContainsUrl(const std::string & value); // true if a value embeds a {"url":...} compute() will fetch
     static bool computesOwnValue(const std::string & cmd);   // true if the command runs the shunting-yard itself
 
-    const CommandItem * find(const char * name);
-    bool                guest_allowed(const char * name);
+    bool guest_allowed(const char * name);
 
     uint8_t count_entities();
 
@@ -105,8 +120,12 @@ class WebCommandService : public StatefulService<WebCommands> {
 #endif
 
   private:
+    const CommandItem * find(const char * name); // caller must hold the lock
+    bool                copy_(const char * name, std::string * item_name, std::string * item_cmd, std::string * item_value, bool * guest = nullptr);
+
 #ifndef EMSESP_STANDALONE
     static void          command_task(void * pvParameters);
+    static bool          send(CommandJob * job);
     static QueueHandle_t commandQueue_;
 #endif
 

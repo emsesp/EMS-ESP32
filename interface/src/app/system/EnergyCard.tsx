@@ -4,6 +4,7 @@ import {
   type EnergyHistory,
   type EnergyHistoryPeriod,
   type EnergyHistoryPoint,
+  HISTORY_MONTHS,
   readEnergyHistory,
   toggleEnergyDay
 } from 'api/app';
@@ -15,6 +16,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import { Tile, type TileDrag } from './Tiles';
 import { downloadEnergyHistory } from './energyExport';
+import { numOf } from './heatcurve';
 import { findItem } from './model';
 import type { SysItem } from './model';
 
@@ -126,17 +128,6 @@ const COLORS = {
   cooling: '#4dd0e1'
 } as const;
 
-const numOf = (item: SysItem | undefined): number | undefined => {
-  if (!item) return undefined;
-  const v = item.dv.v;
-  if (typeof v === 'number' && Number.isFinite(v)) return v;
-  if (typeof v === 'string') {
-    const n = Number(v.replace(',', '.'));
-    return Number.isFinite(n) ? n : undefined;
-  }
-  return undefined;
-};
-
 /** Share as percent with one decimal, e.g. 3,6 %. */
 const fmtPct = (share: number, locale: string): string =>
   share.toLocaleString(locale, {
@@ -151,7 +142,7 @@ const fmtKwh = (n: number, locale: string): string =>
 const fmtCop = (n: number, locale: string): string =>
   n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
-const valAt = (v: number[] | undefined, idx: number): number =>
+const valAt = (v: readonly (number | null)[] | undefined, idx: number): number =>
   idx >= 0 && v && typeof v[idx] === 'number' && Number.isFinite(v[idx])
     ? v[idx]
     : 0;
@@ -183,7 +174,8 @@ const shortYmd = (
   ymd: number,
   period: HistPeriod,
   locale: string,
-  first: boolean
+  first: boolean,
+  withYear = true
 ): string => {
   const y = Math.floor(ymd / 10000);
   const m = Math.floor((ymd % 10000) / 100);
@@ -193,13 +185,21 @@ const shortYmd = (
     const mon = new Date(y, m - 1, 1)
       .toLocaleDateString(locale, { month: 'short' })
       .replace(/\.$/, '');
-    return first || m === 1 ? `${mon} ${String(y % 100).padStart(2, '0')}` : mon;
+    return withYear && (first || m === 1)
+      ? `${mon} ${String(y % 100).padStart(2, '0')}`
+      : mon;
   }
   return String(y);
 };
 
+/** More bars than this (the day view: 14 days and Today) get the dense, smaller labels. */
+export const MAX_ROOMY_COLS = 15;
+
 /** More bars than this get the short axis labels. */
 const MAX_LONG_LABELS = 6;
+
+/** More bars than this show the COP under every second bar only. */
+const MAX_COP_LABELS = 9;
 
 /** Fewer bars than this keep the width of this many, so a single bar doesn't fill the card. */
 const MIN_COLS = 7;
@@ -228,6 +228,8 @@ interface HistBar {
   label: string;
   /** label for a crowded chart */
   short: string;
+  /** label for a dense chart: the month without its year (that is in the tooltip) */
+  tiny?: string;
   /** the running day (Today) or month */
   running?: boolean;
   compr: number;
@@ -245,7 +247,24 @@ interface HistBar {
   ymd?: number | undefined;
   /** hidden by an admin */
   excluded?: boolean;
+  /** outdoor mean °C */
+  tmean?: number | undefined;
+  /** heating degree days */
+  hdd?: number | undefined;
+  /** heating energy for kWh per degree day: gas for heating, or heat pump electricity for heating */
+  heatUse?: number | undefined;
 }
+
+/** Indices of the outdoor slots in point.v, -1 when the firmware has none. */
+interface TempSlots {
+  mean: number;
+  hdd: number;
+}
+
+const NO_TEMPS: TempSlots = { mean: -1, hdd: -1 };
+
+/** Less than this many degree days in the range says nothing about the house. */
+const MIN_HDD = 1;
 
 const hasHpCounters = (items: readonly SysItem[]): boolean =>
   !!(
@@ -326,6 +345,8 @@ const Donut = ({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const total = slices.reduce((s, x) => s + x.value, 0);
+  // a gap between slices, else the anti-aliased ends blend into each other; none with a single slice
+  const gap = slices.filter((s) => s.value > 0).length > 1 ? 2 : 0;
   let offset = 0;
   return (
     <div className="sys-donut">
@@ -341,6 +362,7 @@ const Donut = ({
         {total > 0 &&
           slices.map((s) => {
             const len = (s.value / total) * c;
+            const g = len > gap * 2 ? gap : 0; // a tiny slice keeps all of its length
             const el = (
               <circle
                 key={s.id}
@@ -350,8 +372,8 @@ const Donut = ({
                 fill="none"
                 stroke={s.color}
                 strokeWidth={stroke}
-                strokeDasharray={`${len} ${c - len}`}
-                strokeDashoffset={-offset}
+                strokeDasharray={`${len - g} ${c - len + g}`}
+                strokeDashoffset={-(offset + g / 2)}
                 transform={`rotate(-90 ${size / 2} ${size / 2})`}
               />
             );
@@ -374,7 +396,8 @@ const pointToBar = (
   gas: boolean,
   period: HistPeriod,
   locale: string,
-  todayLabel: string
+  todayLabel: string,
+  temps: TempSlots = NO_TEMPS
 ): HistBar => {
   const compr = valAt(pt.v, slots.compressor);
   const boost = valAt(pt.v, slots.booster);
@@ -404,6 +427,9 @@ const pointToBar = (
     key: pt.t === 'today' ? 'today' : String(pt.d ?? pt.i ?? idx),
     label: gap ? `${base}+` : base,
     short: gap ? `${shortBase}+` : shortBase,
+    ...(period === 'month' && typeof pt.d === 'number'
+      ? { tiny: shortYmd(pt.d, period, locale, false, false) + (gap ? '+' : '') }
+      : {}),
     running: !!pt.t,
     compr,
     boost,
@@ -415,7 +441,13 @@ const pointToBar = (
     gap,
     title,
     ymd: pt.t !== 'today' ? pt.d : undefined,
-    excluded: !!pt.x
+    excluded: !!pt.x,
+    tmean: temps.mean >= 0 && !pt.x ? (pt.v?.[temps.mean] ?? undefined) : undefined,
+    hdd: temps.hdd >= 0 ? valAt(pt.v, temps.hdd) : undefined,
+    heatUse: gas
+      ? compr
+      : valAt(pt.v, HIST_SLOTS.heating.compressor) +
+        valAt(pt.v, HIST_SLOTS.heating.booster)
   };
 };
 
@@ -478,6 +510,10 @@ const HistoryChart = ({
   todayLabel,
   hiddenLabel,
   weekCopLabel,
+  perHddLabel,
+  hddHint,
+  outdoorLabel,
+  showTemps,
   metric,
   envColor,
   onBar
@@ -490,6 +526,11 @@ const HistoryChart = ({
   todayLabel: string;
   hiddenLabel: string;
   weekCopLabel: (cop: string) => string;
+  perHddLabel: (kwh: string) => string;
+  hddHint: string;
+  outdoorLabel: string;
+  /** outdoor row and kWh per degree day (not for hot water) */
+  showTemps: boolean;
   /** COP or EER */
   metric: string;
   /** upper part of a bar: environment heat, or the cooling share */
@@ -498,20 +539,28 @@ const HistoryChart = ({
   onBar?: ((b: HistBar) => void) | undefined;
 }) => {
   const points = data?.points ?? [];
+  const counters = data?.counters;
+  const temps: TempSlots = useMemo(
+    () =>
+      showTemps && period !== 'year' && counters
+        ? { mean: counters.indexOf('t_mean'), hdd: counters.indexOf('hdd') }
+        : NO_TEMPS,
+    [showTemps, period, counters]
+  );
 
   const bars: HistBar[] = useMemo(() => {
     if (period === 'year') {
       return yearBarsFromMonths(points, slots, gas);
     }
     const mapped = points.map((pt, idx) =>
-      pointToBar(pt, idx, slots, gas, period, locale, todayLabel)
+      pointToBar(pt, idx, slots, gas, period, locale, todayLabel, temps)
     );
     // day view already limited by API n=; keep a soft cap
     if (period === 'day' && mapped.length > 15) {
       return mapped.slice(-15);
     }
     return mapped;
-  }, [points, slots, gas, period, locale, todayLabel]);
+  }, [points, slots, gas, period, locale, todayLabel, temps]);
 
   // rolling CoP over completed days when viewing days, else over completed months (not Today or the running month)
   const periodCop = useMemo(() => {
@@ -538,6 +587,19 @@ const HistoryChart = ({
     return undefined;
   }, [bars, points, slots, period, gas, locale, todayLabel]);
 
+  // heating energy per degree day over the same completed days (last 7) or months as the CoP
+  const perHdd = useMemo(() => {
+    if (temps.hdd < 0) return undefined;
+    // a day with too few readings has no mean and no degree days, so its energy would count against nothing
+    const done = bars.filter(
+      (b) => !b.running && !b.excluded && b.tmean !== undefined
+    );
+    const range = period === 'day' ? done.slice(-7) : done;
+    const hdd = range.reduce((s, b) => s + (b.hdd ?? 0), 0);
+    const use = range.reduce((s, b) => s + (b.heatUse ?? 0), 0);
+    return hdd >= MIN_HDD && use > 0 ? use / hdd : undefined;
+  }, [bars, period, temps]);
+
   const max = Math.max(1, ...bars.map((b) => b.elec + b.env + b.solar));
   const h = 88;
   const gap = 3;
@@ -548,10 +610,15 @@ const HistoryChart = ({
   const width = cols * barW + (cols - 1) * gap;
   const x0 = (cols - n) * (barW + gap);
   const showCops = bars.some((b) => b.cop !== undefined);
+  const showTempRow = bars.some((b) => b.tmean !== undefined);
   // each label is as wide as its bar; the row's left padding is outside the width a % flex-basis refers to
   const colW = `${(barW / (width - x0)) * 100}%`;
   const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
   const compact = bars.length > MAX_LONG_LABELS;
+  // the month view: smaller labels that may reach into the gap next to them
+  const dense = bars.length > MAX_ROOMY_COLS;
+  const denseCls = dense ? ' dense' : '';
+  const thinCops = n > MAX_COP_LABELS;
 
   return (
     <div className="sys-energy-hist-chart" role="img" aria-hidden>
@@ -623,7 +690,7 @@ const HistoryChart = ({
           );
         })}
       </svg>
-      <div className="sys-energy-hist-axis" style={rowPad}>
+      <div className={`sys-energy-hist-axis${denseCls}`} style={rowPad}>
         {bars.map((b) => (
           <span
             key={b.key}
@@ -635,22 +702,54 @@ const HistoryChart = ({
                 : (b.title ?? (compact ? b.label : undefined))
             }
           >
-            {compact ? b.short : b.label}
+            {compact ? (dense && b.tiny ? b.tiny : b.short) : b.label}
           </span>
         ))}
       </div>
       {showCops && (
-        <div className="sys-energy-hist-cops" style={rowPad}>
-          {bars.map((b) => (
+        <div className={`sys-energy-hist-cops${denseCls}`} style={rowPad}>
+          {bars.map((b, i) => (
             <span
               key={b.key}
               style={{ flex: `0 1 ${colW}` }}
               title={b.cop !== undefined ? `${metric} ${fmtCop(b.cop, locale)}` : ''}
             >
-              {b.cop !== undefined ? fmtCop(b.cop, locale) : ''}
+              {/* too narrow for "3.2" under every bar: every second one, counted from the latest */}
+              {b.cop !== undefined && (!thinCops || (n - 1 - i) % 2 === 0)
+                ? fmtCop(b.cop, locale)
+                : ''}
             </span>
           ))}
         </div>
+      )}
+      {showTempRow && (
+        <div className={`sys-energy-hist-cops temps${denseCls}`} style={rowPad}>
+          {bars.map((b) => (
+            <span
+              key={b.key}
+              style={{ flex: `0 1 ${colW}` }}
+              title={
+                b.tmean !== undefined
+                  ? `${outdoorLabel} ${b.tmean.toLocaleString(locale, { maximumFractionDigits: 1 })} °C`
+                  : ''
+              }
+            >
+              {b.tmean !== undefined
+                ? `${Math.round(b.tmean)}${bars.length > 15 ? '' : '°'}`
+                : ''}
+            </span>
+          ))}
+        </div>
+      )}
+      {perHdd !== undefined && (
+        <p className="sys-energy-hist-summary" title={hddHint}>
+          {perHddLabel(
+            perHdd.toLocaleString(locale, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1
+            })
+          )}
+        </p>
       )}
       {periodCop !== undefined && (
         <p className="sys-energy-hist-summary">
@@ -682,7 +781,7 @@ export const EnergyCard = ({
     (period: EnergyHistoryPeriod = 'day') => {
       // year view is aggregated from months in the browser
       if (period === 'year') return readEnergyHistory('month', 60);
-      return readEnergyHistory(period, period === 'day' ? 14 : 24);
+      return readEnergyHistory(period, period === 'day' ? 14 : HISTORY_MONTHS);
     },
     {
       immediate: true,
@@ -985,6 +1084,10 @@ export const EnergyCard = ({
                   ? LL.SYS_ENERGY_COP_WEEK(c)
                   : LL.SYS_ENERGY_COP_RANGE(c)
             }
+            perHddLabel={(k) => LL.SYS_ENERGY_PER_HDD(k)}
+            hddHint={LL.SYS_ENERGY_HDD_HINT()}
+            outdoorLabel={LL.SYS_OUTDOOR()}
+            showTemps={active !== 'dhw' && !isCooling}
           />
         ) : (
           <p className="sys-energy-hist-empty">{LL.SYS_ENERGY_HISTORY_EMPTY()}</p>

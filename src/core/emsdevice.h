@@ -35,6 +35,10 @@ class EMSdevice {
   public:
     virtual ~EMSdevice() = default; // destructor of base class must always be virtual because it's a polymorphic class
 
+    // save values kept in NVS, called before a restart
+    virtual void store_nvs() {
+    }
+
     // Raw function pointer + EMSdevice* context, instead of std::function.
     // Each std::function<void(...)> typically heap-allocates its capture (a few
     // bytes for the [&] closure) on libstdc++ ESP32 builds. With hundreds of
@@ -76,7 +80,6 @@ class EMSdevice {
     const char * brand_to_cstr() const;
     const char * shown_brand_cstr() const;
     std::string  to_string();
-    std::string  to_string_short();
     std::string  to_string_version();
     std::string  name(); // returns either default or custom name of a device (if defined)
 
@@ -118,16 +121,8 @@ class EMSdevice {
     }
 
     // flags
-    inline void add_flags(uint8_t flags) {
-        flags_ |= flags;
-    }
-
     inline bool has_flags(uint8_t flags) const {
         return (flags_ & flags) == flags;
-    }
-
-    inline void remove_flags(uint8_t flags) {
-        flags_ &= ~flags;
     }
 
     inline uint8_t flags() const {
@@ -288,13 +283,12 @@ class EMSdevice {
     enum Handlers : uint8_t { ALL, RECEIVED, FETCHED, PENDING, IGNORED };
     void   show_telegram_handlers(uuid::console::Shell & shell) const;
     char * show_telegram_handlers(char * result, const size_t len, const uint8_t handlers);
-    void   show_mqtt_handlers(uuid::console::Shell & shell) const;
     void   add_handlers_ignored(const uint16_t handler);
 
     void set_climate_minmax(int8_t tag, int16_t min, uint32_t max);
     void setValueEnum(const void * value_p, const char * const ** options);
     void setCustomizationEntity(const std::string & entity_id);
-    void getCustomizationEntities(std::vector<std::string> & entity_ids);
+    void getCustomizationEntities(std::vector<stringPSRAM, AllocatorPSRAM<stringPSRAM>> & entity_ids); // EntityIds
 
     void register_telegram_type(const uint16_t telegram_type_id, const char * telegram_type_name, bool fetch, const process_function_p cb, uint8_t length = 0);
     bool handle_telegram(const std::shared_ptr<const Telegram> & telegram);
@@ -303,9 +297,10 @@ class EMSdevice {
     bool        get_value_info(JsonObject root, const char * cmd, const int8_t id);
     void        get_value_json(JsonObject output, DeviceValue & dv);
     // energy history: value in centi-kWh (0.01 kWh), applying the entity's numeric operator
-    bool        get_value_centi_kwh(const char * short_name, int8_t tag, uint32_t & centi_kwh) const;
+    bool get_value_centi_kwh(const char * short_name, int8_t tag, uint32_t & centi_kwh) const;
+    // energy history: signed value in tenths (e.g. 0.1 °C), applying the entity's numeric operator
+    bool        get_value_deci(const char * short_name, int8_t tag, int16_t & deci) const;
     std::string get_metrics_prometheus(const int8_t tag = -1);
-    void        get_dv_info(JsonObject json);
 
     enum OUTPUT_TARGET : uint8_t { API_VERBOSE, API_SHORTNAMES, MQTT, CONSOLE };
     bool generate_values(JsonObject output, const int8_t tag_filter, const bool nested, const uint8_t output_target);
@@ -397,17 +392,18 @@ class EMSdevice {
     bool    is_readonly(const std::string & cmd, const int8_t id) const;
     bool    value_in_range(const std::string & cmd, const int8_t id, const char * value, int16_t & min, uint32_t & max);
     int16_t value_type(const std::string & cmd, const int8_t id) const;
+    bool    enum_is(const std::string & cmd, const int8_t id, const char * value) const;
     bool    has_command(const void * value_p) const;
     void    set_minmax(const void * value_p, int16_t min, uint32_t max);
     void    extend_minmax(const void * value_p, int32_t value, int32_t ceiling = 0);
     // Copy the higher register max from either entity onto both (min of each is kept).
     void         harmonize_max(const void * value_a, const void * value_b);
     void         publish_value(void * value_p) const;
-    void         publish_all_values();
     void         mqtt_ha_entity_config_create();
     const char * telegram_type_name(const std::shared_ptr<const Telegram> & telegram);
-    void         fetch_values();
+    void         fetch_values(const bool scheduled = false);
     void         toggle_fetch(uint16_t telegram_id, bool toggle);
+    void         slow_fetch(uint16_t telegram_id, bool slow = true);
     bool         is_fetch(uint16_t telegram_id, uint8_t len = 0) const;
     bool         is_received(uint16_t telegram_id) const;
     bool         has_telegram_id(uint16_t id) const;
@@ -472,10 +468,10 @@ class EMSdevice {
         UNKNOWN
     };
 
-    static constexpr uint8_t EMS_DEVICES_MAX_TELEGRAMS = 20;
-
     // keep fetching telegrams the bus master doesn't recognise for this long after boot, then give up (in seconds) - 10 minutes
     static constexpr uint32_t FETCH_RETRY_DURATION_SEC = 600;
+    static constexpr uint16_t BROADCAST_HOLD_SEC       = 120; // skip the fetch while a full broadcast is this recent
+    static constexpr uint8_t  SLOW_FETCH_CYCLES        = 10;  // slow telegrams are fetched every 10th scheduled fetch (~10 minutes)
 
     // a polled device that sends nothing for this long is reported offline (in ms) - 5 minutes
     static constexpr uint32_t DEVICE_OFFLINE_TIMEOUT = 300000;
@@ -576,9 +572,8 @@ class EMSdevice {
     static constexpr uint8_t EMS_DEVICE_FLAG_UI800            = 19;
     static constexpr uint8_t EMS_DEVICE_FLAG_RC300V11         = 20;
 
-    uint8_t count_entities();
-    uint8_t count_entities_fav();
-    bool    has_entities() const;
+    uint16_t count_entities();
+    uint16_t count_entities_fav();
 
     // Pre-allocate vector capacity to avoid realloc storms during device
     // construction. Realloc here is especially expensive because each entry
@@ -615,7 +610,7 @@ class EMSdevice {
 #endif
 
   private:
-    uint8_t      unique_id_;
+    uint8_t      unique_id_   = 0;
     uint8_t      device_type_ = DeviceType::SYSTEM;
     uint8_t      device_id_   = 0;
     uint8_t      product_id_  = 0;
@@ -628,8 +623,9 @@ class EMSdevice {
     uint8_t      brand_        = Brand::NO_BRAND;
     bool         active_       = true;
 
-    bool ha_config_done_ = false;
-    bool has_update_     = false;
+    bool    ha_config_done_ = false;
+    bool    has_update_     = false;
+    uint8_t fetch_cycle_    = 0;
 
     uint32_t last_rx_          = 0;
     bool     online_           = true;
@@ -637,23 +633,31 @@ class EMSdevice {
 
     struct TelegramFunction {
         const uint16_t           telegram_type_id_;   // it's type_id
+        uint16_t                 broadcast_sec_;      // uptime (s, wrapping) of the last broadcast starting at offset 0
         const char *             telegram_type_name_; // e.g. RC20Message
-        bool                     fetch_;              // if this type_id be queried automatically
-        bool                     received_;
+        bool                     fetch_ : 1;          // if this type_id be queried automatically
+        bool                     received_ : 1;
+        bool                     slow_ : 1; // settings, fetched only every SLOW_FETCH_CYCLES
         uint8_t                  length_;
+        uint8_t                  length_max_;    // as registered, length_ is shortened by an empty reply
+        uint8_t                  broadcast_end_; // bytes covered by broadcasts since broadcast_sec_
         const process_function_p process_function_;
 
         TelegramFunction(uint16_t telegram_type_id, const char * telegram_type_name, bool fetch, bool received, uint8_t length, const process_function_p process_function)
             : telegram_type_id_(telegram_type_id)
+            , broadcast_sec_(0)
             , telegram_type_name_(telegram_type_name)
             , fetch_(fetch)
             , received_(received)
+            , slow_(false)
             , length_(length)
+            , length_max_(length)
+            , broadcast_end_(0)
             , process_function_(process_function) {
         }
     };
 
-    std::vector<uint16_t, AllocatorPSRAM<uint16_t>> handlers_ignored_, handlers_broadcasted_, handlers_config_;
+    std::vector<uint16_t, AllocatorPSRAM<uint16_t>> handlers_ignored_;
 #if defined(EMSESP_STANDALONE) || defined(EMSESP_TEST)
   public: // so we can call it from WebCustomizationService::load_test_data() and EMSESP::dump_all_entities()
 #endif

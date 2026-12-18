@@ -122,6 +122,28 @@ const forwardThrottledUpload = async (req, res) => {
 export default () => {
   return {
     name: 'vite:mockServer',
+    // 4MB boards embed only some language chunks (progmem-generator.js --locales)
+    transformIndexHtml: async (html) => {
+      try {
+        const res = await fetch(`${MOCK_REST_ORIGIN}/rest/mockDataLocales`);
+        const locales = res.ok ? (await res.text()).trim() : '';
+        if (locales) {
+          return {
+            html,
+            tags: [
+              {
+                tag: 'meta',
+                attrs: { name: 'emsesp-locales', content: locales },
+                injectTo: 'head'
+              }
+            ]
+          };
+        }
+      } catch {
+        // restServer not running yet
+      }
+      return html;
+    },
     configureServer: async (server) => {
       server.middlewares.use(async (req, res, next) => {
         if (req.url.startsWith('/rest/uploadFile') && req.method === 'POST') {

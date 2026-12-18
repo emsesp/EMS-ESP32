@@ -106,14 +106,6 @@ class Network {
     void begin();
     void loop();
 
-    uint32_t network_ip() const {
-        return network_ip_;
-    }
-
-    NetIface network_iface() const {
-        return network_iface_;
-    }
-
     bool ethernet_connected() const {
         return network_iface_ == NetIface::ETHERNET && network_ip_ != 0;
     }
@@ -187,22 +179,6 @@ class Network {
         }
 
         return NetIface::NONE;
-    }
-
-    static const char * network_iface_to_string(NetIface iface) {
-        switch (iface) {
-        case NetIface::WIFI:
-            return "WiFi";
-        case NetIface::ETHERNET:
-            return "Ethernet";
-        case NetIface::AP:
-            return "AP";
-        case NetIface::NONE:
-        default:
-            return "None";
-        }
-
-        return "unknown";
     }
 
   private:

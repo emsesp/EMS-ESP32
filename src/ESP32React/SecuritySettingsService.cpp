@@ -34,7 +34,7 @@ SecuritySettingsService::SecuritySettingsService(AsyncWebServer * server, FS * f
     , _fsPersistence(SecuritySettings::read, SecuritySettings::update, this, fs, SECURITY_SETTINGS_FILE)
     , _jwtHandler("")
     , _fs(fs) {
-    addUpdateHandler([this] { onSettingsUpdated(); }, false);
+    addUpdateHandler([this] { onSettingsUpdated(); });
 
     // adding, changing or removing users and passwords
     _httpEndpoint.requirePassword([](JsonObject, SecuritySettings &) { return true; });
@@ -47,7 +47,7 @@ SecuritySettingsService::SecuritySettingsService(AsyncWebServer * server, FS * f
 
 void SecuritySettingsService::begin() {
     auto &     nvs      = emsesp::EMSESP::nvs_;
-    const bool had_file = _fs->exists(SECURITY_SETTINGS_FILE);
+    const bool had_file = _fs->exists(SECURITY_SETTINGS_FILE) || _fs->exists(SECURITY_SETTINGS_FILE ".tmp");
     if (!had_file) {
         // fresh install or factory reset, tokens from before must not survive it
         nvs.remove(emsesp::EMSESP_NVS_JWT_KEY);
@@ -156,7 +156,7 @@ Authentication SecuritySettingsService::authenticateRequest(AsyncWebServerReques
     Authentication authentication = authenticateJWT(token);
     if (authentication.authenticated) {
         authentication.session            = true;
-        authentication.password_confirmed = _passwordConfirm.confirmed(token.c_str(), millis());
+        authentication.password_confirmed = _passwordConfirm.confirmed(token.c_str(), uuid::get_uptime_ms());
     }
     return authentication;
 }
@@ -168,7 +168,7 @@ bool SecuritySettingsService::confirmPassword(AsyncWebServerRequest * request, c
         return false;
     }
 
-    _passwordConfirm.confirm(token.c_str(), millis());
+    _passwordConfirm.confirm(token.c_str(), uuid::get_uptime_ms());
     return true;
 }
 
@@ -232,7 +232,7 @@ Authentication SecuritySettingsService::authenticateBasic(AsyncWebServerRequest 
         } else {
             auto &       limiter = LoginLimiter::instance();
             const String source  = request->client()->remoteIP().toString();
-            if (limiter.retry_after(source.c_str(), now)) {
+            if (limiter.retry_after(source.c_str(), uuid::get_uptime_ms())) {
                 return {};
             }
             if (user && PasswordHash::verify(String(password.c_str()), user->password.c_str())) {
@@ -240,7 +240,7 @@ Authentication SecuritySettingsService::authenticateBasic(AsyncWebServerRequest 
                 _basicAuthCache.add(username, password, user->password.c_str(), now);
                 authentication = Authentication(*user);
             } else {
-                limiter.failed(source.c_str(), now);
+                limiter.failed(source.c_str(), uuid::get_uptime_ms());
                 emsesp::EMSESP::logger().notice("Failed API sign-in for user '%s' from %s", username.c_str(), source.c_str());
                 return {};
             }

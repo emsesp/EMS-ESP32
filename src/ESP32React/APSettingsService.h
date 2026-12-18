@@ -70,6 +70,16 @@ class APSettings {
 
     static void              read(const APSettings & settings, JsonObject root);
     static StateUpdateResult update(JsonObject root, APSettings & settings);
+
+    static void readForWeb(const APSettings & settings, JsonObject root) {
+        read(settings, root);
+        root["password"] = "";
+    }
+
+    static StateUpdateResult updateFromWeb(JsonObject root, APSettings & settings) {
+        JsonUtils::keepPassword(root, settings.password, true);
+        return update(root, settings);
+    }
 };
 
 class APSettingsService : public StatefulService<APSettings> {

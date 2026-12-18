@@ -111,20 +111,23 @@ export const networkInfo = (status: NetworkConnectionStatus, LL: LL): StatusInfo
 export const ntpInfo = (
   status: NTPSyncStatus,
   LL: LL,
-  inline = false
+  asStatus = false
 ): StatusInfo => {
   switch (status) {
     case NTPSyncStatus.NTP_DISABLED:
-      return { state: 'off', text: inline ? LL.NOT_ENABLED(1) : LL.NOT_ENABLED(0) };
+      return {
+        state: 'off',
+        text: asStatus ? LL.NOT_ENABLED(1) : LL.NOT_ENABLED(0)
+      };
     case NTPSyncStatus.NTP_INACTIVE:
       return {
         state: 'err',
-        text: inline ? LL.INACTIVE_STATUS(0) : LL.INACTIVE(0)
+        text: LL.INACTIVE(0)
       };
     case NTPSyncStatus.NTP_ACTIVE:
       return {
         state: 'ok',
-        text: inline ? LL.ACTIVE_STATUS(0) : LL.ACTIVE(0)
+        text: LL.ACTIVE(0)
       };
     default:
       return { state: 'warn', text: LL.UNKNOWN() };
@@ -134,36 +137,39 @@ export const ntpInfo = (
 export const mqttInfo = (
   { enabled, connected }: Pick<MqttStatusType, 'enabled' | 'connected'>,
   LL: LL,
-  inline = false
+  asStatus = false
 ): StatusInfo => {
   if (!enabled) {
-    return { state: 'off', text: inline ? LL.NOT_ENABLED(1) : LL.NOT_ENABLED(0) };
+    return { state: 'off', text: asStatus ? LL.NOT_ENABLED(1) : LL.NOT_ENABLED(0) };
   }
   return connected
-    ? { state: 'ok', text: inline ? LL.CONNECTED_STATUS() : LL.CONNECTED(2) }
-    : { state: 'err', text: inline ? LL.DISCONNECTED_STATUS() : LL.DISCONNECTED(2) };
+    ? { state: 'ok', text: asStatus ? LL.CONNECTED_STATUS() : LL.CONNECTED(2) }
+    : {
+        state: 'err',
+        text: asStatus ? LL.DISCONNECTED_STATUS() : LL.DISCONNECTED(2)
+      };
 };
 
 export const apInfo = (
   status: APStatusType['status'],
   LL: LL,
-  inline = false
+  asStatus = false
 ): StatusInfo => {
   switch (status) {
     case APNetworkStatus.ACTIVE:
       return {
         state: 'ok',
-        text: inline ? LL.ACTIVE_STATUS(1) : LL.ACTIVE(1)
+        text: LL.ACTIVE(1)
       };
     case APNetworkStatus.INACTIVE:
       return {
         state: 'off',
-        text: inline ? LL.INACTIVE_STATUS(2) : LL.INACTIVE(2)
+        text: LL.INACTIVE(2)
       };
     case APNetworkStatus.LINGERING:
       return {
         state: 'warn',
-        text: inline ? LL.AP_LINGERING(1) : LL.AP_LINGERING(0)
+        text: asStatus ? LL.AP_LINGERING(1) : LL.AP_LINGERING(0)
       };
     default:
       return { state: 'warn', text: LL.UNKNOWN() };
@@ -206,6 +212,7 @@ export const formatResetReason = (reason: string, LL: LL): string => {
 // avatar colours of the status tiles, by state
 export const STATE_COLORS: Record<StatusState, string> = {
   ok: '#43a047',
+  on: '#f4511e',
   warn: '#ef6c00',
   err: '#c62828',
   off: '#616161'

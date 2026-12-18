@@ -96,7 +96,7 @@ const ManageUsers = () => {
   };
 
   const save = async () => {
-    await rest.saveData();
+    if (!(await rest.saveData())) return;
     await refresh();
     await rest.loadData();
   };

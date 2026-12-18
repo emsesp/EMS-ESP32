@@ -41,13 +41,6 @@ WebAPIService::WebAPIService(AsyncWebServer * server, SecurityManager * security
 // POST|GET api/{device}
 // POST|GET api/{device}/{entity}
 void WebAPIService::webAPIService(AsyncWebServerRequest * request, JsonVariant json) {
-    static bool busy = false;
-    if (busy && request->method() == HTTP_GET) {
-        request->send(429); // too many requests
-        return;
-    }
-
-    busy = true;
     JsonDocument input_doc; // has no body JSON so create dummy as empty input object
     JsonObject   input;
     // if no body then treat it as a secure GET
@@ -63,22 +56,20 @@ void WebAPIService::webAPIService(AsyncWebServerRequest * request, JsonVariant j
     }
 
     parse(request, input);
-    busy = false;
 }
 
-// for POSTS accepting plain text data
+#ifdef EMSESP_TEST
+// for test.cpp and unit tests so we can invoke GETs and plain text POSTs to test the API
+void WebAPIService::webAPIService(AsyncWebServerRequest * request) {
+    JsonDocument input_doc;
+    parse(request, input_doc.to<JsonObject>());
+}
+
 void WebAPIService::webAPIService(AsyncWebServerRequest * request, const char * data) {
     JsonDocument input_doc;
     JsonObject   input = input_doc.to<JsonObject>();
     input["data"]      = data;
     parse(request, input);
-}
-
-#ifdef EMSESP_TEST
-// for test.cpp and unit tests so we can invoke GETs to test the API
-void WebAPIService::webAPIService(AsyncWebServerRequest * request) {
-    JsonDocument input_doc;
-    parse(request, input_doc.to<JsonObject>());
 }
 #endif
 
@@ -174,19 +165,14 @@ void WebAPIService::parse(AsyncWebServerRequest * request, JsonObject input) {
     // output json buffer
     auto response = new PsramAsyncJsonResponse();
 
-    // add more mem if needed - won't be needed in ArduinoJson 7
-    // while (!response->getSize()) {
-    //     delete response;
-    //     buffer -= 1024;
-    //     response = new AsyncJsonResponse(false, buffer);
-    // }
-
     JsonObject output = response->getRoot();
 
     // call command
     uint8_t return_code = Command::process(request->url().c_str(), is_admin, input, output, is_user, password_confirmed);
     if (return_code != CommandRet::OK) {
         api_fails_++;
+    } else {
+        api_count_++;
     }
 
     // if we're returning single values, just sent as plain text
@@ -203,12 +189,9 @@ void WebAPIService::parse(AsyncWebServerRequest * request, JsonObject input) {
         serializeJson(output, Serial);
         Serial.println(COLOR_RESET);
 #endif
-        api_count_++;
         delete response;
         return;
     }
-
-    api_count_++;
 
     // send the json that came back from the command call
     // sequence matches CommandRet in command.h (FAIL, OK, NOT_FOUND, ERROR, NOT_ALLOWED, INVALID, NO_VALUE, PASSWORD_REQUIRED, TOO_MANY_WRITES)
@@ -217,17 +200,13 @@ void WebAPIService::parse(AsyncWebServerRequest * request, JsonObject input) {
     // 404 (not found)
     // 401 (unauthorized)
     // 400 (invalid)
-    int ret_codes[9] = {400, 200, 404, 400, 401, 400, 404, SecurityManager::PASSWORD_REQUIRED, 429};
+    static const int ret_codes[] = {400, 200, 404, 400, 401, 400, 404, SecurityManager::PASSWORD_REQUIRED, 429};
+    const int        http_code   = return_code < std::size(ret_codes) ? ret_codes[return_code] : 400;
 
-    response->setCode(return_code < 9 ? ret_codes[return_code] : 400);
+    response->setCode(http_code);
     response->setLength();
     response->setContentType("application/json; charset=utf-8");
     request->send(response);
-    api_count_++;
-    // serialize JSON to string to ensure correct content-length and avoid HTTP parsing errors (issue #2752)
-    // std::string output_str;
-    // serializeJson(output, output_str);
-    // request->send(ret_codes[return_code], "application/json; charset=utf-8", output_str.c_str());
 
 #if defined(EMSESP_UNITY)
     // store the result so we can test with Unity later
@@ -240,8 +219,8 @@ void WebAPIService::parse(AsyncWebServerRequest * request, JsonObject input) {
                   COLOR_WHITE,
                   COLOR_BRIGHT_CYAN,
                   request->url().c_str(),
-                  ret_codes[return_code] == 200 ? COLOR_BRIGHT_GREEN : COLOR_BRIGHT_RED,
-                  ret_codes[return_code],
+                  http_code == 200 ? COLOR_BRIGHT_GREEN : COLOR_BRIGHT_RED,
+                  http_code,
                   COLOR_YELLOW,
                   output_str.c_str(),
                   COLOR_RESET);

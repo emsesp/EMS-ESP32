@@ -47,13 +47,15 @@
 #define EMS_TXMODE_HW 4
 #define EMS_TXMODE_AUTO 5
 
-// LEGACY
 #define EMSUART_TX_BIT_TIME 104 // bit time @9600 baud
 
 // EMS 1.0
 #define EMSUART_TX_BUSY_WAIT (EMSUART_TX_BIT_TIME / 8) // 13
-#define EMSUART_TX_TIMEOUT (20 * EMSUART_TX_BIT_TIME / EMSUART_TX_BUSY_WAIT)
-#define EMSUART_TX_BRK_EMS (EMSUART_TX_BIT_TIME * 10)
+// the master echoes a byte only after receiving it, and a busy master takes up to ~11 ms (#3549)
+#define EMSUART_TX_TIMEOUT (120 * EMSUART_TX_BIT_TIME / EMSUART_TX_BUSY_WAIT)
+#define EMSUART_TX_BRK_EMS (EMSUART_TX_BIT_TIME * 10) // a longer <BRK> is missed by EMS 1.0 boilers (#3549)
+// idle before the <BRK>, some bus masters read a <BRK> right after the stop bit as a framing error and miss it (#3549)
+#define EMSUART_TX_BRK_GAP (EMSUART_TX_BIT_TIME * 2)
 
 // HT3/Junkers - Time to send one Byte (8 Bits, 1 Start Bit, 1 Stop Bit) plus 7 bit delay. The -8 is for lag compensation.
 // since we use a faster processor the lag is negligible
@@ -62,7 +64,7 @@
 
 // EMS+ - Time to send one Byte (8 Bits, 1 Start Bit, 1 Stop Bit) and delay of another Bytetime.
 #define EMSUART_TX_WAIT_PLUS (EMSUART_TX_BIT_TIME * 20) // 2080
-#define EMSUART_TX_BRK_PLUS (EMSUART_TX_BIT_TIME * 11)
+#define EMSUART_TX_BRK_PLUS (EMSUART_TX_BIT_TIME * 10)
 
 namespace emsesp {
 
@@ -71,21 +73,26 @@ namespace emsesp {
 
 class EMSuart {
   public:
-    EMSuart()  = default;
-    ~EMSuart() = default;
-
     static void    start(const uint8_t tx_mode, const uint8_t rx_gpio, const uint8_t tx_gpio);
-    static void    send_poll(const uint8_t data);
     static void    stop();
     static uint8_t transmit(const uint8_t * buf, const uint8_t len);
     static uint8_t last_tx_src() {
         return last_tx_src_;
     }
+    static uint8_t last_tx_len() {
+        return last_tx_len_;
+    }
+    static uint32_t brk_missed() {
+        return brk_missed_;
+    }
 
   private:
     static void IRAM_ATTR uart_gen_break(uint32_t length_us);
+    static void           send_break(const uint32_t length_us, const size_t rx_want);
     static void           uart_event_task(void * pvParameters);
     static uint8_t        last_tx_src_;
+    static uint8_t        last_tx_len_;
+    static uint32_t       brk_missed_;
 };
 
 } // namespace emsesp

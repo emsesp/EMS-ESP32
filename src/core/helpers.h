@@ -41,21 +41,21 @@ class Helpers {
     static char * render_string(char * result, const char * s, const uint8_t len);
     static char * utf8tolatin1(char * result, const char * s, const uint8_t len);
 
-    static char *      hextoa(char * result, const uint8_t value);
-    static char *      hextoa(char * result, const uint16_t value);
-    static std::string hextoa(const uint8_t value, bool prefix = true);  // default prefix with 0x
-    static std::string hextoa(const uint16_t value, bool prefix = true); // default prefix with 0x
-    static std::string data_to_hex(const uint8_t * data, const uint8_t length);
-    static char *      smallitoa(char * result, const uint8_t value);
-    static char *      smallitoa(char * result, const uint16_t value);
-    static char *      itoa(int32_t value, char * result, const uint8_t base = 10);
-    static std::string itoa(int16_t value);
-    static uint32_t    hextoint(const char * hex);
-    static int         atoint(const char * value);
-    static bool        check_abs(const int32_t i);
-    static uint32_t    abs(const int32_t i);
-    static uint16_t    string2minutes(const std::string & str);
-    static float       numericoperator2scalefactor(int8_t numeric_operator);
+    static char *             hextoa(char * result, const uint8_t value);
+    static char *             hextoa(char * result, const uint16_t value);
+    static std::string        hextoa(const uint8_t value, bool prefix = true);  // default prefix with 0x
+    static std::string        hextoa(const uint16_t value, bool prefix = true); // default prefix with 0x
+    static std::string        data_to_hex(const uint8_t * data, const uint8_t length);
+    static char *             smallitoa(char * result, const uint8_t value);
+    static char *             smallitoa(char * result, const uint16_t value);
+    static char *             itoa(int32_t value, char * result, const uint8_t base = 10);
+    static std::string        itoa(int16_t value);
+    static uint32_t           hextoint(const char * hex);
+    static int                atoint(const char * value);
+    static uint32_t           abs(const int32_t i);
+    static constexpr uint16_t TIME_INVALID = 0xFFFF;
+    static uint16_t           string2minutes(const std::string & str);
+    static float              numericoperator2scalefactor(int8_t numeric_operator);
 
     static double transformNumFloat(double value, const int8_t numeric_operator = 0, const uint8_t fahrenheit = 0);
 
@@ -90,8 +90,16 @@ class Helpers {
     static const char * translated_word(const char * const * strings, const bool force_en = false);
     static int16_t      calc_dew(int16_t temp, uint8_t hum);
 
+    // time in the thermostat's zone: its own when NTP "thermostat sync" gives it one, otherwise the device's
+    static void   thermostat_localtime(time_t t, struct tm & out);
+    static time_t thermostat_mktime(struct tm & local); // decides summer time itself and normalises local, like mktime()
+
+    // count digits of s from pos as a number, false if one of them isn't a digit
+    static bool digits(const char * s, size_t pos, size_t count, int & out);
+    // an EMS clock's date and time from "ntp", "dd.mm.yyyy-hh:mm:ss-dw[-dst]" or "dd.mm.yyyy hh:mm[:ss]", see helpers.cpp
+    static bool ems_datetime(const char * value, const int8_t id, uint8_t (&data)[8]);
+
 #ifdef EMSESP_STANDALONE
-    static char * ultostr(char * ptr, uint32_t value, const uint8_t base);
 #endif
   private:
     static char * remove_trailing_zero(char * result);

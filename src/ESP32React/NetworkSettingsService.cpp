@@ -3,7 +3,7 @@
 #include <emsesp.h>
 
 NetworkSettingsService::NetworkSettingsService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
-    : _httpEndpoint(NetworkSettings::read, NetworkSettings::update, this, server, NETWORK_SETTINGS_SERVICE_PATH, securityManager)
+    : _httpEndpoint(NetworkSettings::readForWeb, NetworkSettings::updateFromWeb, this, server, NETWORK_SETTINGS_SERVICE_PATH, securityManager)
     , _fsPersistence(NetworkSettings::read, NetworkSettings::update, this, fs, NETWORK_SETTINGS_FILE) {
     // letting other web sites or host names reach the device
     _httpEndpoint.requirePassword([](JsonObject json, NetworkSettings & current) {

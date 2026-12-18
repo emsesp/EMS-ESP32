@@ -36,6 +36,20 @@ class Roomctrl {
     static bool is_remote(const uint8_t hc) {
         return (hc < 4 && remotetemp_[hc] != EMS_VALUE_INT16_NOTSET);
     }
+    static uint8_t type(const uint8_t hc) {
+        return hc < HCS ? type_[hc] : static_cast<uint8_t>(RemoteType::NONE);
+    }
+    static int16_t remotetemp(const uint8_t hc) {
+        return hc < HCS ? remotetemp_[hc] : EMS_VALUE_INT16_NOTSET;
+    }
+    static uint8_t remotehum(const uint8_t hc) {
+        return hc < HCS ? remotehum_[hc] : EMS_VALUE_UINT8_NOTSET;
+    }
+
+    // re-arm the remotes that were active before a restart, so they answer the first polls (#3539)
+    static void restore();
+    static void forget();                   // factory reset, nothing is restored after the restart
+    static void received(const uint8_t hc); // a new remotetemp, a restored value no longer expires
 
     static void set_timeout(uint8_t t); // t in minutes; 0 disables
 
@@ -45,8 +59,9 @@ class Roomctrl {
     }
 
   private:
-    static constexpr uint32_t SEND_INTERVAL = 15000; // 15 sec
-    static constexpr uint8_t  HCS           = 4;     // max 4 heating circuits
+    static constexpr uint32_t SEND_INTERVAL   = 15000;  // 15 sec
+    static constexpr uint32_t RESTORE_TIMEOUT = 300000; // 5 min after boot
+    static constexpr uint8_t  HCS             = 4;      // max 4 heating circuits
     enum SendType : uint8_t { TEMP, HUMI };
 
     static uint8_t get_hc(const uint8_t addr);
@@ -55,9 +70,9 @@ class Roomctrl {
     static void    unknown(uint8_t addr, uint8_t dst, uint8_t offset, uint8_t typeh, uint8_t typel);
     static void    temperature(uint8_t addr, uint8_t dst, uint8_t hc);
     static void    humidity(uint8_t addr, uint8_t dst, uint8_t hc);
-    static void    nack_write();
     static void    ack_write();
     static void    replyF7(uint8_t addr, uint8_t dst, uint8_t offset, uint8_t typehh, uint8_t typeh, uint8_t typel, uint8_t hc);
+    static void    save();
 
     static bool     switch_off_[HCS];
     static uint32_t send_time_[HCS];
@@ -69,6 +84,7 @@ class Roomctrl {
     static uint32_t timeout_;
 
     static std::atomic<uint8_t> timeouts_;
+    static std::atomic<uint8_t> restored_; // bit per hc, restored after a restart and not sent again yet
 };
 
 } // namespace emsesp

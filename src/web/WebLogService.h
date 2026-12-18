@@ -22,6 +22,7 @@
 #define EMSESP_EVENT_SOURCE_LOG_PATH "/es/log"
 #define EMSESP_LOG_SETTINGS_PATH "/rest/logSettings"
 #include <esp32-psram.h>
+#include <mutex>
 
 using ::uuid::console::Shell;
 
@@ -30,7 +31,6 @@ namespace emsesp {
 class WebLogService : public uuid::log::Handler {
   public:
     static constexpr size_t MAX_LOG_MESSAGES = 25;
-    // static constexpr size_t REFRESH_SYNC     = 30;
 
     WebLogService(AsyncWebServer * server, SecurityManager * securityManager);
 
@@ -76,8 +76,7 @@ class WebLogService : public uuid::log::Handler {
 
         ~QueuedLogMessage() = default;
 
-        unsigned long    id_;   // Sequential identifier for this log message
-        struct timeval   time_; // Time message was received
+        unsigned long    id_; // Sequential identifier for this log message
         uint64_t         uptime_;
         uuid::log::Level level_;
         const char *     name_;
@@ -96,10 +95,15 @@ class WebLogService : public uuid::log::Handler {
 
     static void last_to_json(const LastMessage & m, JsonObject root, const char * key);
 
+    void drop_oldest();
     void transmit(const QueuedLogMessage & message);
     void getSetValues(AsyncWebServerRequest * request, JsonVariant json);
 
     char * messagetime(char * out, const uint64_t t, const size_t bufsize);
+
+    // operator<< runs in whichever task logs (e.g. the UART task); the readers run in the main loop and the web task.
+    // Never log while holding it: the logger calls operator<<, which takes it again
+    mutable std::mutex mutex_;
 
     std::deque<QueuedLogMessage, AllocatorPSRAM<QueuedLogMessage>> log_messages_; // Queued log messages, in the order they were received
     size_t           maximum_log_messages_ = MAX_LOG_MESSAGES;                    // Maximum number of log messages to buffer before they are output
@@ -110,8 +114,8 @@ class WebLogService : public uuid::log::Handler {
     uint32_t         num_warnings_         = 0;
     LastMessage      last_error_;
     LastMessage      last_warning_;
-    bool             compact_              = true;
-    uuid::log::Level level_                = uuid::log::Level::INFO;
+    bool             compact_ = true;
+    uuid::log::Level level_   = uuid::log::Level::INFO;
 
     // PSRAM-backed scratch buffer reused across every SSE log event
     stringPSRAM scratch_buf_;

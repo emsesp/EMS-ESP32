@@ -225,9 +225,11 @@ export interface EnergyHistoryPoint {
   g?: boolean;
   /** month bar that starts mid-month, where the history begins */
   s?: boolean;
+  /** YYYYMMDD the starts and run time of a month bar count from, when they were added after p */
+  c?: number;
   /** day hidden by an admin (values are 0) */
   x?: boolean;
-  v: number[];
+  v: (number | null)[];
   cop?: number;
 }
 export interface EnergyHistory {
@@ -240,6 +242,8 @@ export interface EnergyHistory {
   months?: number;
   points: EnergyHistoryPoint[];
 }
+/** Month bars in the Energy and Starts cards: 15 still leave room for the labels and values. */
+export const HISTORY_MONTHS = 15;
 export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day', n?: number) =>
   alovaInstance.Get<EnergyHistory>('/rest/energyHistory', {
     params: n !== undefined ? { period, n } : { period }

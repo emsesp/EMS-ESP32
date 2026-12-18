@@ -27,7 +27,10 @@ namespace emsesp {
 
 class HttpClient {
   public:
-    static int request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result);
+    // ca_cert: PEM root certificates the HTTPS server must chain up to. Without them the certificate isn't checked,
+    // as user-entered URLs (webhooks, values) can point at any server, also with a self-signed certificate
+    static int
+    request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result, const char * ca_cert = nullptr);
 
     // ESP_SSLClient (BearSSL) settings, shared by every TLS client in the project.
     // The RX buffer must hold one full TLS record: servers such as GitHub's CDN send up-to-16 KB
@@ -36,6 +39,7 @@ class HttpClient {
     static constexpr size_t   TLS_TX_BUFFER_SIZE    = 1024;
     static constexpr uint32_t TLS_SESSION_TIMEOUT_S = 120; // in seconds, the library minimum
     static constexpr uint32_t TLS_READ_TIMEOUT_S    = 5;   // in seconds, not ms like the socket timeouts
+    static constexpr size_t   MAX_HOSTNAME_LENGTH   = 63;  // ESP_SSLClient strcpy()s the host into a char[64]
 
   private:
     static constexpr uint32_t CONNECT_TIMEOUT_MS    = 5000;  // TCP connect, the core defaults to 3s
@@ -46,8 +50,6 @@ class HttpClient {
     // ceiling on the response we'll buffer. Without it a chatty or hijacked endpoint can grow the
     // result string until the heap runs out, which aborts the firmware since it's built -fno-exceptions
     static constexpr size_t MAX_RESPONSE_BYTES = 32 * 1024;
-
-    static constexpr size_t MAX_HOSTNAME_LENGTH = 63; // ESP_SSLClient stores the host in a char[64]
 };
 
 } // namespace emsesp

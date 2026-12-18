@@ -6,8 +6,8 @@
 #
 # The previous ref may be empty on the first release from a repository. The
 # summary is the set of CHANGELOG_LATEST.md lines added since the previous
-# dev release, kept under their own headings. The full changelog follows,
-# collapsed, and so does the commit list when there is a previous release.
+# dev release, kept under their own headings. A link to the full changelog follows,
+# and the commit list when there is a previous release and it fits in the body.
 
 set -euo pipefail
 
@@ -18,6 +18,7 @@ VERSION=${2:?usage: release_notes.sh <previous release ref> <version>}
 CHANGELOG=CHANGELOG_LATEST.md
 REPO_URL="https://github.com/${GITHUB_REPOSITORY:-emsesp/EMS-ESP32}"
 MAX_COMMITS=250
+MAX_BODY=120000
 
 prev_version=
 summary=
@@ -56,28 +57,30 @@ elif [ -n "${prev_version}" ]; then
     echo
 fi
 
-echo "<details>"
-echo "<summary>Full v${VERSION%%-*} changelog so far</summary>"
-echo
-sed '1,/^For more details go to/d' "${CHANGELOG}" | awk 'NF || seen { print; seen = 1 }'
-echo
-echo "</details>"
+# the changelog is attached to the release, so link to it rather than repeat it
+echo "[Full v${VERSION%%-*} changelog](${REPO_URL}/blob/$(git rev-parse HEAD)/${CHANGELOG})"
 echo
 
 if [ -n "${PREV_REF}" ]; then
     count=$(git rev-list --no-merges --count "${PREV_REF}..HEAD")
-    echo "<details>"
-    echo "<summary>Commits (${count})</summary>"
-    echo
-    git log --no-merges --max-count="${MAX_COMMITS}" \
-        --pretty=format:"- [\`%h\`](${REPO_URL}/commit/%H) %s (%an)" "${PREV_REF}..HEAD"
-    echo
-    if [ "${count}" -gt "${MAX_COMMITS}" ]; then
+    commits=$(
+        echo "<details>"
+        echo "<summary>Commits (${count})</summary>"
         echo
-        echo "... and $((count - MAX_COMMITS)) more."
+        git log --no-merges --max-count="${MAX_COMMITS}" \
+            --pretty=format:"- [\`%h\`](${REPO_URL}/commit/%H) %s (%an)" "${PREV_REF}..HEAD"
+        echo
+        if [ "${count}" -gt "${MAX_COMMITS}" ]; then
+            echo
+            echo "... and $((count - MAX_COMMITS)) more."
+        fi
+        echo
+        echo "</details>"
+    )
+    # GitHub refuses a release body over 125000 characters, the compare link lists the commits too
+    if [ $((${#summary} + ${#commits})) -lt "${MAX_BODY}" ]; then
+        echo "${commits}"
+        echo
     fi
-    echo
-    echo "</details>"
-    echo
     echo "[Compare all changes](${REPO_URL}/compare/${PREV_REF}...$(git rev-parse HEAD))"
 fi

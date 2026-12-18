@@ -154,6 +154,7 @@ inline bool write(uint8_t, uint8_t, uint8_t, uint8_t, Order = Order::GRB) {
 }
 
 inline void end(uint8_t) {
+    // no LED hardware in the standalone build
 }
 
 #endif

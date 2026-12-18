@@ -36,6 +36,17 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
     register_telegram_type(0x556, "VentilationBalance", true, MAKE_PF_CB(process_BalanceMessage));
     register_telegram_type(0x561, "VentilationLevel", true, MAKE_PF_CB(process_LevelMessage));
     register_telegram_type(0x557, "VentilationAirflow", true, MAKE_PF_CB(process_AirflowMessage), 3);
+    // The values added for 0x583 (airflow, humidity), 0x585 (filter used time), 0x556 (installer settings), 0x58D (fan times),
+    // 0x58F and 0x590 were found on a Bosch Vent 5000 C, type V5001C 260 (MV200, software 53.04) without enthalpy
+    // exchanger, installed in variant A, with a UI800 controller and a K 40 RF gateway. Other units are untested.
+    // The tested unit broadcasts 0x583 in full (offsets 0-48) and 0x58F every 60 s and 0x590 every 5 min. 0x583 is not fetched
+    // for that reason, 0x58F and 0x590 are fetched so the values are there right after a restart of EMS-ESP.
+    register_telegram_type(0x58F, "VentilationPower", true, MAKE_PF_CB(process_PowerMessage), 8);
+    register_telegram_type(0x590, "VentilationEnergy", true, MAKE_PF_CB(process_EnergyMessage), 48);
+    // 0x55B (durations), 0x55C offset 0 (manual bypass duration) and 0x55D (filter interval) were found on the same unit by
+    // changing each setting on the UI800, which writes the single byte (e.g. 90 51 FF 09 04 5B 09), confirmed by the unit.
+    register_telegram_type(0x55B, "VentilationDuration", true, MAKE_PF_CB(process_DurationMessage), 12);
+    register_telegram_type(0x55D, "VentilationFilter", true, MAKE_PF_CB(process_FilterMessage), 5);
 
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                           &outFresh_,
@@ -49,6 +60,8 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventInSpeed_, DeviceValueType::UINT8, FL_(ventInSpeed), DeviceValueUOM::PERCENT);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventOutSpeed_, DeviceValueType::UINT8, FL_(ventOutSpeed), DeviceValueUOM::PERCENT);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &operatingTime_, DeviceValueType::TIME, FL_(ventOperatingTime), DeviceValueUOM::MINUTES);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &fan1OperatingTime_, DeviceValueType::TIME, FL_(ventFan1OperatingTime), DeviceValueUOM::MINUTES);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &fan2OperatingTime_, DeviceValueType::TIME, FL_(ventFan2OperatingTime), DeviceValueUOM::MINUTES);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &filterRemainingTime_, DeviceValueType::TIME, FL_(ventFilterRemainingTime), DeviceValueUOM::MINUTES);
     register_device_value(
         DeviceValueTAG::TAG_DEVICE_DATA, &mode_, DeviceValueType::ENUM, FL_(enum_ventMode), FL_(ventMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_ventMode));
@@ -68,6 +81,65 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
                           FL_(ventAirQualityControl),
                           DeviceValueUOM::NONE,
                           MAKE_CF_CB(set_airQualityControl));
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &sleepDuration_,
+                          DeviceValueType::UINT8,
+                          DeviceValueNumOp::DV_NUMOP_MUL5,
+                          FL_(ventSleepDuration),
+                          DeviceValueUOM::MINUTES,
+                          MAKE_CF_CB(set_sleepDuration),
+                          5,
+                          120);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &intensiveDuration_,
+                          DeviceValueType::UINT8,
+                          DeviceValueNumOp::DV_NUMOP_MUL5,
+                          FL_(ventIntensiveDuration),
+                          DeviceValueUOM::MINUTES,
+                          MAKE_CF_CB(set_intensiveDuration),
+                          5,
+                          60);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &partyDuration_,
+                          DeviceValueType::UINT8,
+                          FL_(ventPartyDuration),
+                          DeviceValueUOM::HOURS,
+                          MAKE_CF_CB(set_partyDuration),
+                          1,
+                          12);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &bypassDuration_,
+                          DeviceValueType::UINT8,
+                          FL_(ventBypassDuration),
+                          DeviceValueUOM::HOURS,
+                          MAKE_CF_CB(set_bypassDuration),
+                          1,
+                          12);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &filterReset_,
+                          DeviceValueType::CMD,
+                          FL_(enum_modetype5),
+                          FL_(ventFilterReset),
+                          DeviceValueUOM::NONE,
+                          MAKE_CF_CB(set_filterReset));
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &filterInterval_,
+                          DeviceValueType::UINT8,
+                          FL_(ventFilterInterval),
+                          DeviceValueUOM::NONE,
+                          MAKE_CF_CB(set_filterInterval),
+                          1,
+                          12);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hydrHeater_, DeviceValueType::BOOL, FL_(ventHydrHeater), DeviceValueUOM::NONE);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &extElPreheater_, DeviceValueType::BOOL, FL_(ventExtElPreheater), DeviceValueUOM::NONE);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
+                          &groundExchanger_,
+                          DeviceValueType::ENUM,
+                          FL_(enum_ventGroundExchanger),
+                          FL_(ventGroundExchanger),
+                          DeviceValueUOM::NONE);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &elHeater_, DeviceValueType::BOOL, FL_(ventElHeater), DeviceValueUOM::NONE);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &enthalpyExchanger_, DeviceValueType::BOOL, FL_(ventEnthalpyExchanger), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &bypass_, DeviceValueType::BOOL, FL_(airbypass), DeviceValueUOM::NONE, MAKE_CF_CB(set_bypass));
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventOutRpm_, DeviceValueType::UINT16, FL_(ventOutRpm), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventInRpm_, DeviceValueType::UINT16, FL_(ventInRpm), DeviceValueUOM::NONE);
@@ -116,14 +188,46 @@ Ventilation::Ventilation(uint8_t device_type, uint8_t device_id, uint8_t product
                           MAKE_CF_CB(set_airflowNominal),
                           75,
                           450);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &filterUsedTime_, DeviceValueType::TIME, FL_(ventFilterUsedTime), DeviceValueUOM::MINUTES);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventInFlow_, DeviceValueType::UINT16, FL_(ventInFlow), DeviceValueUOM::NONE);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventOutFlow_, DeviceValueType::UINT16, FL_(ventOutFlow), DeviceValueUOM::NONE);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &outFreshHumidity_, DeviceValueType::UINT8, FL_(outFreshHumidity), DeviceValueUOM::PERCENT);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &inFreshHumidity_, DeviceValueType::UINT8, FL_(inFreshHumidity), DeviceValueUOM::PERCENT);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &outExHumidity_, DeviceValueType::UINT8, FL_(outExHumidity), DeviceValueUOM::PERCENT);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &inExHumidity_, DeviceValueType::UINT8, FL_(inExHumidity), DeviceValueUOM::PERCENT);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &inExAirQuality_, DeviceValueType::UINT16, FL_(inExAirQuality), DeviceValueUOM::NONE);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventPower_, DeviceValueType::UINT16, FL_(ventPower), DeviceValueUOM::W);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &ventFanPower_, DeviceValueType::UINT16, FL_(ventFanPower), DeviceValueUOM::W);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &heatRecoveryPower_, DeviceValueType::UINT16, FL_(heatRecoveryPower), DeviceValueUOM::W);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &nrgConsTotal_, DeviceValueType::UINT32, FL_(nrgConsTotal), DeviceValueUOM::WH);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &nrgConsFans_, DeviceValueType::UINT32, FL_(ventNrgConsFans), DeviceValueUOM::WH);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &nrgCons24h_, DeviceValueType::UINT32, FL_(ventNrgCons24h), DeviceValueUOM::WH);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &nrgRecovered_, DeviceValueType::UINT32, FL_(ventNrgRecovered), DeviceValueUOM::WH);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &nrgRecovered24h_, DeviceValueType::UINT32, FL_(ventNrgRecovered24h), DeviceValueUOM::WH);
 }
 
 // message 0x55C (04 5C on the bus), data: 08 01 11 17
-// 1: bypass on/off, 2: bypass minimum outdoor temperature, 3: bypass maximum supply air temperature
+// 0: manual bypass duration in hours, 1: bypass on/off, 2: bypass minimum outdoor temperature, 3: bypass maximum supply air temperature
 void Ventilation::process_SetMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, bypassDuration_, 0);
     has_update(telegram, bypass_, 1);
     has_update(telegram, bypassMinOutdoorTemp_, 2);
     has_update(telegram, bypassMaxSupplyTemp_, 3);
+}
+
+// message 0x055B, data: 0C 01 02 01 03 30 02 08 03 08 04 03
+// 0: sleep duration in 5 min steps (1-24, default 12 = 60 min), 9: party duration in hours (1-12, default 8),
+// 11: intensive ventilation duration in 5 min steps (1-12, default 3 = 15 min). Offsets 2 and 7 are settable but unknown.
+void Ventilation::process_DurationMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, sleepDuration_, 0);
+    has_update(telegram, partyDuration_, 9);
+    has_update(telegram, intensiveDuration_, 11);
+}
+
+// message 0x055D, data: 64 14 0C 00 01
+// 2: filter interval in months (1-12, default 6). The remaining filter time in 0x585 follows as interval x 30 days - used time.
+void Ventilation::process_FilterMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, filterInterval_, 2);
 }
 
 // message 0x0557, nominal airflow in m³/h as 16-bit value at offset 1, e.g. data: 00 DC (offset 1) = 220
@@ -139,6 +243,22 @@ void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> &
     has_update(telegram, outFresh_, 13);  // Außenluft
     has_update(telegram, inFresh_, 15);   // Zuluft
     has_update(telegram, ventInRpm_, 17); // Zuluft rpm
+    // airflow in m³/h and relative humidity in %, inferred from a Bosch Vent 5000 C (V5001C 260, variant A):
+    // airflow follows the fan level, the humidities match the dew point of the outdoor air (Magnus formula).
+    // Offsets 40 (humidity, same as offset 9) and 10 (air quality) are the unit's own extract air sensor: they match the
+    // K 40 RF API values internalHumidity and internalAirQuality. airhumidity and airquality from 0x5D9 match the API's
+    // maxRelativeHumidity and maxIndoorAirQuality instead, the highest value of all sensors that the demand control follows
+    // (installer manual). Without external sensors (CS/VS-R, CR 10 H) both are almost equal; with them they are untested.
+    // Open question: on a V5001C the fans and their sensors keep their place and swap roles with the installation
+    // variant (A/B). Speeds (2/17), airflows and humidities match the controller display by function on variant A, but
+    // the controller may convert them itself. Whether the bus reports by function or by position needs a variant B unit.
+    has_update(telegram, ventOutFlow_, 26);      // Abluft m³/h
+    has_update(telegram, ventInFlow_, 28);       // Zuluft m³/h
+    has_update(telegram, outFreshHumidity_, 37); // Außenluft %
+    has_update(telegram, inFreshHumidity_, 38);  // Zuluft %
+    has_update(telegram, outExHumidity_, 39);    // Fortluft %
+    has_update(telegram, inExHumidity_, 40);     // Abluft %, unit's sensor
+    has_update(telegram, inExAirQuality_, 10);   // Abluft ppm, unit's sensor
 }
 
 // message 0x585, 26 bytes: offsets 0/1 are exhaust/supply fan percentages
@@ -150,8 +270,33 @@ void Ventilation::process_MonitorMessage(const std::shared_ptr<const Telegram> &
 void Ventilation::process_BlowerMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, ventOutSpeed_, 0);
     has_update(telegram, ventInSpeed_, 1);
-    // Remaining filter time in minutes at offset 6, inferred from Bosch 5000c (MV200) logs.
     has_update(telegram, filterRemainingTime_, 7, 3);
+    // Filter time since the last filter change in minutes, 4-byte counter at offset 2 (read as 3 bytes like the other counters).
+    // Used time + remaining time = filter interval (518400 min = 12 months on the tested unit).
+    has_update(telegram, filterUsedTime_, 3, 3);
+}
+
+// message 0x058F, electrical and heat recovery power in W, e.g. data: 00 16 00 00 00 16 02 83 00 00 00 00
+// offset 0: total electrical power, 4: fans, 6: heat recovery.
+// Offset 2 is 0 with the preheater off, it is probably the preheater power (not registered yet).
+// Integrating the values over an hour matches the hourly increments of the energy counters in 0x0590.
+void Ventilation::process_PowerMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, ventPower_, 0);
+    has_update(telegram, ventFanPower_, 4);
+    has_update(telegram, heatRecoveryPower_, 6);
+}
+
+// message 0x0590, energy counters in Wh, 4-byte values
+// offset 24: total consumption, 32: fans, 16: consumption in the last 24 hours (rolling, not reset at midnight),
+// 44: recovered heat, 40: recovered heat in the last 24 hours (rolling).
+// Offset 28 = 24 - 32 is probably the preheater, 20 is a copy of 16; 0, 12 and 36 are unknown and static.
+// Confirmed on the tested unit: hourly differences match the hourly values of the K 40 RF gateway's API exactly.
+void Ventilation::process_EnergyMessage(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, nrgCons24h_, 16);
+    has_update(telegram, nrgConsTotal_, 24);
+    has_update(telegram, nrgConsFans_, 32);
+    has_update(telegram, nrgRecovered24h_, 40);
+    has_update(telegram, nrgRecovered_, 44);
 }
 
 // Operating time in minutes at offset 1, inferred from Bosch 5000c (MV200) logs.
@@ -159,9 +304,17 @@ void Ventilation::process_BlowerMessage(const std::shared_ptr<const Telegram> & 
 // We'll find out after about 31.9 years of operation. :)
 void Ventilation::process_OperatingTimeMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, operatingTime_, 1, 3);
+    // Fan operating times in minutes at offsets 4 and 20 (4-byte counters, read as 3 bytes like above).
+    // Confirmed on the tested unit: with the ventilation set to off (level 0) for an hour, operatingtime rose by 60 and both
+    // fan counters only by the minutes until switch-off. Both fans always run together, so which counter belongs to
+    // the supply or the extract fan is not known yet (their values differ by 2 minutes). On a V5001C the two fans keep
+    // their place and swap roles with the installation variant (A/B), so the assignment may also depend on the variant.
+    has_update(telegram, fan1OperatingTime_, 5, 3);
+    has_update(telegram, fan2OperatingTime_, 21, 3);
 }
 
 // message 0x05D9, data: 03 9C FF
+// highest air quality and humidity of all sensors, used by the demand control (K 40 RF API maxIndoorAirQuality/maxRelativeHumidity)
 void Ventilation::process_VOCMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, voc_, 0);
     has_update(telegram, humidity_, 2);
@@ -206,8 +359,18 @@ void Ventilation::process_BypassMessage(const std::shared_ptr<const Telegram> & 
 }
 
 // message 0x0556 - volume flow balance (do not write offset 7: forces L3)
+// installer settings, found by switching each one on and off on the UI800 controller, which writes the single byte
+// (e.g. 90 51 FF 0F 04 56 01), confirmed by the unit with a broadcast of the same byte:
+// 9 hydraulic heater/cooler, 10 external electric preheater, 12 ground heat exchanger (0 no, 1 geothermal, 2 brine),
+// 13 electric heater, 15 enthalpy heat exchanger (0 = off, 1 = on, all off on the tested unit)
+// They describe the installed accessories and are read-only, a wrong value could confuse the unit.
 void Ventilation::process_BalanceMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, ventBalance_, 8);
+    has_update(telegram, hydrHeater_, 9);
+    has_update(telegram, extElPreheater_, 10);
+    has_enumupdate(telegram, groundExchanger_, 12);
+    has_update(telegram, elHeater_, 13);
+    has_update(telegram, enthalpyExchanger_, 15);
 }
 
 // message 0x0561 - control settings and level percentages (L3 is fixed at 100 %)
@@ -217,6 +380,9 @@ void Ventilation::process_LevelMessage(const std::shared_ptr<const Telegram> & t
     has_update(telegram, level4Pct_, 13);
     has_update(telegram, level1Pct_, 14);
     has_update(telegram, level2Pct_, 15);
+    // Fixed limits of the demand control levels, not published as they never change (checked on a Bosch 5000c by
+    // switching the air quality level: only offset 10 changed). Humidity in %: normal max 0, min 4; humid max 16, min 17;
+    // dry max 22, min 23. Air quality in ppm (2 bytes): normal max 6, min 11; high max 24, min 32; adequate max 26, min 34.
 }
 
 bool Ventilation::set_ventMode(const char * value, const int8_t id) {
@@ -239,13 +405,16 @@ bool Ventilation::set_ventMode(const char * value, const int8_t id) {
     return true;
 }
 
-bool Ventilation::set_filter(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
+// confirm a filter change: the UI800 writes 9A to offset 1 of 0x584 (90 51 FF 01 04 84 9A), the unit then sets the
+// filter used time in 0x585 to 0 and the remaining time to interval x 30 days. Confirmed twice on the tested unit.
+bool Ventilation::set_filterReset(const char * value, const int8_t id) {
+    bool b;
+    if (!Helpers::value2bool(value, b)) {
         return false;
     }
-
-    // write_command(0x5xx, 0, v, 0x5xx);
+    if (b) {
+        write_command(0x584, 1, 0x9A, 0x585);
+    }
     return true;
 }
 
@@ -255,89 +424,28 @@ bool Ventilation::set_bypass(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x55C, 1, b ? 1 : 0, 0x587);
+    write_command(0x55C, 1, b ? 1 : 0, 0x55C);
     return true;
 }
 
-bool Ventilation::set_ventBalance(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x556, 8, v, 0x556);
-    return true;
-}
-
-bool Ventilation::set_humidityControl(const char * value, const int8_t id) {
+bool Ventilation::write_enum(const char * value, const char * const ** options, const uint16_t type_id, const uint8_t offset) {
     uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_ventHumidityControl))) {
+    if (!Helpers::value2enum(value, v, options)) {
         return false;
     }
 
-    write_command(0x561, 3, v, 0x561);
+    write_command(type_id, offset, v, type_id);
     return true;
 }
 
-bool Ventilation::set_airQualityControl(const char * value, const int8_t id) {
-    uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_ventAirQualityControl))) {
-        return false;
-    }
-
-    write_command(0x561, 10, v, 0x561);
-    return true;
-}
-
-bool Ventilation::set_level1Pct(const char * value, const int8_t id) {
+// writes a single byte setting, value is in the entity's unit and rounded to the device's step
+bool Ventilation::write_number(const char * value, const uint16_t type_id, const uint8_t offset, const uint8_t step) {
     int v;
     if (!Helpers::value2number(value, v)) {
         return false;
     }
 
-    write_command(0x561, 14, v, 0x561);
-    return true;
-}
-
-bool Ventilation::set_level2Pct(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x561, 15, v, 0x561);
-    return true;
-}
-
-bool Ventilation::set_level4Pct(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x561, 13, v, 0x561);
-    return true;
-}
-
-// sets the minimum outdoor temperature for bypass at offset 2 of 0x55C
-bool Ventilation::set_bypassMinOutdoorTemp(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55C, 2, static_cast<uint8_t>(v), 0x55C);
-    return true;
-}
-
-// sets the maximum supply air temperature for bypass at offset 3 of 0x55C
-bool Ventilation::set_bypassMaxSupplyTemp(const char * value, const int8_t id) {
-    int v;
-    if (!Helpers::value2number(value, v)) {
-        return false;
-    }
-
-    write_command(0x55C, 3, static_cast<uint8_t>(v), 0x55C);
+    write_command(type_id, offset, static_cast<uint8_t>((v + step / 2) / step), type_id);
     return true;
 }
 

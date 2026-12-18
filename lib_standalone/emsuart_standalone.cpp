@@ -22,6 +22,9 @@
 
 namespace emsesp {
 
+uint8_t EMSuart::last_tx_src_ = 0;
+uint8_t EMSuart::last_tx_len_ = 0;
+
 /*
  * init UART0 driver
  */
@@ -42,13 +45,6 @@ void EMSuart::restart() {
 }
 
 /*
- * Sends a 1-byte poll, ending with a <BRK>
- * It's a bit dirty. there is no special wait logic per tx_mode type, fifo flushes or error checking
- */
-void EMSuart::send_poll(uint8_t data) {
-}
-
-/*
  * Send data to Tx line, ending with a <BRK>
  * buf contains the CRC and len is #bytes including the CRC
  * returns code, 0=success, 1=brk error, 2=watchdog timeout
@@ -57,6 +53,9 @@ uint16_t EMSuart::transmit(uint8_t * buf, uint8_t len) {
     if (len == 0) {
         return EMS_TX_STATUS_OK; // nothing to send
     }
+
+    last_tx_src_ = len < 4 ? 0 : buf[0];
+    last_tx_len_ = len;
 
     // Code for when running EMS-ESP standalone without a connected ESP8266 microcontroller
     // For debugging offline

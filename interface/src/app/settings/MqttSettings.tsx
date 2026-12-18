@@ -160,6 +160,7 @@ const MqttSettings = () => {
                   label={LL.PASSWORD()}
                   type="password"
                   autoComplete="new-password"
+                  helperText={LL.PASSWORD_KEEP()}
                   {...form.text('password')}
                 />
                 <TextField label={LL.CLIENT_ID()} mono {...form.text('client_id')} />

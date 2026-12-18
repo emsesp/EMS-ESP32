@@ -40,7 +40,10 @@ const HeatingBackupDialog = ({
     if (!open) return;
     setFileName('heating_' + timestamp().slice(0, 10));
     setNote('');
-    void send().then((backup) => setSelected(backup.devices.map((_, i) => i)));
+    // a failed read is shown by the Loader
+    void send()
+      .then((backup) => setSelected(backup.devices.map((_, i) => i)))
+      .catch(() => undefined);
   }, [open]);
 
   const download = () => {

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import * as MqttApi from 'api/mqtt';
 import {
@@ -8,6 +8,7 @@ import {
   testAlert,
   writeAlerts
 } from 'api/app';
+import { readSystemStatus } from 'api/system';
 
 import { useRequest } from 'alova/client';
 import {
@@ -33,12 +34,9 @@ import { usePendingList } from 'utils';
 import type { PendingState } from 'utils';
 
 import EntityDialog from './EntityDialog';
-import ListPage, { PendingTag, pendingClass } from './ListPage';
-import type { AlertItem, AlertNotifyOn, AlertOp } from './types';
+import ListPage, { PendingTag, newId, pendingClass } from './ListPage';
+import type { AlertItem, AlertNotifyOn, AlertOp, WebhookType } from './types';
 import { alertItemValidation } from './validators';
-
-const MIN_ID = -100;
-const MAX_ID = 100;
 
 const OP_OPTIONS: { value: AlertOp; label: string }[] = [
   { value: '<', label: '<' },
@@ -48,14 +46,6 @@ const OP_OPTIONS: { value: AlertOp; label: string }[] = [
   { value: '==', label: '==' },
   { value: '!=', label: '!=' }
 ];
-
-const newId = (items: AlertItem[]) => {
-  let id: number;
-  do {
-    id = Math.floor(Math.random() * (MAX_ID - MIN_ID) + MIN_ID);
-  } while (items.some((a) => a.id === id));
-  return id;
-};
 
 const emptyAlert = (id: number, channels: AlertItem['channels']): AlertItem => ({
   id,
@@ -72,6 +62,22 @@ const emptyAlert = (id: number, channels: AlertItem['channels']): AlertItem => (
   message_rest: ''
 });
 
+interface Webhook {
+  url: string;
+  enabled: boolean;
+  type: WebhookType;
+  token: string;
+  user: string;
+}
+
+const NO_WEBHOOK: Webhook = {
+  url: '',
+  enabled: false,
+  type: 'generic',
+  token: '',
+  user: ''
+};
+
 interface Editing {
   key?: string;
   state?: PendingState;
@@ -81,15 +87,18 @@ interface Editing {
 const AlertsPage = () => {
   const { LL } = useI18nContext();
   const [editing, setEditing] = useState<Editing>();
-  const [webhookUrl, setWebhookUrl] = useState('');
-  const [webhookEnabled, setWebhookEnabled] = useState(false);
-  const [savedWebhookUrl, setSavedWebhookUrl] = useState('');
-  const [savedWebhookEnabled, setSavedWebhookEnabled] = useState(false);
-  const webhookDirty =
-    webhookUrl !== savedWebhookUrl || webhookEnabled !== savedWebhookEnabled;
+  const [webhook, setWebhook] = useState<Webhook>(NO_WEBHOOK);
+  const [savedWebhook, setSavedWebhook] = useState<Webhook>(NO_WEBHOOK);
+  const webhookDirty = JSON.stringify(webhook) !== JSON.stringify(savedWebhook);
+  const webhookEnabled = webhook.enabled;
+  const setHook = (patch: Partial<Webhook>) =>
+    setWebhook((w) => ({ ...w, ...patch }));
+
+  // the alert list and the webhook are written together; until the webhook is known, a save would erase it
+  const webhookLoaded = useRef(false);
 
   const toPayload = useCallback(
-    (items: AlertItem[]) => ({
+    (items: AlertItem[], hook: Webhook) => ({
       alerts: items.map(
         ({
           id,
@@ -119,31 +128,45 @@ const AlertsPage = () => {
           message_rest
         })
       ),
-      webhook_url: webhookUrl,
-      webhook_enabled: webhookEnabled
+      webhook_url: hook.url,
+      webhook_enabled: hook.enabled,
+      webhook_type: hook.type,
+      webhook_token: hook.token,
+      webhook_user: hook.user
     }),
-    [webhookUrl, webhookEnabled]
+    []
   );
 
   useRequest(readAlerts, { force: true }).onSuccess(({ data }) => {
-    const url = data.webhook_url ?? '';
-    const enabled = !!data.webhook_enabled;
-    setWebhookUrl(url);
-    setWebhookEnabled(enabled);
-    setSavedWebhookUrl(url);
-    setSavedWebhookEnabled(enabled);
+    const w: Webhook = {
+      url: data.webhook_url ?? '',
+      enabled: !!data.webhook_enabled,
+      type: data.webhook_type ?? 'generic',
+      token: data.webhook_token ?? '',
+      user: data.webhook_user ?? ''
+    };
+    setWebhook(w);
+    setSavedWebhook(w);
+    webhookLoaded.current = true;
   });
 
   const { data: settings } = useRequest(readSettings, { force: true });
   const { data: mqttSettings } = useRequest(MqttApi.readMqttSettings, {
     force: true
   });
+  const { data: status } = useRequest(readSystemStatus);
+  // email is left out of some builds (4 MB boards)
+  const hasMail = status?.feature_mail !== false;
   const emailReady = !!settings?.email_enabled;
   const mqttReady = !!mqttSettings?.enabled;
 
   const list = usePendingList<AlertItem>({
     read: readAlertItems,
-    write: (items) => writeAlerts(toPayload(items)),
+    // the webhook as saved on the gateway; its own form has its own Update button
+    write: (items) => {
+      if (!webhookLoaded.current) throw new Error(LL.PROBLEM_LOADING());
+      return writeAlerts(toPayload(items, savedWebhook));
+    },
     pollMs: 30000,
     savedText: LL.ALERTS_UPDATED()
   });
@@ -155,13 +178,13 @@ const AlertsPage = () => {
     .onSuccess(() => toast.success(LL.ALERT_TEST_SENT()))
     .onError((e) => toast.error(String(e.error?.message || e.error)));
 
+  // the alerts as saved on the gateway, not the pending edits, which have their own Save
   const { send: saveWebhook } = useRequest(
-    () => writeAlerts(toPayload(list.items)),
+    () => writeAlerts(toPayload(list.data ?? [], webhook)),
     { immediate: false }
   )
     .onSuccess(() => {
-      setSavedWebhookUrl(webhookUrl);
-      setSavedWebhookEnabled(webhookEnabled);
+      setSavedWebhook(webhook);
       toast.success(LL.ALERTS_UPDATED());
     })
     .onError((e) => toast.error(String(e.error?.message || e.error)));
@@ -291,30 +314,109 @@ const AlertsPage = () => {
         title={LL.WEBHOOK()}
         desc={`${LL.WEBHOOK_HELP()}.`}
         actions={
-          <Button
-            icon="check"
-            disabled={!webhookDirty}
-            onClick={() => void saveWebhook()}
-          >
-            {LL.UPDATE()}
-          </Button>
+          <>
+            <Button
+              icon="play_arrow"
+              color="neutral"
+              disabled={webhookDirty || !savedWebhook.enabled}
+              onClick={() => void runTest({ channel: 'webhook' })}
+            >
+              {LL.TEST()}
+            </Button>
+            <Button
+              icon="check"
+              disabled={!webhookDirty || !list.data}
+              onClick={() => void saveWebhook()}
+            >
+              {LL.UPDATE()}
+            </Button>
+          </>
         }
       >
         <div className="form">
           <Switch
             label={LL.ENABLE_WEBHOOK()}
-            checked={webhookEnabled}
-            onChange={setWebhookEnabled}
+            checked={webhook.enabled}
+            onChange={(enabled) => setHook({ enabled })}
           />
-          <TextField
-            label={LL.WEBHOOK_URL()}
-            name="webhook_url"
-            mono
+          <Segmented
+            label={LL.WEBHOOK_SERVICE()}
             fullWidth
-            value={webhookUrl}
-            disabled={!webhookEnabled}
-            onChange={(e) => setWebhookUrl(e.target.value)}
+            options={[
+              { value: 'generic', label: LL.WEBHOOK_GENERIC() },
+              { value: 'ntfy', label: 'ntfy' },
+              { value: 'pushover', label: 'Pushover' },
+              { value: 'telegram', label: 'Telegram' }
+            ]}
+            value={webhook.type}
+            onChange={(v) => setHook({ type: v as WebhookType })}
+            helperText={
+              webhook.type === 'ntfy'
+                ? LL.WEBHOOK_NTFY_HELP()
+                : webhook.type === 'pushover'
+                  ? LL.WEBHOOK_PUSHOVER_HELP()
+                  : webhook.type === 'telegram'
+                    ? LL.WEBHOOK_TELEGRAM_HELP()
+                    : LL.WEBHOOK_GENERIC_HELP()
+            }
           />
+          {(webhook.type === 'generic' || webhook.type === 'ntfy') && (
+            <TextField
+              label={
+                webhook.type === 'ntfy' ? LL.WEBHOOK_TOPIC_URL() : LL.WEBHOOK_URL()
+              }
+              name="webhook_url"
+              mono
+              fullWidth
+              placeholder={
+                webhook.type === 'ntfy' ? 'https://ntfy.sh/my-heating' : undefined
+              }
+              value={webhook.url}
+              disabled={!webhook.enabled}
+              onChange={(e) => setHook({ url: e.target.value })}
+            />
+          )}
+          {webhook.type !== 'generic' && (
+            <TextField
+              label={
+                webhook.type === 'ntfy'
+                  ? LL.WEBHOOK_ACCESS_TOKEN()
+                  : webhook.type === 'telegram'
+                    ? LL.WEBHOOK_BOT_TOKEN()
+                    : LL.WEBHOOK_APP_TOKEN()
+              }
+              name="webhook_token"
+              type="password"
+              autoComplete="new-password"
+              mono
+              fullWidth
+              helperText={LL.PASSWORD_KEEP()}
+              value={webhook.token}
+              disabled={!webhook.enabled}
+              onChange={(e) => setHook({ token: e.target.value })}
+            />
+          )}
+          {(webhook.type === 'pushover' || webhook.type === 'telegram') && (
+            <TextField
+              label={
+                webhook.type === 'telegram'
+                  ? LL.WEBHOOK_CHAT_ID()
+                  : LL.WEBHOOK_USER_KEY()
+              }
+              name="webhook_user"
+              type={webhook.type === 'telegram' ? 'text' : 'password'}
+              autoComplete={webhook.type === 'telegram' ? 'off' : 'new-password'}
+              mono
+              fullWidth
+              placeholder={webhook.type === 'telegram' ? '123456789' : undefined}
+              helperText={
+                webhook.type === 'pushover' ? LL.PASSWORD_KEEP() : undefined
+              }
+              value={webhook.user}
+              disabled={!webhook.enabled}
+              onChange={(e) => setHook({ user: e.target.value })}
+            />
+          )}
         </div>
       </Section>
 
@@ -362,6 +464,7 @@ const AlertsPage = () => {
                 mono
                 fullWidth
                 placeholder="thermostat/hc1/currtemp"
+                helperText={LL.ALERT_ENTITY_HELP()}
                 {...f.text('entity')}
               />
               <Listbox
@@ -373,6 +476,7 @@ const AlertsPage = () => {
                 label={LL.THRESHOLD()}
                 mono
                 fullWidth
+                helperText={LL.ALERT_THRESHOLD_HELP()}
                 {...f.text('threshold')}
               />
               <TextField
@@ -402,15 +506,17 @@ const AlertsPage = () => {
                 value={f.values.notify_on}
                 onChange={(v) => f.set({ notify_on: v as AlertNotifyOn })}
               />
-              <Switch
-                label={LL.CHANNEL_EMAIL()}
-                checked={f.values.channels.email}
-                disabled={!emailReady}
-                helperText={emailReady ? undefined : LL.ALERT_EMAIL_DISABLED()}
-                onChange={(email) =>
-                  f.set({ channels: { ...f.values.channels, email } })
-                }
-              />
+              {hasMail && (
+                <Switch
+                  label={LL.CHANNEL_EMAIL()}
+                  checked={f.values.channels.email}
+                  disabled={!emailReady}
+                  helperText={emailReady ? undefined : LL.ALERT_EMAIL_DISABLED()}
+                  onChange={(email) =>
+                    f.set({ channels: { ...f.values.channels, email } })
+                  }
+                />
+              )}
               <Switch
                 label={LL.CHANNEL_MQTT()}
                 checked={f.values.channels.mqtt_message}

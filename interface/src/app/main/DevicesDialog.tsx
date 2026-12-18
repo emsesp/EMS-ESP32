@@ -96,9 +96,10 @@ const DevicesDialog = ({
       setFieldErrors(undefined);
       if (item.v === undefined && item.c !== undefined) {
         await executeCommand(item.c);
-      } else {
-        await validate(validator, item);
+        onClose();
+        return;
       }
+      await validate(validator, item);
       onSave(item);
     } catch (error) {
       if (error instanceof ValidationError) {

@@ -57,7 +57,6 @@ static constexpr uint8_t EMS_MAX_TELEGRAM_MESSAGE_LENGTH = 27; // max length of 
 #define EMS_VALUE_DEFAULT_INT16 EMS_VALUE_INT16_NOTSET
 #define EMS_VALUE_DEFAULT_UINT16 EMS_VALUE_UINT16_NOTSET
 #define EMS_VALUE_DEFAULT_UINT24 EMS_VALUE_UINT24_NOTSET
-#define EMS_VALUE_DEFAULT_UIN32 EMS_VALUE_UINT32_NOTSET
 #define EMS_VALUE_DEFAULT_BOOL EMS_VALUE_BOOL_NOTSET
 #define EMS_VALUE_DEFAULT_ENUM EMS_VALUE_UINT8_NOTSET
 
@@ -153,7 +152,6 @@ class Telegram {
     }
 
   private:
-    int8_t _getDataPosition(const uint8_t index, const uint8_t size) const;
 };
 
 class EMSbus {
@@ -203,12 +201,23 @@ class EMSbus {
         ems_bus_id_ = ems_bus_id;
     }
 
+    // live ms clock: uuid::get_uptime() only moves once per main loop, so polls the UART task stamps while the loop hangs
+    // would all look 30 seconds old when it resumes, and the bus would be reported lost
+    static uint32_t now_ms() {
+#if defined(EMSESP_STANDALONE)
+        return uuid::get_uptime();
+#else
+        return static_cast<uint32_t>(esp_timer_get_time() / 1000);
+#endif
+    }
+
     // checks every 30 seconds if the EMS bus is still alive
     static bool bus_connected() {
 #if defined(EMSESP_STANDALONE)
         return true;
 #else
-        if ((uuid::get_uptime() - last_bus_activity_) > EMS_BUS_TIMEOUT) {
+        // signed: the UART task on the other core can stamp a poll just after now_ms() was read, which must not wrap to "ages ago"
+        if (static_cast<int32_t>(now_ms() - last_bus_activity_) > static_cast<int32_t>(EMS_BUS_TIMEOUT)) {
             bus_connected_ = false;
         }
 
@@ -232,6 +241,17 @@ class EMSbus {
     // once connected, one valid telegram before the poll is enough, so a single corrupt telegram on a busy bus doesn't drop the connection
     static bool poll_trusted(bool connected) {
         return clean_rx_ >= (connected ? 1 : EMS_BUS_MIN_CLEAN_RX);
+    }
+
+    // true once a trusted poll has connected the bus since the start
+    static bool bus_was_connected() {
+        return last_bus_activity_ != 0;
+    }
+
+    // noise can pass the CRC by chance, so while the bus is not connected a valid telegram is only kept when the bus
+    // was connected before and the last few telegrams were all valid. Missing polls to EMS-ESP don't mean the bus is gone #3576
+    static bool rx_trusted(bool connected) {
+        return connected || (bus_was_connected() && clean_rx_ >= EMS_BUS_MIN_CLEAN_RX);
     }
 
     // a poll to our bus id was received, mask is the bus type the poll implies
@@ -264,7 +284,7 @@ class EMSbus {
             return 0; // not yet initialized
         }
 
-        return (uint32_t)((uuid::get_uptime() - bus_uptime_start_) / 1000ULL);
+        return (now_ms() - bus_uptime_start_) / 1000;
     }
 
     static uint8_t tx_state() {
@@ -353,10 +373,9 @@ class RxService : public EMSbus {
     uint32_t quality_last_errors_ = 0;     // telegram_error_count_ at the last quality check
     bool     quality_poor_        = false; // true if the last quality check was above the threshold
 
-    uint8_t                         rx_telegram_id_       = 0; // queue counter
-    uint32_t                        telegram_count_       = 0; // # Rx received
-    uint32_t                        telegram_error_count_ = 0; // # Rx CRC errors
-    std::shared_ptr<const Telegram> rx_telegram;               // the incoming Rx telegram
+    uint8_t  rx_telegram_id_       = 0; // queue counter
+    uint32_t telegram_count_       = 0; // # Rx received
+    uint32_t telegram_error_count_ = 0; // # Rx CRC errors
 
     std::deque<QueuedRxTelegram, AllocatorPSRAM<QueuedRxTelegram>> rx_telegrams_; // the Rx Queue
     mutable std::mutex                                             mutex_;        // guards rx_telegrams_ / rx_telegram_id_
@@ -515,6 +534,7 @@ class TxService : public EMSbus {
     void send_telegram(const std::shared_ptr<const Telegram> & telegram, const uint16_t id, const uint16_t validateid);
     // caller must hold mutex_
     void queue_telegram(std::shared_ptr<Telegram> telegram, const bool retry, const uint16_t validateid, const bool front);
+    bool make_room(uint8_t & dropped_op); // call with mutex_ held
 };
 
 } // namespace emsesp

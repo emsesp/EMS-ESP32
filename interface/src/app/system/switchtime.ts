@@ -145,19 +145,33 @@ export const nextPoint = (
   nowMinutes: number
 ): SwitchPoint | undefined => day.points.find((p) => p.minutes > nowMinutes);
 
-export const modeColor = (mode: string): string => {
+export interface ModeStyle {
+  background: string;
+  color: string;
+}
+
+// keep clear of the status colours (primary, warning): the starts card next to it uses them for
+// compressor and short cycling. White text on these light fills is unreadable
+const DARK_TEXT = 'rgba(0, 0, 0, 0.87)';
+const OFF: ModeStyle = { background: 'var(--off)', color: 'var(--text)' };
+const COOL: ModeStyle = { background: '#9fa8da', color: DARK_TEXT };
+const MILD: ModeStyle = { background: '#ffab91', color: DARK_TEXT };
+const WARM: ModeStyle = { background: '#ff8a65', color: DARK_TEXT };
+const OTHER: ModeStyle = { background: '#b0bec5', color: DARK_TEXT };
+
+export const modeStyle = (mode: string): ModeStyle => {
   const m = mode.toLowerCase();
-  if (m === 'off' || m === 'nofrost') return 'var(--fill)';
-  if (m === 'eco' || m === 'eco+') return '#81c784';
-  if (m === 'comfort' || m === 'on' || m === 'heat') return 'var(--warning)';
-  // absolute temperature: warmer = stronger orange
+  if (m === 'off' || m === 'nofrost') return OFF;
+  if (m === 'eco' || m === 'eco+') return COOL;
+  if (m === 'comfort' || m === 'on' || m === 'heat') return WARM;
+  // absolute temperature: below 18 °C counts as lowered, warmer = stronger orange
   const n = Number(m);
   if (Number.isFinite(n)) {
-    if (n < 18) return '#90caf9';
-    if (n < 21) return '#81c784';
-    return 'var(--warning)';
+    if (n < 18) return COOL;
+    if (n < 21) return MILD;
+    return WARM;
   }
-  return 'var(--primary)';
+  return OTHER;
 };
 
 /** Translate a switch-program mode for display (keep absolute temps as-is). */

@@ -12,9 +12,15 @@ export interface RecoveryPartition {
   ota_state: '' | 'new' | 'pending' | 'valid' | 'invalid' | 'aborted';
 }
 
+// the device only sends this much until signed in
+export interface RecoverySignedOut {
+  recovery_version: string;
+  authenticated: false;
+}
+
 export interface RecoveryStatus {
   recovery_version: string;
-  authenticated: boolean;
+  authenticated: true;
   hostname: string;
   chip: string;
   flash_size: number;

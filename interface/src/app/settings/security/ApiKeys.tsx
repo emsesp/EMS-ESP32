@@ -23,7 +23,7 @@ import {
 } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { ApiKeyType } from 'types';
-import { formatDateTimeMinutes } from 'utils';
+import { copyText, formatDateTimeMinutes } from 'utils';
 
 const MAX_KEYS = 10;
 const MAX_LABEL = 32;
@@ -53,7 +53,7 @@ const ApiKeys = () => {
 
   const create = async () => {
     if (!label.trim() || sending) return;
-    await sendAction({ action: 'create', label, write })
+    await sendAction({ action: 'create', label: label.trim(), write })
       .then((response) => {
         setNewKey((response as { key: string }).key);
         setCreating(false);
@@ -72,11 +72,9 @@ const ApiKeys = () => {
     await loadKeys();
   };
 
-  // navigator.clipboard is missing on plain http, e.g. when opened by IP address
   const copyKey = () => {
     if (!newKey) return;
-    void Promise.resolve()
-      .then(() => navigator.clipboard.writeText(newKey))
+    void copyText(newKey)
       .then(() => toast.success(LL.COPIED()))
       .catch(() => toast.error(LL.COPY_FAILED()));
   };

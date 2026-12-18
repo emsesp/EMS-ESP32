@@ -32,8 +32,12 @@ analyse.html
 interface/vite.config.ts.timestamp*
 *.local
 src/ESP32React/WWWData.h
+src/ESP32React/WWWData_en_de.h
 recovery/WWWData.h
 /interface/dist-recovery
+/interface/test-results
+/interface/playwright-report
+/interface/playwright/.cache
 
 # i18n generated files
 interface/src/i18n/i18n-react.tsx
@@ -88,3 +92,5 @@ mklittlefs
 AGENTS.md
 interface/REDESIGN.md
 docs/tmp/
+scripts/update_demo.sh
+HANDOFF.md

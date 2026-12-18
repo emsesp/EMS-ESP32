@@ -35,6 +35,8 @@ enum class AlertOp : uint8_t { LT = 0, LE, GT, GE, EQ, NE };
 
 enum class AlertNotifyOn : uint8_t { Both = 0, Triggered, Restored };
 
+enum class WebhookType : uint8_t { Generic = 0, Ntfy, Pushover, Telegram };
+
 class AlertChannels {
   public:
     bool email        = false;
@@ -62,14 +64,27 @@ class AlertItem {
     stringPSRAM last_value;
 };
 
+// a notification decided under the lock and sent after it is released, as sending may block
+class AlertNotice {
+  public:
+    AlertItem   alert;
+    bool        triggered;
+    std::string value;
+};
+
 class WebAlerts {
   public:
     std::list<AlertItem, AllocatorPSRAM<AlertItem>> alertItems;
     stringPSRAM                                     webhook_url;
     bool                                            webhook_enabled = false;
+    WebhookType                                     webhook_type    = WebhookType::Generic;
+    stringPSRAM                                     webhook_token; // ntfy access token, Pushover application token or Telegram bot token
+    stringPSRAM                                     webhook_user;  // Pushover user key or Telegram chat id
 
     static void              read(WebAlerts & webAlerts, JsonObject root);
     static StateUpdateResult update(JsonObject root, WebAlerts & webAlerts);
+    static void              readForWeb(WebAlerts & webAlerts, JsonObject root);
+    static StateUpdateResult updateFromWeb(JsonObject root, WebAlerts & webAlerts);
 };
 
 class WebAlertService : public StatefulService<WebAlerts> {
@@ -93,28 +108,29 @@ class WebAlertService : public StatefulService<WebAlerts> {
     static const char *  op_to_string(AlertOp op);
     static AlertNotifyOn parse_notify_on(const char * s);
     static const char *  notify_on_to_string(AlertNotifyOn n);
+    static WebhookType   parse_webhook_type(const char * s);
+    static const char *  webhook_type_to_string(WebhookType t);
 
   private:
-    void        evaluate_(AlertItem & alert, bool force_test = false);
+    void        evaluate_(AlertItem & alert, std::vector<AlertNotice> & notices, bool force_test = false);
     bool        condition_met_(AlertOp op, float value, float threshold, float hysteresis, bool triggered) const;
     bool        condition_met_str_(AlertOp op, const std::string & value, const std::string & threshold) const;
     std::string resolve_entity_(const char * entity) const;
     std::string build_message_(const AlertItem & alert, bool triggered, const std::string & value) const;
-    void        notify_(AlertItem & alert, bool triggered, const std::string & value);
+    void        notify_(AlertItem & alert, bool triggered, const std::string & value, std::vector<AlertNotice> & notices);
+    void        send_(const AlertNotice & notice, std::string & mail);
     void        send_email_(const std::string & message);
     void        send_mqtt_message_(const std::string & message);
-    void        send_webhook_(const AlertItem & alert, bool triggered, const std::string & value);
+    void        send_webhook_(const AlertItem & alert, bool triggered, const std::string & value, const std::string & message);
     void        handleTest(AsyncWebServerRequest * request, JsonVariant json);
 
     HttpEndpoint<WebAlerts>  _httpEndpoint;
     FSPersistence<WebAlerts> _fsPersistence;
 
-    bool                                              ha_configdone_   = false;
-    std::list<AlertItem, AllocatorPSRAM<AlertItem>> * alertItems_      = nullptr;
-    stringPSRAM *                                     webhook_url_     = nullptr;
-    bool *                                            webhook_enabled_ = nullptr;
+    bool                                              ha_configdone_ = false;
+    std::list<AlertItem, AllocatorPSRAM<AlertItem>> * alertItems_    = nullptr;
 
-    std::list<AlertItem *, AllocatorPSRAM<AlertItem *>> pending_; // onChange queue
+    std::vector<std::string> pending_; // lower-case entity paths that changed, guarded by the lock
 };
 
 } // namespace emsesp

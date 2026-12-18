@@ -66,6 +66,7 @@ void WebLogService::start() {
     });
     uuid::log::Logger::register_handler(this, level_);
     if (level_ == uuid::log::Level::OFF) {
+        std::lock_guard<std::mutex> lock(mutex_);
         log_messages_.clear();
     }
 }
@@ -80,7 +81,20 @@ void WebLogService::last_to_json(const LastMessage & m, JsonObject root, const c
     out["text"]        = static_cast<const char *>(m.text); // a char array would be stored as a literal: by pointer, full length
 }
 
+// drop the oldest message that is not an error, so errors stay in the buffer longer.
+// Only when the buffer holds nothing but errors is the oldest error dropped. Caller holds mutex_
+void WebLogService::drop_oldest() {
+    for (auto it = log_messages_.begin(); it != log_messages_.end(); ++it) {
+        if (it->level_ > uuid::log::Level::ERR) {
+            log_messages_.erase(it);
+            return;
+        }
+    }
+    log_messages_.pop_front();
+}
+
 size_t WebLogService::num_log_messages() const {
+    std::lock_guard<std::mutex> lock(mutex_);
     return log_messages_.size();
 }
 
@@ -98,14 +112,14 @@ void WebLogService::operator<<(std::shared_ptr<uuid::log::Message> message) {
         LastMessage & last = err ? last_error_ : last_warning_;
         ++(err ? num_errors_ : num_warnings_);
         last.uptime_ms = message->uptime_ms;
-        size_t len = std::min(message->text.size(), LAST_MESSAGE_LEN);
+        size_t len     = std::min(message->text.size(), LAST_MESSAGE_LEN);
         // don't cut a multi-byte UTF-8 character in half
         while (len > 0 && len < message->text.size() && (static_cast<uint8_t>(message->text[len]) & 0xC0) == 0x80) {
             --len;
         }
         memcpy(last.text, message->text.data(), len);
         last.text[len] = '\0';
-        last.set = true;
+        last.set       = true;
     }
 
 #ifndef EMSESP_STANDALONE
@@ -120,26 +134,45 @@ void WebLogService::operator<<(std::shared_ptr<uuid::log::Message> message) {
         }
     }
 #endif
+    std::lock_guard<std::mutex> lock(mutex_);
     // size() is unsigned, so with limit_log_messages_ == 0 this condition is always true
     // and pop_front() would run on an empty deque (undefined behaviour)
     while (!log_messages_.empty() && log_messages_.size() >= limit_log_messages_) {
-        log_messages_.pop_front();
+        drop_oldest();
     }
 
     log_messages_.emplace_back(++log_message_id_, message->uptime_ms, message->level, message->name, message->text.c_str());
 }
 
-// dumps out the contents of log buffer to shell console
+// dumps out the contents of log buffer to shell console. Printing can take a while on the serial console,
+// so the lock is only held to copy the next message: the UART task logs, and mustn't wait for it
 void WebLogService::show(Shell & shell) {
-    if (log_messages_.empty()) {
-        return;
+    size_t        count;
+    unsigned long last_id;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (log_messages_.empty()) {
+            return;
+        }
+        count   = log_messages_.size();
+        last_id = log_messages_.back().id_;
     }
 
     shell.println();
-    shell.printfln("Last %d messages:", log_messages_.size());
+    shell.printfln("Last %d messages:", count);
     shell.println();
 
-    for (const auto & message : log_messages_) {
+    unsigned long shown = 0;
+    while (shown < last_id) {
+        std::unique_lock<std::mutex> lock(mutex_);
+        auto it = std::find_if(log_messages_.begin(), log_messages_.end(), [shown](const QueuedLogMessage & m) { return m.id_ > shown; });
+        if (it == log_messages_.end() || it->id_ > last_id) {
+            break;
+        }
+        const QueuedLogMessage message = *it;
+        lock.unlock();
+        shown = message.id_;
+
         char time_string[26];
         shell.print(messagetime(time_string, message.uptime_, sizeof(time_string)));
         shell.printf(" %c %lu: [%s] ", uuid::log::format_level_char(message.level_), message.id_, message.name_);
@@ -165,27 +198,22 @@ void WebLogService::show(Shell & shell) {
 }
 
 void WebLogService::loop() {
-    if (!events_.count() || log_messages_.empty() || events_.avgPacketsWaiting() >= SSE_MAX_QUEUED_MESSAGES) {
+    if (!events_.count() || events_.avgPacketsWaiting() >= SSE_MAX_QUEUED_MESSAGES) {
         return;
     }
 
+    std::unique_lock<std::mutex> lock(mutex_);
     // see if we've advanced
-    if (log_messages_.back().id_ <= log_message_id_tail_) {
+    if (log_messages_.empty() || log_messages_.back().id_ <= log_message_id_tail_) {
         return;
     }
-
-    /*
-    // put a small delay in - https://github.com/emsesp/EMS-ESP32/issues/1652
-    if (uuid::get_uptime_ms() - last_transmit_ < REFRESH_SYNC) {
-        return;
-    }
-    last_transmit_ = uuid::get_uptime_ms();
-    */
 
     // flush
     for (const auto & message : log_messages_) {
         if (message.id_ > log_message_id_tail_) {
-            transmit(message);
+            const QueuedLogMessage next = message;
+            lock.unlock();
+            transmit(next);
             return;
         }
     }
@@ -200,7 +228,8 @@ char * WebLogService::messagetime(char * out, const uint64_t t, const size_t buf
         int64_t wall_ms = offset_ms + (int64_t)t;
         time_t  t1      = (time_t)(wall_ms / 1000);
         char    timestr[25];
-        strftime(timestr, 25, "%FT%T", localtime(&t1));
+        tm      tm_buf;
+        strftime(timestr, 25, "%FT%T", localtime_r(&t1, &tm_buf));
         snprintf(out, bufsize, "%s.%03d", timestr, (int)(wall_ms % 1000));
     }
 
@@ -266,14 +295,17 @@ void WebLogService::getSetValues(AsyncWebServerRequest * request, JsonVariant js
     compact_ = json["compact"];
 
     uuid::log::Logger::register_handler(this, level_);
-    if (level_ == uuid::log::Level::OFF) {
-        log_messages_.clear();
-    }
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (level_ == uuid::log::Level::OFF) {
+            log_messages_.clear();
+        }
 
-    if (limit_log_messages_ > maximum_log_messages_) {
-        limit_log_messages_ = maximum_log_messages_;
-        while (log_messages_.size() > limit_log_messages_) {
-            log_messages_.pop_front();
+        if (limit_log_messages_ > maximum_log_messages_) {
+            limit_log_messages_ = maximum_log_messages_;
+            while (log_messages_.size() > limit_log_messages_) {
+                drop_oldest();
+            }
         }
     }
 

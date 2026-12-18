@@ -100,8 +100,8 @@ StateUpdateResult WebCustomization::update(JsonObject root, WebCustomization & c
         for (const JsonObject sensorJson : sensorsJsons) {
             // create each of the sensor, overwriting any previous settings
             auto sensor = SensorCustomization();
-            strlcpy(sensor.id, sensorJson["id"].as<const char *>(), sizeof(sensor.id));
-            strlcpy(sensor.name, sensorJson["name"].as<const char *>(), sizeof(sensor.name));
+            strlcpy(sensor.id, sensorJson["id"] | "", sizeof(sensor.id));
+            strlcpy(sensor.name, sensorJson["name"] | "", sizeof(sensor.name));
             sensor.offset    = sensorJson["offset"];
             sensor.is_system = sensorJson["is_system"] | false;
             // change old ids to v3.7 style
@@ -122,14 +122,14 @@ StateUpdateResult WebCustomization::update(JsonObject root, WebCustomization & c
         for (const JsonObject analogJson : analogJsons) {
             // create each of the sensor, overwriting any previous settings
             // if the gpio is invalid skip the sensor
-            auto analog_sensor_name = analogJson["name"].as<const char *>();
+            auto analog_sensor_name = analogJson["name"] | "";
             if (!EMSESP::system_.add_gpio(analogJson["gpio"].as<uint8_t>(), analog_sensor_name)) {
                 EMSESP::logger().warning("Analog sensor: Invalid GPIO %d for %s. Skipping.", analogJson["gpio"].as<uint8_t>(), analog_sensor_name);
                 continue;
             }
 
             auto analog = AnalogCustomization();
-            strlcpy(analog.name, analogJson["name"].as<const char *>(), sizeof(analog.name));
+            strlcpy(analog.name, analog_sensor_name, sizeof(analog.name));
             analog.gpio      = analogJson["gpio"];
             analog.offset    = analogJson["offset"];
             analog.factor    = analogJson["factor"];
@@ -159,7 +159,7 @@ StateUpdateResult WebCustomization::update(JsonObject root, WebCustomization & c
             auto masked_entity_ids = masked_entity["entity_ids"].as<JsonArray>();
             for (const JsonVariant masked_entity_id : masked_entity_ids) {
                 if (masked_entity_id.is<std::string>()) {
-                    emsEntity.entity_ids.push_back(masked_entity_id.as<std::string>().c_str()); // add entity list
+                    emsEntity.entity_ids.push_back(masked_entity_id.as<const char *>()); // add entity list
                 }
             }
 
@@ -190,7 +190,8 @@ void WebCustomizationService::reset_customization(AsyncWebServerRequest * reques
 
 // send back list of device entities
 void WebCustomizationService::device_entities(AsyncWebServerRequest * request) {
-    uint8_t id;
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+    uint8_t                       id;
 
     // for testing we hardcode the id to 1 - the boiler
 #if defined(EMSESP_STANDALONE) && defined(EMSESP_TEST)
@@ -240,6 +241,7 @@ void WebCustomizationService::device_entities(AsyncWebServerRequest * request) {
 // renames a device
 // takes the unique ID and the custom name
 void WebCustomizationService::writeDeviceName(AsyncWebServerRequest * request, JsonVariant json) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     if (json.is<JsonObject>()) {
         // find the device using the unique_id
         for (const auto & emsdevice : EMSESP::emsdevices) {
@@ -295,7 +297,8 @@ void WebCustomizationService::writeDeviceName(AsyncWebServerRequest * request, J
 // saves it in the customization service
 // and updates the entity list real-time
 void WebCustomizationService::customization_entities(AsyncWebServerRequest * request, JsonVariant json) {
-    bool need_reboot = false;
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+    bool                          need_reboot = false;
     if (json.is<JsonObject>()) {
         // find the device using the unique_id
         for (const auto & emsdevice : EMSESP::emsdevices) {
@@ -306,12 +309,12 @@ void WebCustomizationService::customization_entities(AsyncWebServerRequest * req
                     uint8_t device_id  = emsdevice->device_id();
 
                     // and set the mask and custom names immediately for any listed entities
-                    JsonArray                entity_ids_json = json["entity_ids"];
-                    std::vector<std::string> entity_ids;
+                    JsonArray entity_ids_json = json["entity_ids"];
+                    EntityIds entity_ids;
                     for (const JsonVariant id : entity_ids_json) {
                         std::string id_s = id.as<std::string>();
                         if (id_s[0] == '8') {
-                            entity_ids.push_back(id_s);
+                            entity_ids.push_back(id_s.c_str());
                             need_reboot = true;
                         } else {
                             emsdevice->setCustomizationEntity(id_s);

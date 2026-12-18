@@ -300,7 +300,7 @@ MAKE_ENUM_FIXED(counter, "counter")
 MAKE_ENUM_FIXED(digital_out, "digital_out")
 MAKE_ENUM_FIXED(RGB, "RGB")
 MAKE_ENUM_FIXED(pulse, "pulse")
-MAKE_ENUM_FIXED(list_sensortype, "disabled", "digital in", "counter", "adc", "timer", "rate", "digital out", "pwm 0", "pwm 1", "pwm 2", "NTC Temp", "RGB Led", "pulse", "freq 0", "freq 1", "freq 2")
+MAKE_ENUM_FIXED(list_sensortype, "disabled", "digital in", "counter", "adc", "timer", "rate", "digital out", "pwm 0", "pwm 1", "pwm 2", "NTC Temp", "RGB Led", "pulse", "freq 0", "freq 1", "freq 2", "cnt 0", "cnt 1", "cnt 2")
 
 // watch
 MAKE_ENUM_FIXED(list_watch, "off", "on", "raw", "unknown")
@@ -429,6 +429,7 @@ MAKE_ENUM(enum_blockTerm, FL_(n_o), FL_(n_c))
 // Ventilation
 MAKE_ENUM(enum_ventHumidityControl, FL_(ventDrying), FL_(normal), FL_(ventHumid))
 MAKE_ENUM(enum_ventAirQualityControl, FL_(ventAdequate), FL_(normal), FL_(high))
+MAKE_ENUM(enum_ventGroundExchanger, FL_(no), FL_(ventGeothermal), FL_(ventBrine))
 // autoL0..autodemand must stay at the end, see Ventilation::VENTMODE_AUTOL0
 MAKE_ENUM(enum_ventMode, FL_(auto), FL_(off), FL_(L1), FL_(L2), FL_(L3), FL_(L4), FL_(demand), FL_(sleep), FL_(intense), FL_(bypass), FL_(partymode), FL_(fireplace), FL_(autoL0), FL_(autoL1), FL_(autoL2), FL_(autoL3), FL_(autoL4), FL_(autodemand))
 

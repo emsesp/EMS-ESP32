@@ -96,7 +96,7 @@ const en: BaseTranslation = {
   NUM_SECONDS: '{num} second{{s}}',
   NUM_HOURS: '{num} hour{{s}}',
   NUM_MINUTES: '{num} minute{{s}}',
-  APPLICATION: 'Application',
+  APPLICATION: '{{Application|Application}}',
   CUSTOMIZATIONS: 'Customizations',
   APPLICATION_RESTARTING: 'EMS-ESP Is Restarting',
   BOARD_PROFILE: 'Board Profile',
@@ -138,6 +138,8 @@ const en: BaseTranslation = {
   LOG_HEX: 'Log EMS telegrams in hexadecimal',
   ENABLE_SYSLOG: 'Enable Syslog',
   LOG_LEVEL: 'Log Level',
+  LOG_RECORD_LEVEL: 'Record Level',
+  LOG_SHOW_LEVEL: 'Show Level',
   MARK_INTERVAL: 'Mark Interval',
   SECONDS: 'seconds',
   MINUTES: 'minutes',
@@ -254,7 +256,7 @@ const en: BaseTranslation = {
   NETWORK_ALLOWED_HOSTS_HELP:
     'Extra names this device may be opened as in a browser, for example ems-esp.fritz.box or a reverse proxy name. Its IP address, hostname and hostname.local always work',
   NOT_ENABLED: '{{Not Enabled|Not Enabled|Not Enabled}}',
-  MQTT_ERRORS: 'MQTT Errors',
+  MQTT_ERRORS: 'MQTT {{Error|Errors}}',
   DISCONNECT_REASON: 'Disconnect Reason',
   MQTT_BASE_TOPIC: 'Base Topic',
   LAST_DISCONNECT: 'Last Disconnect',
@@ -354,6 +356,7 @@ const en: BaseTranslation = {
   V_FINGERPRINT: 'Must be a SHA-1 fingerprint (40 hex digits)',
   V_EXAMPLE: 'Must Look Like {example}',
   V_NOT_DEFAULT: 'Choose a Different Password',
+  V_NO_JSON: 'Web requests aren\'t allowed here', 
   ZERO_DISABLES: '0 Turns It Off',
   MINUS_ONE_DISABLES: '-1 Turns It Off',
   LED_TYPE: 'LED Type',
@@ -399,10 +402,9 @@ const en: BaseTranslation = {
   STATUS_RUNNING: 'EMS-ESP Is Running',
   NUM_ERRORS: '{num} error{{s}}',
   NUM_WARNINGS: '{num} warning{{s}}',
-  LOG_SINCE_START: 'Since restart:',
-  LOG_LATEST: 'Latest {time}: {text}',
   HEAP: 'Heap',
   METER_USED: '{used} / {total} {unit} used',
+  METER_FREE: '{free} / {total} {unit} free',
   MAX_BLOCK: '{num} KB max block',
   MAX_BLOCK_HELP:
     'Max block is the largest piece of heap that can be allocated at once. Below 40 KB the web interface and MQTT can fail.',
@@ -410,7 +412,7 @@ const en: BaseTranslation = {
   FILE_SYSTEM: 'File System',
   DETAILS: 'Details',
   RECONNECTS: 'Reconnects',
-  CONNECTS: 'Connects',
+  CONNECTS: '{{Connect|Connects}}',
   ACTIVITY_HELP:
     'A few Rx fails are normal. Many Tx fails usually mean the wrong Tx mode for your boiler.',
   PAUSE: 'Pause',
@@ -543,6 +545,8 @@ const en: BaseTranslation = {
   ALERT_EMAIL_DISABLED: 'Enable email in Application Settings first',
   ALERT_MQTT_DISABLED: 'Enable MQTT in MQTT Settings first',
   ALERT_WEBHOOK_DISABLED: 'Enable the webhook above first',
+  ALERT_ENTITY_HELP: 'An entity, or a calculation like boiler/flowtemp - boiler/rettemp',
+  ALERT_THRESHOLD_HELP: 'A number, a text or a calculation like boiler/rettemp + 20',
   CHANNEL_EMAIL: 'Email',
   CHANNEL_MQTT: 'MQTT message',
   CHANNEL_WEBHOOK: 'Webhook',
@@ -552,6 +556,19 @@ const en: BaseTranslation = {
   WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel',
   WEBHOOK_URL: 'Webhook URL',
   ENABLE_WEBHOOK: 'Enable Webhook',
+  WEBHOOK_SERVICE: 'Service',
+  WEBHOOK_GENERIC: 'Generic',
+  WEBHOOK_GENERIC_HELP: 'Sends the alert as JSON to your own URL, e.g. Home Assistant or Node-RED',
+  WEBHOOK_NTFY_HELP: 'Push notifications via ntfy.sh or your own ntfy server. Subscribe to the same topic in the ntfy app',
+  WEBHOOK_PUSHOVER_HELP: 'Create an application at pushover.net and enter its API token and your user key',
+  WEBHOOK_TELEGRAM_HELP:
+    'Create a bot with @BotFather, message it, and enter its token and your chat id',
+  WEBHOOK_TOPIC_URL: 'Topic URL',
+  WEBHOOK_ACCESS_TOKEN: 'Access token (optional)',
+  WEBHOOK_APP_TOKEN: 'API token',
+  WEBHOOK_USER_KEY: 'User key',
+  WEBHOOK_BOT_TOKEN: 'Bot token',
+  WEBHOOK_CHAT_ID: 'Chat ID',
 
   SPOT_PRICE: 'Spot Price',
   SPOT_PRICE_HELP:
@@ -580,6 +597,15 @@ const en: BaseTranslation = {
   PRICE_LAST_FETCH: 'Last Fetch',
   PRICE_UNDER: 'Price Under',
   PRICE_OVER: 'Price Over',
+  PRICE_NEXT_HOUR: 'Next hour',
+  PRICE_NO_SCENARIO: 'No scenario',
+  PRICE_SHADOW_BADGE: 'Shadow',
+  PRICE_STALE: 'Prices out of date',
+  PRICE_FETCH_FAILED: 'Fetch failed',
+  PRICE_FETCHING: 'Fetching…',
+  PRICE_CHEAP: 'Cheap',
+  PRICE_NORMAL: 'Normal',
+  PRICE_EXPENSIVE: 'Expensive',
   PCT_OVER_AVG: '% Over Day Average',
   PCT_UNDER_AVG: '% Under Day Average',
   AMONG_LOWEST_N: 'Among Lowest N Hours',
@@ -757,6 +783,7 @@ const en: BaseTranslation = {
     'Restart into the Recovery App? It connects to your network and also starts its own Access Point, where you can upload firmware.',
   FW_SIZE: 'Size',
   FW_INSTALL_DATE: 'Installed on',
+  UPLOAD_FAILED: 'Upload failed',
   FW_UPLOAD_FAILED: 'Upload failed: wrong file type or a firmware for another board',
   FILE_TYPE_INVALID: 'This file type is not supported, choose a {types} file',
   WHO_CAN_RUN: 'Who Can Run',
@@ -834,6 +861,7 @@ const en: BaseTranslation = {
   HB_NOW: 'Now',
   HB_BACKUP_VALUE: 'Backup',
   HB_NOT_AVAILABLE: 'not available',
+  HB_AMBIGUOUS: 'several devices',
   HB_SENDING: 'sending',
   HB_WRITTEN: 'written',
   HB_RESTORE_NUM: 'Restore {num} value{{s}}',
@@ -864,229 +892,260 @@ const en: BaseTranslation = {
   INSTALL_FIRMWARE: 'Install Firmware ({channel})',
   PARTITION: 'Partition',
   PULSE: 'Pulse',
-  SYS_HOME: 'Home', // draft, please review
+  SYS_HOME: 'Home', 
   SYS_HOME_HELP:
-    'A quick overview - drag card titles to rearrange. Everything else is in the menu.', // draft, please review
-  SYS_DASHBOARD_DRAG: 'Drag to reorder', // draft, please review
-  SYS_TILE_COLLAPSE: 'Collapse', // draft, please review
-  SYS_TILE_EXPAND: 'Expand', // draft, please review
-  SYS_CONFIRM_TITLE: 'Change heating setting?', // draft, please review
-  SYS_CONFIRM_TITLE_RESET: 'Send reset?', // draft, please review
-  SYS_CONFIRM_TEXT: 'This is sent to your heating system straight away.', // draft, please review
-  SYS_CONFIRM_IRREVERSIBLE: "This can't be undone.", // draft, please review
-  SYS_CONFIRM_SETTING: 'Setting', // draft, please review
-  SYS_CONFIRM_CHANGE: 'Change', // draft, please review
-  SYS_CONFIRM_NO_ASK: "Don't ask again in this browser", // draft, please review
-  SYS_CONFIRM_SEND: 'Send', // draft, please review
+    'A quick overview - tap the pencil to rearrange or hide cards, or drag a card title on desktop. Everything else is in the menu.', 
+  SYS_DASHBOARD_DRAG: 'Drag to reorder', 
+  SYS_TILE_COLLAPSE: 'Collapse', 
+  SYS_TILE_EXPAND: 'Expand', 
+  SYS_CONFIRM_TITLE: 'Change heating setting?', 
+  SYS_CONFIRM_TITLE_RESET: 'Send reset?', 
+  SYS_CONFIRM_TEXT: 'This is sent to your heating system straight away.', 
+  SYS_CONFIRM_IRREVERSIBLE: "This can't be undone.", 
+  SYS_CONFIRM_SETTING: 'Setting', 
+  SYS_CONFIRM_CHANGE: 'Change', 
+  SYS_CONFIRM_NO_ASK: "Don't ask again in this browser", 
+  SYS_CONFIRM_SEND: 'Send', 
   SYS_CONFIRM_HELP:
-    'Buttons on Home ask before they change your heating system. If you chose not to be asked, switch it back on here.', // draft, please review
-  SYS_CONFIRM_RESET: 'Ask before changes again', // draft, please review
-  SYS_DASHBOARD_EDIT_LAYOUT: 'Edit layout', // draft, please review
-  SYS_DASHBOARD_DONE_LAYOUT: 'Done', // draft, please review
+    'Buttons on Home ask before they change your heating system. If you chose not to be asked, switch it back on here.', 
+  SYS_CONFIRM_RESET: 'Ask before changes again', 
+  SYS_DASHBOARD_EDIT_LAYOUT: 'Edit layout', 
+  SYS_DASHBOARD_DONE_LAYOUT: 'Done', 
   SYS_DASHBOARD_ORDER_HELP:
-    'On the Dashboard home page, tap Edit layout and use the arrows to reorder cards (or drag a title on desktop). Favourites you star also appear pinned inside their card. Stored in this browser only.', // draft, please review
-  SYS_DASHBOARD_ORDER_RESET: 'Reset card order', // draft, please review
-  SYS_DASHBOARD_HIDE_CARD: 'Hide card', // draft, please review
-  SYS_DASHBOARD_SHOW_CARD: 'Show card', // draft, please review
+    'On the Dashboard home page, tap the pencil (Edit layout) and use the arrows to reorder cards and the eye to hide them (or drag a title on desktop). Favourites you star also appear pinned inside their card. Stored in this browser only.', 
+  SYS_DASHBOARD_ORDER_RESET: 'Reset card order', 
+  SYS_DASHBOARD_HIDE_CARD: 'Hide card', 
+  SYS_DASHBOARD_SHOW_CARD: 'Show card', 
+  SYS_OPEN_PAGE: 'Open {0} page', 
+  SYS_OPEN_PAGE_FROM: 'Open {page} page from {card}', 
+  SYS_STEP_DOWN: 'Lower {0}', 
+  SYS_STEP_UP: 'Raise {0}', 
+  SYS_SCHEDULE_EDIT_DAY: 'Edit {day}, {circuit}', 
   SYS_SENSORS_HELP:
-    'The sensors connected to the gateway. To change them, open Sensors in the main menu.', // draft, please review
-  SYS_MENU: 'System Menu', // draft, please review
-  SYS_MENU_HELP: 'All values of {name} in your system.', // draft, please review
-  SYS_SEARCH_HELP: 'Matching values of all devices.', // draft, please review
+    'The sensors connected to the gateway. To change them, open Sensors in the main menu.', 
+  SYS_MENU: 'System Menu', 
+  SYS_MENU_HELP: 'All values of {name} in your system.', 
+  SYS_SEARCH_HELP: 'Matching values of all devices.', 
   SYS_FAV_HELP:
-    'Your most important device entities. Use the star next to a value to change this list.', // draft, please review
-  SYS_FAV_NONE: 'No favorites yet. Mark values with the star.', // draft, please review
-  SYS_FAV_REMOVED: 'Removed from Favorites', // draft, please review
-  SYS_GROUP_HEATING: 'Heating', // draft, please review
-  SYS_GROUP_PLANT: 'Equipment', // draft, please review
-  SYS_GROUP_OVERVIEW: 'Overview', // draft, please review
-  SYS_LEVEL_MOVE_ALL: 'Show in All Values only', // draft, please review
+    'Your most important device entities. Use the star next to a value to change this list.', 
+  SYS_FAV_NONE: 'No favorites yet. Mark values with the star.', 
+  SYS_FAV_REMOVED: 'Removed from Favorites', 
+  SYS_GROUP_HEATING: 'Heating', 
+  SYS_GROUP_PLANT: 'Equipment', 
+  SYS_GROUP_OVERVIEW: 'Overview', 
+  SYS_LEVEL_MOVE_ALL: 'Show in All Values only', 
   SYS_LEVEL_MOVE_NORMAL: 'Show in Essential View',
   SYS_LEVEL_NOW_ALL: 'Now shown in All Values only',
   SYS_LEVEL_NOW_NORMAL: 'Now shown in Essential too',
-  SYS_HC: 'Heating Circuit {0}', // draft, please review
-  SYS_DHW: 'Hot Water', // draft, please review
-  SYS_AHS: 'Auxiliary Heater', // draft, please review
-  SYS_HS: 'Heat Source', // draft, please review
-  SYS_SRC: 'Source', // draft, please review
-  SYS_OTHER_DEVICES: 'Other Devices', // draft, please review
-  SYS_SERVICE: 'Maintenance & Faults', // draft, please review
-  SYS_ENERGY: 'Energy & Running Times', // draft, please review
-  SYS_ENERGY_USE: 'Energy Use', // draft, please review
-  SYS_ENERGY_TAB_TOTAL: 'Total', // draft, please review
-  SYS_ENERGY_TAB_HEATING: 'Heating', // draft, please review
-  SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
-  SYS_ENERGY_TAB_COOLING: 'Cooling', // draft, please review
-  SYS_ENERGY_DOWNLOAD: 'Download history (CSV)', // draft, please review
-  SYS_ENERGY_DOWNLOAD_EMPTY: 'Nothing to download yet. The first day is stored at midnight.', // draft, please review
-  SYS_ENERGY_HIDE_DAY: 'Hide day', // draft, please review
+  SYS_HC: 'Heating Circuit {0}', 
+  SYS_DHW: 'Hot Water', 
+  SYS_AHS: 'Auxiliary Heater', 
+  SYS_HS: 'Heat Source', 
+  SYS_SRC: 'Source', 
+  SYS_OTHER_DEVICES: 'Other Devices', 
+  SYS_SERVICE: 'Maintenance & Faults', 
+  SYS_ENERGY: 'Energy & Running Times', 
+  SYS_ENERGY_USE: 'Energy Use', 
+  SYS_ENERGY_TAB_TOTAL: 'Total', 
+  SYS_ENERGY_TAB_HEATING: 'Heating', 
+  SYS_ENERGY_TAB_GAS: 'Gas', 
+  SYS_ENERGY_TAB_COOLING: 'Cooling', 
+  SYS_ENERGY_DOWNLOAD: 'Download history (CSV)', 
+  SYS_ENERGY_DOWNLOAD_EMPTY: 'Nothing to download yet. The first day is stored at midnight.', 
+  SYS_ENERGY_HIDE_DAY: 'Hide day', 
   SYS_ENERGY_HIDE_DAY_TEXT:
-    'Hide {0} from the history? Use this for a spike from a reset or changed counter. Tap the day again to show it.', // draft, please review
-  SYS_ENERGY_SHOW_DAY: 'Show day', // draft, please review
-  SYS_ENERGY_SHOW_DAY_TEXT: 'Show {0} in the history again?', // draft, please review
-  SYS_ENERGY_DAY_HIDDEN: 'Hidden', // draft, please review
-  SYS_ENERGY_DELETE: 'Delete energy history', // draft, please review
+    'Hide {0} from the history? Use this for a spike from a reset or changed counter. Tap the day again to show it.', 
+  SYS_ENERGY_SHOW_DAY: 'Show day', 
+  SYS_ENERGY_SHOW_DAY_TEXT: 'Show {0} in the history again?', 
+  SYS_ENERGY_DAY_HIDDEN: 'Hidden', 
+  SYS_ENERGY_DELETE: 'Delete energy history', 
   SYS_ENERGY_DELETE_TEXT:
-    "This deletes {0} days and {1} months of energy history from the gateway and can't be undone. To keep the values for your records, download them first as a CSV file. It can't be uploaded back.", // draft, please review
-  SYS_ENERGY_DELETED: 'Energy history deleted', // draft, please review
-  SYS_ENERGY_COMPRESSOR: 'Compressor', // draft, please review
-  SYS_ENERGY_BOOSTER: 'Booster', // draft, please review
-  SYS_ENERGY_ENV: 'Environment', // draft, please review
-  SYS_ENERGY_SOLAR: 'Solar', // draft, please review
-  SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_EER: 'EER', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Energy supplied', // draft, please review
-  SYS_ENERGY_SUPPLIED_HEAT: 'Heat supplied', // draft, please review
-  SYS_ENERGY_SUPPLIED_COOL: 'Cooling supplied', // draft, please review
-  SYS_ENERGY_DEFROST: 'Defrost energy', // draft, please review
-  SYS_ENERGY_DEFROST_NOTE: 'Heat supplied is net: the heat taken from the heating circuit for defrosting is already deducted.', // draft, please review
+    "This deletes {0} days and {1} months of energy history from the gateway and can't be undone. To keep the values for your records, download them first as a CSV file. It can't be uploaded back.", 
+  SYS_ENERGY_DELETED: 'Energy history deleted', 
+  SYS_ENERGY_COMPRESSOR: 'Compressor', 
+  SYS_ENERGY_BOOSTER: 'Booster', 
+  SYS_ENERGY_ENV: 'Environment', 
+  SYS_ENERGY_SOLAR: 'Solar', 
+  SYS_ENERGY_COP: 'COP', 
+  SYS_ENERGY_EER: 'EER', 
+  SYS_ENERGY_SUPPLIED: 'Energy supplied', 
+  SYS_ENERGY_SUPPLIED_HEAT: 'Heat supplied', 
+  SYS_ENERGY_SUPPLIED_COOL: 'Cooling supplied', 
+  SYS_ENERGY_DEFROST: 'Defrost energy', 
+  SYS_ENERGY_DEFROST_NOTE: 'Heat supplied is net: the heat taken from the heating circuit for defrosting is already deducted.', 
   SYS_ENERGY_CUMULATIVE:
-    'Values are cumulative since commissioning or a controller reset.', // draft, please review
-  SYS_ENERGY_HISTORY: 'History', // draft, please review
-  SYS_ENERGY_HISTORY_DAY: 'Day', // draft, please review
-  SYS_ENERGY_HISTORY_MONTH: 'Month', // draft, please review
-  SYS_ENERGY_HISTORY_YEAR: 'Year', // draft, please review
-  SYS_ENERGY_HISTORY_TODAY: 'Today', // draft, please review
+    'Values are cumulative since commissioning or a controller reset.', 
+  SYS_ENERGY_HISTORY: 'History', 
+  SYS_ENERGY_HISTORY_DAY: 'Day', 
+  SYS_ENERGY_HISTORY_MONTH: 'Month', 
+  SYS_ENERGY_HISTORY_YEAR: 'Year', 
+  SYS_ENERGY_HISTORY_TODAY: 'Today', 
   SYS_ENERGY_HISTORY_EMPTY:
-    'History starts once the clock is set and the first energy counters are reported.', // draft, please review
-  SYS_ENERGY_COP_WEEK: '7-day COP {0}', // draft, please review
-  SYS_ENERGY_COP_RANGE: 'Period COP {0}', // draft, please review
-  SYS_ENERGY_EER_WEEK: '7-day EER {0}', // draft, please review
-  SYS_ENERGY_EER_RANGE: 'Period EER {0}', // draft, please review
-  SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review
-  SYS_HP_MODE_HEAT: 'Heating on demand', // draft, please review
-  SYS_HP_MODE_IDLE: 'Standby', // draft, please review
-  SYS_HP_ACTIVE: 'Active', // draft, please review
-  SYS_HP_OFF: 'Off', // draft, please review
-  SYS_HP_DEFROST: 'Defrost', // draft, please review
-  SYS_HP_UTILITY_BLOCK: 'Utility block', // draft, please review
-  SYS_HP_BLOCKED: 'Blocked', // draft, please review
-  SYS_SCHED_MODE_ECO: 'Eco', // draft, please review
-  SYS_SCHED_MODE_ECOPLUS: 'Eco+', // draft, please review
-  SYS_SCHED_MODE_COMFORT: 'Comfort', // draft, please review
-  SYS_SCHEDULE: 'Time Program', // draft, please review
-  SYS_SCHEDULE_UNUSED: 'not used in manual mode', // draft, please review
-  SYS_SCHEDULE_LOAD: 'Tap to load', // draft, please review
-  SYS_SCHEDULE_HINT: 'Tap a day to view or edit its switch times.', // draft, please review
-  SYS_SCHEDULE_INVALID: 'Check times: use unique 15-minute steps.', // draft, please review
-  SYS_DAY_MO: 'Mon', // draft, please review
-  SYS_DAY_TU: 'Tue', // draft, please review
-  SYS_DAY_WE: 'Wed', // draft, please review
-  SYS_DAY_TH: 'Thu', // draft, please review
-  SYS_DAY_FR: 'Fri', // draft, please review
-  SYS_DAY_SA: 'Sat', // draft, please review
-  SYS_DAY_SU: 'Sun', // draft, please review
-  SYS_OVERRIDE_UNTIL: 'Set to {temp}° until {time}', // draft, please review
-  SYS_OVERRIDE_NEXT: 'Set to {temp}° until the next switch point', // draft, please review
-  SYS_OVERRIDE_STOP: 'Stop', // draft, please review
-  SYS_SEC_MODE: 'Operation', // draft, please review
-  SYS_SEC_TEMPS: 'Temperatures', // draft, please review
-  SYS_SEC_STATUS: 'Status', // draft, please review
-  SYS_SEC_ADVANCED: 'Heating Curve & Installation', // draft, please review
-  SYS_SEC_MEASURE: 'Measured Values', // draft, please review
-  SYS_SEC_OTHER: 'Other Values', // draft, please review
+    'History starts once the clock is set and the first energy counters are reported.', 
+  SYS_ENERGY_COP_WEEK: '7-day COP {0}', 
+  SYS_ENERGY_COP_RANGE: 'Period COP {0}', 
+  SYS_ENERGY_PER_HDD: '{0} kWh per degree day', 
+  SYS_ENERGY_HDD_HINT: 'Heating energy divided by heating degree days (15.5 °C minus the daily outdoor mean). Lower is better; compare it between weeks or winters.', 
+  SYS_STARTS: 'Starts & Run Time', 
+  SYS_STARTS_BURNER: 'Burner', 
+  SYS_STARTS_TODAY: '{0} starts today', 
+  SYS_STARTS_RUN_DAYS: '{0} day{{s}}: {1} h run time, {2} starts',
+  SYS_STARTS_RUN_DAYS_AVG: '{0} day{{s}}: {1} h run time, {2} starts, average run {3} min',
+  SYS_STARTS_RUN: '{0} h run time, {1} starts',
+  SYS_STARTS_RUN_AVG: '{0} h run time, {1} starts, average run {2} min',
+  SYS_STARTS_WEEK_COUNT: '7 days: {0} starts', 
+  SYS_STARTS_RANGE_COUNT: '{0} starts', 
+  SYS_STARTS_EMPTY: 'History starts once the clock is set and the first start counters are reported.', 
+  SYS_STARTS_BAR: '{0}: {1} h run time, {2} starts',
+  SYS_STARTS_NO_DATA: '{0}: no data',
+  SYS_STARTS_AVG: 'Average run {0} min', 
+  SYS_STARTS_SHORT: 'Bars: run time (full = ran all the time). Row below: starts. Amber means an average run under {0} min (short cycling).',
+  SYS_STARTS_LIMIT_HELP: 'Starts & Run Time card: a bar turns amber when the average run is shorter than this (short cycling)', 
+  SYS_CURVE: 'Heat Curve', 
+  SYS_CURVE_NOW: '{flow} flow at {outdoor} outdoor', 
+  SYS_CURVE_ESTIMATE: "Estimated from the circuit settings, so the thermostat's own curve can differ a little. The dot is the flow temperature it asks for now.", 
+  SYS_CURVE_LINE: 'From the circuit settings: a straight line from the base point to the design point. The dot is the flow temperature the thermostat asks for now.', 
+  SYS_CURVE_DIFF: 'The thermostat asks for {0} compared to this curve, e.g. because of room influence or a temporary change.', 
+  SYS_ENERGY_EER_WEEK: '7-day EER {0}', 
+  SYS_ENERGY_EER_RANGE: 'Period EER {0}', 
+  SYS_HP_OVERVIEW: 'Heat Pump', 
+  SYS_HP_MODE_HEAT: 'Heating on demand', 
+  SYS_HP_MODE_IDLE: 'Standby', 
+  SYS_HP_ACTIVE: 'Active', 
+  SYS_HP_OFF: 'Off', 
+  SYS_VENT_EFFICIENCY: 'Heat recovery efficiency',
+  SYS_VENT_SUPPLY_FAN: 'Supply fan',
+  SYS_VENT_EXTRACT_FAN: 'Extract fan',
+  SYS_VENT_PREHEATER: 'Preheater',
+  SYS_HP_DEFROST: 'Defrost', 
+  SYS_HP_UTILITY_BLOCK: 'Utility block', 
+  SYS_HP_BLOCKED: 'Blocked', 
+  SYS_SCHED_MODE_ECO: 'Eco', 
+  SYS_SCHED_MODE_ECOPLUS: 'Eco+', 
+  SYS_SCHED_MODE_COMFORT: 'Comfort', 
+  SYS_SCHEDULE: 'Time Program', 
+  SYS_SCHEDULE_UNUSED: 'not used in manual mode', 
+  SYS_SCHEDULE_LOAD: 'Tap to load', 
+  SYS_SCHEDULE_HINT: 'Tap a day to view or edit its switch times.', 
+  SYS_SCHEDULE_INVALID: 'Check times: use unique 15-minute steps.', 
+  SYS_DAY_MO: 'Mon', 
+  SYS_DAY_TU: 'Tue', 
+  SYS_DAY_WE: 'Wed', 
+  SYS_DAY_TH: 'Thu', 
+  SYS_DAY_FR: 'Fri', 
+  SYS_DAY_SA: 'Sat', 
+  SYS_DAY_SU: 'Sun', 
+  SYS_OVERRIDE_UNTIL: 'Set to {temp}° until {time}', 
+  SYS_OVERRIDE_NEXT: 'Set to {temp}° until the next switch point', 
+  SYS_OVERRIDE_STOP: 'Stop', 
+  SYS_SEC_MODE: 'Operation', 
+  SYS_SEC_TEMPS: 'Temperatures', 
+  SYS_SEC_STATUS: 'Status', 
+  SYS_SEC_ADVANCED: 'Heating Curve & Installation', 
+  SYS_SEC_MEASURE: 'Measured Values', 
+  SYS_SEC_OTHER: 'Other Values', 
   SYS_LEVEL_NORMAL: 'Essential',
-  SYS_NO_RESULTS: 'Nothing found. Try all values or another term.', // draft, please review
-  SYS_SEARCH_PLACES: 'Pages and Modules', // draft, please review
+  SYS_NO_RESULTS: 'Nothing found. Try all values or another term.', 
+  SYS_SEARCH_PLACES: 'Pages and Modules', 
   SYS_NOTHING_HERE: 'There is nothing to show here at the Essential level.',
   SYS_HIDDEN: '{num} hidden',
-  SYS_SEARCH_RESULTS: 'Search Results', // draft, please review
-  SYS_CHANGED_WAS: 'changed (was: {0})', // draft, please review
-  SYS_NO_DEVICES: 'No devices found yet.', // draft, please review
-  SYS_ROOM_TEMP: 'Room Temperature', // draft, please review
-  SYS_WISH: 'Target', // draft, please review
-  SYS_CURRENT: 'Current Temperature', // draft, please review
-  SYS_OUTDOOR: 'Outdoor Temperature', // draft, please review
-  SYS_OUTDOOR_TODAY: 'Today {min}° – {max}°', // draft, please review
-  SYS_HUMIDITY: 'Humidity', // draft, please review
-  SYS_NO_ACTIVE_FAULTS: 'No active faults', // draft, please review
+  SYS_SEARCH_RESULTS: 'Search Results', 
+  SYS_CHANGED_WAS: 'changed (was: {0})', 
+  SYS_NO_DEVICES: 'No devices found yet.', 
+  SYS_ROOM_TEMP: 'Room Temperature', 
+  SYS_WISH: 'Target', 
+  SYS_CURRENT: 'Current Temperature', 
+  SYS_OUTDOOR: 'Outdoor Temperature', 
+  SYS_OUTDOOR_TODAY: 'Today {min}° – {max}°', 
+  SYS_HUMIDITY: 'Humidity', 
+  SYS_NO_ACTIVE_FAULTS: 'No active faults', 
   SYS_FAULT_RESET: 'Reset fault',
   SYS_FAULT_RESET_SENT:
     'Reset sent. If the cause is still there, the fault comes back.',
-  SYS_ACTIVE_FAULT: 'Active fault: {code}', // draft, please review
-  SYS_AWAY: 'Away & Holidays', // draft, please review
-  SYS_AWAY_SET: 'I am away', // draft, please review
-  SYS_AWAY_BACK: 'I am back', // draft, please review
-  SYS_AWAY_ACTIVE: 'Away mode is on', // draft, please review
-  SYS_AWAY_PLANNED: 'Holiday dates are set', // draft, please review
-  SYS_AWAY_NONE: 'No away or holiday dates', // draft, please review
-  SYS_AWAY_EMPTY: 'Not set', // draft, please review
-  SYS_AWAY_FROM: 'From', // draft, please review
-  SYS_AWAY_TO: 'To', // draft, please review
-  SYS_AWAY_CLEAR: 'Clear', // draft, please review
+  SYS_ACTIVE_FAULT: 'Active fault: {code}', 
+  SYS_AWAY: 'Away & Holidays', 
+  SYS_AWAY_SET: 'I am away', 
+  SYS_AWAY_BACK: 'I am back', 
+  SYS_AWAY_ACTIVE: 'Away mode is on', 
+  SYS_AWAY_PLANNED: 'Holiday dates are set', 
+  SYS_AWAY_NONE: 'No away or holiday dates', 
+  SYS_AWAY_EMPTY: 'Not set', 
+  SYS_AWAY_FROM: 'From', 
+  SYS_AWAY_TO: 'To', 
+  SYS_AWAY_CLEAR: 'Clear', 
   SYS_AWAY_HINT:
-    'Pick a start and end date. The thermostat stores them as a holiday period.', // draft, please review
-  SYS_AWAY_DATE_ORDER: 'The end date must be on or after the start date.', // draft, please review
-  SYS_VACATION: 'Vacation', // draft, please review
-  SYS_VACATION_N: 'Vacation {0}', // draft, please review
-  SYS_HOLIDAY: 'Holiday', // draft, please review
-  SYS_FLOW: 'Flow', // draft, please review
-  SYS_RETURN: 'Return', // draft, please review
-  SYS_PRESSURE: 'System Pressure', // draft, please review
-  SYS_POWER: 'Power', // draft, please review
-  SYS_BURNER_ON: 'Burner Running', // draft, please review
-  SYS_BURNER_OFF: 'Burner Off', // draft, please review
-  SYS_DHW_HEATING: 'Being Heated', // draft, please review
-  SYS_READY: 'Ready', // draft, please review
-  SYS_ONE_TIME: 'One-time Charge', // draft, please review
-  SYS_DHW_CHARGING: 'Charging…', // draft, please review
-  SYS_NOTES: 'Notes', // draft, please review
-  SYS_NOTES_SUB: 'Faults and Maintenance', // draft, please review
-  SYS_LAST_FAULT: 'Last Fault', // draft, please review
-  SYS_MAINT_MSG: 'Maintenance Message', // draft, please review
-  SYS_NEXT_MAINT: 'Next Maintenance', // draft, please review
-  SYS_FAULT_LAST: 'Last Fault / Message', // draft, please review
-  SYS_FAULT_CTRL: 'Last Controller Fault', // draft, please review
-  SYS_FAULT_SERVICE: 'Service Code', // draft, please review
-  SYS_FAULT_ADD: 'Additional Code {0}', // draft, please review
-  SYS_FAULT_CAUSE: 'Possible Cause', // draft, please review
-  SYS_FAULT_FIX: 'Remedy', // draft, please review
-  SYS_FAULT_CLASS: 'Fault Class', // draft, please review
-  SYS_FAULT_UNKNOWN: 'Not in the Database', // draft, please review
-  SYS_FAULT_SCOPE: 'Only for: {0}', // draft, please review
-  SYS_FAULT_MACHINE: 'Machine translated, not reviewed.', // draft, please review
+    'Pick a start and end date. The thermostat stores them as a holiday period.', 
+  SYS_AWAY_DATE_ORDER: 'The end date must be on or after the start date.', 
+  SYS_VACATION: 'Vacation', 
+  SYS_VACATION_N: 'Vacation {0}', 
+  SYS_HOLIDAY: 'Holiday', 
+  SYS_FLOW: 'Flow', 
+  SYS_RETURN: 'Return', 
+  SYS_PRESSURE: 'System Pressure', 
+  SYS_POWER: 'Power', 
+  SYS_BURNER_ON: 'Burner Running', 
+  SYS_BURNER_OFF: 'Burner Off', 
+  SYS_DHW_HEATING: 'Being Heated', 
+  SYS_READY: 'Ready', 
+  SYS_ONE_TIME: 'One-time Charge', 
+  SYS_DHW_CHARGING: 'Charging…', 
+  SYS_NOTES: 'Notes', 
+  SYS_NOTES_SUB: 'Faults and Maintenance', 
+  SYS_LAST_FAULT: 'Last Fault', 
+  SYS_MAINT_MSG: 'Maintenance Message', 
+  SYS_NEXT_MAINT: 'Next Maintenance', 
+  SYS_FAULT_LAST: 'Last Fault / Message', 
+  SYS_FAULT_CTRL: 'Last Controller Fault', 
+  SYS_FAULT_SERVICE: 'Service Code', 
+  SYS_FAULT_ADD: 'Additional Code {0}', 
+  SYS_FAULT_CAUSE: 'Possible Cause', 
+  SYS_FAULT_FIX: 'Remedy', 
+  SYS_FAULT_CLASS: 'Fault Class', 
+  SYS_FAULT_UNKNOWN: 'Not in the Database', 
+  SYS_FAULT_SCOPE: 'Only for: {0}', 
+  SYS_FAULT_MACHINE: 'Machine translated, not reviewed.', 
   SYS_FAULT_FALLBACK:
-    'Not translated yet: this is the text of the original language.', // draft, please review
-  SYS_FAULT_RAW_ONLY: 'No explanation available for this device.', // draft, please review
-  SYS_FAULT_SEARCH: 'Look up a fault code', // draft, please review
+    'Not translated yet: this is the text of the original language.', 
+  SYS_FAULT_RAW_ONLY: 'No explanation available for this device.', 
+  SYS_FAULT_SEARCH: 'Look up a fault code', 
   SYS_FAULT_SEARCH_HINT:
-    'Enter the code and additional code from the display, e.g. H08, 6A 227 or 1018.', // draft, please review
-  SYS_FAULT_SOURCE: '{0} · {1} · version {2} · {3} entries', // draft, please review
+    'Enter the code and additional code from the display, e.g. H08, 6A 227 or 1018.', 
+  SYS_FAULT_SOURCE: '{0} · {1} · version {2} · {3} entries', 
   SYS_FAULT_PACK_MISSING:
-    'No explanations installed for {0} fault codes. Install the pack on the Download/Upload page; it is stored on the gateway and available in every browser.', // draft, please review
-  SYS_FAULT_PACK_SHORT: 'Explanation Not Installed', // draft, please review
-  SYS_FAULT_PACK_REMOVE: 'Remove', // draft, please review
-  SYS_FAULT_PACK_ERROR: 'Download Failed: {0}', // draft, please review
+    'No explanations installed for {0} fault codes. Install the pack on the Download/Upload page; it is stored on the gateway and available in every browser.', 
+  SYS_FAULT_PACK_SHORT: 'Explanation Not Installed', 
+  SYS_FAULT_PACK_REMOVE: 'Remove', 
+  SYS_FAULT_PACK_ERROR: 'Download Failed: {0}', 
   SYS_FAULT_PACK_DISCLAIMER:
-    'The explanations come from the pack and are provided without any guarantee that they are correct or complete. Use them at your own risk and follow the documentation of your product.', // draft, please review
+    'The explanations come from the pack and are provided without any guarantee that they are correct or complete. Use them at your own risk and follow the documentation of your product.', 
   SYS_FAULT_PACK_HELP:
-    'Download the pack for your manufacturer and language, then install it on the Download/Upload page.', // draft, please review
-  SYS_FAULT_PACK_DOWNLOAD: 'List of Packs', // draft, please review
-  SYS_FAULT_PACK_FILE: 'Go to Download/Upload', // draft, please review
-  SYS_FAULT_PACK_INSTALLED: 'Fault code pack installed.', // draft, please review
+    'Download the pack for your manufacturer and language, then install it on the Download/Upload page.', 
+  SYS_FAULT_PACK_DOWNLOAD: 'List of Packs', 
+  SYS_FAULT_PACK_FILE: 'Go to Download/Upload', 
+  SYS_FAULT_PACK_INSTALLED: 'Fault code pack installed.', 
   SYS_FAULT_PACK_UPLOAD_HINT:
-    'Explanations for the fault codes of a manufacturer: what a code means, the possible cause and what to do. A pack (.json) is stored on the gateway without a restart.', // draft, please review
+    'Explanations for the fault codes of a manufacturer: what a code means, the possible cause and what to do. A pack (.json) is stored on the gateway without a restart.', 
   SYS_FAULT_PACK_UPLOAD_TEXT:
-    'Click to select, or drop a fault code pack (.json) here', // draft, please review
+    'Click to select, or drop a fault code pack (.json) here', 
   SYS_FAULT_PACK_NO_DEVICE:
-    'This system has no {0} device, so the pack was not installed. A pack is only used for devices of its brand.', // draft, please review
+    'This system has no {0} device, so the pack was not installed. A pack is only used for devices of its brand.', 
   SYS_FAULT_PACK_NO_BRAND:
-    'The pack was not installed: devices without a brand (for example {0}) cannot use it. Set the brand in Customizations (pick the device, then Rename) and install the pack again.', // draft, please review
+    'The pack was not installed: devices without a brand (for example {0}) cannot use it. Set the brand in Customizations (pick the device, then Rename) and install the pack again.', 
   SYS_FAULT_NO_BRAND:
-    'This device reports no brand, so its fault codes cannot be explained. Set the brand in Customizations: pick the device, then Rename.', // draft, please review
-  SYS_FAULT_SET_BRAND: 'Open Customizations', // draft, please review
-  CZ_NO_BRAND: 'no brand', // draft, please review
-  SYS_FAULT_PACK_TITLE: 'Fault Code Packs', // draft, please review
+    'This device reports no brand, so its fault codes cannot be explained. Set the brand in Customizations: pick the device, then Rename.', 
+  SYS_FAULT_SET_BRAND: 'Open Customizations', 
+  CZ_NO_BRAND: 'no brand', 
+  SYS_FAULT_PACK_TITLE: 'Fault Code Packs', 
   SYS_FAULT_PACK_UNSUPPORTED:
-    "This gateway can't store fault code packs. It needs a newer firmware and a flash of at least 16 MB.", // draft, please review
-  SYS_FAULT_NONE: 'No stored fault.', // draft, please review
-  SYS_FAULT_UNTIL_NOW: 'until now', // draft, please review
-  SYS_SEV_INFO: 'Operating Message', // draft, please review
-  SYS_SEV_SERVICE: 'Service / Maintenance', // draft, please review
-  SYS_SEV_WARN: 'Fault (Limited Operation)', // draft, please review
-  SYS_SEV_ERROR: 'Serious Fault', // draft, please review
-  SYS_SEV_UNKNOWN: 'Unknown', // draft, please review
-  SYS_MAINTENANCE: 'Maintenance', // draft, please review
+    "This gateway can't store fault code packs. It needs a newer firmware and a flash of at least 16 MB.", 
+  SYS_FAULT_NONE: 'No stored fault.', 
+  SYS_FAULT_UNTIL_NOW: 'until now', 
+  SYS_SEV_INFO: 'Operating Message', 
+  SYS_SEV_SERVICE: 'Service / Maintenance', 
+  SYS_SEV_WARN: 'Fault (Limited Operation)', 
+  SYS_SEV_ERROR: 'Serious Fault', 
+  SYS_SEV_UNKNOWN: 'Unknown', 
+  SYS_MAINTENANCE: 'Maintenance', 
   REQUIRES_HARDWARE: '{0} Is Required',
   UPLOAD_FIRMWARE: 'Upload',
   GPIO_RX: 'Rx',
@@ -1097,8 +1156,6 @@ const en: BaseTranslation = {
   NUM_DEVICES: '{num} {{Device|Devices}}',
   MAC_ADDRESS: 'MAC Address',
   MQTT_STATUS: 'MQTT {0}',
-  ACTIVE_STATUS: '{{Active|Active|Active}}',
-  INACTIVE_STATUS: '{{Inactive|Inactive|Inactive}}',
   CONNECTED_STATUS: 'Connected',
   DISCONNECTED_STATUS: 'Disconnected',
   MQTT_HEARTBEAT: 'Heartbeat'

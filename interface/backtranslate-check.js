@@ -1,49 +1,31 @@
 // Back-translates firmware + web UI strings to English via DeepL so you can
 // scan for bad / unintended wording.
-// usage: DEEPL_API_KEY=... node backtranslate-check.js --lang de
+// Needs DEEPL_API_KEY in the environment, except with --list.
+// usage: node backtranslate-check.js --lang de
 //        [--source core|webui|all]  (default all)
 //        [--list]                  collect only, no DeepL calls
 //        [--skip-same]             skip entries identical to the English source
 //        [--limit N]               only the first N strings (for a quick test)
 //        [--out file.tsv]          also write a TSV report
+//        [--help]                  show this text
 import { existsSync, readFileSync, writeFileSync } from 'fs';
-import { dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
-import { parseArgs } from 'util';
+import { resolve } from 'path';
 import { transformWithOxc } from 'vite';
 
-const { values: args } = parseArgs({
-  options: {
-    lang: { type: 'string' },
-    source: { type: 'string', default: 'all' },
-    list: { type: 'boolean', default: false },
-    'skip-same': { type: 'boolean', default: false },
-    limit: { type: 'string' },
-    out: { type: 'string' }
-  }
+import { CORE_FILE, CORE_LANGS, ROOT, parseCoreEntry } from './core-locale.js';
+import { scriptArgs } from './script-args.js';
+
+const { values: args } = scriptArgs(import.meta.url, {
+  lang: { type: 'string' },
+  source: { type: 'string', default: 'all' },
+  list: { type: 'boolean', default: false },
+  'skip-same': { type: 'boolean', default: false },
+  limit: { type: 'string' },
+  out: { type: 'string' }
 });
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CORE_FILE = resolve(ROOT, 'src/core/locale_translations.h');
 const i18nFile = (lang) => resolve(ROOT, `interface/src/i18n/${lang}/index.ts`);
 
-// order in MAKE_*_TRANSLATION after the English slot
-const CORE_LANGS = [
-  'en',
-  'de',
-  'nl',
-  'sv',
-  'pl',
-  'no',
-  'fr',
-  'tr',
-  'it',
-  'sk',
-  'cs',
-  'hu',
-  'zh',
-  'bg'
-];
 const WEBUI_LANGS = [
   'bg',
   'cs',
@@ -65,9 +47,7 @@ const BATCH = 50;
 
 const lang = (args.lang ?? '').toLowerCase();
 if (!lang) {
-  console.error(
-    'Usage: DEEPL_API_KEY=... node backtranslate-check.js --lang <code>'
-  );
+  console.error('Usage: node backtranslate-check.js --lang <code> (see --help)');
   process.exit(2);
 }
 if (args.source !== 'all' && args.source !== 'core' && args.source !== 'webui') {
@@ -97,67 +77,7 @@ if (args.limit !== undefined && (!Number.isFinite(limit) || limit < 1)) {
   process.exit(2);
 }
 
-// --- parse locale_translations.h ------------------------------------------------
-const UNESCAPE = { n: '\n', t: '\t', '"': '"', '\\': '\\' };
-const ENTRY_START = /^(\s*)(\/\/\s*)?(MAKE_WORD_TRANSLATION|MAKE_TRANSLATION)\(/;
-
-const readString = (line, i) => {
-  let out = '';
-  let j = i + 1;
-  while (j < line.length) {
-    const c = line[j];
-    if (c === '\\') {
-      const mapped = UNESCAPE[line[j + 1]];
-      if (mapped === undefined) return null;
-      out += mapped;
-      j += 2;
-    } else if (c === '"') {
-      return { value: out, end: j + 1 };
-    } else {
-      out += c;
-      j++;
-    }
-  }
-  return null;
-};
-
-const parseCoreEntry = (line) => {
-  const m = ENTRY_START.exec(line);
-  if (!m || m[2]) return null;
-  let i = m[0].length;
-  const skipWs = () => {
-    while (i < line.length && /\s/.test(line[i])) i++;
-  };
-  skipWs();
-  const km = /^\w+/.exec(line.slice(i));
-  if (!km) return null;
-  const key = km[0];
-  i += key.length;
-  skipWs();
-  if (line[i] !== ',') return null;
-  i++;
-  const strings = [];
-  for (;;) {
-    skipWs();
-    if (line[i] !== '"') return null;
-    const s = readString(line, i);
-    if (!s) return null;
-    strings.push(s.value);
-    i = s.end;
-    skipWs();
-    if (line[i] === ',') {
-      i++;
-      continue;
-    }
-    if (line[i] === ')') break;
-    return null;
-  }
-  const word = m[3] === 'MAKE_WORD_TRANSLATION';
-  // MAKE_WORD: en, de, …   MAKE_TRANSLATION: mqtt-key, en, de, …
-  const values = word ? strings : strings.slice(1);
-  return { key, values };
-};
-
+// --- locale_translations.h ----------------------------------------------------
 const loadCore = (code) => {
   const idx = CORE_LANGS.indexOf(code);
   const text = readFileSync(CORE_FILE, 'utf8');

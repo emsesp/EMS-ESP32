@@ -18,6 +18,9 @@
 #ifndef EMSESP_EMSESP_H
 #define EMSESP_EMSESP_H
 
+#include <atomic>
+#include <mutex>
+#include <thread>
 #include <Arduino.h>
 
 #include <vector>
@@ -116,6 +119,40 @@ class Module {}; // forward declaration
 
 namespace emsesp {
 
+// a recursive mutex that must be taken before any settings service lock, the native tests abort on the wrong order
+class DevicesMutex {
+  public:
+    void lock() {
+#if defined(EMSESP_STANDALONE)
+        if (owner_ != std::this_thread::get_id() && stateful_lock_depth > 0) {
+            fprintf(stderr, "devices_mutex_ taken while holding a settings service lock\n");
+            abort();
+        }
+#endif
+        mutex_.lock();
+#if defined(EMSESP_STANDALONE)
+        owner_ = std::this_thread::get_id();
+        depth_++;
+#endif
+    }
+
+    void unlock() {
+#if defined(EMSESP_STANDALONE)
+        if (--depth_ == 0) {
+            owner_ = std::thread::id();
+        }
+#endif
+        mutex_.unlock();
+    }
+
+  private:
+    std::recursive_mutex mutex_;
+#if defined(EMSESP_STANDALONE)
+    std::atomic<std::thread::id> owner_{}; // read before the lock by other threads
+    int                          depth_ = 0;
+#endif
+};
+
 using DeviceValueUOM   = DeviceValue::DeviceValueUOM;
 using DeviceValueType  = DeviceValue::DeviceValueType;
 using DeviceValueState = DeviceValue::DeviceValueState;
@@ -157,7 +194,6 @@ class EMSESP {
 #ifdef EMSESP_STANDALONE
     static void run_test(uuid::console::Shell & shell, const std::string & command); // only for testing
     static void dummy_mqtt_commands(const char * message);
-    static void rx_telegram(const std::vector<uint8_t> & data);
     static void uart_telegram(const std::vector<uint8_t> & rx_data);
 #endif
 
@@ -179,6 +215,7 @@ class EMSESP {
     static void    device_active(const uint8_t device_id, const bool active);
     static bool    cmd_is_readonly(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id);
     static int16_t cmd_value_type(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id);
+    static bool    cmd_enum_is(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id, const char * value);
     static bool
     cmd_value_in_range(const uint8_t device_type, const uint8_t device_id, const char * cmd, const int8_t id, const char * value, int16_t & min, uint32_t & max);
     static uint8_t device_id_from_cmd(const uint8_t device_type, const char * cmd, const int8_t id);
@@ -194,6 +231,7 @@ class EMSESP {
     static void dump_all_telegrams(uuid::console::Shell & shell);
 
     static void incoming_telegram(uint8_t * data, const uint8_t length);
+    static void dropped_telegram(uint8_t * data, const uint8_t length);
 
     static bool sensor_enabled() {
         return (temperaturesensor_.sensor_enabled());
@@ -221,11 +259,13 @@ class EMSESP {
     }
 
     static void set_read_id(uint16_t id) {
-        read_id_ = id;
+        read_id_   = id;
+        read_next_ = 0;
     }
 
     static void set_response_id(uint16_t id) {
         response_id_ = id;
+        read_next_   = 0;
     }
 
     static uint16_t response_id() {
@@ -238,6 +278,10 @@ class EMSESP {
 
     static bool wait_validate() {
         return (wait_validate_ != 0);
+    }
+
+    static bool wait_km() {
+        return wait_km_;
     }
 
     static void wait_validate(uint16_t wait) {
@@ -279,6 +323,9 @@ class EMSESP {
     static void mark_entities_changed();
 
     static std::vector<std::unique_ptr<EMSdevice>, AllocatorPSRAM<std::unique_ptr<EMSdevice>>> emsdevices;
+    // held by the main loop while it adds, removes or grows devices and their entity lists, and by web and Modbus
+    // handlers walking them. Take it before any settings service lock
+    static DevicesMutex devices_mutex_;
     // services
     static Mqtt              mqtt_;
     static Modbus *          modbus_;
@@ -323,6 +370,7 @@ class EMSESP {
     static void        publish_all_loop();
     static void        check_device_status();
     static void        reply_own_request(const uint8_t * data, const uint8_t length, const uint8_t tx_state);
+    static bool        split_own_echo(uint8_t * data, const uint8_t length);
 #ifdef EMSESP_OWN_IDENTITY
     static void reply_identity(const uint8_t dest, const uint8_t type_id, const uint8_t offset, const uint8_t length, const uint8_t mask);
 #endif
@@ -334,7 +382,9 @@ class EMSESP {
     void start_serial_console();
 
     static constexpr uint32_t EMS_FETCH_FREQUENCY     = 60000; // check every minute
+    static constexpr uint32_t EMS_FETCH_JITTER        = 3000;  // +/- random ms on each fetch cycle
     static constexpr uint8_t  EMS_WAIT_KM_TIMEOUT     = 60;    // wait one minute
+    static constexpr uint8_t  EMS_WAIT_KM_POLLS       = 2;     // or until polled this often without the KM200 being polled
     static constexpr uint32_t DEVICE_STATUS_FREQUENCY = 10000; // check every 10 seconds if EMS devices are still online
 
     static uint8_t  last_version_request_src_;
@@ -351,21 +401,22 @@ class EMSESP {
 
     static std::vector<Device_record, AllocatorPSRAM<Device_record>> device_library_;
 
-    static uint16_t watch_id_;
-    static uint8_t  watch_;
-    static uint16_t read_id_;
-    static bool     read_next_;
-    static uint16_t publish_id_;
-    static uint16_t response_id_;
-    static bool     tap_water_active_;
-    static uint8_t  publish_all_idx_;
-    static uint8_t  unique_id_count_;
-    static bool     trace_raw_;
-    static uint16_t wait_validate_;
-    static bool     wait_km_;
-    static uint32_t last_fetch_;
-    static uint32_t last_device_status_;
-    static bool     device_status_force_;
+    static uint8_t free_unique_id();
+
+    static uint16_t             watch_id_;
+    static uint8_t              watch_;
+    static uint16_t             read_id_;
+    static std::atomic<uint8_t> read_next_; // parts requested by the UART task that the main loop hasn't processed yet
+    static uint16_t             publish_id_;
+    static uint16_t             response_id_;
+    static bool                 tap_water_active_;
+    static uint8_t              publish_all_idx_;
+    static bool                 trace_raw_;
+    static uint16_t             wait_validate_;
+    static bool                 wait_km_;
+    static uint32_t             last_fetch_;
+    static uint32_t             last_device_status_;
+    static bool                 device_status_force_;
 
     // entity/telegram registration tracking, used to trigger a one-time vector compaction
     static constexpr uint32_t ENTITY_COMPACT_DELAY = 60000; // ms of stability before compacting

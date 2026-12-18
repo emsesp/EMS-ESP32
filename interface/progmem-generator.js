@@ -12,6 +12,7 @@ import mime from 'mime-types';
 import { relative, resolve, sep } from 'path';
 
 // optional args: --src <dir> --out <file> --index <html file served as /index.html>
+// --locales <list> (e.g. en,de): only these UI languages, for the 4 MB boards (WWWData_en_de.h)
 const getArg = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
@@ -54,9 +55,9 @@ ${fileInfo.map((f) => `${INDENT}{"${f.uri}", "${f.mimeType}", ${f.variable}, ${f
 static constexpr size_t WWW_ASSETS_COUNT = sizeof(WWW_ASSETS) / sizeof(WWW_ASSETS[0]);
 `;
 
-// Optional locale allow-list, shared with the Vite build via VITE_APP_LOCALES
-// (e.g. "en,de,nl"). When set, locale chunks outside the list are NOT embedded
-// into firmware flash. `en` is always kept as the fallback. Unset => embed all.
+// Optional locale allow-list, from --locales or VITE_APP_LOCALES (e.g. "en,de,nl"). When set,
+// locale chunks outside the list are NOT embedded into firmware flash, and index.html tells
+// the UI which languages there are. `en` is always kept as the fallback. Unset => embed all.
 const ALL_LOCALES = [
   'bg',
   'cs',
@@ -73,7 +74,7 @@ const ALL_LOCALES = [
   'tr',
   'zh'
 ];
-const localeAllowList = (process.env.VITE_APP_LOCALES || '')
+const localeAllowList = getArg('--locales', process.env.VITE_APP_LOCALES || '')
   .split(',')
   .map((locale) => locale.trim())
   .filter(Boolean);
@@ -179,13 +180,28 @@ writeStream.write(ARDUINO_INCLUDES);
 
 const buildPath = resolve(sourcePath);
 const assets = [];
+const skippedLocales = [];
 for (const filePath of getFilesSync(buildPath)) {
   const relativeFilePath = relative(buildPath, filePath);
   if (isExcludedLocaleChunk(relativeFilePath)) {
-    console.log(`Skipping locale (not in VITE_APP_LOCALES): ${relativeFilePath}`);
+    skippedLocales.push(relativeFilePath.split(sep).pop().slice(0, 2));
     continue;
   }
-  assets.push({ relativeFilePath, buffer: readFileSync(filePath) });
+  let buffer = readFileSync(filePath);
+  if (localeAllowList.length && relativeFilePath === indexFile) {
+    // read by utils/locales.ts, as the same JS bundle is used for every board
+    const meta = `<meta name="emsesp-locales" content="${localeAllowList.join(',')}">`;
+    const html = buffer.toString('utf8');
+    if (!html.includes('<head>'))
+      throw new Error(`${indexFile}: no <head> for the locale list`);
+    buffer = Buffer.from(html.replace('<head>', `<head>${meta}`));
+  }
+  assets.push({ relativeFilePath, buffer });
+}
+if (skippedLocales.length) {
+  console.log(
+    `Locales ${localeAllowList.join(',')} only, skipped: ${skippedLocales.sort().join(',')}`
+  );
 }
 
 // Zopfli emits standard gzip, ~4% smaller than zlib level 9

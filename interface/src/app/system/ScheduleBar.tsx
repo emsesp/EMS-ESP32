@@ -1,6 +1,6 @@
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { type SwitchDay, modeColor, modeLabel, segmentsOf } from './switchtime';
+import { type SwitchDay, modeLabel, modeStyle, segmentsOf } from './switchtime';
 
 // Horizontal 0–24 h bar of a day's switch program. Optional now-marker and labels.
 
@@ -32,7 +32,7 @@ export const ScheduleBar = ({
                 style={{
                   left: `${(s.start / 1440) * 100}%`,
                   width: `${((s.end - s.start) / 1440) * 100}%`,
-                  background: modeColor(s.mode)
+                  ...modeStyle(s.mode)
                 }}
                 title={label}
               >

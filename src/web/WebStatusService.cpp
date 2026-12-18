@@ -65,9 +65,10 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
 
 // /rest/energyHistory?period=day|month|year&n=14
 void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
-    const AsyncWebParameter * p      = request->getParam("period");
-    const char *              period = (p && p->value().length()) ? p->value().c_str() : "day";
-    uint16_t                  n      = 0;
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+    const AsyncWebParameter *     p      = request->getParam("period");
+    const char *                  period = (p && p->value().length()) ? p->value().c_str() : "day";
+    uint16_t                      n      = 0;
     if (const AsyncWebParameter * np = request->getParam("n")) {
         if (np->value().length()) {
             const int v = np->value().toInt();
@@ -86,7 +87,8 @@ void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
 
 // /rest/switchProgram?hc=1 - read-only week from thermostat switchraw_ (does not pin switchday_)
 void WebStatusService::switchProgram(AsyncWebServerRequest * request) {
-    int8_t hc_id = -1;
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+    int8_t                        hc_id = -1;
     if (const AsyncWebParameter * p = request->getParam("hc")) {
         if (p->value().length()) {
             const int n = p->value().toInt();
@@ -158,7 +160,8 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
         time_t now = time(nullptr);
         if (now > 1500000000L) {
             char t[25];
-            strftime(t, sizeof(t), "%FT%T", localtime(&now));
+            tm   tm_buf;
+            strftime(t, sizeof(t), "%FT%T", localtime_r(&now, &tm_buf));
             root["ntp_time"] = t; // optional string
         }
     }
@@ -276,7 +279,8 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
         if (partition.second.install_date > 0) {
             char   time_string[25];
             time_t d = partition.second.install_date;
-            strftime(time_string, sizeof(time_string), "%FT%T", localtime(&d));
+            tm     tm_buf;
+            strftime(time_string, sizeof(time_string), "%FT%T", localtime_r(&d, &tm_buf));
             part["install_date"] = time_string;
         } else {
             part["install_date"] = "";
@@ -293,6 +297,16 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
     root["feature_price"] = true;
 #else
     root["feature_price"] = false;
+#endif
+#ifndef NO_EMSESP_FEATURE_MAIL
+    root["feature_mail"] = true;
+#else
+    root["feature_mail"] = false;
+#endif
+#ifndef NO_EMSESP_FEATURE_MODBUS
+    root["feature_modbus"] = true;
+#else
+    root["feature_modbus"] = false;
 #endif
 
 #ifndef EMSESP_STANDALONE
@@ -379,7 +393,7 @@ void WebStatusService::action(AsyncWebServerRequest * request, JsonVariant json)
     } else if (action == "systemStatus") {
         ok = setSystemStatus(param.c_str());
     } else if (action == "resetMQTT") {
-        EMSESP::mqtt_.reset_mqtt();
+        Mqtt::schedule_reset(); // from loop(), reset_mqtt() must not interrupt the main loop's publishes
     } else if (action == "upgradeImportantMessages") {
         root["upgradeImportantMessageType"] = upgradeImportantMessages(param);
     } else if (action == "executeCommand") {
@@ -509,7 +523,8 @@ void WebStatusService::getVersions(JsonObject root) {
         if (it != info.end() && it->second.install_date > 0) {
             char   time_string[25];
             time_t d = it->second.install_date;
-            strftime(time_string, sizeof(time_string), "%FT%T", localtime(&d));
+            tm     tm_buf;
+            strftime(time_string, sizeof(time_string), "%FT%T", localtime_r(&d, &tm_buf));
             current["date"] = time_string;
         }
     }
@@ -719,8 +734,9 @@ std::string WebStatusService::current_latest_version() const {
 // action = allvalues
 // output all the devices and their values, including custom entities, scheduler and sensors
 void WebStatusService::allvalues(JsonObject output) {
-    JsonObject device_output;
-    auto       value = F_(values);
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+    JsonObject                    device_output;
+    auto                          value = F_(values);
 
     // EMS-Device Entities
     for (const auto & emsdevice : EMSESP::emsdevices) {
@@ -747,6 +763,7 @@ void WebStatusService::allvalues(JsonObject output) {
 // action = heatingbackup
 // the settings stored in the EMS devices (all writeable entities), so they can be written back with API commands
 void WebStatusService::heatingbackup(JsonObject output) {
+    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     output["type"]       = "heatingbackup";
     output["version"]    = current_version_s;
     output["fahrenheit"] = EMSESP::system_.fahrenheit();
@@ -819,12 +836,11 @@ bool WebStatusService::getCustomSupport(JsonObject root) {
 
     // read the contents of the file into a json doc. We can't do this direct to object since 7.2.1
     DeserializationError error = deserializeJson(doc, file);
+    file.close();
     if (error) {
         EMSESP::logger().err("Failed to read custom support file");
         return false;
     }
-
-    file.close();
 #endif
 
 #if defined(EMSESP_DEBUG)

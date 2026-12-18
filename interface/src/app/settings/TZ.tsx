@@ -474,31 +474,6 @@ export function selectedTimeZone(label: string, format: string) {
   return Object.keys(TIME_ZONES).find((key) => TIME_ZONES[key] === format);
 }
 
-/** Return settings with tz_format / tz_format_t refreshed from TIME_ZONES, or
- * null if already current (or labels are unknown). */
-export function migrateNtpTimeZones<
-  T extends {
-    tz_label: string;
-    tz_format: string;
-    tz_label_t: string;
-    tz_format_t: string;
-  }
->(settings: T): T | null {
-  const tz_format = TIME_ZONES[settings.tz_label];
-  const tz_format_t = TIME_ZONES[settings.tz_label_t];
-  const next = { ...settings };
-  let changed = false;
-  if (tz_format && tz_format !== settings.tz_format) {
-    next.tz_format = tz_format;
-    changed = true;
-  }
-  if (tz_format_t && tz_format_t !== settings.tz_format_t) {
-    next.tz_format_t = tz_format_t;
-    changed = true;
-  }
-  return changed ? next : null;
-}
-
 export const TIME_ZONE_OPTIONS = TIME_ZONE_LABELS.map((label) => ({
   value: label,
   label

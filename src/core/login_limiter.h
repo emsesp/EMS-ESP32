@@ -21,6 +21,7 @@
 #ifndef EMSESP_LOGIN_LIMITER_H
 #define EMSESP_LOGIN_LIMITER_H
 
+#include "fnv1a.h"
 #include "spin_lock.h"
 
 #include <array>
@@ -46,24 +47,24 @@ class LoginLimiter {
     }
 
     // milliseconds until the source may try again, 0 if it may try now
-    uint32_t retry_after(const char * source, uint32_t now) {
-        const uint32_t            k = key(source);
+    uint32_t retry_after(const char * source, uint64_t now) {
+        const uint32_t            k = fnv1a(source);
         std::lock_guard<SpinLock> lock(lock_);
 
-        uint32_t wait = 0;
-        if (global_locked_ && before(now, global_locked_until_)) {
+        uint64_t wait = 0;
+        if (global_locked_ && now < global_locked_until_) {
             wait = global_locked_until_ - now;
         }
 
         const Entry * entry = find(k);
-        if (entry && entry->failures >= FREE_ATTEMPTS && before(now, entry->locked_until) && entry->locked_until - now > wait) {
+        if (entry && entry->failures >= FREE_ATTEMPTS && now < entry->locked_until && entry->locked_until - now > wait) {
             wait = entry->locked_until - now;
         }
-        return wait;
+        return static_cast<uint32_t>(wait);
     }
 
-    void failed(const char * source, uint32_t now) {
-        const uint32_t            k = key(source);
+    void failed(const char * source, uint64_t now) {
+        const uint32_t            k = fnv1a(source);
         std::lock_guard<SpinLock> lock(lock_);
 
         Entry * entry = find(k);
@@ -96,7 +97,7 @@ class LoginLimiter {
     }
 
     void succeeded(const char * source) {
-        const uint32_t            k = key(source);
+        const uint32_t            k = fnv1a(source);
         std::lock_guard<SpinLock> lock(lock_);
 
         Entry * entry = find(k);
@@ -109,30 +110,17 @@ class LoginLimiter {
     struct Entry {
         uint32_t key;
         uint8_t  failures;
-        uint32_t last;
-        uint32_t locked_until;
+        uint64_t last;
+        uint64_t locked_until;
         bool     used;
     };
 
     std::array<Entry, MAX_SOURCES> entries_{};
-    uint32_t                       global_start_        = 0;
+    uint64_t                       global_start_        = 0;
     uint8_t                        global_count_        = 0;
-    uint32_t                       global_locked_until_ = 0;
+    uint64_t                       global_locked_until_ = 0;
     bool                           global_locked_       = false;
     SpinLock                       lock_;
-
-    // works across the millis() wrap around
-    static bool before(uint32_t a, uint32_t b) {
-        return static_cast<int32_t>(a - b) < 0;
-    }
-
-    static uint32_t key(const char * source) {
-        uint32_t hash = 2166136261u; // FNV-1a
-        for (; *source; source++) {
-            hash = (hash ^ static_cast<uint8_t>(*source)) * 16777619u;
-        }
-        return hash;
-    }
 
     Entry * find(uint32_t k) {
         for (auto & entry : entries_) {
@@ -150,7 +138,7 @@ class LoginLimiter {
             if (!entry.used) {
                 return &entry;
             }
-            if (before(entry.last, result->last)) {
+            if (entry.last < result->last) {
                 result = &entry;
             }
         }

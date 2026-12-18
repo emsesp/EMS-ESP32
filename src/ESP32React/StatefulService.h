@@ -23,19 +23,7 @@ using JsonStateUpdater = std::function<StateUpdateResult(JsonObject root, T & se
 template <typename T>
 using JsonStateReader = std::function<void(T & settings, JsonObject root)>;
 
-typedef size_t                update_handler_id_t;
 typedef std::function<void()> StateUpdateCallback;
-
-typedef struct StateUpdateHandlerInfo {
-    static update_handler_id_t currentUpdatedHandlerId;
-    update_handler_id_t        _id;
-    StateUpdateCallback        _cb;
-    bool                       _allowRemove;
-    StateUpdateHandlerInfo(StateUpdateCallback cb, bool allowRemove)
-        : _id(++currentUpdatedHandlerId)
-        , _cb(std::move(cb))
-        , _allowRemove(allowRemove) {};
-} StateUpdateHandlerInfo_t;
 
 template <class T>
 class StatefulService {
@@ -46,25 +34,8 @@ class StatefulService {
         , _accessMutex(xSemaphoreCreateRecursiveMutex()) {
     }
 
-    update_handler_id_t addUpdateHandler(StateUpdateCallback cb, bool allowRemove = true) {
-        if (!cb) {
-            return 0;
-        }
-
-        StateUpdateHandlerInfo_t updateHandler(std::move(cb), allowRemove);
-        _updateHandlers.push_back(std::move(updateHandler));
-        return updateHandler._id;
-    }
-
-    void removeUpdateHandler(update_handler_id_t id) {
-        for (auto it = _updateHandlers.begin(); it != _updateHandlers.end();) {
-            auto & elem = *it;
-            if (elem._allowRemove && elem._id == id) {
-                it = _updateHandlers.erase(it);
-            } else {
-                ++it;
-            }
-        }
+    void addUpdateHandler(StateUpdateCallback cb) {
+        _updateHandlers.push_back(std::move(cb));
     }
 
     StateUpdateResult update(std::function<StateUpdateResult(T &)> stateUpdater) {
@@ -116,13 +87,30 @@ class StatefulService {
     }
 
     void callUpdateHandlers() {
-        for (const StateUpdateHandlerInfo_t & updateHandler : _updateHandlers) {
-            updateHandler._cb();
+        for (const StateUpdateCallback & updateHandler : _updateHandlers) {
+            updateHandler();
         }
     }
 
   protected:
     T _state;
+
+    // holds the lock until the end of the scope
+    class Lock {
+      public:
+        explicit Lock(StatefulService & service)
+            : service_(service) {
+            service_.beginTransaction();
+        }
+        ~Lock() {
+            service_.endTransaction();
+        }
+        Lock(const Lock &)             = delete;
+        Lock & operator=(const Lock &) = delete;
+
+      private:
+        StatefulService & service_;
+    };
 
     inline void beginTransaction() {
         xSemaphoreTakeRecursive(_accessMutex, portMAX_DELAY);
@@ -133,8 +121,8 @@ class StatefulService {
     }
 
   private:
-    SemaphoreHandle_t                     _accessMutex;
-    std::vector<StateUpdateHandlerInfo_t> _updateHandlers;
+    SemaphoreHandle_t                _accessMutex;
+    std::vector<StateUpdateCallback> _updateHandlers;
 };
 
 #endif

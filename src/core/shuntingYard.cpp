@@ -257,6 +257,12 @@ std::deque<Token> shuntingYard(const std::deque<Token> & tokens) {
             // If the token is operator, o1, then:
             const auto o1 = token;
 
+            // a prefix operator or function has no left operand, so it never pops
+            if (o1.type == Token::Type::Unary) {
+                stack.push_back(o1);
+                break;
+            }
+
             // while there is an operator token,
             while (!stack.empty()) {
                 // o2, at the top of stack, and
@@ -346,6 +352,22 @@ bool isnum(const std::string & s) {
     return false;
 }
 
+// true if pos is in the path of a URL inside a quoted string, like "http://host/api/system/status", not in its query
+static bool in_quoted_url(const std::string & s, size_t pos) {
+    char   quote = 0;
+    size_t start = 0;
+    for (size_t i = 0; i < pos; i++) {
+        if (!quote && (s[i] == '"' || s[i] == '\'')) {
+            quote = s[i];
+            start = i;
+        } else if (quote && s[i] == quote) {
+            quote = 0;
+        }
+    }
+    const size_t scheme = quote ? s.find("://", start) : std::string::npos;
+    return scheme < pos && s.find('?', scheme) > pos;
+}
+
 // replace commands like "<device>/<hc>/<cmd>" with its value"
 std::string commands(std::string & expr, bool quotes) {
     auto expr_new = Helpers::toLower(expr);
@@ -356,6 +378,11 @@ std::string commands(std::string & expr, bool quotes) {
         d += "/";
         auto f = expr_new.find(d);
         while (f != std::string::npos) {
+            // only a whole word, not "subsystem/" or "system/" in a URL like "http://host/api/system/status"
+            if ((f > 0 && (isalnum((unsigned char)expr_new[f - 1]) || strchr("_.", expr_new[f - 1]))) || in_quoted_url(expr_new, f)) {
+                f = expr_new.find(d, f + d.length());
+                continue;
+            }
             // entity names are alphanumeric or _
             auto e = expr_new.find_first_not_of("/._abcdefghijklmnopqrstuvwxyz0123456789", f);
             if (e == std::string::npos) {
@@ -426,18 +453,6 @@ int to_logic(const std::string & s) {
     }
 
     return value_b;
-
-    // if (s.empty()) {
-    //     return -1;
-    // }
-    // auto l = Helpers::toLower(s);
-    // if (s[0] == '1' || l == "on" || l == "true") {
-    //     return 1;
-    // }
-    // if (s[0] == '0' || l == "off" || l == "false") {
-    //     return 0;
-    // }
-    // return -1;
 }
 
 // string to number. std::stod aborts on out-of-range input as the firmware has no exceptions
@@ -469,16 +484,7 @@ std::string to_hex(uint32_t i) {
 
 // RPN calculator
 std::string calculate(const std::string & expr) {
-    std::string expr_new = expr;
-    // commands(expr_new);
-
-    const auto tokens = exprToTokens(expr_new);
-    // for debugging only
-    // for (const auto & t : tokens) {
-    //     EMSESP::logger().debug("shunt token: %s(%d)", t.str.c_str(), t.type);
-    //     Serial.printf("shunt token: %s(%d)\n", t.str.c_str(), t.type);
-    //     Serial.println();
-    // }
+    const auto tokens = exprToTokens(expr);
     if (tokens.empty()) {
         return "";
     }
@@ -544,7 +550,8 @@ std::string calculate(const std::string & expr) {
                 stack.push_back(to_string(-1 * rhd));
                 break;
             case 'i':
-                stack.push_back(to_string(static_cast<int>(rhd)));
+                // trunc, not a cast to int: a value beyond int is undefined behaviour. + 0.0 turns -0 into 0
+                stack.push_back(to_string(std::trunc(rhd) + 0.0));
                 break;
             case 'r':
                 stack.push_back(to_string(std::round(rhd)));
@@ -568,7 +575,11 @@ std::string calculate(const std::string & expr) {
                 stack.push_back(to_string(std::pow(rhd, 2)));
                 break;
             case 'x':
-                stack.push_back(to_hex(static_cast<int>(rhd)));
+                // 32 bits only (NaN fails too), a negative number as before: -1 is FFFFFFFF
+                if (!(rhd > -2147483649.0 && rhd < 4294967296.0)) {
+                    return "";
+                }
+                stack.push_back(to_hex(rhd < 0 ? static_cast<uint32_t>(static_cast<int32_t>(rhd)) : static_cast<uint32_t>(rhd)));
                 break;
             case 'd':
 #ifndef EMSESP_STANDALONE
@@ -757,96 +768,111 @@ static size_t find_unquoted(const std::string & s, char c, size_t from = 0) {
     return std::string::npos;
 }
 
+bool each_json_block(std::string & text, const std::function<bool(JsonObject block, size_t index, std::optional<std::string> & replacement)> & fn) {
+    size_t index = 0;
+    size_t f     = text.find('{');
+    while (f != std::string::npos) {
+        size_t e     = f + 1;
+        int    depth = 1;
+        for (; e < text.size() && depth; e++) {
+            depth += text[e] == '{' ? 1 : text[e] == '}' ? -1 : 0;
+        }
+        if (depth) {
+            return false;
+        }
+        JsonDocument doc;
+        if (!deserializeJson(doc, text.substr(f, e - f)) && doc.is<JsonObject>()) {
+            std::optional<std::string> replacement;
+            if (!fn(doc.as<JsonObject>(), index, replacement)) {
+                return false;
+            }
+            if (replacement) {
+                text.replace(f, e - f, *replacement);
+                e = f + replacement->size(); // the text after the replacement has moved
+            }
+        }
+        index++;
+        f = text.find('{', e);
+    }
+    return true;
+}
+
 // check for multiple instances of <cond> ? <expr1> : <expr2>
 std::string compute(const std::string & expr) {
     std::string expr_new = expr;
     commands(expr_new); // replace ems-esp commands with values
 
     // search json with url:
-    auto f = expr_new.find_first_of('{');
-    while (f != std::string::npos) {
-        auto e = f + 1;
-        for (int i = 1; i > 0; e++) {
-            if (e >= expr_new.length()) {
-                return "";
-            } else if (expr_new[e] == '}') {
-                i--;
-            } else if (expr_new[e] == '{') {
-                i++;
+    const bool ok = each_json_block(expr_new, [](JsonObject block, size_t, std::optional<std::string> & replacement) {
+        std::string url, header_s, value_s, method_s, key_s, keys_s;
+        // search keys lower case
+        for (JsonPair p : block) {
+            if (Helpers::toLower(p.key().c_str()) == "url") {
+                url = p.value().as<std::string>();
+            } else if (Helpers::toLower(p.key().c_str()) == "header") {
+                header_s = p.key().c_str();
+            } else if (Helpers::toLower(p.key().c_str()) == "value") {
+                value_s = p.key().c_str();
+            } else if (Helpers::toLower(p.key().c_str()) == "method") {
+                method_s = p.key().c_str();
+            } else if (Helpers::toLower(p.key().c_str()) == "key") {
+                keys_s = "";
+                key_s  = p.key().c_str();
+            } else if (Helpers::toLower(p.key().c_str()) == "keys") {
+                key_s  = "";
+                keys_s = p.key().c_str();
             }
         }
 
-        std::string  cmd = expr_new.substr(f, e - f).c_str();
-        JsonDocument doc;
-        if (DeserializationError::Ok == deserializeJson(doc, cmd)) {
-            std::string url, header_s, value_s, method_s, key_s, keys_s;
-            // search keys lower case
-            for (JsonPair p : doc.as<JsonObject>()) {
-                if (Helpers::toLower(p.key().c_str()) == "url") {
-                    url = p.value().as<std::string>();
-                } else if (Helpers::toLower(p.key().c_str()) == "header") {
-                    header_s = p.key().c_str();
-                } else if (Helpers::toLower(p.key().c_str()) == "value") {
-                    value_s = p.key().c_str();
-                } else if (Helpers::toLower(p.key().c_str()) == "method") {
-                    method_s = p.key().c_str();
-                } else if (Helpers::toLower(p.key().c_str()) == "key") {
-                    keys_s = "";
-                    key_s  = p.key().c_str();
-                } else if (Helpers::toLower(p.key().c_str()) == "keys") {
-                    key_s  = "";
-                    keys_s = p.key().c_str();
-                }
+        if (!Command::caller_is_admin()) {
+            EMSESP::logger().warning("Only admins can fetch a URL in a value");
+            return false;
+        }
+
+        std::string value  = block[value_s] | "";
+        std::string method = block[method_s] | "GET";
+        std::string result;
+
+        int httpResult = HttpClient::request(url, method, value, block[header_s].as<JsonObjectConst>(), result);
+        if (httpResult == 200) {
+            std::string  key = block[key_s] | "";
+            JsonDocument keys_doc; // holds "keys", the block goes away with the HTTP body parsed below
+            if (block[keys_s].is<JsonArray>()) {
+                keys_doc.set(block[keys_s].as<JsonArray>());
             }
 
-            if (!Command::caller_is_admin()) {
-                EMSESP::logger().warning("Only admins can fetch a URL in a value");
-                return "";
-            }
-
-            std::string value  = doc[value_s] | "";
-            std::string method = doc[method_s] | "GET";
-            std::string result;
-
-            int httpResult = HttpClient::request(url, method, value, doc[header_s].as<JsonObjectConst>(), result);
-            if (httpResult == 200) {
-                std::string  key = doc[key_s] | "";
-                JsonDocument keys_doc; // JsonDocument to hold "keys" after doc is parsed with HTTP body
-                if (doc[keys_s].is<JsonArray>()) {
-                    keys_doc.set(doc[keys_s].as<JsonArray>());
-                }
-
-                JsonArray keys = keys_doc.as<JsonArray>();
-                if (key.length() || !keys.isNull()) {
-                    doc.clear();
-                    if (DeserializationError::Ok == deserializeJson(doc, result)) {
-                        if (key.length()) {
-                            result = doc[key.c_str()].as<std::string>();
-                        } else {
-                            JsonVariant json = doc.as<JsonVariant>();
-                            for (JsonVariant keys_key : keys) {
-                                if (keys_key.is<std::string>() && json.is<JsonObject>()) {
-                                    json = json[keys_key.as<std::string>()].as<JsonVariant>();
-                                } else if (keys_key.is<int>() && json.is<JsonArray>()) {
-                                    json = json[keys_key.as<int>()].as<JsonVariant>();
-                                } else {
-                                    break; // type mismatch
-                                }
+            JsonArray keys = keys_doc.as<JsonArray>();
+            if (key.length() || !keys.isNull()) {
+                JsonDocument doc;
+                if (DeserializationError::Ok == deserializeJson(doc, result)) {
+                    if (key.length()) {
+                        result = doc[key.c_str()].as<std::string>();
+                    } else {
+                        JsonVariant json = doc.as<JsonVariant>();
+                        for (JsonVariant keys_key : keys) {
+                            if (keys_key.is<std::string>() && json.is<JsonObject>()) {
+                                json = json[keys_key.as<std::string>()].as<JsonVariant>();
+                            } else if (keys_key.is<int>() && json.is<JsonArray>()) {
+                                json = json[keys_key.as<int>()].as<JsonVariant>();
+                            } else {
+                                break; // type mismatch
                             }
-
-                            result = json.as<std::string>();
                         }
+
+                        result = json.as<std::string>();
                     }
                 }
-
-                expr_new.replace(f, e - f, result);
-            } else if (httpResult != 0) {
-                // httpResult of 0 means no url
-                EMSESP::logger().warning("URL command failed with https code: %d, response: %s", httpResult, result.c_str());
             }
-        }
 
-        f = expr_new.find_first_of('{', e);
+            replacement = result;
+        } else if (httpResult != 0) {
+            // httpResult of 0 means no url
+            EMSESP::logger().warning("URL command failed with https code: %d, response: %s", httpResult, result.c_str());
+        }
+        return true;
+    });
+    if (!ok) {
+        return "";
     }
 
     // positions: q-questionmark, c-colon

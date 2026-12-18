@@ -17,8 +17,8 @@ const bg: Translation = {
   EMS_BUS_SETTINGS: 'Настройки на EMS шината',
   HELP: 'Помощ',
   LOGGED_IN: 'Влезли сте като {name}',
-  IDLE_LOGOUT: 'Излезли сте поради липса на активност', // DeepL
-  IDLE_TIMEOUT: 'Изход при неактивност', // DeepL
+  IDLE_LOGOUT: 'Излезли сте поради липса на активност',
+  IDLE_TIMEOUT: 'Изход при неактивност',
   PLEASE_SIGNIN: 'Моля, влезте, за да продължите',
   UPLOAD_SUCCESSFUL: 'Качването е успешно',
   DOWNLOAD_SUCCESSFUL: 'Изтеглянето е успешно',
@@ -130,6 +130,8 @@ const bg: Translation = {
   LOG_HEX: 'Записване на EMS телеграмите в шестнадесетичен формат',
   ENABLE_SYSLOG: 'Активиране на Syslog',
   LOG_LEVEL: 'Ниво на лога',
+  LOG_RECORD_LEVEL: 'Ниво на запис', 
+  LOG_SHOW_LEVEL: 'Ниво на показване', 
   MARK_INTERVAL: 'Интервал за MARK съобщения',
   SECONDS: 'секунди',
   MINUTES: 'минути',
@@ -348,6 +350,7 @@ const bg: Translation = {
   V_FINGERPRINT: 'Трябва да е SHA-1 отпечатък (40 шестнадесетични знака)',
   V_EXAMPLE: 'Трябва да изглежда като {example}',
   V_NOT_DEFAULT: 'Изберете различна парола',
+  V_NO_JSON: 'Уеб заявки не са разрешени тук', 
   ZERO_DISABLES: '0 изключва функцията',
   MINUS_ONE_DISABLES: '-1 изключва функцията',
   LED_TYPE: 'Тип на LED индикатора',
@@ -394,10 +397,9 @@ const bg: Translation = {
   STATUS_RUNNING: 'EMS-ESP е стартиран',
   NUM_ERRORS: '{num} {{грешка|грешки}}',
   NUM_WARNINGS: '{num} {{предупреждение|предупреждения}}',
-  LOG_SINCE_START: 'От рестарта:', // draft, please review
-  LOG_LATEST: 'Последно {time}: {text}', // draft, please review
   HEAP: 'Динамична памет (Heap)',
   METER_USED: 'Използвани {used} / {total} {unit}',
+  METER_FREE: 'Свободни {free} / {total} {unit}',
   MAX_BLOCK: 'Макс. свободен блок {num} KB',
   MAX_BLOCK_HELP:
     'Макс. свободен блок е най-големият непрекъснат блок свободна динамична памет. При размер под 40 KB могат да възникнат проблеми с уеб интерфейса и MQTT.',
@@ -518,88 +520,106 @@ const bg: Translation = {
   MOVE_DOWN: 'Надолу',
   TARGET: 'Цел',
   SCHEDULER_NO_PROFILES: 'Първо добавете профил в раздел „Профили“.',
-  ALERTS: 'Alerts', // DeepL
-  ALERTS_HELP_1:
-    'Notify when a value crosses a threshold. Use email, MQTT message or a webhook', // DeepL
-  ALERTS_UPDATED: 'Alerts Updated', // DeepL
-  ALERT_NONE: 'No Alerts Found', // DeepL
-  ADD_ALERT: 'Add Alert', // DeepL
-  EDIT_ALERT: 'Edit Alert', // DeepL
-  ALERT_STATE: 'State', // DeepL
-  ALERT_CHANNELS: 'Channels', // DeepL
-  ALERT_OK: 'OK', // DeepL
-  ALERT_TRIGGERED: 'Triggered', // DeepL
-  ALERT_RESTORED: 'Restored', // DeepL
-  ALERT_BOTH: 'Both', // DeepL
-  ALERT_ENTITY: 'Entity', // DeepL
-  ALERT_TEST_SENT: 'Test notification sent', // DeepL
-  THRESHOLD: 'Threshold', // DeepL
-  HYSTERESIS: 'Hysteresis', // DeepL
-  COOLDOWN_MIN: 'Cooldown (minutes)', // DeepL
-  NOTIFY_ON: 'Notify On', // DeepL
-  ALERT_EMAIL_DISABLED: 'Enable email in Application Settings first', // DeepL
-  ALERT_MQTT_DISABLED: 'Enable MQTT in MQTT Settings first', // DeepL
-  ALERT_WEBHOOK_DISABLED: 'Enable the webhook above first', // DeepL
-  CHANNEL_EMAIL: 'Email', // DeepL
-  CHANNEL_MQTT: 'MQTT message', // DeepL
-  CHANNEL_WEBHOOK: 'Webhook', // DeepL
-  MESSAGE_TRIG: 'Triggered message (optional)', // DeepL
-  MESSAGE_REST: 'Restored message (optional)', // DeepL
-  WEBHOOK: 'Webhook', // DeepL
-  WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
-  WEBHOOK_URL: 'Webhook URL', // DeepL
-  ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
+  ALERTS: 'Известия',
+  ALERTS_HELP_1: 'Изпращайте уведомление, когато дадена стойност превиши прага. Използвайте имейл, MQTT съобщение или уебхук',
+  ALERTS_UPDATED: 'Актуализирани известия',
+  ALERT_NONE: 'Не са намерени предупреждения',
+  ADD_ALERT: 'Добавете сигнал за предупреждение',
+  EDIT_ALERT: 'Редактиране на сигнал',
+  ALERT_STATE: 'Щат',
+  ALERT_CHANNELS: 'Канали',
+  ALERT_OK: 'ОК',
+  ALERT_TRIGGERED: 'Задействано',
+  ALERT_RESTORED: 'Връщане към нормалното',
+  ALERT_BOTH: 'И двете',
+  ALERT_ENTITY: 'Параметър',
+  ALERT_TEST_SENT: 'Изпратено тестово уведомление',
+  THRESHOLD: 'Праг',
+  HYSTERESIS: 'Хистерезис',
+  COOLDOWN_MIN: 'Минимално време между уведомленията (в минути)',
+  NOTIFY_ON: 'Уведомяване при',
+  ALERT_EMAIL_DISABLED: 'Първо активирайте имейла в „Настройки на приложението“',
+  ALERT_MQTT_DISABLED: 'Първо активирайте MQTT в „Настройки на MQTT“',
+  ALERT_WEBHOOK_DISABLED: 'Първо активирайте уебхука по-горе',
+  ALERT_ENTITY_HELP: 'Обект или изчисление, напр. boiler/flowtemp - boiler/rettemp',
+  ALERT_THRESHOLD_HELP: 'Число, текст или изчисление, напр. boiler/rettemp + 20',
+  CHANNEL_EMAIL: 'Имейл',
+  CHANNEL_MQTT: 'MQTT съобщение',
+  CHANNEL_WEBHOOK: 'Уебхук',
+  MESSAGE_TRIG: 'Съобщение при задействане (по избор)',
+  MESSAGE_REST: 'Съобщение при възстановяване на нормалното състояние (по избор)',
+  WEBHOOK: 'Webhook',
+  WEBHOOK_HELP: 'Споделен URL адрес, използван от сигналите, които активират канала за уебхук',
+  WEBHOOK_URL: 'Webhook URL',
+  ENABLE_WEBHOOK: 'Активиране на Webhook',
+  WEBHOOK_SERVICE: 'Услуга',
+  WEBHOOK_GENERIC: 'Общ',
+  WEBHOOK_GENERIC_HELP: 'Изпраща сигнала като JSON към ваш собствен URL, напр. Home Assistant или Node-RED',
+  WEBHOOK_NTFY_HELP: 'Push известия чрез ntfy.sh или ваш собствен ntfy сървър. Абонирайте се за същата тема в приложението ntfy',
+  WEBHOOK_PUSHOVER_HELP: 'Създайте приложение в pushover.net и въведете неговия API токен и вашия потребителски ключ',
+  WEBHOOK_TELEGRAM_HELP: 'Създайте бот с @BotFather, изпратете му съобщение и въведете неговия токен и вашия chat id',
+  WEBHOOK_TOPIC_URL: 'URL на темата',
+  WEBHOOK_ACCESS_TOKEN: 'Токен за достъп (по избор)',
+  WEBHOOK_APP_TOKEN: 'API токен',
+  WEBHOOK_USER_KEY: 'Потребителски ключ',
+  WEBHOOK_BOT_TOKEN: 'Токен на бота',
+  WEBHOOK_CHAT_ID: 'Chat ID',
 
-  SPOT_PRICE: 'Spot Price', // DeepL
-  SPOT_PRICE_HELP:
-    'Fetch day-ahead electricity prices and apply a Profile when a scenario matches', // DeepL
-  SPOT_PRICE_DISCLAIMER:
-    'You are responsible for comfort; the price feed is third-party; failed fetches leave settings unchanged', // DeepL
-  ENABLE_SPOT_PRICE: 'Enable Spot Price', // DeepL
-  PRICE_REGION: 'Region', // DeepL
-  PRICE_VAT: 'VAT %', // DeepL
-  PRICE_MARKUP: 'Markup (per kWh)', // DeepL
-  PRICE_PROVIDER: 'Provider', // DeepL
+  SPOT_PRICE: 'Спот цена',
+  SPOT_PRICE_HELP: 'Извличане на цените на електроенергията за следващия ден и прилагане на профил, когато даден сценарий съвпада',
+  SPOT_PRICE_DISCLAIMER: 'Вие отговаряте за удобството; данните за цените се предоставят от трета страна; при неуспешни опити за извличане настройките остават непроменени',
+  ENABLE_SPOT_PRICE: 'Активиране на спот цената',
+  PRICE_REGION: 'Регион',
+  PRICE_VAT: 'ДДС %',
+  PRICE_MARKUP: 'Допълнителна такса (за кВт·ч)',
+  PRICE_PROVIDER: 'Доставчик',
   PRICE_PROVIDER_URL:
-    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD', // DeepL
-  PRICE_PROVIDER_FORMAT:
-    'Format: day-ahead EUR/MWh (shown as EUR/kWh after VAT and markup)', // DeepL
-  PRICE_SHADOW: 'Shadow Mode (log only)', // DeepL
-  PRICE_SHADOW_HELP: 'Log the winning scenario without applying a Profile', // DeepL
-  PRICE_SETTINGS_UPDATED: 'Price Settings Updated', // DeepL
-  PRICE_FETCH_NOW: 'Fetch Now', // DeepL
-  PRICE_FETCH_QUEUED: 'Price fetch queued', // DeepL
-  PRICE_CURRENT: 'Current', // DeepL
-  PRICE_AVERAGE: 'Average', // DeepL
-  PRICE_RANK: 'Rank', // DeepL
-  PRICE_MIN: 'Min', // DeepL
-  PRICE_MAX: 'Max', // DeepL
-  PRICE_LAST_FETCH: 'Last Fetch', // DeepL
-  PRICE_UNDER: 'Price Under', // DeepL
-  PRICE_OVER: 'Price Over', // DeepL
-  PCT_OVER_AVG: '% Over Day Average', // DeepL
-  PCT_UNDER_AVG: '% Under Day Average', // DeepL
-  AMONG_LOWEST_N: 'Among Lowest N Hours', // DeepL
-  AMONG_HIGHEST_N: 'Among Highest N Hours', // DeepL
-  SCENARIOS: 'Scenarios', // DeepL
-  SCENARIO: 'Scenario', // DeepL
-  SCENARIOS_HELP:
-    'Ordered rules that pick a Profile from the current price. Keep a final catch-all for normal operation', // DeepL
-  SCENARIOS_UPDATED: 'Scenarios Updated', // DeepL
-  SCENARIO_NONE: 'No Scenarios Found', // DeepL
-  ADD_SCENARIO: 'Add Scenario', // DeepL
-  EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
-  SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
-  SCENARIO_DAYS: 'Days', // DeepL
-  SCENARIO_DAYS_ALWAYS: 'Always', // DeepL
-  SCENARIO_DAYS_WEEKDAYS: 'Weekdays', // DeepL
-  SCENARIO_DAYS_WEEKEND: 'Weekend', // DeepL
-  CONDITIONS: 'Conditions', // DeepL
-  ADD_CONDITION: 'Add Condition', // DeepL
-  HOUR: 'Hour', // DeepL
-  PRICE: 'Price', // DeepL
-  TEST: 'Test', // DeepL
+    'URL: https://api.energy-charts.info/price?bzn={region}&start=YYYY-MM-DD&end=YYYY-MM-DD',
+  PRICE_PROVIDER_FORMAT: 'Формат: цени за следващия ден в EUR/MWh (показани като EUR/kWh след ДДС и добавка)',
+  PRICE_SHADOW: 'Тестов режим (само за логване)',
+  PRICE_SHADOW_HELP: 'Запишете печелившия сценарий, без да прилагате профил',
+  PRICE_SETTINGS_UPDATED: 'Актуализирани настройки за цените',
+  PRICE_FETCH_NOW: 'Изтегли сега',
+  PRICE_FETCH_QUEUED: 'Извличане на цени в опашката',
+  PRICE_CURRENT: 'Текуща цена',
+  PRICE_AVERAGE: 'Средно',
+  PRICE_RANK: 'Позиция',
+  PRICE_MIN: 'Min',
+  PRICE_MAX: 'Max',
+  PRICE_LAST_FETCH: 'Последно извличане',
+  PRICE_UNDER: 'Цена под',
+  PRICE_OVER: 'Цена над',
+  PRICE_NEXT_HOUR: 'Следващ час',
+  PRICE_NO_SCENARIO: 'Няма сценарий',
+  PRICE_SHADOW_BADGE: 'Тестов режим',
+  PRICE_STALE: 'Цените са остарели',
+  PRICE_FETCH_FAILED: 'Изтеглянето е неуспешно',
+  PRICE_FETCHING: 'Изтегляне…',
+  PRICE_CHEAP: 'Евтино',
+  PRICE_NORMAL: 'Нормално',
+  PRICE_EXPENSIVE: 'Скъпо',
+  PCT_OVER_AVG: '% над средната стойност за деня',
+  PCT_UNDER_AVG: '% под средната стойност за деня',
+  AMONG_LOWEST_N: 'Средните за последните N часа',
+  AMONG_HIGHEST_N: 'Средните за последните N часа',
+  SCENARIOS: 'Сценарии',
+  SCENARIO: 'Сценарий',
+  SCENARIOS_HELP: 'Подредени правила, които избират профил въз основа на текущата цена. Запазете едно общо правило за нормална работа',
+  SCENARIOS_UPDATED: 'Актуализирани сценарии',
+  SCENARIO_NONE: 'Не бяха намерени сценарии',
+  ADD_SCENARIO: 'Добавете сценарий',
+  EDIT_SCENARIO: 'Редактиране на сценарий',
+  SCENARIO_PREVIEW_TITLE: 'Предварителен преглед – {date}',
+  SCENARIO_RUN_OK: 'Оценен сценарий',
+  SCENARIO_DAYS: 'Дни',
+  SCENARIO_DAYS_ALWAYS: 'Винаги',
+  SCENARIO_DAYS_WEEKDAYS: 'От понеделник до петък',
+  SCENARIO_DAYS_WEEKEND: 'Уикенд',
+  CONDITIONS: 'Условия',
+  ADD_CONDITION: 'Добавете условие',
+  HOUR: 'Час',
+  PRICE: 'Цена',
+  TEST: 'Тест',
   RUN: 'Изпълни',
   INTERNET_CONNECTION_CHECK: 'Онлайн проверка за налични версии',
   UPLOAD_BACKUP_TEXT: 'Изберете или плъзнете архивен файл (.json) тук',
@@ -756,6 +776,7 @@ const bg: Translation = {
     'Да се рестартира ли в приложението за възстановяване? То се свързва с мрежата ви и стартира собствена точка за достъп, откъдето можете да качите фърмуер.',
   FW_SIZE: 'Размер',
   FW_INSTALL_DATE: 'Инсталиран на',
+  UPLOAD_FAILED: 'Неуспешно качване',
   FW_UPLOAD_FAILED:
     'Неуспешно качване: грешен тип файл или фърмуер за друго изделие',
   FILE_TYPE_INVALID: 'Този тип файл не се поддържа - изберете {types} файл',
@@ -835,6 +856,7 @@ const bg: Translation = {
   HB_NOW: 'Сега',
   HB_BACKUP_VALUE: 'Архив',
   HB_NOT_AVAILABLE: 'не е наличен',
+  HB_AMBIGUOUS: 'няколко устройства',
   HB_SENDING: 'изпращане',
   HB_WRITTEN: 'записано',
   HB_RESTORE_NUM: 'Възстанови {num} {{стойност|стойности}}',
@@ -868,14 +890,14 @@ const bg: Translation = {
   PULSE: 'Импулс',
   SYS_HOME: 'Начало',
   SYS_HOME_HELP:
-    'Бърз преглед - плъзнете заглавията на картите, за да ги пренаредите. Всичко останало е в менюто.',
+    'Бърз преглед - натиснете молива, за да пренаредите или скриете карти, или плъзнете заглавие на компютър. Всичко останало е в менюто.',
   SYS_DASHBOARD_DRAG: 'Плъзнете за пренареждане',
   SYS_TILE_COLLAPSE: 'Свий',
   SYS_TILE_EXPAND: 'Разгъни',
   SYS_CONFIRM_TITLE: 'Промяна на настройка на отоплението?',
-  SYS_CONFIRM_TITLE_RESET: 'Изпращане на нулиране?', // draft, please review
+  SYS_CONFIRM_TITLE_RESET: 'Изпращане на нулиране?', 
   SYS_CONFIRM_TEXT: 'Това се изпраща веднага към отоплителната ви система.',
-  SYS_CONFIRM_IRREVERSIBLE: 'Това действие не може да бъде отменено.', // draft, please review
+  SYS_CONFIRM_IRREVERSIBLE: 'Това действие не може да бъде отменено.', 
   SYS_CONFIRM_SETTING: 'Настройка',
   SYS_CONFIRM_CHANGE: 'Промяна',
   SYS_CONFIRM_NO_ASK: 'Не питай отново в този браузър',
@@ -886,10 +908,15 @@ const bg: Translation = {
   SYS_DASHBOARD_EDIT_LAYOUT: 'Редактиране на оформлението',
   SYS_DASHBOARD_DONE_LAYOUT: 'Готово',
   SYS_DASHBOARD_ORDER_HELP:
-    'На началната страница на таблото натиснете „Редактиране на оформлението“ и използвайте стрелките за пренареждане (или плъзнете заглавие на компютър). Любимите стойности се показват и в своята карта. Запазва се само в този браузър.',
+    'На началната страница на таблото натиснете молива („Редактиране на оформлението“), използвайте стрелките за пренареждане и окото за скриване (или плъзнете заглавие на компютър). Любимите стойности се показват и в своята карта. Запазва се само в този браузър.',
   SYS_DASHBOARD_ORDER_RESET: 'Нулиране на реда на картите',
   SYS_DASHBOARD_HIDE_CARD: 'Скриване на картата',
   SYS_DASHBOARD_SHOW_CARD: 'Показване на картата',
+  SYS_OPEN_PAGE: 'Отваряне на страница {0}',
+  SYS_OPEN_PAGE_FROM: 'Отваряне на страница {page} от {card}',
+  SYS_STEP_DOWN: 'Намаляване на {0}',
+  SYS_STEP_UP: 'Увеличаване на {0}',
+  SYS_SCHEDULE_EDIT_DAY: 'Редактиране на {day}, {circuit}',
   SYS_SENSORS_HELP:
     'Сензорите, свързани към изделието. За промяна отворете „Сензори“ в главното меню.',
   SYS_MENU: 'Системно меню',
@@ -953,6 +980,28 @@ const bg: Translation = {
     'Историята започва, след като часовникът е настроен и бъдат отчетени първите броячи на енергия.',
   SYS_ENERGY_COP_WEEK: 'COP за 7 дни {0}',
   SYS_ENERGY_COP_RANGE: 'COP за периода {0}',
+  SYS_ENERGY_PER_HDD: '{0} kWh на денградус',
+  SYS_ENERGY_HDD_HINT: 'Енергия за отопление, разделена на денградусите (15,5 °C минус средната дневна външна температура). По-ниско е по-добре; сравнявайте седмици или зими.',
+  SYS_STARTS: 'Стартове и време на работа',
+  SYS_STARTS_BURNER: 'Горелка',
+  SYS_STARTS_TODAY: '{0} старта днес',
+  SYS_STARTS_RUN_DAYS: '{0} {{ден|дни}}: {1} ч работа, {2} старта',
+  SYS_STARTS_RUN_DAYS_AVG: '{0} {{ден|дни}}: {1} ч работа, {2} старта, средна работа {3} мин',
+  SYS_STARTS_RUN: '{0} ч работа, {1} старта',
+  SYS_STARTS_RUN_AVG: '{0} ч работа, {1} старта, средна работа {2} мин',
+  SYS_STARTS_WEEK_COUNT: '7 дни: {0} старта',
+  SYS_STARTS_RANGE_COUNT: '{0} старта',
+  SYS_STARTS_EMPTY: 'Историята започва, когато часовникът е сверен и пристигнат първите броячи на стартове.',
+  SYS_STARTS_BAR: '{0}: {1} ч работа, {2} старта',
+  SYS_STARTS_NO_DATA: '{0}: няма данни',
+  SYS_STARTS_AVG: 'Средна работа {0} мин',
+  SYS_STARTS_SHORT: 'Стълбове: време на работа (пълен = непрекъснато). Долният ред: стартове. Оранжево означава средна работа под {0} мин (често включване).',
+  SYS_STARTS_LIMIT_HELP: 'Карта Стартове и време на работа: стълбът става оранжев, когато средната работа е по-кратка (често включване)', 
+  SYS_CURVE: 'Отоплителна крива',
+  SYS_CURVE_NOW: '{flow} подаване при {outdoor} навън',
+  SYS_CURVE_ESTIMATE: 'Изчислена приблизително от настройките на кръга; собствената крива на термостата може леко да се различава. Точката е температурата на подаване, която иска в момента.',
+  SYS_CURVE_LINE: 'От настройките на кръга: права линия от базовата точка до проектната точка. Точката е температурата на подаване, която термостатът иска в момента.',
+  SYS_CURVE_DIFF: 'Термостатът иска {0} спрямо тази крива, напр. заради влияние на помещението или временна промяна.',
   SYS_ENERGY_EER_WEEK: 'EER за 7 дни {0}',
   SYS_ENERGY_EER_RANGE: 'EER за периода {0}',
   SYS_HP_OVERVIEW: 'Термопомпа',
@@ -960,6 +1009,10 @@ const bg: Translation = {
   SYS_HP_MODE_IDLE: 'Готовност',
   SYS_HP_ACTIVE: 'Активна',
   SYS_HP_OFF: 'Изкл.',
+  SYS_VENT_EFFICIENCY: 'Ефективност на рекуперацията',
+  SYS_VENT_SUPPLY_FAN: 'Приточен вентилатор',
+  SYS_VENT_EXTRACT_FAN: 'Смукателен вентилатор',
+  SYS_VENT_PREHEATER: 'Предварителен нагревател',
   SYS_HP_DEFROST: 'Размразяване',
   SYS_HP_UTILITY_BLOCK: 'EVU блокиране',
   SYS_HP_BLOCKED: 'Блокирано',
@@ -979,7 +1032,7 @@ const bg: Translation = {
   SYS_DAY_SA: 'съб',
   SYS_DAY_SU: 'нед',
   SYS_OVERRIDE_UNTIL: 'Зададено на {temp}° до {time}',
-  SYS_OVERRIDE_NEXT: 'Зададено на {temp}° до следващата точка на превключване', // draft, please review
+  SYS_OVERRIDE_NEXT: 'Зададено на {temp}° до следващата точка на превключване', 
   SYS_OVERRIDE_STOP: 'Стоп',
   SYS_SEC_MODE: 'Режим на работа',
   SYS_SEC_TEMPS: 'Температури',
@@ -1003,9 +1056,9 @@ const bg: Translation = {
   SYS_OUTDOOR_TODAY: 'Днес {min}° – {max}°',
   SYS_HUMIDITY: 'Влажност',
   SYS_NO_ACTIVE_FAULTS: 'Няма активни повреди',
-  SYS_FAULT_RESET: 'Нулиране на повредата', // draft, please review
+  SYS_FAULT_RESET: 'Нулиране на повредата', 
   SYS_FAULT_RESET_SENT:
-    'Нулирането е изпратено. Ако причината още е налице, повредата ще се появи отново.', // draft, please review
+    'Нулирането е изпратено. Ако причината още е налице, повредата ще се появи отново.', 
   SYS_ACTIVE_FAULT: 'Активна повреда: {code}',
   SYS_AWAY: 'Отсъствие и празници',
   SYS_AWAY_SET: 'Отсъствам',
@@ -1109,8 +1162,6 @@ const bg: Translation = {
   NUM_DEVICES: '{num} {{устройство|устройства}}',
   MAC_ADDRESS: 'MAC адрес',
   MQTT_STATUS: 'MQTT: {0}',
-  ACTIVE_STATUS: '{{активен|активна|активна}}',
-  INACTIVE_STATUS: '{{неактивен|неактивна|неактивна}}',
   CONNECTED_STATUS: 'свързан',
   DISCONNECTED_STATUS: 'не е свързан',
   MQTT_HEARTBEAT: 'Периодично съобщение за състоянието (Heartbeat)'

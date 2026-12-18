@@ -85,6 +85,7 @@ class WebCustomEntityService : public StatefulService<WebCustomEntity> {
     FSPersistence<WebCustomEntity> _fsPersistence;
 
     void getEntities(AsyncWebServerRequest * request);
+    bool setvalue_(WebCustomEntity & webEntity, const char * value, const char * name, char * changed, size_t changed_len);
 
     static bool get_raw_min_max(CustomEntityItem const & entity, int32_t & min, int32_t & max);
     static bool get_min_max(CustomEntityItem const & entity, double & min, double & max);

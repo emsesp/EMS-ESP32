@@ -177,16 +177,17 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
                           CommandFlags::ADMIN,
                           {F_(restart)},
                           {F_(partitionname_optional)},
-                          [](Shell &, const std::vector<std::string> & arguments) {
-                              if (arguments.size()) {
-                                  EMSESP::system_.system_restart(arguments.front().c_str());
-                              } else {
-                                  EMSESP::system_.system_restart();
+                          [](Shell & shell, const std::vector<std::string> & arguments) {
+                              // restart from the main loop, as restarting flushes the shells we are running in
+                              if (arguments.empty()) {
+                                  EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_RESTART_REQUESTED);
+                              } else if (!EMSESP::system_.set_partition(arguments.front().c_str())) {
+                                  shell.printfln("Can't restart from partition %s", arguments.front().c_str());
                               }
                           });
 
     commands->add_command(ShellContext::MAIN, CommandFlags::ADMIN, string_vector{F_(wifi), F_(reconnect)}, [](Shell &, const std::vector<std::string> &) {
-        EMSESP::network_.reconnect();
+        EMSESP::network_.schedule_reconnect();
     });
 
     //
@@ -241,7 +242,7 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
                                                       return StateUpdateResult::CHANGED;
                                                   });
                                                   shell.println("WiFi password updated. Reconnecting...");
-                                                  EMSESP::network_.reconnect();
+                                                  EMSESP::network_.schedule_reconnect();
                                               } else {
                                                   shell.println("Passwords do not match");
                                               }
@@ -257,13 +258,12 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
                           {F_(name_mandatory)},
                           [](Shell & shell, const std::vector<std::string> & arguments) {
                               shell.println("The network connection will be reset...");
-                              Shell::loop_all();
-                              delay(1000); // wait a second
                               EMSESP::esp32React.getNetworkSettingsService()->update([&](NetworkSettings & networkSettings) {
                                   networkSettings.hostname = arguments.front().c_str();
                                   return StateUpdateResult::CHANGED;
                               });
-                              EMSESP::network_.reconnect();
+                              EMSESP::system_.hostname(arguments.front()); // the reconnect takes the name from here
+                              EMSESP::network_.schedule_reconnect();
                           });
 
     commands->add_command(ShellContext::MAIN,
@@ -272,13 +272,11 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
                           {F_(name_mandatory)},
                           [](Shell & shell, const std::vector<std::string> & arguments) {
                               shell.println("The network connection will be reset...");
-                              Shell::loop_all();
-                              delay(1000); // wait a second
                               EMSESP::esp32React.getNetworkSettingsService()->update([&](NetworkSettings & networkSettings) {
                                   networkSettings.ssid = arguments.front().c_str();
                                   return StateUpdateResult::CHANGED;
                               });
-                              EMSESP::network_.reconnect();
+                              EMSESP::network_.schedule_reconnect();
                           });
 
     commands->add_command(ShellContext::MAIN,
@@ -286,29 +284,21 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
                           string_vector{F_(set), F_(board_profile)},
                           {F_(name_mandatory)},
                           [](Shell & shell, const std::vector<std::string> & arguments) {
-                              std::vector<int8_t> data; // led, dallas, rx, tx, button, phy_type, eth_power, eth_phy_addr, eth_clock_mode
+                              std::vector<int8_t> data;
                               std::string         board_profile = Helpers::toUpper(arguments.front());
-                              if (!EMSESP::system_.load_board_profile(data, board_profile)) {
+                              if (!EMSESP::system_.load_board_profile(data, board_profile, false)) {
                                   shell.println("Invalid board profile (S32, E32, E32V2, E32V2_2, MH-ET, NODEMCU, LOLIN, OLIMEX, OLIMEXPOE, OLIMEXPOEW, "
-                                                "C3MINI, S2MINI, S3MINI, S32S3, CUSTOM)");
+                                                "C3MINI, S2MINI, S3MINI, S32S3)");
                                   return;
                               }
 
+                              // the GPIOs of the profile are set when the settings are loaded after the restart
                               EMSESP::webSettingsService.update([&](WebSettings & settings) {
-                                  settings.board_profile  = board_profile.c_str();
-                                  settings.led_gpio       = data[0];
-                                  settings.dallas_gpio    = data[1];
-                                  settings.rx_gpio        = data[2];
-                                  settings.tx_gpio        = data[3];
-                                  settings.pbutton_gpio   = data[4];
-                                  settings.phy_type       = data[5];
-                                  settings.eth_power      = data[6]; // can be -1
-                                  settings.eth_phy_addr   = data[7];
-                                  settings.eth_clock_mode = data[8];
+                                  settings.board_profile = board_profile.c_str();
                                   return StateUpdateResult::CHANGED;
                               });
                               shell.printfln("Set board profile to %s. Restarting...", board_profile.c_str());
-                              EMSESP::system_.system_restart();
+                              EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_RESTART_REQUESTED);
                           });
 
     commands->add_command(
@@ -318,10 +308,12 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
         {F_(deviceid_mandatory)},
         [](Shell & shell, const std::vector<std::string> & arguments) {
             uint8_t device_id = Helpers::hextoint(arguments.front().c_str());
-            if ((device_id == 0x0B) || (device_id == 0x0D) || (device_id == 0x0A) || (device_id == 0x0F) || (device_id == 0x12)) {
+            if (System::valid_bus_id(device_id)) {
                 EMSESP::webSettingsService.update([&](WebSettings & settings) {
                     settings.ems_bus_id = device_id;
                     shell.printfln(F_(bus_id_fmt), settings.ems_bus_id);
+                    EMSESP::system_.store_settings(settings);
+                    WebSettings::add_flags(WebSettings::ChangeFlags::UART); // Tx takes the bus ID when the UART starts
                     return StateUpdateResult::CHANGED;
                 });
             } else {
@@ -342,9 +334,10 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
                               EMSESP::webSettingsService.update([&](WebSettings & settings) {
                                   settings.tx_mode = tx_mode;
                                   shell.printfln(F_(tx_mode_fmt), settings.tx_mode);
+                                  EMSESP::system_.store_settings(settings); // uart_init() reads the copy in System
+                                  WebSettings::add_flags(WebSettings::ChangeFlags::UART);
                                   return StateUpdateResult::CHANGED;
                               });
-                              EMSESP::system_.uart_init();
                           });
 
     //
@@ -574,14 +567,7 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
             } else if (current_arguments.size() == 1) {
                 uint8_t device_type = EMSdevice::device_name_2_device_type(current_arguments[0].c_str());
                 if (Command::device_has_commands(device_type)) {
-                    std::vector<std::string> command_list;
-                    for (const auto & cf : Command::commands()) {
-                        if (cf.device_type_ == device_type) {
-                            command_list.emplace_back(cf.cmd_);
-                        }
-                    }
-
-                    return command_list;
+                    return Command::cmd_names(device_type);
                 }
             }
 
@@ -589,14 +575,18 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
         });
 }
 
-std::shared_ptr<Commands> EMSESPShell::commands_ = [] {
-    auto commands = std::make_shared<Commands>();
-    setup_commands(commands);
+// built the first time a console starts instead of at boot, as most gateways never open one (M8)
+std::shared_ptr<Commands> & EMSESPShell::commands() {
+    static std::shared_ptr<Commands> commands = [] {
+        auto c = std::make_shared<Commands>();
+        setup_commands(c);
+        return c;
+    }();
     return commands;
-}();
+}
 
 EMSESPShell::EMSESPShell(EMSESP & emsesp, Stream & stream, unsigned int context, unsigned int flags)
-    : Shell(stream, commands_, context, flags)
+    : Shell(stream, commands(), context, flags)
     , emsesp_(emsesp) {
 }
 
@@ -683,7 +673,7 @@ void EMSESPShell::start_login() {
 EMSESPShell::LoginResult EMSESPShell::login(const std::string & username, const std::string & password) {
     auto &            limiter = LoginLimiter::instance();
     const std::string source  = login_source();
-    const uint32_t    now     = static_cast<uint32_t>(uuid::get_uptime_ms());
+    const uint64_t    now     = uuid::get_uptime_ms();
 
     if (limiter.retry_after(source.c_str(), now)) {
         logger().log(LogLevel::NOTICE,
@@ -725,15 +715,6 @@ std::string EMSESPShell::hostname_text() {
 
 std::string EMSESPShell::context_text() {
     return std::string{};
-
-    // auto shell_context = static_cast<ShellContext>(context());
-    // if (shell_context == ShellContext::MAIN) {
-    //     return std::string{'/'};
-    // } else if (shell_context == ShellContext::FILESYSTEM) {
-    //         return "/fs");
-    // } else {
-    //         return std::string{};
-    // }
 }
 
 // when in su (admin) show # as the prompt suffix
@@ -838,6 +819,7 @@ std::string EMSESPWebShell::console_name() {
 
 // exit would log a closed session that was never opened
 void EMSESPWebShell::stopped() {
+    // nothing to do
 }
 
 void EMSESPWebShell::run(const std::string & line) {
@@ -850,7 +832,7 @@ void EMSESPWebShell::run(const std::string & line) {
 
         uuid::console::CommandLine command_line{line.substr(start, end - start)};
         if (!command_line->empty()) {
-            auto execution = commands_->execute_command(*this, std::move(command_line));
+            auto execution = commands()->execute_command(*this, std::move(command_line));
             if (execution.error != nullptr) {
                 println(execution.error);
             }

@@ -29,8 +29,20 @@
 
 namespace emsesp {
 
+// a token pasted from BotFather often has a trailing newline, which would split the request line
+static void trim_ends(std::string & s) {
+    const char * ws = " \t\r\n";
+    auto         b  = s.find_first_not_of(ws);
+    if (b == std::string::npos) {
+        s.clear();
+        return;
+    }
+    s.erase(0, b);
+    s.erase(s.find_last_not_of(ws) + 1);
+}
+
 WebAlertService::WebAlertService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
-    : _httpEndpoint(WebAlerts::read, WebAlerts::update, this, server, EMSESP_ALERTS_SERVICE_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
+    : _httpEndpoint(WebAlerts::readForWeb, WebAlerts::updateFromWeb, this, server, EMSESP_ALERTS_SERVICE_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
     , _fsPersistence(WebAlerts::read, WebAlerts::update, this, fs, EMSESP_ALERTS_FILE) {
     securityManager->addEndpoint(
         server,
@@ -43,11 +55,7 @@ WebAlertService::WebAlertService(AsyncWebServer * server, FS * fs, SecurityManag
 void WebAlertService::begin() {
     _fsPersistence.readFromFS();
 
-    EMSESP::webAlertService.read([&](WebAlerts & webAlerts) {
-        alertItems_      = &webAlerts.alertItems;
-        webhook_url_     = &webAlerts.webhook_url;
-        webhook_enabled_ = &webAlerts.webhook_enabled;
-    });
+    EMSESP::webAlertService.read([&](WebAlerts & webAlerts) { alertItems_ = &webAlerts.alertItems; });
 
     EMSESP::logger().info("Starting Alerts service");
 }
@@ -114,6 +122,33 @@ const char * WebAlertService::notify_on_to_string(AlertNotifyOn n) {
     }
 }
 
+WebhookType WebAlertService::parse_webhook_type(const char * s) {
+    if (s && !strcmp(s, "ntfy")) {
+        return WebhookType::Ntfy;
+    }
+    if (s && !strcmp(s, "pushover")) {
+        return WebhookType::Pushover;
+    }
+    if (s && !strcmp(s, "telegram")) {
+        return WebhookType::Telegram;
+    }
+    return WebhookType::Generic;
+}
+
+const char * WebAlertService::webhook_type_to_string(WebhookType t) {
+    switch (t) {
+    case WebhookType::Ntfy:
+        return "ntfy";
+    case WebhookType::Pushover:
+        return "pushover";
+    case WebhookType::Telegram:
+        return "telegram";
+    case WebhookType::Generic:
+    default:
+        return "generic";
+    }
+}
+
 void WebAlerts::read(WebAlerts & webAlerts, JsonObject root) {
     JsonArray items   = root["alerts"].to<JsonArray>();
     uint8_t   counter = 1;
@@ -143,6 +178,35 @@ void WebAlerts::read(WebAlerts & webAlerts, JsonObject root) {
 
     root["webhook_url"]     = webAlerts.webhook_url;
     root["webhook_enabled"] = webAlerts.webhook_enabled;
+    root["webhook_type"]    = WebAlertService::webhook_type_to_string(webAlerts.webhook_type);
+    root["webhook_token"]   = webAlerts.webhook_token;
+    root["webhook_user"]    = webAlerts.webhook_user;
+}
+
+// the web UI never gets the stored webhook token or Pushover user key (a Telegram chat id isn't secret).
+// An empty one from it keeps the current value for the same webhook type and URL
+void WebAlerts::readForWeb(WebAlerts & webAlerts, JsonObject root) {
+    read(webAlerts, root);
+    root["webhook_token"] = "";
+    if (webAlerts.webhook_type == WebhookType::Pushover) {
+        root["webhook_user"] = "";
+    }
+}
+
+StateUpdateResult WebAlerts::updateFromWeb(JsonObject root, WebAlerts & webAlerts) {
+    const bool same = WebAlertService::parse_webhook_type(root["webhook_type"] | "generic") == webAlerts.webhook_type
+                      && !strcmp(root["webhook_url"] | "", webAlerts.webhook_url.c_str());
+    if (same) {
+        const char * token = root["webhook_token"] | "";
+        if (!token[0]) {
+            root["webhook_token"] = webAlerts.webhook_token.c_str();
+        }
+        const char * user = root["webhook_user"] | "";
+        if (!user[0] && webAlerts.webhook_type == WebhookType::Pushover) {
+            root["webhook_user"] = webAlerts.webhook_user.c_str();
+        }
+    }
+    return update(root, webAlerts);
 }
 
 StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
@@ -150,6 +214,9 @@ StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
     EMSESP::webAlertService.ha_reset();
     webAlerts.webhook_url     = root["webhook_url"] | "";
     webAlerts.webhook_enabled = root["webhook_enabled"] | false;
+    webAlerts.webhook_type    = WebAlertService::parse_webhook_type(root["webhook_type"] | "generic");
+    webAlerts.webhook_token   = root["webhook_token"] | "";
+    webAlerts.webhook_user    = root["webhook_user"] | "";
 
     auto items = root["alerts"].as<JsonArray>();
     for (const JsonObject item : items) {
@@ -185,6 +252,13 @@ StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
             continue;
         }
 
+        // compute() would resolve a {"url": ...} value with a blocking request on every check
+        if (ai.entity.find('{') != std::string::npos || ai.threshold.find('{') != std::string::npos || ai.message_trig.find('{') != std::string::npos
+            || ai.message_rest.find('{') != std::string::npos) {
+            EMSESP::logger().warning("Alert %s dropped: web requests ({...}) aren't allowed in alerts", ai.name);
+            continue;
+        }
+
         webAlerts.alertItems.push_back(ai);
     }
 
@@ -196,15 +270,15 @@ std::string WebAlertService::resolve_entity_(const char * entity) const {
         return {};
     }
 
+    std::string computed = compute(entity);
+    if (!computed.empty()) {
+        return computed;
+    }
+
+    // plain substitution for values compute() can't evaluate
     std::string expr = entity;
     commands(expr, false);
-    // commands() leaves the path unchanged when the entity is unknown
     if (Helpers::toLower(expr) == Helpers::toLower(entity)) {
-        // try compute() for a bare path / expression
-        std::string computed = compute(entity);
-        if (!computed.empty()) {
-            return computed;
-        }
         return {};
     }
 
@@ -269,46 +343,113 @@ std::string WebAlertService::build_message_(const AlertItem & alert, bool trigge
 }
 
 void WebAlertService::send_email_(const std::string & message) {
-    EMSESP::system_.command_sendmail(message.c_str(), 0);
+#ifndef NO_EMSESP_FEATURE_MAIL
+    // an SMTP session takes seconds, the worker sends it off the main loop
+    if (!EMSESP::webCommandService.queueMail(message.c_str())) {
+        EMSESP::system_.send_alert_mail(message.c_str());
+    }
+#else
+    (void)message;
+#endif
 }
 
 void WebAlertService::send_mqtt_message_(const std::string & message) {
-    JsonDocument doc;
-    JsonObject   output = doc.to<JsonObject>();
-    EMSESP::system_.command_message(message.c_str(), 0, output);
+    Mqtt::queue_publish(F_(message), message); // already computed and logged, command_message() would compute it again
 }
 
-void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, const std::string & value) {
-    if (!webhook_enabled_ || !*webhook_enabled_ || !webhook_url_ || webhook_url_->empty()) {
+void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, const std::string & value, const std::string & message) {
+    bool        enabled = false;
+    WebhookType type    = WebhookType::Generic;
+    std::string webhook_url, webhook_token, webhook_user;
+    read([&](WebAlerts & webAlerts) {
+        enabled       = webAlerts.webhook_enabled;
+        type          = webAlerts.webhook_type;
+        webhook_url   = webAlerts.webhook_url.c_str();
+        webhook_token = webAlerts.webhook_token.c_str();
+        webhook_user  = webAlerts.webhook_user.c_str();
+    });
+    if (!enabled) {
         return;
     }
 
-    JsonDocument body;
-    body["event"]     = triggered ? "triggered" : "restored";
-    body["name"]      = (const char *)alert.name;
-    body["entity"]    = alert.entity;
-    body["op"]        = op_to_string(alert.op);
-    body["threshold"] = alert.threshold;
-    body["value"]     = value;
-    body["device"]    = "ems-esp";
-#ifndef EMSESP_STANDALONE
-    body["ts"] = (uint32_t)time(nullptr);
-#else
-    body["ts"] = uuid::get_uptime_sec();
-#endif
+    // the bot token lives in the path; built here so it is not stored next to the URL
+    std::string  telegram_url;
+    std::string  telegram_chat;
+    const char * url = webhook_url.c_str();
+    if (type == WebhookType::Pushover) {
+        url = "https://api.pushover.net/1/messages.json";
+    } else if (type == WebhookType::Telegram) {
+        std::string token = webhook_token;
+        telegram_chat     = webhook_user;
+        trim_ends(token);
+        trim_ends(telegram_chat);
+        if (token.empty() || telegram_chat.empty() || token.find_first_of("\r\n") != std::string::npos) {
+            EMSESP::logger().warning("Telegram webhook skipped: bot token or chat id is missing");
+            return;
+        }
+        telegram_url = "https://api.telegram.org/bot" + token + "/sendMessage";
+        url          = telegram_url.c_str();
+    }
+    if (!url[0]) {
+        return;
+    }
 
-    std::string payload;
-    serializeJson(body, payload);
+    JsonDocument headers;
+    std::string  payload;
+    std::string  title = EMSESP::system_.hostname(); // tells gateways apart; a hostname is plain ASCII, so it fits a header
+    if (title.empty()) {
+        title = "EMS-ESP";
+    }
+
+    if (type == WebhookType::Ntfy) {
+        // header values must be ASCII, so the alert name stays in the body
+        payload                 = message;
+        headers["Content-Type"] = "text/plain; charset=utf-8";
+        headers["Title"]        = title;
+        headers["Priority"]     = triggered ? "high" : "default";
+        headers["Tags"]         = triggered ? "warning" : "white_check_mark";
+        if (!webhook_token.empty()) {
+            headers["Authorization"] = "Bearer " + webhook_token;
+        }
+    } else {
+        JsonDocument body;
+        if (type == WebhookType::Pushover) {
+            body["token"]    = webhook_token;
+            body["user"]     = webhook_user;
+            body["title"]    = title;
+            body["message"]  = message;
+            body["priority"] = triggered ? 1 : 0;
+        } else if (type == WebhookType::Telegram) {
+            // no separate title: the hostname is the first line so several gateways can be told apart.
+            // a restored alert is silent; a triggered one notifies
+            body["chat_id"]              = telegram_chat;
+            body["text"]                 = title + "\n" + message;
+            body["disable_notification"] = !triggered;
+        } else {
+            body["event"]     = triggered ? "triggered" : "restored";
+            body["name"]      = (const char *)alert.name;
+            body["entity"]    = alert.entity;
+            body["op"]        = op_to_string(alert.op);
+            body["threshold"] = alert.threshold;
+            body["value"]     = value;
+            body["device"]    = "ems-esp";
+#ifndef EMSESP_STANDALONE
+            body["ts"] = (uint32_t)time(nullptr);
+#else
+            body["ts"] = uuid::get_uptime_sec();
+#endif
+        }
+        serializeJson(body, payload);
+    }
 
     // offload blocking HTTP to the command worker when available
-    if (!EMSESP::webCommandService.queueWebhook(webhook_url_->c_str(), payload.c_str())) {
-        std::string  result;
-        JsonDocument headers;
-        HttpClient::request(webhook_url_->c_str(), "POST", payload, headers.as<JsonObjectConst>(), result);
+    if (!EMSESP::webCommandService.queueWebhook(url, payload.c_str(), headers.as<JsonObjectConst>())) {
+        std::string result;
+        HttpClient::request(url, "POST", payload, headers.as<JsonObjectConst>(), result);
     }
 }
 
-void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::string & value) {
+void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::string & value, std::vector<AlertNotice> & notices) {
     if (triggered && (alert.notify_on == AlertNotifyOn::Restored)) {
         return;
     }
@@ -316,23 +457,28 @@ void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::stri
         return;
     }
 
-    std::string message = build_message_(alert, triggered, value);
+    alert.last_notify_ms = uuid::get_uptime();
+    notices.push_back({alert, triggered, value});
+}
+
+// mail texts are collected, one mail per check: a burst of alerts would fill the worker's queue
+void WebAlertService::send_(const AlertNotice & notice, std::string & mail) {
+    const AlertItem & alert   = notice.alert;
+    std::string       message = build_message_(alert, notice.triggered, notice.value);
     EMSESP::logger().info("%s", message.c_str());
 
     if (alert.channels.email) {
-        send_email_(message);
+        mail += mail.empty() ? message : "\r\n" + message; // SMTP lines end with CRLF
     }
     if (alert.channels.mqtt_message) {
         send_mqtt_message_(message);
     }
     if (alert.channels.webhook) {
-        send_webhook_(alert, triggered, value);
+        send_webhook_(alert, notice.triggered, notice.value, message);
     }
-
-    alert.last_notify_ms = uuid::get_uptime();
 }
 
-void WebAlertService::evaluate_(AlertItem & alert, bool force_test) {
+void WebAlertService::evaluate_(AlertItem & alert, std::vector<AlertNotice> & notices, bool force_test) {
     if (!alert.active && !force_test) {
         return;
     }
@@ -365,7 +511,7 @@ void WebAlertService::evaluate_(AlertItem & alert, bool force_test) {
     bool now_triggered;
 
     if (force_test) {
-        notify_(alert, true, value_s);
+        notify_(alert, true, value_s, notices);
         return;
     }
 
@@ -381,18 +527,18 @@ void WebAlertService::evaluate_(AlertItem & alert, bool force_test) {
         if (!Mqtt::publish_single()) {
             publish();
         }
-        notify_(alert, true, value_s);
+        notify_(alert, true, value_s, notices);
     } else if (!now_triggered && was_triggered) {
         alert.state = AlertState::Idle;
         publish_single(alert.name, false);
         if (!Mqtt::publish_single()) {
             publish();
         }
-        notify_(alert, false, value_s);
+        notify_(alert, false, value_s, notices);
     } else if (now_triggered && was_triggered && alert.cooldown_min > 0) {
         uint32_t cooldown_ms = static_cast<uint32_t>(alert.cooldown_min) * 60000UL;
         if (uuid::get_uptime() - alert.last_notify_ms >= cooldown_ms) {
-            notify_(alert, true, value_s);
+            notify_(alert, true, value_s, notices);
         }
     }
 }
@@ -414,6 +560,7 @@ void WebAlertService::publish_single(const char * name, const bool triggered) {
 }
 
 void WebAlertService::publish(const bool force) {
+    Lock lock(*this);
     if (!Mqtt::enabled() || !alertItems_ || alertItems_->empty()) {
         return;
     }
@@ -501,40 +648,59 @@ void WebAlertService::onChange(const char * cmd) {
     }
 
     auto lower = Helpers::toLower(cmd);
-    for (AlertItem & alert : *alertItems_) {
-        if (alert.active && Helpers::toLower(alert.entity.c_str()) == lower) {
-            pending_.push_back(&alert);
+    read([&](WebAlerts & webAlerts) {
+        for (const AlertItem & alert : webAlerts.alertItems) {
+            if (alert.active && Helpers::toLower(alert.entity.c_str()) == lower) {
+                if (std::find(pending_.begin(), pending_.end(), lower) == pending_.end()) {
+                    pending_.push_back(lower);
+                }
+                return;
+            }
         }
-    }
+    });
 }
 
 void WebAlertService::loop() {
-    if (!alertItems_ || alertItems_->empty()) {
+    if (!alertItems_ || uuid::get_uptime_sec() < 60) {
         return;
     }
 
-    if (uuid::get_uptime_sec() < 60) {
-        return;
-    }
-
-    while (!pending_.empty()) {
-        AlertItem * ai = pending_.front();
-        pending_.pop_front();
-        if (ai) {
-            evaluate_(*ai);
-        }
-    }
-
-    // periodic sweep every 10 seconds
     static uint32_t last_sec10 = 0;
     uint32_t        sec10      = uuid::get_uptime_sec() / 10;
-    if (sec10 != last_sec10 && sec10 > 5) {
+    const bool      sweep      = sec10 != last_sec10 && sec10 > 5; // periodic sweep every 10 seconds
+    if (sweep) {
         last_sec10 = sec10;
-        for (AlertItem & alert : *alertItems_) {
-            if (alert.active) {
-                evaluate_(alert);
+    }
+
+    std::vector<AlertNotice> notices;
+    {
+        std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_); // before this service's lock, see testAlert()
+        read([&](WebAlerts & webAlerts) {
+            for (const std::string & entity : pending_) {
+                for (AlertItem & alert : webAlerts.alertItems) {
+                    if (alert.active && Helpers::toLower(alert.entity.c_str()) == entity) {
+                        evaluate_(alert, notices);
+                    }
+                }
             }
-        }
+            pending_.clear();
+
+            if (sweep) {
+                for (AlertItem & alert : webAlerts.alertItems) {
+                    if (alert.active) {
+                        evaluate_(alert, notices);
+                    }
+                }
+            }
+        });
+    }
+
+    std::string mail;
+    for (const AlertNotice & notice : notices) {
+        send_(notice, mail);
+    }
+    if (!mail.empty()) {
+        send_email_(mail);
     }
 }
 
@@ -543,15 +709,32 @@ bool WebAlertService::testAlert(const char * name) {
         return false;
     }
 
-    auto lower = Helpers::toLower(name);
-    for (AlertItem & alert : *alertItems_) {
-        if (Helpers::toLower(alert.name) == lower) {
-            evaluate_(alert, true);
-            return true;
-        }
+    auto                     lower = Helpers::toLower(name);
+    bool                     found = false;
+    std::vector<AlertNotice> notices;
+    {
+        // evaluating takes devices_mutex_, which must come before this service's lock
+        std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
+        read([&](WebAlerts & webAlerts) {
+            for (AlertItem & alert : webAlerts.alertItems) {
+                if (Helpers::toLower(alert.name) == lower) {
+                    evaluate_(alert, notices, true);
+                    found = true;
+                    return;
+                }
+            }
+        });
     }
 
-    return false;
+    std::string mail;
+    for (const AlertNotice & notice : notices) {
+        send_(notice, mail);
+    }
+    if (!mail.empty()) {
+        send_email_(mail);
+    }
+
+    return found;
 }
 
 bool WebAlertService::testChannel(const char * channel) {
@@ -560,10 +743,12 @@ bool WebAlertService::testChannel(const char * channel) {
     }
 
     const char * msg = "EMS-ESP alert test";
+#ifndef NO_EMSESP_FEATURE_MAIL
     if (!strcmp(channel, "email")) {
         send_email_(msg);
         return true;
     }
+#endif
     if (!strcmp(channel, "mqtt_message")) {
         send_mqtt_message_(msg);
         return true;
@@ -574,7 +759,7 @@ bool WebAlertService::testChannel(const char * channel) {
         dummy.entity           = "test";
         dummy.threshold        = "0";
         dummy.channels.webhook = true;
-        send_webhook_(dummy, true, "0");
+        send_webhook_(dummy, true, "0", msg);
         return true;
     }
 

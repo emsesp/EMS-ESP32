@@ -242,7 +242,7 @@ const ApplicationSettings = () => {
   const txt = (
     key: K,
     label: string,
-    extra: { mono?: boolean; type?: string } = {}
+    extra: { mono?: boolean; type?: string; helperText?: string } = {}
   ) => ({
     key,
     label,
@@ -258,6 +258,11 @@ const ApplicationSettings = () => {
     if (!hardware) return [];
     const custom = data.board_profile === 'CUSTOM';
     const noPsram = hardware.psram ? undefined : LL.REQUIRES_HARDWARE('PSRAM');
+    // left out of some builds (4 MB boards)
+    const hasModbus = hardware.feature_modbus !== false;
+    const hasMail = hardware.feature_mail !== false;
+    const modbusOn = hasModbus && data.modbus_enabled;
+    const mailOn = hasMail && data.email_enabled;
     const gpio = { min: 0, max: GPIO_MAX };
     const port = {
       min: VALIDATION_LIMITS.PORT_MIN,
@@ -489,14 +494,21 @@ const ApplicationSettings = () => {
         title: LL.SERVICES(),
         items: [
           sw('telnet_enabled', LL.ENABLE_TELNET()),
-          sw('modbus_enabled', LL.ENABLE_MODBUS(), noPsram, false, !hardware.psram),
-          data.modbus_enabled && num('modbus_port', LL.PORT(), port),
-          data.modbus_enabled &&
+          hasModbus &&
+            sw(
+              'modbus_enabled',
+              LL.ENABLE_MODBUS(),
+              noPsram,
+              false,
+              !hardware.psram
+            ),
+          modbusOn && num('modbus_port', LL.PORT(), port),
+          modbusOn &&
             num('modbus_max_clients', LL.AP_MAX_CLIENTS(), {
               min: VALIDATION_LIMITS.MODBUS_MAX_CLIENTS_MIN,
               max: VALIDATION_LIMITS.MODBUS_MAX_CLIENTS_MAX
             }),
-          data.modbus_enabled &&
+          modbusOn &&
             num('modbus_timeout', LL.TIMEOUT(), {
               unit: LL.SECONDS(),
               min: VALIDATION_LIMITS.MODBUS_TIMEOUT_MIN,
@@ -512,23 +524,26 @@ const ApplicationSettings = () => {
               min: VALIDATION_LIMITS.SYSLOG_MARK_INTERVAL_MIN,
               max: VALIDATION_LIMITS.SYSLOG_MARK_INTERVAL_MAX
             }),
-          sw('email_enabled', LL.ENABLE_EMAIL(), noPsram, false, !hardware.psram),
-          data.email_enabled &&
-            txt('email_server', LL.SMTP_SERVER(), { mono: true }),
-          data.email_enabled && num('email_port', LL.PORT(), port),
-          data.email_enabled &&
+          hasMail &&
+            sw('email_enabled', LL.ENABLE_EMAIL(), noPsram, false, !hardware.psram),
+          mailOn && txt('email_server', LL.SMTP_SERVER(), { mono: true }),
+          mailOn && num('email_port', LL.PORT(), port),
+          mailOn &&
             sel(
               'email_security',
               LL.SECURITY(0),
               opts([LL.OFF(), 'SSL', 'StartTLS'])
             ),
-          data.email_enabled && txt('email_login', LL.USERNAME(0)),
-          data.email_enabled &&
-            txt('email_pass', LL.PASSWORD(), { type: 'password' }),
-          data.email_enabled && txt('email_sender', LL.EMAIL_FROM()),
-          data.email_enabled && txt('email_recp', LL.EMAIL_TO()),
-          data.email_enabled && txt('email_subject', LL.EMAIL_SUBJECT()),
-          data.email_enabled && {
+          mailOn && txt('email_login', LL.USERNAME(0)),
+          mailOn &&
+            txt('email_pass', LL.PASSWORD(), {
+              type: 'password',
+              helperText: LL.PASSWORD_KEEP()
+            }),
+          mailOn && txt('email_sender', LL.EMAIL_FROM()),
+          mailOn && txt('email_recp', LL.EMAIL_TO()),
+          mailOn && txt('email_subject', LL.EMAIL_SUBJECT()),
+          mailOn && {
             key: 'email_test',
             label: LL.SEND_TEST_EMAIL(),
             node: (

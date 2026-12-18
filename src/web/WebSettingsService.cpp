@@ -21,16 +21,16 @@
 
 namespace emsesp {
 
-uint16_t WebSettings::flags_ = 0;
+std::atomic<uint16_t> WebSettings::flags_{0};
 
 WebSettingsService::WebSettingsService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
-    : _httpEndpoint(WebSettings::read, WebSettings::update, this, server, EMSESP_SETTINGS_SERVICE_PATH, securityManager)
+    : _httpEndpoint(WebSettings::readForWeb, WebSettings::updateFromWeb, this, server, EMSESP_SETTINGS_SERVICE_PATH, securityManager)
     , _fsPersistence(WebSettings::read, WebSettings::update, this, fs, EMSESP_SETTINGS_FILE) {
     securityManager->addEndpoint(server, EMSESP_BOARD_PROFILE_SERVICE_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
         board_profile(request);
     });
 
-    addUpdateHandler([this] { onUpdate(); }, false);
+    addUpdateHandler([this] { onUpdate(); });
 
     // turning on the unencrypted telnet console, or turning off read-only mode or write protection
     _httpEndpoint.requirePassword([](JsonObject json, WebSettings & current) {
@@ -110,6 +110,20 @@ void WebSettings::read(WebSettings & settings, JsonObject root) {
     root["email_subject"]         = settings.email_subject;
 }
 
+// the web UI never gets the stored mail password. An empty one from it keeps the current password for the same server and login
+void WebSettings::readForWeb(WebSettings & settings, JsonObject root) {
+    read(settings, root);
+    root["email_pass"] = "";
+}
+
+StateUpdateResult WebSettings::updateFromWeb(JsonObject root, WebSettings & settings) {
+    const char * pass = root["email_pass"] | "";
+    if (!pass[0] && !strcmp(root["email_server"] | "", settings.email_server.c_str()) && !strcmp(root["email_login"] | "", settings.email_login.c_str())) {
+        root["email_pass"] = settings.email_pass.c_str();
+    }
+    return update(root, settings);
+}
+
 // call on initialization and also when settings are updated/saved via web or console
 // note, settings is empty when the service starts
 StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
@@ -117,9 +131,7 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
     const WebSettings original_settings(settings);
 
     // make a snapshot of the current GPIOs
-    std::vector<int8_t> used_gpios;
-    std::vector<int8_t> system_gpios;
-    EMSESP::system_.make_snapshot_gpios(used_gpios, system_gpios);
+    const auto gpios = System::snapshot_gpios();
 
     settings.version       = root["version"] | EMSESP_APP_VERSION; // save the version, we use it later in System::check_upgrade()
     settings.board_profile = root["board_profile"] | EMSESP_DEFAULT_BOARD_PROFILE;
@@ -136,7 +148,15 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
     settings.eth_clock_mode = root["eth_clock_mode"];
     settings.led_type       = root["led_type"]; // 1 = RGB-LED
 
-    reset_flags();
+    // an earlier save may not have been collected by onUpdate() yet, its flags are added back below
+    const uint16_t carried = flags_.exchange(ChangeFlags::NONE);
+
+    // a pin refused earlier starts once it registers, even though its number didn't change
+    const bool had_rx     = System::gpio_used_by(original_settings.rx_gpio, "UART Rx");
+    const bool had_tx     = System::gpio_used_by(original_settings.tx_gpio, "UART Tx");
+    const bool had_led    = System::gpio_used_by(original_settings.led_gpio, "LED");
+    const bool had_dallas = System::gpio_used_by(original_settings.dallas_gpio, "Dallas");
+    const bool had_button = System::gpio_used_by(original_settings.pbutton_gpio, "Button");
 
     // before loading new board profile free old gpios from used list to allow remapping
     EMSESP::system_.remove_optional_gpio(original_settings.led_gpio);
@@ -183,36 +203,58 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
     }
 
     // if any of the GPIOs have changed and re-validate them
-    bool have_valid_gpios = true;
+    bool       have_valid_gpios = true;
+    const bool first_load       = original_settings.board_profile.isEmpty(); // at boot there is nothing to roll back to
 
-    // Helper lambda for optional GPIOs (can be 0 to disable)
-    auto add_optional_gpio = [&have_valid_gpios](uint8_t & gpio, const char * name) {
-        if (gpio != 0 && !EMSESP::system_.add_gpio(gpio, name)) {
-            gpio             = 0; // 0 means disabled
+    // a refused GPIO keeps its stored number: at boot the other settings still apply and only a registered pin is started
+    // optional GPIOs can be 0 to disable
+    auto add_gpio = [&have_valid_gpios](uint8_t gpio, const char * name, bool optional, bool had, uint16_t flag) {
+        if (optional && gpio == 0) {
+            return;
+        }
+        if (!EMSESP::system_.add_gpio(gpio, name)) {
             have_valid_gpios = false;
+        } else if (!had) {
+            add_flags(flag);
         }
     };
 
     // add new gpio assignment
     check_flag(original_settings.rx_gpio, settings.rx_gpio, ChangeFlags::UART);
-    have_valid_gpios &= EMSESP::system_.add_gpio(settings.rx_gpio, "UART Rx");
+    add_gpio(settings.rx_gpio, "UART Rx", false, had_rx, ChangeFlags::UART);
 
     check_flag(original_settings.tx_gpio, settings.tx_gpio, ChangeFlags::UART);
-    have_valid_gpios &= EMSESP::system_.add_gpio(settings.tx_gpio, "UART Tx");
+    add_gpio(settings.tx_gpio, "UART Tx", false, had_tx, ChangeFlags::UART);
 
     check_flag(original_settings.led_gpio, settings.led_gpio, ChangeFlags::LED);
-    add_optional_gpio(settings.led_gpio, "LED");
+    add_gpio(settings.led_gpio, "LED", true, had_led, ChangeFlags::LED);
 
     check_flag(original_settings.dallas_gpio, settings.dallas_gpio, ChangeFlags::TEMPERATURE_SENSOR);
-    add_optional_gpio(settings.dallas_gpio, "Dallas");
+    add_gpio(settings.dallas_gpio, "Dallas", true, had_dallas, ChangeFlags::TEMPERATURE_SENSOR);
 
     check_flag(original_settings.pbutton_gpio, settings.pbutton_gpio, ChangeFlags::BUTTON);
-    have_valid_gpios &= EMSESP::system_.add_gpio(settings.pbutton_gpio, "Button");
+    add_gpio(settings.pbutton_gpio, "Button", false, had_button, ChangeFlags::BUTTON);
 
     // check if the LED type, eth_phy_addr or eth_clock_mode have changed
     check_flag(original_settings.led_type, settings.led_type, ChangeFlags::LED);
     check_flag(original_settings.eth_phy_addr, settings.eth_phy_addr, ChangeFlags::RESTART);
     check_flag(original_settings.eth_clock_mode, settings.eth_clock_mode, ChangeFlags::RESTART);
+
+    // if we encountered an invalid GPIO, rollback changes and don't save settings, before anything below changes the running system,
+    // and report the error to WebUI without a restart
+    // the status only shows a GPIO error over a normal state (not over a pending restart or upload) and clears once fixed
+    const uint8_t status = EMSESP::system_.systemStatus();
+    if (!have_valid_gpios && status == SYSTEM_STATUS::SYSTEM_STATUS_NORMAL) {
+        EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_INVALID_GPIO);
+    } else if (have_valid_gpios && status == SYSTEM_STATUS::SYSTEM_STATUS_INVALID_GPIO) {
+        EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_NORMAL);
+    }
+    if (!have_valid_gpios && !first_load) {
+        settings = original_settings;
+        System::restore_gpios(gpios);
+        flags_ = carried;
+        return StateUpdateResult::ERROR; // don't save the settings if the GPIOs are invalid
+    }
 
     // tx_mode
     settings.tx_mode = root["tx_mode"] | EMSESP_DEFAULT_TX_MODE;
@@ -222,6 +264,9 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
     settings.syslog_enabled = root["syslog_enabled"] | EMSESP_DEFAULT_SYSLOG_ENABLED;
     check_flag(original_settings.syslog_enabled, settings.syslog_enabled, ChangeFlags::SYSLOG);
     settings.syslog_level = root["syslog_level"] | EMSESP_DEFAULT_SYSLOG_LEVEL;
+    if (settings.syslog_level < -1 || settings.syslog_level > 9) {
+        settings.syslog_level = EMSESP_DEFAULT_SYSLOG_LEVEL; // indexes list_syslog_level
+    }
     check_flag(original_settings.syslog_level, settings.syslog_level, ChangeFlags::SYSLOG);
     settings.syslog_mark_interval = root["syslog_mark_interval"] | EMSESP_DEFAULT_SYSLOG_MARK_INTERVAL;
     check_flag(original_settings.syslog_mark_interval, settings.syslog_mark_interval, ChangeFlags::SYSLOG);
@@ -263,7 +308,13 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
     settings.telnet_enabled = root["telnet_enabled"] | EMSESP_DEFAULT_TELNET_ENABLED;
     check_flag(original_settings.telnet_enabled, settings.telnet_enabled, ChangeFlags::RESTART);
     settings.ems_bus_id = root["ems_bus_id"] | EMSESP_DEFAULT_EMS_BUS_ID;
-    check_flag(original_settings.ems_bus_id, settings.ems_bus_id, ChangeFlags::RESTART);
+    if (settings.ems_bus_id == 0x48) {
+        settings.ems_bus_id = 0x0B; // see https://github.com/emsesp/EMS-ESP32/discussions/3472#discussioncomment-19814550
+    } else if (!System::valid_bus_id(settings.ems_bus_id)) {
+        EMSESP::logger().warning("EMS bus ID 0x%02X is not allowed, using 0x%02X", settings.ems_bus_id, EMSESP_DEFAULT_EMS_BUS_ID);
+        settings.ems_bus_id = EMSESP_DEFAULT_EMS_BUS_ID; // another device's address, e.g. from an edited backup
+    }
+    check_flag(original_settings.ems_bus_id, settings.ems_bus_id, ChangeFlags::UART); // Tx takes it when the UART starts
     settings.low_clock = root["low_clock"];
     check_flag(original_settings.low_clock, settings.low_clock, ChangeFlags::RESTART);
 
@@ -361,21 +412,10 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
         settings.weblog_buffer = weblog_buffer_default;
     }
 
-    // save the settings if changed from the webUI
-    // if we encountered an invalid GPIO, rollback changes and don't save settings,
-    // and report the error to WebUI without a restart
-    if (!have_valid_gpios) {
-        // replace settings with original settings
-        settings = original_settings;
-        EMSESP::system_.restore_snapshot_gpios(used_gpios, system_gpios);
-
-        // report the error to WebUI
-        EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_INVALID_GPIO);
-        return StateUpdateResult::ERROR; // don't save the settings if the GPIOs are invalid
-    }
-
     // save the setting internally, for reference later
     EMSESP::system_.store_settings(settings);
+
+    flags_ |= carried;
 
     // and finally always write to the settings file
     if (has_flags(ChangeFlags::RESTART)) {
@@ -386,59 +426,77 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
 }
 
 // this is called after any of the settings have been persisted to the filesystem
-// either via the Web UI or via the Console
+// either via the Web UI or via the Console. Saving from the web runs on the async_tcp task, which can interrupt
+// the main loop while it walks the sensor lists or sends syslog, so the changes are applied from loop()
 void WebSettingsService::onUpdate() {
+    // collect the flags of this update, a later save before loop() runs must not lose them
+    apply_flags_ |= WebSettings::take_flags();
+    apply_pending_ = true;
+}
+
+void WebSettingsService::loop() {
+    if (apply_pending_.exchange(false)) {
+        apply(apply_flags_.exchange(0));
+    }
+}
+
+void WebSettingsService::apply(const uint16_t flags) {
+    const auto has = [flags](uint16_t f) { return (flags & f) == f; };
+
     // skip if we're restarting anyway
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::RESTART)) {
+    if (has(WebSettings::ChangeFlags::RESTART)) {
         return;
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::SHOWER)) {
+    if (has(WebSettings::ChangeFlags::SHOWER)) {
         EMSESP::shower_.start();
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::TEMPERATURE_SENSOR)) {
+    if (has(WebSettings::ChangeFlags::TEMPERATURE_SENSOR)) {
         EMSESP::temperaturesensor_.start();
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::UART)) {
+    if (has(WebSettings::ChangeFlags::UART)) {
         EMSESP::system_.uart_init();
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::SYSLOG)) {
+    if (has(WebSettings::ChangeFlags::SYSLOG)) {
         EMSESP::system_.syslog_init(); // re-start (or stop)
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::ANALOG_SENSOR)) {
+    if (has(WebSettings::ChangeFlags::ANALOG_SENSOR)) {
         EMSESP::analogsensor_.start();
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::BUTTON)) {
+    if (has(WebSettings::ChangeFlags::BUTTON)) {
         EMSESP::system_.button_init();
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::LED)) {
+    if (has(WebSettings::ChangeFlags::LED)) {
         EMSESP::led_.init();
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::MQTT)) {
+    if (has(WebSettings::ChangeFlags::MQTT)) {
         Mqtt::reset_mqtt(); // reload MQTT, init HA etc
     }
 
-    if (WebSettings::has_flags(WebSettings::ChangeFlags::MODBUS)) {
+    if (has(WebSettings::ChangeFlags::MODBUS)) {
         EMSESP::system_.modbus_init();
     }
 
-    WebSettings::reset_flags();
-    EMSESP::system_.reset_unused_gpios();
+    // Network::begin() holds an unused PHY off through eth_power, don't release it. Profiles without Ethernet store 0
+    int8_t phy_off_pin = -1;
+    read([&](const WebSettings & settings) {
+        if (settings.phy_type == PHY_type::PHY_TYPE_NONE && settings.eth_power > 0) {
+            phy_off_pin = settings.eth_power;
+        }
+    });
+    EMSESP::system_.reset_unused_gpios(phy_off_pin);
 }
 
 void WebSettingsService::begin() {
     _fsPersistence.readFromFS();
-}
-
-void WebSettingsService::save() {
-    _fsPersistence.writeToFS();
+    WebSettings::reset_flags(); // loading the file isn't a change to apply
 }
 
 // send the board profile as JSON
@@ -446,12 +504,15 @@ void WebSettingsService::board_profile(AsyncWebServerRequest * request) {
     if (request->hasParam("boardProfile")) {
         std::string board_profile = request->getParam("boardProfile")->value().c_str();
 
-        auto *     response = new PsramAsyncJsonResponse(false);
-        JsonObject root     = response->getRoot();
-
         // 0=led, 1=dallas, 2=rx, 3=tx, 4=button, 5=phy_type, 6=eth_power, 7=eth_phy_addr, 8=eth_clock_mode, 9=led_type
         std::vector<int8_t> data;
-        (void)System::load_board_profile(data, board_profile);
+        if (!System::load_board_profile(data, board_profile, false)) {
+            request->send(400);
+            return;
+        }
+
+        auto *     response    = new PsramAsyncJsonResponse(false);
+        JsonObject root        = response->getRoot();
         root["board_profile"]  = board_profile;
         root["led_gpio"]       = data[0];
         root["dallas_gpio"]    = data[1];
@@ -581,9 +642,6 @@ void WebSettings::set_board_profile(WebSettings & settings) {
 bool WebSettings::check_flag(int prev_v, int new_v, uint16_t flag) {
     if (prev_v != new_v) {
         add_flags(flag);
-#if defined(EMSESP_DEBUG)
-        // EMSESP::logger().debug("check_flag: flag %d, prev_v=%d, new_v=%d", flag, prev_v, new_v);
-#endif
         return true;
     }
 
@@ -604,6 +662,10 @@ void WebSettings::reset_flags() {
 
 uint16_t WebSettings::get_flags() {
     return flags_;
+}
+
+uint16_t WebSettings::take_flags() {
+    return flags_.exchange(ChangeFlags::NONE);
 }
 
 } // namespace emsesp

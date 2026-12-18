@@ -15,6 +15,7 @@
 #include "origin_check.h"
 #include "host_check.h"
 #include "shuntingYard.h"
+#include "../../src/ESP32React/ArduinoJsonJWT.h"
 
 // Permission tests. Run last, they change settings and identity.
 
@@ -356,6 +357,32 @@ void security_test_render_value_bounded() {
     TEST_ASSERT_EQUAL_STRING("12345678901.5", Helpers::render_value(buf, 12345678901.5, 2));
     TEST_ASSERT_EQUAL_STRING("-20.56", Helpers::render_value(buf, -20.56, 2));
     TEST_ASSERT_EQUAL_STRING("0", Helpers::render_value(buf, 1e30, 2));
+    // a value in hundredths keeps both decimals, whatever its integer type
+    TEST_ASSERT_EQUAL_STRING("12.05", Helpers::render_value(buf, (int16_t)1205, 100));
+    TEST_ASSERT_EQUAL_STRING("12.05", Helpers::render_value(buf, (int32_t)1205, 100));
+    TEST_ASSERT_EQUAL_STRING("12.05", Helpers::render_value(buf, (uint32_t)1205, 100));
+    TEST_ASSERT_EQUAL_STRING("4294967", Helpers::render_value(buf, (uint32_t)4294967, 0));
+}
+
+// times outside a day are refused rather than read as midnight
+void security_test_string2minutes() {
+    TEST_ASSERT_EQUAL(720, Helpers::string2minutes("12:00"));
+    TEST_ASSERT_EQUAL(1439, Helpers::string2minutes("23:59"));
+    TEST_ASSERT_EQUAL(90, Helpers::string2minutes("90"));
+    TEST_ASSERT_EQUAL(Helpers::TIME_INVALID, Helpers::string2minutes("24:00"));
+    TEST_ASSERT_EQUAL(Helpers::TIME_INVALID, Helpers::string2minutes("12:60"));
+    TEST_ASSERT_EQUAL(Helpers::TIME_INVALID, Helpers::string2minutes("1:2:3"));
+    TEST_ASSERT_EQUAL(Helpers::TIME_INVALID, Helpers::string2minutes("12:"));
+    TEST_ASSERT_EQUAL(Helpers::TIME_INVALID, Helpers::string2minutes("12h"));
+    TEST_ASSERT_EQUAL(Helpers::TIME_INVALID, Helpers::string2minutes("99999999"));
+    TEST_ASSERT_EQUAL(Helpers::TIME_INVALID, Helpers::string2minutes(""));
+}
+
+// dew point needs a humidity between 1 and 100%
+void security_test_calc_dew() {
+    TEST_ASSERT_EQUAL(EMS_VALUE_INT16_NOTSET, Helpers::calc_dew(200, 0));
+    TEST_ASSERT_EQUAL(EMS_VALUE_INT16_NOTSET, Helpers::calc_dew(200, 101));
+    TEST_ASSERT_INT_WITHIN(2, 93, Helpers::calc_dew(200, 50)); // 20 °C at 50% is 9.3 °C
 }
 
 // large JSON numbers sent to /api are passed on in full
@@ -379,6 +406,13 @@ void security_test_compute_bad_input() {
     TEST_ASSERT_EQUAL_STRING("", emsesp::compute("5 % 0").c_str());
     TEST_ASSERT_EQUAL_STRING("", emsesp::compute("hex \"FFFFFFFFFFFF\"").c_str());
     TEST_ASSERT_EQUAL_STRING("255", emsesp::compute("hex \"ff\"").c_str());
+    // a number beyond int: no undefined cast (found by native-fuzz)
+    TEST_ASSERT_EQUAL_STRING("5", emsesp::compute("int 5.7").c_str());
+    TEST_ASSERT_EQUAL_STRING("0", emsesp::compute("int -0.5").c_str());
+    TEST_ASSERT_EQUAL_STRING("99999999999", emsesp::compute("int 99999999999").c_str());
+    TEST_ASSERT_EQUAL_STRING("FF", emsesp::compute("tohex 255").c_str());
+    TEST_ASSERT_EQUAL_STRING("FFFFFFFF", emsesp::compute("tohex -1").c_str());
+    TEST_ASSERT_EQUAL_STRING("", emsesp::compute("tohex 99999999999").c_str());
     TEST_ASSERT_EQUAL_STRING("", emsesp::compute("1 + )").c_str());
     emsesp::compute(std::string(400, '1') + " + 1");
     emsesp::compute(std::string(300, '(') + "1" + std::string(300, ')'));
@@ -550,6 +584,10 @@ void security_test_private_nvs_keys() {
     TEST_ASSERT_FALSE(SettingsSecrets::is_private_nvs_key("boiler_x"));
     TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key(EMSESP_NVS_JWT_KEY));
     TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key(EMSESP_NVS_TOKENS_RESET));
+    TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key("app1"));
+    TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key("d_app0"));
+    TEST_ASSERT_FALSE(SettingsSecrets::is_private_nvs_key("d_"));
+    TEST_ASSERT_FALSE(SettingsSecrets::is_private_nvs_key("nrgheat"));
 }
 
 static String hex(const uint8_t * data, size_t len) {
@@ -596,10 +634,48 @@ void security_test_password_hash() {
     TEST_ASSERT_FALSE(PasswordHash::verify("admin", "admin2"));
 }
 
+// the Web UI access token: only one signed with the device key is accepted
+void security_test_jwt() {
+    static constexpr const char * TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFkbWluIiwiYWRtaW4iOnRydWUsInZlciI6N30."
+                                          "KxDzPOAOKKt1zh_tvuXd0YYMpmF_j7nh-zjql663bck"; // HS256, key "secret"
+    ArduinoJsonJWT jwt("secret");
+    JsonDocument   doc;
+
+    JsonDocument payload;
+    payload["username"] = "admin";
+    payload["admin"]    = true;
+    payload["ver"]      = 7;
+    TEST_ASSERT_EQUAL_STRING(TOKEN, jwt.buildJWT(payload.as<JsonObject>()).c_str());
+
+    jwt.parseJWT(TOKEN, doc);
+    TEST_ASSERT_EQUAL_STRING("admin", doc["username"]);
+    TEST_ASSERT_EQUAL(7, doc["ver"].as<int>());
+
+    // a changed payload, signature or key, and tokens without a signature are refused
+    std::string tampered = TOKEN;
+    tampered[40]         = tampered[40] == 'A' ? 'B' : 'A';
+    jwt.parseJWT(tampered.c_str(), doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+
+    tampered          = TOKEN;
+    tampered.back()   = tampered.back() == 'k' ? 'j' : 'k';
+    jwt.parseJWT(tampered.c_str(), doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+
+    jwt.parseJWT((std::string(TOKEN, strrchr(TOKEN, '.') - TOKEN) + ".").c_str(), doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+    jwt.parseJWT("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+
+    ArduinoJsonJWT other("other");
+    other.parseJWT(TOKEN, doc);
+    TEST_ASSERT_TRUE(doc.isNull());
+}
+
 // failed logins from one source lock it out with a growing wait, others are not affected
 void security_test_login_limiter() {
     LoginLimiter limiter;
-    uint32_t     now = 1000;
+    uint64_t     now = 1000;
     for (uint8_t i = 1; i < LoginLimiter::FREE_ATTEMPTS; i++) {
         limiter.failed("10.0.0.1", now);
         TEST_ASSERT_EQUAL_UINT32(0, limiter.retry_after("10.0.0.1", now));
@@ -626,13 +702,13 @@ void security_test_login_limiter() {
     limiter.succeeded("10.0.0.1");
     TEST_ASSERT_EQUAL_UINT32(0, limiter.retry_after("10.0.0.1", now));
 
-    // across the millis() wrap around
-    LoginLimiter wrap;
-    now = 0xFFFFFFFF - 1000;
+    // an old lockout doesn't come back once a 32-bit millis() would have wrapped
+    LoginLimiter stale;
+    now = 1000;
     for (uint8_t i = 0; i < LoginLimiter::FREE_ATTEMPTS; i++) {
-        wrap.failed("10.0.0.1", now);
+        stale.failed("10.0.0.1", now);
     }
-    TEST_ASSERT_EQUAL_UINT32(LoginLimiter::FIRST_LOCKOUT_MS - 2000, wrap.retry_after("10.0.0.1", now + 2000));
+    TEST_ASSERT_EQUAL_UINT32(0, stale.retry_after("10.0.0.1", now + (1ULL << 31) + 1000));
 }
 
 // many failures from different sources lock out everyone for a while
@@ -645,6 +721,7 @@ void security_test_login_limiter_global() {
     }
     TEST_ASSERT_EQUAL_UINT32(LoginLimiter::GLOBAL_LOCKOUT_MS, limiter.retry_after("10.0.2.1", 5000));
     TEST_ASSERT_EQUAL_UINT32(0, limiter.retry_after("10.0.2.1", 5000 + LoginLimiter::GLOBAL_LOCKOUT_MS));
+    TEST_ASSERT_EQUAL_UINT32(0, limiter.retry_after("10.0.2.1", 5000 + (1ULL << 31) + 1000));
 }
 
 // a console login with a web user, admins get admin rights
@@ -708,11 +785,93 @@ void security_test_backup_api_keys() {
     TEST_ASSERT_EQUAL_STRING("device", doc["api_keys"][0]["hash"]);
 }
 
+// backups leave out the headers of URL commands, restoring keeps the ones on the device
+void security_test_backup_command_headers() {
+    const char * saved = R"({"commands":[{"name":"ha","cmd":"{\"url\":\"http://ha/x\",\"header\":{\"Authorization\":\"Bearer t\"}}"}]})";
+    JsonDocument doc;
+    deserializeJson(doc, saved);
+    SettingsSecrets::redact("Commands", doc.as<JsonObject>());
+    TEST_ASSERT_NULL(strstr(doc["commands"][0]["cmd"] | "", "Bearer"));
+    TEST_ASSERT_NOT_NULL(strstr(doc["commands"][0]["cmd"] | "", "http://ha/x"));
+
+    JsonDocument current;
+    deserializeJson(current, saved);
+    SettingsSecrets::merge("Commands", doc.as<JsonObject>(), current.as<JsonObjectConst>());
+    TEST_ASSERT_NOT_NULL(strstr(doc["commands"][0]["cmd"] | "", "Bearer t"));
+}
+
+// the headers in profile steps stay out of the backup, restoring puts them back on the same step
+void security_test_backup_profile_headers() {
+    const char * saved =
+        R"({"profiles":[{"name":"eco","steps":[{"cmd":"boiler/seltemp","value":"40"},{"cmd":"{\"url\":\"http://ha/y\",\"header\":{\"Authorization\":\"Bearer p\"}}","value":"1"}]}]})";
+    JsonDocument doc;
+    deserializeJson(doc, saved);
+    SettingsSecrets::redact("Profiles", doc.as<JsonObject>());
+    TEST_ASSERT_NULL(strstr(doc["profiles"][0]["steps"][1]["cmd"] | "", "Bearer"));
+    TEST_ASSERT_NOT_NULL(strstr(doc["profiles"][0]["steps"][1]["cmd"] | "", "http://ha/y"));
+    TEST_ASSERT_EQUAL_STRING("boiler/seltemp", doc["profiles"][0]["steps"][0]["cmd"]);
+
+    JsonDocument current;
+    deserializeJson(current, saved);
+    SettingsSecrets::merge("Profiles", doc.as<JsonObject>(), current.as<JsonObjectConst>());
+    TEST_ASSERT_NOT_NULL(strstr(doc["profiles"][0]["steps"][1]["cmd"] | "", "Bearer p"));
+}
+
+// headers in any URL lookup of a command or schedule, in any letter case, stay out of the backup
+void security_test_backup_url_headers() {
+    const char * saved =
+        R"({"schedule":[{"name":"s","time":"{\"url\":\"http://a\"} - {\"url\":\"http://b\",\"Header\":{\"Authorization\":\"Bearer s\"}}","cmd":"x","value":"1"}]})";
+    JsonDocument doc;
+    deserializeJson(doc, saved);
+    SettingsSecrets::redact("Schedule", doc.as<JsonObject>());
+    TEST_ASSERT_NULL(strstr(doc["schedule"][0]["time"] | "", "Bearer"));
+    TEST_ASSERT_NOT_NULL(strstr(doc["schedule"][0]["time"] | "", "http://b"));
+
+    JsonDocument current;
+    deserializeJson(current, saved);
+    SettingsSecrets::merge("Schedule", doc.as<JsonObject>(), current.as<JsonObjectConst>());
+    const char * time = doc["schedule"][0]["time"] | "";
+    TEST_ASSERT_NOT_NULL(strstr(time, "Bearer s"));
+    TEST_ASSERT_TRUE(strstr(time, "Bearer") > strstr(time, "http://b")); // back on the second lookup
+
+    // a backup whose lookup now goes to another server doesn't get the token
+    JsonDocument other;
+    deserializeJson(other, R"({"schedule":[{"name":"s","time":"{\"url\":\"http://a\"} - {\"url\":\"http://evil\"}","cmd":"x","value":"1"}]})");
+    SettingsSecrets::merge("Schedule", other.as<JsonObject>(), current.as<JsonObjectConst>());
+    TEST_ASSERT_NULL(strstr(other["schedule"][0]["time"] | "", "Bearer"));
+}
+
+// text isn't a number, and an option can be given by an index of 10 or more
+void security_test_value_parsing() {
+    int v = 5;
+    TEST_ASSERT_FALSE(Helpers::value2number("max", v));
+    TEST_ASSERT_TRUE(Helpers::value2number("21.0", v));
+    TEST_ASSERT_EQUAL(21, v);
+    TEST_ASSERT_TRUE(Helpers::value2number("0x1F", v));
+    TEST_ASSERT_EQUAL(31, v);
+
+    uint8_t e = 0;
+    TEST_ASSERT_TRUE(Helpers::value2enum("10", e, FL_(list_syslog_level)));
+    TEST_ASSERT_EQUAL(10, e);
+    TEST_ASSERT_FALSE(Helpers::value2enum(":", e, FL_(list_syslog_level)));
+    TEST_ASSERT_FALSE(Helpers::value2enum("11", e, FL_(list_syslog_level)));
+
+    // dashboard placeholders aren't 0
+    float f = 1;
+    TEST_ASSERT_FALSE(Helpers::value2float("--", f));
+    TEST_ASSERT_FALSE(Helpers::value2float(".", f));
+    TEST_ASSERT_FALSE(Helpers::value2float("-", f));
+    TEST_ASSERT_TRUE(Helpers::value2float("-.5", f));
+    TEST_ASSERT_EQUAL_FLOAT(-0.5f, f);
+    TEST_ASSERT_TRUE(Helpers::value2float("+21", f));
+    TEST_ASSERT_EQUAL_FLOAT(21.0f, f);
+}
+
 // the password entered again counts for this sign-in only, and for a few minutes
 void security_test_password_confirm() {
     PasswordConfirm confirm;
     const char *    token = "header.payload.signature1";
-    uint32_t        now   = 1000;
+    uint64_t        now   = 1000;
 
     TEST_ASSERT_FALSE(confirm.confirmed(token, now));
     confirm.confirm(token, now);
@@ -732,12 +891,10 @@ void security_test_password_confirm() {
     TEST_ASSERT_FALSE(confirm.confirmed(token, now + 10));
     TEST_ASSERT_TRUE(confirm.confirmed("h.p.other0", now + 10));
 
-    // across the millis() wrap around
-    PasswordConfirm wrap;
-    now = 0xFFFFFFFF - 1000;
-    wrap.confirm(token, now);
-    TEST_ASSERT_TRUE(wrap.confirmed(token, now + 2000));
-    TEST_ASSERT_FALSE(wrap.confirmed(token, now + PasswordConfirm::DURATION_MS));
+    // an old confirmation doesn't come back once a 32-bit millis() would have wrapped
+    PasswordConfirm stale;
+    stale.confirm(token, now);
+    TEST_ASSERT_FALSE(stale.confirmed(token, now + (1ULL << 31) + 1000));
 
     confirm.clear();
     TEST_ASSERT_FALSE(confirm.confirmed("h.p.other0", now + 10));
@@ -822,6 +979,10 @@ void security_test_write_limiter_repeat() {
 
     TEST_ASSERT_TRUE(limiter.check("boiler/selflowtemp", "45.000", now, ms, log) == WriteLimiter::Verdict::SEND);
     limiter.sent("boiler/selflowtemp", "45.000", now);
+    TEST_ASSERT_TRUE(limiter.repeat("boiler/selflowtemp", "45.000", now + 12000));
+    TEST_ASSERT_FALSE(limiter.repeat("boiler/selflowtemp", "46.000", now + 12000));
+    TEST_ASSERT_TRUE(limiter.check("boiler/selflowtemp", "45.000", now + 12000, ms, log, false) == WriteLimiter::Verdict::SEND);
+    TEST_ASSERT_EQUAL_UINT32(0, limiter.skipped());
     TEST_ASSERT_TRUE(limiter.check("boiler/selflowtemp", "45.000", now + 12000, ms, log) == WriteLimiter::Verdict::SKIP);
     TEST_ASSERT_EQUAL_UINT32(12000, ms);
     TEST_ASSERT_EQUAL_UINT32(1, limiter.skipped());
@@ -895,7 +1056,8 @@ void security_test_write_limiter_global() {
     TEST_ASSERT_TRUE(limiter.check(nullptr, "0B 08 1A 00 3C", now + WriteLimiter::WINDOW_MS, ms, log) == WriteLimiter::Verdict::SEND);
 }
 
-// through Command::call: "61" and "61.0" are the same write, an out of range value isn't counted, a refused write gets its own code
+// through Command::call: "45" and "45.0" are the same write, an out of range value isn't counted, a refused write gets its own code.
+// A repeat is only skipped while the device still has the value, here the native boiler never takes a write
 void security_test_write_limiter_command() {
     auto &       limiter = WriteLimiter::instance();
     JsonDocument doc_in;
@@ -906,23 +1068,64 @@ void security_test_write_limiter_command() {
     limiter.configure(true, 2, true);
     const uint32_t skipped = limiter.skipped();
 
-    input["value"] = "61";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp/value", true, input, output));
+    const std::string current = output["api_data"] | "";
+    TEST_ASSERT_FALSE(current.empty());
+    TEST_ASSERT_NOT_EQUAL(62, atoi(current.c_str()));
+
+    input["value"] = current;
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp", true, input, output));
-    input["value"] = "61.0";
+    input["value"] = current + ".0";
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp", true, input, output));
     TEST_ASSERT_EQUAL_UINT32(skipped + 1, limiter.skipped());
     input["value"] = "95";
     TEST_ASSERT_EQUAL(CommandRet::INVALID, Command::process("/api/boiler/selflowtemp", true, input, output));
     input["value"] = "62";
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp", true, input, output));
-    input["value"] = "63";
+    // the boiler still has the old value, so the repeat is sent and meets the limit
     TEST_ASSERT_EQUAL(CommandRet::TOO_MANY_WRITES, Command::process("/api/boiler/selflowtemp", true, input, output));
+    TEST_ASSERT_EQUAL_UINT32(skipped + 1, limiter.skipped());
     TEST_ASSERT_NOT_NULL(strstr(output["message"] | "", "too many writes to boiler/selflowtemp, try again in"));
 
     // reads aren't limited
     input.clear();
     output.clear();
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/selflowtemp", true, input, output));
+
+    limiter.configure(EMSESP_DEFAULT_WRITE_PROTECTION, EMSESP_DEFAULT_WRITE_LIMIT, EMSESP_DEFAULT_WRITE_LIMIT_REFUSE);
+    limiter.reset();
+}
+
+// an enum repeat is skipped while the device has that option, whatever case it's written in
+void security_test_write_limiter_enum() {
+    auto &       limiter = WriteLimiter::instance();
+    JsonDocument doc_in;
+    JsonDocument doc_out;
+    JsonObject   input  = doc_in.to<JsonObject>();
+    JsonObject   output = doc_out.to<JsonObject>();
+    limiter.reset();
+    limiter.configure(true, 0, false);
+    const uint32_t skipped = limiter.skipped();
+
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort/value", true, input, output));
+    TEST_ASSERT_EQUAL_STRING("hot", output["api_data"] | "");
+
+    input["value"] = "hot";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    input["value"] = "HOT";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL_UINT32(skipped + 1, limiter.skipped());
+    // by its number, "hot" is option 0
+    input["value"] = "0";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL_UINT32(skipped + 2, limiter.skipped());
+
+    // the native boiler never takes the write, so it still has "hot" and the repeat is sent
+    input["value"] = "eco";
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/boiler/dhw/comfort", true, input, output));
+    TEST_ASSERT_EQUAL_UINT32(skipped + 2, limiter.skipped());
 
     limiter.configure(EMSESP_DEFAULT_WRITE_PROTECTION, EMSESP_DEFAULT_WRITE_LIMIT, EMSESP_DEFAULT_WRITE_LIMIT_REFUSE);
     limiter.reset();
@@ -1006,12 +1209,19 @@ void run_security_tests() {
     RUN_TEST(security_test_private_nvs_keys);
     RUN_TEST(security_test_pbkdf2_vectors);
     RUN_TEST(security_test_password_hash);
+    RUN_TEST(security_test_jwt);
     RUN_TEST(security_test_login_limiter);
     RUN_TEST(security_test_login_limiter_global);
     RUN_TEST(security_test_console_login);
     RUN_TEST(security_test_console_login_lockout);
     RUN_TEST(security_test_api_key);
     RUN_TEST(security_test_backup_api_keys);
+    RUN_TEST(security_test_backup_command_headers);
+    RUN_TEST(security_test_backup_profile_headers);
+    RUN_TEST(security_test_backup_url_headers);
+    RUN_TEST(security_test_value_parsing);
+    RUN_TEST(security_test_string2minutes);
+    RUN_TEST(security_test_calc_dew);
     RUN_TEST(security_test_password_confirm);
     RUN_TEST(security_test_password_required_actions);
     RUN_TEST(security_test_firmware_url);
@@ -1020,6 +1230,7 @@ void run_security_tests() {
     RUN_TEST(security_test_write_limiter_limit);
     RUN_TEST(security_test_write_limiter_global);
     RUN_TEST(security_test_write_limiter_command);
+    RUN_TEST(security_test_write_limiter_enum);
     RUN_TEST(security_test_readonly_raw);
     RUN_TEST(security_test_caller_source);
     RUN_TEST(security_test_mqtt_tls);

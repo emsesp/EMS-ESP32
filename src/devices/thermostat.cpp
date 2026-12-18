@@ -78,9 +78,9 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
 
         // RC35
     } else if ((model == EMSdevice::EMS_DEVICE_FLAG_RC35) || (model == EMSdevice::EMS_DEVICE_FLAG_RC30_N)) {
-        monitor_typeids   = {0x3E, 0x48, 0x52, 0x5C};
-        set_typeids       = {0x3D, 0x47, 0x51, 0x5B};
-        timer_typeids     = {0x3F, 0x49, 0x53, 0x5D};
+        monitor_typeids = {0x3E, 0x48, 0x52, 0x5C};
+        set_typeids     = {0x3D, 0x47, 0x51, 0x5B};
+        timer_typeids   = {0x3F, 0x49, 0x53, 0x5D};
         if (hasOwn2()) {
             timer2_typeids = {0x42, 0x4C, 0x56, 0x60};
         }
@@ -204,7 +204,7 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
             // register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_RC300Set2));
             register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_PID), 4);
             register_telegram_type(hp_typeids[i], "HPSet", false, MAKE_PF_CB(process_HPSet), 6);
-            register_telegram_type(hpmode_typeids[i], "HPMode", true, MAKE_PF_CB(process_HPMode), 6);
+            register_telegram_type(hpmode_typeids[i], "HPMode", false, MAKE_PF_CB(process_HPMode), 6);
         }
 
         register_telegram_type(0x2F5, "RC300WWmode", true, MAKE_PF_CB(process_RC300WWmode), 21);
@@ -239,6 +239,19 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
         }
         register_telegram_type(0x614, "RCauxHeaterMode", true, MAKE_PF_CB(process_auxHeaterMode));
         register_telegram_type(0x67B, "RC300Pool", true, MAKE_PF_CB(process_RC300Pool), 2);
+
+        // settings, changes on the thermostat itself show up within ~10 minutes (#3549)
+        for (uint8_t i = 0; i < monitor_size; i++) {
+            slow_fetch(summer_typeids[i]);
+            slow_fetch(curve_typeids[i]);
+            slow_fetch(summer2_typeids[i]);
+        }
+        for (uint8_t i = 0; i < set2_size; i++) {
+            slow_fetch(set2_typeids[i]);
+        }
+        for (const uint16_t type_id : {0x240, 0x241, 0xBB, 0x23E, 0x269, 0x43F, 0x470}) {
+            slow_fetch(type_id);
+        }
 
         // weekly switch program, 84 bytes: 7 days * 6 points * (mode, time). #3520 #1594
         // program A/B and level/absolute pick which telegram is fetched; the others are only decoded if they match
@@ -547,8 +560,20 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
         toggle_fetch(summer2_typeids[hc_num - 1], toggle_);
     }
 
-    if (hp_typeids.size()) {
+    if (hc_num <= hp_typeids.size()) {
         toggle_fetch(hp_typeids[hc_num - 1], toggle_);
+    }
+
+    if (hc_num <= hpmode_typeids.size()) {
+        toggle_fetch(hpmode_typeids[hc_num - 1], toggle_);
+        // control tells which remote to emulate, don't wait for the next scheduled fetch (#3539)
+        EMSESP::send_read_request(hpmode_typeids[hc_num - 1], device_id());
+    }
+
+    // a remote restored after a restart shows its value until the next remotetemp arrives
+    if (hc_num <= 4 && Roomctrl::is_remote(hc_num - 1)) {
+        new_hc->remotetemp = Roomctrl::remotetemp(hc_num - 1);
+        new_hc->remotehum  = Roomctrl::remotehum(hc_num - 1);
     }
 
     if (isRC300()) {
@@ -1090,7 +1115,7 @@ void Thermostat::process_RC35wwTimer(const std::shared_ptr<const Telegram> & tel
         return;
     }
 
-    if (telegram->message_length + telegram->offset >= 92 && telegram->offset <= 87) {
+    if (telegram->message_length + telegram->offset > 92 && telegram->offset <= 87) {
         char data[sizeof(dhw->wwVacation_) + 4]; // avoid compiler warning
         snprintf(data,
                  sizeof(data),
@@ -1104,7 +1129,7 @@ void Thermostat::process_RC35wwTimer(const std::shared_ptr<const Telegram> & tel
         has_update(dhw->wwVacation_, data, sizeof(dhw->wwVacation_));
     }
 
-    if (telegram->message_length + telegram->offset >= 98 && telegram->offset <= 93) {
+    if (telegram->message_length + telegram->offset > 98 && telegram->offset <= 93) {
         char data[sizeof(dhw->wwHoliday_) + 4]; // avoid compiler warning
         snprintf(data,
                  sizeof(data),
@@ -1184,7 +1209,7 @@ void Thermostat::process_JunkersWW(const std::shared_ptr<const Telegram> & teleg
 
 // 0x11E
 void Thermostat::process_JunkersDisp(const std::shared_ptr<const Telegram> & telegram) {
-    uint8_t contrast;
+    uint8_t contrast = 0; // raw is 10..30, so 0 never hides a real value
     if (telegram->read_value(contrast, 0)) {
         has_update(ibaContrast_, (uint8_t)(contrast * 5)); // raw 10..30, factor 2.5 => 25..75 %, stored *2
     }
@@ -1421,6 +1446,7 @@ void Thermostat::select_switchprog(const std::shared_ptr<HeatingCircuit> & hc) {
     hc->switch_type_     = type_id;
     has_update(hc->switchtime1, "", sizeof(hc->switchtime1));
     toggle_fetch(type_id, true);
+    slow_fetch(type_id, false); // read every minute until complete
 }
 
 // 0-6 stays, 7 follows the clock (Monday = 0). Monday until the clock is set
@@ -1450,6 +1476,43 @@ bool Thermostat::store_switchraw(uint8_t * raw, const std::shared_ptr<const Tele
 
     memcpy(raw + telegram->offset, telegram->message_data, len);
     return true;
+}
+
+// time bytes stay 0xFE until their block arrives
+bool Thermostat::switchraw_complete(const uint8_t * raw) const {
+    for (uint8_t i = 1; i < 84; i += 2) {
+        if (raw[i] == 0xFE) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// the programs are only read every ~10 minutes, so the shown day has to follow the clock from here
+void Thermostat::refresh_switchdays() {
+    for (const auto & hc : heating_circuits_) {
+        if (!hc || hc->switch_type_ == 0 || !switchraw_complete(hc->switchraw_)) {
+            continue;
+        }
+        char text[sizeof(hc->switchtime1)];
+        if (render_switchday(text, sizeof(text), hc->switchraw_, switch_day(hc->switchday_), hc->switch_absolute_)) {
+            has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
+        }
+    }
+
+    auto dhw = dhw_circuit(0);
+    if (dhw == nullptr) {
+        return;
+    }
+
+    char text[64];
+    if (switchraw_complete(dhw->wwSwitchRaw_) && render_switchday(text, sizeof(text), dhw->wwSwitchRaw_, switch_day(dhw->wwSwitchDay_), false)) {
+        has_update(dhw->wwSwitchTime_, text, sizeof(dhw->wwSwitchTime_));
+    }
+    if (switchraw_complete(dhw->wwCircRaw_) && render_switchday(text, sizeof(text), dhw->wwCircRaw_, switch_day(dhw->wwCircSwitchDay_), false)) {
+        has_update(dhw->wwCircSwitchTime_, text, sizeof(dhw->wwCircSwitchTime_));
+    }
 }
 
 // all 7 days from switchraw_ for the Home schedule card - no EMS write, no switchday_ change
@@ -1632,6 +1695,11 @@ void Thermostat::process_RC300Timer(const std::shared_ptr<const Telegram> & tele
     if (render_switchday(text, sizeof(text), hc->switchraw_, switch_day(hc->switchday_), absolute)) {
         has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
     }
+
+    // complete: only re-read every ~10 minutes for changes made on the thermostat or in an app, our own writes update switchraw_ directly
+    if (switchraw_complete(hc->switchraw_)) {
+        slow_fetch(telegram->type_id);
+    }
 }
 
 // 0x02FF hot water, 0x0309 circulation. Same 84-byte layout, levels only
@@ -1653,6 +1721,10 @@ void Thermostat::process_RC300wwTimer(const std::shared_ptr<const Telegram> & te
     char shown[64];
     if (render_switchday(shown, sizeof(shown), raw, day, false)) {
         has_update(text, shown, len);
+    }
+
+    if (switchraw_complete(raw)) {
+        slow_fetch(telegram->type_id);
     }
 }
 
@@ -1919,8 +1991,14 @@ void Thermostat::process_HPMode(const std::shared_ptr<const Telegram> & telegram
         return;
     }
 
+    const uint8_t control = hc->control;
     has_update(telegram, hc->control, 3);
     has_update(telegram, hc->hpmode, 5);
+
+    // a remotetemp set before control was known, or the remote changed on the thermostat (#3539)
+    if (hc->control != control && hc->remotetemp != HeatingCircuit::REMOTETEMP_OFF) {
+        apply_remote(hc);
+    }
 }
 
 // 0x416, see #3315
@@ -1932,7 +2010,7 @@ void Thermostat::process_auxHeaterMode(const std::shared_ptr<const Telegram> & t
 // Thermostat(0x10) -> All(0x00), ?(0x067B), data: FF 40
 // offset 0: mode 0-off, 1-on, FF-auto; offset 1: flow temperature
 void Thermostat::process_RC300Pool(const std::shared_ptr<const Telegram> & telegram) {
-    uint8_t mode;
+    uint8_t mode = 2; // not a valid mode, so read_value() returns true for every valid one
     if (telegram->read_value(mode, 0) && (mode <= 1 || mode == 0xFF)) {
         has_update(poolMode_, mode == 0xFF ? 2 : mode);
     }
@@ -2214,6 +2292,10 @@ void Thermostat::process_RCTime(const std::shared_ptr<const Telegram> & telegram
         return;
     }
 
+    if (isRC300()) {
+        refresh_switchdays();
+    }
+
     if (model() == EMSdevice::EMS_DEVICE_FLAG_EASY) {
         return; // not supported
     }
@@ -2238,15 +2320,10 @@ void Thermostat::process_RCTime(const std::shared_ptr<const Telegram> & telegram
     // check clock
     time_t now  = time(nullptr);
     bool   sync = false;
-    // change to thermostat timezone if different
-    EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
-        sync = settings.thermostat_sync != 0;
-        if (settings.thermostat_sync == 2) {
-            setenv("TZ", settings.tzFormatT.c_str(), 1);
-            tzset();
-        }
-    });
-    tm * tm_     = localtime(&now);
+    EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) { sync = settings.thermostat_sync != 0; });
+    struct tm tm_buf;
+    Helpers::thermostat_localtime(now, tm_buf); // in the thermostat's zone
+    tm * tm_     = &tm_buf;
     bool tset_   = tm_->tm_year > 110;                       // year 2010 and up, time is valid
     tm_->tm_year = (telegram->message_data[0] & 0x7F) + 100; // IVT
     tm_->tm_mon  = telegram->message_data[1] - 1;
@@ -2263,16 +2340,8 @@ void Thermostat::process_RCTime(const std::shared_ptr<const Telegram> & telegram
     strftime(newdatetime, sizeof(dateTime_), "%d.%m.%Y %H:%M", tm_);
     has_update(dateTime_, newdatetime, sizeof(dateTime_));
 
-    bool ivtclock = (telegram->message_data[0] & 0x80) == 0x80; // dont sync ivt-clock, #439
-    tm_->tm_isdst = -1;                                         // determine dst
-    time_t ttime  = mktime(tm_);                                // make thermostat time
-    // change back emsesp timezone
-    EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
-        if (settings.thermostat_sync == 2) {
-            setenv("TZ", settings.tzFormat.c_str(), 1);
-            tzset();
-        }
-    });
+    bool   ivtclock = (telegram->message_data[0] & 0x80) == 0x80; // dont sync ivt-clock, #439
+    time_t ttime    = Helpers::thermostat_mktime(*tm_);           // make thermostat time, it decides summer time
     // correct thermostat clock if we have valid ntp time, and could write the command
     if (sync && !ivtclock && tset_ && EMSESP::system_.ntp_connected() && !EMSESP::system_.readonly_mode() && has_command(&dateTime_)) {
         int difference = difftime(now, ttime);
@@ -2801,6 +2870,7 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
         return false;
     }
 
+    Roomctrl::received(hc->hc());
     int16_t bus_temp;
     if (f > 100 || f < 0) {
         hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
@@ -2815,23 +2885,51 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC35 || model() == EMSdevice::EMS_DEVICE_FLAG_RC30_N) {
         Roomctrl::set_remotetemp(Roomctrl::RC20, hc->hc(), bus_temp); // RC20
     } else if (isRC300() || model() == EMSdevice::EMS_DEVICE_FLAG_RC100) {
-        if (hc->control == 1 || hc->control == 0) {
-            Roomctrl::set_remotetemp(Roomctrl::RC200, hc->hc(), bus_temp);  // RC200
-        } else if (hc->control == 3) {                                      // RC100H(3)
-            Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), bus_temp); // RC100H
-        } else if (hc->control == 2) {                                      // RC100(2)
-            Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), bus_temp);  // RC100
-        } else if (hc->control == 5) {
-            Roomctrl::set_remotetemp(Roomctrl::RC120RF, hc->hc(), bus_temp);
-        } else if (hc->control == 6) {
-            Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), bus_temp);
-        } else {
-            hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
-            Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET); // unknown remote set, switch off
-            return false;
-        }
+        return apply_remote(hc);
     }
 
+    return true;
+}
+
+// RC300/RC100: hand remotetemp and remotehum to the room controller emulation, as the remote set in control (0x0291)
+bool Thermostat::apply_remote(const std::shared_ptr<HeatingCircuit> & hc) {
+    const int16_t bus_temp = (hc->remotetemp == HeatingCircuit::REMOTETEMP_OFF) ? EMS_VALUE_INT16_NOTSET : hc->remotetemp;
+
+    uint8_t type;
+    switch (hc->control) {
+    case 0: // no remote fitted, emulate an RC200
+    case 1:
+        type = Roomctrl::RC200;
+        break;
+    case 2:
+        type = Roomctrl::RC100;
+        break;
+    case 3:
+        type = Roomctrl::RC100H;
+        break;
+    case 5:
+        type = Roomctrl::RC120RF;
+        break;
+    case 6:
+        type = Roomctrl::RT800;
+        break;
+    case EMS_VALUE_UINT8_NOTSET:
+        // control isn't read yet, process_HPMode applies the values. A remote restored after a restart keeps its type (#3539)
+        type = Roomctrl::type(hc->hc());
+        if (type == Roomctrl::NONE) {
+            return true;
+        }
+        break;
+    default:
+        hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
+        Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET); // unknown remote set, switch off
+        return false;
+    }
+
+    Roomctrl::set_remotetemp(type, hc->hc(), bus_temp);
+    if (bus_temp != EMS_VALUE_INT16_NOTSET && (type == Roomctrl::RC100H || type == Roomctrl::RC120RF || type == Roomctrl::RT800)) {
+        Roomctrl::set_remotehum(type, hc->hc(), hc->remotehum);
+    }
     return true;
 }
 
@@ -2860,7 +2958,14 @@ bool Thermostat::set_remotehum(const char * value, const int8_t id) {
         hc->remotehum = h;
     }
 
-    if (hc->control == 3) {
+    if (hc->control == EMS_VALUE_UINT8_NOTSET && (isRC300() || model() == EMSdevice::EMS_DEVICE_FLAG_RC100)) {
+        // control isn't read yet, process_HPMode applies the value. A remote restored after a restart keeps its type (#3539)
+        const uint8_t type = Roomctrl::type(hc->hc());
+        if (type == Roomctrl::RC100H || type == Roomctrl::RC120RF || type == Roomctrl::RT800) {
+            Roomctrl::set_remotehum(type, hc->hc(), hc->remotehum);
+        }
+        return true;
+    } else if (hc->control == 3) {
         Roomctrl::set_remotehum(Roomctrl::RC100H, hc->hc(), hc->remotehum); // RC100H
         return true;
     } else if (hc->control == 5) {
@@ -3619,27 +3724,41 @@ bool Thermostat::set_wwCircProg(const char * value, const int8_t id) {
     return true;
 }
 
+bool Thermostat::parse_holiday(const char * value, uint8_t (&data)[6]) {
+    if (value == nullptr || strlen(value) != 21) {
+        return false;
+    }
+    for (uint8_t i = 0; i < 21; i++) {
+        const char c  = value[i];
+        const bool ok = i == 10 ? (c == '-' || c == '+') : (i == 2 || i == 5 || i == 13 || i == 16) ? c == '.' : (c >= '0' && c <= '9');
+        if (!ok) {
+            return false;
+        }
+    }
+    const auto num = [value](uint8_t pos, uint8_t digits) {
+        int n = 0;
+        for (uint8_t i = 0; i < digits; i++) {
+            n = n * 10 + value[pos + i] - '0';
+        }
+        return n;
+    };
+    // the year is stored from 2000, the thousands digit is ignored
+    const int d[6] = {num(0, 2), num(3, 2), num(7, 3), num(11, 2), num(14, 2), num(18, 3)};
+    if (!d[0] || d[0] > 31 || !d[1] || d[1] > 12 || d[2] > 255 || !d[3] || d[3] > 31 || !d[4] || d[4] > 12 || d[5] > 255) {
+        return false;
+    }
+    for (uint8_t i = 0; i < 6; i++) {
+        data[i] = static_cast<uint8_t>(d[i]);
+    }
+    return true;
+}
+
 // set the holiday or vacations as string dd.mm.yyyy-dd.mm.yyyy
 bool Thermostat::set_holiday(const char * value, const int8_t id, const bool vacation) {
     auto hc = heating_circuit(id);
 
-    if (value == nullptr) {
-        return false;
-    }
-
-    if (strlen(value) != 21) {
-        return false;
-    }
-
     uint8_t data[6];
-    data[0] = (value[0] - '0') * 10 + (value[1] - '0');
-    data[1] = (value[3] - '0') * 10 + (value[4] - '0');
-    data[2] = (value[7] - '0') * 100 + (value[8] - '0') * 10 + (value[9] - '0');
-    data[3] = (value[11] - '0') * 10 + (value[12] - '0');
-    data[4] = (value[14] - '0') * 10 + (value[15] - '0');
-    data[5] = (value[18] - '0') * 100 + (value[19] - '0') * 10 + (value[20] - '0');
-
-    if (!data[0] || data[0] > 31 || !data[1] || data[1] > 12 || !data[3] || data[3] > 31 || !data[4] || data[4] > 12) {
+    if (!parse_holiday(value, data)) {
         return false;
     }
 
@@ -3666,19 +3785,8 @@ bool Thermostat::set_holiday(const char * value, const int8_t id, const bool vac
 // set vacations as string dd.mm.yyyy-dd.mm.yyyy
 // RC30 and rego 3000
 bool Thermostat::set_RC30Vacation(const char * value, const int8_t id) {
-    if (strlen(value) != 21) {
-        return false;
-    }
-
     uint8_t data[6];
-    data[0] = (value[0] - '0') * 10 + (value[1] - '0');
-    data[1] = (value[3] - '0') * 10 + (value[4] - '0');
-    data[2] = (value[7] - '0') * 100 + (value[8] - '0') * 10 + (value[9] - '0');
-    data[3] = (value[11] - '0') * 10 + (value[12] - '0');
-    data[4] = (value[14] - '0') * 10 + (value[15] - '0');
-    data[5] = (value[18] - '0') * 100 + (value[19] - '0') * 10 + (value[20] - '0');
-
-    if (!data[0] || data[0] > 31 || !data[1] || data[1] > 12 || !data[3] || data[3] > 31 || !data[4] || data[4] > 12) {
+    if (!parse_holiday(value, data)) {
         return false;
     }
 
@@ -3695,21 +3803,11 @@ bool Thermostat::set_RC30Vacation(const char * value, const int8_t id) {
 // set R3000 holiday as string dd.mm.yyyy-dd.mm.yyyy
 // RC30 and rego 3000 and CR50
 bool Thermostat::set_R3000Holiday(const char * value, const int8_t id) {
-    if (strlen(value) != 21) {
+    uint8_t date[6];
+    if (!parse_holiday(value, date)) {
         return false;
     }
-
-    uint8_t data[6];
-    data[2] = (value[0] - '0') * 10 + (value[1] - '0');
-    data[1] = (value[3] - '0') * 10 + (value[4] - '0');
-    data[0] = (value[7] - '0') * 100 + (value[8] - '0') * 10 + (value[9] - '0');
-    data[5] = (value[11] - '0') * 10 + (value[12] - '0');
-    data[4] = (value[14] - '0') * 10 + (value[15] - '0');
-    data[3] = (value[18] - '0') * 100 + (value[19] - '0') * 10 + (value[20] - '0');
-
-    if (!data[2] || data[2] > 31 || !data[1] || data[1] > 12 || !data[5] || data[5] > 31 || !data[4] || data[4] > 12) {
-        return false;
-    }
+    uint8_t data[6] = {date[2], date[1], date[0], date[5], date[4], date[3]}; // year, month, day
 
     if (model() == EMSdevice::EMS_DEVICE_FLAG_R3000) {
         write_command(0x269, 0, data, 6, 0x269);
@@ -3839,84 +3937,8 @@ bool Thermostat::set_poolFlowTemp(const char * value, const int8_t) {
 // dw - day of week (0..6), dst- summertime (0/1)
 // id is ignored
 bool Thermostat::set_datetime(const char * value, const int8_t id) {
-    std::string dt;
-    if (!Helpers::value2string(value, dt)) {
-        return false;
-    }
-
-    uint8_t data[9];
-    if (dt == "ntp") {
-        time_t now = time(nullptr);
-        tm *   tm_ = localtime(&now);
-        EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
-            if (settings.thermostat_sync == 2) {
-                setenv("TZ", settings.tzFormatT.c_str(), 1);
-                tzset();
-                tm_ = localtime(&now);
-                setenv("TZ", settings.tzFormat.c_str(), 1);
-                tzset();
-            }
-        });
-        if (tm_->tm_year < 110) { // no valid time
-            return false;
-        }
-
-        if (!EMSESP::system_.ntp_connected()) {
-            LOG_WARNING("Set date: no valid NTP data, setting from ESP Clock");
-        }
-
-        data[0] = tm_->tm_year - 100; // Bosch counts from 2000
-        data[1] = tm_->tm_mon + 1;
-        data[2] = tm_->tm_hour;
-        data[3] = tm_->tm_mday;
-        data[4] = tm_->tm_min;
-        data[5] = tm_->tm_sec;
-        data[6] = (tm_->tm_wday + 6) % 7;            // Bosch counts from Mo, time from Su
-        data[7] = (id == 0) ? 2 : tm_->tm_isdst + 2; // set DST and flag for ext. clock
-    } else if (dt.length() == 23 || dt.length() == 21) {
-        data[0] = (dt[7] - '0') * 100 + (dt[8] - '0') * 10 + (dt[9] - '0'); // year
-        data[1] = (dt[3] - '0') * 10 + (dt[4] - '0');                       // month
-        data[2] = (dt[11] - '0') * 10 + (dt[12] - '0');                     // hour
-        data[3] = (dt[0] - '0') * 10 + (dt[1] - '0');                       // day
-        data[4] = (dt[14] - '0') * 10 + (dt[15] - '0');                     // min
-        data[5] = (dt[17] - '0') * 10 + (dt[18] - '0');                     // sec
-        data[6] = (dt[20] - '0');                                           // day of week, Mo:0
-        data[7] = dt.length() == 21 ? 2 : (dt[22] - '0') + 2;               // DST and flag
-    } else if (dt.length() == 19 || dt.length() == 16) {
-        time_t now   = time(nullptr);
-        tm *   tm_   = localtime(&now);
-        data[0]      = (dt[7] - '0') * 100 + (dt[8] - '0') * 10 + (dt[9] - '0'); // year
-        tm_->tm_year = 100 + data[0];
-        data[1]      = (dt[3] - '0') * 10 + (dt[4] - '0'); // month
-        tm_->tm_mon  = data[1] - 1;
-        tm_->tm_hour = data[2] = (dt[11] - '0') * 10 + (dt[12] - '0');                        // hour
-        tm_->tm_mday = data[3] = (dt[0] - '0') * 10 + (dt[1] - '0');                          // day
-        tm_->tm_min = data[4] = (dt[14] - '0') * 10 + (dt[15] - '0');                         // min
-        tm_->tm_sec = data[5] = dt.length() == 16 ? 0 : (dt[17] - '0') * 10 + (dt[18] - '0'); // sec
-        tm_->tm_isdst         = -1;
-        // use thermostat time zone to determine day of week and daylight saving
-        EMSESP::esp32React.getNTPSettingsService()->read([&](const NTPSettings & settings) {
-            if (settings.thermostat_sync == 2) {
-                setenv("TZ", settings.tzFormatT.c_str(), 1);
-                tzset();
-                auto t = mktime(tm_);
-                tm_    = localtime(&t);
-                setenv("TZ", settings.tzFormat.c_str(), 1);
-                tzset();
-            } else {
-                auto t = mktime(tm_);
-                tm_    = localtime(&t);
-            }
-        });
-        data[6] = (tm_->tm_wday + 6) % 7; // Bosch counts from Mo, time from Su
-        data[7] = tm_->tm_isdst + 2;      // set DST and flag for ext. clock
-    } else {
-        LOG_WARNING("Set date: invalid data, wrong length");
-        return false;
-    }
-
-    if (data[1] == 0 || data[1] > 12 || data[2] > 23 || data[3] == 0 || data[3] > 31 || data[4] > 59 || data[5] > 59 || data[6] > 6 || data[7] > 3) {
-        LOG_WARNING("Invalid date/time: %02d.%02d.2%03d-%02d:%02d:%02d-%d-%d", data[3], data[1], data[0], data[2], data[4], data[5], data[6], data[7]);
+    uint8_t data[8];
+    if (!Helpers::ems_datetime(value, id, data)) {
         return false;
     }
 
@@ -4906,7 +4928,8 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
         const char * tok[4] = {nullptr, nullptr, nullptr, nullptr};
         strlcpy(buf, value, sizeof(buf));
         uint8_t ntok = 0;
-        for (char * p = strtok(buf, " "); p != nullptr && ntok < 4; p = strtok(nullptr, " ")) {
+        char *  save;
+        for (char * p = strtok_r(buf, " ", &save); p != nullptr && ntok < 4; p = strtok_r(nullptr, " ", &save)) {
             tok[ntok++] = p;
         }
 

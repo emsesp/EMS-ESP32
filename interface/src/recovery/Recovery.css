@@ -73,6 +73,34 @@
   margin-bottom: 12px;
 }
 
+/* a plaster stuck across the sign-in logo */
+.rc-logo {
+  position: relative;
+  display: inline-block;
+}
+.rc-plaster {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 64px;
+  height: 22px;
+  transform: translate(-50%, -50%) rotate(-32deg);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.rc-plaster rect {
+  fill: #f2c08f;
+  stroke: #c99566;
+}
+.rc-plaster .pad {
+  fill: #fbe3c8;
+  stroke: none;
+}
+.rc-plaster path {
+  stroke: #c99566;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
 .rc-tbl td {
   height: 44px;
 }

@@ -1,20 +1,25 @@
-import { memo, useContext, useEffect, useMemo } from 'react';
+import { memo, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 
+import BlockNavigation from 'components/routing/BlockNavigation';
 import { Icon, Listbox, Loader, Message, cx } from 'components/ui';
 import type { IconName } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
+import { usePersistState } from 'utils';
 
 import { ChangesBar } from '../main/ChangesBar';
 import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { FaultPanel } from './Faults';
+import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
 import Home from './Home';
+import { TitleSlotContext } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
+import { StartsCard, hasStarts } from './StartsCard';
 import {
   BoilerTile,
   CustomTile,
@@ -33,6 +38,7 @@ import { matchEntries, useModuleIndex } from './moduleSearch';
 import type { ModulePage } from './moduleSearch';
 import { useConfirmWrite } from './useConfirmWrite';
 import { useFavorites } from './useFavorites';
+import { useMasonry } from './useMasonry';
 import { useEdits, useSystemData } from './useSystemData';
 import { SystemBar, useSystemView } from './view';
 import { useViewLevels } from './viewLevels';
@@ -97,6 +103,12 @@ const SystemMenu = memo(() => {
   const { ask, dialog } = useConfirmWrite();
   const sensors = useSensors();
   const navigate = useNavigate();
+  const masonry = useMasonry();
+  // the pending changes stay while moving between the pages of the Dashboard
+  const blocker = useBlocker(
+    ({ nextLocation }) =>
+      edits.pending.size > 0 && !nextLocation.pathname.startsWith('/dashboard')
+  );
 
   // a reset of the boiler asks first, on every page; the changes stay pending when it is cancelled
   const save = () => {
@@ -126,6 +138,19 @@ const SystemMenu = memo(() => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [current]);
+
+  // the help line of Home is for the first visits; after that the cards start higher up
+  const [homeVisits, setHomeVisits] = usePersistState<number>(
+    0,
+    `dashboard-visits:${me.username}`
+  );
+  const [knowsHome] = useState(() => homeVisits >= 3);
+  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
+  const onHome = current === 'home';
+  // once per opening of Home
+  useEffect(() => {
+    if (onHome && homeVisits < 3) setHomeVisits(homeVisits + 1);
+  }, [onHome]);
 
   // Menu names: the heating circuits and groups are translated here, the device types
   // (boiler, thermostat, mixer, ...) come translated from the firmware
@@ -257,15 +282,19 @@ const SystemMenu = memo(() => {
         {hasSchedule(data.items, current) && (
           <ScheduleCard items={data.items} tag={current} onReload={data.reload} />
         )}
+        {hasHeatCurve(data.items, current) && (
+          <HeatCurveCard items={data.items} tag={current} />
+        )}
       </>
     );
   } else if (current === 'dhw') {
-    tiles = <DhwTile items={data.items} edits={edits} />;
+    tiles = <DhwTile items={data.items} edits={edits} onReload={data.reload} />;
   } else if (current === 'boiler') {
     tiles = (
       <>
         <BoilerTile items={data.items} />
         {hasHpSchematic(data.items) && <HpSchematic items={data.items} />}
+        {hasStarts(data.items) && <StartsCard items={data.items} />}
       </>
     );
   } else if (current === 'energy' && hasEnergyBreakdown(data.items)) {
@@ -279,12 +308,15 @@ const SystemMenu = memo(() => {
       <SummaryTile menu={current} title={menuName(current)} items={data.items} />
     );
   }
-  if (tiles)
+  if (tiles) {
+    const several =
+      heatingCircuits(data.items).includes(current) || current === 'boiler';
     tiles = (
       <div
+        ref={several ? masonry : undefined}
         className={
-          heatingCircuits(data.items).includes(current) || current === 'boiler'
-            ? 'sys-tiles'
+          several
+            ? 'sys-tiles sys-tiles-masonry'
             : current === 'energy'
               ? 'sys-tiles sys-tiles-wide'
               : 'sys-tiles sys-tiles-one'
@@ -293,6 +325,7 @@ const SystemMenu = memo(() => {
         {tiles}
       </div>
     );
+  }
 
   // pages that are not lists of values: Home and the sensors
   const own = !searching && (current === 'home' || current === 'sensors');
@@ -480,21 +513,28 @@ const SystemMenu = memo(() => {
               onChange={go}
             />
           </div>
-          <h1 className="sys-title" style={{ margin: '0 0 2px' }}>
-            {searching ? LL.SYS_SEARCH_RESULTS() : menuName(current)}
-          </h1>
-          <p className="sys-sub" style={{ margin: '0 0 12px' }}>
-            {searching
-              ? LL.SYS_SEARCH_HELP()
-              : current === 'fav'
-                ? LL.SYS_FAV_HELP()
-                : current === 'home'
-                  ? LL.SYS_HOME_HELP()
-                  : current === 'sensors'
-                    ? LL.SYS_SENSORS_HELP()
-                    : LL.SYS_MENU_HELP({ name: menuName(current) })}
-          </p>
-          {body}
+          <div className="sys-title-row">
+            <h1 className="sys-title" style={{ margin: '0 0 2px' }}>
+              {searching ? LL.SYS_SEARCH_RESULTS() : menuName(current)}
+            </h1>
+            <span ref={setTitleSlot} className="sys-title-actions" />
+          </div>
+          {!(current === 'home' && !searching && knowsHome) && (
+            <p className="sys-sub" style={{ margin: '0 0 12px' }}>
+              {searching
+                ? LL.SYS_SEARCH_HELP()
+                : current === 'fav'
+                  ? LL.SYS_FAV_HELP()
+                  : current === 'home'
+                    ? LL.SYS_HOME_HELP()
+                    : current === 'sensors'
+                      ? LL.SYS_SENSORS_HELP()
+                      : LL.SYS_MENU_HELP({ name: menuName(current) })}
+            </p>
+          )}
+          <TitleSlotContext.Provider value={titleSlot}>
+            {body}
+          </TitleSlotContext.Provider>
         </div>
       </div>
       {edits.pending.size > 0 && (
@@ -506,6 +546,7 @@ const SystemMenu = memo(() => {
         />
       )}
       {dialog}
+      <BlockNavigation blocker={blocker} />
     </>
   );
 });

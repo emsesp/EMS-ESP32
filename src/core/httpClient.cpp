@@ -25,7 +25,7 @@
 
 namespace emsesp {
 
-int HttpClient::request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result) {
+int HttpClient::request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result, const char * ca_cert) {
     int        httpResult = 0;
     const bool is_post    = value.length() || Helpers::toLower(method) == "post";
     const auto lower_url  = Helpers::toLower(url.c_str());
@@ -46,16 +46,30 @@ int HttpClient::request(std::string url, const std::string & method, const std::
         url = "/";
     }
 
-    if (host.empty()) {
+    // the Host header keeps the port, the connection needs it apart
+    uint16_t    port     = is_https ? 443 : 80;
+    std::string hostname = host;
+    auto        colon    = host.rfind(':');
+    if (colon != std::string::npos && colon + 1 < host.length() && colon + 6 > host.length()
+        && host.find_first_not_of("0123456789", colon + 1) == std::string::npos) {
+        const int p = atoi(host.c_str() + colon + 1);
+        if (p < 1 || p > 65535) {
+            return 0;
+        }
+        port     = static_cast<uint16_t>(p);
+        hostname = host.substr(0, colon);
+    }
+
+    if (hostname.empty()) {
         return 0;
     }
 
     // ESP_SSLClient keeps the host in a fixed char[64] and strcpy()s into it without a length
     // check, so a longer name would corrupt whatever follows it and crash somewhere unrelated
-    if (host.length() > MAX_HOSTNAME_LENGTH) {
+    if (hostname.length() > MAX_HOSTNAME_LENGTH) {
         EMSESP::logger().warning("%s hostname is too long (%u characters, max is %u)",
                                  is_https ? "HTTPS" : "HTTP",
-                                 (unsigned)host.length(),
+                                 (unsigned)hostname.length(),
                                  (unsigned)MAX_HOSTNAME_LENGTH);
         return 0;
     }
@@ -63,8 +77,11 @@ int HttpClient::request(std::string url, const std::string & method, const std::
     WiFiClient *    basic_client = new WiFiClient;
     ESP_SSLClient * ssl_client   = new ESP_SSLClient;
     if (is_https) {
-        ssl_client->setInsecure();
-        // Notes: with root CA we should set here: ssl_client->setCACert(rootCACert);
+        if (ca_cert) {
+            ssl_client->setCACert(ca_cert); // the validity dates are checked against time(), so this needs the clock set
+        } else {
+            ssl_client->setInsecure();
+        }
         // 1 KB RX buffer is fine for small JSON-style endpoints used by the scheduler/shunting-yard but it is NOT enough for servers that send full-size TLS records (>1 KB)
         ssl_client->setBufferSizes(TLS_RX_BUFFER_SIZE, TLS_TX_BUFFER_SIZE);
         ssl_client->setSessionTimeout(TLS_SESSION_TIMEOUT_S);
@@ -76,14 +93,13 @@ int HttpClient::request(std::string url, const std::string & method, const std::
     ssl_client->setTimeout(TLS_READ_TIMEOUT_S);    // drives BearSSL only - unused on the plain HTTP path
     ssl_client->setClient(basic_client, is_https); // enableSSL = false for plain HTTP
 
-    const uint16_t port = is_https ? 443 : 80;
-    if (ssl_client->connect(host.c_str(), port)) {
+    if (ssl_client->connect(hostname.c_str(), port)) {
         bool content_set = false;
         bool agent_set   = false;
 
         // assemble the request in one buffer. Sent as a dozen small writes it is left to Nagle to
         // dribble them out an ACK at a time, which on a slow link can cost more than the read budget
-        std::string req = (is_post ? "POST " : "GET ") + url + " HTTP/1.1\r\nHost: " + host + "\r\n";
+        std::string req = (is_post ? "POST " : "GET ") + url + " HTTP/1.0\r\nHost: " + host + "\r\n";
         for (JsonPairConst p : headers) {
             const auto key = Helpers::toLower(p.key().c_str());
             content_set |= (key == "content-type");
@@ -118,6 +134,7 @@ int HttpClient::request(std::string url, const std::string & method, const std::
         const uint32_t started   = millis();
         uint32_t       last_data = started;
         bool           truncated = false;
+        bool           closed    = false;
         while (millis() - started < TOTAL_TIMEOUT_MS) {
             const int avail = ssl_client->available();
             if (avail > 0) {
@@ -142,6 +159,7 @@ int HttpClient::request(std::string url, const std::string & method, const std::
             }
 
             if (!ssl_client->connected()) {
+                closed = true;
                 break; // closed, with nothing left buffered
             }
 
@@ -176,7 +194,11 @@ int HttpClient::request(std::string url, const std::string & method, const std::
 
         if (httpResult == 0) {
             // the TCP connect worked but nothing usable came back
-            EMSESP::logger().warning("%s no valid response from %s (%u bytes)", is_https ? "HTTPS" : "HTTP", host.c_str(), (unsigned)received);
+            EMSESP::logger().warning("%s no valid response from %s (%u bytes, %s)",
+                                     is_https ? "HTTPS" : "HTTP",
+                                     host.c_str(),
+                                     (unsigned)received,
+                                     closed ? "closed by server" : "timed out");
         }
     } else {
         EMSESP::logger().warning("%s connection to %s failed", is_https ? "HTTPS" : "HTTP", host.c_str());

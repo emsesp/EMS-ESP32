@@ -47,7 +47,14 @@ const SignIn = ({ onSignedIn }: SignInProps) => {
         }}
       >
         <div className="signin-brand">
-          <img className="signin-logo" src="/app/icon.png" alt="" />
+          <span className="rc-logo">
+            <img className="signin-logo" src="/app/icon.png" alt="" />
+            <svg className="rc-plaster" viewBox="0 0 60 20" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="59" height="19" rx="9.5" />
+              <rect className="pad" x="21" y="3" width="18" height="14" rx="2" />
+              <path d="M8 7h.1M13 7h.1M8 13h.1M13 13h.1M47 7h.1M52 7h.1M47 13h.1M52 13h.1" />
+            </svg>
+          </span>
           <h1>EMS-ESP</h1>
           <p className="signin-sub">Recovery</p>
         </div>

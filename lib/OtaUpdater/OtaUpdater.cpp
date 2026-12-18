@@ -14,37 +14,6 @@
 #include <memory>
 #include <new>
 
-static String getFilenameExtension(const String & filename) {
-    const auto pos = filename.lastIndexOf('.');
-    if (pos != -1) {
-        return filename.substring(static_cast<unsigned int>(pos) + 1);
-    }
-    return {};
-}
-
-OtaUpdater::FileType OtaUpdater::classify(const String & filename, size_t filesize, size_t min_firmware_size) {
-    const String extension = getFilenameExtension(filename);
-    if (extension == "bin" && filename.endsWith("littlefs.bin")) {
-        return FileType::FILESYSTEM;
-    }
-    if (extension == "bin") {
-        String lower = filename;
-        lower.toLowerCase();
-        const size_t min_size =
-            lower.indexOf("recovery") >= 0 ? MIN_RECOVERY_FIRMWARE_SIZE : min_firmware_size;
-        if (filesize >= min_size) {
-            return FileType::FIRMWARE;
-        }
-    }
-    if (extension == "json") {
-        return FileType::JSON;
-    }
-    if (extension == "md5") {
-        return FileType::MD5;
-    }
-    return FileType::UNSUPPORTED;
-}
-
 bool OtaUpdater::isCompatibleFirmware(const uint8_t * data, size_t len) {
     // 0xE9 magic at offset 0 indicates an esp bin, chip id at offset 12
 #if CONFIG_IDF_TARGET_ESP32
@@ -85,26 +54,6 @@ bool OtaUpdater::isRecoveryPartition(const esp_partition_t * partition, esp_app_
     return true;
 }
 
-bool OtaUpdater::parseMd5Digest(const uint8_t * data, size_t len, std::array<char, 33> & out) {
-    size_t i = 0;
-    while (i < len && (data[i] == ' ' || data[i] == '\t' || data[i] == '\r' || data[i] == '\n')) {
-        ++i;
-    }
-    if (len - i < 32) {
-        return false;
-    }
-    for (size_t n = 0; n < 32; n++) {
-        const char c   = static_cast<char>(data[i + n]);
-        const bool hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-        if (!hex) {
-            return false;
-        }
-        out[n] = (c >= 'A' && c <= 'F') ? static_cast<char>(c - 'A' + 'a') : c;
-    }
-    out[32] = '\0';
-    return true;
-}
-
 bool OtaUpdater::confirmRunningApp() {
     esp_ota_img_states_t state;
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &state) == ESP_OK && state == ESP_OTA_IMG_PENDING_VERIFY) {
@@ -114,7 +63,7 @@ bool OtaUpdater::confirmRunningApp() {
 }
 
 bool OtaUpdater::setMd5(const uint8_t * data, size_t len) {
-    return parseMd5Digest(data, len, _md5);
+    return ota_file::parse_md5(data, len, _md5);
 }
 
 void OtaUpdater::clearMd5() {

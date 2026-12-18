@@ -3,13 +3,14 @@ import type { FC } from 'react';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { Locales } from 'i18n/i18n-types';
 import { loadLocaleAsync } from 'i18n/i18n-util.async';
+import { AVAILABLE_LOCALES } from 'utils/locales';
 
 import './LinkList.css';
 import Listbox from './Listbox';
 import { cx } from './cx';
 
 // language names in their own language, so they are found whatever the current language
-export const LANGUAGES: { value: Locales; label: string }[] = [
+const ALL_LANGUAGES: { value: Locales; label: string }[] = [
   { value: 'bg', label: 'Български' },
   { value: 'cs', label: 'Čeština' },
   { value: 'de', label: 'Deutsch' },
@@ -25,6 +26,11 @@ export const LANGUAGES: { value: Locales; label: string }[] = [
   { value: 'tr', label: 'Türkçe' },
   { value: 'zh', label: '简体中文' }
 ];
+
+// only the languages this firmware has (en and de on 4 MB boards)
+export const LANGUAGES = ALL_LANGUAGES.filter((l) =>
+  AVAILABLE_LOCALES.includes(l.value)
+);
 
 // the web UI language, kept in this browser only
 const useChangeLocale = () => {

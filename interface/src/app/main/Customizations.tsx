@@ -280,11 +280,11 @@ const Customizations = () => {
     try {
       await sendResetCustomizations();
       toast.info(LL.CUSTOMIZATIONS_RESTART());
+      setRestarting(true);
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
       setConfirmReset(false);
-      setRestarting(true);
     }
   };
 

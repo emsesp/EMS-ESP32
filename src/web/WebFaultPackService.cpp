@@ -159,11 +159,13 @@ void WebFaultPackService::list(AsyncWebServerRequest * request) {
     const size_t used = LittleFS.usedBytes();
     const size_t all  = LittleFS.totalBytes();
     root["fs_free"]   = all > used ? static_cast<uint32_t>(all - used) : 0;
+    // 0 tells the Web UI that packs aren't supported on this gateway
+    root["max_size"] = all >= MIN_FS_SIZE ? static_cast<uint32_t>(MAX_PACK_SIZE) : 0;
 #else
     root["packs"].to<JsonArray>();
-    root["fs_free"] = 0;
-#endif
+    root["fs_free"]  = 0;
     root["max_size"] = static_cast<uint32_t>(MAX_PACK_SIZE);
+#endif
 
     response->setLength();
     request->send(response);
@@ -290,9 +292,19 @@ void WebFaultPackService::handleUpload(AsyncWebServerRequest * request, const St
             return;
         }
 
-        const size_t used      = LittleFS.usedBytes();
-        const size_t all       = LittleFS.totalBytes();
-        const size_t freeBytes = (all > used ? all - used : 0) + replaceSize;
+        const size_t used = LittleFS.usedBytes();
+        const size_t all  = LittleFS.totalBytes();
+        if (all < MIN_FS_SIZE) {
+            EMSESP::logger().err("Fault code packs need a larger file system (%u KB), not available on this gateway", static_cast<unsigned>(all / 1024));
+            uploadError(request, 507); // Insufficient Storage
+            return;
+        }
+        // a leftover from an interrupted upload is overwritten, so its space counts as free
+        size_t leftover = 0;
+        if (File old = LittleFS.open(EMSESP_FAULTPACK_TEMP_FILE, "r")) {
+            leftover = old.size();
+        }
+        const size_t freeBytes = (all > used ? all - used : 0) + replaceSize + leftover;
         if (freeBytes < size + MIN_FREE_AFTER) {
             EMSESP::logger().err("Not enough space for the fault code pack (%u KB free)", static_cast<unsigned>(freeBytes / 1024));
             uploadError(request, 507); // Insufficient Storage

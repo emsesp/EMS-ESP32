@@ -14,6 +14,8 @@ const uploadErrorMessage = (status: number, chip: string) => {
       return 'Not authorized, please sign in again';
     case 409:
       return 'This is the recovery firmware, it can only be installed from EMS-ESP';
+    case 423:
+      return 'Another upload is running, try again when it has finished';
     case 503:
       return `This firmware is not built for the ${chip}`;
     case 507:
@@ -67,18 +69,23 @@ const FirmwareUpload = ({
           toast.success('Firmware MD5 matches');
         }
         toast.success(`Firmware written to ${target}`);
+        setMd5(undefined);
         onUploaded();
       }
     } catch (error) {
       const status = error instanceof HttpError ? error.status : 0;
+      const rejected = status === 401 || status === 403 || status === 423; // before the upload started
       if (status === -1) {
         toast.warning('Upload aborted');
       } else if (status === 412) {
         setCustomFile(file);
       } else {
+        if (!rejected) setMd5(undefined); // the device drops it after a failed upload
         toast.error(uploadErrorMessage(status, chip));
         if (status === 401 || status === 403) onUnauthorized();
       }
+      // a failed or aborted upload leaves the target slot empty
+      if (!rejected) onUploaded();
     } finally {
       uploadRef.current = null;
       setProgress(undefined);

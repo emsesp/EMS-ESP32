@@ -8,7 +8,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
-import { findItem, str } from './model';
+import { findItem, isOn, str } from './model';
 import type { SysItem } from './model';
 import { useConfirmWrite } from './useConfirmWrite';
 
@@ -96,14 +96,6 @@ const dateSlots = (items: readonly SysItem[]): SysItem[] => {
 
 export const hasAway = (items: readonly SysItem[]): boolean =>
   !!findItem(items, 'thermostat:absent') || dateSlots(items).length > 0;
-
-const isOn = (item: SysItem | undefined): boolean => {
-  if (!item) return false;
-  const v = item.dv.v;
-  if (typeof v === 'boolean') return v;
-  const s = str(v).trim().toLowerCase();
-  return s === 'on' || s === '1' || s === 'true' || s === 'an' || s === 'aan';
-};
 
 export const AwayCard = ({
   items,

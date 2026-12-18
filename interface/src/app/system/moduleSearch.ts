@@ -8,7 +8,8 @@ import {
 } from '../../api/app';
 
 // The names of the sensors, scheduler entries, custom entities and commands, for the search of the Dashboard.
-// They are read once, when the first search starts; the administrator pages are only asked for administrators.
+// They are read when a search starts, so a renamed entry is found by its new name; the administrator pages are
+// only asked for administrators.
 
 export type ModulePage = 'sensors' | 'scheduler' | 'customentities' | 'commands';
 
@@ -23,7 +24,11 @@ export const useModuleIndex = (wanted: boolean, admin: boolean): ModuleEntry[] =
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (!wanted || loaded) return;
+    if (!wanted) {
+      setLoaded(false);
+      return;
+    }
+    if (loaded) return;
     setLoaded(true);
     const found: ModuleEntry[] = [];
     const add = (page: ModulePage, name: string, hint = '') => {

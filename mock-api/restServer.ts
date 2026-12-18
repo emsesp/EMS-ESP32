@@ -175,7 +175,7 @@ let settings = {
   email_server: 'smtp.gmail.com',
   email_port: 587,
   email_login: 'test@emsesp.org',
-  email_pass: 'password',
+  email_pass: '', // the device never sends the stored password
   email_sender: 'test@emsesp.org',
   email_recp: 'test@emsesp.org',
   email_subject: 'ems-esp notification'
@@ -277,8 +277,10 @@ let system_status = {
     'zh',
     'bg'
   ],
-  // languages: ['en'], // 4MB flash boards
+  // languages: ['en', 'de'], // 4MB flash boards
   feature_price: true, // false when built with NO_EMSESP_FEATURE_PRICE
+  feature_mail: true, // false when built with NO_EMSESP_FEATURE_MAIL
+  feature_modbus: true, // false when built with NO_EMSESP_FEATURE_MODBUS
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024074',
   board: 'E32V2_2', // from eFuse
   board_profile: settings.board_profile, // active settings profile
@@ -307,7 +309,8 @@ interface MockData {
   model: string; // BBQKees eFuse model string, '' when not a BBQKees gateway
   board: string; // eFuse board ID (system status board), independent of settings.board_profile
   // 'heatpump': Compress 7000i with a gas meter (hybrid), 'gas': GB125 with gas meter,
-  // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power)
+  // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power),
+  // 'gas-simple': only a Nefit Trendline and a Moduline 200, no outdoor sensor, gas meter or custom entities
   heating: string;
 }
 
@@ -373,8 +376,12 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
     values: { offline: true }
   },
   {
-    name: '4MB board, no PSRAM',
+    name: '4MB board, no PSRAM (EN/DE Web UI, no price, email or Modbus)',
     values: { flash: '4MB', psram: false }
+  },
+  {
+    name: '4MB board with PSRAM, S2 mini (EN/DE Web UI, keeps price, email and Modbus)',
+    values: { flash: '4MB', psram: true, model: '', board: '' }
   },
   {
     name: '16MB board, no PSRAM',
@@ -395,6 +402,10 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   {
     name: 'gas boiler without gas meter (calculated energy)',
     values: { heating: 'gas-nrg' }
+  },
+  {
+    name: 'simple gas system: Nefit Trendline + Moduline 200 only, no outdoor sensor',
+    values: { heating: 'gas-simple' }
   }
 ];
 
@@ -435,6 +446,25 @@ const MOCK_BOARD_PROFILES = [
   'S3MINI',
   'CUSTOM'
 ];
+
+// from System::load_board_profile in src/core/system.cpp, in its order:
+// led, dallas, rx, tx, button, phy_type, eth_power, eth_phy_addr, eth_clock_mode, led_type
+const BOARD_GPIOS: Record<string, number[]> = {
+  S32: [2, 18, 23, 5, 0, 0, 0, 0, 0, 0],
+  E32: [2, 4, 5, 17, 33, 1, 16, 1, 0, 0],
+  E32V2: [2, 14, 4, 5, 34, 1, 15, 0, 1, 0],
+  E32V2_2: [32, 14, 4, 5, 34, 1, 15, 0, 1, 1],
+  'MH-ET': [2, 18, 23, 5, 0, 0, 0, 0, 0, 0],
+  NODEMCU: [2, 18, 23, 5, 0, 0, 0, 0, 0, 0],
+  LOLIN: [2, 18, 17, 16, 0, 0, 0, 0, 0, 0],
+  OLIMEX: [0, 0, 36, 4, 34, 1, -1, 0, 0, 0],
+  OLIMEXPOE: [0, 0, 36, 4, 34, 1, 12, 0, 3, 0],
+  OLIMEXPOEW: [0, 0, 36, 4, 34, 1, 12, 0, 1, 0],
+  C3MINI: [7, 1, 4, 5, 9, 0, 0, 0, 0, 1],
+  S2MINI: [15, 7, 11, 12, 0, 0, 0, 0, 0, 0],
+  S3MINI: [17, 18, 8, 5, 0, 0, 0, 0, 0, 0],
+  S32S3: [2, 18, 5, 17, 0, 0, 0, 0, 0, 0]
+};
 
 // sizes in KB from the partitions/esp32_partition_*.csv files
 const MOCK_FLASH_LAYOUTS: Record<
@@ -522,9 +552,11 @@ function applyMockData() {
           'zh',
           'bg'
         ]
-      : ['en'];
-  // match firmware: NO_EMSESP_FEATURE_PRICE on most 4MB boards (not s2_4M_P)
+      : ['en', 'de']; // EMSESP_EN_DE_ONLY
+  // match firmware: NO_EMSESP_FEATURE_PRICE, _MAIL and _MODBUS on most 4MB boards (not s2_4M_P)
   system_status.feature_price = layout.flash > 4096 || v.psram;
+  system_status.feature_mail = system_status.feature_price;
+  system_status.feature_modbus = system_status.feature_price;
 
   const psram_size = system_status.esp_platform === 'ESP32' ? 4096 : 8189;
   system_status.psram = v.psram;
@@ -796,34 +828,30 @@ function executeProfile(name: string) {
   return status(200);
 }
 
-// called by Action endpoint upgradeImportantMessages
-// 0 is do nothing
-// 1 is a special upgrade and needs an export->factory reset->import
-// 2 is a major upgrade
+// called by Action endpoint upgradeImportantMessages, like WebStatusService::upgradeImportantMessages
+// 0 = no message, 2 = major version upgrade, 3 = upgrade across the 3.10 security changes
+// version is like 3.9.0 or a file name like EMS-ESP-3_8_2-dev_13-ESP32-16MB+.bin
 function upgradeImportantMessages(version: string) {
-  let upgradeImportantMessageType_n = 0;
-
-  // check file extensions first
-  if (version.endsWith('.md5') || version.endsWith('.json')) {
-    upgradeImportantMessageType_n = 0; // digest / backup restore: no upgrade warning
-  } else if (version.endsWith('.bin')) {
-    // extract the version number from the filename and if its going from 3.8.x to 3.9.x, then set upgradeImportantMessageType_n to 1
-    const versionNumber = version.split('.');
-    if (versionNumber[0] === '3' && versionNumber[1] === '8') {
-      upgradeImportantMessageType_n = 2; // major upgrade
-    }
-  } else {
-    // the parameter is a version string like "3.9.0"
-    upgradeImportantMessageType_n = 2; // major upgrade
+  let latest = version;
+  if (version.includes('.bin') || version.includes('.md')) {
+    const m = /EMS-ESP-(\d+)_(\d+)_(\d+)-/.exec(version);
+    latest = m ? `${m[1]}.${m[2]}.${m[3]}` : '';
+  } else if (version.includes('.json')) {
+    latest = '';
   }
-
-  console.log(
-    'upgradeImportantMessageType: version=' +
-      version +
-      ' type=' +
-      upgradeImportantMessageType_n
-  );
-  return { upgradeImportantMessageType: upgradeImportantMessageType_n };
+  const current = mock_data.current;
+  const security = '3.10.0-dev.0';
+  const major = (v: string) => Number.parseInt(v, 10);
+  const type =
+    !latest || !isNewerVersion(latest, current)
+      ? 0
+      : major(current) < major(latest)
+        ? 2
+        : isNewerVersion(security, current) && !isNewerVersion(security, latest)
+          ? 3
+          : 0;
+  console.log('upgradeImportantMessageType: version=' + version + ' type=' + type);
+  return { upgradeImportantMessageType: type };
 }
 
 // called by Action endpoint getVersions, using mock_data
@@ -992,7 +1020,7 @@ ${choices('board', boardChoices)}
 <p>Board profile is set in Application settings (not here).</p>
 <h3>Heating system</h3>
 <ul>
-${choices('heating', ['heatpump', 'gas', 'gas-nrg'])}
+${choices('heating', ['heatpump', 'gas', 'gas-nrg', 'gas-simple'])}
 </ul>
 <h3>User</h3>
 <p>Signed in as: <b id="user">?</b> <a href="#" data-token="admin">admin</a> | <a href="#" data-token="guest">guest</a></p>
@@ -1353,6 +1381,9 @@ const EMSESP_FAULTPACK_DELETE_ENDPOINT = REST_ENDPOINT_ROOT + 'deleteFaultPack';
 // The files are kept as they were uploaded (gzip)
 const FAULTPACK_MAX_SIZE = 256 * 1024;
 const FAULTPACK_FS_FREE = 1800 * 1024;
+const FAULTPACK_MIN_FS_KB = 512; // like the firmware: 4MB boards (64 KB file system) get no packs
+const faultPacksSupported = () =>
+  (MOCK_FLASH_LAYOUTS[mock_data.flash]?.fs ?? 0) >= FAULTPACK_MIN_FS_KB;
 const faultPacks = new Map<
   string,
   { brand: string; lang: string; version: string; entries: number; data: Uint8Array }
@@ -1802,6 +1833,18 @@ const emsesp_coredata = {
       v: '12.34',
       e: 0,
       url: 'connect'
+    },
+    {
+      id: 14,
+      t: 7,
+      tn: 'Thermostat',
+      b: 'Nefit',
+      n: 'Moduline 200',
+      d: 23,
+      p: 80,
+      v: '02.01',
+      e: 3,
+      url: 'thermostat'
     }
   ]
 };
@@ -3359,7 +3402,7 @@ const emsesp_devicedata_8 = {
       id: '00heating pump modulation'
     },
     {
-      v: 30.29,
+      v: 4.29,
       u: 1,
       id: '00outside temperature'
     },
@@ -4068,7 +4111,7 @@ const emsesp_devicedata_8 = {
     {
       v: 'auto',
       u: 0,
-      id: '00primary heatpump mode',
+      id: '00primary heating pump mode',
       c: 'hppumpmode',
       l: ['auto', 'continuous']
     },
@@ -4429,7 +4472,7 @@ const emsesp_devicedata_10 = {
       id: '00floor drying'
     },
     {
-      v: 30.299999237060547,
+      v: 4.300000190734863,
       u: 1,
       id: '00damped outdoor temperature'
     },
@@ -4638,7 +4681,7 @@ const emsesp_devicedata_10 = {
       s: '1'
     },
     {
-      v: 19,
+      v: 29,
       u: 1,
       id: '00hc1 target flow temperature'
     },
@@ -4988,40 +5031,96 @@ const emsesp_devicedata_10 = {
   ]
 };
 
+// 11 - Ventilation: MV200 (Bosch Vent 5000 C), sample values from PR #3547
 const emsesp_devicedata_11 = {
   nodes: [
     {
-      v: 11,
+      v: 6.3,
       u: 1,
       id: '00outdoor fresh air'
     },
     {
-      v: 13.699999809265137,
+      v: 20.2,
       u: 1,
       id: '00indoor fresh air'
     },
     {
-      v: 11.399999618530273,
+      v: 8.1,
       u: 1,
       id: '00outdoor exhaust air'
     },
     {
-      v: 14.800000190734863,
+      v: 21.8,
       u: 1,
       id: '00indoor exhaust air'
     },
     {
-      v: 0,
+      v: 57,
       u: 3,
       id: '00in blower speed'
     },
     {
-      v: 0,
+      v: 57,
       u: 3,
       id: '00out blower speed'
     },
     {
-      v: 'auto',
+      v: 96,
+      u: 0,
+      id: '00supply airflow (m³/h)'
+    },
+    {
+      v: 96,
+      u: 0,
+      id: '00extract airflow (m³/h)'
+    },
+    {
+      v: 85,
+      u: 3,
+      id: '00outdoor fresh air humidity'
+    },
+    {
+      v: 30,
+      u: 3,
+      id: '00indoor fresh air humidity'
+    },
+    {
+      v: 64,
+      u: 3,
+      id: '00outdoor exhaust air humidity'
+    },
+    {
+      v: 38,
+      u: 3,
+      id: '00indoor exhaust air humidity (unit sensor)'
+    },
+    {
+      v: 942,
+      u: 0,
+      id: '00supply fan speed'
+    },
+    {
+      v: 1373,
+      u: 0,
+      id: '00exhaust fan speed'
+    },
+    {
+      v: 472,
+      u: 12,
+      id: '00heat recovery power'
+    },
+    {
+      v: 20,
+      u: 12,
+      id: '00electrical power'
+    },
+    {
+      v: 465120,
+      u: 8,
+      id: '00filter remaining time'
+    },
+    {
+      v: 'auto L2',
       u: 0,
       id: '00ventilation mode',
       c: 'ventmode',
@@ -5037,28 +5136,36 @@ const emsesp_devicedata_11 = {
         'intense',
         'bypass',
         'party',
-        'fireplace'
+        'fireplace',
+        'auto off',
+        'auto L1',
+        'auto L2',
+        'auto L3',
+        'auto L4',
+        'auto demand'
       ]
     },
     {
-      v: 1770,
+      v: 'off',
+      u: 0,
+      id: '00bypass',
+      c: 'bypass',
+      l: ['off', 'on']
+    },
+    {
+      v: 'off',
+      u: 0,
+      id: '00external electric preheater'
+    },
+    {
+      v: 780,
       u: 0,
       id: '00air quality (voc)'
     },
     {
-      v: 53,
+      v: 38,
       u: 3,
       id: '00relative air humidity'
-    },
-    {
-      v: 2100,
-      u: 0,
-      id: '00exhaust fan speed'
-    },
-    {
-      v: 2900,
-      u: 0,
-      id: '00supply fan speed'
     },
     {
       v: 5.3,
@@ -5235,12 +5342,15 @@ let emsesp_alerts = {
     }
   ],
   webhook_url: '',
-  webhook_enabled: false
+  webhook_enabled: false,
+  webhook_type: 'generic',
+  webhook_token: '',
+  webhook_user: ''
 };
 
 // SPOT PRICE
 let emsesp_price_settings = {
-  enabled: false,
+  enabled: true,
   region: 'NL',
   vat_percent: 25,
   markup: 0,
@@ -5250,8 +5360,8 @@ let emsesp_price_settings = {
 };
 
 const mock_price_hours = [
-  0.18, 0.16, 0.15, 0.14, 0.13, 0.15, 0.22, 0.35, 0.42, 0.4, 0.38, 0.36, 0.34, 0.33,
-  0.32, 0.31, 0.35, 0.45, 0.55, 0.5, 0.4, 0.3, 0.25, 0.2
+  0.18, 0.16, 0.15, 0.14, 0.13, 0.15, 0.22, 0.35, 0.42, 0.4, 0.3, 0.2, 0.08, -0.02,
+  0.1, 0.24, 0.35, 0.45, 0.55, 0.5, 0.4, 0.3, 0.25, 0.2
 ];
 
 // each region gets its own level, so a changed region shows other prices. The base prices include 25% VAT
@@ -5299,23 +5409,39 @@ const mockPrice = () => {
     };
   }
   const hours = mock_region_prices();
+  // like the firmware: now, next and rank follow the clock (rank 1 = cheapest, a tie goes to the earlier hour)
+  const h = new Date().getHours();
+  const cur = hours[h] ?? 0;
+  const rank =
+    1 + hours.filter((p, i) => i !== h && (p < cur || (p === cur && i < h))).length;
+  const average = hours.reduce((a, b) => a + b, 0) / hours.length;
+  // the scenario the preview would pick for this hour
+  const [last_scenario, last_profile] =
+    cur < 0.2
+      ? ['cheap', 'baseline']
+      : cur > average * 1.4
+        ? ['expensive', 'eco_high_price']
+        : ['baseline', 'baseline'];
   return {
     ...emsesp_price,
     enabled,
     status: enabled ? 'ok' : 'disabled',
-    current: hours[8],
-    average: Number((hours.reduce((a, b) => a + b, 0) / hours.length).toFixed(4)),
+    current: cur,
+    average: Number(average.toFixed(4)),
     min: Math.min(...hours),
     max: Math.max(...hours),
-    next: hours[9],
+    rank,
+    next: h < 23 ? hours[h + 1] : null,
     hours,
+    last_scenario: enabled ? last_scenario : '',
+    last_profile: enabled ? last_profile : '',
     fetching
   };
 };
 
 let emsesp_price = {
-  enabled: false,
-  status: 'disabled',
+  enabled: true,
+  status: 'ok',
   region: 'NL',
   currency: 'EUR',
   provider: 'energy-charts',
@@ -5682,6 +5808,9 @@ const emsesp_deviceentities_9 = entitiesFromData(emsesp_devicedata_9);
 const RC310_SHORT_NAMES: Readonly<Record<string, string>> = {
   'hc1 relative air humidity': 'hc1/airhumidity',
   'hc1 current room temperature': 'hc1/currtemp',
+  'hc1 target flow temperature': 'hc1/targetflowtemp',
+  'hc1 current room influence': 'hc1/curroominfl',
+  'damped outdoor temperature': 'dampedoutdoortemp',
   'error code': 'errorcode',
   absent: 'absent',
   'vacation dates 1': 'vacations1',
@@ -5697,14 +5826,30 @@ const emsesp_deviceentities_10 = entitiesFromData(
   emsesp_devicedata_10,
   RC310_SHORT_NAMES
 );
-const emsesp_deviceentities_11 = demoEntities([
-  ['indoor fresh air', 'infresh'],
-  ['outdoor exhaust air', 'outexhaust'],
-  ['in blower speed', 'ventinspeed'],
-  ['out blower speed', 'ventoutspeed'],
-  ['air quality (voc)', 'airquality'],
-  ['relative air humidity', 'airhumidity']
-]);
+const emsesp_deviceentities_11 = entitiesFromData(emsesp_devicedata_11, {
+  'outdoor fresh air': 'outfresh',
+  'indoor fresh air': 'infresh',
+  'outdoor exhaust air': 'outexhaust',
+  'indoor exhaust air': 'inexhaust',
+  'in blower speed': 'ventinspeed',
+  'out blower speed': 'ventoutspeed',
+  'supply airflow (m³/h)': 'ventinflow',
+  'extract airflow (m³/h)': 'ventoutflow',
+  'outdoor fresh air humidity': 'outfreshhumidity',
+  'indoor fresh air humidity': 'infreshhumidity',
+  'outdoor exhaust air humidity': 'outexhausthumidity',
+  'indoor exhaust air humidity (unit sensor)': 'inexhausthumidity',
+  'supply fan speed': 'ventinrpm',
+  'exhaust fan speed': 'ventoutrpm',
+  'heat recovery power': 'heatrecoverypower',
+  'electrical power': 'ventpower',
+  'filter remaining time': 'filterremainingtime',
+  'air quality (voc)': 'airquality',
+  'relative air humidity': 'airhumidity',
+  'exhaust fan voltage': 'ventoutvoltage',
+  'supply fan voltage': 'ventinvoltage',
+  'external electric preheater': 'extelpreheater'
+});
 const emsesp_deviceentities_none = dummy_deviceentities;
 
 const emsesp_deviceentities_2 = [
@@ -5963,7 +6108,7 @@ function demoGuard(request: Request) {
     return;
   }
   const path = new URL(request.url).pathname;
-  if (path === MOCK_DATA_ENDPOINT) {
+  if (path.startsWith(MOCK_DATA_ENDPOINT)) {
     return status(404);
   }
   if (request.method !== 'POST') {
@@ -5981,6 +6126,8 @@ function demoGuard(request: Request) {
 }
 
 const MOCK_DATA_ENDPOINT = REST_ENDPOINT_ROOT + 'mockData';
+// read by mockServer.js for the <meta name="emsesp-locales"> that progmem-generator.js --locales adds
+const MOCK_DATA_LOCALES_ENDPOINT = MOCK_DATA_ENDPOINT + 'Locales';
 const DEMO_IGNORED_SAVES = new Set([
   LOG_SETTINGS_ENDPOINT,
   NETWORK_SETTINGS_ENDPOINT,
@@ -6002,7 +6149,12 @@ const DEMO_IGNORED_SAVES = new Set([
   EMSESP_CUSTOMENTITIES_ENDPOINT,
   EMSESP_WRITE_DEVICEVALUE_ENDPOINT,
   EMSESP_WRITE_TEMPSENSOR_ENDPOINT,
-  EMSESP_WRITE_ANALOGSENSOR_ENDPOINT
+  EMSESP_WRITE_ANALOGSENSOR_ENDPOINT,
+  EMSESP_PRICE_SETTINGS_ENDPOINT,
+  EMSESP_SCENARIOS_ENDPOINT,
+  EMSESP_VIEWLEVELS_ENDPOINT,
+  EMSESP_FAULTPACK_UPLOAD_ENDPOINT,
+  EMSESP_FAULTPACK_DELETE_ENDPOINT
 ]);
 
 // LOG
@@ -6154,6 +6306,10 @@ router
   })
   .get(ACTIVITY_ENDPOINT, () => activity)
   .get(MOCK_DATA_ENDPOINT, mock_data_page)
+  .get(
+    MOCK_DATA_LOCALES_ENDPOINT,
+    () => new Response(mock_data.flash === '4MB' ? 'en,de' : '') // WWWData_en_de.h
+  )
   .get(SYSTEM_STATUS_ENDPOINT, async () => {
     if (countHardwarePoll >= 2) {
       countHardwarePoll = 0;
@@ -6265,6 +6421,32 @@ router
 //
 
 // Lookup maps to avoid repetitive branching per request
+// 14 - Nefit Moduline 200 thermostat, only in the 'gas-simple' system (with the Nefit Trendline, device 7)
+const emsesp_devicedata_14 = {
+  nodes: [
+    {
+      v: 20.5,
+      u: 1,
+      id: '08hc1 selected room temperature',
+      c: 'hc1/seltemp',
+      m: 5,
+      x: 30,
+      s: 0.5
+    },
+    { v: 20.6, u: 1, id: '08hc1 current room temperature' },
+    {
+      v: 'auto',
+      u: 0,
+      id: '00hc1 mode',
+      c: 'hc1/mode',
+      l: ['off', 'manual', 'auto']
+    }
+  ]
+};
+const emsesp_deviceentities_14 = entitiesFromData(emsesp_devicedata_14, {
+  'hc1 current room temperature': 'hc1/currtemp'
+});
+
 const DEVICE_DATA_MAP: Record<number, any> = {
   1: emsesp_devicedata_1,
   2: emsesp_devicedata_2,
@@ -6277,6 +6459,7 @@ const DEVICE_DATA_MAP: Record<number, any> = {
   9: emsesp_devicedata_9,
   10: emsesp_devicedata_10,
   11: emsesp_devicedata_11,
+  14: emsesp_devicedata_14,
   99: emsesp_devicedata_99
 };
 
@@ -6291,7 +6474,8 @@ const DEVICE_ENTITIES_MAP: Record<number, any> = {
   8: emsesp_deviceentities_8,
   9: emsesp_deviceentities_9,
   10: emsesp_deviceentities_10,
-  11: emsesp_deviceentities_11
+  11: emsesp_deviceentities_11,
+  14: emsesp_deviceentities_14
 };
 
 // energy counters of the GB125 (device 3) when mock_data.heating is 'gas' or 'gas-nrg',
@@ -6315,10 +6499,32 @@ const GAS_SHORT_NAMES: Readonly<Record<string, string>> = {
   'dhw gas meter': 'dhw/gasmeter',
   'energy heating': 'nrgheat',
   'dhw energy': 'dhw/nrg',
-  'nominal Power': 'nompower'
+  'nominal Power': 'nompower',
+  'burner starts heating': 'heatstarts'
 };
-const gasBoilerNodes = () =>
-  GAS_BOILER_NODES[mock_data.heating as keyof typeof GAS_BOILER_NODES] ?? [];
+// the boiler that has them: the GB125 (3), or in the 'gas-simple' system the Nefit Trendline (7), whose
+// energy is calculated from its nominal power and which counts the burner starts for heating too
+const SIMPLE_GAS_NODES = [
+  { v: 1694.2, u: 5, id: '00energy heating' },
+  { v: 258.4, u: 5, id: '00dhw energy' },
+  { v: 30, u: 11, id: '00nominal Power' },
+  { v: 241876, u: 0, id: '00burner starts heating' }
+];
+const gasBoilerNodes = (id: number) =>
+  mock_data.heating === 'gas-simple'
+    ? id === 7
+      ? SIMPLE_GAS_NODES
+      : []
+    : id === 3
+      ? (GAS_BOILER_NODES[mock_data.heating as keyof typeof GAS_BOILER_NODES] ?? [])
+      : [];
+
+// which devices the chosen heating system has: 'gas-simple' is a Nefit Trendline with a Moduline 200
+// and nothing else, the others the full test system, the gas ones without the heat pump
+const deviceShown = (id: number): boolean =>
+  mock_data.heating === 'gas-simple'
+    ? id === 7 || id === 14
+    : id !== 14 && (mock_data.heating === 'heatpump' || id !== 8);
 
 function deviceData(id: number) {
   if (id === 8) {
@@ -6326,21 +6532,25 @@ function deviceData(id: number) {
     emsesp_devicedata_8.nodes[4].v = Math.floor(Math.random() * 100);
   }
 
-  // a device without values, like a gateway, has an empty list; it is not an error
-  let data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
-  if (id === 3 && gasBoilerNodes().length) {
-    data = { nodes: [...data.nodes, ...gasBoilerNodes()] };
+  return new Response(encoder.encode(deviceNodes(id)) as BodyInit, { headers });
+}
+
+// the values of a device as shown on the Devices page
+// a device without values, like a gateway, has an empty list; it is not an error
+function deviceNodes(id: number) {
+  const data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
+  const extra = gasBoilerNodes(id);
+  if (extra.length) {
+    return { nodes: [...data.nodes, ...extra] };
   }
-  return new Response(encoder.encode(data) as BodyInit, { headers });
+  return data;
 }
 
 function deviceEntities(id: number) {
   let data = DEVICE_ENTITIES_MAP[id] || emsesp_deviceentities_none;
-  if (id === 3 && gasBoilerNodes().length) {
-    data = [
-      ...data,
-      ...entitiesFromData({ nodes: [...gasBoilerNodes()] }, GAS_SHORT_NAMES)
-    ];
+  const extra = gasBoilerNodes(id);
+  if (extra.length) {
+    data = [...data, ...entitiesFromData({ nodes: [...extra] }, GAS_SHORT_NAMES)];
   }
   return new Response(encoder.encode(data) as BodyInit, { headers });
 }
@@ -6368,16 +6578,18 @@ router
   .post(EMSESP_SETTINGS_ENDPOINT, async (request: any) => {
     const new_settings = await request.json();
     // like WebSettings::update, these set ChangeFlags::RESTART
-    const restart = [
-      'board_profile',
-      'phy_type',
-      'eth_power',
-      'eth_phy_addr',
-      'eth_clock_mode',
-      'ems_bus_id',
-      'telnet_enabled',
-      'low_clock'
-    ].some((k) => new_settings[k] !== settings[k]);
+    const restart = (
+      [
+        'board_profile',
+        'phy_type',
+        'eth_power',
+        'eth_phy_addr',
+        'eth_clock_mode',
+        'ems_bus_id',
+        'telnet_enabled',
+        'low_clock'
+      ] as const
+    ).some((k) => new_settings[k] !== settings[k]);
     settings = new_settings;
     console.log('application settings saved', settings);
     system_status.developer_mode = settings.developer_mode;
@@ -6395,11 +6607,19 @@ router
     // );
     // sort by type, like its done in the C++ code
     // a gas-only system has no heat pump boiler
+    // the entity count comes from the device data, so it can't drift from the Devices page
+    const withCount = (d: { id: number; e: number }) => ({
+      ...d,
+      e: DEVICE_DATA_MAP[d.id] ? deviceNodes(d.id).nodes.length : d.e
+    });
     let sorted_devices = emsesp_coredata.devices
-      .filter((d) => mock_data.heating === 'heatpump' || d.id !== 8)
-      .sort((a, b) => a.t - b.t);
+      .filter((d) => deviceShown(d.id))
+      .sort((a, b) => a.t - b.t)
+      .map(withCount);
     // append emsesp_coredata to sorted_devices so Custom is always at the end of the list
-    sorted_devices.push(emsesp_coredata_custom);
+    if (mock_data.heating !== 'gas-simple') {
+      sorted_devices.push(withCount(emsesp_coredata_custom));
+    }
     // return { connected: false, devices: [] }; // uncomment if simulating no devices...
     return { connected: true, devices: sorted_devices };
   })
@@ -6455,7 +6675,7 @@ router
       // pick EMS devices from coredata
       for (const element of emsesp_coredata.devices) {
         const id = element.id;
-        if (id === 8 && mock_data.heating !== 'heatpump') continue;
+        if (!deviceShown(id)) continue;
 
         dashboard_object = {
           id: id,
@@ -6473,7 +6693,7 @@ router
       dashboard_object = {
         id: DeviceTypeUniqueID.CUSTOM_UID, // unique ID for custom entities
         t: DeviceType.CUSTOM,
-        nodes: getDashboardEntityData(99)
+        nodes: mock_data.heating === 'gas-simple' ? [] : getDashboardEntityData(99)
       };
       // only add to dashboard if we have values
       if ((dashboard_object.nodes ?? []).length > 0) {
@@ -6680,7 +6900,17 @@ router
       'meter_heat',
       'meter_dhw',
       'compr_cool',
-      'supp_cool'
+      'supp_cool',
+      'burn_starts',
+      'burn_min',
+      'heat_starts',
+      'heat_min',
+      'comp_starts',
+      'comp_min',
+      'hdd',
+      't_mean',
+      't_min',
+      't_max'
     ];
     if (energyHistoryCleared) {
       return {
@@ -6696,55 +6926,127 @@ router
     // hybrid: heat pump slots plus the gas meter (matches gasmeterheat / dhw/gasmeter on the boiler);
     // gas boilers only have the gas slots, like their live values in deviceData(3)
     const heating = mock_data.heating;
+    const burnerSlots = ['burn_starts', 'burn_min', 'heat_starts', 'heat_min'];
+    const outdoorSlots = ['hdd', 't_mean', 't_min', 't_max'];
     const present =
       heating === 'gas'
-        ? ['gas_heat', 'gas_dhw', 'nrg_heat', 'nrg_dhw']
+        ? [
+            'gas_heat',
+            'gas_dhw',
+            'nrg_heat',
+            'nrg_dhw',
+            ...burnerSlots,
+            ...outdoorSlots
+          ]
         : heating === 'gas-nrg'
-          ? ['nrg_heat', 'nrg_dhw']
-          : [
-              ...counters.slice(0, 11),
-              'gas_heat',
-              'gas_dhw',
-              'compr_cool',
-              'supp_cool'
-            ];
+          ? ['nrg_heat', 'nrg_dhw', ...burnerSlots, ...outdoorSlots]
+          : heating === 'gas-simple'
+            ? ['nrg_heat', 'nrg_dhw', ...burnerSlots]
+            : [
+                ...counters.slice(0, 11),
+                'gas_heat',
+                'gas_dhw',
+                'compr_cool',
+                'supp_cool',
+                'comp_starts',
+                'comp_min',
+                ...outdoorSlots
+              ];
     const hp = heating === 'heatpump';
-    const hasMeter = heating !== 'gas-nrg';
+    const hasMeter = heating !== 'gas-nrg' && heating !== 'gas-simple';
+    // like the firmware without an outdoor sensor: no degree days, no temperatures
+    const noOutdoor = heating === 'gas-simple';
+    const NO_TEMPS = [0, null, null, null];
     const defaultN = period === 'month' ? 12 : 14;
     const n =
       nParam > 0 && nParam <= 366 ? Math.min(nParam, defaultN * 2) : defaultN;
     const points = [];
     const today = new Date();
+    // starts and run minutes per bar; every 5th (heat pump) or 6th (gas) bar is short cycling
+    const per = period === 'month' ? 30 : 1;
+    const startsOf = (i: number): (number | null)[] => {
+      if (hp) {
+        // like a gateway updated to a build with these counters: no data for the oldest days
+        if (period === 'day' && i <= 2) return [0, 0, 0, 0, null, null];
+        // running through without a start
+        if (period === 'day' && i % 7 === 3) return [0, 0, 0, 0, 0, 1440];
+        const starts = i % 5 === 0 ? 28 : 6 + ((i * 5) % 9);
+        const avg = i % 5 === 0 ? 7 : 35 + ((i * 7) % 30);
+        return [0, 0, 0, 0, starts * per, starts * avg * per];
+      }
+      const burn = i % 6 === 0 ? 60 : 10 + ((i * 3) % 8);
+      const avg = i % 6 === 0 ? 3 : 9 + ((i * 5) % 12);
+      const heat = burn - 3 - (i % 3);
+      return [
+        burn * per,
+        burn * avg * per,
+        heat * per,
+        heat * (avg + 4) * per,
+        0,
+        0
+      ];
+    };
+    // outdoor: degree days (base 15.5 °C), then mean / min / max; months follow the seasons
+    const tempsOf = (i: number, when: Date): number[] => {
+      const mean =
+        period === 'month'
+          ? Math.round(
+              (9 - 8 * Math.cos(((when.getMonth() - 0.5) / 6) * Math.PI)) * 10
+            ) / 10
+          : Math.round((2 + ((i * 7) % 11) - (i % 4) * 0.6) * 10) / 10;
+      const swing = period === 'month' ? 9 : 3 + (i % 3);
+      const hdd = Math.max(0, 15.5 - mean) * (period === 'month' ? 30 : 1);
+      return [
+        Math.round(hdd * 10) / 10,
+        mean,
+        Math.round((mean - swing) * 10) / 10,
+        Math.round((mean + swing) * 10) / 10
+      ];
+    };
+    const r1 = (x: number): number => Math.round(x * 10) / 10;
     for (let i = 1; i <= n; i++) {
-      const compr = 8 + ((i * 3) % 7);
-      const boost = i % 4 === 0 ? 2 : 0.5;
-      const env = 18 + ((i * 5) % 11);
-      const dhw_c = 2 + (i % 3);
-      const dhw_b = i % 5 === 0 ? 1 : 0;
-      const dhw_s = 5 + (i % 4);
-      const heat_c = compr - 1;
-      const heat_b = boost;
-      const heat_s = env - 2;
-      const solar = i % 3 === 0 ? 1.5 : 0.4;
-      const gas_heat = 12 + ((i * 7) % 9);
-      const gas_dhw = 3 + (i % 4);
+      // synthetic YYYYMMDD: day view = last n calendar days; month view = end of each prior month
+      const when = new Date(today);
+      if (period === 'month') {
+        when.setDate(1);
+        when.setMonth(when.getMonth() - (n - i + 1));
+        when.setMonth(when.getMonth() + 1);
+        when.setDate(0); // last day of that month
+      } else {
+        when.setDate(when.getDate() - (n - i + 1));
+      }
+      const temps = noOutdoor ? NO_TEMPS : tempsOf(i, when);
+      // heating follows the degree days (about 1.1 kWh electricity or 4 kWh gas each), hot water doesn't
+      const hdd = (noOutdoor ? tempsOf(i, when)[0] : temps[0]) ?? 0;
+      const heat_c = r1(hdd * (0.9 + (i % 4) * 0.1));
+      const heat_b = r1(i % 4 === 0 ? heat_c * 0.15 : heat_c * 0.03);
+      const heat_s = r1(heat_c * (1.8 + (i % 5) * 0.15));
+      const dhw_c = r1((2 + (i % 3)) * per);
+      const dhw_b = r1((i % 5 === 0 ? 1 : 0) * per);
+      const dhw_s = r1((dhw_c + dhw_b) * 2.4);
+      const compr = r1(heat_c + dhw_c);
+      const boost = r1(heat_b + dhw_b);
+      const env = r1(heat_s + dhw_s);
+      const solar = r1((i % 3 === 0 ? 1.5 : 0.4) * per);
+      const gas_heat = r1(hdd * (3.6 + (i % 3) * 0.4));
+      const gas_dhw = r1((3 + (i % 4)) * per);
       // burner energy is about 90 % of the gas used
-      const nrg_heat = hp ? 0 : Math.round(gas_heat * 9) / 10;
-      const nrg_dhw = hp ? 0 : Math.round(gas_dhw * 9) / 10;
+      const nrg_heat = hp ? 0 : r1(gas_heat * 0.9);
+      const nrg_dhw = hp ? 0 : r1(gas_dhw * 0.9);
       const v = [
         ...(hp
           ? [
               compr,
               boost,
-              compr + boost + env,
+              r1(compr + boost + env),
               heat_c,
               heat_b,
-              heat_c + heat_b + heat_s,
+              r1(heat_c + heat_b + heat_s),
               dhw_c,
               dhw_b,
-              dhw_s,
+              r1(dhw_c + dhw_b + dhw_s),
               solar,
-              compr + boost
+              r1(compr + boost)
             ]
           : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
         0,
@@ -6756,20 +7058,12 @@ router
         0,
         // cooling on a few days
         hp && i % 3 === 0 ? 1.5 : 0,
-        hp && i % 3 === 0 ? 5 : 0
+        hp && i % 3 === 0 ? 5 : 0,
+        ...startsOf(i),
+        ...temps
       ];
       const cons = hp ? compr + boost : 0;
       const supp = compr + boost + env;
-      // synthetic YYYYMMDD: day view = last n calendar days; month view = end of each prior month
-      const when = new Date(today);
-      if (period === 'month') {
-        when.setDate(1);
-        when.setMonth(when.getMonth() - (n - i + 1));
-        when.setMonth(when.getMonth() + 1);
-        when.setDate(0); // last day of that month
-      } else {
-        when.setDate(when.getDate() - (n - i + 1));
-      }
       const d =
         when.getFullYear() * 10000 + (when.getMonth() + 1) * 100 + when.getDate();
       const prevWhen = new Date(when);
@@ -6784,7 +7078,7 @@ router
         prevWhen.getDate();
       const pt: {
         i: number;
-        v: number[];
+        v: (number | null)[];
         d: number;
         p: number;
         cop?: number;
@@ -6801,6 +7095,16 @@ router
       points.push(pt);
     }
     if (period === 'day') {
+      // today's outdoor range ends at the live outdoor temperature of the boiler shown in this mode
+      const node = (hp ? emsesp_devicedata_8 : emsesp_devicedata_3).nodes.find(
+        (x) => x.id === '00outside temperature'
+      );
+      const live = typeof node?.v === 'number' ? node.v : 5;
+      const dayPart = (today.getHours() * 60 + today.getMinutes()) / 1440;
+      const tMean = r1(live - 1.5);
+      const todayTemps = noOutdoor
+        ? NO_TEMPS
+        : [r1(Math.max(0, 15.5 - tMean) * dayPart), tMean, r1(live - 4), r1(live)];
       const d =
         today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
       const yest = new Date(today);
@@ -6814,8 +7118,31 @@ router
               d,
               p,
               v: [
-                3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0, 6.5, 1.8, 0,
-                0, 0, 0
+                3.2,
+                0.2,
+                12.1,
+                2.4,
+                0.2,
+                9.0,
+                0.8,
+                0,
+                3.1,
+                0.2,
+                3.4,
+                0,
+                6.5,
+                1.8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                210,
+                ...todayTemps
               ],
               cop: 3.56
             }
@@ -6841,7 +7168,14 @@ router
                 5.9,
                 1.6,
                 0,
-                0
+                0,
+                7,
+                63,
+                4,
+                40,
+                0,
+                0,
+                ...todayTemps
               ]
             }
       );
@@ -6862,30 +7196,10 @@ router
   .post(EMSESP_CUSTOMIZATION_ENTITIES_ENDPOINT, async (request: any) => {
     const content = await request.json();
     const id = content.id;
-    for (const entity of content.entity_ids) {
-      if (id === 1) {
-        updateMask(entity, emsesp_deviceentities_1, emsesp_devicedata_1);
-      } else if (id === 2) {
-        updateMask(entity, emsesp_deviceentities_2, emsesp_devicedata_2);
-      } else if (id === 3) {
-        updateMask(entity, emsesp_deviceentities_3, emsesp_devicedata_3);
-      } else if (id === 4) {
-        updateMask(entity, emsesp_deviceentities_4, emsesp_devicedata_4);
-      } else if (id === 5) {
-        updateMask(entity, emsesp_deviceentities_5, emsesp_devicedata_5);
-      } else if (id === 6) {
-        updateMask(entity, emsesp_deviceentities_6, emsesp_devicedata_6);
-      } else if (id === 7) {
-        updateMask(entity, emsesp_deviceentities_7, emsesp_devicedata_7);
-      } else if (id === 8) {
-        updateMask(entity, emsesp_deviceentities_8, emsesp_devicedata_8);
-      } else if (id === 9) {
-        updateMask(entity, emsesp_deviceentities_9, emsesp_devicedata_9);
-      } else if (id === 10) {
-        updateMask(entity, emsesp_deviceentities_10, emsesp_devicedata_10);
-      } else if (id === 11) {
-        updateMask(entity, emsesp_deviceentities_11, emsesp_devicedata_11);
-      }
+    const de = DEVICE_ENTITIES_MAP[id];
+    const dd = DEVICE_DATA_MAP[id];
+    if (de && dd) {
+      for (const entity of content.entity_ids) updateMask(entity, de, dd);
     }
     console.log('customization saved', content);
     // like the firmware: removing an entity (mask 0x80) needs a restart
@@ -6918,6 +7232,13 @@ router
   .get(EMSESP_PROFILES_ENDPOINT, () => emsesp_profiles)
   .post(EMSESP_ALERTS_ENDPOINT, async (request: any) => {
     const content = await request.json();
+    // like the firmware: alerts with a {...} web request in a text field are dropped
+    content.alerts = (content.alerts ?? []).filter(
+      (a: any) =>
+        ![a.entity, a.threshold, a.message_trig, a.message_rest].some((s) =>
+          String(s ?? '').includes('{')
+        )
+    );
     emsesp_alerts = content;
     console.log('alerts saved', emsesp_alerts);
     return status(200);
@@ -6962,7 +7283,8 @@ router
     return status(200);
   })
   .post(EMSESP_SCENARIOS_PREVIEW_ENDPOINT, async () => {
-    const prices = mockPrice().hours ?? [];
+    const price = mockPrice();
+    const prices = 'hours' in price ? price.hours : [];
     const avg = prices.reduce((a, b) => a + b, 0) / (prices.length || 1);
     const hours = prices.map((price, hour) => {
       let scenario = 'baseline';
@@ -7031,7 +7353,7 @@ router
     fs_free:
       FAULTPACK_FS_FREE -
       [...faultPacks.values()].reduce((sum, p) => sum + p.data.length, 0),
-    max_size: FAULTPACK_MAX_SIZE
+    max_size: faultPacksSupported() ? FAULTPACK_MAX_SIZE : 0
   }))
   .get(EMSESP_FAULTPACK_ENDPOINT, (request: any) => {
     const url = new URL(request.url);
@@ -7061,6 +7383,9 @@ router
     ) {
       return status(400);
     }
+    if (!faultPacksSupported()) {
+      return status(507);
+    }
     const formData = await request.formData();
     const uploaded = formData.get('file');
     if (!uploaded || typeof uploaded === 'string') {
@@ -7073,7 +7398,14 @@ router
     if (data.length < 2 || data[0] !== 0x1f || data[1] !== 0x8b) {
       return status(415);
     }
-    faultPacks.set(`${brand}.${lang}`, {
+    const key = `${brand}.${lang}`;
+    const others = [...faultPacks]
+      .filter(([k]) => k !== key)
+      .reduce((sum, [, p]) => sum + p.data.length, 0);
+    if (others + data.length > FAULTPACK_FS_FREE) {
+      return status(507);
+    }
+    faultPacks.set(key, {
       brand,
       lang,
       version,
@@ -7112,65 +7444,14 @@ router
       'write device value, id: ' + id + ' command: ' + command + ' value: ' + value
     );
 
-    var objIndex;
-    if (id === 1) {
-      objIndex = emsesp_devicedata_1.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_1.nodes[objIndex].v = value;
-    }
-    if (id === 2) {
-      objIndex = emsesp_devicedata_2.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_2.nodes[objIndex].v = value;
-    }
-    if (id === 3) {
-      objIndex = emsesp_devicedata_3.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_3.nodes[objIndex].v = value;
-    }
-    if (id === 4) {
-      objIndex = emsesp_devicedata_4.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_4.nodes[objIndex].v = value;
-    }
-    if (id === 5) {
-      objIndex = emsesp_devicedata_5.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_5.nodes[objIndex].v = value;
-    }
-    if (id === 6) {
-      objIndex = emsesp_devicedata_6.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_6.nodes[objIndex].v = value;
-    }
-    if (id === 7) {
-      objIndex = emsesp_devicedata_7.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_7.nodes[objIndex].v = value;
-    }
-    if (id === 8) {
-      objIndex = emsesp_devicedata_8.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_8.nodes[objIndex].v = value;
-    }
-    if (id === 9) {
-      objIndex = emsesp_devicedata_9.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_9.nodes[objIndex].v = value;
-    }
-    if (id === 10) {
-      objIndex = emsesp_devicedata_10.nodes.findIndex((obj) => obj.c == command);
-      if (objIndex !== -1) {
-        // RC300 switchtime: selecting a day ("mo") or writing a point updates the week store
-        if (command === 'hc1/switchtime' && typeof value === 'string') {
-          applyHc1SwitchtimeWrite(value);
-          objIndex = emsesp_devicedata_10.nodes.findIndex((obj) => obj.c == command);
-        } else {
-          emsesp_devicedata_10.nodes[objIndex].v = value;
-        }
+    const node = DEVICE_DATA_MAP[id]?.nodes.find((obj: any) => obj.c == command);
+    if (node) {
+      // RC300 switchtime: selecting a day ("mo") or writing a point updates the week store
+      if (id === 10 && command === 'hc1/switchtime' && typeof value === 'string') {
+        applyHc1SwitchtimeWrite(value);
+      } else {
+        node.v = value;
       }
-    }
-    if (id === 11) {
-      objIndex = emsesp_devicedata_11.nodes.findIndex((obj) => obj.c == command);
-      if (objIndex !== -1) {
-        emsesp_devicedata_11.nodes[objIndex].v = value;
-      }
-    }
-    if (id === DeviceTypeUniqueID.CUSTOM_UID) {
-      // custom entities
-      objIndex = emsesp_devicedata_99.nodes.findIndex((obj) => obj.c == command);
-      emsesp_devicedata_99.nodes[objIndex].v = value;
     }
     if (id === DeviceTypeUniqueID.SCHEDULER_UID) {
       // toggle scheduler
@@ -7262,150 +7543,21 @@ router
       led_type: settings.led_type
     };
 
-    if (board_profile == 'S32') {
-      // BBQKees Gateway S32
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 23;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'S32S3') {
-      // BBQKees Gateway S3
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 5;
-      data.tx_gpio = 17;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'E32') {
-      // BBQKees Gateway E32
-      data.led_gpio = 2;
-      data.dallas_gpio = 4;
-      data.rx_gpio = 5;
-      data.tx_gpio = 17;
-      data.pbutton_gpio = 33;
-      data.phy_type = 1;
-      data.eth_power = 16;
-      data.eth_phy_addr = 1;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'E32V2') {
-      // BBQKees Gateway E32 V2
-      data.led_gpio = 2;
-      data.dallas_gpio = 14;
-      data.rx_gpio = 4;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 34;
-      data.phy_type = 1;
-      data.eth_power = 15;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 1;
-      data.led_type = 0;
-    } else if (board_profile == 'MH-ET') {
-      // MH-ET Live D1 Mini
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 23;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'NODEMCU') {
-      // NodeMCU 32S
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 23;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'LOLIN') {
-      // Lolin D32
-      data.led_gpio = 2;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 17;
-      data.tx_gpio = 16;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'OLIMEX') {
-      // Olimex ESP32-EVB (uses U1TXD/U1RXD/BUTTON, no LED or Dallas)
-      data.led_gpio = 0;
-      data.dallas_gpio = 0;
-      data.rx_gpio = 36;
-      data.tx_gpio = 4;
-      data.pbutton_gpio = 34;
-      data.phy_type = 1;
-      data.eth_power = -1;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'OLIMEXPOE') {
-      // Olimex ESP32-POE
-      data.led_gpio = 0;
-      data.dallas_gpio = 0;
-      data.rx_gpio = 36;
-      data.tx_gpio = 4;
-      data.pbutton_gpio = 34;
-      data.phy_type = 1;
-      data.eth_power = 12;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 3;
-      data.led_type = 0;
-    } else if (board_profile == 'C3MINI') {
-      // Lolin C3 mini
-      data.led_gpio = 7;
-      data.dallas_gpio = 1;
-      data.rx_gpio = 4;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 9;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'S2MINI') {
-      // Lolin C3 mini
-      data.led_gpio = 15;
-      data.dallas_gpio = 7;
-      data.rx_gpio = 11;
-      data.tx_gpio = 12;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
-    } else if (board_profile == 'S3MINI') {
-      // Liligo S3 mini
-      data.led_gpio = 17;
-      data.dallas_gpio = 18;
-      data.rx_gpio = 8;
-      data.tx_gpio = 5;
-      data.pbutton_gpio = 0;
-      data.phy_type = 0;
-      data.eth_power = 0;
-      data.eth_phy_addr = 0;
-      data.eth_clock_mode = 0;
-      data.led_type = 0;
+    const gpios =
+      typeof board_profile === 'string' ? BOARD_GPIOS[board_profile] : undefined;
+    if (gpios) {
+      [
+        data.led_gpio,
+        data.dallas_gpio,
+        data.rx_gpio,
+        data.tx_gpio,
+        data.pbutton_gpio,
+        data.phy_type,
+        data.eth_power,
+        data.eth_phy_addr,
+        data.eth_clock_mode,
+        data.led_type
+      ] = gpios;
     }
 
     data.board_profile =
@@ -7503,13 +7655,16 @@ router
         const value = String(data.data ?? data.value ?? '');
         if (value === 'reset') {
           console.log('energy history deleted');
-          energyHistoryCleared = true;
-          energyExcludedDays.clear();
+          if (!DEMO) {
+            energyHistoryCleared = true;
+            energyExcludedDays.clear();
+          }
           return { result: 'reset' };
         }
         if (value.startsWith('exclude')) {
           const ymd = Number(value.slice(7).trim());
           if (!ymd || energyHistoryCleared) return { message: 'day not found' };
+          if (DEMO) return { ymd, excluded: !energyExcludedDays.has(ymd) };
           if (energyExcludedDays.has(ymd)) energyExcludedDays.delete(ymd);
           else energyExcludedDays.add(ymd);
           return { ymd, excluded: energyExcludedDays.has(ymd) };

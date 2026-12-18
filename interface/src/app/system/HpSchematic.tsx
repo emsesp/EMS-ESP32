@@ -7,35 +7,19 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { DeviceValueUOM } from '../main/types';
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
-import { cap1, capLabel, findItem, str } from './model';
+import { cap1, capLabel, findItem, isOn as isOnValue, str } from './model';
 import type { SysItem } from './model';
 
 // Heat-pump system overview: a simple house schematic driven by live boiler:hp* /
 // heatpump:* values (water flowing through the pipes, radiator / underfloor / cylinder lit by
 // what is being heated, live COP), plus a 2-column status grid. Own artwork - not a copy of Buderus.
 
-const ON = new Set([
-  'on',
-  'an',
-  'aan',
-  'på',
-  'włączono',
-  'wł.',
-  'açık',
-  'zap',
-  'be',
-  'вкл.',
-  'true',
-  '1',
-  'aktiv',
-  'active'
-]);
-
 const isOn = (item: SysItem | undefined): boolean => {
   if (!item) return false;
   const v = item.dv.v;
   if (typeof v === 'number') return v > 0;
-  return ON.has(str(v).trim().toLowerCase());
+  const s = str(v).trim().toLowerCase();
+  return s === 'aktiv' || s === 'active' || isOnValue(item);
 };
 
 const num = (item: SysItem | undefined): string => {
@@ -433,8 +417,8 @@ const HouseSvg = ({
         width="38"
         height="26"
         rx="3"
-        fill={boosterOn ? 'var(--warning-soft)' : 'var(--paper)'}
-        stroke={boosterOn ? 'var(--warning)' : 'var(--border)'}
+        fill={boosterOn ? 'rgba(255, 138, 101, 0.1)' : 'var(--paper)'}
+        stroke={boosterOn ? 'var(--active)' : 'var(--border)'}
         strokeWidth={boosterOn ? 2 : 1}
       />
       <text x="131" y="156" textAnchor="middle" className="sys-hp-lbl sys-hp-small">
@@ -582,7 +566,7 @@ export const HpSchematic = ({
       ? LL.SYS_HP_MODE_HEAT()
       : LL.SYS_HP_MODE_IDLE();
 
-  const stateOf = (on: boolean): StatusState => (on ? 'warn' : 'off');
+  const stateOf = (on: boolean): StatusState => (on ? 'on' : 'off');
 
   // utility block takes priority over PV in the status row
   const inputLabel =
@@ -656,7 +640,7 @@ export const HpSchematic = ({
         />
         <TileStat
           label={inputLabel}
-          state={stateOf(inputActive)}
+          state={evuOn ? 'warn' : stateOf(inputActive)}
           value={inputValue}
         />
         <TileStat
@@ -681,7 +665,7 @@ export const HpSchematic = ({
         {activity && (
           <TileStat
             label={LL.SYS_HP_DEFROST()}
-            state={defrosting ? 'warn' : 'off'}
+            state={stateOf(defrosting)}
             value={defrosting ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
           />
         )}

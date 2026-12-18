@@ -7,25 +7,18 @@
 
 #include <FirmwareSignature.h>
 
+#include "ota_file.h"
+
 #include <array>
 
 // Validates and streams firmware (.bin), LittleFS images (*littlefs.bin) and MD5 digests (.md5) into flash.
-// Shared between the EMS-ESP application and the recovery application.
+// Shared between the EMS-ESP application and the recovery application. Files are told apart with ota_file::classify().
 // Firmware signed with an EMS-ESP key (see lib/FirmwareSignature) is an official build. Anything else, and every
 // filesystem image, is a custom build and is only installed after allowCustom(true), once the user agreed.
 class OtaUpdater {
   public:
-    enum class FileType : uint8_t { UNSUPPORTED, FIRMWARE, FILESYSTEM, JSON, MD5 };
-
-    // min_firmware_size is for the main EMS-ESP image. Filenames containing "recovery"
-    // (case-insensitive) use MIN_RECOVERY_FIRMWARE_SIZE instead.
-    static FileType classify(const String & filename, size_t filesize, size_t min_firmware_size);
-
     // project name in the app description of the recovery firmware, set by custom_fw_name in platformio.ini
     static constexpr char RECOVERY_PROJECT_NAME[] = "EMS-ESP-Recovery";
-
-    // recovery firmware is much smaller than the main image (~512 KB–1 MB)
-    static constexpr size_t MIN_RECOVERY_FIRMWARE_SIZE = 512 * 1024;
 
     static constexpr char NOT_OFFICIAL_ERROR[] = "This is not an official EMS-ESP build";
 
@@ -36,9 +29,6 @@ class OtaUpdater {
     static bool isRecoveryFirmware(const uint8_t * data, size_t len);
     // fills in desc if the partition holds the recovery firmware
     static bool isRecoveryPartition(const esp_partition_t * partition, esp_app_desc_t * desc = nullptr);
-
-    // Accepts a raw 32-char hex digest, optionally with trailing newline or a GNU "hash  filename" suffix.
-    static bool parseMd5Digest(const uint8_t * data, size_t len, std::array<char, 33> & out);
 
     // With bootloader rollback a new image boots as pending verification until confirmed, and the
     // IDF refuses to start another firmware update until then. Returns true if it was pending.

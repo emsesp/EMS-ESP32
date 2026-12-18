@@ -55,17 +55,22 @@ void Shower::start() {
 
 void Shower::loop() {
     if (!shower_timer_) {
+        shower_alert_stop(); // a cold shot running when the timer was turned off must still restore hot water
+        if (timer_start_) {
+            // a shower running when the timer was turned off must not stay active, or be timed from then when turned on again
+            timer_start_ = timer_pause_ = 0;
+            set_shower_state(false);
+        }
         return;
     }
 
-    // if haven't done already send the MQTT topic shower_active with the current state
-    // which creates the HA Discovery topic
-    static bool mqtt_sent_ = false;
-    if (!mqtt_sent_) {
-        if (Mqtt::connected()) {
-            create_ha_discovery();
-            set_shower_state(shower_state_, true); // force publish initial state
-            mqtt_sent_ = true;
+    // (re)create the HA Discovery topics, and publish shower_active once per MQTT connection
+    if (Mqtt::connected()) {
+        create_ha_discovery();
+        static uint16_t sent_for = 0;
+        if (sent_for != Mqtt::connect_count()) {
+            set_shower_state(shower_state_, true);
+            sent_for = Mqtt::connect_count();
         }
     }
 
@@ -85,6 +90,7 @@ void Shower::loop() {
                 shower_state_    = false;
                 next_alert_      = shower_alert_trigger_;
             } else {
+                timer_pause_ = 0; // running again after a short pause
                 // hot water has been  on for a while
                 // first check to see if hot water has been on long enough to be recognized as a Shower/Bath
                 if (!shower_state_ && (time_now - timer_start_) > shower_min_duration_) {
@@ -114,18 +120,6 @@ void Shower::loop() {
 
                         // duration in seconds
                         doc["duration"] = duration_; // seconds
-                        // time_t now      = time(nullptr);
-                        // // if NTP enabled, publish timestamp
-                        // if (now > 1576800000) { // year 2020
-                        //     // doc["timestamp_s"] = now; // if needed, in seconds
-                        //     tm * tm_ = localtime(&now);
-                        //     char dt[25];
-                        //     strftime(dt, sizeof(dt), "%FT%T%z", tm_);
-                        //     doc["timestamp"] = dt;
-                        //     LOG_INFO("Shower finished %s (duration %lus)", dt, duration_);
-                        // } else {
-                        //     LOG_INFO("Shower finished (duration %lus)", duration_);
-                        // }
                         LOG_INFO("Shower finished (duration %lus)", duration_);
                         Mqtt::queue_publish("shower_data", doc.as<JsonObject>());
                     }
@@ -162,9 +156,15 @@ void Shower::shower_alert_start() {
 
 // turn back on the hot water for the shower
 void Shower::shower_alert_stop() {
-    if (doing_cold_shot_) {
+    static uint32_t last_try = 0;
+    if (doing_cold_shot_ && (!last_try || uuid::get_uptime_sec() - last_try >= RESTORE_RETRY_SEC)) {
         LOG_DEBUG("Shower Alert stopped");
-        (void)Command::call(EMSdevice::DeviceType::BOILER, "tapactivated", "true", DeviceValueTAG::TAG_DHW1);
+        // the hot water stays off until this works, e.g. while the boiler is off the bus, so it is tried again
+        if (Command::call(EMSdevice::DeviceType::BOILER, "tapactivated", "true", DeviceValueTAG::TAG_DHW1) != CommandRet::OK) {
+            last_try = uuid::get_uptime_sec() | 1; // never 0
+            return;
+        }
+        last_try         = 0;
         doing_cold_shot_ = false;
         force_coldshot   = false;
         next_alert_ += shower_alert_trigger_;
@@ -242,7 +242,6 @@ void Shower::create_ha_discovery() {
         doc["unit_of_meas"] = "s";
         doc["stat_cla"]     = "measurement";
         doc["dev_cla"]      = "duration";
-        // doc["ent_cat"]      = "diagnostic";
 
         Mqtt::add_ha_dev_section(doc.as<JsonObject>(), "Shower Sensors");
         Mqtt::add_ha_avty_section(doc.as<JsonObject>());

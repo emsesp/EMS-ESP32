@@ -29,7 +29,7 @@ NTPSettingsService::NTPSettingsService(AsyncWebServer * server, FS * fs, Securit
         configureTime(request, json);
     });
 
-    addUpdateHandler([this] { configureNTP(); }, false);
+    addUpdateHandler([this] { configureNTP(); });
 }
 
 void NTPSettingsService::begin() {

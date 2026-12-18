@@ -52,8 +52,9 @@ export const useRest = <D>({ read, update }: RestRequestOptions<D>) => {
     }
   }, [readData]);
 
-  const saveData = async () => {
-    if (!data) return;
+  // false when the values weren't stored
+  const saveData = async (): Promise<boolean> => {
+    if (!data) return false;
 
     setRestartNeeded(false);
     setErrorMessage(undefined);
@@ -61,6 +62,7 @@ export const useRest = <D>({ read, update }: RestRequestOptions<D>) => {
     try {
       await writeData(data as D);
       setOrigData(data as D);
+      return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
@@ -69,11 +71,12 @@ export const useRest = <D>({ read, update }: RestRequestOptions<D>) => {
         setOrigData(data as D);
         setDirtyFlags([]);
         setRestartNeeded(true);
-        return;
+        return true;
       }
 
       // keep the edits so the user can fix them or try again
       toast.error(message);
+      return false;
     }
   };
 

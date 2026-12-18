@@ -45,22 +45,22 @@ void UploadFileService::handleUpload(AsyncWebServerRequest * request, const Stri
 
 #ifdef EMSESP_HAS_RECOVERY
         // the recovery is smaller than EMS-ESP, whatever its file name. The image itself is checked below
-        constexpr size_t min_firmware_size = OtaUpdater::MIN_RECOVERY_FIRMWARE_SIZE;
+        constexpr size_t min_firmware_size = ota_file::MIN_RECOVERY_FIRMWARE_SIZE;
 #else
         constexpr size_t min_firmware_size = emsesp::System::MIN_FIRMWARE_SIZE;
 #endif
-        switch (OtaUpdater::classify(filename, filesize, min_firmware_size)) {
-        case OtaUpdater::FileType::FILESYSTEM:
+        switch (ota_file::classify(filename.c_str(), filesize, min_firmware_size)) {
+        case ota_file::FileType::FILESYSTEM:
             _is_filesystem = true;
             _ota.clearMd5(); // clear any stale md5 so Update.end() doesn't compare against it
             break;
-        case OtaUpdater::FileType::FIRMWARE:
+        case ota_file::FileType::FIRMWARE:
             _is_firmware = true;
             break;
-        case OtaUpdater::FileType::JSON:
+        case ota_file::FileType::JSON:
             _ota.clearMd5();
             break;
-        case OtaUpdater::FileType::MD5:
+        case ota_file::FileType::MD5:
             if (!_ota.setMd5(data, len)) {
                 emsesp::EMSESP::logger().err("Invalid MD5 digest file");
                 handleError(request, 406); // Not Acceptable

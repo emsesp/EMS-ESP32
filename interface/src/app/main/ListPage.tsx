@@ -36,6 +36,18 @@ const ListPage = <T,>({ list, children }: ListPageProps<T>) => {
   );
 };
 
+const MIN_ID = -100;
+const MAX_ID = 100;
+
+// a random id in the range the firmware expects, not used by another row
+export const newId = (items: readonly { id: number }[]) => {
+  let id: number;
+  do {
+    id = Math.floor(Math.random() * (MAX_ID - MIN_ID) + MIN_ID);
+  } while (items.some((i) => i.id === id));
+  return id;
+};
+
 // row class for the coloured left edge of a pending row
 export const pendingClass = (state: PendingState) =>
   state ? `st-${state}` : undefined;

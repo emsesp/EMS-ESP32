@@ -4,20 +4,19 @@
 // Firmware names in ../src/core/locale_translations.h are not checked.
 // Needs the mock server running (`pnpm standalone`) and Chromium (`pnpm exec playwright-core install chromium`).
 // usage: node check-layout.js [--url http://localhost:3000] [--lang nl,de] [--width 390] [--route /status/log]
+//        [--concurrency 6] [--help]
 import { readFileSync } from 'fs';
 import { chromium } from 'playwright-core';
-import { parseArgs } from 'util';
 
 import { checkEnglishCasing } from './english-casing.js';
+import { scriptArgs } from './script-args.js';
 
-const { values: args } = parseArgs({
-  options: {
-    url: { type: 'string', default: 'http://localhost:3000' },
-    lang: { type: 'string' },
-    width: { type: 'string' },
-    route: { type: 'string' },
-    concurrency: { type: 'string', default: '6' }
-  }
+const { values: args } = scriptArgs(import.meta.url, {
+  url: { type: 'string', default: 'http://localhost:3000' },
+  lang: { type: 'string' },
+  width: { type: 'string' },
+  route: { type: 'string' },
+  concurrency: { type: 'string', default: '6' }
 });
 
 // Rules live in english-casing.js. Short labels use title case

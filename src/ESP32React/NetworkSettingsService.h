@@ -51,6 +51,16 @@ class NetworkSettings {
 
     static void              read(NetworkSettings & settings, JsonObject root);
     static StateUpdateResult update(JsonObject root, NetworkSettings & settings);
+
+    static void readForWeb(NetworkSettings & settings, JsonObject root) {
+        read(settings, root);
+        root["password"] = "";
+    }
+
+    static StateUpdateResult updateFromWeb(JsonObject root, NetworkSettings & settings) {
+        JsonUtils::keepPassword(root, settings.password, String(root["ssid"] | "") == settings.ssid);
+        return update(root, settings);
+    }
 };
 
 class NetworkSettingsService : public StatefulService<NetworkSettings> {

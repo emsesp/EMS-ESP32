@@ -41,21 +41,14 @@ void WebCommandService::begin() {
     EMSESP::logger().info("Starting Commands service");
     char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
     snprintf(topic, sizeof(topic), "%s/#", F_(commands));
-    Mqtt::subscribe(EMSdevice::DeviceType::COMMAND, topic, nullptr);
+    Mqtt::subscribe(EMSdevice::DeviceType::COMMAND, topic);
 
 #ifndef EMSESP_STANDALONE
     // when PSRAM is available, run command execution (potentially blocking, e.g. HTTP) in its own task
     // so it never stalls the main loop. Without PSRAM we execute inline (see queueCommand()).
+    // The task and its stack in internal RAM are only created when the first job is sent, see send()
     if (EMSESP::system_.PSram()) {
         commandQueue_ = xQueueCreate(EMSESP_COMMAND_QUEUE_SIZE, sizeof(CommandJob *));
-        if (commandQueue_ != nullptr) {
-#if defined(CONFIG_FREERTOS_UNICORE) || (EMSESP_COMMAND_RUNNING_CORE < 0)
-            xTaskCreate((TaskFunction_t)command_task, "command_task", EMSESP_COMMAND_STACKSIZE, NULL, EMSESP_COMMAND_PRIORITY, NULL);
-#else
-            xTaskCreatePinnedToCore(
-                (TaskFunction_t)command_task, "command_task", EMSESP_COMMAND_STACKSIZE, NULL, EMSESP_COMMAND_PRIORITY, NULL, EMSESP_COMMAND_RUNNING_CORE);
-#endif
-        }
     }
 #endif
 
@@ -70,15 +63,15 @@ bool WebCommandService::queueCommand(const char * name, const char * value) {
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
         CommandJob * job = new CommandJob();
-        if (job == nullptr) {
-            return false;
-        }
 
-        job->kind      = CommandJob::Kind::Command;
-        job->name      = name ? name : "";
-        job->has_value = (value != nullptr);
-        job->value     = value ? value : "";
-        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+        job->kind               = CommandJob::Kind::Command;
+        job->name               = name ? name : "";
+        job->has_value          = (value != nullptr);
+        job->value              = value ? value : "";
+        job->access             = static_cast<uint8_t>(Command::caller_access());
+        job->access_reason      = Command::caller_access_reason();
+        job->password_confirmed = Command::caller_password_confirmed();
+        if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping '%s'", job->name.c_str());
             delete job;
             return false;
@@ -95,14 +88,14 @@ bool WebCommandService::queueProfile(const char * name) {
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
         CommandJob * job = new CommandJob();
-        if (job == nullptr) {
-            return false;
-        }
 
-        job->kind      = CommandJob::Kind::Profile;
-        job->name      = name ? name : "";
-        job->has_value = false;
-        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
+        job->kind               = CommandJob::Kind::Profile;
+        job->name               = name ? name : "";
+        job->has_value          = false;
+        job->access             = static_cast<uint8_t>(Command::caller_access());
+        job->access_reason      = Command::caller_access_reason();
+        job->password_confirmed = Command::caller_password_confirmed();
+        if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping profile '%s'", job->name.c_str());
             delete job;
             return false;
@@ -114,28 +107,65 @@ bool WebCommandService::queueProfile(const char * name) {
     return EMSESP::webProfileService.executeProfile(name);
 }
 
-bool WebCommandService::queueWebhook(const char * url, const char * body) {
+bool WebCommandService::queueWebhook(const char * url, const char * body, JsonObjectConst headers) {
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
         CommandJob * job = new CommandJob();
-        if (job == nullptr) {
-            return false;
-        }
 
         job->kind      = CommandJob::Kind::Webhook;
         job->name      = url ? url : "";
         job->value     = body ? body : "";
         job->has_value = true;
-        if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
-            EMSESP::logger().warning("Command queue full, dropping webhook");
+        if (headers.size()) {
+            serializeJson(headers, job->headers);
+        }
+        if (!send(job)) {
+            EMSESP::logger().warning("Command queue full, dropping webhook"); // sending it here would stall the main loop
             delete job;
-            return false;
         }
 
         return true;
     }
 #endif
     return false; // no worker - caller runs HttpClient inline
+}
+
+bool WebCommandService::queueMail(const char * body) {
+#if !defined(EMSESP_STANDALONE) && !defined(NO_EMSESP_FEATURE_MAIL)
+    if (commandQueue_ != nullptr) {
+        CommandJob * job = new CommandJob();
+
+        job->kind  = CommandJob::Kind::Mail;
+        job->value = body ? body : "";
+        if (!send(job)) {
+            EMSESP::logger().warning("Command queue full, dropping mail"); // sending it here would stall the main loop
+            delete job;
+        }
+
+        return true;
+    }
+#endif
+    return false;
+}
+
+bool WebCommandService::queuePriceFetch(const char * region) {
+#if !defined(EMSESP_STANDALONE) && !defined(NO_EMSESP_FEATURE_PRICE)
+    if (commandQueue_ != nullptr) {
+        CommandJob * job = new CommandJob();
+
+        job->kind = CommandJob::Kind::PriceFetch;
+        job->name = region ? region : "";
+        if (!send(job)) {
+            delete job;
+            return false;
+        }
+
+        return true;
+    }
+#else
+    (void)region;
+#endif
+    return false;
 }
 
 // true if the command definition is a HTTP/URL command (JSON with a http(s):// url),
@@ -159,35 +189,19 @@ bool WebCommandService::computesOwnValue(const std::string & cmd) {
 }
 
 // true if a value expression contains an embedded {"url":...} JSON snippet, which compute()
-// will resolve with a blocking HTTP request. Mirrors the scan compute() does in shuntingYard.cpp
+// will resolve with a blocking HTTP request
 bool WebCommandService::valueContainsUrl(const std::string & value) {
-    auto f = value.find_first_of('{');
-    while (f != std::string::npos) {
-        // find the matching closing brace, like compute() does
-        auto e = f + 1;
-        for (uint8_t i = 1; i > 0; e++) {
-            if (e >= value.length()) {
-                return false; // unbalanced braces, compute() will give up too
-            } else if (value[e] == '}') {
-                i--;
-            } else if (value[e] == '{') {
-                i++;
+    std::string text  = value;
+    bool        found = false;
+    each_json_block(text, [&found](JsonObject block, size_t, std::optional<std::string> &) {
+        for (JsonPair p : block) {
+            if (Helpers::toLower(p.key().c_str()) == "url") {
+                found = true;
             }
         }
-
-        JsonDocument doc;
-        if (deserializeJson(doc, value.substr(f, e - f)) == DeserializationError::Ok) {
-            for (JsonPairConst p : doc.as<JsonObjectConst>()) {
-                if (Helpers::toLower(p.key().c_str()) == "url") {
-                    return true;
-                }
-            }
-        }
-
-        f = value.find_first_of('{', e);
-    }
-
-    return false;
+        return !found;
+    });
+    return found;
 }
 
 // smart dispatch: commands that will do a blocking HTTP/TLS request - either a URL command or an
@@ -198,17 +212,16 @@ bool WebCommandService::valueContainsUrl(const std::string & value) {
 bool WebCommandService::dispatchCommand(const char * name, const char * value) {
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
-        const CommandItem * ci = find(name);
-        if (ci != nullptr) {
-            if (isUrlCommand(ci->cmd.c_str())) {
+        std::string item_cmd, item_value;
+        if (copy_(name, nullptr, &item_cmd, &item_value)) {
+            if (isUrlCommand(item_cmd)) {
                 return queueCommand(name, value);
             }
 
             // internal command whose value embeds a {url} fetch (e.g. system/message) - the value is
             // resolved by compute() at execution time and would block, so offload it to the worker task
             // the effective value is the override if given, else the command's stored default
-            const std::string effective_value = value ? value : std::string(ci->value.c_str());
-            if (valueContainsUrl(effective_value)) {
+            if (valueContainsUrl(value ? std::string(value) : item_value)) {
                 return queueCommand(name, value);
             }
         }
@@ -218,20 +231,51 @@ bool WebCommandService::dispatchCommand(const char * name, const char * value) {
 }
 
 #ifndef EMSESP_STANDALONE
+// queues a job, starting the worker task with the first one. Called from the loop, async_tcp and mqtt tasks
+bool WebCommandService::send(CommandJob * job) {
+    static std::atomic<bool> started{false};
+    if (!started.exchange(true)) {
+#if defined(CONFIG_FREERTOS_UNICORE) || (EMSESP_COMMAND_RUNNING_CORE < 0)
+        BaseType_t ok = xTaskCreate((TaskFunction_t)command_task, "command_task", EMSESP_COMMAND_STACKSIZE, NULL, EMSESP_COMMAND_PRIORITY, NULL);
+#else
+        BaseType_t ok = xTaskCreatePinnedToCore(
+            (TaskFunction_t)command_task, "command_task", EMSESP_COMMAND_STACKSIZE, NULL, EMSESP_COMMAND_PRIORITY, NULL, EMSESP_COMMAND_RUNNING_CORE);
+#endif
+        if (ok != pdPASS) {
+            started = false; // no memory for the stack, try again with the next job
+            return false;
+        }
+    }
+    return xQueueSend(commandQueue_, &job, 0) == pdPASS;
+}
+
 // worker task: blocks on the queue and executes each command/profile in turn, off the main loop
 void WebCommandService::command_task(void * pvParameters) {
     CommandJob * job = nullptr;
     while (1) {
         if (xQueueReceive(commandQueue_, &job, portMAX_DELAY) == pdPASS && job != nullptr) {
+            Command::CallerAccess access(static_cast<Command::Access>(job->access), job->access_reason);
+            Command::CallerRights rights(true, job->password_confirmed);
             if (job->kind == CommandJob::Kind::Profile) {
                 EMSESP::webProfileService.executeProfile(job->name.c_str());
+#ifndef NO_EMSESP_FEATURE_MAIL
+            } else if (job->kind == CommandJob::Kind::Mail) {
+                System::send_alert_mail(job->value.c_str());
+#endif
             } else if (job->kind == CommandJob::Kind::Webhook) {
                 std::string  result;
                 JsonDocument headers;
-                int          code = HttpClient::request(job->name, "POST", job->value, headers.as<JsonObjectConst>(), result);
+                if (!job->headers.empty()) {
+                    deserializeJson(headers, job->headers);
+                }
+                int code = HttpClient::request(job->name, "POST", job->value, headers.as<JsonObjectConst>(), result);
                 if (code < 200 || code >= 300) {
                     EMSESP::logger().warning("Alert webhook failed with http code %d", code);
                 }
+#ifndef NO_EMSESP_FEATURE_PRICE
+            } else if (job->kind == CommandJob::Kind::PriceFetch) {
+                EMSESP::webPriceService.download(job->name.c_str());
+#endif
             } else {
                 EMSESP::webCommandService.executeCommand(job->name.c_str(), job->has_value ? job->value.c_str() : nullptr);
             }
@@ -264,7 +308,7 @@ StateUpdateResult WebCommands::update(JsonObject root, WebCommands & webCommands
         auto ci  = CommandItem();
         ci.cmd   = item["cmd"].as<std::string>();
         ci.value = item["value"].as<std::string>();
-        strlcpy(ci.name, item["name"].as<const char *>(), sizeof(ci.name));
+        strlcpy(ci.name, item["name"] | "", sizeof(ci.name));
         ci.guest = item["guest"] | true; // commands saved before the flag existed stay available to guests
 
         webCommands.commandItems.push_back(ci);
@@ -297,30 +341,55 @@ const CommandItem * WebCommandService::find(const char * name) {
     return nullptr;
 }
 
+// copies a command's fields while holding the lock, a web save may rebuild the list at any time
+bool WebCommandService::copy_(const char * name, std::string * item_name, std::string * item_cmd, std::string * item_value, bool * guest) {
+    bool found = false;
+    read([&](WebCommands &) {
+        const CommandItem * ci = find(name);
+        if (ci == nullptr) {
+            return;
+        }
+        found = true;
+        if (item_name) {
+            *item_name = ci->name;
+        }
+        if (item_cmd) {
+            *item_cmd = ci->cmd.c_str();
+        }
+        if (item_value) {
+            *item_value = ci->value.c_str();
+        }
+        if (guest) {
+            *guest = ci->guest;
+        }
+    });
+    return found;
+}
+
 bool WebCommandService::guest_allowed(const char * name) {
-    const CommandItem * ci = find(name);
-    return ci != nullptr && ci->guest;
+    bool guest = false;
+    return copy_(name, nullptr, nullptr, nullptr, &guest) && guest;
 }
 
 // execute a named command - looks up by name and runs it
 bool WebCommandService::executeCommand(const char * name, const char * value) {
-    const CommandItem * ci = find(name);
-    if (!ci) {
+    std::string item_name, item_cmd, item_value;
+    if (!copy_(name, &item_name, &item_cmd, &item_value)) {
         EMSESP::logger().warning("Command '%s' not found", name ? name : "");
         return false;
     }
 
     // if there is a value use it, otherwise use the command's default value
-    std::string cmd_value = value ? value : ci->value.c_str();
-    return executeCommand(ci->name, std::string(ci->cmd.c_str()), cmd_value);
+    return executeCommand(item_name.c_str(), item_cmd, value ? std::string(value) : item_value);
 }
 
 // execute a command with explicit cmd and value strings
 // handles both HTTP URLs (JSON format) and internal API commands
 // kind is the log label ("command" or "profile")
 bool WebCommandService::executeCommand(const char * name, const std::string & command, const std::string & data, const char * kind) {
-    Command::CallerRights admin(true); // the command and its value were saved by an admin
-    Command::CallerAccess all(Command::Access::ALL, nullptr);
+    // the command was saved by an admin, but the caller's limits still apply: what MQTT may run, and a Web UI
+    // session that must enter its password again before a factory reset
+    Command::CallerRights admin(true, Command::caller_password_confirmed());
     const char *          kind_s = (kind && kind[0]) ? kind : "command";
     std::string           source = std::string(kind_s) + " '" + name + "'";
     if (Command::caller_source()) {
@@ -344,9 +413,9 @@ bool WebCommandService::executeCommand(const char * name, const std::string & co
         }
     }
 
-    // handle HTTP commands (JSON with url/method/value)
+    // handle HTTP commands (JSON with url/method/value), not lowercased: paths and tokens are case-sensitive
     JsonDocument doc;
-    if (deserializeJson(doc, cmd) == DeserializationError::Ok) {
+    if (deserializeJson(doc, command) == DeserializationError::Ok) {
         std::string url = doc["url"] | "";
         auto        q   = url.find_first_of('?');
         if (q != std::string::npos) {
@@ -412,6 +481,7 @@ bool WebCommandService::executeCommand(const char * name, const std::string & co
 }
 
 bool WebCommandService::get_value_info(JsonObject output, const char * cmd) {
+    Lock lock(*this);
     if (commandItems_->empty()) {
         return true;
     }
@@ -469,6 +539,7 @@ bool WebCommandService::get_value_info(JsonObject output, const char * cmd) {
 }
 
 std::string WebCommandService::get_metrics_prometheus() {
+    Lock        lock(*this);
     std::string result;
     result.reserve(commandItems_->size() * 100);
     for (const CommandItem & ci : *commandItems_) {
@@ -496,6 +567,7 @@ void WebCommandService::get_value_json(JsonObject output, const CommandItem & ci
 }
 
 void WebCommandService::publish(const bool force) {
+    Lock lock(*this);
     if (!Mqtt::enabled() || commandItems_->empty()) {
         return;
     }

@@ -202,7 +202,7 @@ class Thermostat : public EMSdevice {
 
     class DhwCircuit {
       public:
-        DhwCircuit(const uint8_t offset)
+        explicit DhwCircuit(const uint8_t offset)
             : dhw_num_(offset) {
             memset(wwSwitchRaw_, 0xFE, sizeof(wwSwitchRaw_));
             memset(wwCircRaw_, 0xFE, sizeof(wwCircRaw_));
@@ -255,6 +255,9 @@ class Thermostat : public EMSdevice {
 
     // remote room temperature emulation timed out, show remotetemp as off (bit per hc from Roomctrl::take_timeouts)
     void remote_timeout(const uint8_t hc_mask);
+
+    // "dd.mm.yyyy-dd.mm.yyyy" ('+' also between the dates) to day, month, year - 2000 of the first date, then the second
+    static bool parse_holiday(const char * value, uint8_t (&data)[6]);
 
   private:
     static uuid::log::Logger logger_;
@@ -557,6 +560,8 @@ class Thermostat : public EMSdevice {
     bool     switchprog_hc(uint16_t type_id, uint8_t & hc_num, bool & absolute) const;
     uint8_t  switch_day(uint8_t selected) const;
     bool     store_switchraw(uint8_t * raw, const std::shared_ptr<const Telegram> & telegram) const;
+    bool     switchraw_complete(const uint8_t * raw) const;
+    void     refresh_switchdays();
     bool     render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute) const;
     bool     parse_switch_day(const char * s, uint8_t & day) const;
     bool     parse_switch_time(const char * s, uint8_t & tim) const;
@@ -565,6 +570,7 @@ class Thermostat : public EMSdevice {
     // set functions - these use the id/hc
     bool        set_mode(const char * value, const int8_t id);
     bool        set_control(const char * value, const int8_t id);
+    bool        apply_remote(const std::shared_ptr<HeatingCircuit> & hc);
     bool        set_holiday(const char * value, const int8_t id, const bool vacation = false);
     inline bool set_vacation(const char * value, const int8_t id) {
         return set_holiday(value, id, true);

@@ -1,8 +1,8 @@
 # Web UI translations
 
-How the web UI text is translated, how to add or change a string, and the two helper scripts: `pnpm translate` drafts translations with DeepL, and `pnpm check-layout` finds text that doesn't fit and English labels that break title case.
+How the web UI text is translated, how to add or change a string, and the helper scripts: `pnpm translate-webui` drafts translations with DeepL, `pnpm translate-core` does the same for the firmware's names, and `pnpm check-layout` finds text that doesn't fit and English labels that break title case.
 
-The firmware has its own translations (entity names in `src/core/locale_translations.h`). They are not covered here - use the Entity Translation Editor linked below.
+The firmware has its own translations (entity names in `src/core/locale_translations.h`). Apart from [drafting missing ones with DeepL](#firmware-names-pnpm-translate-core) they are not covered here - use the Entity Translation Editor linked below.
 
 ## Editing in the browser
 
@@ -40,9 +40,9 @@ Keep labels short. A menu item has about 130 px; long labels wrap to a second li
 
 `pnpm check-layout` enforces this on `src/i18n/en/index.ts`. Each alternative of a `{{a|b|c}}` plural is checked on its own. It does **not** check other languages, firmware names in `src/core/locale_translations.h`, help/paragraph text, hard-coded strings outside the i18n files, or whether related labels use the same wording (only capitalization).
 
-## Drafting translations with DeepL: `pnpm translate`
+## Drafting translations with DeepL: `pnpm translate-webui`
 
-`translate-missing.js` sends English strings to the DeepL API and writes the results into the language files, marked `// DeepL` for review. It doesn't replace reviewed community translations unless you ask it to.
+`translate-webui.js` sends English strings to the DeepL API and writes the results into the language files, marked `// DeepL` for review. It doesn't replace reviewed community translations unless you ask it to.
 
 ### Setup
 
@@ -56,13 +56,13 @@ export DEEPL_API_KEY="your-key"
 
 Run from `interface/`:
 
-| Command                           | What it does                                                           |
-| --------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm translate --list`           | Lists what would be translated. No DeepL calls, no key needed.         |
-| `pnpm translate`                  | Translates and prints the results; files are not changed.              |
-| `pnpm translate --write`          | Translates and updates `src/i18n/<lang>/index.ts`.                     |
-| `pnpm translate --casing`         | Lists English short labels that are not title case. No DeepL, no key.  |
-| `pnpm translate --casing --write` | Rewrites those labels in `src/i18n/en/index.ts`. Other languages stay. |
+| Command                                 | What it does                                                           |
+| --------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm translate-webui --list`           | Lists what would be translated. No DeepL calls, no key needed.         |
+| `pnpm translate-webui`                  | Translates and prints the results; files are not changed.              |
+| `pnpm translate-webui --write`          | Translates and updates `src/i18n/<lang>/index.ts`.                     |
+| `pnpm translate-webui --casing`         | Lists English short labels that are not title case. No DeepL, no key.  |
+| `pnpm translate-webui --casing --write` | Rewrites those labels in `src/i18n/en/index.ts`. Other languages stay. |
 
 Options (combine with any of the above):
 
@@ -78,9 +78,9 @@ Without `--keys`, `--since` or `--all`, only keys a language doesn't have yet ar
 Typical flow after adding new English strings:
 
 ```sh
-pnpm translate --list            # check the plan
-pnpm translate                   # preview the translations
-pnpm translate --write           # write them
+pnpm translate-webui --list            # check the plan
+pnpm translate-webui                   # preview the translations
+pnpm translate-webui --write           # write them
 pnpm typesafe-i18n && npx tsc --noEmit
 pnpm check-layout --route /the/page
 ```
@@ -102,16 +102,16 @@ There are two levels. Start with the first; the second throws away the community
 
 ```sh
 BASE=$(git merge-base HEAD origin/dev)
-pnpm translate --since $BASE --list               # which keys changed (about 80 per language)
-pnpm translate --since $BASE --lang de             # preview one language
-pnpm translate --since $BASE --write               # all languages
+pnpm translate-webui --since $BASE --list               # which keys changed (about 80 per language)
+pnpm translate-webui --since $BASE --lang de             # preview one language
+pnpm translate-webui --since $BASE --write               # all languages
 ```
 
 **Everything** (`--all`). Retranslates all ~640 plain-string keys in all 12 other languages, about 180,000 characters:
 
 ```sh
-pnpm translate --all --lang nl                     # preview, compare with the current file
-pnpm translate --all --write                       # all languages
+pnpm translate-webui --all --lang nl                     # preview, compare with the current file
+pnpm translate-webui --all --write                       # all languages
 ```
 
 After either one:
@@ -139,6 +139,24 @@ Be careful with `--since` on a large range: during the redesign many English str
 ### Cost
 
 The whole English UI is about 16,000 characters, so translating everything into all 12 other languages is about 180,000 characters. Normal use, a few new strings at a time, is a few hundred characters.
+
+## Firmware names: `pnpm translate-core`
+
+`translate-core.js` finds rows in `src/core/locale_translations.h` that are missing a language and drafts them with DeepL. It uses the same `DEEPL_API_KEY` as [above](#setup). Run from `interface/`:
+
+| Command                       | What it does                                                                            |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| `pnpm translate-core --list`  | Lists each row missing a language, with its line number. No DeepL calls, no key needed. |
+| `pnpm translate-core`         | Translates and prints the results; the file is not changed.                             |
+| `pnpm translate-core --write` | Translates and updates `src/core/locale_translations.h`.                                |
+| `pnpm translate-core --help`  | Shows all options. `--lang de,nl` limits the languages, `--limit N` the number of rows. |
+
+- **Missing** means the language's string is absent or `""`. The firmware shows English for those.
+- **Drafts end with `*`**, like the file's other machine translations, so a native speaker can find and check them.
+- **Skipped**: commented-out rows (`//` and `/* … */`), tags (`tag_hc1`, …), icons (`mdi:…`), and values every translated language kept in English (such as `150mbar`).
+- **Rows with more strings than languages** are listed at the end and left alone; fix those by hand. A string in the wrong language's place is not caught when the count is right. `pnpm backtranslate-check --lang <code> --source core` helps to spot those.
+
+Rebuild the firmware to see the new names.
 
 ## Checking the layout: `pnpm check-layout`
 

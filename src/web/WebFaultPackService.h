@@ -39,6 +39,7 @@ class WebFaultPackService {
     static constexpr size_t MAX_PACK_SIZE   = 256 * 1024; // largest pack (compressed) that is accepted
     static constexpr size_t MIN_FREE_AFTER  = 32 * 1024;  // free space that must stay after an install
     static constexpr size_t MAX_PACKS       = 16;         // number of packs on the file system
+    static constexpr size_t MIN_FS_SIZE     = 512 * 1024; // smaller file systems (4MB boards have 64 KB) get no packs
     static constexpr size_t MAX_NAME_LENGTH = 24;         // brand and language
     static constexpr size_t MAX_VERSION_LEN = 32;
 
