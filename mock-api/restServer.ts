@@ -4111,7 +4111,7 @@ const emsesp_devicedata_8 = {
     {
       v: 'auto',
       u: 0,
-      id: '00primary heatpump mode',
+      id: '00primary heating pump mode',
       c: 'hppumpmode',
       l: ['auto', 'continuous']
     },
