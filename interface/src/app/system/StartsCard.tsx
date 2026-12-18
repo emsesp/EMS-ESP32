@@ -46,6 +46,8 @@ export const useShortLimits = (): [ShortLimits, (l: ShortLimits) => void] => {
 };
 
 const MIN_COLS = 7;
+/** px above the tallest bar for the short-cycling cap */
+const CAP = 4;
 
 const COLORS = {
   heat: '#ff8a65',
@@ -158,11 +160,17 @@ export const StartsCard = ({
   const hours = (min: number) => fmtMin(min / 60, locale);
   const startsText = (b: Bar) =>
     b.starts === null ? '–' : b.starts.toLocaleString(locale);
+  // heating / hot water run minutes, as the hot water part of a bar is often only a few px
+  const splitText = (b: Bar) => {
+    if (!split || !b.min) return '';
+    const heat = Math.round(b.min * b.heat);
+    return `\n${LL.SYS_ENERGY_TAB_HEATING()}: ${heat.toLocaleString(locale)} min, ${LL.SYS_DHW()}: ${(b.min - heat).toLocaleString(locale)} min`;
+  };
   const barTitle = (b: Bar) =>
     b.noData
       ? LL.SYS_STARTS_NO_DATA(b.title)
       : hasMin
-        ? LL.SYS_STARTS_BAR(b.title, hours(b.min ?? 0), startsText(b))
+        ? LL.SYS_STARTS_BAR(b.title, hours(b.min ?? 0), startsText(b)) + splitText(b)
         : `${b.title}: ${LL.SYS_STARTS_RANGE_COUNT(startsText(b))}`;
 
   const avgAll = sumStarts > 0 ? fmtMin(sumMin / sumStarts, locale) : '';
@@ -255,7 +263,8 @@ export const StartsCard = ({
           >
             {bars.map((b, i) => {
               const x = x0 + i * (barW + gap);
-              const total = b.frac * h;
+              // short cycling: an amber cap above the bar, so it never hides the hot water part on top
+              const total = b.frac * (h - CAP);
               const heat = split ? total * b.heat : 0;
               const base = active === 'burner' ? COLORS.dhw : COLORS.compressor;
               return (
@@ -280,13 +289,12 @@ export const StartsCard = ({
                       rx={1}
                     />
                   )}
-                  {/* short cycling: an amber cap, so the heating / hot water split stays visible */}
                   {b.short && total >= 0.5 && (
                     <rect
                       x={x}
-                      y={h - total}
+                      y={h - total - CAP}
                       width={barW}
-                      height={Math.min(total, 4)}
+                      height={CAP - 1}
                       fill={COLORS.short}
                       rx={1}
                     />
