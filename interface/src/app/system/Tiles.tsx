@@ -185,7 +185,7 @@ const Big = ({ item }: { item: SysItem | undefined }) => {
   );
 };
 
-const Kv = ({
+export const Kv = ({
   label,
   item,
   dev

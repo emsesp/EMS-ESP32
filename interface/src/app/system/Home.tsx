@@ -39,6 +39,7 @@ import {
   summaryVisible,
   typeNameOf
 } from './Tiles';
+import { VentCard, hasVentSchematic } from './VentCard';
 import type { SysItem } from './model';
 import { isHcManual } from './switchtime';
 import { useMasonry } from './useMasonry';
@@ -400,6 +401,18 @@ const Home = ({
         );
       }
       default: {
+        // same card id as the Ventilation summary it replaces, so its place and fold state stay
+        if (id === 'ventilation' && hasVentSchematic(items)) {
+          return (
+            <VentCard
+              items={items}
+              title={typeNameOf(items, id)}
+              to="/dashboard/ventilation"
+              pinned={pin(favsFor(favs, (i) => i.menu === id))}
+              drag={drag}
+            />
+          );
+        }
         if (summaryMenus().includes(id)) {
           return (
             <SummaryTile

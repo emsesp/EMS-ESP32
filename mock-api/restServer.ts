@@ -5031,40 +5031,96 @@ const emsesp_devicedata_10 = {
   ]
 };
 
+// 11 - Ventilation: MV200 (Bosch Vent 5000 C), sample values from PR #3547
 const emsesp_devicedata_11 = {
   nodes: [
     {
-      v: 11,
+      v: 6.3,
       u: 1,
       id: '00outdoor fresh air'
     },
     {
-      v: 13.699999809265137,
+      v: 20.2,
       u: 1,
       id: '00indoor fresh air'
     },
     {
-      v: 11.399999618530273,
+      v: 8.1,
       u: 1,
       id: '00outdoor exhaust air'
     },
     {
-      v: 14.800000190734863,
+      v: 21.8,
       u: 1,
       id: '00indoor exhaust air'
     },
     {
-      v: 0,
+      v: 57,
       u: 3,
       id: '00in blower speed'
     },
     {
-      v: 0,
+      v: 57,
       u: 3,
       id: '00out blower speed'
     },
     {
-      v: 'auto',
+      v: 96,
+      u: 0,
+      id: '00supply airflow (m³/h)'
+    },
+    {
+      v: 96,
+      u: 0,
+      id: '00extract airflow (m³/h)'
+    },
+    {
+      v: 85,
+      u: 3,
+      id: '00outdoor fresh air humidity'
+    },
+    {
+      v: 30,
+      u: 3,
+      id: '00indoor fresh air humidity'
+    },
+    {
+      v: 64,
+      u: 3,
+      id: '00outdoor exhaust air humidity'
+    },
+    {
+      v: 38,
+      u: 3,
+      id: '00indoor exhaust air humidity (unit sensor)'
+    },
+    {
+      v: 942,
+      u: 0,
+      id: '00supply fan speed'
+    },
+    {
+      v: 1373,
+      u: 0,
+      id: '00exhaust fan speed'
+    },
+    {
+      v: 472,
+      u: 12,
+      id: '00heat recovery power'
+    },
+    {
+      v: 20,
+      u: 12,
+      id: '00electrical power'
+    },
+    {
+      v: 465120,
+      u: 8,
+      id: '00filter remaining time'
+    },
+    {
+      v: 'auto L2',
       u: 0,
       id: '00ventilation mode',
       c: 'ventmode',
@@ -5080,28 +5136,36 @@ const emsesp_devicedata_11 = {
         'intense',
         'bypass',
         'party',
-        'fireplace'
+        'fireplace',
+        'auto off',
+        'auto L1',
+        'auto L2',
+        'auto L3',
+        'auto L4',
+        'auto demand'
       ]
     },
     {
-      v: 1770,
+      v: 'off',
+      u: 0,
+      id: '00bypass',
+      c: 'bypass',
+      l: ['off', 'on']
+    },
+    {
+      v: 'off',
+      u: 0,
+      id: '00external electric preheater'
+    },
+    {
+      v: 780,
       u: 0,
       id: '00air quality (voc)'
     },
     {
-      v: 53,
+      v: 38,
       u: 3,
       id: '00relative air humidity'
-    },
-    {
-      v: 2100,
-      u: 0,
-      id: '00exhaust fan speed'
-    },
-    {
-      v: 2900,
-      u: 0,
-      id: '00supply fan speed'
     },
     {
       v: 5.3,
@@ -5762,14 +5826,30 @@ const emsesp_deviceentities_10 = entitiesFromData(
   emsesp_devicedata_10,
   RC310_SHORT_NAMES
 );
-const emsesp_deviceentities_11 = demoEntities([
-  ['indoor fresh air', 'infresh'],
-  ['outdoor exhaust air', 'outexhaust'],
-  ['in blower speed', 'ventinspeed'],
-  ['out blower speed', 'ventoutspeed'],
-  ['air quality (voc)', 'airquality'],
-  ['relative air humidity', 'airhumidity']
-]);
+const emsesp_deviceentities_11 = entitiesFromData(emsesp_devicedata_11, {
+  'outdoor fresh air': 'outfresh',
+  'indoor fresh air': 'infresh',
+  'outdoor exhaust air': 'outexhaust',
+  'indoor exhaust air': 'inexhaust',
+  'in blower speed': 'ventinspeed',
+  'out blower speed': 'ventoutspeed',
+  'supply airflow (m³/h)': 'ventinflow',
+  'extract airflow (m³/h)': 'ventoutflow',
+  'outdoor fresh air humidity': 'outfreshhumidity',
+  'indoor fresh air humidity': 'infreshhumidity',
+  'outdoor exhaust air humidity': 'outexhausthumidity',
+  'indoor exhaust air humidity (unit sensor)': 'inexhausthumidity',
+  'supply fan speed': 'ventinrpm',
+  'exhaust fan speed': 'ventoutrpm',
+  'heat recovery power': 'heatrecoverypower',
+  'electrical power': 'ventpower',
+  'filter remaining time': 'filterremainingtime',
+  'air quality (voc)': 'airquality',
+  'relative air humidity': 'airhumidity',
+  'exhaust fan voltage': 'ventoutvoltage',
+  'supply fan voltage': 'ventinvoltage',
+  'external electric preheater': 'extelpreheater'
+});
 const emsesp_deviceentities_none = dummy_deviceentities;
 
 const emsesp_deviceentities_2 = [
