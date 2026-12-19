@@ -645,6 +645,20 @@ const HistoryChart = ({
           if (b.solar > 0) {
             stack.push({ h: (b.solar / max) * h, color: COLORS.solar });
           }
+          const segs = stack
+            .map((s) => ({ ...s, y: (y -= s.h) }))
+            .filter((s) => s.h >= 0.5);
+          // a 1 px line between the parts, like the cap on the Starts card; cut from the taller one so thin parts stay
+          for (let si = 1; si < segs.length; si++) {
+            const lo = segs[si - 1]!;
+            const up = segs[si]!;
+            if (Math.max(lo.h, up.h) < 1.5) continue;
+            if (up.h >= lo.h) up.h -= 1;
+            else {
+              lo.y += 1;
+              lo.h -= 1;
+            }
+          }
           const tappable = onBar && b.ymd !== undefined;
           return (
             <g
@@ -668,24 +682,20 @@ const HistoryChart = ({
                   rx={1}
                 />
               )}
-              {stack.map((s, si) => {
-                y -= s.h;
-                if (s.h < 0.5) return null;
-                return (
-                  <rect
-                    key={si}
-                    x={x}
-                    y={y}
-                    width={barW}
-                    height={s.h}
-                    fill={s.color}
-                    rx={1}
-                    stroke={b.gap ? 'var(--text-3)' : undefined}
-                    strokeWidth={b.gap ? 1 : undefined}
-                    strokeDasharray={b.gap ? '2 2' : undefined}
-                  />
-                );
-              })}
+              {segs.map((s, si) => (
+                <rect
+                  key={si}
+                  x={x}
+                  y={s.y}
+                  width={barW}
+                  height={s.h}
+                  fill={s.color}
+                  rx={1}
+                  stroke={b.gap ? 'var(--text-3)' : undefined}
+                  strokeWidth={b.gap ? 1 : undefined}
+                  strokeDasharray={b.gap ? '2 2' : undefined}
+                />
+              ))}
             </g>
           );
         })}

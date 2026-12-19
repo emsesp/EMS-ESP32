@@ -2110,20 +2110,6 @@ const emsesp_devicedata_1 = {
       l: ['off', 'on']
     },
     {
-      v: '00 mo 06:00 on',
-      u: 0,
-      id: '00dhw program switchtime',
-      c: 'dhw/switchtime',
-      h: '<nn> [ not_set | day hh:mm on|off ]'
-    },
-    {
-      v: '00 mo 06:30 on',
-      u: 0,
-      id: '00dhw circulation program switchtime',
-      c: 'dhw/circswitchtime',
-      h: '<nn> [ not_set | day hh:mm on|off ]'
-    },
-    {
       v: '01.01.2000-01.01.2000',
       u: 0,
       id: '00dhw holiday dates',
@@ -4403,6 +4389,11 @@ const hc1WeekPrograms: Record<string, string> = {
   sa: 'sa 08:00 comfort, 22:00 eco',
   su: 'su 08:00 comfort, 22:00 eco'
 };
+// RC310 hot water and circulation: today's day, the same points as /rest/switchProgram?target=dhw|circ
+const dhwDayProgram = (day: string) =>
+  day === 'sa' || day === 'su'
+    ? `${day} 07:00 on, 22:30 off`
+    : `${day} 05:30 on, 08:00 off, 17:00 on, 22:00 off`;
 const hc1WeekDay = () =>
   (['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'] as const)[
     (new Date().getDay() + 6) % 7
@@ -4876,18 +4867,32 @@ const emsesp_devicedata_10 = {
       s: '1'
     },
     {
-      v: 'normal',
+      v: 'own prog',
       u: 0,
       id: '00dhw mode',
       c: 'dhw/mode',
       l: ['off', 'normal', 'comfort', 'auto', 'own prog', 'eco+']
     },
     {
-      v: 'on',
+      v: 'off',
       u: 0,
       id: '00dhw circulation pump mode',
       c: 'dhw/circmode',
       l: ['off', 'on', 'auto', 'own prog']
+    },
+    {
+      v: dhwDayProgram(hc1WeekDay()),
+      u: 0,
+      id: '00dhw program switchtime',
+      c: 'dhw/switchtime',
+      h: '<day> | <day> <0-5> <hh:mm> <on|off> | <day> <0-5> not_set'
+    },
+    {
+      v: dhwDayProgram(hc1WeekDay()),
+      u: 0,
+      id: '00dhw circulation program switchtime',
+      c: 'dhw/circswitchtime',
+      h: '<day> | <day> <0-5> <hh:mm> <on|off> | <day> <0-5> not_set'
     },
     {
       v: 15,
@@ -6852,26 +6857,91 @@ router
     return new Response(encoder.encode(dashboardData) as BodyInit, { headers }); // msgpack it
   })
 
-  // GET /rest/switchProgram?hc=1 - all 7 RC300 switch days (read-only, from switchraw_)
+  // GET /rest/switchProgram?hc=1&program=1|2 or ?target=dhw|circ - all 7 RC300 switch days
   .get(EMSESP_SWITCH_PROGRAM_ENDPOINT, (request: any) => {
     const url = new URL(request.url, 'http://localhost');
     const hc = Number(url.searchParams.get('hc') || '1') || 1;
+    const t = url.searchParams.get('target');
+    const target = t === 'dhw' || t === 'circ' ? t : undefined;
+    const p = Number(url.searchParams.get('program'));
+    const active = 1; // matches hc1/program 'own 1'
+    const program = p === 1 || p === 2 ? p : active;
+    const pt = (no: number, time: string, mode: string) => {
+      const [h, m] = time.split(':').map(Number);
+      return { no, time, minutes: h! * 60 + m!, mode };
+    };
+    // hc2 has a temperature program (switchprogmode absolute), hc1 the level program
+    const absolute = !target && hc === 2;
     const days = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'].map((day, i) => {
       const weekday = i < 5;
-      const points = weekday
-        ? [
-            { no: 0, time: '06:00', minutes: 360, mode: 'comfort' },
-            { no: 1, time: '08:00', minutes: 480, mode: 'eco' },
-            { no: 2, time: '17:00', minutes: 1020, mode: 'comfort' },
-            { no: 3, time: '22:00', minutes: 1320, mode: 'eco' }
-          ]
-        : [
-            { no: 0, time: '08:00', minutes: 480, mode: 'comfort' },
-            { no: 1, time: '23:00', minutes: 1380, mode: 'eco' }
-          ];
+      let points;
+      if (target) {
+        // hot water / circulation: on and off, like the firmware's 0xFF and 0
+        points = weekday
+          ? [
+              pt(0, '05:30', 'on'),
+              pt(1, '08:00', 'off'),
+              pt(2, '17:00', 'on'),
+              pt(3, '22:00', 'off')
+            ]
+          : [pt(0, '07:00', 'on'), pt(1, '22:30', 'off')];
+      } else if (absolute) {
+        // temperature program: below 18 °C eco, 18 °C and up comfort; own times so it doesn't look like hc1
+        points = weekday
+          ? [
+              pt(0, '05:30', '21.0'),
+              pt(1, '08:30', '17.0'),
+              pt(2, '12:00', '19.5'),
+              pt(3, '13:30', '17.0'),
+              pt(4, '16:00', '22.0'),
+              pt(5, '23:00', '15.5')
+            ]
+          : [pt(0, '07:30', '19.5'), pt(1, '23:30', '16.0')];
+      } else if (program === 2) {
+        // program B: home all day
+        points = [pt(0, '07:00', 'comfort'), pt(1, '23:00', 'eco')];
+      } else {
+        points = weekday
+          ? [
+              pt(0, '06:00', 'comfort'),
+              pt(1, '08:00', 'eco'),
+              pt(2, '17:00', 'comfort'),
+              pt(3, '22:00', 'eco')
+            ]
+          : [pt(0, '08:00', 'comfort'), pt(1, '23:00', 'eco')];
+      }
       return { day, points, empty: false };
     });
-    return { hc, tag: `hc${hc}`, rc300: true, absolute: false, days };
+    const loaded = { loaded: 7, complete: true };
+    if (target) {
+      // like the firmware: the RC310's mode index, own program is 4 (hot water) or 3 (circulation)
+      const node = emsesp_devicedata_10.nodes.find(
+        (n: any) => n.c === (target === 'dhw' ? 'dhw/mode' : 'dhw/circmode')
+      );
+      const mode = node ? node.l.indexOf(node.v) : 0;
+      const own = mode === (target === 'dhw' ? 4 : 3);
+      return {
+        tag: target,
+        rc300: true,
+        absolute: false,
+        program: 1,
+        active: 1,
+        own,
+        mode,
+        ...loaded,
+        days
+      };
+    }
+    return {
+      hc,
+      tag: `hc${hc}`,
+      rc300: true,
+      absolute,
+      program,
+      active,
+      ...loaded,
+      days
+    };
   })
 
   // GET /rest/energyHistory?period=day|month|year&n=14 - synthetic local history for the Energy card

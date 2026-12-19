@@ -919,6 +919,14 @@ uint16_t TxService::read_next_tx(const uint8_t offset, const uint8_t length) {
     return 0;
 }
 
+// An EMS 1.0 device answers an EMS+ read of a telegram it doesn't know with "src dest FF offset", without the type.
+// Pass it on as an empty reply to the telegram asked for, so its fetch is turned off like any unknown telegram (#3549)
+void TxService::empty_ems1_reply() const {
+    if (telegram_last_->type_id > 0xFF) {
+        EMSESP::rxservice_.add_empty(telegram_last_->dest, telegram_last_->src, telegram_last_->type_id, telegram_last_->offset);
+    }
+}
+
 // checks if a telegram is sent to us matches the last Tx request
 // incoming Rx src must match the last Tx dest
 // and incoming Rx dest must be us (our ems_bus_id)

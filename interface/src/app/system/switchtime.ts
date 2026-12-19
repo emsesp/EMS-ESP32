@@ -154,22 +154,22 @@ export interface ModeStyle {
 // compressor and short cycling. White text on these light fills is unreadable
 const DARK_TEXT = 'rgba(0, 0, 0, 0.87)';
 const OFF: ModeStyle = { background: 'var(--off)', color: 'var(--text)' };
-const COOL: ModeStyle = { background: '#9fa8da', color: DARK_TEXT };
-const MILD: ModeStyle = { background: '#ffab91', color: DARK_TEXT };
-const WARM: ModeStyle = { background: '#ff8a65', color: DARK_TEXT };
+const COOL: ModeStyle = { background: '#81c784', color: DARK_TEXT };
+const WARM: ModeStyle = { background: '#9fa8da', color: DARK_TEXT };
+// hot water and circulation: the hot water colour of the Starts and Energy cards
+const ON: ModeStyle = { background: '#4fc3f7', color: DARK_TEXT };
 const OTHER: ModeStyle = { background: '#b0bec5', color: DARK_TEXT };
 
 export const modeStyle = (mode: string): ModeStyle => {
   const m = mode.toLowerCase();
   if (m === 'off' || m === 'nofrost') return OFF;
   if (m === 'eco' || m === 'eco+') return COOL;
-  if (m === 'comfort' || m === 'on' || m === 'heat') return WARM;
-  // absolute temperature: below 18 °C counts as lowered, warmer = stronger orange
+  if (m === 'on') return ON;
+  if (m === 'comfort' || m === 'heat') return WARM;
+  // absolute temperature: below 18 °C counts as lowered (eco), warmer as comfort
   const n = Number(m);
   if (Number.isFinite(n)) {
-    if (n < 18) return COOL;
-    if (n < 21) return MILD;
-    return WARM;
+    return n < 18 ? COOL : WARM;
   }
   return OTHER;
 };
@@ -194,17 +194,33 @@ export const modeLabel = (
   return mode;
 };
 
+// with a program (1 = A, 2 = B) the point goes to that program, also when the thermostat is not following it
 export const writePointCmd = (
   day: DayCode,
   index: number,
-  point: SwitchPoint | null
-): string =>
-  point ? `${day} ${index} ${point.time} ${point.mode}` : `${day} ${index} not_set`;
+  point: SwitchPoint | null,
+  program?: number
+): string => {
+  if (program === undefined) {
+    return point
+      ? `${day} ${index} ${point.time} ${point.mode}`
+      : `${day} ${index} not_set`;
+  }
+  return JSON.stringify(
+    point
+      ? { day, no: index, time: point.time, mode: point.mode, program }
+      : { day, no: index, mode: 'not_set', program }
+  );
+};
 
 export const findSwitchItem = (
   items: readonly SysItem[],
   tag: string
 ): SysItem | undefined => {
+  // hot water and the circulation pump have a program of their own
+  if (tag === 'dhw') return items.find((i) => i.key === 'thermostat:dhw/switchtime');
+  if (tag === 'circ')
+    return items.find((i) => i.key === 'thermostat:dhw/circswitchtime');
   const keys = [
     'thermostat:hc/switchtime',
     'thermostat:hc/switchtime1',

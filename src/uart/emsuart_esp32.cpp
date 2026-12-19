@@ -203,15 +203,19 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
     // Do not key off extended telegrams alone - Junkers HT3 uses those too (#3283, #3245).
     auto tx_mode = tx_mode_ != EMS_TXMODE_AUTO ? tx_mode_ : EMSbus::is_ems2() ? EMS_TXMODE_EMSPLUS : EMSbus::is_ht3() ? EMS_TXMODE_HT3 : EMS_TXMODE_EMS;
 
-    // TXMODE is EMS+ with long delay
+    // TXMODE is EMS+ with long delay, and like EMS a wait for an echo that is still late after it (busy master, #3549)
+    // no echo: the master has lost us, end with the <BRK> and report the send as failed
     if (tx_mode == EMS_TXMODE_EMSPLUS) {
-        for (uint8_t i = 0; i < len; i++) {
-            uart_write_bytes(EMSUART_NUM, &buf[i], 1);
+        bool    echoed = true;
+        uint8_t sent   = 0;
+        while (echoed && sent < len) {
+            uart_write_bytes(EMSUART_NUM, &buf[sent++], 1);
             delayMicroseconds(EMSUART_TX_WAIT_PLUS);
+            echoed = wait_rx(rx_start + sent, EMSUART_TX_TIMEOUT);
         }
 
-        send_break(EMSUART_TX_BRK_PLUS, rx_start + len + 1);
-        return EMS_TX_STATUS_OK;
+        send_break(EMSUART_TX_BRK_PLUS, rx_start + sent + 1);
+        return echoed ? EMS_TX_STATUS_OK : EMS_TX_STATUS_ERR;
     }
 
     // TXMODE is HT3 with 7 bittimes delay

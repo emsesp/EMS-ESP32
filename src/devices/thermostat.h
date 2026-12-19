@@ -36,6 +36,7 @@ class Thermostat : public EMSdevice {
             , hc_num_(hc_num)
             , model_(model) {
             memset(switchraw_, 0xFE, sizeof(switchraw_)); // 0xFE = byte not received yet; 0xFF time = unused point
+            memset(switchrawAlt_, 0xFE, sizeof(switchrawAlt_));
         }
 
         ~HeatingCircuit() = default;
@@ -97,6 +98,11 @@ class Thermostat : public EMSdevice {
         uint8_t  switchday_       = 7; // 0-6 pinned day, 7 = today (Monday if the clock is not set)
         uint16_t switch_type_     = 0; // telegram of the program currently fetched
         bool     switch_absolute_ = false;
+        // the program that is not selected (A when B is selected and the other way round), kept so that it can be shown and edited
+        uint8_t  switchrawAlt_[84];
+        uint16_t switch_type_alt_ = 0;
+        uint32_t switch_try_      = 0; // uptime (ms) of the last read we asked for on our own, per program, see load_tick()
+        uint32_t switch_try_alt_  = 0;
         uint8_t  climate;
         uint8_t  switchonoptimization;
         uint8_t  statusbyte = EMS_VALUE_UINT8_NOTSET; // from RC300monitor, #3471
@@ -209,33 +215,35 @@ class Thermostat : public EMSdevice {
         }
 
         ~DhwCircuit() = default;
-        uint8_t wwExtra_;
-        uint8_t wwMode_;
-        uint8_t wwModeType_;
-        uint8_t wwCircPump_;
-        uint8_t wwCircMode_;
-        uint8_t wwSetTemp_;
-        uint8_t wwSetTempLow_;
-        uint8_t wwCharge_;
-        uint8_t wwChargeDuration_;
-        uint8_t wwDisinfecting_;
-        uint8_t wwDisinfectDay_;
-        uint8_t wwDisinfectHour_;
-        uint8_t wwMaxTemp_;
-        uint8_t wwOneTimeKey_;
-        uint8_t wwProgMode_;
-        uint8_t wwCircProg_;
-        char    wwSwitchTime_[64];
-        char    wwCircSwitchTime_[64];
-        uint8_t wwSwitchRaw_[84];
-        uint8_t wwCircRaw_[84];
-        uint8_t wwSwitchDay_     = 7; // 0-6 pinned day, 7 = today
-        uint8_t wwCircSwitchDay_ = 7;
-        uint8_t wwDailyHeating_;
-        uint8_t wwDailyHeatTime_;
-        uint8_t wwWhenModeOff_;
-        char    wwHoliday_[22];
-        char    wwVacation_[22];
+        uint8_t  wwExtra_;
+        uint8_t  wwMode_;
+        uint8_t  wwModeType_;
+        uint8_t  wwCircPump_;
+        uint8_t  wwCircMode_;
+        uint8_t  wwSetTemp_;
+        uint8_t  wwSetTempLow_;
+        uint8_t  wwCharge_;
+        uint8_t  wwChargeDuration_;
+        uint8_t  wwDisinfecting_;
+        uint8_t  wwDisinfectDay_;
+        uint8_t  wwDisinfectHour_;
+        uint8_t  wwMaxTemp_;
+        uint8_t  wwOneTimeKey_;
+        uint8_t  wwProgMode_;
+        uint8_t  wwCircProg_;
+        char     wwSwitchTime_[64];
+        char     wwCircSwitchTime_[64];
+        uint8_t  wwSwitchRaw_[84];
+        uint8_t  wwCircRaw_[84];
+        uint32_t wwTry_           = 0; // uptime (ms) of the last read we asked for on our own, see load_tick()
+        uint32_t wwCircTry_       = 0;
+        uint8_t  wwSwitchDay_     = 7; // 0-6 pinned day, 7 = today
+        uint8_t  wwCircSwitchDay_ = 7;
+        uint8_t  wwDailyHeating_;
+        uint8_t  wwDailyHeatTime_;
+        uint8_t  wwWhenModeOff_;
+        char     wwHoliday_[22];
+        char     wwVacation_[22];
 
         uint8_t id() const { // returns TAG(id)
             return DeviceValueTAG::TAG_DHW1 + dhw_num_;
@@ -251,7 +259,9 @@ class Thermostat : public EMSdevice {
 
     // read-only week view of the RC300/UI800 switch program from switchraw_
     // (does not change switchday_ / MQTT). hc_id = -1 picks the first circuit with data.
-    bool switch_program_toJson(JsonObject output, int8_t hc_id = -1) const;
+    bool switch_program_toJson(JsonObject output, int8_t hc_id = -1, int8_t program = 0) const;
+    bool switch_program_dhw_toJson(JsonObject output, bool circ);
+    void switch_days_toJson(JsonObject output, const uint8_t * raw, bool absolute) const;
 
     // remote room temperature emulation timed out, show remotetemp as off (bit per hc from Roomctrl::take_timeouts)
     void remote_timeout(const uint8_t hc_mask);
@@ -561,7 +571,10 @@ class Thermostat : public EMSdevice {
     uint8_t  switch_day(uint8_t selected) const;
     bool     store_switchraw(uint8_t * raw, const std::shared_ptr<const Telegram> & telegram) const;
     bool     switchraw_complete(const uint8_t * raw) const;
+    uint8_t  switchraw_days(const uint8_t * raw) const;
+    bool     switchraw_ask(uint16_t type_id, const uint8_t * raw, uint32_t & last_try);
     void     refresh_switchdays();
+    void     load_tick() override;
     bool     render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute) const;
     bool     parse_switch_day(const char * s, uint8_t & day) const;
     bool     parse_switch_time(const char * s, uint8_t & tim) const;
