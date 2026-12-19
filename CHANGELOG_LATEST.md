@@ -95,6 +95,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Heat pump state telegram 0x04CA (read-only, broadcast every minute): `hpstate` (offset 0, operating state, e.g. 40 during the weekly pump kick, 101 defrost, 110 air purge, 120 function test, 130 startup check after a restart), `hpodustate` (offset 1, outdoor unit / compressor state) and `hpseqstate` (offset 32, sequence state). Raw codes, meaning inferred from WLW176i logs [#2965](https://github.com/emsesp/EMS-ESP32/discussions/2965)
 - Heat pump software versions (read-only): `hpiduversion` (indoor unit, telegram 0xFE06) and `hpoduversion` (outdoor unit, telegram 0xFE07), for example `12.17.1-fbbde910`. Read once at start
 - Heat pump unit names (read-only): `hpiduname` (indoor unit, telegram 0xFF06) and `hpoduname` (outdoor unit, telegram 0xFF07), for example `Logatherm WLW176i-12 TP70`. Read once at start
+- Dashboard: new System page, between Home and Favorites, with a health summary, the firmware version and available update, the last restart reason (crashes highlighted, with the crash dump), free memory, the EMS bus (telegrams received, sent, error rate, Tx mode and bus ID), the network, MQTT, NTP and Access Point status, and the latest log error or warning
 
 
 ## Fixed

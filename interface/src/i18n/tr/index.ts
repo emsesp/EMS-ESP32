@@ -937,6 +937,13 @@ const tr: Translation = {
   SYS_SCHEDULE_EDIT_DAY: '{day} düzenle, {circuit}', 
   SYS_SENSORS_HELP:
     'Ağ geçidine bağlı sensörler. Değiştirmek için ana menüdeki Sensörler sayfasını açın.', 
+  SYS_SYSTEM_HELP:
+    'EMS-ESP\'nin kendi durumu: bellek, EMS veri yolu ve servisler. Ayrıntılar Durum altında.',
+  SYS_BUS_RX: 'Alınan',
+  SYS_BUS_TX: 'Gönderilen',
+  SYS_BUS_ERRORS: 'Hatalar',
+  SYS_HEALTH_OK: 'Tüm servisler sağlıklı',
+  SYS_HEALTH_PROBLEMS: '{num} sorun',
   SYS_MENU: 'Sistem menüsü', 
   SYS_MENU_HELP: 'Sisteminizdeki {name} için tüm değerler.', 
   SYS_SEARCH_HELP: 'Tüm cihazlardaki eşleşen değerler.', 

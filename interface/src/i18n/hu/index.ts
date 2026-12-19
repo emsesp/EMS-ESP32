@@ -943,6 +943,13 @@ const hu: Translation = {
   SYS_SCHEDULE_EDIT_DAY: '{day} szerkesztése, {circuit}', 
   SYS_SENSORS_HELP:
     'Az átjáróra csatlakoztatott érzékelők. Módosításukhoz nyisd meg az Érzékelők oldalt a főmenüben.', 
+  SYS_SYSTEM_HELP:
+    'Hogyan működik maga az EMS-ESP: memória, EMS busz és szolgáltatások. A részletek az Állapot alatt találhatók.',
+  SYS_BUS_RX: 'Fogadott',
+  SYS_BUS_TX: 'Küldött',
+  SYS_BUS_ERRORS: 'Hibák',
+  SYS_HEALTH_OK: 'Minden szolgáltatás rendben',
+  SYS_HEALTH_PROBLEMS: '{num} probléma',
   SYS_MENU: 'Rendszer menü', 
   SYS_MENU_HELP: 'A(z) {name} összes értéke a rendszeredben.', 
   SYS_SEARCH_HELP: 'Az összes eszköz egyező értékei.', 

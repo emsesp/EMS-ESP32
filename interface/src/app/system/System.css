@@ -395,6 +395,21 @@
 .sys-note-ok {
   border-left-color: var(--success, #2e7d32);
 }
+/* System page: a status dot before the label of a row */
+.sys-health-lab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sys-health-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sys-health-err {
+  border-left-color: var(--error);
+  overflow-wrap: anywhere;
+}
 /* separates the active fault (or "no active faults") from the fault history below */
 .sys-note + .sys-kv {
   padding-top: 10px;

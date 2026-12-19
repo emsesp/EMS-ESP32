@@ -937,6 +937,13 @@ const sk: Translation = {
   SYS_SCHEDULE_EDIT_DAY: 'Upraviť {day}, {circuit}', 
   SYS_SENSORS_HELP:
     'Senzory pripojené k bráne. Ak ich chcete zmeniť, otvorte Senzory v hlavnej ponuke.', 
+  SYS_SYSTEM_HELP:
+    'Ako sa darí samotnému EMS-ESP: pamäť, zbernica EMS a jeho služby. Podrobnosti nájdete v Stave.',
+  SYS_BUS_RX: 'Prijaté',
+  SYS_BUS_TX: 'Odoslané',
+  SYS_BUS_ERRORS: 'Chyby',
+  SYS_HEALTH_OK: 'Všetky služby v poriadku',
+  SYS_HEALTH_PROBLEMS: '{num} {{problémov|problém|problémy|problémy|problémov|problémov}}',
   SYS_MENU: 'Systémová ponuka', 
   SYS_MENU_HELP: 'Všetky hodnoty {name} vo vašom systéme.', 
   SYS_SEARCH_HELP: 'Zodpovedajúce hodnoty všetkých zariadení.', 

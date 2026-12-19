@@ -930,6 +930,13 @@ const sv: Translation = {
   SYS_SCHEDULE_EDIT_DAY: 'Redigera {day}, {circuit}', 
   SYS_SENSORS_HELP:
     'Sensorerna som är anslutna till gatewayen. Öppna Sensorer i huvudmenyn för att ändra dem.', 
+  SYS_SYSTEM_HELP:
+    'Hur EMS-ESP självt mår: minne, EMS-bussen och tjänsterna. Detaljer finns under Status.',
+  SYS_BUS_RX: 'Mottagna',
+  SYS_BUS_TX: 'Skickade',
+  SYS_BUS_ERRORS: 'Fel',
+  SYS_HEALTH_OK: 'Alla tjänster fungerar',
+  SYS_HEALTH_PROBLEMS: '{num} problem',
   SYS_MENU: 'Systemmeny', 
   SYS_MENU_HELP: 'Alla värden för {name} i din anläggning.', 
   SYS_SEARCH_HELP: 'Matchande värden från alla enheter.', 

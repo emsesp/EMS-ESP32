@@ -931,6 +931,13 @@ const no: Translation = {
   SYS_SCHEDULE_EDIT_DAY: 'Rediger {day}, {circuit}', 
   SYS_SENSORS_HELP:
     'Sensorene som er koblet til gatewayen. Åpne Sensorer i hovedmenyen for å endre dem.', 
+  SYS_SYSTEM_HELP:
+    'Hvordan EMS-ESP selv har det: minne, EMS-bussen og tjenestene. Detaljer finner du under Status.',
+  SYS_BUS_RX: 'Mottatt',
+  SYS_BUS_TX: 'Sendt',
+  SYS_BUS_ERRORS: 'Feil',
+  SYS_HEALTH_OK: 'Alle tjenester er i orden',
+  SYS_HEALTH_PROBLEMS: '{num} {{problem|problemer}}',
   SYS_MENU: 'Systemmeny', 
   SYS_MENU_HELP: 'Alle verdier for {name} i anlegget ditt.', 
   SYS_SEARCH_HELP: 'Treff fra alle enheter.', 

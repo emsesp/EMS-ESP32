@@ -923,6 +923,13 @@ const en: BaseTranslation = {
   SYS_SCHEDULE_EDIT_DAY: 'Edit {day}, {circuit}', 
   SYS_SENSORS_HELP:
     'The sensors connected to the gateway. To change them, open Sensors in the main menu.', 
+  SYS_SYSTEM_HELP:
+    'How EMS-ESP itself is doing: memory, the EMS bus and its services. Details are under Status.',
+  SYS_BUS_RX: 'Received',
+  SYS_BUS_TX: 'Sent',
+  SYS_BUS_ERRORS: 'Errors',
+  SYS_HEALTH_OK: 'All services healthy',
+  SYS_HEALTH_PROBLEMS: '{num} problem{{s}}',
   SYS_MENU: 'System Menu', 
   SYS_MENU_HELP: 'All values of {name} in your system.', 
   SYS_SEARCH_HELP: 'Matching values of all devices.', 

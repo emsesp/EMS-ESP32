@@ -952,6 +952,13 @@ const fr: Translation = {
   SYS_SCHEDULE_EDIT_DAY: 'Modifier {day}, {circuit}', 
   SYS_SENSORS_HELP:
     'Les capteurs raccordés à la passerelle. Pour les modifier, ouvrez Capteurs dans le menu principal.', 
+  SYS_SYSTEM_HELP:
+    'L\'état d\'EMS-ESP lui-même : mémoire, bus EMS et services. Les détails sont dans Statut.',
+  SYS_BUS_RX: 'Reçus',
+  SYS_BUS_TX: 'Envoyés',
+  SYS_BUS_ERRORS: 'Erreurs',
+  SYS_HEALTH_OK: 'Tous les services fonctionnent',
+  SYS_HEALTH_PROBLEMS: '{num} problème{{s}}',
   SYS_MENU: 'Menu Système', 
   SYS_MENU_HELP: 'Toutes les valeurs de {name} dans votre installation.', 
   SYS_SEARCH_HELP: 'Valeurs correspondantes de tous les appareils.', 

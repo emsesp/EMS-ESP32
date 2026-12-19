@@ -945,6 +945,13 @@ const pl: Translation = {
   SYS_SCHEDULE_EDIT_DAY: 'Edytuj {day}, {circuit}', 
   SYS_SENSORS_HELP:
     'Czujniki podłączone do bramy. Aby je zmienić, otwórz Czujniki w menu głównym.', 
+  SYS_SYSTEM_HELP:
+    'Stan samego EMS-ESP: pamięć, magistrala EMS i usługi. Szczegóły znajdziesz w Status.',
+  SYS_BUS_RX: 'Odebrane',
+  SYS_BUS_TX: 'Wysłane',
+  SYS_BUS_ERRORS: 'Błędy',
+  SYS_HEALTH_OK: 'Wszystkie usługi działają',
+  SYS_HEALTH_PROBLEMS: '{num} {{problemów|problem|problemy|problemy|problemów|problemu}}',
   SYS_MENU: 'Menu systemowe', 
   SYS_MENU_HELP: 'Wszystkie wartości {name} w Twojej instalacji.', 
   SYS_SEARCH_HELP: 'Pasujące wartości ze wszystkich urządzeń.', 

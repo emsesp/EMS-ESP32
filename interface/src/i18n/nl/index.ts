@@ -940,6 +940,13 @@ const nl: Translation = {
   SYS_SCHEDULE_EDIT_DAY: '{day} bewerken, {circuit}', 
   SYS_SENSORS_HELP:
     'De sensoren die op de gateway zijn aangesloten. Om ze te wijzigen, open Sensoren in het hoofdmenu.', 
+  SYS_SYSTEM_HELP:
+    'Hoe het met EMS-ESP zelf gaat: geheugen, de EMS-bus en de diensten. Details staan onder Status.',
+  SYS_BUS_RX: 'Ontvangen',
+  SYS_BUS_TX: 'Verzonden',
+  SYS_BUS_ERRORS: 'Fouten',
+  SYS_HEALTH_OK: 'Alle diensten in orde',
+  SYS_HEALTH_PROBLEMS: '{num} {{probleem|problemen}}',
   SYS_MENU: 'Systeemmenu', 
   SYS_MENU_HELP: 'Alle waarden van {name} in je installatie.', 
   SYS_SEARCH_HELP: 'Overeenkomende waarden van alle apparaten.', 

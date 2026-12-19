@@ -940,6 +940,13 @@ const it: Translation = {
   SYS_SCHEDULE_EDIT_DAY: 'Modifica {day}, {circuit}', 
   SYS_SENSORS_HELP:
     'I sensori collegati al gateway. Per modificarli, apri Sensori nel menu principale.', 
+  SYS_SYSTEM_HELP:
+    'Lo stato di EMS-ESP: memoria, bus EMS e servizi. I dettagli sono in Stato.',
+  SYS_BUS_RX: 'Ricevuti',
+  SYS_BUS_TX: 'Inviati',
+  SYS_BUS_ERRORS: 'Errori',
+  SYS_HEALTH_OK: 'Tutti i servizi funzionano',
+  SYS_HEALTH_PROBLEMS: '{num} problem{{a|i}}',
   SYS_MENU: 'Menu Sistema', 
   SYS_MENU_HELP: 'Tutti i valori di {name} nel tuo impianto.', 
   SYS_SEARCH_HELP: 'Valori corrispondenti di tutti i dispositivi.', 

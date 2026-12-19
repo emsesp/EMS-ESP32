@@ -932,6 +932,13 @@ const cs: Translation = {
   SYS_SCHEDULE_EDIT_DAY: 'Upravit {day}, {circuit}', 
   SYS_SENSORS_HELP:
     'Senzory připojené k bráně. Chcete-li je změnit, otevřete Senzory v hlavní nabídce.', 
+  SYS_SYSTEM_HELP:
+    'Jak se daří samotnému EMS-ESP: paměť, sběrnice EMS a jeho služby. Podrobnosti najdete ve Stavu.',
+  SYS_BUS_RX: 'Přijato',
+  SYS_BUS_TX: 'Odesláno',
+  SYS_BUS_ERRORS: 'Chyby',
+  SYS_HEALTH_OK: 'Všechny služby v pořádku',
+  SYS_HEALTH_PROBLEMS: '{num} {{problémů|problém|problémy|problémy|problémů|problémů}}',
   SYS_MENU: 'Systémová nabídka', 
   SYS_MENU_HELP: 'Všechny hodnoty {name} ve vašem systému.', 
   SYS_SEARCH_HELP: 'Odpovídající hodnoty všech zařízení.', 

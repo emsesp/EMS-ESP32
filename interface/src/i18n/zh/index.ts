@@ -885,6 +885,13 @@ const zh: Translation = {
   SYS_STEP_UP: '提高{0}', 
   SYS_SCHEDULE_EDIT_DAY: '编辑{day}，{circuit}', 
   SYS_SENSORS_HELP: '连接到网关的传感器。如需更改，请在主菜单中打开“传感器”。', 
+  SYS_SYSTEM_HELP:
+    'EMS-ESP 本身的运行情况：内存、EMS 总线和各项服务。详情见状态页面。',
+  SYS_BUS_RX: '已接收',
+  SYS_BUS_TX: '已发送',
+  SYS_BUS_ERRORS: '错误',
+  SYS_HEALTH_OK: '所有服务正常',
+  SYS_HEALTH_PROBLEMS: '{num} 个问题',
   SYS_MENU: '系统菜单', 
   SYS_MENU_HELP: '系统中 {name} 的所有数值。', 
   SYS_SEARCH_HELP: '所有设备中匹配的数值。', 

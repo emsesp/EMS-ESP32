@@ -919,6 +919,13 @@ const bg: Translation = {
   SYS_SCHEDULE_EDIT_DAY: 'Редактиране на {day}, {circuit}',
   SYS_SENSORS_HELP:
     'Сензорите, свързани към изделието. За промяна отворете „Сензори“ в главното меню.',
+  SYS_SYSTEM_HELP:
+    'Как работи самият EMS-ESP: памет, EMS шината и услугите му. Подробности има в Статус.',
+  SYS_BUS_RX: 'Получени',
+  SYS_BUS_TX: 'Изпратени',
+  SYS_BUS_ERRORS: 'Грешки',
+  SYS_HEALTH_OK: 'Всички услуги работят',
+  SYS_HEALTH_PROBLEMS: '{num} {{проблем|проблема}}',
   SYS_MENU: 'Системно меню',
   SYS_MENU_HELP: 'Всички параметри в раздел „{name}“.',
   SYS_SEARCH_HELP: 'Съвпадащи стойности от всички устройства.',

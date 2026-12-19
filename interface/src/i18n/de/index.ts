@@ -952,6 +952,13 @@ const de: Translation = {
   SYS_SCHEDULE_EDIT_DAY: '{day} bearbeiten, {circuit}', 
   SYS_SENSORS_HELP:
     'Die am Gateway angeschlossenen Sensoren. Zum Ändern öffne Sensoren im Hauptmenü.', 
+  SYS_SYSTEM_HELP:
+    'Wie es EMS-ESP selbst geht: Speicher, EMS-Bus und Dienste. Details findest du unter Status.',
+  SYS_BUS_RX: 'Empfangen',
+  SYS_BUS_TX: 'Gesendet',
+  SYS_BUS_ERRORS: 'Fehler',
+  SYS_HEALTH_OK: 'Alle Dienste in Ordnung',
+  SYS_HEALTH_PROBLEMS: '{num} {{Problem|Probleme}}',
   SYS_MENU: 'Systemmenü', 
   SYS_MENU_HELP: 'Alle Werte von {name} in deiner Anlage.', 
   SYS_SEARCH_HELP: 'Passende Werte aller Geräte.', 

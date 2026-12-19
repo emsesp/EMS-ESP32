@@ -20,6 +20,7 @@ import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
 import { StartsCard, hasStarts } from './StartsCard';
+import SystemHealth from './SystemHealth';
 import {
   BoilerTile,
   CustomTile,
@@ -61,6 +62,8 @@ const menuIcon = (id: string): IconName => {
       return 'playlist_add';
     case 'home':
       return 'assessment';
+    case 'system':
+      return 'memory';
     case 'dhw':
       return 'water_drop';
     case 'boiler':
@@ -128,7 +131,7 @@ const SystemMenu = memo(() => {
 
   const menus = useMemo(() => buildMenus(data.items), [data.items]);
   const current: string =
-    menu && (menu === 'fav' || menu === 'sensors')
+    menu && (menu === 'fav' || menu === 'sensors' || menu === 'system')
       ? menu
       : (menus.find((m) => m.id === menu)?.id ??
         // while the devices load there are no menus yet; keep the page of the address
@@ -174,6 +177,8 @@ const SystemMenu = memo(() => {
         return LL.FAVORITES();
       case 'home':
         return LL.SYS_HOME();
+      case 'system':
+        return LL.SYSTEM(0);
       case 'sensors':
         return LL.SENSORS();
       case 'custom':
@@ -208,7 +213,7 @@ const SystemMenu = memo(() => {
   // what else the search finds: the pages of the menu and the entries of the modules
   const needle = q.trim().toLowerCase();
   const pageHits = searching
-    ? [...menus.map((m) => m.id), 'sensors'].filter((id) =>
+    ? ['system', ...menus.map((m) => m.id), 'sensors'].filter((id) =>
         menuName(id).toLowerCase().includes(needle)
       )
     : [];
@@ -327,8 +332,10 @@ const SystemMenu = memo(() => {
     );
   }
 
-  // pages that are not lists of values: Home and the sensors
-  const own = !searching && (current === 'home' || current === 'sensors');
+  // pages that are not lists of values: Home, System and the sensors
+  const own =
+    !searching &&
+    (current === 'home' || current === 'system' || current === 'sensors');
   const sensorCount = sensors.temps.length + sensors.analogs.length;
   const emptyMsg = (
     <Message level={data.error ? 'error' : 'info'}>
@@ -339,6 +346,8 @@ const SystemMenu = memo(() => {
   let body: ReactNode;
   if (!searching && current === 'sensors') {
     body = <SensorsOverview sensors={sensors} />;
+  } else if (!searching && current === 'system') {
+    body = <SystemHealth />;
   } else if (data.loading && data.items.length === 0) {
     body = <Loader />;
   } else if (!searching && current === 'home') {
@@ -483,6 +492,7 @@ const SystemMenu = memo(() => {
       <div className="sys-layout">
         <nav className="sys-nav">
           {navItem('home')}
+          {navItem('system')}
           {navItem('fav', favs.length)}
           {(['heating', 'plant', 'overview'] as const).map((g) => {
             const ms = menus.filter((m) => m.group === g);
@@ -506,6 +516,7 @@ const SystemMenu = memo(() => {
               value={current}
               options={[
                 { value: 'home', label: LL.SYS_HOME() },
+                { value: 'system', label: menuName('system') },
                 { value: 'fav', label: LL.FAVORITES() },
                 ...menus.map((m) => ({ value: m.id, label: menuName(m.id) })),
                 { value: 'sensors', label: menuName('sensors') }
@@ -529,7 +540,9 @@ const SystemMenu = memo(() => {
                     ? LL.SYS_HOME_HELP()
                     : current === 'sensors'
                       ? LL.SYS_SENSORS_HELP()
-                      : LL.SYS_MENU_HELP({ name: menuName(current) })}
+                      : current === 'system'
+                        ? LL.SYS_SYSTEM_HELP()
+                        : LL.SYS_MENU_HELP({ name: menuName(current) })}
             </p>
           )}
           <TitleSlotContext.Provider value={titleSlot}>
