@@ -796,6 +796,11 @@ bool WebPriceService::download_(const char * region, PriceDay & day) {
     std::string  result;
     JsonDocument hdr;
     auto         http_code = HttpClient::request(url, "GET", "", hdr.as<JsonObjectConst>(), result, PRICE_API_ROOT_CA);
+    if (http_code == 404) {
+        // energy-charts answers 404 when the day's prices for the zone aren't published yet
+        EMSESP::logger().warning("Spot Price: no prices for %s on %s yet", region, today);
+        return false;
+    }
     if (http_code != 200) {
         EMSESP::logger().warning("Spot Price fetch failed (HTTP %d)", http_code);
         return false;
