@@ -2110,20 +2110,6 @@ const emsesp_devicedata_1 = {
       l: ['off', 'on']
     },
     {
-      v: '00 mo 06:00 on',
-      u: 0,
-      id: '00dhw program switchtime',
-      c: 'dhw/switchtime',
-      h: '<nn> [ not_set | day hh:mm on|off ]'
-    },
-    {
-      v: '00 mo 06:30 on',
-      u: 0,
-      id: '00dhw circulation program switchtime',
-      c: 'dhw/circswitchtime',
-      h: '<nn> [ not_set | day hh:mm on|off ]'
-    },
-    {
       v: '01.01.2000-01.01.2000',
       u: 0,
       id: '00dhw holiday dates',
@@ -4403,6 +4389,11 @@ const hc1WeekPrograms: Record<string, string> = {
   sa: 'sa 08:00 comfort, 22:00 eco',
   su: 'su 08:00 comfort, 22:00 eco'
 };
+// RC310 hot water and circulation: today's day, the same points as /rest/switchProgram?target=dhw|circ
+const dhwDayProgram = (day: string) =>
+  day === 'sa' || day === 'su'
+    ? `${day} 07:00 on, 22:30 off`
+    : `${day} 05:30 on, 08:00 off, 17:00 on, 22:00 off`;
 const hc1WeekDay = () =>
   (['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'] as const)[
     (new Date().getDay() + 6) % 7
@@ -4876,18 +4867,32 @@ const emsesp_devicedata_10 = {
       s: '1'
     },
     {
-      v: 'normal',
+      v: 'own prog',
       u: 0,
       id: '00dhw mode',
       c: 'dhw/mode',
       l: ['off', 'normal', 'comfort', 'auto', 'own prog', 'eco+']
     },
     {
-      v: 'on',
+      v: 'off',
       u: 0,
       id: '00dhw circulation pump mode',
       c: 'dhw/circmode',
       l: ['off', 'on', 'auto', 'own prog']
+    },
+    {
+      v: dhwDayProgram(hc1WeekDay()),
+      u: 0,
+      id: '00dhw program switchtime',
+      c: 'dhw/switchtime',
+      h: '<day> | <day> <0-5> <hh:mm> <on|off> | <day> <0-5> not_set'
+    },
+    {
+      v: dhwDayProgram(hc1WeekDay()),
+      u: 0,
+      id: '00dhw circulation program switchtime',
+      c: 'dhw/circswitchtime',
+      h: '<day> | <day> <0-5> <hh:mm> <on|off> | <day> <0-5> not_set'
     },
     {
       v: 15,
@@ -6865,6 +6870,8 @@ router
       const [h, m] = time.split(':').map(Number);
       return { no, time, minutes: h! * 60 + m!, mode };
     };
+    // hc2 has a temperature program (switchprogmode absolute), hc1 the level program
+    const absolute = !target && hc === 2;
     const days = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'].map((day, i) => {
       const weekday = i < 5;
       let points;
@@ -6878,6 +6885,18 @@ router
               pt(3, '22:00', 'off')
             ]
           : [pt(0, '07:00', 'on'), pt(1, '22:30', 'off')];
+      } else if (absolute) {
+        // temperature program: below 18 °C eco, 18 °C and up comfort; own times so it doesn't look like hc1
+        points = weekday
+          ? [
+              pt(0, '05:30', '21.0'),
+              pt(1, '08:30', '17.0'),
+              pt(2, '12:00', '19.5'),
+              pt(3, '13:30', '17.0'),
+              pt(4, '16:00', '22.0'),
+              pt(5, '23:00', '15.5')
+            ]
+          : [pt(0, '07:30', '19.5'), pt(1, '23:30', '16.0')];
       } else if (program === 2) {
         // program B: home all day
         points = [pt(0, '07:00', 'comfort'), pt(1, '23:00', 'eco')];
@@ -6895,8 +6914,12 @@ router
     });
     const loaded = { loaded: 7, complete: true };
     if (target) {
-      // own follows dhw/mode 'own' (4) and dhw/circmode 'off' (0) in the mock data
-      const own = target === 'dhw';
+      // like the firmware: the RC310's mode index, own program is 4 (hot water) or 3 (circulation)
+      const node = emsesp_devicedata_10.nodes.find(
+        (n: any) => n.c === (target === 'dhw' ? 'dhw/mode' : 'dhw/circmode')
+      );
+      const mode = node ? node.l.indexOf(node.v) : 0;
+      const own = mode === (target === 'dhw' ? 4 : 3);
       return {
         tag: target,
         rc300: true,
@@ -6904,7 +6927,7 @@ router
         program: 1,
         active: 1,
         own,
-        mode: own ? 4 : 0,
+        mode,
         ...loaded,
         days
       };
@@ -6913,7 +6936,7 @@ router
       hc,
       tag: `hc${hc}`,
       rc300: true,
-      absolute: false,
+      absolute,
       program,
       active,
       ...loaded,
