@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { curveFlow } from './heatcurve';
+import { curveFlow, readHeatCurve } from './heatcurve';
 import type { HeatCurve } from './heatcurve';
+import type { SysItem } from './model';
 
 const linear = (o: Partial<HeatCurve>): HeatCurve => ({
   devId: 1,
@@ -62,5 +63,33 @@ describe('comfort point', () => {
     expect(curveFlow(c, -5)).toBeCloseTo(
       curveFlow({ ...c, comfortOffset: 0 }, -5) ?? 0
     );
+  });
+
+  it('is ignored in weather-compensated mode (#3596)', () => {
+    const item = (key: string, v: number, tag = 'hc1') =>
+      ({
+        devId: 1,
+        key: `thermostat:${key}`,
+        tag,
+        dv: { id: '', v, n: v }
+      }) as SysItem;
+    const read = (controlmode: number) =>
+      readHeatCurve(
+        [
+          item('minexttemp', -10, ''),
+          item('hc/designtemp', 44),
+          item('hc/baseflowtemp', 23),
+          item('hc/seltemp', 22),
+          item('hc/comftemp', 8),
+          item('hc/comfoffset', 4),
+          item('hc/controlmode', controlmode)
+        ],
+        'hc1'
+      ) as HeatCurve;
+
+    const weather = read(0);
+    expect(weather.linear).toBe(false);
+    within(curveFlow(weather, 5.2), 36); // BC400 reading
+    expect(read(1).comfortTemp).toBe(8); // outside basepoint still has it
   });
 });

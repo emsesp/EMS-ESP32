@@ -30,7 +30,7 @@ export interface HeatCurve {
   base?: number | undefined; // flow at +20 °C outdoor, linear mode only
   exponent: number;
   offset: number;
-  comfortTemp?: number | undefined; // outdoor temperature where the full comfort offset applies
+  comfortTemp?: number | undefined; // outdoor temperature of the full comfort offset, linear mode only
   comfortOffset: number;
   minFlow?: number | undefined;
   maxFlow?: number | undefined;
@@ -119,7 +119,8 @@ export const readHeatCurve = (
     base: linear ? base : undefined,
     exponent: type === 3 ? 1.1 : 1.15,
     offset: tempOf(f('offsettemp'), true) ?? 0,
-    comfortTemp: tempOf(f('comftemp')),
+    // the BC400 ignores the comfort point in weather-compensated mode (#3596)
+    comfortTemp: linear ? tempOf(f('comftemp')) : undefined,
     comfortOffset: tempOf(f('comfoffset'), true) ?? 0,
     minFlow: tempOf(f('minflowtemp')),
     maxFlow: tempOf(f('maxflowtemp')),
