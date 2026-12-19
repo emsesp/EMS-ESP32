@@ -801,6 +801,11 @@
   overflow: hidden;
   white-space: nowrap;
 }
+/* a 1 px line between switch points, like the bars on the Energy and Starts cards */
+.sys-sched-seg + .sys-sched-seg {
+  box-sizing: border-box;
+  border-left: 1px solid var(--paper);
+}
 .sys-sched-seg.empty {
   background: var(--fill);
 }

@@ -154,22 +154,22 @@ export interface ModeStyle {
 // compressor and short cycling. White text on these light fills is unreadable
 const DARK_TEXT = 'rgba(0, 0, 0, 0.87)';
 const OFF: ModeStyle = { background: 'var(--off)', color: 'var(--text)' };
-const COOL: ModeStyle = { background: '#9fa8da', color: DARK_TEXT };
-const MILD: ModeStyle = { background: '#ffab91', color: DARK_TEXT };
-const WARM: ModeStyle = { background: '#ff8a65', color: DARK_TEXT };
+const COOL: ModeStyle = { background: '#81c784', color: DARK_TEXT };
+const WARM: ModeStyle = { background: '#9fa8da', color: DARK_TEXT };
+// hot water and circulation: the hot water colour of the Starts and Energy cards
+const ON: ModeStyle = { background: '#4fc3f7', color: DARK_TEXT };
 const OTHER: ModeStyle = { background: '#b0bec5', color: DARK_TEXT };
 
 export const modeStyle = (mode: string): ModeStyle => {
   const m = mode.toLowerCase();
   if (m === 'off' || m === 'nofrost') return OFF;
   if (m === 'eco' || m === 'eco+') return COOL;
-  if (m === 'comfort' || m === 'on' || m === 'heat') return WARM;
-  // absolute temperature: below 18 °C counts as lowered, warmer = stronger orange
+  if (m === 'on') return ON;
+  if (m === 'comfort' || m === 'heat') return WARM;
+  // absolute temperature: below 18 °C counts as lowered (eco), warmer as comfort
   const n = Number(m);
   if (Number.isFinite(n)) {
-    if (n < 18) return COOL;
-    if (n < 21) return MILD;
-    return WARM;
+    return n < 18 ? COOL : WARM;
   }
   return OTHER;
 };
