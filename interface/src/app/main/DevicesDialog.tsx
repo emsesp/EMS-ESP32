@@ -154,7 +154,8 @@ const DevicesDialog = ({
     }
     if (dv.l) {
       const options = dv.l.map((o) => ({ value: o, label: o }));
-      if (!dv.l.includes(String(value))) {
+      // a command's value is '', don't show it as a blank option
+      if (value !== '' && !dv.l.includes(String(value))) {
         options.unshift({ value: String(value), label: String(value) });
       }
       return isShortList(dv.l) ? (
@@ -237,7 +238,12 @@ const DevicesDialog = ({
             <Button
               type="submit"
               icon={isRun ? 'play_arrow' : 'check'}
-              disabled={progress}
+              disabled={
+                progress ||
+                (isRun
+                  ? !!dv.l && value === ''
+                  : toSend(dv).v === toSend(initialValue(selectedItem)).v)
+              }
             >
               {isRun ? LL.RUN() : LL.UPDATE()}
             </Button>
@@ -252,7 +258,7 @@ const DevicesDialog = ({
       <div className="form">
         <p className="dvd-name full">
           <span>{dv.id.slice(2)}</span>
-          {dv.c && <span className="mono muted">{dv.c}</span>}
+          {writeable && dv.c && <span className="mono muted">({dv.c})</span>}
         </p>
         {renderField()}
       </div>
