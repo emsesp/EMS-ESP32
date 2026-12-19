@@ -656,9 +656,6 @@
   align-items: flex-end;
   gap: 1px;
   height: 32px;
-  padding: 2px;
-  background: var(--fill);
-  border-radius: 3px;
 }
 .sys-price-bar {
   flex: 1;
