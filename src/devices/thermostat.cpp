@@ -242,7 +242,9 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
         register_telegram_type(0x67B, "RC300Pool", true, MAKE_PF_CB(process_RC300Pool), 2);
 
         // settings, changes on the thermostat itself show up within ~10 minutes (#3549)
+        // RC300Set is also broadcast when another bus device writes it, so polling is only a fallback
         for (uint8_t i = 0; i < monitor_size; i++) {
+            slow_fetch(set_typeids[i]);
             slow_fetch(summer_typeids[i]);
             slow_fetch(curve_typeids[i]);
             slow_fetch(summer2_typeids[i]);
