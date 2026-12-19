@@ -316,21 +316,39 @@ export const heatingCircuits = (items: readonly SysItem[]): string[] =>
 export const CircuitSwitch = ({
   tags,
   value,
-  onChange
+  onChange,
+  short
 }: {
   tags: readonly string[];
   value: string;
   onChange: (tag: string) => void;
+  // short names (HC 1, DHW, Circ.) when many circuits share one card
+  short?: boolean;
 }) => {
   const { LL } = useI18nContext();
   if (tags.length < 2) return null;
+  const options = tags.map((t) => ({
+    value: t,
+    label:
+      t === 'dhw'
+        ? short
+          ? LL.SYS_DHW_SHORT()
+          : LL.SYS_DHW()
+        : t === 'circ'
+          ? short
+            ? LL.SYS_SCHEDULE_CIRC_SHORT()
+            : LL.SYS_SCHEDULE_CIRC()
+          : short
+            ? LL.SYS_HC_SHORT(t.slice(2))
+            : LL.SYS_HC(t.slice(2))
+  }));
   return (
     <div className="sys-hc-switch">
       <Segmented
         hideLabel
         fullWidth
         label={LL.SYS_HC('').trim()}
-        options={tags.map((t) => ({ value: t, label: LL.SYS_HC(t.slice(2)) }))}
+        options={options}
         value={value}
         onChange={onChange}
       />
@@ -522,6 +540,18 @@ export const DhwTile = ({
     f('thermostat:dhw/onetime') ??
     f('boiler:dhw/onetime');
   if (!(dhwMode ?? dhwCur)) return null;
+  // Which program applies depends on the mode. With 6 modes (RC300: off, normal, comfort, auto, own program, eco+) "auto"
+  // follows the program of heating circuit 1, "own program" is the hot water program. With 5 modes (BC400, UI800, HMC310)
+  // "auto" is the hot water program. All other modes (off, permanent comfort or eco) use no time program.
+  const modeCount = dhwMode?.dv.l?.length ?? 0;
+  const modeNo = dhwMode?.dv.n;
+  const dhwOwn = modeNo === 4 && (modeCount === 5 || modeCount === 6);
+  const dhwFollowsHc = modeCount === 6 && modeNo === 3;
+  const dhwSchedule = dhwOwn
+    ? parseSwitchDay(findSwitchItem(items, 'dhw')?.dv.v)
+    : dhwFollowsHc
+      ? parseSwitchDay(findSwitchItem(items, 'hc1')?.dv.v)
+      : null;
 
   const charging = isOn(dhwCharge);
   const heating = isOn(f('boiler:tapwateractive')) || charging;
@@ -609,6 +639,25 @@ export const DhwTile = ({
           edits={edits}
           name={`${LL.SYS_DHW()} · ${LL.SYS_SEC_MODE()}`}
         />
+        {dhwMode && !dhwOwn && !dhwFollowsHc && modeCount > 0 && (
+          <p className="sys-energy-note">
+            {LL.SYS_DHW_NO_PROGRAM({ mode: str(dhwMode.dv.v) })}
+          </p>
+        )}
+        {dhwFollowsHc && (
+          <p className="sys-energy-note">{LL.SYS_DHW_FOLLOWS_HC()}</p>
+        )}
+        {dhwSchedule &&
+          dhwSchedule.day === todayCode() &&
+          dhwSchedule.points.length > 0 && (
+            <div className="sys-sched-today">
+              <ScheduleBar
+                day={dhwSchedule}
+                nowMinutes={new Date().getHours() * 60 + new Date().getMinutes()}
+                showLabels
+              />
+            </div>
+          )}
       </Tile>
       {dialog}
     </>

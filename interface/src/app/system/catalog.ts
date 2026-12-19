@@ -60,6 +60,8 @@ const SOURCE = [
   'thermostat:dhw/settemp|temps|1|30:70:1',
   'thermostat:dhw/settemplow|temps|1|30:70:1',
   'thermostat:dhw/circmode|mode|1',
+  'thermostat:dhw/switchtime|mode|2',
+  'thermostat:dhw/circswitchtime|mode|2',
   'thermostat:dhw/charge|mode|1',
   'thermostat:dhw/extra|mode|1',
   'thermostat:dhw/chargeduration|advanced|2',

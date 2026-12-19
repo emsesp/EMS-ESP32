@@ -95,6 +95,8 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Heat pump state telegram 0x04CA (read-only, broadcast every minute): `hpstate` (offset 0, operating state, e.g. 40 during the weekly pump kick, 101 defrost, 110 air purge, 120 function test, 130 startup check after a restart), `hpodustate` (offset 1, outdoor unit / compressor state) and `hpseqstate` (offset 32, sequence state). Raw codes, meaning inferred from WLW176i logs [#2965](https://github.com/emsesp/EMS-ESP32/discussions/2965)
 - Heat pump software versions (read-only): `hpiduversion` (indoor unit, telegram 0xFE06) and `hpoduversion` (outdoor unit, telegram 0xFE07), for example `12.17.1-fbbde910`. Read once at start
 - Heat pump unit names (read-only): `hpiduname` (indoor unit, telegram 0xFF06) and `hpoduname` (outdoor unit, telegram 0xFF07), for example `Logatherm WLW176i-12 TP70`. Read once at start
+- Dashboard home: the Schedule card now shows both programs (A and B) of every heating circuit and the hot water and circulation programs, and all of them can be edited, also the one that is not active. The active program is marked, and a button switches a heating circuit to the other program. The hot water tile shows today's bar when hot water runs on its own program (RC300 mode "own program"), or heating circuit 1's bar and a note in mode "auto"; in the other modes it says that no time program is used. The other program and the hot water and circulation programs are read in the background about a minute after the bus is up, one request at a time and only while the transmit queue is empty. `/rest/switchProgram` accepts `program=1|2` and `target=dhw|circ`, and the `switchtime` command accepts `"program": 1|2` in its JSON form.
+
 
 
 ## Fixed

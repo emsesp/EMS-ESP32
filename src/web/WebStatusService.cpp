@@ -98,6 +98,23 @@ void WebStatusService::switchProgram(AsyncWebServerRequest * request) {
         }
     }
 
+    // program=1 (A) or 2 (B), without it the selected one
+    int8_t program = 0;
+    if (const AsyncWebParameter * p = request->getParam("program")) {
+        const int n = p->value().toInt();
+        if (n == 1 || n == 2) {
+            program = static_cast<int8_t>(n);
+        }
+    }
+
+    // target=dhw (hot water) or target=circ (circulation pump) instead of a heating circuit
+    char target[5] = {'\0'};
+    if (const AsyncWebParameter * p = request->getParam("target")) {
+        if (p->value() == "dhw" || p->value() == "circ") {
+            strlcpy(target, p->value().c_str(), sizeof(target));
+        }
+    }
+
     auto *     response = new PsramAsyncJsonResponse(false);
     JsonObject root     = response->getRoot();
     bool       found    = false;
@@ -106,7 +123,7 @@ void WebStatusService::switchProgram(AsyncWebServerRequest * request) {
             continue;
         }
         auto * thermostat = static_cast<Thermostat *>(emsdevice.get());
-        if (thermostat->switch_program_toJson(root, hc_id)) {
+        if (target[0] != '\0' ? thermostat->switch_program_dhw_toJson(root, target[0] == 'c') : thermostat->switch_program_toJson(root, hc_id, program)) {
             found = true;
             break;
         }

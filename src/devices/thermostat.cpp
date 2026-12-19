@@ -1424,29 +1424,61 @@ bool Thermostat::switchprog_hc(uint16_t type_id, uint8_t & hc_num, bool & absolu
     return true;
 }
 
-// fetch only the program that is selected. A change drops the previous days
+// fetch both programs: the selected one (switchraw_) and the other one (switchrawAlt_), so that either can be shown and edited.
+// Selecting the other program only swaps the two, nothing is read again. A change between level and temperature drops both
 void Thermostat::select_switchprog(const std::shared_ptr<HeatingCircuit> & hc) {
     if (hc == nullptr || hc->hc() > 3) {
         return;
     }
 
-    uint8_t  program = Helpers::hasValue(hc->program) ? hc->program : 0;
-    uint8_t  mode    = Helpers::hasValue(hc->switchProgMode) ? hc->switchProgMode : 0;
+    uint8_t program = Helpers::hasValue(hc->program) ? hc->program : 0;
+    if (program > 1) {
+        program = 0;
+    }
+    uint8_t  mode   = Helpers::hasValue(hc->switchProgMode) ? hc->switchProgMode : 0;
     uint16_t type_id = switchprog_typeid(hc->hc(), program, mode);
-    if (type_id == 0 || type_id == hc->switch_type_) {
+    uint16_t alt_id  = switchprog_typeid(hc->hc(), program ? 0 : 1, mode);
+    if (type_id == 0 || alt_id == 0 || (type_id == hc->switch_type_ && alt_id == hc->switch_type_alt_)) {
+        return;
+    }
+
+    hc->switch_absolute_ = (mode == 1);
+
+    // only the program changed: the one we had as "other" is now the selected one
+    if (type_id == hc->switch_type_alt_ && alt_id == hc->switch_type_) {
+        uint8_t tmp[sizeof(hc->switchraw_)];
+        memcpy(tmp, hc->switchraw_, sizeof(tmp));
+        memcpy(hc->switchraw_, hc->switchrawAlt_, sizeof(tmp));
+        memcpy(hc->switchrawAlt_, tmp, sizeof(tmp));
+        std::swap(hc->switch_type_, hc->switch_type_alt_);
+        std::swap(hc->switch_try_, hc->switch_try_alt_);
+        char text[sizeof(hc->switchtime1)];
+        if (switchraw_complete(hc->switchraw_) && render_switchday(text, sizeof(text), hc->switchraw_, switch_day(hc->switchday_), hc->switch_absolute_)) {
+            has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
+        } else {
+            has_update(hc->switchtime1, "", sizeof(hc->switchtime1));
+        }
         return;
     }
 
     if (hc->switch_type_) {
         toggle_fetch(hc->switch_type_, false);
     }
+    if (hc->switch_type_alt_) {
+        toggle_fetch(hc->switch_type_alt_, false);
+    }
 
     memset(hc->switchraw_, 0xFE, sizeof(hc->switchraw_));
-    hc->switch_absolute_ = (mode == 1);
+    memset(hc->switchrawAlt_, 0xFE, sizeof(hc->switchrawAlt_));
     hc->switch_type_     = type_id;
+    hc->switch_type_alt_ = alt_id;
+    hc->switch_try_      = 0;
+    hc->switch_try_alt_  = 0;
     has_update(hc->switchtime1, "", sizeof(hc->switchtime1));
     toggle_fetch(type_id, true);
+    toggle_fetch(alt_id, true);
     slow_fetch(type_id, false); // read every minute until complete
+    slow_fetch(alt_id, false);
 }
 
 // 0-6 stays, 7 follows the clock (Monday = 0). Monday until the clock is set
@@ -1489,6 +1521,66 @@ bool Thermostat::switchraw_complete(const uint8_t * raw) const {
     return true;
 }
 
+// days of which every time byte has arrived (0-7)
+uint8_t Thermostat::switchraw_days(const uint8_t * raw) const {
+    uint8_t days = 0;
+    for (uint8_t day = 0; day < 7; day++) {
+        bool full = true;
+        for (uint8_t i = 0; i < 6; i++) {
+            if (raw[(day * 12) + (i * 2) + 1] == 0xFE) {
+                full = false;
+                break;
+            }
+        }
+        if (full) {
+            days++;
+        }
+    }
+    return days;
+}
+
+// ask for a program that is still incomplete, at most every 30 seconds. The answer comes in parts, the bus code reads the rest
+bool Thermostat::switchraw_ask(uint16_t type_id, const uint8_t * raw, uint32_t & last_try) {
+    const uint32_t now = uuid::get_uptime();
+    if (switchraw_complete(raw) || (last_try && now - last_try < 30000)) {
+        return false;
+    }
+
+    last_try = now ? now : 1;
+    read_command(type_id, 0, 84);
+    return true;
+}
+
+// The first minutes after the start: the programs would arrive with the 1 minute cycle, one after the other. Here one more read
+// goes out every 10 seconds if the bus has nothing else waiting. Not at the very start (more devices may still show up),
+// and only in the first half hour, then the normal cycle takes over again.
+void Thermostat::load_tick() {
+    if (!isRC300() || EMSbus::bus_uptime() < 90 || EMSbus::bus_uptime() > 1800 || !EMSESP::txservice_.tx_queue_empty()) {
+        return;
+    }
+
+    for (const auto & hc : heating_circuits_) {
+        if (!hc || hc->switch_type_ == 0 || !hc->is_active()) {
+            continue;
+        }
+        if (switchraw_ask(hc->switch_type_, hc->switchraw_, hc->switch_try_) || switchraw_ask(hc->switch_type_alt_, hc->switchrawAlt_, hc->switch_try_alt_)) {
+            return;
+        }
+    }
+
+    auto dhw = dhw_circuit(0);
+    if (dhw == nullptr) {
+        return;
+    }
+
+    if (is_fetch(0x02FF, 1) && switchraw_ask(0x02FF, dhw->wwSwitchRaw_, dhw->wwTry_)) {
+        return;
+    }
+    if (is_fetch(0x0309, 1)) {
+        switchraw_ask(0x0309, dhw->wwCircRaw_, dhw->wwCircTry_);
+    }
+}
+
 // the programs are only read every ~10 minutes, so the shown day has to follow the clock from here
 void Thermostat::refresh_switchdays() {
     for (const auto & hc : heating_circuits_) {
@@ -1516,7 +1608,7 @@ void Thermostat::refresh_switchdays() {
 }
 
 // all 7 days from switchraw_ for the Home schedule card - no EMS write, no switchday_ change
-bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
+bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id, int8_t program) const {
     if (!isRC300()) {
         return false;
     }
@@ -1543,9 +1635,27 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
     output["rc300"]    = true; // firmware model flag - UI must not guess from the device name
     output["absolute"] = hc->switch_absolute_;
 
+    // program 1 = A, 2 = B, 0 = the selected one. "active" is the one the thermostat follows
+    uint8_t active = (Helpers::hasValue(hc->program) && hc->program == 1) ? 2 : 1;
+    if (program != 1 && program != 2) {
+        program = active;
+    }
+    const uint8_t * raw = (program == active) ? hc->switchraw_ : hc->switchrawAlt_;
+    output["program"]  = program;
+    output["active"]   = active;
+    output["loaded"]   = switchraw_days(raw);
+    output["complete"] = switchraw_complete(raw);
+
+    switch_days_toJson(output, raw, hc->switch_absolute_);
+
+    return true;
+}
+
+// the 7 days of a program as JSON, shared by the heating circuits and hot water
+void Thermostat::switch_days_toJson(JsonObject output, const uint8_t * raw, bool absolute) const {
     JsonArray days = output["days"].to<JsonArray>();
     for (uint8_t day = 0; day < 7; day++) {
-        const uint8_t * p        = hc->switchraw_ + (day * 12);
+        const uint8_t * p        = raw + (day * 12);
         bool            received = false;
         for (uint8_t i = 0; i < 6; i++) {
             if (p[(i * 2) + 1] != 0xFE) {
@@ -1568,7 +1678,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
                 }
 
                 char mode_str[12];
-                if (hc->switch_absolute_) {
+                if (absolute) {
                     snprintf(mode_str, sizeof(mode_str), "%d.%d", mode / 2, (mode & 1) ? 5 : 0);
                 } else if (mode == 0xFF) {
                     strlcpy(mode_str, FL_(on)[0], sizeof(mode_str));
@@ -1592,7 +1702,42 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
 
         dobj["empty"] = !any;
     }
+}
 
+// hot water (circ = false) or circulation pump (circ = true) program, same layout, levels only
+bool Thermostat::switch_program_dhw_toJson(JsonObject output, bool circ) {
+    if (!isRC300()) {
+        return false;
+    }
+
+    auto dhw = dhw_circuit(0);
+    if (dhw == nullptr) {
+        return false;
+    }
+
+    const uint8_t * raw = circ ? dhw->wwCircRaw_ : dhw->wwSwitchRaw_;
+    const uint8_t   mode = circ ? dhw->wwCircMode_ : dhw->wwMode_;
+    // the program the user edits: own program (RC300 and the like) or the automatic mode that follows it (BC400, UI800, HMC310)
+    const bool newer = model() == EMSdevice::EMS_DEVICE_FLAG_BC400 || model() == EMSdevice::EMS_DEVICE_FLAG_UI800 || model() == EMSdevice::EMS_DEVICE_FLAG_HMC310;
+    bool       own;
+    if (circ) {
+        own = Helpers::hasValue(mode) && (newer ? (mode == 2 || mode == 3) : mode == 3);
+    } else {
+        own = Helpers::hasValue(mode) && mode == 4;
+    }
+
+    output["tag"]      = circ ? "circ" : "dhw";
+    output["rc300"]    = true;
+    output["absolute"] = false;
+    output["program"]  = 1;
+    output["active"]   = 1;
+    output["own"]      = own;
+    if (Helpers::hasValue(mode)) {
+        output["mode"] = mode;
+    }
+    output["loaded"]   = switchraw_days(raw);
+    output["complete"] = switchraw_complete(raw);
+    switch_days_toJson(output, raw, false);
     return true;
 }
 
@@ -1682,22 +1827,31 @@ void Thermostat::process_RC300Timer(const std::shared_ptr<const Telegram> & tele
     }
 
     auto hc = heating_circuit(hc_num);
-    if (hc == nullptr || telegram->type_id != hc->switch_type_) {
+    if (hc == nullptr) {
         return;
     }
 
-    if (!store_switchraw(hc->switchraw_, telegram)) {
+    // the selected program is shown in switchtime, the other one is only kept
+    const bool other = (telegram->type_id == hc->switch_type_alt_);
+    if (telegram->type_id != hc->switch_type_ && !other) {
         return;
     }
 
-    hc->switch_absolute_ = absolute;
-    char text[sizeof(hc->switchtime1)];
-    if (render_switchday(text, sizeof(text), hc->switchraw_, switch_day(hc->switchday_), absolute)) {
-        has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
+    uint8_t * raw = other ? hc->switchrawAlt_ : hc->switchraw_;
+    if (!store_switchraw(raw, telegram)) {
+        return;
     }
 
-    // complete: only re-read every ~10 minutes for changes made on the thermostat or in an app, our own writes update switchraw_ directly
-    if (switchraw_complete(hc->switchraw_)) {
+    if (!other) {
+        hc->switch_absolute_ = absolute;
+        char text[sizeof(hc->switchtime1)];
+        if (render_switchday(text, sizeof(text), hc->switchraw_, switch_day(hc->switchday_), absolute)) {
+            has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
+        }
+    }
+
+    // complete: only re-read every ~10 minutes for changes made on the thermostat or in an app, our own writes update the raw data directly
+    if (switchraw_complete(raw)) {
         slow_fetch(telegram->type_id);
     }
 }
@@ -4990,6 +5144,32 @@ bool Thermostat::set_switchtime1(const char * value, const int8_t id) {
     if (isRC300()) {
         if (hc->switch_type_ == 0) {
             return false;
+        }
+
+        // {"program":1|2|"a"|"b", ...} writes to that program, also when it is not the selected one
+        if (value != nullptr && value[0] == '{' && hc->switch_type_alt_ != 0) {
+            JsonDocument doc;
+            if (!deserializeJson(doc, value) && !doc["program"].isNull()) {
+                uint8_t want = 0;
+                if (doc["program"].is<int>()) {
+                    want = doc["program"].as<int>();
+                } else if (doc["program"].is<const char *>()) {
+                    const char c = doc["program"].as<const char *>()[0];
+                    want         = (c == 'a' || c == 'A' || c == '1') ? 1 : ((c == 'b' || c == 'B' || c == '2') ? 2 : 0);
+                }
+                if (want != 1 && want != 2) {
+                    return false;
+                }
+                const uint8_t active = (Helpers::hasValue(hc->program) && hc->program == 1) ? 2 : 1;
+                if (want != active) {
+                    if (!switchraw_complete(hc->switchrawAlt_)) {
+                        return false; // not read yet, the points of the other program are not known
+                    }
+                    char    shown[64];
+                    uint8_t day_sel = 7; // the day shown for the selected program stays as it is
+                    return set_rc300_switchtime(value, hc->switchrawAlt_, shown, sizeof(shown), day_sel, hc->switch_absolute_, hc->switch_type_alt_);
+                }
+            }
         }
 
         return set_rc300_switchtime(value, hc->switchraw_, hc->switchtime1, sizeof(hc->switchtime1), hc->switchday_, hc->switch_absolute_, hc->switch_type_);
