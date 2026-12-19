@@ -1102,7 +1102,7 @@ void System::button_OnLongPress(PButton & b) {
     EMSESP::system_.system_restart();
 }
 
-// button indefinite press, held for BUTTON_VLongPressDelay (6000 ms, 6 seconds)
+// button very long press, held for BUTTON_VLongPressDelay (9500 ms, 9.5 seconds)
 // do a factory reset - https://github.com/emsesp/EMS-ESP32/discussions/3427#discussioncomment-19589477
 void System::button_OnVLongPress(PButton & b) {
     if (EMSESP::system_.disable_reset()) {
@@ -1114,7 +1114,7 @@ void System::button_OnVLongPress(PButton & b) {
     EMSESP::led_.start_led_fast_flash(5); // Start LED flash timer for 5 seconds, this will automatically restart the device after 5 seconds
 }
 
-// push button, held for BUTTON_Debounce (200 ms)
+// push button, debounced by BUTTON_Debounce (40 ms)
 void System::button_init() {
 #ifndef EMSESP_STANDALONE
     if (!gpio_used_by(pbutton_gpio_, "Button")) {

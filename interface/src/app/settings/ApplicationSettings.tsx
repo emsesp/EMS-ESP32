@@ -329,7 +329,7 @@ const ApplicationSettings = () => {
         desc: LL.EMS_BUS_DESC(),
         items: [
           sel('tx_mode', LL.TX_MODE(), [
-            ...(data.developer_mode ? [{ value: '0', label: LL.OFF() }] : []),
+            { value: '0', label: LL.OFF() },
             ...opts(['EMS', 'EMS+', 'HT3', LL.HARDWARE(), LL.AUTO()], 1)
           ]),
           sel('ems_bus_id', LL.EMS_BUS_ID(), EMS_BUS_IDS),
