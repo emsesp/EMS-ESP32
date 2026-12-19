@@ -35,6 +35,8 @@ interface ControlProps {
   variant?: 'row' | 'tile';
   // what screen readers call the value, when the label alone is ambiguous (e.g. the target of which circuit)
   name?: string | undefined;
+  // a command's options as a dropdown, also when they would fit as buttons
+  cmdList?: boolean | undefined;
 }
 
 // the control that fits the kind of value: read-only text, command button, choice,
@@ -45,7 +47,8 @@ export const ValueControl = ({
   onChange,
   onRun,
   variant = 'row',
-  name
+  name,
+  cmdList
 }: ControlProps) => {
   const { me } = useContext(AuthenticatedContext);
   const { LL } = useI18nContext();
@@ -70,27 +73,29 @@ export const ValueControl = ({
   if (dv.l && dv.l.length > 0) {
     const current = str(value);
     const options = dv.l.map((o) => ({ value: o, label: capValue(o) }));
-    // a command such as reset on a tile: one button per action, the dash (does nothing) left out
-    if (tile && (dv.v === undefined || dv.v === '')) {
+    // a command on a tile: one button per action, the dash (does nothing) left out. More than 3 (the boiler's
+    // reset has 7, factory among them) take too much room and get the dropdown below
+    const actions = options.filter((o) => o.value !== '' && o.value !== '-');
+    const tileCmd = tile && (dv.v === undefined || dv.v === '');
+    if (tileCmd && !cmdList && actions.length <= 3) {
       return (
         <span className="sys-cmd-btns">
-          {options
-            .filter((o) => o.value !== '' && o.value !== '-')
-            .map((o) => (
-              <Button
-                key={o.value}
-                size="sm"
-                color={o.value === current ? 'primary' : 'neutral'}
-                aria-pressed={o.value === current}
-                onClick={() => onChange(o.value)}
-              >
-                {o.label}
-              </Button>
-            ))}
+          {actions.map((o) => (
+            <Button
+              key={o.value}
+              size="sm"
+              color={o.value === current ? 'primary' : 'neutral'}
+              aria-pressed={o.value === current}
+              onClick={() => onChange(o.value)}
+            >
+              {o.label}
+            </Button>
+          ))}
         </span>
       );
     }
-    if (dv.l.length <= 3 || (tile && dv.l.length <= 6)) {
+    // a command on a tile that isn't buttons is the dropdown, segments would look like buttons again
+    if (!tileCmd && (dv.l.length <= 3 || (tile && dv.l.length <= 6))) {
       return (
         <Segmented
           hideLabel

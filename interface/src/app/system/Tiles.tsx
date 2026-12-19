@@ -218,11 +218,14 @@ const isCommand = (i: SysItem): boolean =>
 export const PinnedFavs = ({
   items,
   edits,
-  multiDev
+  multiDev,
+  cmdList
 }: {
   items: readonly SysItem[];
   edits?: Edits | undefined;
   multiDev?: ReadonlySet<string> | undefined;
+  // a command's options as a dropdown, not as buttons
+  cmdList?: boolean | undefined;
 }) => {
   const { me } = useContext(AuthenticatedContext);
   // commands get their control (options or Run); without write access they show nothing useful
@@ -252,6 +255,7 @@ export const PinnedFavs = ({
                   item={i}
                   edits={edits}
                   name={showDev(i) ? `${capLabel(i)} · ${i.devName}` : undefined}
+                  cmdList={cmdList}
                 />
               </span>
             </Fragment>
@@ -267,11 +271,13 @@ export const PinnedFavs = ({
 const Control = ({
   item,
   edits,
-  name
+  name,
+  cmdList
 }: {
   item: SysItem | undefined;
   edits: Edits;
   name?: string | undefined;
+  cmdList?: boolean | undefined;
 }) => {
   const { LL } = useI18nContext();
   return item ? (
@@ -279,6 +285,7 @@ const Control = ({
       variant="tile"
       item={item}
       name={name}
+      cmdList={cmdList}
       value={edits.value(item)}
       onChange={(v) => edits.set(item, v)}
       onRun={() => void edits.run(item, LL.WRITE_CMD_SENT())}
