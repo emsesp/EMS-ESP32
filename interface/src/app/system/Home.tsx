@@ -181,9 +181,9 @@ const Home = ({
     return new Set([...devs].filter(([, ids]) => ids.size > 1).map(([t]) => t));
   }, [items]);
 
-  const pin = (list: SysItem[]): ReactNode =>
+  const pin = (list: SysItem[], cmdList = false): ReactNode =>
     list.length > 0 ? (
-      <PinnedFavs items={list} edits={edits} multiDev={multiDev} />
+      <PinnedFavs items={list} edits={edits} multiDev={multiDev} cmdList={cmdList} />
     ) : undefined;
 
   const hcs = useMemo(() => heatingCircuits(items), [items]);
@@ -372,7 +372,11 @@ const Home = ({
         return (
           <NotesTile
             items={items}
-            pinned={pin(favsFor(favs, (i) => i.menu === 'service', NOTES_EXCLUDE))}
+            // a reset command has many options, a row of buttons takes too much room here (#3614)
+            pinned={pin(
+              favsFor(favs, (i) => i.menu === 'service', NOTES_EXCLUDE),
+              true
+            )}
             drag={drag}
             onReload={onReload}
           />

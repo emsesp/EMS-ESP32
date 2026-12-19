@@ -308,11 +308,15 @@ bool WebCustomEntityService::setvalue_(WebCustomEntity & webEntity, const char *
                     return false;
                 }
 
-                int     v = (f / entityItem.factor + (f >= 0 ? 0.5 : -0.5));
-                int32_t raw_min, raw_max;
-                if (get_raw_min_max(entityItem, raw_min, raw_max) && (v < raw_min || v > raw_max)) {
+                const double r       = f / entityItem.factor + (f >= 0 ? 0.5 : -0.5);
+                int32_t      raw_min = INT32_MIN;
+                int32_t      raw_max = INT32_MAX;
+                get_raw_min_max(entityItem, raw_min, raw_max);
+                // check before the cast: a value outside int is undefined behaviour, and NaN fails both tests
+                if (!(r > raw_min - 1.0 && r < raw_max + 1.0)) {
                     return false;
                 }
+                const int v = static_cast<int>(r);
 
                 if (entityItem.value_type == DeviceValueType::UINT8 || entityItem.value_type == DeviceValueType::INT8) {
                     EMSESP::send_write_request(entityItem.type_id, entityItem.device_id, entityItem.offset, v, entityItem.type_id);
