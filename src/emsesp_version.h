@@ -1,1 +1,1 @@
-#define EMSESP_APP_VERSION "3.10.0-dev.31-15"
+#define EMSESP_APP_VERSION "3.10.0-dev.32"
