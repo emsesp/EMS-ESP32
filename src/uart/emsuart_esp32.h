@@ -62,8 +62,9 @@
 #define EMSUART_TX_WAIT_HT3 (EMSUART_TX_BIT_TIME * 17) // 1768
 #define EMSUART_TX_BRK_HT3 (EMSUART_TX_BIT_TIME * 11)
 
-// EMS+ - Time to send one Byte (8 Bits, 1 Start Bit, 1 Stop Bit) and delay of another Bytetime.
-#define EMSUART_TX_WAIT_PLUS (EMSUART_TX_BIT_TIME * 20) // 2080
+// EMS+ - our byte (10 bit times) plus its echo, which starts once the byte is in (~11). 20 sent the next byte
+// before the echo had ended and the master dropped the end of the telegram (#3549)
+#define EMSUART_TX_WAIT_PLUS (EMSUART_TX_BIT_TIME * 22) // 2288
 #define EMSUART_TX_BRK_PLUS (EMSUART_TX_BIT_TIME * 10)
 
 namespace emsesp {
