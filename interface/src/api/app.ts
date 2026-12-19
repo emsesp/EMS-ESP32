@@ -274,10 +274,24 @@ export interface SwitchProgram {
   /** true when the thermostat is an RC300-family model (firmware isRC300()) */
   rc300?: boolean;
   absolute?: boolean;
+  /** 1 = A, 2 = B: the program in `days` */
+  program?: number;
+  /** the program the thermostat follows */
+  active?: number;
+  /** days that have arrived from the thermostat (0-7) */
+  loaded?: number;
+  complete?: boolean;
+  /** hot water and circulation: an own program is in use, so this one applies */
+  own?: boolean;
   days: SwitchProgramDay[];
 }
-export const readSwitchProgram = (hc?: number) =>
-  alovaInstance.Get<SwitchProgram>(
-    '/rest/switchProgram',
-    hc !== undefined ? { params: { hc } } : {}
-  );
+export const readSwitchProgram = (
+  hc?: number,
+  opts: { program?: number; target?: 'dhw' | 'circ' } = {}
+) => {
+  const params: Record<string, string | number> = {};
+  if (hc !== undefined) params.hc = hc;
+  if (opts.program !== undefined) params.program = opts.program;
+  if (opts.target) params.target = opts.target;
+  return alovaInstance.Get<SwitchProgram>('/rest/switchProgram', { params });
+};

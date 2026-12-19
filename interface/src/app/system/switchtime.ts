@@ -194,17 +194,33 @@ export const modeLabel = (
   return mode;
 };
 
+// with a program (1 = A, 2 = B) the point goes to that program, also when the thermostat is not following it
 export const writePointCmd = (
   day: DayCode,
   index: number,
-  point: SwitchPoint | null
-): string =>
-  point ? `${day} ${index} ${point.time} ${point.mode}` : `${day} ${index} not_set`;
+  point: SwitchPoint | null,
+  program?: number
+): string => {
+  if (program === undefined) {
+    return point
+      ? `${day} ${index} ${point.time} ${point.mode}`
+      : `${day} ${index} not_set`;
+  }
+  return JSON.stringify(
+    point
+      ? { day, no: index, time: point.time, mode: point.mode, program }
+      : { day, no: index, mode: 'not_set', program }
+  );
+};
 
 export const findSwitchItem = (
   items: readonly SysItem[],
   tag: string
 ): SysItem | undefined => {
+  // hot water and the circulation pump have a program of their own
+  if (tag === 'dhw') return items.find((i) => i.key === 'thermostat:dhw/switchtime');
+  if (tag === 'circ')
+    return items.find((i) => i.key === 'thermostat:dhw/circswitchtime');
   const keys = [
     'thermostat:hc/switchtime',
     'thermostat:hc/switchtime1',

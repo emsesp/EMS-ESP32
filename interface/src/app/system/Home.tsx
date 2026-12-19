@@ -189,7 +189,11 @@ const Home = ({
   const hcs = useMemo(() => heatingCircuits(items), [items]);
   // time programs, away and holidays aren't used by a circuit in manual mode (still shown on the circuit's page)
   const schedTags = useMemo(
-    () => hcs.filter((tag) => !isHcManual(items, tag) && hasSchedule(items, tag)),
+    () => [
+      ...hcs.filter((tag) => !isHcManual(items, tag) && hasSchedule(items, tag)),
+      // hot water and circulation have a time program of their own
+      ...['dhw', 'circ'].filter((tag) => hasSchedule(items, tag))
+    ],
     [hcs, items]
   );
   const curveTags = useMemo(
@@ -381,7 +385,7 @@ const Home = ({
             tag={tag}
             tags={schedTags}
             onTag={setHcPick}
-            to={`/dashboard/${tag}`}
+            to={`/dashboard/${tag === 'circ' ? 'dhw' : tag}`}
             onReload={onReload}
             drag={drag}
           />

@@ -9,7 +9,14 @@ import {
 
 import { readSwitchProgram, writeDeviceValue } from 'api/app';
 
-import { Button, Dialog, IconButton, Listbox, toast } from 'components/ui';
+import {
+  Button,
+  Dialog,
+  IconButton,
+  Listbox,
+  Segmented,
+  toast
+} from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
@@ -30,10 +37,16 @@ import {
   todayCode,
   writePointCmd
 } from './switchtime';
+import { useConfirmWrite } from './useConfirmWrite';
 
 const LEVEL_MODES = ['off', 'eco', 'eco+', 'comfort', 'on'] as const;
 
 export const hasSchedule = (items: readonly SysItem[], tag?: string): boolean => {
+  // hot water and circulation: only with a program from the thermostat
+  if (tag === 'dhw' || tag === 'circ') {
+    const dhw = findSwitchItem(items, tag);
+    return !!dhw && isRc300Switchtime(dhw.dv.v);
+  }
   // editor is RC300-only (writes 6-point day programs)
   if (tag) {
     const item = findSwitchItem(items, tag);
@@ -62,6 +75,19 @@ const hcNumOf = (tag: string | undefined): number | undefined => {
   const m = /^hc(\d+)$/i.exec(tag);
   return m ? Number(m[1]) : undefined;
 };
+
+// 1 = A, 2 = B
+const progName = (n: number): string => (n === 2 ? 'B' : 'A');
+
+const targetOf = (tag: string | undefined): 'dhw' | 'circ' | undefined =>
+  tag === 'dhw' || tag === 'circ' ? tag : undefined;
+
+interface ProgramMeta {
+  active?: number;
+  complete?: boolean;
+  loaded?: number;
+  own?: boolean;
+}
 
 const samePoint = (
   a: SwitchPoint | undefined,
@@ -120,9 +146,26 @@ export const ScheduleCard = ({
   const canWrite = me.admin;
   const tag = tagProp ?? firstHcTag(items);
   const item = tag ? findSwitchItem(items, tag) : undefined;
-  const modeAbsolute = /absolute|temperature/i.test(
-    str(findItem(items, 'thermostat:hc/switchprogmode', tag)?.dv.v)
-  );
+  const target = targetOf(tag);
+  const modeAbsolute =
+    !target &&
+    /absolute|temperature/i.test(
+      str(findItem(items, 'thermostat:hc/switchprogmode', tag)?.dv.v)
+    );
+  const { ask, dialog: confirmDialog } = useConfirmWrite();
+  // A or B: the one picked here, else the one the thermostat follows. Only heating circuits have both
+  const [pick, setPick] = useState<number | null>(null);
+  const [meta, setMeta] = useState<ProgramMeta>({});
+  const shown = target ? 1 : (pick ?? meta.active ?? 1);
+  const programItem = target
+    ? undefined
+    : findItem(items, 'thermostat:hc/program', tag);
+  const modeItem = target
+    ? findItem(
+        items,
+        target === 'dhw' ? 'thermostat:dhw/mode' : 'thermostat:dhw/circmode'
+      )
+    : undefined;
 
   const [cache, setCache] = useState<Partial<Record<DayCode, SwitchDay>>>({});
   const [absolute, setAbsolute] = useState(modeAbsolute);
@@ -134,6 +177,8 @@ export const ScheduleCard = ({
   const today = todayCode();
   const tagRef = useRef(tag);
   tagRef.current = tag;
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
 
   const dayName = (code: DayCode): string => {
     switch (code) {
@@ -154,40 +199,74 @@ export const ScheduleCard = ({
     }
   };
 
-  const loadWeek = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await readSwitchProgram(hcNumOf(tag));
-      // switched to another circuit while this one loaded
-      if (tagRef.current !== tag) return;
-      if (typeof data.rc300 === 'boolean') setRc300(data.rc300);
-      if (typeof data.absolute === 'boolean') setAbsolute(data.absolute);
-      else setAbsolute(modeAbsolute);
-      const next: Partial<Record<DayCode, SwitchDay>> = {};
-      for (const d of data.days ?? []) {
-        const code = d.day?.toLowerCase();
-        if (!DAY_CODES.includes(code as DayCode)) continue;
-        next[code as DayCode] = {
-          day: code as DayCode,
-          points: (d.points ?? []).map((p) => ({
-            time: p.time,
-            minutes: p.minutes,
-            mode: p.mode,
-            ...(typeof p.no === 'number' ? { no: p.no } : {})
-          })),
-          empty: !!d.empty
-        };
+  const loadWeek = useCallback(
+    async (quiet = false) => {
+      if (!quiet) setLoading(true);
+      try {
+        const wanted = target ? undefined : shown;
+        const data = await readSwitchProgram(hcNumOf(tag), {
+          ...(wanted !== undefined && pick !== null ? { program: wanted } : {}),
+          ...(target ? { target } : {})
+        });
+        // switched to another circuit or program while this one loaded
+        if (
+          tagRef.current !== tag ||
+          (!target && pick !== null && shownRef.current !== wanted)
+        )
+          return;
+        setMeta({
+          ...(typeof data.active === 'number' ? { active: data.active } : {}),
+          ...(typeof data.complete === 'boolean' ? { complete: data.complete } : {}),
+          ...(typeof data.loaded === 'number' ? { loaded: data.loaded } : {}),
+          ...(typeof data.own === 'boolean' ? { own: data.own } : {})
+        });
+        if (typeof data.rc300 === 'boolean') setRc300(data.rc300);
+        if (typeof data.absolute === 'boolean') setAbsolute(data.absolute);
+        else setAbsolute(modeAbsolute);
+        const next: Partial<Record<DayCode, SwitchDay>> = {};
+        for (const d of data.days ?? []) {
+          const code = d.day?.toLowerCase();
+          if (!DAY_CODES.includes(code as DayCode)) continue;
+          next[code as DayCode] = {
+            day: code as DayCode,
+            points: (d.points ?? []).map((p) => ({
+              time: p.time,
+              minutes: p.minutes,
+              mode: p.mode,
+              ...(typeof p.no === 'number' ? { no: p.no } : {})
+            })),
+            empty: !!d.empty
+          };
+        }
+        setCache(next);
+      } catch (e) {
+        if (!quiet) toast.error(e instanceof Error ? e.message : String(e));
+      } finally {
+        if (!quiet) setLoading(false);
       }
-      setCache(next);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [tag, modeAbsolute]);
+    },
+    [tag, target, shown, pick, modeAbsolute]
+  );
 
   // another circuit: don't show the days of the previous one while its own load
-  useEffect(() => setCache({}), [tag]);
+  useEffect(() => {
+    setCache({});
+    setPick(null);
+    setMeta({});
+  }, [tag]);
+  // the other program: same
+  useEffect(() => setCache({}), [pick]);
+
+  // the gateway reads the programs from the thermostat one after the other after a start: ask again until they are all here
+  useEffect(() => {
+    if (!item || meta.complete !== false) return;
+    const t = setInterval(() => void loadWeek(true), 5000);
+    return () => clearInterval(t);
+  }, [item?.devId, meta.complete, loadWeek]);
+
+  // hot water and circulation only follow their program in the mode "own program"; otherwise it is shown, not edited
+  const editable =
+    rc300 && meta.complete !== false && (!target || meta.own === true);
 
   // also reload when the thermostat publishes a new switchtime (MQTT / poll)
   const switchValue = item?.dv?.v;
@@ -197,7 +276,7 @@ export const ScheduleCard = ({
   }, [item?.devId, tag, loadWeek, switchValue]);
 
   const openEdit = (day: DayCode) => {
-    if (!canWrite || !rc300) return;
+    if (!canWrite || !editable) return;
     setDraft(
       (cache[day]?.points ?? [])
         .slice()
@@ -229,7 +308,7 @@ export const ScheduleCard = ({
   };
 
   const saveEdit = async () => {
-    if (!item?.dv.c || !editDay || !canWrite || !rc300) return;
+    if (!item?.dv.c || !editDay || !canWrite || !editable) return;
     const sorted = draft.slice().sort((a, b) => a.minutes - b.minutes);
     const invalid = validateDraft(sorted);
     if (invalid) {
@@ -242,7 +321,12 @@ export const ScheduleCard = ({
         await writeDeviceValue({
           id: item.devId,
           c: item.dv.c,
-          v: writePointCmd(editDay, slot, sorted[slot] ?? null)
+          v: writePointCmd(
+            editDay,
+            slot,
+            sorted[slot] ?? null,
+            target ? undefined : shown
+          )
         });
       }
       toast.success(LL.WRITE_CMD_SENT());
@@ -263,6 +347,39 @@ export const ScheduleCard = ({
 
   if (!item || !tag) return null;
 
+  const tagLabel = (t: string): string =>
+    t === 'dhw'
+      ? LL.SYS_DHW()
+      : t === 'circ'
+        ? LL.SYS_SCHEDULE_CIRC()
+        : LL.SYS_HC(t.slice(2));
+
+  // make the program that is shown the one the thermostat follows
+  const activate = () => {
+    if (!programItem?.dv.c || !canWrite) return;
+    const idx = shown - 1;
+    const send = async () => {
+      try {
+        await writeDeviceValue({
+          id: programItem.devId,
+          c: programItem.dv.c as string,
+          v: programItem.dv.l?.[idx] ?? idx
+        });
+        toast.success(LL.WRITE_CMD_SENT());
+        await onReload?.();
+        await loadWeek(true);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : String(e));
+      }
+    };
+    ask({
+      item: programItem,
+      from: progName(meta.active ?? 1),
+      to: progName(shown),
+      send
+    });
+  };
+
   const changes = editDay
     ? changedSlots(
         cache[editDay]?.points ?? [],
@@ -275,16 +392,58 @@ export const ScheduleCard = ({
       <Tile
         icon="more_time"
         title={LL.SYS_SCHEDULE()}
-        link={to ? { to, label: LL.SYS_HC(tag.slice(2)) } : undefined}
+        link={to ? { to, label: tagLabel(tag) } : undefined}
         sub={
           isHcManual(items, tag)
-            ? `${LL.SYS_HC(tag.slice(2))} · ${LL.SYS_SCHEDULE_UNUSED()}`
-            : LL.SYS_HC(tag.slice(2))
+            ? `${tagLabel(tag)} · ${LL.SYS_SCHEDULE_UNUSED()}`
+            : tagLabel(tag)
         }
         pinned={pinned}
         drag={drag}
       >
-        {onTag && <CircuitSwitch tags={tags} value={tag} onChange={onTag} />}
+        {onTag && <CircuitSwitch short tags={tags} value={tag} onChange={onTag} />}
+        {!target && (
+          <div className="sys-hc-switch">
+            <Segmented
+              hideLabel
+              fullWidth
+              label={LL.SYS_SCHEDULE_PROGRAM()}
+              options={[1, 2].map((n) => ({
+                value: String(n),
+                label:
+                  meta.active === n
+                    ? `${LL.SYS_SCHEDULE_PROGRAM_N({ name: progName(n) })} · ${LL.SYS_SCHEDULE_ACTIVE()}`
+                    : LL.SYS_SCHEDULE_PROGRAM_N({ name: progName(n) })
+              }))}
+              value={String(shown)}
+              onChange={(v) => setPick(Number(v))}
+            />
+          </div>
+        )}
+        {!target &&
+          meta.active !== undefined &&
+          shown !== meta.active &&
+          programItem &&
+          canWrite && (
+            <>
+              <p className="sys-energy-note">
+                {LL.SYS_SCHEDULE_NOT_ACTIVE({ name: progName(shown) })}
+              </p>
+              <Button icon="check" onClick={activate}>
+                {LL.SYS_SCHEDULE_ACTIVATE({ name: progName(shown) })}
+              </Button>
+            </>
+          )}
+        {target && meta.own === false && (
+          <p className="sys-energy-note">
+            {LL.SYS_SCHEDULE_FOREIGN({ mode: str(modeItem?.dv.v) || '-' })}
+          </p>
+        )}
+        {meta.complete === false && (
+          <p className="sys-energy-note">
+            {LL.SYS_SCHEDULE_LOADING({ done: meta.loaded ?? 0 })}
+          </p>
+        )}
         <div className="sys-sched-week">
           {DAY_CODES.map((code) => {
             const d = cache[code];
@@ -295,11 +454,11 @@ export const ScheduleCard = ({
                 type="button"
                 aria-label={LL.SYS_SCHEDULE_EDIT_DAY({
                   day: dayName(code),
-                  circuit: LL.SYS_HC(tag.slice(2))
+                  circuit: tagLabel(tag)
                 })}
                 className={`sys-sched-row${isToday ? ' today' : ''}`}
                 onClick={() => openEdit(code)}
-                disabled={(loading && !d) || !canWrite || !rc300}
+                disabled={(loading && !d) || !canWrite || !editable}
               >
                 <span className="day">{dayName(code)}</span>
                 {d ? (
@@ -316,10 +475,13 @@ export const ScheduleCard = ({
         <p className="sys-energy-note">{LL.SYS_SCHEDULE_HINT()}</p>
       </Tile>
 
+      {confirmDialog}
       <Dialog
         open={!!editDay}
         title={
-          editDay ? `${LL.SYS_SCHEDULE()} · ${dayName(editDay)}` : LL.SYS_SCHEDULE()
+          editDay
+            ? `${LL.SYS_SCHEDULE()} · ${target ? tagLabel(tag) : LL.SYS_SCHEDULE_PROGRAM_N({ name: progName(shown) })} · ${dayName(editDay)}`
+            : LL.SYS_SCHEDULE()
         }
         onClose={() => setEditDay(null)}
         size="md"

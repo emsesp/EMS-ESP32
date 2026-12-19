@@ -2122,6 +2122,23 @@ void EMSESP::remote_timeouts() {
 }
 
 // fetch devices one by one
+// every 10 seconds each device may ask for one more read while it is still loading (weekly switch programs),
+// and only while nothing else waits to be sent
+void EMSESP::scheduled_load_tick() {
+    static uint32_t last = 0;
+    if (uuid::get_uptime() - last < 10000) {
+        return;
+    }
+    last = uuid::get_uptime();
+
+    std::lock_guard<DevicesMutex> lock(devices_mutex_);
+    for (const auto & emsdevice : emsdevices) {
+        if (emsdevice) {
+            emsdevice->load_tick();
+        }
+    }
+}
+
 void EMSESP::scheduled_fetch_values() {
     static uint8_t  no       = 0;
     static uint32_t interval = EMS_FETCH_FREQUENCY;
@@ -2457,6 +2474,7 @@ void EMSESP::loop() {
         webPriceService.loop(); // spot-price fetch + scenario evaluation
 #endif
         remote_timeouts();            // show remotetemp as off on thermostats whose remote emulation timed out
+        scheduled_load_tick();        // a device that is still loading asks for one more read every 10 seconds
         scheduled_fetch_values();     // force a query on the EMS devices to fetch latest data at a set interval (1 min)
         check_device_status();        // publish EMS devices going offline or coming back
         compact_entities_if_stable(); // reclaim over-reserved entity vector capacity once device discovery settles

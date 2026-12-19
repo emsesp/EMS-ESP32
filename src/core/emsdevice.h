@@ -39,6 +39,10 @@ class EMSdevice {
     virtual void store_nvs() {
     }
 
+    // called every ~10 seconds from the main loop, for a device that wants to read more at the start than the 1 minute cycle gives
+    virtual void load_tick() {
+    }
+
     // Raw function pointer + EMSdevice* context, instead of std::function.
     // Each std::function<void(...)> typically heap-allocates its capture (a few
     // bytes for the [&] closure) on libstdc++ ESP32 builds. With hundreds of
