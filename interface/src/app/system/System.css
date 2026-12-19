@@ -474,7 +474,10 @@
 @container (max-width: 200px) {
   .sys-energy-leg .val {
     flex-basis: 100%;
-    text-align: right;
+  }
+  /* line up with the label text, past the swatch (10px) and gap (8px) */
+  .sys-energy-leg .swatch ~ .val {
+    padding-left: 18px;
   }
 }
 .sys-energy-leg .val {
