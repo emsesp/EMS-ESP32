@@ -1436,7 +1436,7 @@ void Thermostat::select_switchprog(const std::shared_ptr<HeatingCircuit> & hc) {
     if (program > 1) {
         program = 0;
     }
-    uint8_t  mode   = Helpers::hasValue(hc->switchProgMode) ? hc->switchProgMode : 0;
+    uint8_t  mode    = Helpers::hasValue(hc->switchProgMode) ? hc->switchProgMode : 0;
     uint16_t type_id = switchprog_typeid(hc->hc(), program, mode);
     uint16_t alt_id  = switchprog_typeid(hc->hc(), program ? 0 : 1, mode);
     if (type_id == 0 || alt_id == 0 || (type_id == hc->switch_type_ && alt_id == hc->switch_type_alt_)) {
@@ -1642,10 +1642,10 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id, int8_t p
         program = active;
     }
     const uint8_t * raw = (program == active) ? hc->switchraw_ : hc->switchrawAlt_;
-    output["program"]  = program;
-    output["active"]   = active;
-    output["loaded"]   = switchraw_days(raw);
-    output["complete"] = switchraw_complete(raw);
+    output["program"]   = program;
+    output["active"]    = active;
+    output["loaded"]    = switchraw_days(raw);
+    output["complete"]  = switchraw_complete(raw);
 
     switch_days_toJson(output, raw, hc->switch_absolute_);
 
@@ -1716,11 +1716,11 @@ bool Thermostat::switch_program_dhw_toJson(JsonObject output, bool circ) {
         return false;
     }
 
-    const uint8_t * raw = circ ? dhw->wwCircRaw_ : dhw->wwSwitchRaw_;
+    const uint8_t * raw  = circ ? dhw->wwCircRaw_ : dhw->wwSwitchRaw_;
     const uint8_t   mode = circ ? dhw->wwCircMode_ : dhw->wwMode_;
     // the program the user edits: own program (RC300 and the like) or the automatic mode that follows it (BC400, UI800, HMC310)
     const bool newer = model() == EMSdevice::EMS_DEVICE_FLAG_BC400 || model() == EMSdevice::EMS_DEVICE_FLAG_UI800 || model() == EMSdevice::EMS_DEVICE_FLAG_HMC310;
-    bool       own;
+    bool own;
     if (circ) {
         own = Helpers::hasValue(mode) && (newer ? (mode == 2 || mode == 3) : mode == 3);
     } else {

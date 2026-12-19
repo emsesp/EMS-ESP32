@@ -215,35 +215,35 @@ class Thermostat : public EMSdevice {
         }
 
         ~DhwCircuit() = default;
-        uint8_t wwExtra_;
-        uint8_t wwMode_;
-        uint8_t wwModeType_;
-        uint8_t wwCircPump_;
-        uint8_t wwCircMode_;
-        uint8_t wwSetTemp_;
-        uint8_t wwSetTempLow_;
-        uint8_t wwCharge_;
-        uint8_t wwChargeDuration_;
-        uint8_t wwDisinfecting_;
-        uint8_t wwDisinfectDay_;
-        uint8_t wwDisinfectHour_;
-        uint8_t wwMaxTemp_;
-        uint8_t wwOneTimeKey_;
-        uint8_t wwProgMode_;
-        uint8_t wwCircProg_;
-        char    wwSwitchTime_[64];
-        char    wwCircSwitchTime_[64];
-        uint8_t wwSwitchRaw_[84];
-        uint8_t wwCircRaw_[84];
-        uint32_t wwTry_     = 0; // uptime (ms) of the last read we asked for on our own, see load_tick()
-        uint32_t wwCircTry_ = 0;
-        uint8_t wwSwitchDay_     = 7; // 0-6 pinned day, 7 = today
-        uint8_t wwCircSwitchDay_ = 7;
-        uint8_t wwDailyHeating_;
-        uint8_t wwDailyHeatTime_;
-        uint8_t wwWhenModeOff_;
-        char    wwHoliday_[22];
-        char    wwVacation_[22];
+        uint8_t  wwExtra_;
+        uint8_t  wwMode_;
+        uint8_t  wwModeType_;
+        uint8_t  wwCircPump_;
+        uint8_t  wwCircMode_;
+        uint8_t  wwSetTemp_;
+        uint8_t  wwSetTempLow_;
+        uint8_t  wwCharge_;
+        uint8_t  wwChargeDuration_;
+        uint8_t  wwDisinfecting_;
+        uint8_t  wwDisinfectDay_;
+        uint8_t  wwDisinfectHour_;
+        uint8_t  wwMaxTemp_;
+        uint8_t  wwOneTimeKey_;
+        uint8_t  wwProgMode_;
+        uint8_t  wwCircProg_;
+        char     wwSwitchTime_[64];
+        char     wwCircSwitchTime_[64];
+        uint8_t  wwSwitchRaw_[84];
+        uint8_t  wwCircRaw_[84];
+        uint32_t wwTry_           = 0; // uptime (ms) of the last read we asked for on our own, see load_tick()
+        uint32_t wwCircTry_       = 0;
+        uint8_t  wwSwitchDay_     = 7; // 0-6 pinned day, 7 = today
+        uint8_t  wwCircSwitchDay_ = 7;
+        uint8_t  wwDailyHeating_;
+        uint8_t  wwDailyHeatTime_;
+        uint8_t  wwWhenModeOff_;
+        char     wwHoliday_[22];
+        char     wwVacation_[22];
 
         uint8_t id() const { // returns TAG(id)
             return DeviceValueTAG::TAG_DHW1 + dhw_num_;
