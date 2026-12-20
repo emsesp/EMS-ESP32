@@ -1123,6 +1123,8 @@ const sv: Translation = {
   SYS_FAULT_ADD: 'Tilläggskod {0}', 
   SYS_FAULT_UNKNOWN: 'Finns inte i databasen', 
   SYS_FAULT_SCOPE: 'Endast för: {0}', 
+  SYS_FAULT_MANUAL: 'Originalmanual',
+  SYS_FAULT_SUGGEST: 'Passande lista: {0}.',
   SYS_FAULT_MACHINE: 'Maskinöversatt, inte kontrollerad.', 
   SYS_FAULT_FALLBACK: 'Inte översatt ännu: det här är texten på originalspråket.', 
   SYS_FAULT_RAW_ONLY: 'Ingen förklaring finns för den här enheten.', 

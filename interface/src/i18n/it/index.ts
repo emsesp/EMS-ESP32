@@ -1133,6 +1133,8 @@ const it: Translation = {
   SYS_FAULT_ADD: 'Codice aggiuntivo {0}', 
   SYS_FAULT_UNKNOWN: 'Non presente nel database', 
   SYS_FAULT_SCOPE: 'Solo per: {0}', 
+  SYS_FAULT_MANUAL: 'Manuale originale',
+  SYS_FAULT_SUGGEST: 'Elenco adatto: {0}.',
   SYS_FAULT_MACHINE: 'Traduzione automatica, non verificata.', 
   SYS_FAULT_FALLBACK: 'Non ancora tradotto: è il testo della lingua originale.', 
   SYS_FAULT_RAW_ONLY: 'Nessuna spiegazione disponibile per questo dispositivo.', 

@@ -52,7 +52,8 @@ const isScope = (s: unknown): boolean =>
   (s.products === undefined ||
     (Array.isArray(s.products) && s.products.every((x) => typeof x === 'number'))) &&
   (s.names === undefined ||
-    (Array.isArray(s.names) && s.names.every((x) => typeof x === 'string')));
+    (Array.isArray(s.names) && s.names.every((x) => typeof x === 'string'))) &&
+  (s.manual === undefined || typeof s.manual === 'string');
 
 export const isFaultPack = (p: unknown): p is FaultPack => {
   if (!isObject(p)) return false;

@@ -1137,6 +1137,8 @@ const hu: Translation = {
   SYS_FAULT_ADD: 'Kiegészítő kód {0}', 
   SYS_FAULT_UNKNOWN: 'Nincs az adatbázisban', 
   SYS_FAULT_SCOPE: 'Csak ehhez: {0}', 
+  SYS_FAULT_MANUAL: 'Eredeti kézikönyv',
+  SYS_FAULT_SUGGEST: 'Megfelelő lista: {0}.',
   SYS_FAULT_MACHINE: 'Gépi fordítás, nem ellenőrzött.', 
   SYS_FAULT_FALLBACK: 'Még nincs lefordítva: ez az eredeti nyelvű szöveg.', 
   SYS_FAULT_RAW_ONLY: 'Ehhez a készülékhez nincs elérhető magyarázat.', 

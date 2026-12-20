@@ -1134,6 +1134,8 @@ const nl: Translation = {
   SYS_FAULT_ADD: 'Aanvullende code {0}', 
   SYS_FAULT_UNKNOWN: 'Niet in de database', 
   SYS_FAULT_SCOPE: 'Alleen voor: {0}', 
+  SYS_FAULT_MANUAL: 'Originele handleiding',
+  SYS_FAULT_SUGGEST: 'Passende lijst: {0}.',
   SYS_FAULT_MACHINE: 'Machinaal vertaald, niet gecontroleerd.', 
   SYS_FAULT_FALLBACK:
     'Nog niet vertaald: dit is de tekst in de oorspronkelijke taal.', 

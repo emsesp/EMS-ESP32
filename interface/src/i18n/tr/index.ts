@@ -1130,6 +1130,8 @@ const tr: Translation = {
   SYS_FAULT_ADD: 'Ek kod {0}', 
   SYS_FAULT_UNKNOWN: 'Veritabanında yok', 
   SYS_FAULT_SCOPE: 'Yalnızca şunun için: {0}', 
+  SYS_FAULT_MANUAL: 'Orijinal kılavuz',
+  SYS_FAULT_SUGGEST: 'Uygun liste: {0}.',
   SYS_FAULT_MACHINE: 'Makine çevirisi, denetlenmedi.', 
   SYS_FAULT_FALLBACK: 'Henüz çevrilmedi: bu, özgün dildeki metindir.', 
   SYS_FAULT_RAW_ONLY: 'Bu cihaz için açıklama yok.', 

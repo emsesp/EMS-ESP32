@@ -24,6 +24,7 @@ export interface FaultScope {
   products?: number[]; // product ids of the devices
   names?: string[]; // words in the device name, case does not matter
   source?: string;
+  manual?: string; // link of the manual the group was made from
 }
 
 // what a fault card knows about the device its code comes from
@@ -57,6 +58,7 @@ export interface FaultEntry {
   severity: Severity;
   flag?: 'f' | 'm'; // not translated yet / machine translated
   scope?: string; // name of the series the entry is for
+  manual?: string; // link of the original manual of that series (https only)
 }
 
 // A pack is used for a device of its brand, or for a device without a brand (e.g. a controller)
@@ -91,7 +93,10 @@ const toEntry = (pack: FaultPack, row: FaultCode): FaultEntry => {
     classMeaning: c?.meaning ?? '',
     severity: c?.severity ?? 'unknown',
     ...(flag === 'f' || flag === 'm' ? { flag } : {}),
-    ...(scopeId ? { scope: scope?.name || scopeId } : {})
+    ...(scopeId ? { scope: scope?.name || scopeId } : {}),
+    ...(scope?.manual && /^https:\/\/[^\s"'<>]+$/.test(scope.manual)
+      ? { manual: scope.manual }
+      : {})
   };
 };
 

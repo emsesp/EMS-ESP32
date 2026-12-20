@@ -1116,6 +1116,8 @@ const en: BaseTranslation = {
   SYS_FAULT_CLASS: 'Fault Class', 
   SYS_FAULT_UNKNOWN: 'Not in the Database', 
   SYS_FAULT_SCOPE: 'Only for: {0}', 
+  SYS_FAULT_MANUAL: 'Original manual',
+  SYS_FAULT_SUGGEST: 'Fitting list: {0}.',
   SYS_FAULT_MACHINE: 'Machine translated, not reviewed.', 
   SYS_FAULT_FALLBACK:
     'Not translated yet: this is the text of the original language.', 

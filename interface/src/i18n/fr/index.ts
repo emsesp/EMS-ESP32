@@ -1145,6 +1145,8 @@ const fr: Translation = {
   SYS_FAULT_ADD: 'Code supplémentaire {0}', 
   SYS_FAULT_UNKNOWN: 'Absent de la base de données', 
   SYS_FAULT_SCOPE: 'Uniquement pour : {0}', 
+  SYS_FAULT_MANUAL: 'Manuel d\'origine',
+  SYS_FAULT_SUGGEST: 'Liste adaptée : {0}.',
   SYS_FAULT_MACHINE: 'Traduit automatiquement, non vérifié.', 
   SYS_FAULT_FALLBACK: 'Pas encore traduit : c’est le texte de la langue d’origine.', 
   SYS_FAULT_RAW_ONLY: 'Aucune explication disponible pour cet appareil.', 
