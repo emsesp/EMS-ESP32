@@ -167,6 +167,7 @@ class Boiler : public EMSdevice {
     uint16_t serviceCodeNumber_;    // error/service code
     uint32_t lastCodeDate_ = 0;     // last code date
     uint16_t lastCodeNo_   = 0;     // code number of lastCode_
+    uint32_t faultHistoryPending_ = 0; // bit per 0xC6/0xC7 record still to log for the faulthistory command
     bool     lastCodeOpen_ = false; // lastCode_ is an open (active) fault
     uint8_t  emergencyOps_;
     uint8_t  emergencyTemp_;
@@ -511,6 +512,7 @@ class Boiler : public EMSdevice {
     bool set_pump_delay(const char * value, const int8_t id);
     bool set_reset(const char * value, const int8_t id);
     bool set_chimneysweeper(const char * value, const int8_t id);
+    bool command_faulthistory(const char * value, const int8_t id);
     bool set_manDefrost(const char * value, const int8_t id);
     bool set_maintenance(const char * value, const int8_t id);
     bool set_maintenancetime(const char * value, const int8_t id);

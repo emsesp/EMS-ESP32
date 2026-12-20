@@ -39,8 +39,10 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
     register_telegram_type(0xBF, "ErrorMessage", false, MAKE_PF_CB(process_ErrorMessage));
     register_telegram_type(0x10, "UBAErrorMessage1", false, MAKE_PF_CB(process_UBAErrorMessage));
     register_telegram_type(0x11, "UBAErrorMessage2", false, MAKE_PF_CB(process_UBAErrorMessage));
-    register_telegram_type(0xC2, "UBAErrorMessage3", false, MAKE_PF_CB(process_UBAErrorMessage2));
+    register_telegram_type(0xC2, "UBAErrorMessage2", false, MAKE_PF_CB(process_UBAErrorMessage2));
     register_telegram_type(0xC6, "UBAErrorMessage3", false, MAKE_PF_CB(process_UBAErrorMessage3));
+    register_telegram_type(0xC7, "UBAErrorMessage4", false, MAKE_PF_CB(process_UBAErrorMessage3)); // fault history records 11-20, #3619
+    Command::add(device_type, device_id, "faulthistory", MAKE_CF_CB(command_faulthistory), FL_(faulthistory_cmd));
     register_telegram_type(0x14, "UBATotalUptime", true, MAKE_PF_CB(process_UBATotalUptime), 3);
     register_telegram_type(0x15, "UBAMaintenanceData", false, MAKE_PF_CB(process_UBAMaintenanceData));
     register_telegram_type(0x1C, "UBAMaintenanceStatus", false, MAKE_PF_CB(process_UBAMaintenanceStatus));
@@ -2476,6 +2478,11 @@ void Boiler::process_UBAErrorMessage3(const std::shared_ptr<const Telegram> & te
         return;
     }
 
+    // record 0-9 in 0xC6, 10-19 in 0xC7; log it if the faulthistory command asked for it - #3619
+    uint8_t rec  = (telegram->type_id == 0xC7 ? 10 : 0) + telegram->offset / 21;
+    bool    show = faultHistoryPending_ & (1UL << rec);
+    faultHistoryPending_ &= ~(1UL << rec);
+
     uint32_t date                    = 0;
     bool     is_open                 = false;
     char     code[sizeof(lastCode_)] = {0};
@@ -2550,7 +2557,23 @@ void Boiler::process_UBAErrorMessage3(const std::shared_ptr<const Telegram> & te
         date = starttime;
     }
 
+    if (show) {
+        LOG_INFO("Fault history #%d: %s", telegram->message_data[0], code); // byte 0 is the device's running number
+    }
+
     update_lastCode(code, codeNo, date, is_open);
+}
+
+// read all 20 fault history records (0xC6, 0xC7), one record per request; the decoded records go to the log - #3619
+bool Boiler::command_faulthistory(const char * value, const int8_t id) {
+    faultHistoryPending_ = (1UL << 20) - 1;
+    for (uint8_t offset = 0; offset < 210; offset += 21) {
+        EMSESP::send_read_request(0xC6, device_id(), offset, 21);
+    }
+    for (uint8_t offset = 0; offset < 210; offset += 21) {
+        EMSESP::send_read_request(0xC7, device_id(), offset, 21);
+    }
+    return true;
 }
 
 // 0x15 maintenance data
