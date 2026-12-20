@@ -1146,7 +1146,7 @@ const de: Translation = {
   SYS_FAULT_ADD: 'Zusatzcode {0}', 
   SYS_FAULT_UNKNOWN: 'Nicht in der Datenbank', 
   SYS_FAULT_SCOPE: 'Nur für: {0}', 
-  SYS_FAULT_MANUAL: 'Originalhandbuch',
+  SYS_FAULT_MANUAL: 'Originalhandbücher',
   SYS_FAULT_SUGGEST: 'Passende Liste: {0}.',
   SYS_FAULT_MACHINE: 'Maschinell übersetzt, nicht geprüft.', 
   SYS_FAULT_FALLBACK: 'Noch nicht übersetzt: das ist der Text der Originalsprache.', 

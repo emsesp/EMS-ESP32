@@ -177,11 +177,17 @@ const FaultBody = ({ entry }: { entry: FaultEntry }) => {
           <p>{entry.fix}</p>
         </>
       )}
-      {entry.manual && (
+      {entry.manuals && (
         <p className="sys-sub">
-          <a href={entry.manual} target="_blank" rel="noopener noreferrer">
-            {LL.SYS_FAULT_MANUAL()}
-          </a>
+          {LL.SYS_FAULT_MANUAL()}:{' '}
+          {entry.manuals.map((m, i) => (
+            <Fragment key={m.url}>
+              {i > 0 && ' · '}
+              <a href={m.url} target="_blank" rel="noopener noreferrer">
+                {m.title}
+              </a>
+            </Fragment>
+          ))}
         </p>
       )}
       {entry.flag && (

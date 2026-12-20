@@ -1129,7 +1129,7 @@ const sk: Translation = {
   SYS_FAULT_ADD: 'Doplnkový kód {0}', 
   SYS_FAULT_UNKNOWN: 'Nie je v databáze', 
   SYS_FAULT_SCOPE: 'Iba pre: {0}', 
-  SYS_FAULT_MANUAL: 'Pôvodný návod',
+  SYS_FAULT_MANUAL: 'Pôvodné návody',
   SYS_FAULT_SUGGEST: 'Vhodný zoznam: {0}.',
   SYS_FAULT_MACHINE: 'Strojový preklad, neoverený.', 
   SYS_FAULT_FALLBACK: 'Zatiaľ neprekladané: toto je text v pôvodnom jazyku.', 

@@ -1124,7 +1124,7 @@ const no: Translation = {
   SYS_FAULT_ADD: 'Tilleggskode {0}', 
   SYS_FAULT_UNKNOWN: 'Ikke i databasen', 
   SYS_FAULT_SCOPE: 'Bare for: {0}', 
-  SYS_FAULT_MANUAL: 'Original håndbok',
+  SYS_FAULT_MANUAL: 'Originale håndbøker',
   SYS_FAULT_SUGGEST: 'Passende liste: {0}.',
   SYS_FAULT_MACHINE: 'Maskinoversatt, ikke kontrollert.', 
   SYS_FAULT_FALLBACK: 'Ikke oversatt ennå: dette er teksten på originalspråket.', 
