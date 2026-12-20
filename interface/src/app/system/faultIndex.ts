@@ -1,8 +1,11 @@
 // Which list fits a device: the index of the fault code lists (index.json) names, per brand, the product ids and device
 // names of its groups of devices. Used when a device reports no brand, to say which brand to set. The index is read
 // from GitHub by the browser; when that is not possible nothing is suggested.
+// The gateway's Content-Security-Policy only allows api.github.com (connect-src), so the file is read through the API.
+import { inScope } from './faultLookup';
+
 export const FAULT_INDEX_URL =
-  'https://raw.githubusercontent.com/emsesp/faultcodes/main/index.json';
+  'https://api.github.com/repos/emsesp/faultcodes/contents/index.json';
 
 export interface FaultIndexBrand {
   brand: string;
@@ -26,7 +29,10 @@ const isBrand = (b: unknown): b is FaultIndexBrand => {
 let cached: Promise<FaultIndexBrand[] | null> | null = null;
 
 export const loadFaultIndex = (): Promise<FaultIndexBrand[] | null> => {
-  cached ??= fetch(FAULT_INDEX_URL, { cache: 'no-store' })
+  cached ??= fetch(FAULT_INDEX_URL, {
+    cache: 'no-store',
+    headers: { Accept: 'application/vnd.github.raw' }
+  })
     .then((r) => (r.ok ? r.json() : null))
     .then((j: unknown) => {
       const list = (j as { brands?: unknown })?.brands;
@@ -42,12 +48,5 @@ export const suggestBrands = (
   device: { product: number; name: string }
 ): string[] => {
   if (!index) return [];
-  const name = device.name.toLowerCase();
-  return index
-    .filter(
-      (b) =>
-        b.products?.includes(device.product) ||
-        b.names?.some((n) => n && name.includes(n.toLowerCase()))
-    )
-    .map((b) => b.brand);
+  return index.filter((b) => inScope(b, device)).map((b) => b.brand);
 };

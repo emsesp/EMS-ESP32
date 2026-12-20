@@ -68,7 +68,7 @@ export interface FaultEntry {
   manuals?: FaultManual[]; // the original manuals of the series, or of the main list
 }
 
-const safeManuals = (m: unknown): FaultManual[] =>
+export const safeManuals = (m: unknown): FaultManual[] =>
   Array.isArray(m)
     ? (m as Partial<FaultManual>[]).filter(
         (x): x is FaultManual =>
@@ -117,7 +117,10 @@ const toEntry = (pack: FaultPack, row: FaultCode): FaultEntry => {
 };
 
 // does a device belong to the scope: by product id, or by a word in the device name
-const inScope = (scope: FaultScope | undefined, device: FaultDevice): boolean => {
+export const inScope = (
+  scope: Pick<FaultScope, 'products' | 'names'> | undefined,
+  device: FaultDevice
+): boolean => {
   if (!scope) return false;
   const name = device.name.toLowerCase();
   return (

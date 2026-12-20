@@ -78,9 +78,14 @@ export const useFaultCards = (items: readonly SysItem[]) => {
   const { packs, info } = useFaultPacks(brands, locale);
 
   // a device without a brand: the index of the lists says which brand fits it (loaded only when needed)
-  const anyNoBrand = [sources.last, sources.ctrl, sources.service].some(
-    (i) => i && !brandOf(i)
-  );
+  // (only when a card is shown for it, i.e. the device has a code)
+  const anyNoBrand =
+    (['last', 'ctrl'] as const).some(
+      (k) => sources[k] && !brandOf(sources[k]) && parseLastCode(sources[k].dv.v)
+    ) ||
+    (!!sources.service &&
+      !brandOf(sources.service) &&
+      str(sources.service.dv.v).trim() !== '');
   const [index, setIndex] = useState<FaultIndexBrand[] | null>(null);
   useEffect(() => {
     if (!anyNoBrand) return;
@@ -181,7 +186,7 @@ const FaultBody = ({ entry }: { entry: FaultEntry }) => {
         <p className="sys-sub">
           {LL.SYS_FAULT_MANUAL()}:{' '}
           {entry.manuals.map((m, i) => (
-            <Fragment key={m.url}>
+            <Fragment key={i}>
               {i > 0 && ' · '}
               <a href={m.url} target="_blank" rel="noopener noreferrer">
                 {m.title}
