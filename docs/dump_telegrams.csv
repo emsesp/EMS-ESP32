@@ -63,8 +63,9 @@ telegram_type_id,name,is_fetched
 0xBB,HybridSettings,fetched
 0xBF,ErrorMessage, 
 0xC0,RCErrorMessage, 
-0xC2,UBAErrorMessage3, 
+0xC2,UBAErrorMessage2, 
 0xC6,UBAErrorMessage3, 
+0xC7,UBAErrorMessage4, 
 0xD1,UBAOutdoorTemp, 
 0xE3,UBAMonitorSlowPlus2, 
 0xE4,UBAMonitorFastPlus, 
