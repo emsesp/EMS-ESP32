@@ -1914,6 +1914,25 @@ bool EMSESP::split_own_echo(uint8_t * data, const uint8_t length) {
     return true;
 }
 
+// a stray byte or a fragment of another telegram before a broadcast, when a <BRK> was lost or came early (#3549)
+// find the longest valid telegram at the end and process only that. CRC alone would pass about one in 256 junk tails
+// per offset, so its source must be a known device and it must be a broadcast or for us
+bool EMSESP::resync_tail(uint8_t * data, const uint8_t length) {
+    if (length < 6 || EMSbus::calculate_crc(data, length - 1) == data[length - 1]) {
+        return false;
+    }
+    for (uint8_t k = 1; length - k >= 5; k++) {
+        const uint8_t * t = data + k;
+        if ((t[1] == 0x00 || t[1] == EMSbus::ems_bus_id()) && EMSbus::calculate_crc(t, length - k - 1) == data[length - 1]
+            && device_exists(t[0] & 0x7F)) {
+            LOG_TRACE("Resynced Rx, dropped %d bytes: %s", k, Helpers::data_to_hex(data, length).c_str());
+            incoming_telegram(data + k, length - k);
+            return true;
+        }
+    }
+    return false;
+}
+
 // this is main entry point when data is received on the Rx line, via emsuart library
 // we check if its a complete telegram or just a single byte (which could be a poll or a return status)
 // the CRC check is not done here, only when it's added to the Rx queue with add()
@@ -1927,7 +1946,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
         LOG_TRACE("Tx <BRK> not echoed (missed: %u)", brk_missed);
     }
 
-    if (split_own_echo(data, length)) {
+    if (split_own_echo(data, length) || resync_tail(data, length)) {
         return;
     }
 
@@ -2085,7 +2104,7 @@ void EMSESP::dropped_telegram(uint8_t * data, const uint8_t length) {
         LOG_TRACE("Dropped Rx: buffer full after %d bytes", length);
         return;
     }
-    if (split_own_echo(data, length)) {
+    if (split_own_echo(data, length) || resync_tail(data, length)) {
         return;
     }
     LOG_TRACE("Dropped Rx (%d bytes): %s", length, Helpers::data_to_hex(data, length).c_str());
