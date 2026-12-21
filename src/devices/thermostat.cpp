@@ -1602,10 +1602,10 @@ void Thermostat::refresh_switchdays() {
     }
 
     char text[64];
-    if (switchraw_complete(dhw->wwSwitchRaw_) && render_switchday(text, sizeof(text), dhw->wwSwitchRaw_, switch_day(dhw->wwSwitchDay_), false)) {
+    if (switchraw_complete(dhw->wwSwitchRaw_) && render_switchday(text, sizeof(text), dhw->wwSwitchRaw_, switch_day(dhw->wwSwitchDay_), false, true)) {
         has_update(dhw->wwSwitchTime_, text, sizeof(dhw->wwSwitchTime_));
     }
-    if (switchraw_complete(dhw->wwCircRaw_) && render_switchday(text, sizeof(text), dhw->wwCircRaw_, switch_day(dhw->wwCircSwitchDay_), false)) {
+    if (switchraw_complete(dhw->wwCircRaw_) && render_switchday(text, sizeof(text), dhw->wwCircRaw_, switch_day(dhw->wwCircSwitchDay_), false, true)) {
         has_update(dhw->wwCircSwitchTime_, text, sizeof(dhw->wwCircSwitchTime_));
     }
 }
@@ -1655,7 +1655,8 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id, int8_t p
 }
 
 // the 7 days of a program as JSON, shared by the heating circuits and hot water
-void Thermostat::switch_days_toJson(JsonObject output, const uint8_t * raw, bool absolute) const {
+// ww: hot water program 0x02FF has 2 = comfort, 3 = eco+ like dhw/modetype, the heating program the other way round #3622
+void Thermostat::switch_days_toJson(JsonObject output, const uint8_t * raw, bool absolute, bool ww) const {
     JsonArray days = output["days"].to<JsonArray>();
     for (uint8_t day = 0; day < 7; day++) {
         const uint8_t * p        = raw + (day * 12);
@@ -1686,7 +1687,7 @@ void Thermostat::switch_days_toJson(JsonObject output, const uint8_t * raw, bool
                 } else if (mode == 0xFF) {
                     strlcpy(mode_str, FL_(on)[0], sizeof(mode_str));
                 } else if (mode <= 3) {
-                    strlcpy(mode_str, FL_(enum_switchlevel)[mode][0], sizeof(mode_str));
+                    strlcpy(mode_str, (ww ? FL_(enum_wwModeType) : FL_(enum_switchlevel))[mode][0], sizeof(mode_str));
                 } else {
                     snprintf(mode_str, sizeof(mode_str), "%02X", mode);
                 }
@@ -1740,12 +1741,12 @@ bool Thermostat::switch_program_dhw_toJson(JsonObject output, bool circ) {
     }
     output["loaded"]   = switchraw_days(raw);
     output["complete"] = switchraw_complete(raw);
-    switch_days_toJson(output, raw, false);
+    switch_days_toJson(output, raw, false, true);
     return true;
 }
 
 // one day, short enough for the 55-character value shown in the API, Web UI and MQTT
-bool Thermostat::render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute) const {
+bool Thermostat::render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute, bool ww) const {
     if (out == nullptr || len < 12 || day > 6) {
         return false;
     }
@@ -1768,7 +1769,7 @@ bool Thermostat::render_switchday(char * out, size_t len, const uint8_t * raw, u
     size_t       nf     = snprintf(full, sizeof(full), "%s", sday);
     size_t       nc     = snprintf(compact, sizeof(compact), "%s", sday);
     bool         any    = false;
-    const char * abbr[] = {"o", "e", "+", "c"};
+    const char * abbr[] = {"o", "e", ww ? "c" : "+", ww ? "+" : "c"};
 
     for (uint8_t i = 0; i < 6; i++) {
         uint8_t mode = p[i * 2];
@@ -1786,7 +1787,7 @@ bool Thermostat::render_switchday(char * out, size_t len, const uint8_t * raw, u
             strlcpy(mode_full, FL_(on)[0], sizeof(mode_full));
             strlcpy(mode_short, "n", sizeof(mode_short));
         } else if (mode <= 3) {
-            strlcpy(mode_full, FL_(enum_switchlevel)[mode][0], sizeof(mode_full));
+            strlcpy(mode_full, (ww ? FL_(enum_wwModeType) : FL_(enum_switchlevel))[mode][0], sizeof(mode_full));
             strlcpy(mode_short, abbr[mode], sizeof(mode_short));
         } else {
             snprintf(mode_full, sizeof(mode_full), "%02X", mode);
@@ -1876,7 +1877,7 @@ void Thermostat::process_RC300wwTimer(const std::shared_ptr<const Telegram> & te
     }
 
     char shown[64];
-    if (render_switchday(shown, sizeof(shown), raw, day, false)) {
+    if (render_switchday(shown, sizeof(shown), raw, day, false, true)) {
         has_update(text, shown, len);
     }
 
@@ -5002,7 +5003,7 @@ bool Thermostat::parse_switch_time(const char * s, uint8_t & tim) const {
     return tim <= 0x60;
 }
 
-bool Thermostat::parse_switch_mode(const char * s, bool absolute, uint8_t & mode, bool & clear) const {
+bool Thermostat::parse_switch_mode(const char * s, bool absolute, uint8_t & mode, bool & clear, bool ww) const {
     clear = false;
     if (s == nullptr || s[0] == '\0') {
         return false;
@@ -5028,7 +5029,7 @@ bool Thermostat::parse_switch_mode(const char * s, bool absolute, uint8_t & mode
         return true;
     }
 
-    if (Helpers::value2enum(s, mode, FL_(enum_switchlevel))) {
+    if (Helpers::value2enum(s, mode, ww ? FL_(enum_wwModeType) : FL_(enum_switchlevel))) {
         return true;
     }
 
@@ -5053,6 +5054,7 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
     uint8_t tim   = 0;
     bool    clear = false;
     bool    write = false;
+    const bool ww = type_id == 0x02FF || type_id == 0x0309;
 
     if (value[0] == '{') {
         JsonDocument         doc;
@@ -5072,7 +5074,7 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
             }
 
             no = static_cast<uint8_t>(n);
-            if (!parse_switch_mode(doc["mode"], absolute, mode, clear)) {
+            if (!parse_switch_mode(doc["mode"], absolute, mode, clear, ww)) {
                 return false;
             }
 
@@ -5102,14 +5104,14 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
             write = false;
         } else if (ntok == 3 && tok[1][0] >= '0' && tok[1][0] <= '5' && tok[1][1] == '\0') {
             no = tok[1][0] - '0';
-            if (!parse_switch_mode(tok[2], absolute, mode, clear) || !clear) {
+            if (!parse_switch_mode(tok[2], absolute, mode, clear, ww) || !clear) {
                 return false; // "mo 0 not_set"
             }
 
             write = true;
         } else if (ntok == 4 && tok[1][0] >= '0' && tok[1][0] <= '5' && tok[1][1] == '\0') {
             no = tok[1][0] - '0';
-            if (!parse_switch_time(tok[2], tim) || !parse_switch_mode(tok[3], absolute, mode, clear) || clear) {
+            if (!parse_switch_time(tok[2], tim) || !parse_switch_mode(tok[3], absolute, mode, clear, ww) || clear) {
                 return false;
             }
 
@@ -5134,7 +5136,7 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
     }
 
     char shown[64];
-    if (render_switchday(shown, sizeof(shown), raw, switch_day(day_sel), absolute)) {
+    if (render_switchday(shown, sizeof(shown), raw, switch_day(day_sel), absolute, ww)) {
         has_update(text, shown, text_len);
     }
 

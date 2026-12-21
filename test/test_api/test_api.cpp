@@ -578,13 +578,14 @@ void switchprog_test() {
     uart_telegram("11 00 FF 30 01 C3 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF"); // Fri
     uart_telegram("11 00 FF 3C 01 C3 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF"); // Sat
     uart_telegram("11 00 FF 48 01 C3 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF"); // Sun
-    uart_telegram("11 00 FF 00 01 FF 03 16 00 20 01 3E 00 4E 03 FF 03 FF"); // dhw Monday
-    uart_telegram("11 00 FF 0C 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
-    uart_telegram("11 00 FF 18 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
-    uart_telegram("11 00 FF 24 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
-    uart_telegram("11 00 FF 30 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
-    uart_telegram("11 00 FF 3C 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
-    uart_telegram("11 00 FF 48 01 FF 03 FF 03 FF 03 FF 03 FF 03 FF 03 FF");
+    // dhw: UI800 capture with Tue 05:30 Eco+, 08:00 Komfort, 21:00 Eco, 23:45 Off, so 2 = comfort, 3 = eco+ #3622
+    uart_telegram("11 00 FF 00 01 FF 03 16 00 20 01 54 00 5F 03 FF 03 FF");
+    uart_telegram("11 00 FF 0C 01 FF 03 16 02 20 01 54 00 5F 03 FF 03 FF");
+    uart_telegram("11 00 FF 18 01 FF 03 16 00 20 01 54 00 5F 03 FF 03 FF");
+    uart_telegram("11 00 FF 24 01 FF 03 16 00 20 01 54 00 5F 03 FF 03 FF");
+    uart_telegram("11 00 FF 30 01 FF 03 16 00 20 01 54 00 5F 03 FF 03 FF");
+    uart_telegram("11 00 FF 3C 01 FF 03 16 00 34 01 54 00 5F 03 FF 03 FF");
+    uart_telegram("11 00 FF 48 01 FF 03 16 00 20 01 54 00 5F 00 FF 00 FF");
     EMSESP::rxservice_.loop();
 
     char monday[] = "{\"value\":\"mo\"}";
@@ -610,9 +611,12 @@ void switchprog_test() {
     char write_today[] = "{\"value\":\"today 1 19:00 eco\"}";
     TEST_ASSERT_NOT_NULL(strstr(call_url("/api/thermostat/hc1/switchtime", write_today), "failed"));
 
-    call_url("/api/thermostat/dhw/switchtime", monday);
+    call_url("/api/thermostat/dhw/switchtime", tuesday);
     const char * dhw = call_url("/api/thermostat/dhw/switchtime");
-    TEST_ASSERT_NOT_NULL(strstr(dhw, "mo 05:30 comfort, 08:00 off, 15:30 eco, 19:30 off"));
+    TEST_ASSERT_NOT_NULL(strstr(dhw, "tu 05:30 eco+, 08:00 comfort, 21:00 eco, 23:45 off"));
+    // the heating program keeps 3 = comfort, only hot water uses the dhw/modetype order
+    call_url("/api/thermostat/hc1/switchtime", monday);
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/thermostat/hc1/switchtime"), "mo 06:00 comfort"));
 }
 
 // MV200 power (0x58F) and energy counters (0x590) at the offsets found on a Bosch 5000c #3547

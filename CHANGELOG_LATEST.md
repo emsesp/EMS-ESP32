@@ -102,6 +102,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- UI800/RC300 hot water switch program (0x02FF): Comfort and Eco+ were swapped when read and written. Hot water uses 2 = comfort, 3 = eco+ like `dhw/modetype`; the heating program is unchanged. Points written as `comfort` or `eco+` with an earlier 3.10.0 dev build should be set again [#3622](https://github.com/emsesp/EMS-ESP32/issues/3622)
 - heat pump `hppumpmode` is renamed from "primary heatpump mode" to "primary heating pump mode", matching the controller menu. It sets the heating pump, not the heat pump [#1449](https://github.com/emsesp/EMS-ESP32/discussions/1449)
 - WiFi with a static IP could come back with an address from the router (DHCP) after a power cut, when the gateway started before the router [#3609](https://github.com/emsesp/EMS-ESP32/issues/3609)
 - devices without entities, such as the OpenTherm Converter, kept being removed and re-detected as an unknown generic device on busy or noisy buses [#3593](https://github.com/emsesp/EMS-ESP32/issues/3593)
