@@ -617,6 +617,25 @@ void switchprog_test() {
     // the heating program keeps 3 = comfort, only hot water uses the dhw/modetype order
     call_url("/api/thermostat/hc1/switchtime", monday);
     TEST_ASSERT_NOT_NULL(strstr(call_url("/api/thermostat/hc1/switchtime"), "mo 06:00 comfort"));
+
+    // the whole week under /api #3623
+    const char * week = call_url("/api/thermostat/hc1/switchprogram");
+    TEST_ASSERT_NOT_NULL(strstr(week, "\"tag\":\"hc1\""));
+    TEST_ASSERT_NOT_NULL(strstr(week, "\"time\":\"19:00\""));
+    char program_b[] = "{\"value\":\"2\"}";
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/thermostat/hc1/switchprogram", program_b), "\"program\":2"));
+    char bad[] = "{\"value\":\"3\"}";
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/thermostat/hc1/switchprogram", bad), "failed"));
+    week = call_url("/api/thermostat/dhw/switchprogram");
+    TEST_ASSERT_NOT_NULL(strstr(week, "\"tag\":\"dhw\""));
+    TEST_ASSERT_NOT_NULL(strstr(week, "\"time\":\"05:30\""));
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/thermostat/dhw/circswitchprogram"), "\"tag\":\"circ\""));
+
+    // a read-only API key: signed in, not admin
+    JsonDocument doc;
+    TEST_ASSERT_EQUAL(CommandRet::OK,
+                      Command::call(EMSdevice::DeviceType::THERMOSTAT, "switchprogram", "", false, DeviceValueTAG::TAG_HC1, doc.to<JsonObject>(), true));
+    TEST_ASSERT_EQUAL(7, doc["days"].size());
 }
 
 // MV200 power (0x58F) and energy counters (0x590) at the offsets found on a Bosch 5000c #3547

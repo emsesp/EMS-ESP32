@@ -30,7 +30,7 @@ Writes need a "Read and Write" API key or an admin, and follow read-only mode an
 
 ## The whole week: `GET /rest/switchProgram`
 
-The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is 1 to 8; without it the first heating circuit with a program is used. It only reads what EMS-ESP already received from the thermostat, sends nothing on the bus, and doesn't change the day the `switchtime` entity shows. It needs a Web UI sign-in, as API keys only work on `/api`.
+The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is 1 to 8; without it the first heating circuit with a program is used. It only reads what EMS-ESP already received from the thermostat, sends nothing on the bus, and doesn't change the day the `switchtime` entity shows. It needs a Web UI sign-in, as API keys only work on `/api`. With an API key use the `switchprogram` command below, it gives the same JSON.
 
 ```json
 {
@@ -63,3 +63,19 @@ The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is
 | `days[].empty` | no switch points, or the day wasn't received from the thermostat yet |
 
 Without an RC300-family thermostat, or for a heating circuit without a program, the answer is `{"hc":0,"rc300":false,"days":[]}`.
+
+## The whole week with an API key: `switchprogram`
+
+| Command | Program |
+| --- | --- |
+| `GET /api/thermostat/hc<n>/switchprogram` | the heating circuit's program in use. Send the value `1` or `2` for program A or B |
+| `GET /api/thermostat/dhw/switchprogram` | hot water |
+| `GET /api/thermostat/dhw/circswitchprogram` | circulation pump |
+
+The answer is the JSON shown above. Any API key may read it, also a read-only one, and like `/rest/switchProgram` it sends nothing on the bus. Without an RC300-family thermostat the command doesn't exist.
+
+```bash
+curl -H "Authorization: Bearer emsesp_..." http://ems-esp.local/api/thermostat/hc1/switchprogram
+```
+
+Over MQTT, publish `{"cmd":"switchprogram"}` to `ems-esp/thermostat/hc1` (or `{"cmd":"dhw/switchprogram"}` to `ems-esp/thermostat`); the answer comes on `ems-esp/response`.

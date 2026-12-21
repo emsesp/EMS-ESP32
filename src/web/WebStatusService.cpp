@@ -117,18 +117,7 @@ void WebStatusService::switchProgram(AsyncWebServerRequest * request) {
 
     auto *     response = new PsramAsyncJsonResponse(false);
     JsonObject root     = response->getRoot();
-    bool       found    = false;
-    for (const auto & emsdevice : EMSESP::emsdevices) {
-        if (!emsdevice || emsdevice->device_type() != EMSdevice::DeviceType::THERMOSTAT) {
-            continue;
-        }
-        auto * thermostat = static_cast<Thermostat *>(emsdevice.get());
-        if (target[0] != '\0' ? thermostat->switch_program_dhw_toJson(root, target[0] == 'c') : thermostat->switch_program_toJson(root, hc_id, program)) {
-            found = true;
-            break;
-        }
-    }
-    if (!found) {
+    if (!Thermostat::switch_program_find(root, hc_id, program, target[0])) {
         root["hc"]    = 0;
         root["rc300"] = false;
         root["days"]  = JsonArray();

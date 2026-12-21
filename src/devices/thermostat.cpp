@@ -267,6 +267,10 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
             }
             register_telegram_type(0x02FF, "RC300WWTimer", true, MAKE_PF_CB(process_RC300wwTimer), 84);
             register_telegram_type(0x0309, "RC300CircTimer", true, MAKE_PF_CB(process_RC300wwTimer), 84);
+            // JSON output: readable with a read-only API key, no readonly mode or write limits. Registered once, they look up the thermostat
+            Command::add_json(device_type, "switchprogram", command_switchprogram, FL_(switchprogram_cmd), CommandFlag::CMD_FLAG_HC);
+            Command::add_json(device_type, "switchprogram", command_dhwswitchprogram, FL_(switchprogram_cmd), CommandFlag::CMD_FLAG_DHW);
+            Command::add_json(device_type, "circswitchprogram", command_circswitchprogram, FL_(switchprogram_cmd), CommandFlag::CMD_FLAG_DHW);
         }
 
         // read first three error-history records on start (only published on errors) - #3475
@@ -1743,6 +1747,40 @@ bool Thermostat::switch_program_dhw_toJson(JsonObject output, bool circ) {
     output["complete"] = switchraw_complete(raw);
     switch_days_toJson(output, raw, false, true);
     return true;
+}
+
+bool Thermostat::switch_program_find(JsonObject output, int8_t hc_id, int8_t program, char target) {
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (!emsdevice || emsdevice->device_type() != EMSdevice::DeviceType::THERMOSTAT) {
+            continue;
+        }
+        auto * thermostat = static_cast<Thermostat *>(emsdevice.get());
+        if (target ? thermostat->switch_program_dhw_toJson(output, target == 'c') : thermostat->switch_program_toJson(output, hc_id, program)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// value: empty for the selected program, 1 (A) or 2 (B). Command::call holds devices_mutex_ for thermostat commands
+bool Thermostat::command_switchprogram(const char * value, const int8_t id, JsonObject output) {
+    int8_t program = 0;
+    if (value && value[0]) {
+        if (strcmp(value, "1") && strcmp(value, "2")) {
+            return false;
+        }
+        program = value[0] - '0';
+    }
+    const int8_t hc_id = (id >= DeviceValueTAG::TAG_HC1 && id <= DeviceValueTAG::TAG_HC8) ? id : -1; // TAG_HC1 is 1
+    return switch_program_find(output, hc_id, program, 0);
+}
+
+bool Thermostat::command_dhwswitchprogram(const char *, const int8_t, JsonObject output) {
+    return switch_program_find(output, -1, 0, 'd');
+}
+
+bool Thermostat::command_circswitchprogram(const char *, const int8_t, JsonObject output) {
+    return switch_program_find(output, -1, 0, 'c');
 }
 
 // one day, short enough for the 55-character value shown in the API, Web UI and MQTT
