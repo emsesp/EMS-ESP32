@@ -5048,13 +5048,13 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
         return false;
     }
 
-    uint8_t day   = 0;
-    uint8_t no    = 0;
-    uint8_t mode  = 0;
-    uint8_t tim   = 0;
-    bool    clear = false;
-    bool    write = false;
-    const bool ww = type_id == 0x02FF || type_id == 0x0309;
+    uint8_t    day   = 0;
+    uint8_t    no    = 0;
+    uint8_t    mode  = 0;
+    uint8_t    tim   = 0;
+    bool       clear = false;
+    bool       write = false;
+    const bool ww    = type_id == 0x02FF || type_id == 0x0309;
 
     if (value[0] == '{') {
         JsonDocument         doc;
