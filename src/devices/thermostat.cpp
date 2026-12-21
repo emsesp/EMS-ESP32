@@ -1546,15 +1546,28 @@ uint8_t Thermostat::switchraw_days(const uint8_t * raw) const {
     return days;
 }
 
-// ask for a program that is still incomplete, at most every 30 seconds. The answer comes in parts, the bus code reads the rest
+// ask for a program that is still incomplete, at most every 30 seconds. Only the days from the first to the last missing one
+// are read; the answer comes in parts, the bus code reads the rest
 bool Thermostat::switchraw_ask(uint16_t type_id, const uint8_t * raw, uint32_t & last_try) {
     const uint32_t now = uuid::get_uptime();
     if (switchraw_complete(raw) || (last_try && now - last_try < 30000)) {
         return false;
     }
 
+    uint8_t first = 7;
+    uint8_t last  = 0;
+    for (uint8_t day = 0; day < 7; day++) {
+        for (uint8_t i = 0; i < 6; i++) {
+            if (raw[(day * 12) + (i * 2) + 1] == 0xFE) {
+                first = first < day ? first : day;
+                last  = day;
+                break;
+            }
+        }
+    }
+
     last_try = now ? now : 1;
-    read_command(type_id, 0, 84);
+    read_command(type_id, first * 12, (last - first + 1) * 12);
     return true;
 }
 
@@ -1570,7 +1583,9 @@ void Thermostat::load_tick() {
         if (!hc || hc->switch_type_ == 0 || !hc->is_active()) {
             continue;
         }
-        if (switchraw_ask(hc->switch_type_, hc->switchraw_, hc->switch_try_) || switchraw_ask(hc->switch_type_alt_, hc->switchrawAlt_, hc->switch_try_alt_)) {
+        // is_fetch: a program the thermostat answers empty (no program B on a BC400) is dropped from the fetch list after a while
+        if ((is_fetch(hc->switch_type_, 1) && switchraw_ask(hc->switch_type_, hc->switchraw_, hc->switch_try_))
+            || (is_fetch(hc->switch_type_alt_, 1) && switchraw_ask(hc->switch_type_alt_, hc->switchrawAlt_, hc->switch_try_alt_))) {
             return;
         }
     }
@@ -1776,11 +1791,19 @@ bool Thermostat::command_switchprogram(const char * value, const int8_t id, Json
 }
 
 bool Thermostat::command_dhwswitchprogram(const char *, const int8_t, JsonObject output) {
-    return switch_program_find(output, -1, 0, 'd');
+    if (switch_program_find(output, -1, 0, 'd')) {
+        return true;
+    }
+    output["message"] = "no hot water program";
+    return false;
 }
 
 bool Thermostat::command_circswitchprogram(const char *, const int8_t, JsonObject output) {
-    return switch_program_find(output, -1, 0, 'c');
+    if (switch_program_find(output, -1, 0, 'c')) {
+        return true;
+    }
+    output["message"] = "no circulation program";
+    return false;
 }
 
 // one day, short enough for the 55-character value shown in the API, Web UI and MQTT

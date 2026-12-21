@@ -72,6 +72,8 @@ Without an RC300-family thermostat, or for a heating circuit without a program, 
 | `GET /api/thermostat/dhw/switchprogram` | hot water |
 | `GET /api/thermostat/dhw/circswitchprogram` | circulation pump |
 
+For program B, send `{"value":"2"}` as the request body. `?value=2` in the URL is ignored on these paths and the program in use comes back; only the old `/api?device=…&cmd=…&value=…` form reads URL parameters. Without a hot water or circulation program the command fails with `no hot water program` or `no circulation program`.
+
 The answer is the JSON shown above. Any API key may read it, also a read-only one, and like `/rest/switchProgram` it sends nothing on the bus. Without an RC300-family thermostat the command doesn't exist.
 
 ```bash
