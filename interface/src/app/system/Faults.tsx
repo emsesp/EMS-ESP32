@@ -8,10 +8,10 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import { FaultPackManager, brandName } from './FaultPackManager';
 import { useFormat } from './ValueRow';
-import { findFaults, packApplies, parseLastCode, searchFaults } from './faultLookup';
-import type { FaultEntry, Severity } from './faultLookup';
 import { loadFaultIndex, suggestBrands } from './faultIndex';
 import type { FaultIndexBrand } from './faultIndex';
+import { findFaults, packApplies, parseLastCode, searchFaults } from './faultLookup';
+import type { FaultEntry, Severity } from './faultLookup';
 import { useFaultPacks } from './faultPacks';
 import { capLabel, capValue, findItem, str } from './model';
 import type { SysItem } from './model';
