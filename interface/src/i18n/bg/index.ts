@@ -1119,6 +1119,8 @@ const bg: Translation = {
   SYS_FAULT_CLASS: 'Клас на грешката',
   SYS_FAULT_UNKNOWN: 'Няма в базата данни',
   SYS_FAULT_SCOPE: 'Само за: {0}',
+  SYS_FAULT_MANUAL: 'Оригинални ръководства',
+  SYS_FAULT_SUGGEST: 'Подходящ списък: {0}.',
   SYS_FAULT_MACHINE: 'Машинен превод, непроверен.',
   SYS_FAULT_FALLBACK: 'Още не е преведено: това е текстът на оригиналния език.',
   SYS_FAULT_SEARCH: 'Търсене на код на грешка',

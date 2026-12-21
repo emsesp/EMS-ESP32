@@ -1131,6 +1131,8 @@ const cs: Translation = {
   SYS_FAULT_ADD: 'Doplňkový kód {0}', 
   SYS_FAULT_UNKNOWN: 'Není v databázi', 
   SYS_FAULT_SCOPE: 'Pouze pro: {0}', 
+  SYS_FAULT_MANUAL: 'Původní návody',
+  SYS_FAULT_SUGGEST: 'Vhodný seznam: {0}.',
   SYS_FAULT_MACHINE: 'Strojově přeloženo, neověřeno.', 
   SYS_FAULT_FALLBACK: 'Zatím nepřeloženo: toto je text v původním jazyce.', 
   SYS_FAULT_RAW_ONLY: 'Pro toto zařízení není k dispozici vysvětlení.', 

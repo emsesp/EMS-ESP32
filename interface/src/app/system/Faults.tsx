@@ -1,4 +1,4 @@
-import { Fragment, useContext, useMemo, useState } from 'react';
+import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
 import { SearchField, Tag } from 'components/ui';
@@ -10,6 +10,8 @@ import { FaultPackManager, brandName } from './FaultPackManager';
 import { useFormat } from './ValueRow';
 import { findFaults, packApplies, parseLastCode, searchFaults } from './faultLookup';
 import type { FaultEntry, Severity } from './faultLookup';
+import { loadFaultIndex, suggestBrands } from './faultIndex';
+import type { FaultIndexBrand } from './faultIndex';
 import { useFaultPacks } from './faultPacks';
 import { capLabel, capValue, findItem, str } from './model';
 import type { SysItem } from './model';
@@ -41,6 +43,7 @@ export interface FaultCardData {
   entry: FaultEntry | null; // the first entry, sets the severity
   entries: FaultEntry[]; // all entries of the code
   devId?: number; // the device that reports the code, for the link to Customizations
+  suggest?: string[]; // the brands whose lists fit the device (only when it reports no brand)
 }
 
 // the fault codes the devices report, explained from the pack of the device's brand. The same code can mean
@@ -73,6 +76,25 @@ export const useFaultCards = (items: readonly SysItem[]) => {
     )
   ].sort();
   const { packs, info } = useFaultPacks(brands, locale);
+
+  // a device without a brand: the index of the lists says which brand fits it (loaded only when needed)
+  // (only when a card is shown for it, i.e. the device has a code)
+  const anyNoBrand =
+    (['last', 'ctrl'] as const).some(
+      (k) => sources[k] && !brandOf(sources[k]) && parseLastCode(sources[k].dv.v)
+    ) ||
+    (!!sources.service &&
+      !brandOf(sources.service) &&
+      str(sources.service.dv.v).trim() !== '');
+  const [index, setIndex] = useState<FaultIndexBrand[] | null>(null);
+  useEffect(() => {
+    if (!anyNoBrand) return;
+    let live = true;
+    void loadFaultIndex().then((x) => live && setIndex(x));
+    return () => {
+      live = false;
+    };
+  }, [anyNoBrand]);
 
   const cards: FaultCardData[] = [];
   const add = (
@@ -111,7 +133,15 @@ export const useFaultCards = (items: readonly SysItem[]) => {
       state,
       entry: entries[0] ?? null,
       entries,
-      devId: item.devId
+      devId: item.devId,
+      ...(state === 'nobrand'
+        ? {
+            suggest: suggestBrands(index, {
+              product: item.prod,
+              name: item.devName
+            })
+          }
+        : {})
     });
   };
 
@@ -151,6 +181,19 @@ const FaultBody = ({ entry }: { entry: FaultEntry }) => {
           <div className="sys-fault-lbl">{LL.SYS_FAULT_FIX()}</div>
           <p>{entry.fix}</p>
         </>
+      )}
+      {entry.manuals && (
+        <p className="sys-sub">
+          {LL.SYS_FAULT_MANUAL()}:{' '}
+          {entry.manuals.map((m, i) => (
+            <Fragment key={i}>
+              {i > 0 && ' · '}
+              <a href={m.url} target="_blank" rel="noopener noreferrer">
+                {m.title}
+              </a>
+            </Fragment>
+          ))}
+        </p>
       )}
       {entry.flag && (
         <p className="sys-sub">
@@ -208,6 +251,9 @@ const FaultCard = ({ data }: { data: FaultCardData }) => {
       {data.state === 'nobrand' && (
         <p>
           {LL.SYS_FAULT_NO_BRAND()}
+          {data.suggest && data.suggest.length > 0 && (
+            <> {LL.SYS_FAULT_SUGGEST(data.suggest.map(brandName).join(', '))}</>
+          )}
           {me.admin && data.devId !== undefined && (
             <>
               {' '}

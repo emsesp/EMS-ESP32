@@ -24,12 +24,19 @@ export interface FaultScope {
   products?: number[]; // product ids of the devices
   names?: string[]; // words in the device name, case does not matter
   source?: string;
+  manuals?: FaultManual[]; // the manuals the group was made from
 }
 
 // what a fault card knows about the device its code comes from
 export interface FaultDevice {
   product: number;
   name: string;
+}
+
+// a manual the list was made from; the link is https only
+export interface FaultManual {
+  title: string;
+  url: string;
 }
 
 export interface FaultPack {
@@ -42,6 +49,7 @@ export interface FaultPack {
   notice?: string;
   applies?: { unbranded_with_boiler?: boolean; brands?: string[] };
   scopes?: Record<string, FaultScope>;
+  manuals?: FaultManual[]; // the manuals the main list was made from
   classes: Record<string, FaultClass>;
   codes: FaultCode[];
 }
@@ -57,7 +65,18 @@ export interface FaultEntry {
   severity: Severity;
   flag?: 'f' | 'm'; // not translated yet / machine translated
   scope?: string; // name of the series the entry is for
+  manuals?: FaultManual[]; // the original manuals of the series, or of the main list
 }
+
+export const safeManuals = (m: unknown): FaultManual[] =>
+  Array.isArray(m)
+    ? (m as Partial<FaultManual>[]).filter(
+        (x): x is FaultManual =>
+          typeof x?.title === 'string' &&
+          typeof x.url === 'string' &&
+          /^https:\/\/[^\s"'<>]+$/.test(x.url)
+      )
+    : [];
 
 // A pack is used for a device of its brand, or for a device without a brand (e.g. a controller)
 // when the pack says so and the boiler of the system has the brand of the pack.
@@ -81,6 +100,7 @@ const toEntry = (pack: FaultPack, row: FaultCode): FaultEntry => {
   const [code, add, cls, title, cause, fix, flag, scopeId] = row;
   const c = pack.classes[cls];
   const scope = scopeId ? pack.scopes?.[scopeId] : undefined;
+  const manuals = safeManuals(scopeId ? scope?.manuals : pack.manuals);
   return {
     code,
     add,
@@ -91,12 +111,16 @@ const toEntry = (pack: FaultPack, row: FaultCode): FaultEntry => {
     classMeaning: c?.meaning ?? '',
     severity: c?.severity ?? 'unknown',
     ...(flag === 'f' || flag === 'm' ? { flag } : {}),
-    ...(scopeId ? { scope: scope?.name || scopeId } : {})
+    ...(scopeId ? { scope: scope?.name || scopeId } : {}),
+    ...(manuals.length > 0 ? { manuals } : {})
   };
 };
 
 // does a device belong to the scope: by product id, or by a word in the device name
-const inScope = (scope: FaultScope | undefined, device: FaultDevice): boolean => {
+export const inScope = (
+  scope: Pick<FaultScope, 'products' | 'names'> | undefined,
+  device: FaultDevice
+): boolean => {
   if (!scope) return false;
   const name = device.name.toLowerCase();
   return (

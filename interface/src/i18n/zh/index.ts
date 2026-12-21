@@ -1080,6 +1080,8 @@ const zh: Translation = {
   SYS_FAULT_ADD: '附加代码 {0}', 
   SYS_FAULT_UNKNOWN: '数据库中没有', 
   SYS_FAULT_SCOPE: '仅适用于:{0}', 
+  SYS_FAULT_MANUAL: '原始手册',
+  SYS_FAULT_SUGGEST: '适合的列表：{0}。',
   SYS_FAULT_MACHINE: '机器翻译,未经审核。', 
   SYS_FAULT_FALLBACK: '尚未翻译:这是原语言的文本。', 
   SYS_FAULT_RAW_ONLY: '此设备没有可用的说明。', 
