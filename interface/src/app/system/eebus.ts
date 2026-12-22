@@ -42,13 +42,9 @@ export const eebusState = (items: readonly SysItem[]): EebusState | null => {
   for (let place = 1; place <= FOUND_MAX; place++) {
     const item = get(`eebusfoundski${place}`);
     const ski = str(item?.dv.v);
-    if (item && ski)
-      found.push({
-        place,
-        id: item.dv.id,
-        ski,
-        name: text(`eebusfoundname${place}`)
-      });
+    const name = text(`eebusfoundname${place}`);
+    // a K40RF also listed a SKI without a name that no device in the network had any more
+    if (item && ski && name) found.push({ place, id: item.dv.id, ski, name });
   }
   const limit = get('eebuslpclimit');
   const since = get('eebuslpcsince');

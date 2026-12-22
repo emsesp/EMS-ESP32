@@ -23,13 +23,15 @@ describe('eebusState', () => {
     expect(eebusState([])).toBeNull();
   });
 
-  it('keeps the place of a found device for the pair command', () => {
+  it('keeps the place of a found device, leaves out one without a name', () => {
     const s = eebusState(
       items({
         eebusstatus: { v: 'not paired', n: 0 },
         eebuslpclimit: { v: 65535 },
         eebusfoundski2: { v: SKI },
-        eebusfoundname2: { v: 'Box' }
+        eebusfoundname2: { v: 'Box' },
+        eebusfoundski3: { v: SKI },
+        eebusfoundname3: { v: '' }
       })
     );
     expect(s?.isPaired).toBe(false);
