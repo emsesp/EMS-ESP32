@@ -5758,6 +5758,12 @@ const eebusValues = (): { id: string; short: string; [key: string]: unknown }[] 
       u: 12
     },
     {
+      id: '00EEBUS limited since',
+      short: 'eebuslpcsince',
+      v: paired ? '22.12.2026 22:48' : '',
+      u: 0
+    },
+    {
       id: '00EEBUS pairing',
       short: 'eebuspairing',
       v: '',
@@ -5793,6 +5799,7 @@ const emsesp_deviceentities_15 = [
   ['EEBUS name', 'eebusname'],
   ['EEBUS power limitation', 'eebuslpcstate'],
   ['EEBUS power limit', 'eebuslpclimit'],
+  ['EEBUS limited since', 'eebuslpcsince'],
   ['EEBUS pairing', 'eebuspairing'],
   ...[1, 2, 3, 4, 5].flatMap((n) => [
     [`EEBUS found SKI ${n}`, `eebusfoundski${n}`],

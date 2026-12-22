@@ -717,16 +717,13 @@ void eebus_test() {
     EMSESP::rxservice_.loop();
     TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebusfoundski1/value"), "0102"));
 
-    // as seen on a K40RF: the SKI comes before the new status, so it is read again. 0x0A and unknown values are paired too
+    // as seen on a K40RF: the SKI comes before the new status, so it is read again. 0x0A is paired too
     uart_telegram("4B 00 FF 00 03 D5 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 FF");
     uart_telegram("4B 00 FF 00 03 D6 0A 01");
     EMSESP::rxservice_.loop();
-    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"waiting for the other device\"}]", call_url("/api/gateway/eebusstatus/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"disconnected\"}]", call_url("/api/gateway/eebusstatus/value"));
     const auto queue = EMSESP::txservice_.queue();
     TEST_ASSERT_TRUE(std::any_of(queue.begin(), queue.end(), [](const auto & item) { return item.telegram_->type_id == 0x4D5; }));
-    uart_telegram("4B 00 FF 00 03 D6 0B 01");
-    EMSESP::rxservice_.loop();
-    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"disconnected\"}]", call_url("/api/gateway/eebusstatus/value"));
 
     // paired, the name comes before the SKI
     uart_telegram("4B 00 FF 00 03 D6 07 01");
@@ -739,6 +736,10 @@ void eebus_test() {
     TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"Box\"}]", call_url("/api/gateway/eebusname/value"));
     TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"limited\"}]", call_url("/api/gateway/eebuslpcstate/value"));
     TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"1300\"}]", call_url("/api/gateway/eebuslpclimit/value"));
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebuslpcsince/value"), ".20")); // dd.mm.20yy hh:mm
+    uart_telegram("4B 00 FF 00 03 D7 01 FF FF");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_NULL(strstr(call_url("/api/gateway/eebuslpcsince/value"), ".20"));
 
     // a second device isn't paired over the first
     TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebuspairing", pair), "failed"));
@@ -750,6 +751,26 @@ void eebus_test() {
     uart_telegram("4B 00 FF 00 03 D6 06 00");
     EMSESP::rxservice_.loop();
     TEST_ASSERT_NULL(strstr(call_url("/api/gateway/eebusski/value"), "0102"));
+
+    // the thermostat's flag for the energy manager is reset once, after the heat pump has dropped it
+    auto resets = [] {
+        const auto queue = EMSESP::txservice_.queue();
+        return std::count_if(queue.begin(), queue.end(), [](const auto & item) {
+            const auto & t = item.telegram_;
+            return t->type_id == 0x240 && t->dest == 0x10 && t->offset == 24 && t->message_length == 1 && t->message_data[0] == 0;
+        });
+    };
+    gateway->load_tick();
+    TEST_ASSERT_EQUAL(0, resets());
+    delay(361 * 1000 * 1000UL);
+    uuid::set_uptime();
+    gateway->load_tick();
+    gateway->load_tick();
+    TEST_ASSERT_EQUAL(1, resets());
+
+    // the thermostat went offline with the time jump, the next tests need it online
+    uart_telegram({0x90, 0x00, 0xFF, 0x00, 0x00, 0x6F, 0x03, 0x02, 0x00, 0xCD, 0x00, 0xE4});
+    EMSESP::rxservice_.loop();
 }
 
 // a poll to EMS-ESP needs 3 valid telegrams before it until the bus is connected, then 1 is enough

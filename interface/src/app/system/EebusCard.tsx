@@ -86,8 +86,17 @@ export const EebusCard = ({
 
   const state = eebusState(items);
   if (!state) return null;
-  const { status, isPaired, isConnected, paired, found, lpcState, limit, command } =
-    state;
+  const {
+    status,
+    isPaired,
+    isConnected,
+    paired,
+    found,
+    lpcState,
+    limit,
+    since,
+    command
+  } = state;
 
   const canWrite = me.admin && !!command?.dv.c;
   const searching = !!wait?.search;
@@ -183,6 +192,10 @@ export const EebusCard = ({
                 limit && {
                   label: capValue(limit.label),
                   value: format(limit.dv.v, limit.dv.u)
+                },
+                since && {
+                  label: capValue(since.label),
+                  value: str(since.dv.v)
                 }
               ]}
             />

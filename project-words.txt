@@ -1405,6 +1405,7 @@ eebus
 eebusfoundname
 eebusfoundski
 eebuslpclimit
+eebuslpcsince
 eebuslpcstate
 eebusname
 eebuspairing

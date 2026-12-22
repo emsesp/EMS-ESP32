@@ -56,6 +56,7 @@ void Gateway::register_eebus_values() {
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusPaired_.name, DeviceValueType::STRING, FL_(eebusName), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusLpcState_, DeviceValueType::ENUM, FL_(enum_eebusLpcState), FL_(eebusLpcState), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusLpcLimit_, DeviceValueType::UINT24, FL_(eebusLpcLimit), DeviceValueUOM::W);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusLpcSince_, DeviceValueType::STRING, FL_(eebusLpcSince), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                           &eebusPairing_,
                           DeviceValueType::CMD,
@@ -70,7 +71,7 @@ void Gateway::register_eebus_values() {
 }
 
 // 0x4D6, byte 0: 1 connected, 6 not paired, 7 paired but not connected,
-// 10 paired, seen with a device that has probably not accepted the gateway yet
+// 10 paired but not connected, seen with an openWB, meaning unknown
 // gateway(0x4B) -B-> All(0x00), ?(0x04D6), data: 06 00 00 00 00 00 00 00 63 01 01 ..
 void Gateway::process_EebusStatus(const std::shared_ptr<const Telegram> & telegram) {
     if (telegram->offset > 0 || telegram->message_length == 0) {
@@ -83,7 +84,7 @@ void Gateway::process_EebusStatus(const std::shared_ptr<const Telegram> & telegr
 
     // everything except 6 is a paired device: with an unknown value it must still be shown and can be unpaired
     const uint8_t status = telegram->message_data[0];
-    has_update(eebusStatus_, status == 6 ? EEBUS_NOT_PAIRED : status == 1 ? 1 : status == 10 ? 3 : 2);
+    has_update(eebusStatus_, status == 6 ? EEBUS_NOT_PAIRED : status == 1 ? 1 : 2);
     if (eebusStatus_ == EEBUS_NOT_PAIRED) {
         // the gateway doesn't send an empty 0x4D5 after unpairing
         if (eebusPaired_.ski[0] != '\0') {
@@ -105,8 +106,23 @@ void Gateway::process_EebusLpc(const std::shared_ptr<const Telegram> & telegram)
         return;
     }
 
+    const uint8_t before = eebusLpcState_;
     has_enumupdate(telegram, eebusLpcState_, 0, {0, 1, 2, 3, 4, 99});
     has_update(telegram, eebusLpcLimit_, 1, 2);
+
+    auto limited = [](const uint8_t state) { return state == 2 || state == 3; }; // limited or failsafe
+    if (limited(eebusLpcState_) == limited(before)) {
+        return;
+    }
+
+    // the gateway doesn't send how long a limit lasts, so note when it started. Unknown when it was there before our start
+    char         since[sizeof(eebusLpcSince_)] = "";
+    const time_t now                           = time(nullptr);
+    tm           tm_buf;
+    if (limited(eebusLpcState_) && before != EMS_VALUE_UINT8_NOTSET && now > 1700000000 && localtime_r(&now, &tm_buf)) {
+        strftime(since, sizeof(since), "%d.%m.%Y %H:%M", &tm_buf);
+    }
+    has_update(eebusLpcSince_, since, sizeof(eebusLpcSince_));
 }
 
 // 0x4D5
@@ -135,8 +151,16 @@ void Gateway::process_EebusFound(const std::shared_ptr<const Telegram> & telegra
     }
 }
 
-// reads the result of a search
+// reads the result of a search, and cleans up after unpairing
 void Gateway::load_tick() {
+    if (eebusUnpairTime_ && uuid::get_uptime() - eebusUnpairTime_ > EEBUS_EM_RESET_MS) {
+        eebusUnpairTime_ = 0;
+        // the thermostat turns this on with the connection but never off, and reports the fault A11/1183 an hour later
+        if (eebusStatus_ == EEBUS_NOT_PAIRED) {
+            EMSESP::send_write_request(0x240, 0x10, 24, 0, 0);
+        }
+    }
+
     if (!eebusFoundWait_) {
         return;
     }
@@ -221,6 +245,7 @@ bool Gateway::set_eebusPairing(const char * value, const int8_t id) {
         }
 
         write_command(0x4DA, 21, 0x55, 0x4D6);
+        eebusUnpairTime_ = uuid::get_uptime();
         return true;
     }
 

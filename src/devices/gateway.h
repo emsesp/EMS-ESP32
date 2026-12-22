@@ -39,6 +39,9 @@ class Gateway : public EMSdevice {
     static constexpr uint32_t EEBUS_SEARCH_MS = 5000;  // the search takes about 2 seconds, until then the list is the old one
     static constexpr uint32_t EEBUS_READ_MS   = 60000; // give up reading the list
 
+    // the heat pump drops the energy manager 4 to 5 minutes after unpairing, only then the thermostat's flag can stay off
+    static constexpr uint32_t EEBUS_EM_RESET_MS = 6 * 60000;
+
     struct EebusDevice {
         char ski[EEBUS_SKI_LEN * 2 + 1];
         char name[EEBUS_NAME_LEN];
@@ -46,12 +49,14 @@ class Gateway : public EMSdevice {
 
     uint8_t     eebusStatus_ = EMS_VALUE_UINT8_NOTSET;
     uint8_t     eebusLpcState_;
-    uint32_t    eebusLpcLimit_; // uint16 on the bus, 65535 (no limit) is above the uint16 notset
+    uint32_t    eebusLpcLimit_;     // uint16 on the bus, 65535 (no limit) is above the uint16 notset
+    char        eebusLpcSince_[17]; // dd.mm.yyyy hh:mm, start of the limitation
     uint8_t     eebusPairing_;
     EebusDevice eebusPaired_{};
     EebusDevice eebusFound_[EEBUS_FOUND_MAX]{};
     uint8_t     eebusFoundWait_   = 0; // bit per found device that is still to be read after a search
     uint32_t    eebusSearchTime_  = 0; // uptime (ms)
+    uint32_t    eebusUnpairTime_  = 0; // uptime (ms) of our unpair command, 0 when done
     bool        eebus_registered_ = false;
 
     void register_eebus_values();

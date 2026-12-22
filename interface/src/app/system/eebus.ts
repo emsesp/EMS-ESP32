@@ -28,6 +28,7 @@ export interface EebusState {
   found: FoundDevice[];
   lpcState?: SysItem | undefined;
   limit?: SysItem | undefined; // only when there is one
+  since?: SysItem | undefined; // start of the limit, the gateway doesn't send its end
   command?: SysItem | undefined;
 }
 
@@ -50,6 +51,7 @@ export const eebusState = (items: readonly SysItem[]): EebusState | null => {
       });
   }
   const limit = get('eebuslpclimit');
+  const since = get('eebuslpcsince');
   return {
     status,
     isPaired: status.dv.n !== NOT_PAIRED,
@@ -58,6 +60,7 @@ export const eebusState = (items: readonly SysItem[]): EebusState | null => {
     found,
     lpcState: get('eebuslpcstate'),
     limit: limit && Number(limit.dv.v) < NO_LIMIT ? limit : undefined,
+    since: str(since?.dv.v) ? since : undefined,
     command: get('eebuspairing')
   };
 };

@@ -38,6 +38,7 @@ describe('eebusState', () => {
       { place: 2, id: '00x eebusfoundski2', ski: SKI, name: 'Box' }
     ]);
     expect(s?.limit).toBeUndefined();
+    expect(s?.since).toBeUndefined();
   });
 
   it('is paired when connected or disconnected, a limit of 0 W is a limit', () => {
@@ -46,12 +47,14 @@ describe('eebusState', () => {
         items({
           eebusstatus: { v: 'x', n },
           eebusski: { v: SKI },
-          eebuslpclimit: { v: 0 }
+          eebuslpclimit: { v: 0 },
+          eebuslpcsince: { v: '22.12.2026 22:48' }
         })
       );
       expect(s?.isPaired).toBe(true);
       expect(s?.paired).toEqual({ ski: SKI, name: '' });
       expect(s?.limit?.dv.v).toBe(0);
+      expect(s?.since?.dv.v).toBe('22.12.2026 22:48');
     }
   });
 });
