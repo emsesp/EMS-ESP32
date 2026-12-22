@@ -828,6 +828,7 @@ void EMSESP::publish_other_values() {
     publish_device_values(EMSdevice::DeviceType::ALERT);
     publish_device_values(EMSdevice::DeviceType::POOL);
     publish_device_values(EMSdevice::DeviceType::CONNECT);
+    publish_device_values(EMSdevice::DeviceType::GATEWAY);
 
     webSchedulerService.publish();
     webCommandService.publish();

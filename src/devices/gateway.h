@@ -27,12 +27,17 @@ class Gateway : public EMSdevice {
   public:
     Gateway(uint8_t device_type, uint8_t device_id, uint8_t product_id, const char * version, const char * name, uint8_t flags, uint8_t brand);
 
+    void load_tick() override;
+
   private:
     static constexpr uint8_t EEBUS_SKI_LEN    = 20;                                   // binary, shown as 40 hex digits
     static constexpr uint8_t EEBUS_DEVICE_LEN = 84;                                   // SKI, then the name (64) padded with zeros
     static constexpr uint8_t EEBUS_FOUND_MAX  = 5;                                    // 0x4DF - 0x4E3
     static constexpr uint8_t EEBUS_NAME_LEN   = EEBUS_DEVICE_LEN - EEBUS_SKI_LEN + 1; // with terminator
     static constexpr uint8_t EEBUS_NOT_PAIRED = 0;                                    // index in enum_eebusStatus
+
+    static constexpr uint32_t EEBUS_SEARCH_MS = 5000;  // the search takes about 2 seconds, until then the list is the old one
+    static constexpr uint32_t EEBUS_READ_MS   = 60000; // give up reading the list
 
     struct EebusDevice {
         char ski[EEBUS_SKI_LEN * 2 + 1];
@@ -45,6 +50,8 @@ class Gateway : public EMSdevice {
     uint8_t     eebusPairing_;
     EebusDevice eebusPaired_{};
     EebusDevice eebusFound_[EEBUS_FOUND_MAX]{};
+    uint8_t     eebusFoundWait_   = 0; // bit per found device that is still to be read after a search
+    uint32_t    eebusSearchTime_  = 0; // uptime (ms)
     bool        eebus_registered_ = false;
 
     void register_eebus_values();

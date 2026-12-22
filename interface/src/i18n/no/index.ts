@@ -1104,6 +1104,13 @@ const no: Translation = {
   SYS_AWAY_HINT:
     'Velg start- og sluttdato. Termostaten lagrer dem som en ferieperiode.', 
   SYS_AWAY_DATE_ORDER: 'Sluttdatoen må være på eller etter startdatoen.', 
+  SYS_EEBUS_FOUND: 'Funne enheter',
+  SYS_EEBUS_PAIR: 'Koble til',
+  SYS_EEBUS_UNPAIR: 'Fjern kobling',
+  SYS_EEBUS_SEARCHING: 'Søker, det tar opptil 45 sekunder.',
+  SYS_EEBUS_NONE: 'Ingen enheter funnet. Søk mens den andre enheten er klar til å kobles.',
+  SYS_EEBUS_PAIR_HINT: 'Koble bare til hvis denne SKI-en er lik den på enheten din, f.eks. styreboksen.',
+  SYS_EEBUS_UNPAIR_HINT: 'Effektbegrensningen fra denne enheten opphører. Hvis nettselskapet bruker den, spør dem først.',
   SYS_VACATION: 'Ferie', 
   SYS_VACATION_N: 'Ferie {0}', 
   SYS_HOLIDAY: 'Helligdag', 

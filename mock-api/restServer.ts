@@ -1845,6 +1845,18 @@ const emsesp_coredata = {
       v: '02.01',
       e: 3,
       url: 'thermostat'
+    },
+    {
+      id: 15,
+      tn: 'Gateway',
+      t: 11,
+      b: '',
+      n: 'MX400',
+      d: 75,
+      p: 17,
+      v: '16.00',
+      e: 0,
+      url: 'gateway'
     }
   ]
 };
@@ -5707,6 +5719,103 @@ const entitiesFromData = (
     };
   });
 
+// EEBUS gateway: a search finds two devices after some seconds, one can be paired. Made-up SKIs
+const EEBUS_DEVICES = [
+  { ski: '0102030405060708090A0B0C0D0E0F1011121314', name: 'Demo-ControlBox-1' },
+  { ski: 'A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4', name: 'Demo-EnergyManager-2' }
+];
+const EEBUS_COMMANDS = [
+  '-',
+  ...[1, 2, 3, 4, 5].map((n) => `pair ${n}`),
+  'search',
+  'unpair'
+];
+const eebus = { paired: null as (typeof EEBUS_DEVICES)[0] | null, searched: 0 };
+const eebusValues = (): { id: string; short: string; [key: string]: unknown }[] => {
+  const { paired, searched } = eebus;
+  const found = searched && Date.now() - searched > 8000 ? EEBUS_DEVICES : [];
+  return [
+    {
+      id: '00EEBUS status',
+      short: 'eebusstatus',
+      v: paired ? 'connected' : 'not paired',
+      n: paired ? 1 : 0,
+      u: 0
+    },
+    { id: '00EEBUS SKI', short: 'eebusski', v: paired?.ski ?? '', u: 0 },
+    { id: '00EEBUS name', short: 'eebusname', v: paired?.name ?? '', u: 0 },
+    {
+      id: '00EEBUS power limitation',
+      short: 'eebuslpcstate',
+      v: paired ? 'limited' : 'not paired',
+      n: paired ? 2 : 5,
+      u: 0
+    },
+    {
+      id: '00EEBUS power limit',
+      short: 'eebuslpclimit',
+      v: paired ? 4200 : 65535,
+      u: 12
+    },
+    {
+      id: '00EEBUS pairing',
+      short: 'eebuspairing',
+      v: '',
+      u: 0,
+      c: 'eebuspairing',
+      l: EEBUS_COMMANDS
+    },
+    ...found.flatMap((d, i) => [
+      {
+        id: `00EEBUS found SKI ${i + 1}`,
+        short: `eebusfoundski${i + 1}`,
+        v: d.ski,
+        u: 0
+      },
+      {
+        id: `00EEBUS found name ${i + 1}`,
+        short: `eebusfoundname${i + 1}`,
+        v: d.name,
+        u: 0
+      }
+    ])
+  ].filter((d) => d.v !== '' || d.c);
+};
+const emsesp_devicedata_15 = {
+  get nodes() {
+    return eebusValues().map(({ short, ...node }) => node);
+  }
+};
+// all names, as the web UI reads them only once
+const emsesp_deviceentities_15 = [
+  ['EEBUS status', 'eebusstatus'],
+  ['EEBUS SKI', 'eebusski'],
+  ['EEBUS name', 'eebusname'],
+  ['EEBUS power limitation', 'eebuslpcstate'],
+  ['EEBUS power limit', 'eebuslpclimit'],
+  ['EEBUS pairing', 'eebuspairing'],
+  ...[1, 2, 3, 4, 5].flatMap((n) => [
+    [`EEBUS found SKI ${n}`, `eebusfoundski${n}`],
+    [`EEBUS found name ${n}`, `eebusfoundname${n}`]
+  ])
+].map(([n, id]) => ({ n, id, m: 0, w: id === 'eebuspairing' }));
+// false when the firmware refuses it
+const eebusCommand = (value: string): boolean => {
+  if (value === 'search') {
+    eebus.searched = Date.now();
+    return true;
+  }
+  if (value === 'unpair') {
+    const ok = !!eebus.paired;
+    eebus.paired = null;
+    return ok;
+  }
+  const device = EEBUS_DEVICES[Number(value.slice(5)) - 1];
+  if (!eebus.searched || eebus.paired || !device) return false;
+  eebus.paired = device;
+  return true;
+};
+
 const emsesp_deviceentities_1 = entitiesFromData(emsesp_devicedata_1);
 const emsesp_deviceentities_3 = entitiesFromData(emsesp_devicedata_3);
 const emsesp_deviceentities_5 = entitiesFromData(emsesp_devicedata_5);
@@ -6465,6 +6574,7 @@ const DEVICE_DATA_MAP: Record<number, any> = {
   10: emsesp_devicedata_10,
   11: emsesp_devicedata_11,
   14: emsesp_devicedata_14,
+  15: emsesp_devicedata_15,
   99: emsesp_devicedata_99
 };
 
@@ -6480,7 +6590,8 @@ const DEVICE_ENTITIES_MAP: Record<number, any> = {
   9: emsesp_deviceentities_9,
   10: emsesp_deviceentities_10,
   11: emsesp_deviceentities_11,
-  14: emsesp_deviceentities_14
+  14: emsesp_deviceentities_14,
+  15: emsesp_deviceentities_15
 };
 
 // energy counters of the GB125 (device 3) when mock_data.heating is 'gas' or 'gas-nrg',
@@ -7513,6 +7624,10 @@ router
     console.log(
       'write device value, id: ' + id + ' command: ' + command + ' value: ' + value
     );
+
+    if (command === 'eebuspairing') {
+      return status(eebusCommand(String(value)) ? 200 : 400);
+    }
 
     const node = DEVICE_DATA_MAP[id]?.nodes.find((obj: any) => obj.c == command);
     if (node) {

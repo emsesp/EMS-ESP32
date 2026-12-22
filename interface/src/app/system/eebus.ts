@@ -1,0 +1,50 @@
+import { findItem, str } from './model';
+import type { SysItem } from './model';
+
+// Values of an EEBUS gateway (K40RF) for the EEBUS card.
+
+const FOUND_MAX = 5; // places in the gateway's list of found devices
+const NOT_PAIRED = 0; // index in enum_eebusStatus of the firmware
+const NO_LIMIT = 65535;
+
+export interface EebusDevice {
+  ski: string;
+  name: string;
+}
+
+export interface EebusState {
+  status: SysItem;
+  isPaired: boolean;
+  paired: EebusDevice;
+  found: (EebusDevice & { place: number })[]; // place 1..5, for the command "pair n"
+  lpcState?: SysItem | undefined;
+  limit?: SysItem | undefined; // only when there is one
+  command?: SysItem | undefined;
+}
+
+export const eebusState = (items: readonly SysItem[]): EebusState | null => {
+  const get = (name: string) => findItem(items, `gateway:${name}`);
+  const text = (name: string) => str(get(name)?.dv.v);
+  const status = get('eebusstatus');
+  if (!status) return null;
+
+  const found: EebusState['found'] = [];
+  for (let place = 1; place <= FOUND_MAX; place++) {
+    const ski = text(`eebusfoundski${place}`);
+    if (ski) found.push({ place, ski, name: text(`eebusfoundname${place}`) });
+  }
+  const limit = get('eebuslpclimit');
+  return {
+    status,
+    isPaired: status.dv.n !== NOT_PAIRED,
+    paired: { ski: text('eebusski'), name: text('eebusname') },
+    found,
+    lpcState: get('eebuslpcstate'),
+    limit: limit && Number(limit.dv.v) < NO_LIMIT ? limit : undefined,
+    command: get('eebuspairing')
+  };
+};
+
+// in groups of 4, easier to compare with the one printed on a device
+export const formatSki = (ski: string): string =>
+  (ski.match(/.{1,4}/g) ?? []).join(' ');

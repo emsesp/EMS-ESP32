@@ -1113,6 +1113,13 @@ const it: Translation = {
     'Scegli data di inizio e fine. Il termostato le salva come periodo di vacanza.', 
   SYS_AWAY_DATE_ORDER:
     'La data di fine deve essere uguale o successiva a quella di inizio.', 
+  SYS_EEBUS_FOUND: 'Dispositivi trovati',
+  SYS_EEBUS_PAIR: 'Associa',
+  SYS_EEBUS_UNPAIR: 'Dissocia',
+  SYS_EEBUS_SEARCHING: 'Ricerca in corso, fino a 45 secondi.',
+  SYS_EEBUS_NONE: 'Nessun dispositivo trovato. Cerca mentre l’altro dispositivo è pronto per l’associazione.',
+  SYS_EEBUS_PAIR_HINT: 'Associa solo se questo SKI è uguale a quello del tuo dispositivo, ad es. la centralina di controllo.',
+  SYS_EEBUS_UNPAIR_HINT: 'La limitazione di potenza di questo dispositivo termina. Se la usa il gestore di rete, chiedi prima a lui.',
   SYS_VACATION: 'Vacanza', 
   SYS_VACATION_N: 'Vacanza {0}', 
   SYS_HOLIDAY: 'Festività', 

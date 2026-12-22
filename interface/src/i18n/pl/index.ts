@@ -1119,6 +1119,13 @@ const pl: Translation = {
   SYS_AWAY_HINT:
     'Wybierz datę początkową i końcową. Termostat zapisze je jako okres urlopu.', 
   SYS_AWAY_DATE_ORDER: 'Data końcowa musi wypadać w dniu początkowym lub później.', 
+  SYS_EEBUS_FOUND: 'Znalezione urządzenia',
+  SYS_EEBUS_PAIR: 'Sparuj',
+  SYS_EEBUS_UNPAIR: 'Rozłącz parowanie',
+  SYS_EEBUS_SEARCHING: 'Wyszukiwanie, potrwa do 45 sekund.',
+  SYS_EEBUS_NONE: 'Nie znaleziono urządzeń. Szukaj, gdy drugie urządzenie jest gotowe do parowania.',
+  SYS_EEBUS_PAIR_HINT: 'Paruj tylko, jeśli ten SKI jest taki sam jak na urządzeniu, np. skrzynce sterującej.',
+  SYS_EEBUS_UNPAIR_HINT: 'Ograniczenie mocy przez to urządzenie zostanie zakończone. Jeśli używa go operator sieci, najpierw go zapytaj.',
   SYS_VACATION: 'Urlop', 
   SYS_VACATION_N: 'Urlop {0}', 
   SYS_HOLIDAY: 'Święto', 

@@ -635,6 +635,19 @@ void ventilation_test() {
     TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"1000000\"}]", call_url("/api/ventilation/nrgrecovered/value"));
 }
 
+// a write to 0x4DA with this offset, length, first and last byte is queued
+static bool eebus_queued(uint8_t offset, uint8_t length, uint8_t first, uint8_t last) {
+    for (const auto & item : EMSESP::txservice_.queue()) {
+        const auto & t = *item.telegram_;
+        if (t.type_id == 0x4DA && t.operation == Telegram::Operation::TX_WRITE) {
+            if (t.dest == 0x4B && t.offset == offset && t.message_length == length && t.message_data[0] == first && t.message_data[length - 1] == last) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 // EEBUS gateway: telegrams as the K40RF sends them, with a made-up SKI. The device comes in 4 parts to the thermostat
 void eebus_test() {
     add_device(0x4B, 17);
@@ -666,19 +679,43 @@ void eebus_test() {
 
     // pairing writes the SKI to 0x4DA from offset 1
     TEST_ASSERT_EQUAL_STRING("[{}]", call_url("/api/gateway/eebuspairing", pair));
-    bool found = false;
-    for (const auto & item : EMSESP::txservice_.queue()) {
-        const auto & t = *item.telegram_;
-        if (t.type_id == 0x4DA) {
-            found = true;
-            TEST_ASSERT_EQUAL_UINT8(0x4B, t.dest);
-            TEST_ASSERT_EQUAL_UINT8(1, t.offset);
-            TEST_ASSERT_EQUAL_UINT8(20, t.message_length);
-            TEST_ASSERT_EQUAL_UINT8(0x01, t.message_data[0]);
-            TEST_ASSERT_EQUAL_UINT8(0xFF, t.message_data[19]);
+    TEST_ASSERT_TRUE(eebus_queued(1, 20, 0x01, 0xFF));
+
+    // a search clears the list and ignores what still comes from the one before
+    char search[] = "{\"value\":\"search\"}";
+    TEST_ASSERT_EQUAL_STRING("[{}]", call_url("/api/gateway/eebuspairing", search));
+    TEST_ASSERT_TRUE(eebus_queued(0, 1, 0xFF, 0xFF));
+    TEST_ASSERT_NULL(strstr(call_url("/api/gateway/eebusfoundski1/value"), "0102"));
+    uart_telegram("4B 10 FF 00 03 DF 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 FF");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_NULL(strstr(call_url("/api/gateway/eebusfoundski1/value"), "0102"));
+
+    // the new list is read once the search is over
+    EMSdevice * gateway = nullptr;
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice->device_id() == 0x4B) {
+            gateway = emsdevice.get();
         }
     }
-    TEST_ASSERT_TRUE(found);
+    auto reads = [] {
+        const auto queue = EMSESP::txservice_.queue();
+        return std::count_if(queue.begin(), queue.end(), [](const auto & item) {
+            return item.telegram_->type_id >= 0x4DF && item.telegram_->type_id <= 0x4E3;
+        });
+    };
+    for (uint8_t i = 0; i < 200 && !EMSESP::txservice_.tx_queue_empty(); i++) {
+        EMSESP::txservice_.send();
+    }
+    gateway->load_tick();
+    TEST_ASSERT_EQUAL(0, reads());
+    delay(6000 * 1000UL); // standalone uptime is esp_timer_get_time() in us
+    uuid::set_uptime();
+    gateway->load_tick();
+    TEST_ASSERT_EQUAL(5, reads());
+
+    uart_telegram("4B 10 FF 00 03 DF 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 FF");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebusfoundski1/value"), "0102"));
 
     // paired, the name comes before the SKI
     uart_telegram("4B 00 FF 00 03 D6 07 01");
@@ -694,6 +731,9 @@ void eebus_test() {
 
     // a second device isn't paired over the first
     TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebuspairing", pair), "failed"));
+
+    TEST_ASSERT_EQUAL_STRING("[{}]", call_url("/api/gateway/eebuspairing", unpair));
+    TEST_ASSERT_TRUE(eebus_queued(21, 1, 0x55, 0x55));
 
     // unpaired: the gateway only sends the status, the SKI and name go too
     uart_telegram("4B 00 FF 00 03 D6 06 00");

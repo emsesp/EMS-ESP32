@@ -1410,6 +1410,9 @@ eebusname
 eebuspairing
 eebusski
 eebusstatus
+unpair
+unpairing
+unpairs
 lightningcss
 appbar
 nums

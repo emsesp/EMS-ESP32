@@ -1126,6 +1126,13 @@ const de: Translation = {
   SYS_AWAY_HINT:
     'Start- und Enddatum wählen. Der Thermostat speichert sie als Ferienzeitraum.', 
   SYS_AWAY_DATE_ORDER: 'Das Enddatum muss am oder nach dem Startdatum liegen.', 
+  SYS_EEBUS_FOUND: 'Gefundene Geräte',
+  SYS_EEBUS_PAIR: 'Koppeln',
+  SYS_EEBUS_UNPAIR: 'Entkoppeln',
+  SYS_EEBUS_SEARCHING: 'Suche läuft, das dauert bis zu 45 Sekunden.',
+  SYS_EEBUS_NONE: 'Keine Geräte gefunden. Suche starten, während das andere Gerät zum Koppeln bereit ist.',
+  SYS_EEBUS_PAIR_HINT: 'Nur koppeln, wenn diese SKI mit der auf deinem Gerät übereinstimmt, z. B. der Steuerbox.',
+  SYS_EEBUS_UNPAIR_HINT: 'Die Leistungsbegrenzung durch dieses Gerät endet. Nutzt sie dein Netzbetreiber, frage zuerst dort nach.',
   SYS_VACATION: 'Urlaub', 
   SYS_VACATION_N: 'Urlaub {0}', 
   SYS_HOLIDAY: 'Feiertag', 

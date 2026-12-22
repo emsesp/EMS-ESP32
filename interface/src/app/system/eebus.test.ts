@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+
+import type { Device, DeviceEntity, DeviceValue } from '../main/types';
+import { eebusState, formatSki } from './eebus';
+import { buildItems } from './model';
+
+const SKI = '0102030405060708090A0B0C0D0E0F10111213FF';
+const gateway = { id: 1, t: 11, tn: 'Gateway', n: 'MX400' } as Device;
+
+// the web UI finds the values by their short name, so the text of the name doesn't matter
+const items = (values: Record<string, Partial<DeviceValue>>) =>
+  buildItems(
+    gateway,
+    Object.entries(values).map(([id, dv]) => ({
+      ...dv,
+      id: `00x ${id}`
+    })),
+    Object.keys(values).map((id) => ({ id, n: `x ${id}` })) as DeviceEntity[]
+  );
+
+describe('eebusState', () => {
+  it('is null for a gateway without EEBUS', () => {
+    expect(eebusState([])).toBeNull();
+  });
+
+  it('keeps the place of a found device for the pair command', () => {
+    const s = eebusState(
+      items({
+        eebusstatus: { v: 'not paired', n: 0 },
+        eebuslpclimit: { v: 65535 },
+        eebusfoundski2: { v: SKI },
+        eebusfoundname2: { v: 'Box' }
+      })
+    );
+    expect(s?.isPaired).toBe(false);
+    expect(s?.found).toEqual([{ place: 2, ski: SKI, name: 'Box' }]);
+    expect(s?.limit).toBeUndefined();
+  });
+
+  it('is paired when connected or disconnected, a limit of 0 W is a limit', () => {
+    for (const n of [1, 2]) {
+      const s = eebusState(
+        items({
+          eebusstatus: { v: 'x', n },
+          eebusski: { v: SKI },
+          eebuslpclimit: { v: 0 }
+        })
+      );
+      expect(s?.isPaired).toBe(true);
+      expect(s?.paired).toEqual({ ski: SKI, name: '' });
+      expect(s?.limit?.dv.v).toBe(0);
+    }
+  });
+});
+
+describe('formatSki', () => {
+  it('groups by 4', () => {
+    expect(formatSki(SKI)).toBe('0102 0304 0506 0708 090A 0B0C 0D0E 0F10 1112 13FF');
+  });
+});

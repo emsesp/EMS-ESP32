@@ -1117,6 +1117,13 @@ const hu: Translation = {
   SYS_AWAY_HINT:
     'Válasszon kezdő- és végdátumot. A termosztát ünnepi időszakként tárolja.', 
   SYS_AWAY_DATE_ORDER: 'A befejezés dátuma a kezdéssel egyező vagy későbbi legyen.', 
+  SYS_EEBUS_FOUND: 'Talált eszközök',
+  SYS_EEBUS_PAIR: 'Párosítás',
+  SYS_EEBUS_UNPAIR: 'Párosítás törlése',
+  SYS_EEBUS_SEARCHING: 'Keresés, legfeljebb 45 másodperc.',
+  SYS_EEBUS_NONE: 'Nem található eszköz. Akkor keressen, amikor a másik eszköz készen áll a párosításra.',
+  SYS_EEBUS_PAIR_HINT: 'Csak akkor párosítsa, ha ez az SKI megegyezik az eszközén láthatóval, pl. a vezérlődobozon.',
+  SYS_EEBUS_UNPAIR_HINT: 'Az eszköz teljesítménykorlátozása megszűnik. Ha a hálózatüzemeltető használja, előbb kérdezze meg.',
   SYS_VACATION: 'Szabadság', 
   SYS_VACATION_N: 'Szabadság {0}', 
   SYS_HOLIDAY: 'Ünnepnap', 

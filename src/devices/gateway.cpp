@@ -120,10 +120,38 @@ void Gateway::process_EebusFound(const std::shared_ptr<const Telegram> & telegra
         return;
     }
 
-    update_eebus_device(telegram, eebusFound_[telegram->type_id - 0x4DF]);
+    const uint8_t i = telegram->type_id - 0x4DF;
+    if ((eebusFoundWait_ & (1 << i)) && uuid::get_uptime() - eebusSearchTime_ < EEBUS_SEARCH_MS) {
+        return; // still from the search before
+    }
+
+    update_eebus_device(telegram, eebusFound_[i]);
 
     if (telegram->offset + telegram->message_length >= EEBUS_DEVICE_LEN) {
-        toggle_fetch(telegram->type_id, false); // complete, see set_eebusPairing
+        eebusFoundWait_ &= ~(1 << i); // complete
+    }
+}
+
+// reads the result of a search
+void Gateway::load_tick() {
+    if (!eebusFoundWait_) {
+        return;
+    }
+
+    const uint32_t age = uuid::get_uptime() - eebusSearchTime_;
+    if (age > EEBUS_READ_MS) {
+        eebusFoundWait_ = 0;
+        return;
+    }
+
+    if (age < EEBUS_SEARCH_MS || !EMSESP::txservice_.tx_queue_empty()) {
+        return;
+    }
+
+    for (uint8_t i = 0; i < EEBUS_FOUND_MAX; i++) {
+        if (eebusFoundWait_ & (1 << i)) {
+            read_command(0x4DF + i, 0, EEBUS_DEVICE_LEN);
+        }
     }
 }
 
@@ -172,10 +200,14 @@ bool Gateway::set_eebusPairing(const char * value, const int8_t id) {
 
     if (num == EEBUS_FOUND_MAX + 1) { // search
         write_command(0x4DA, 0, 0xFF);
-        // the search takes about 2 seconds, so the result is read with the next fetch
-        for (uint8_t i = 0; i < EEBUS_FOUND_MAX; i++) {
-            toggle_fetch(0x4DF + i, true);
+        // the old list is no longer valid, load_tick() reads the new one
+        for (auto & device : eebusFound_) {
+            device = {};
+            has_update(device.ski);
+            has_update(device.name);
         }
+        eebusSearchTime_ = uuid::get_uptime();
+        eebusFoundWait_  = (1 << EEBUS_FOUND_MAX) - 1;
 
         return true;
     }
