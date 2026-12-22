@@ -50,7 +50,9 @@ export const useSystemData = (): SystemData => {
       const devices: Device[] = core.devices.filter((d) => TYPE_NAME[d.t]);
       const all: SysItem[] = [];
       for (const d of devices) {
-        if (!entities.current.has(d.id)) {
+        // an empty list is read again: some devices add their values with the first telegram
+        const known = entities.current.get(d.id);
+        if (known === undefined || known?.length === 0) {
           try {
             entities.current.set(d.id, await readDeviceEntities(d.id));
           } catch {

@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 
-import { writeDeviceValue } from 'api/app';
+import { readDeviceData, writeDeviceValue } from 'api/app';
 
 import {
   Button,
@@ -15,8 +15,8 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
-import { eebusState, formatSki } from './eebus';
-import type { EebusDevice } from './eebus';
+import { eebusState, formatSki, isStillFound } from './eebus';
+import type { EebusDevice, FoundDevice } from './eebus';
 import { capValue, str } from './model';
 import type { SysItem } from './model';
 
@@ -29,7 +29,7 @@ const PAIR_MS = 15000;
 
 interface Request {
   device: EebusDevice;
-  value: string; // command value, not translated in the firmware
+  pair?: FoundDevice; // not set: unpair
 }
 
 export const hasEebus = (items: readonly SysItem[]): boolean => !!eebusState(items);
@@ -70,10 +70,16 @@ export const EebusCard = ({
   const canWrite = me.admin && !!command?.dv.c;
   const searching = !!wait?.search && found.length === 0;
 
-  const send = async (value: string) => {
+  // the values are the ones of the firmware, not translated
+  const send = async (value: string, pair?: FoundDevice) => {
     if (!command?.dv.c) return;
     setBusy(true);
     try {
+      if (pair && !isStillFound((await readDeviceData(command.devId)).nodes, pair)) {
+        toast.error(LL.SYS_EEBUS_CHANGED());
+        await onReload?.();
+        return;
+      }
       await writeDeviceValue({ id: command.devId, c: command.dv.c, v: value });
       toast.success(LL.WRITE_CMD_SENT());
       const search = value === 'search';
@@ -89,10 +95,11 @@ export const EebusCard = ({
   const confirm = async () => {
     if (!request) return;
     setRequest(null);
-    await send(request.value);
+    const { pair } = request;
+    await send(pair ? `pair ${pair.place}` : 'unpair', pair);
   };
 
-  const unpair = request?.value === 'unpair';
+  const unpair = !request?.pair;
   const statusText = capValue(str(status.dv.v));
 
   const row = (device: EebusDevice, action: React.ReactNode, key: string) => (
@@ -137,7 +144,7 @@ export const EebusCard = ({
                     color="error"
                     icon="link_off"
                     disabled={busy}
-                    onClick={() => setRequest({ device: paired, value: 'unpair' })}
+                    onClick={() => setRequest({ device: paired })}
                   >
                     {LL.SYS_EEBUS_UNPAIR()}
                   </Button>
@@ -173,9 +180,7 @@ export const EebusCard = ({
                         size="sm"
                         icon="add"
                         disabled={busy}
-                        onClick={() =>
-                          setRequest({ device, value: `pair ${device.place}` })
-                        }
+                        onClick={() => setRequest({ device, pair: device })}
                       >
                         {LL.SYS_EEBUS_PAIR()}
                       </Button>

@@ -1060,6 +1060,7 @@ const zh: Translation = {
   SYS_EEBUS_NONE: '未找到设备。请在另一台设备准备好配对时搜索。',
   SYS_EEBUS_PAIR_HINT: '仅当此 SKI 与您设备(例如控制盒)上的一致时才配对。',
   SYS_EEBUS_UNPAIR_HINT: '此设备的功率限制将终止。如果电网运营商正在使用,请先咨询。',
+  SYS_EEBUS_CHANGED: '已找到的设备列表已更改。请检查 SKI 并重新配对。',
   SYS_VACATION: '假期', 
   SYS_VACATION_N: '假期 {0}', 
   SYS_HOLIDAY: '节日', 

@@ -1126,6 +1126,7 @@ const pl: Translation = {
   SYS_EEBUS_NONE: 'Nie znaleziono urządzeń. Szukaj, gdy drugie urządzenie jest gotowe do parowania.',
   SYS_EEBUS_PAIR_HINT: 'Paruj tylko, jeśli ten SKI jest taki sam jak na urządzeniu, np. skrzynce sterującej.',
   SYS_EEBUS_UNPAIR_HINT: 'Ograniczenie mocy przez to urządzenie zostanie zakończone. Jeśli używa go operator sieci, najpierw go zapytaj.',
+  SYS_EEBUS_CHANGED: 'Lista znalezionych urządzeń zmieniła się. Sprawdź SKI i sparuj ponownie.',
   SYS_VACATION: 'Urlop', 
   SYS_VACATION_N: 'Urlop {0}', 
   SYS_HOLIDAY: 'Święto', 

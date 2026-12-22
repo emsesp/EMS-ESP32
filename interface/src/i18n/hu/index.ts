@@ -1124,6 +1124,7 @@ const hu: Translation = {
   SYS_EEBUS_NONE: 'Nem található eszköz. Akkor keressen, amikor a másik eszköz készen áll a párosításra.',
   SYS_EEBUS_PAIR_HINT: 'Csak akkor párosítsa, ha ez az SKI megegyezik az eszközén láthatóval, pl. a vezérlődobozon.',
   SYS_EEBUS_UNPAIR_HINT: 'Az eszköz teljesítménykorlátozása megszűnik. Ha a hálózatüzemeltető használja, előbb kérdezze meg.',
+  SYS_EEBUS_CHANGED: 'A talált eszközök listája megváltozott. Ellenőrizze az SKI-t, és párosítsa újra.',
   SYS_VACATION: 'Szabadság', 
   SYS_VACATION_N: 'Szabadság {0}', 
   SYS_HOLIDAY: 'Ünnepnap', 

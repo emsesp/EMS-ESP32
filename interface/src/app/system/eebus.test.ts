@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Device, DeviceEntity, DeviceValue } from '../main/types';
-import { eebusState, formatSki } from './eebus';
+import { eebusState, formatSki, isStillFound } from './eebus';
 import { buildItems } from './model';
 
 const SKI = '0102030405060708090A0B0C0D0E0F10111213FF';
@@ -33,7 +33,9 @@ describe('eebusState', () => {
       })
     );
     expect(s?.isPaired).toBe(false);
-    expect(s?.found).toEqual([{ place: 2, ski: SKI, name: 'Box' }]);
+    expect(s?.found).toEqual([
+      { place: 2, id: '00x eebusfoundski2', ski: SKI, name: 'Box' }
+    ]);
     expect(s?.limit).toBeUndefined();
   });
 
@@ -50,6 +52,19 @@ describe('eebusState', () => {
       expect(s?.paired).toEqual({ ski: SKI, name: '' });
       expect(s?.limit?.dv.v).toBe(0);
     }
+  });
+});
+
+describe('isStillFound', () => {
+  const device = { place: 1, id: '00ski 1', ski: SKI, name: 'Box' };
+  const node = (id: string, v: string) => ({ id, v }) as DeviceValue;
+
+  it('needs the same SKI at the same place', () => {
+    expect(isStillFound([node('00ski 1', SKI)], device)).toBe(true);
+    expect(isStillFound([node('00ski 1', 'A1'), node('00ski 2', SKI)], device)).toBe(
+      false
+    );
+    expect(isStillFound([], device)).toBe(false);
   });
 });
 

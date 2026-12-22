@@ -1117,6 +1117,7 @@ const tr: Translation = {
   SYS_EEBUS_NONE: 'Cihaz bulunamadı. Diğer cihaz eşleşmeye hazırken arayın.',
   SYS_EEBUS_PAIR_HINT: 'Yalnızca bu SKI cihazınızdakiyle (ör. kontrol kutusu) aynıysa eşleştirin.',
   SYS_EEBUS_UNPAIR_HINT: 'Bu cihazın güç sınırlaması sona erer. Şebeke işletmeciniz kullanıyorsa önce ona sorun.',
+  SYS_EEBUS_CHANGED: 'Bulunan cihazlar listesi değişti. SKI değerini kontrol edip yeniden eşleştirin.',
   SYS_VACATION: 'Tatil', 
   SYS_VACATION_N: 'Tatil {0}', 
   SYS_HOLIDAY: 'Resmi tatil', 

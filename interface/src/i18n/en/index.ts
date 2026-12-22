@@ -1103,6 +1103,7 @@ const en: BaseTranslation = {
   SYS_EEBUS_NONE: 'No devices found. Search while the other device is ready to pair.',
   SYS_EEBUS_PAIR_HINT: 'Only pair if this SKI is the same as on your device, e.g. the control box.',
   SYS_EEBUS_UNPAIR_HINT: 'The power limitation by this device ends. If your grid operator uses it, ask them first.',
+  SYS_EEBUS_CHANGED: 'The list of found devices has changed. Check the SKI and pair again.',
   SYS_VACATION: 'Vacation', 
   SYS_VACATION_N: 'Vacation {0}', 
   SYS_HOLIDAY: 'Holiday', 

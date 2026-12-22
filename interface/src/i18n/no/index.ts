@@ -1111,6 +1111,7 @@ const no: Translation = {
   SYS_EEBUS_NONE: 'Ingen enheter funnet. Søk mens den andre enheten er klar til å kobles.',
   SYS_EEBUS_PAIR_HINT: 'Koble bare til hvis denne SKI-en er lik den på enheten din, f.eks. styreboksen.',
   SYS_EEBUS_UNPAIR_HINT: 'Effektbegrensningen fra denne enheten opphører. Hvis nettselskapet bruker den, spør dem først.',
+  SYS_EEBUS_CHANGED: 'Listen over funne enheter er endret. Kontroller SKI og koble til på nytt.',
   SYS_VACATION: 'Ferie', 
   SYS_VACATION_N: 'Ferie {0}', 
   SYS_HOLIDAY: 'Helligdag', 

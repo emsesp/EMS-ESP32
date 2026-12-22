@@ -1132,6 +1132,7 @@ const fr: Translation = {
   SYS_EEBUS_NONE: 'Aucun appareil trouvé. Lancez la recherche quand l’autre appareil est prêt à être appairé.',
   SYS_EEBUS_PAIR_HINT: 'N’appairez que si ce SKI est identique à celui de votre appareil, p. ex. le boîtier de commande.',
   SYS_EEBUS_UNPAIR_HINT: 'La limitation de puissance par cet appareil prend fin. Si votre gestionnaire de réseau l’utilise, demandez-lui d’abord.',
+  SYS_EEBUS_CHANGED: 'La liste des appareils trouvés a changé. Vérifiez le SKI et recommencez.',
   SYS_VACATION: 'Vacances', 
   SYS_VACATION_N: 'Vacances {0}', 
   SYS_HOLIDAY: 'Jour férié', 

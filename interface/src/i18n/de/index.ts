@@ -1133,6 +1133,7 @@ const de: Translation = {
   SYS_EEBUS_NONE: 'Keine Geräte gefunden. Suche starten, während das andere Gerät zum Koppeln bereit ist.',
   SYS_EEBUS_PAIR_HINT: 'Nur koppeln, wenn diese SKI mit der auf deinem Gerät übereinstimmt, z. B. der Steuerbox.',
   SYS_EEBUS_UNPAIR_HINT: 'Die Leistungsbegrenzung durch dieses Gerät endet. Nutzt sie dein Netzbetreiber, frage zuerst dort nach.',
+  SYS_EEBUS_CHANGED: 'Die Liste der gefundenen Geräte hat sich geändert. SKI prüfen und erneut koppeln.',
   SYS_VACATION: 'Urlaub', 
   SYS_VACATION_N: 'Urlaub {0}', 
   SYS_HOLIDAY: 'Feiertag', 

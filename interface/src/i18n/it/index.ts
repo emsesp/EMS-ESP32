@@ -1120,6 +1120,7 @@ const it: Translation = {
   SYS_EEBUS_NONE: 'Nessun dispositivo trovato. Cerca mentre l’altro dispositivo è pronto per l’associazione.',
   SYS_EEBUS_PAIR_HINT: 'Associa solo se questo SKI è uguale a quello del tuo dispositivo, ad es. la centralina di controllo.',
   SYS_EEBUS_UNPAIR_HINT: 'La limitazione di potenza di questo dispositivo termina. Se la usa il gestore di rete, chiedi prima a lui.',
+  SYS_EEBUS_CHANGED: 'L’elenco dei dispositivi trovati è cambiato. Controlla lo SKI e associa di nuovo.',
   SYS_VACATION: 'Vacanza', 
   SYS_VACATION_N: 'Vacanza {0}', 
   SYS_HOLIDAY: 'Festività', 

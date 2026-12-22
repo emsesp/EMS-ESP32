@@ -1,3 +1,4 @@
+import type { DeviceValue } from '../main/types';
 import { findItem, str } from './model';
 import type { SysItem } from './model';
 
@@ -12,11 +13,16 @@ export interface EebusDevice {
   name: string;
 }
 
+export interface FoundDevice extends EebusDevice {
+  place: number; // 1..5, for the command "pair n"
+  id: string; // id of the SKI in the device data
+}
+
 export interface EebusState {
   status: SysItem;
   isPaired: boolean;
   paired: EebusDevice;
-  found: (EebusDevice & { place: number })[]; // place 1..5, for the command "pair n"
+  found: FoundDevice[];
   lpcState?: SysItem | undefined;
   limit?: SysItem | undefined; // only when there is one
   command?: SysItem | undefined;
@@ -28,10 +34,17 @@ export const eebusState = (items: readonly SysItem[]): EebusState | null => {
   const status = get('eebusstatus');
   if (!status) return null;
 
-  const found: EebusState['found'] = [];
+  const found: FoundDevice[] = [];
   for (let place = 1; place <= FOUND_MAX; place++) {
-    const ski = text(`eebusfoundski${place}`);
-    if (ski) found.push({ place, ski, name: text(`eebusfoundname${place}`) });
+    const item = get(`eebusfoundski${place}`);
+    const ski = str(item?.dv.v);
+    if (item && ski)
+      found.push({
+        place,
+        id: item.dv.id,
+        ski,
+        name: text(`eebusfoundname${place}`)
+      });
   }
   const limit = get('eebuslpclimit');
   return {
@@ -44,6 +57,12 @@ export const eebusState = (items: readonly SysItem[]): EebusState | null => {
     command: get('eebuspairing')
   };
 };
+
+// the command only has the place, and a new search (also one at the heat pump) can put another device there
+export const isStillFound = (
+  nodes: readonly DeviceValue[],
+  device: FoundDevice
+): boolean => nodes.some((n) => n.id === device.id && n.v === device.ski);
 
 // in groups of 4, easier to compare with the one printed on a device
 export const formatSki = (ski: string): string =>

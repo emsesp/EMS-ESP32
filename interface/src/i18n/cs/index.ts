@@ -1111,6 +1111,7 @@ const cs: Translation = {
   SYS_EEBUS_NONE: 'Nenalezena žádná zařízení. Hledejte, když je druhé zařízení připraveno k párování.',
   SYS_EEBUS_PAIR_HINT: 'Spárujte, jen pokud je toto SKI stejné jako na vašem zařízení, např. řídicím boxu.',
   SYS_EEBUS_UNPAIR_HINT: 'Omezení výkonu tímto zařízením skončí. Pokud ho používá provozovatel sítě, nejprve se ho zeptejte.',
+  SYS_EEBUS_CHANGED: 'Seznam nalezených zařízení se změnil. Zkontrolujte SKI a spárujte znovu.',
   SYS_VACATION: 'Dovolená', 
   SYS_VACATION_N: 'Dovolená {0}', 
   SYS_HOLIDAY: 'Svátek', 

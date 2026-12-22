@@ -1121,6 +1121,7 @@ const nl: Translation = {
   SYS_EEBUS_NONE: 'Geen apparaten gevonden. Zoek terwijl het andere apparaat klaar is om te koppelen.',
   SYS_EEBUS_PAIR_HINT: 'Koppel alleen als deze SKI gelijk is aan die op je apparaat, bijv. de regelbox.',
   SYS_EEBUS_UNPAIR_HINT: 'De vermogensbegrenzing door dit apparaat stopt. Gebruikt je netbeheerder die, vraag het daar eerst na.',
+  SYS_EEBUS_CHANGED: 'De lijst met gevonden apparaten is gewijzigd. Controleer de SKI en koppel opnieuw.',
   SYS_VACATION: 'Vakantie', 
   SYS_VACATION_N: 'Vakantie {0}', 
   SYS_HOLIDAY: 'Feestdag', 

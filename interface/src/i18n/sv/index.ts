@@ -1110,6 +1110,7 @@ const sv: Translation = {
   SYS_EEBUS_NONE: 'Inga enheter hittades. Sök medan den andra enheten är redo att parkopplas.',
   SYS_EEBUS_PAIR_HINT: 'Parkoppla bara om denna SKI är samma som på din enhet, t.ex. styrboxen.',
   SYS_EEBUS_UNPAIR_HINT: 'Enhetens effektbegränsning upphör. Om ditt elnätsbolag använder den, fråga dem först.',
+  SYS_EEBUS_CHANGED: 'Listan över hittade enheter har ändrats. Kontrollera SKI och parkoppla igen.',
   SYS_VACATION: 'Semester', 
   SYS_VACATION_N: 'Semester {0}', 
   SYS_HOLIDAY: 'Helgdag', 
