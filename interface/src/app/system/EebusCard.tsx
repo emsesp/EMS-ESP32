@@ -90,6 +90,7 @@ export const EebusCard = ({
     status,
     isPaired,
     isConnected,
+    noTrust,
     paired,
     found,
     lpcState,
@@ -151,7 +152,7 @@ export const EebusCard = ({
         title="EEBUS"
         link={to ? { to, label: LL.SYS_SEC_OTHER() } : undefined}
         drag={drag}
-        sub={statusText}
+        sub={isPaired ? undefined : statusText}
         actions={
           canWrite ? (
             <Button
@@ -167,6 +168,12 @@ export const EebusCard = ({
       >
         {isPaired && (
           <>
+            {/* the bar of the service card: green connected, orange without trust, red disconnected */}
+            <div
+              className={`sys-note ${isConnected ? 'sys-note-ok' : noTrust ? '' : 'sys-health-err'}`}
+            >
+              {statusText}
+            </div>
             <ul className="sys-eebus-list">
               {row(
                 paired,

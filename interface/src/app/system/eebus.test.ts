@@ -56,6 +56,8 @@ describe('eebusState', () => {
         })
       );
       expect(s?.isPaired).toBe(true);
+      expect(s?.isConnected).toBe(n === 1);
+      expect(s?.noTrust).toBe(n === 3);
       expect(s?.paired).toEqual({ ski: SKI, name: '' });
       expect(s?.limit?.dv.v).toBe(0);
       expect(s?.since?.dv.v).toBe('22.12.2026 22:48');

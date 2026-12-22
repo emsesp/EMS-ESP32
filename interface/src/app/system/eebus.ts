@@ -8,6 +8,7 @@ const FOUND_MAX = 5; // places in the gateway's list of found devices
 // index in enum_eebusStatus of the firmware
 const NOT_PAIRED = 0;
 const CONNECTED = 1;
+const NO_TRUST = 3;
 const LPC_NOT_PAIRED = 5; // index in enum_eebusLpcState
 const NO_LIMIT = 65535;
 
@@ -25,6 +26,7 @@ export interface EebusState {
   status: SysItem;
   isPaired: boolean;
   isConnected: boolean;
+  noTrust: boolean; // the other device doesn't trust the gateway
   paired: EebusDevice;
   found: FoundDevice[];
   lpcState?: SysItem | undefined;
@@ -55,6 +57,7 @@ export const eebusState = (items: readonly SysItem[]): EebusState | null => {
     status,
     isPaired: status.dv.n !== NOT_PAIRED,
     isConnected: status.dv.n === CONNECTED,
+    noTrust: status.dv.n === NO_TRUST,
     paired: { ski: text('eebusski'), name: text('eebusname') },
     found,
     lpcState,
