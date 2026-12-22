@@ -972,6 +972,24 @@ void fanspd_test() {
     check_fanspd(172, EMSdevice::EMS_DEVICE_FLAG_HEATPUMP, "null"); // null = unset
 }
 
+// heat pump 0x0484: the reply can start at the low byte of hphystpool (bytes 33 and 34)
+void hphystpool_test() {
+    auto boiler =
+        EMSFactory::add(EMSdevice::DeviceType::BOILER, 0x08, 172, "01.00", "heat pump", EMSdevice::EMS_DEVICE_FLAG_HEATPUMP, EMSdevice::Brand::NO_BRAND);
+    TEST_ASSERT_NOT_NULL(boiler.get());
+
+    auto check = [&](uint8_t offset, std::initializer_list<uint8_t> data, const char * expected) {
+        boiler->handle_telegram(std::make_shared<const Telegram>(Telegram::Operation::RX, 0x08, 0x00, 0x484, offset, data.begin(), data.size()));
+        JsonDocument doc;
+        TEST_ASSERT_TRUE(boiler->get_value_info(doc.to<JsonObject>(), "hphystpool", -1));
+        TEST_ASSERT_EQUAL_STRING(expected, doc["value"].as<std::string>().c_str());
+    };
+
+    check(34, {0xE1}, "1125");
+    check(33, {0x01, 0x2C}, "1500");             // both bytes
+    check(41, {0x00, 0x00, 0x54, 0x20}, "1500"); // the next block doesn't touch it
+}
+
 #include "test_security.h"
 #include "test_firmware_signature.h"
 #include "test_upload_target.h"
@@ -1043,6 +1061,7 @@ int main() {
     RUN_TEST(command_keeps_caller_limits_test);
     RUN_TEST(empty_version_test);
     run_echo_split_tests();
+    RUN_TEST(hphystpool_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
 
     return UNITY_END();
