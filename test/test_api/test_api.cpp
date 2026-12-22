@@ -738,6 +738,10 @@ void eebus_test() {
     TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"Box\"}]", call_url("/api/gateway/eebusname/value"));
     TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"limited\"}]", call_url("/api/gateway/eebuslpcstate/value"));
     TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"1300\"}]", call_url("/api/gateway/eebuslpclimit/value"));
+    uart_telegram("4B 00 FF 03 03 D7 10 68 00 78"); // sent on its own when it changes
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"4200\"}]", call_url("/api/gateway/eebusfailsafelimit/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"120\"}]", call_url("/api/gateway/eebusfailsafetime/value"));
     TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebuslpcsince/value"), ".20")); // dd.mm.20yy hh:mm
     uart_telegram("4B 00 FF 00 03 D7 01 FF FF");
     EMSESP::rxservice_.loop();

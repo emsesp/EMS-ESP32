@@ -29,6 +29,7 @@ export interface EebusState {
   lpcState?: SysItem | undefined;
   limit?: SysItem | undefined; // only when there is one
   since?: SysItem | undefined; // start of the limit, the gateway doesn't send its end
+  failsafe: SysItem[]; // limit and duration when the connection is lost
   command?: SysItem | undefined;
 }
 
@@ -57,6 +58,9 @@ export const eebusState = (items: readonly SysItem[]): EebusState | null => {
     lpcState: get('eebuslpcstate'),
     limit: limit && Number(limit.dv.v) < NO_LIMIT ? limit : undefined,
     since: str(since?.dv.v) ? since : undefined,
+    failsafe: [get('eebusfailsafelimit'), get('eebusfailsafetime')].filter(
+      (i) => i !== undefined
+    ),
     command: get('eebuspairing')
   };
 };

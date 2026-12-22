@@ -49,7 +49,9 @@ class Gateway : public EMSdevice {
 
     uint8_t     eebusStatus_ = EMS_VALUE_UINT8_NOTSET;
     uint8_t     eebusLpcState_;
-    uint32_t    eebusLpcLimit_;     // uint16 on the bus, 65535 (no limit) is above the uint16 notset
+    uint32_t    eebusLpcLimit_; // uint16 on the bus, 65535 (no limit) is above the uint16 notset
+    uint16_t    eebusFailsafeLimit_;
+    uint16_t    eebusFailsafeTime_; // minutes
     char        eebusLpcSince_[17]; // dd.mm.yyyy hh:mm, start of the limitation
     uint8_t     eebusPairing_;
     EebusDevice eebusPaired_{};

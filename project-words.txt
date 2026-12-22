@@ -1402,6 +1402,8 @@ switchpoint
 DEMS
 rscd
 eebus
+eebusfailsafelimit
+eebusfailsafetime
 eebusfoundname
 eebusfoundski
 eebuslpclimit

@@ -27,7 +27,7 @@ Gateway::Gateway(uint8_t device_type, uint8_t device_id, uint8_t product_id, con
     if (device_id == EMSdevice::EMS_DEVICE_ID_GATEWAY4) {
         // EEBUS, e.g. K40RF. The values are registered with the first 0x4D6, other gateways don't have it
         register_telegram_type(0x4D6, "EebusStatus", true, MAKE_PF_CB(process_EebusStatus), 2);
-        register_telegram_type(0x4D7, "EebusLpc", true, MAKE_PF_CB(process_EebusLpc), 3);
+        register_telegram_type(0x4D7, "EebusLpc", true, MAKE_PF_CB(process_EebusLpc), 7);
         slow_fetch(0x4D6); // both are also broadcasted on change and every 5 minutes
         slow_fetch(0x4D7);
         register_telegram_type(0x4D5, "EebusPaired", false, MAKE_PF_CB(process_EebusPaired));
@@ -57,6 +57,8 @@ void Gateway::register_eebus_values() {
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusLpcState_, DeviceValueType::ENUM, FL_(enum_eebusLpcState), FL_(eebusLpcState), DeviceValueUOM::NONE);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusLpcLimit_, DeviceValueType::UINT24, FL_(eebusLpcLimit), DeviceValueUOM::W);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusLpcSince_, DeviceValueType::STRING, FL_(eebusLpcSince), DeviceValueUOM::NONE);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusFailsafeLimit_, DeviceValueType::UINT16, FL_(eebusFailsafeLimit), DeviceValueUOM::W);
+    register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &eebusFailsafeTime_, DeviceValueType::UINT16, FL_(eebusFailsafeTime), DeviceValueUOM::MINUTES);
     register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                           &eebusPairing_,
                           DeviceValueType::CMD,
@@ -103,7 +105,8 @@ void Gateway::process_EebusStatus(const std::shared_ptr<const Telegram> & telegr
     }
 }
 
-// 0x4D7, limitation of power consumption (LPC). The limit here is the one from the paired device, 0x4D8 can be overwritten
+// 0x4D7, limitation of power consumption (LPC). The limit here is the one from the paired device, 0x4D8 can be overwritten.
+// Bytes 3-6: limit and minimum duration (minutes) when the connection is lost, the same as the gateway's EEBUS failsafe values
 // gateway(0x4B) -B-> All(0x00), ?(0x04D7), data: 02 10 68 10 68 00 78
 void Gateway::process_EebusLpc(const std::shared_ptr<const Telegram> & telegram) {
     if (!eebus_registered_) {
@@ -113,6 +116,8 @@ void Gateway::process_EebusLpc(const std::shared_ptr<const Telegram> & telegram)
     const uint8_t before = eebusLpcState_;
     has_enumupdate(telegram, eebusLpcState_, 0, {0, 1, 2, 3, 4, 99});
     has_update(telegram, eebusLpcLimit_, 1, 2);
+    has_update(telegram, eebusFailsafeLimit_, 3);
+    has_update(telegram, eebusFailsafeTime_, 5);
 
     auto limited = [](const uint8_t state) { return state == 2 || state == 3; }; // limited or failsafe
     if (limited(eebusLpcState_) == limited(before)) {

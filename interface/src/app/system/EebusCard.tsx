@@ -95,6 +95,7 @@ export const EebusCard = ({
     lpcState,
     limit,
     since,
+    failsafe,
     command
   } = state;
 
@@ -196,7 +197,11 @@ export const EebusCard = ({
                 since && {
                   label: capValue(since.label),
                   value: str(since.dv.v)
-                }
+                },
+                ...failsafe.map((item) => ({
+                  label: capValue(item.label),
+                  value: format(item.dv.v, item.dv.u)
+                }))
               ]}
             />
           </>

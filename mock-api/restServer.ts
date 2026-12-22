@@ -5764,6 +5764,18 @@ const eebusValues = (): { id: string; short: string; [key: string]: unknown }[] 
       u: 0
     },
     {
+      id: '00EEBUS failsafe limit',
+      short: 'eebusfailsafelimit',
+      v: paired ? 4200 : 0,
+      u: 12
+    },
+    {
+      id: '00EEBUS failsafe duration',
+      short: 'eebusfailsafetime',
+      v: paired ? 120 : 0,
+      u: 8
+    },
+    {
       id: '00EEBUS pairing',
       short: 'eebuspairing',
       v: '',
@@ -5800,6 +5812,8 @@ const emsesp_deviceentities_15 = [
   ['EEBUS power limitation', 'eebuslpcstate'],
   ['EEBUS power limit', 'eebuslpclimit'],
   ['EEBUS limited since', 'eebuslpcsince'],
+  ['EEBUS failsafe limit', 'eebusfailsafelimit'],
+  ['EEBUS failsafe duration', 'eebusfailsafetime'],
   ['EEBUS pairing', 'eebuspairing'],
   ...[1, 2, 3, 4, 5].flatMap((n) => [
     [`EEBUS found SKI ${n}`, `eebusfoundski${n}`],

@@ -50,13 +50,16 @@ describe('eebusState', () => {
           eebusstatus: { v: 'x', n },
           eebusski: { v: SKI },
           eebuslpclimit: { v: 0 },
-          eebuslpcsince: { v: '22.12.2026 22:48' }
+          eebuslpcsince: { v: '22.12.2026 22:48' },
+          eebusfailsafelimit: { v: 4200 },
+          eebusfailsafetime: { v: 120 }
         })
       );
       expect(s?.isPaired).toBe(true);
       expect(s?.paired).toEqual({ ski: SKI, name: '' });
       expect(s?.limit?.dv.v).toBe(0);
       expect(s?.since?.dv.v).toBe('22.12.2026 22:48');
+      expect(s?.failsafe.map((i) => i.dv.v)).toEqual([4200, 120]);
     }
   });
 });
