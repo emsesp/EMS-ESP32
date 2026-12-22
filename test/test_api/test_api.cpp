@@ -635,6 +635,72 @@ void ventilation_test() {
     TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"1000000\"}]", call_url("/api/ventilation/nrgrecovered/value"));
 }
 
+// EEBUS gateway: telegrams as the K40RF sends them, with a made-up SKI. The device comes in 4 parts to the thermostat
+void eebus_test() {
+    add_device(0x4B, 17);
+    EMSESP::rxservice_.loop(); // creates the device
+    TEST_ASSERT_NULL(strstr(call_url("/api/gateway/eebusstatus/value"), "api_data")); // nothing before the first 0x4D6
+
+    uart_telegram("4B 00 FF 00 03 D6 06 00 00 00 00 00 00 00 63 01 01");
+    uart_telegram("4B 00 FF 00 03 D7 63 FF FF 00 00 00 00");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"not paired\"}]", call_url("/api/gateway/eebusstatus/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"not paired\"}]", call_url("/api/gateway/eebuslpcstate/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"65535\"}]", call_url("/api/gateway/eebuslpclimit/value"));
+
+    // nothing found yet, so nothing to pair, and nothing to unpair
+    char pair[]   = "{\"value\":\"pair 1\"}";
+    char unpair[] = "{\"value\":\"unpair\"}";
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebuspairing", pair), "failed"));
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebuspairing", unpair), "failed"));
+
+    // "Box" as first device, the second place is unused
+    uart_telegram("4B 10 FF 00 03 DF 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 FF");
+    uart_telegram("4B 10 FF 14 03 DF 42 6F 78 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00");
+    uart_telegram("4B 10 FF 00 03 E0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"0102030405060708090A0B0C0D0E0F10111213FF\"}]", call_url("/api/gateway/eebusfoundski1/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"Box\"}]", call_url("/api/gateway/eebusfoundname1/value"));
+    char pair2[] = "{\"value\":\"pair 2\"}";
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebuspairing", pair2), "failed"));
+
+    // pairing writes the SKI to 0x4DA from offset 1
+    TEST_ASSERT_EQUAL_STRING("[{}]", call_url("/api/gateway/eebuspairing", pair));
+    bool found = false;
+    for (const auto & item : EMSESP::txservice_.queue()) {
+        const auto & t = *item.telegram_;
+        if (t.type_id == 0x4DA) {
+            found = true;
+            TEST_ASSERT_EQUAL_UINT8(0x4B, t.dest);
+            TEST_ASSERT_EQUAL_UINT8(1, t.offset);
+            TEST_ASSERT_EQUAL_UINT8(20, t.message_length);
+            TEST_ASSERT_EQUAL_UINT8(0x01, t.message_data[0]);
+            TEST_ASSERT_EQUAL_UINT8(0xFF, t.message_data[19]);
+        }
+    }
+    TEST_ASSERT_TRUE(found);
+
+    // paired, the name comes before the SKI
+    uart_telegram("4B 00 FF 00 03 D6 07 01");
+    uart_telegram("4B 00 FF 14 03 D5 42 6F 78 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00");
+    uart_telegram("4B 00 FF 00 03 D5 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 FF");
+    uart_telegram("4B 00 FF 00 03 D7 02 05 14");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"disconnected\"}]", call_url("/api/gateway/eebusstatus/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"0102030405060708090A0B0C0D0E0F10111213FF\"}]", call_url("/api/gateway/eebusski/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"Box\"}]", call_url("/api/gateway/eebusname/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"limited\"}]", call_url("/api/gateway/eebuslpcstate/value"));
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"1300\"}]", call_url("/api/gateway/eebuslpclimit/value"));
+
+    // a second device isn't paired over the first
+    TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebuspairing", pair), "failed"));
+
+    // unpaired: the gateway only sends the status, the SKI and name go too
+    uart_telegram("4B 00 FF 00 03 D6 06 00");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_NULL(strstr(call_url("/api/gateway/eebusski/value"), "0102"));
+}
+
 // a poll to EMS-ESP needs 3 valid telegrams before it until the bus is connected, then 1 is enough
 // so a single incomplete telegram on a busy bus doesn't drop the connection, see https://github.com/emsesp/EMS-ESP32/issues/3576
 void poll_trust_test() {
@@ -1028,6 +1094,7 @@ int main() {
     run_energy_history_tests();
     run_web_services_tests();
     RUN_TEST(ventilation_test);
+    RUN_TEST(eebus_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);

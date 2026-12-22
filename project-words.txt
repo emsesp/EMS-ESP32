@@ -1402,6 +1402,14 @@ switchpoint
 DEMS
 rscd
 eebus
+eebusfoundname
+eebusfoundski
+eebuslpclimit
+eebuslpcstate
+eebusname
+eebuspairing
+eebusski
+eebusstatus
 lightningcss
 appbar
 nums

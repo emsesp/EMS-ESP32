@@ -1744,8 +1744,8 @@ bool EMSESP::add_device(const uint8_t device_id, const uint8_t product_id, const
     LOG_INFO("Detected EMS device: %s (0x%02X)", EMSdevice::device_type_2_device_name(device_type), device_id);
 
     // register the MQTT subscribe topic for this device
-    // except for controller and gateway
-    if ((device_type == DeviceType::CONTROLLER) || (device_type == DeviceType::GATEWAY)) {
+    // except for controller
+    if (device_type == DeviceType::CONTROLLER) {
         return true;
     }
 

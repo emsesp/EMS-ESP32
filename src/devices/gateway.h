@@ -26,6 +26,36 @@ namespace emsesp {
 class Gateway : public EMSdevice {
   public:
     Gateway(uint8_t device_type, uint8_t device_id, uint8_t product_id, const char * version, const char * name, uint8_t flags, uint8_t brand);
+
+  private:
+    static constexpr uint8_t EEBUS_SKI_LEN    = 20;                                   // binary, shown as 40 hex digits
+    static constexpr uint8_t EEBUS_DEVICE_LEN = 84;                                   // SKI, then the name (64) padded with zeros
+    static constexpr uint8_t EEBUS_FOUND_MAX  = 5;                                    // 0x4DF - 0x4E3
+    static constexpr uint8_t EEBUS_NAME_LEN   = EEBUS_DEVICE_LEN - EEBUS_SKI_LEN + 1; // with terminator
+    static constexpr uint8_t EEBUS_NOT_PAIRED = 0;                                    // index in enum_eebusStatus
+
+    struct EebusDevice {
+        char ski[EEBUS_SKI_LEN * 2 + 1];
+        char name[EEBUS_NAME_LEN];
+    };
+
+    uint8_t     eebusStatus_ = EMS_VALUE_UINT8_NOTSET;
+    uint8_t     eebusLpcState_;
+    uint32_t    eebusLpcLimit_; // uint16 on the bus, 65535 (no limit) is above the uint16 notset
+    uint8_t     eebusPairing_;
+    EebusDevice eebusPaired_{};
+    EebusDevice eebusFound_[EEBUS_FOUND_MAX]{};
+    bool        eebus_registered_ = false;
+
+    void register_eebus_values();
+    void update_eebus_device(const std::shared_ptr<const Telegram> & telegram, EebusDevice & device);
+
+    void process_EebusStatus(const std::shared_ptr<const Telegram> & telegram);
+    void process_EebusLpc(const std::shared_ptr<const Telegram> & telegram);
+    void process_EebusPaired(const std::shared_ptr<const Telegram> & telegram);
+    void process_EebusFound(const std::shared_ptr<const Telegram> & telegram);
+
+    bool set_eebusPairing(const char * value, const int8_t id);
 };
 
 } // namespace emsesp
