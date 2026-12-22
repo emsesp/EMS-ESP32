@@ -69,10 +69,11 @@ void Gateway::register_eebus_values() {
     }
 }
 
-// 0x4D6, byte 0: 1 connected, 6 not paired, 7 paired but not connected
+// 0x4D6, byte 0: 1 connected, 6 not paired, 7 paired but not connected,
+// 10 paired, seen with a device that has probably not accepted the gateway yet
 // gateway(0x4B) -B-> All(0x00), ?(0x04D6), data: 06 00 00 00 00 00 00 00 63 01 01 ..
 void Gateway::process_EebusStatus(const std::shared_ptr<const Telegram> & telegram) {
-    if (telegram->offset > 0) {
+    if (telegram->offset > 0 || telegram->message_length == 0) {
         return;
     }
 
@@ -80,7 +81,9 @@ void Gateway::process_EebusStatus(const std::shared_ptr<const Telegram> & telegr
         register_eebus_values();
     }
 
-    has_enumupdate(telegram, eebusStatus_, 0, {6, 1, 7});
+    // everything except 6 is a paired device: with an unknown value it must still be shown and can be unpaired
+    const uint8_t status = telegram->message_data[0];
+    has_update(eebusStatus_, status == 6 ? EEBUS_NOT_PAIRED : status == 1 ? 1 : status == 10 ? 3 : 2);
     if (eebusStatus_ == EEBUS_NOT_PAIRED) {
         // the gateway doesn't send an empty 0x4D5 after unpairing
         if (eebusPaired_.ski[0] != '\0') {

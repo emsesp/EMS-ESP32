@@ -7,6 +7,7 @@ import {
   ConfirmDialog,
   KeyValueList,
   Message,
+  ProgressBar,
   Tag,
   toast
 } from 'components/ui';
@@ -31,6 +32,26 @@ interface Request {
   device: EebusDevice;
   pair?: FoundDevice; // not set: unpair
 }
+
+// EMS-ESP doesn't tell how far it is, so the bar shows the time
+const SearchProgress = () => {
+  const { LL } = useI18nContext();
+  const [start] = useState(() => Date.now());
+  const [now, setNow] = useState(start);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="sys-eebus-search">
+      <p className="sys-eebus-empty" role="status">
+        {LL.SYS_EEBUS_SEARCHING()}
+      </p>
+      <ProgressBar value={((now - start) / SEARCH_MS) * 100} label={LL.SEARCH()} />
+    </div>
+  );
+};
 
 export const hasEebus = (items: readonly SysItem[]): boolean => !!eebusState(items);
 
@@ -65,10 +86,11 @@ export const EebusCard = ({
 
   const state = eebusState(items);
   if (!state) return null;
-  const { status, isPaired, paired, found, lpcState, limit, command } = state;
+  const { status, isPaired, isConnected, paired, found, lpcState, limit, command } =
+    state;
 
   const canWrite = me.admin && !!command?.dv.c;
-  const searching = !!wait?.search && found.length === 0;
+  const searching = !!wait?.search;
 
   // the values are the ones of the firmware, not translated
   const send = async (value: string, pair?: FoundDevice) => {
@@ -168,13 +190,16 @@ export const EebusCard = ({
         )}
 
         <h4 className="sys-eebus-title">{LL.SYS_EEBUS_FOUND()}</h4>
+        {searching && <SearchProgress />}
         {found.length > 0 ? (
           <ul className="sys-eebus-list">
             {found.map((device) =>
               row(
                 device,
                 isPaired
-                  ? device.ski === paired.ski && <Tag kind="ok">{statusText}</Tag>
+                  ? device.ski === paired.ski && (
+                      <Tag kind={isConnected ? 'ok' : 'warn'}>{statusText}</Tag>
+                    )
                   : canWrite && (
                       <Button
                         size="sm"
@@ -190,9 +215,11 @@ export const EebusCard = ({
             )}
           </ul>
         ) : (
-          <p className="sys-eebus-empty" role="status">
-            {searching ? LL.SYS_EEBUS_SEARCHING() : LL.SYS_EEBUS_NONE()}
-          </p>
+          !searching && (
+            <p className="sys-eebus-empty" role="status">
+              {LL.SYS_EEBUS_NONE()}
+            </p>
+          )
         )}
       </Tile>
 

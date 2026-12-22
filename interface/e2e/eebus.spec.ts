@@ -15,6 +15,7 @@ test('does not pair when the found devices changed while asking', async ({
   const card = page.locator('.sys-tile', { hasText: 'EEBUS' });
   await card.getByRole('button', { name: 'Search' }).click();
   const pair = card.getByRole('button', { name: 'Pair', exact: true }).first();
+  await expect(card.getByRole('progressbar')).toBeVisible();
   // the mock finds the devices after 8 s, the card asks every 5 s
   await pair.click({ timeout: 20000 });
 

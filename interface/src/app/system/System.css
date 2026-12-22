@@ -185,6 +185,11 @@
   font-size: 12px;
   color: var(--text-3);
 }
+.sys-eebus-search {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
 .sys-eebus-empty {
   margin: 0;
   color: var(--text-3);

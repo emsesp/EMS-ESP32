@@ -717,6 +717,17 @@ void eebus_test() {
     EMSESP::rxservice_.loop();
     TEST_ASSERT_NOT_NULL(strstr(call_url("/api/gateway/eebusfoundski1/value"), "0102"));
 
+    // as seen on a K40RF: the SKI comes before the new status, so it is read again. 0x0A and unknown values are paired too
+    uart_telegram("4B 00 FF 00 03 D5 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 FF");
+    uart_telegram("4B 00 FF 00 03 D6 0A 01");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"waiting for the other device\"}]", call_url("/api/gateway/eebusstatus/value"));
+    const auto queue = EMSESP::txservice_.queue();
+    TEST_ASSERT_TRUE(std::any_of(queue.begin(), queue.end(), [](const auto & item) { return item.telegram_->type_id == 0x4D5; }));
+    uart_telegram("4B 00 FF 00 03 D6 0B 01");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("[{\"api_data\":\"disconnected\"}]", call_url("/api/gateway/eebusstatus/value"));
+
     // paired, the name comes before the SKI
     uart_telegram("4B 00 FF 00 03 D6 07 01");
     uart_telegram("4B 00 FF 14 03 D5 42 6F 78 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00");

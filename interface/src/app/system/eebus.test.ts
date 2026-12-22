@@ -33,6 +33,7 @@ describe('eebusState', () => {
       })
     );
     expect(s?.isPaired).toBe(false);
+    expect(s?.isConnected).toBe(false);
     expect(s?.found).toEqual([
       { place: 2, id: '00x eebusfoundski2', ski: SKI, name: 'Box' }
     ]);
