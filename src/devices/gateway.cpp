@@ -171,13 +171,14 @@ void Gateway::load_tick() {
         return;
     }
 
-    if (age < EEBUS_SEARCH_MS || !EMSESP::txservice_.tx_queue_empty()) {
+    if (age < EEBUS_SEARCH_MS) {
         return;
     }
 
-    for (uint8_t i = 0; i < EEBUS_FOUND_MAX; i++) {
+    // someone is waiting for the list, so to the front of the queue: it is hardly ever empty in the first minutes after a start
+    for (uint8_t i = EEBUS_FOUND_MAX; i-- > 0;) {
         if (eebusFoundWait_ & (1 << i)) {
-            read_command(0x4DF + i, 0, EEBUS_DEVICE_LEN);
+            EMSESP::send_read_request(0x4DF + i, device_id(), 0, EEBUS_DEVICE_LEN, true);
         }
     }
 }

@@ -703,15 +703,14 @@ void eebus_test() {
             return item.telegram_->type_id >= 0x4DF && item.telegram_->type_id <= 0x4E3;
         });
     };
-    for (uint8_t i = 0; i < 200 && !EMSESP::txservice_.tx_queue_empty(); i++) {
-        EMSESP::txservice_.send();
-    }
     gateway->load_tick();
     TEST_ASSERT_EQUAL(0, reads());
+    TEST_ASSERT_FALSE(EMSESP::txservice_.tx_queue_empty()); // busy, like after a start
     delay(6000 * 1000UL); // standalone uptime is esp_timer_get_time() in us
     uuid::set_uptime();
     gateway->load_tick();
     TEST_ASSERT_EQUAL(5, reads());
+    TEST_ASSERT_EQUAL(0x4DF, EMSESP::txservice_.queue().front().telegram_->type_id);
 
     uart_telegram("4B 10 FF 00 03 DF 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 FF");
     EMSESP::rxservice_.loop();
