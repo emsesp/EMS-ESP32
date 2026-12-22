@@ -44,7 +44,7 @@ describe('eebusState', () => {
   });
 
   it('is paired when connected or disconnected, a limit of 0 W is a limit', () => {
-    for (const n of [1, 2]) {
+    for (const n of [1, 2, 3]) {
       const s = eebusState(
         items({
           eebusstatus: { v: 'x', n },
