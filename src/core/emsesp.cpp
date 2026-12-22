@@ -1917,8 +1917,9 @@ bool EMSESP::split_own_echo(uint8_t * data, const uint8_t length) {
 // a stray byte or a fragment of another telegram before a broadcast, when a <BRK> was lost or came early (#3549)
 // find the longest valid telegram at the end and process only that. CRC alone would pass about one in 256 junk tails
 // per offset, so its source must be a known device and it must be a broadcast or for us
+// a leading 00 leaves the CRC unchanged, so a valid CRC proves nothing when the frame starts with 00
 bool EMSESP::resync_tail(uint8_t * data, const uint8_t length) {
-    if (length < 6 || EMSbus::calculate_crc(data, length - 1) == data[length - 1]) {
+    if (length < 6 || (data[0] != 0x00 && EMSbus::calculate_crc(data, length - 1) == data[length - 1])) {
         return false;
     }
     for (uint8_t k = 1; length - k >= 5; k++) {

@@ -145,7 +145,7 @@ void resync_tail_test() {
     EMSESP::rxservice_.loop();
     const uint32_t errors = EMSESP::rxservice_.telegram_error_count();
 
-    for (uint8_t junk : {0x08, 0xFF}) {
+    for (uint8_t junk : {0x08, 0xFF, 0x00}) { // 00: "Invalid source: 00 08 00 07 ..." from dev.33, CRC valid with and without it
         std::vector<uint8_t> frame{junk};
         es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
         EMSESP::incoming_telegram(frame.data(), frame.size());
