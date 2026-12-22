@@ -2619,10 +2619,9 @@ void Boiler::process_HpSilentMode(const std::shared_ptr<const Telegram> & telegr
     has_update(telegram, minTempSilent_, 11);
     has_update(telegram, hpHystHeat_, 37); // is / 5
     has_update(telegram, hpHystCool_, 35); // is / 5, maybe offset swapped with pool
+    has_update(telegram, hpHystPool_, 33); // is / 5
     if (telegram->offset == 34) {
-        has_update(telegram, hpHystPool_, 34, 1); // some heat pumps leave out the high byte when it's 0
-    } else {
-        has_update(telegram, hpHystPool_, 33); // is / 5
+        has_update(telegram, hpHystPool_, 34, 1); // shortcut: some heat pumps don't send the high byte, values above 1275 would read too low
     }
     has_update(telegram, hpCircPumpWw_, 46);
     has_update(telegram, hpMaxPower_, 31);

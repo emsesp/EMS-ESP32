@@ -102,7 +102,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
-- heat pump `hphystpool` stayed unknown when the heat pump left out the first byte of the value in its reply
+- heat pump `hphystpool` stayed unknown when the heat pump left out the first byte of the value in its reply [#3624](https://github.com/emsesp/EMS-ESP32/issues/3624)
 - heat pump `hppumpmode` is renamed from "primary heatpump mode" to "primary heating pump mode", matching the controller menu. It sets the heating pump, not the heat pump [#1449](https://github.com/emsesp/EMS-ESP32/discussions/1449)
 - WiFi with a static IP could come back with an address from the router (DHCP) after a power cut, when the gateway started before the router [#3609](https://github.com/emsesp/EMS-ESP32/issues/3609)
 - devices without entities, such as the OpenTherm Converter, kept being removed and re-detected as an unknown generic device on busy or noisy buses [#3593](https://github.com/emsesp/EMS-ESP32/issues/3593)
