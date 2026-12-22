@@ -754,7 +754,8 @@ void eebus_test() {
     EMSESP::rxservice_.loop();
     TEST_ASSERT_NULL(strstr(call_url("/api/gateway/eebusski/value"), "0102"));
 
-    // the thermostat's flag for the energy manager is reset once, after the heat pump has dropped it
+    // the thermostat's flag for the energy manager is reset once, after the heat pump has dropped it.
+    // Not with the FW120 of the other tests, there the byte is unknown
     auto resets = [] {
         const auto queue = EMSESP::txservice_.queue();
         return std::count_if(queue.begin(), queue.end(), [](const auto & item) {
@@ -767,8 +768,22 @@ void eebus_test() {
     delay(361 * 1000 * 1000UL);
     uuid::set_uptime();
     gateway->load_tick();
+    TEST_ASSERT_EQUAL(0, resets());
+
+    // with a UI800, and unpaired at the thermostat: only the status changes, no command from us
+    EMSESP::emsdevices.push_back(
+        std::make_unique<EMSdevice>(EMSdevice::DeviceType::THERMOSTAT, 0x10, 253, "", "UI800", EMSdevice::EMS_DEVICE_FLAG_UI800, EMSdevice::Brand::NO_BRAND));
+    uart_telegram("4B 00 FF 00 03 D6 01 01");
+    uart_telegram("4B 00 FF 00 03 D6 06 00");
+    EMSESP::rxservice_.loop();
+    gateway->load_tick();
+    TEST_ASSERT_EQUAL(0, resets());
+    delay(361 * 1000 * 1000UL);
+    uuid::set_uptime();
+    gateway->load_tick();
     gateway->load_tick();
     TEST_ASSERT_EQUAL(1, resets());
+    EMSESP::emsdevices.pop_back();
 
     // the thermostat went offline with the time jump, the next tests need it online
     uart_telegram({0x90, 0x00, 0xFF, 0x00, 0x00, 0x6F, 0x03, 0x02, 0x00, 0xCD, 0x00, 0xE4});

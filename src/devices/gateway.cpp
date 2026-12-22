@@ -84,15 +84,19 @@ void Gateway::process_EebusStatus(const std::shared_ptr<const Telegram> & telegr
 
     // everything except 6 is a paired device: with an unknown value it must still be shown and can be unpaired
     const uint8_t status = telegram->message_data[0];
+    const uint8_t before = eebusStatus_;
     has_update(eebusStatus_, status == 6 ? EEBUS_NOT_PAIRED : status == 1 ? 1 : status == 10 ? 3 : 2);
     if (eebusStatus_ == EEBUS_NOT_PAIRED) {
+        if (before != EEBUS_NOT_PAIRED && before != EMS_VALUE_UINT8_NOTSET) {
+            eebusUnpairTime_ = uuid::get_uptime(); // by us or at the thermostat
+        }
         // the gateway doesn't send an empty 0x4D5 after unpairing
         if (eebusPaired_.ski[0] != '\0') {
             eebusPaired_ = {};
             has_update(eebusPaired_.ski);
             has_update(eebusPaired_.name);
         }
-    } else if (eebusStatus_ != EMS_VALUE_UINT8_NOTSET && eebusPaired_.ski[0] == '\0') {
+    } else if (eebusPaired_.ski[0] == '\0') {
         // only broadcasted when pairing, read it in the same blocks as the thermostat does
         read_command(0x4D5, 0, EEBUS_SKI_LEN);
         read_command(0x4D5, EEBUS_SKI_LEN, EEBUS_DEVICE_LEN - EEBUS_SKI_LEN);
@@ -155,9 +159,13 @@ void Gateway::process_EebusFound(const std::shared_ptr<const Telegram> & telegra
 void Gateway::load_tick() {
     if (eebusUnpairTime_ && uuid::get_uptime() - eebusUnpairTime_ > EEBUS_EM_RESET_MS) {
         eebusUnpairTime_ = 0;
-        // the thermostat turns this on with the connection but never off, and reports the fault A11/1183 an hour later
-        if (eebusStatus_ == EEBUS_NOT_PAIRED) {
-            EMSESP::send_write_request(0x240, 0x10, 24, 0, 0);
+        // the thermostat turns this on with the connection but never off, and reports the fault A11/1183 an hour later.
+        // Only known for the BC400/UI800, other thermostats at 0x10 can use this byte for something else
+        for (const auto & emsdevice : EMSESP::emsdevices) {
+            const uint8_t model = emsdevice->is_device_id(0x10) ? emsdevice->flags() & EMS_DEVICE_FLAG_THERMOSTAT_MODEL : 0;
+            if (eebusStatus_ == EEBUS_NOT_PAIRED && (model == EMS_DEVICE_FLAG_BC400 || model == EMS_DEVICE_FLAG_UI800)) {
+                EMSESP::send_write_request(0x240, 0x10, 24, 0, 0);
+            }
         }
     }
 
@@ -246,7 +254,6 @@ bool Gateway::set_eebusPairing(const char * value, const int8_t id) {
         }
 
         write_command(0x4DA, 21, 0x55, 0x4D6);
-        eebusUnpairTime_ = uuid::get_uptime();
         return true;
     }
 

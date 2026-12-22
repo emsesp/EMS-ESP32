@@ -386,7 +386,6 @@ MAKE_WORD_TRANSLATION(palette, "mdi:palette-outline", "mdi:palette-outline")
 MAKE_WORD_TRANSLATION(washingmachine, "mdi:washing-machine", "mdi:washing-machine")
 MAKE_WORD_TRANSLATION(bookshelf, "mdi:bookshelf", "mdi:bookshelf")
 
-// MQTT Discovery - this is special device entity for 'climate'
 // * EEBUS gateway
 MAKE_WORD_TRANSLATION(not_paired, "not paired", "nicht gekoppelt", "niet gekoppeld*", "inte parkopplad*", "niesparowany*", "ikke paret*", "non appairé*", "eşleşmemiş*", "non associato*", "nespárované*", "nespárováno*", "nincs párosítva*", "未配对*", "несдвоен*")
 MAKE_WORD_TRANSLATION(eebus_connected, "connected", "verbunden", "verbonden*", "ansluten*", "połączony*", "tilkoblet*", "connecté*", "bağlı*", "connesso*", "pripojené*", "připojeno*", "csatlakozva*", "已连接*", "свързан*")
@@ -397,6 +396,7 @@ MAKE_WORD_TRANSLATION(lpc_limited, "limited", "begrenzt", "begrensd*", "begräns
 MAKE_WORD_TRANSLATION(lpc_failsafe, "failsafe", "Notbetrieb", "noodbedrijf*", "nöddrift*", "tryb awaryjny*", "nøddrift*", "mode de secours*", "acil çalışma*", "emergenza*", "núdzový režim*", "nouzový režim*", "vészüzem*", "应急模式*", "авариен режим*")
 MAKE_WORD_TRANSLATION(lpc_no_limit, "no limit", "keine Grenze", "geen limiet*", "ingen gräns*", "brak limitu*", "ingen grense*", "aucune limite*", "sınır yok*", "nessun limite*", "bez obmedzenia*", "bez omezení*", "nincs korlát*", "无限制*", "без ограничение*")
 
+// MQTT Discovery - this is special device entity for 'climate'
 // * home assistant
 MAKE_TRANSLATION(haclimate, "haclimate", "mqtt discovery current room temperature", "Discovery aktuelle Raumtemperatur", "Discovery huidige kamertemperatuur", "MQTT Discovery för aktuell rumstemperatur", "termostat w HA", "HA Avlest temp", "découverte mqtt température actuelle", "Güncel osa sıcaklığı", "verifica temperatura ambiente attuale", "mqtt discovery aktuálna teplota v miestnosti", "mqtt discovery aktuální pokojová teplota", "mqtt discovery aktuális szobahőmérséklet", "MQTT 发现当前房间温度", "текуща стайна температура за MQTT Discovery")
 

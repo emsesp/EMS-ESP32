@@ -56,7 +56,7 @@ class Gateway : public EMSdevice {
     EebusDevice eebusFound_[EEBUS_FOUND_MAX]{};
     uint8_t     eebusFoundWait_   = 0; // bit per found device that is still to be read after a search
     uint32_t    eebusSearchTime_  = 0; // uptime (ms)
-    uint32_t    eebusUnpairTime_  = 0; // uptime (ms) of our unpair command, 0 when done
+    uint32_t    eebusUnpairTime_  = 0; // uptime (ms) of the unpairing, 0 when done
     bool        eebus_registered_ = false;
 
     void register_eebus_values();
