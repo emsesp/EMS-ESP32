@@ -8,6 +8,7 @@ const FOUND_MAX = 5; // places in the gateway's list of found devices
 // index in enum_eebusStatus of the firmware
 const NOT_PAIRED = 0;
 const CONNECTED = 1;
+const LPC_NOT_PAIRED = 5; // index in enum_eebusLpcState
 const NO_LIMIT = 65535;
 
 export interface EebusDevice {
@@ -29,7 +30,7 @@ export interface EebusState {
   lpcState?: SysItem | undefined;
   limit?: SysItem | undefined; // only when there is one
   since?: SysItem | undefined; // start of the limit, the gateway doesn't send its end
-  failsafe: SysItem[]; // limit and duration when the connection is lost
+  failsafe: SysItem[]; // limit and duration when the connection is lost, empty before the first connection
   command?: SysItem | undefined;
 }
 
@@ -49,18 +50,23 @@ export const eebusState = (items: readonly SysItem[]): EebusState | null => {
   }
   const limit = get('eebuslpclimit');
   const since = get('eebuslpcsince');
+  const lpcState = get('eebuslpcstate');
   return {
     status,
     isPaired: status.dv.n !== NOT_PAIRED,
     isConnected: status.dv.n === CONNECTED,
     paired: { ski: text('eebusski'), name: text('eebusname') },
     found,
-    lpcState: get('eebuslpcstate'),
+    lpcState,
     limit: limit && Number(limit.dv.v) < NO_LIMIT ? limit : undefined,
     since: str(since?.dv.v) ? since : undefined,
-    failsafe: [get('eebusfailsafelimit'), get('eebusfailsafetime')].filter(
-      (i) => i !== undefined
-    ),
+    // without a connection the gateway sends 0 or the values from before
+    failsafe:
+      lpcState?.dv.n === LPC_NOT_PAIRED
+        ? []
+        : [get('eebusfailsafelimit'), get('eebusfailsafetime')].filter(
+            (i) => i !== undefined
+          ),
     command: get('eebuspairing')
   };
 };

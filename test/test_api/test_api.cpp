@@ -774,9 +774,19 @@ void eebus_test() {
     gateway->load_tick();
     TEST_ASSERT_EQUAL(0, resets());
 
-    // with a UI800, and unpaired at the thermostat: only the status changes, no command from us
+    // with a UI800, but paired again before the time is over
     EMSESP::emsdevices.push_back(
         std::make_unique<EMSdevice>(EMSdevice::DeviceType::THERMOSTAT, 0x10, 253, "", "UI800", EMSdevice::EMS_DEVICE_FLAG_UI800, EMSdevice::Brand::NO_BRAND));
+    uart_telegram("4B 00 FF 00 03 D6 01 01");
+    uart_telegram("4B 00 FF 00 03 D6 06 00");
+    uart_telegram("4B 00 FF 00 03 D6 01 01");
+    EMSESP::rxservice_.loop();
+    delay(361 * 1000 * 1000UL);
+    uuid::set_uptime();
+    gateway->load_tick();
+    TEST_ASSERT_EQUAL(0, resets());
+
+    // unpaired at the thermostat: only the status changes, no command from us
     uart_telegram("4B 00 FF 00 03 D6 01 01");
     uart_telegram("4B 00 FF 00 03 D6 06 00");
     EMSESP::rxservice_.loop();

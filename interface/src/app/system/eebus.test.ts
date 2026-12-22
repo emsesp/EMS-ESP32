@@ -62,6 +62,19 @@ describe('eebusState', () => {
       expect(s?.failsafe.map((i) => i.dv.v)).toEqual([4200, 120]);
     }
   });
+
+  it('has no failsafe values while paired but never connected', () => {
+    const s = eebusState(
+      items({
+        eebusstatus: { v: 'trust missing', n: 3 },
+        eebuslpcstate: { v: 'not paired', n: 5 },
+        eebusfailsafelimit: { v: 0 },
+        eebusfailsafetime: { v: 0 }
+      })
+    );
+    expect(s?.isPaired).toBe(true);
+    expect(s?.failsafe).toEqual([]);
+  });
 });
 
 describe('isStillFound', () => {
