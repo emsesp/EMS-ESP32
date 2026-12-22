@@ -8,7 +8,6 @@ import {
   KeyValueList,
   Message,
   ProgressBar,
-  Tag,
   toast
 } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
@@ -221,20 +220,16 @@ export const EebusCard = ({
             {found.map((device) =>
               row(
                 device,
-                isPaired
-                  ? device.ski === paired.ski && (
-                      <Tag kind={isConnected ? 'ok' : 'warn'}>{statusText}</Tag>
-                    )
-                  : canWrite && (
-                      <Button
-                        size="sm"
-                        icon="add"
-                        disabled={busy}
-                        onClick={() => setRequest({ device, pair: device })}
-                      >
-                        {LL.SYS_EEBUS_PAIR()}
-                      </Button>
-                    ),
+                !isPaired && canWrite && (
+                  <Button
+                    size="sm"
+                    icon="add"
+                    disabled={busy}
+                    onClick={() => setRequest({ device, pair: device })}
+                  >
+                    {LL.SYS_EEBUS_PAIR()}
+                  </Button>
+                ),
                 String(device.place)
               )
             )}
