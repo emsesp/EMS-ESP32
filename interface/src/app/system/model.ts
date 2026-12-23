@@ -298,6 +298,15 @@ export const findItem = (
 ): SysItem | undefined =>
   items.find((i) => i.key === key && (tag === undefined || i.tag === tag));
 
+/** Hybrids (HM200) report the compressor speed in hpcompspder1 and leave hpcompspd at 0. */
+export const compSpdItem = (items: readonly SysItem[]): SysItem | undefined => {
+  const er1 = findItem(items, 'heatpump:hpcompspder1');
+  const v = er1?.dv.v;
+  return typeof v === 'number' && v > 0
+    ? er1
+    : (findItem(items, 'boiler:hpcompspd') ?? findItem(items, 'heatpump:hpcompspd'));
+};
+
 // the favorite flag is the same as on the Devices page and the Dashboard (kept on the device)
 export const isFavorite = (i: SysItem): boolean =>
   (parseInt(i.dv.id.slice(0, 2), 16) & DeviceEntityMask.DV_FAVORITE) !== 0;

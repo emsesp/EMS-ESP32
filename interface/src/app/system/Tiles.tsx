@@ -25,7 +25,16 @@ import {
 } from './Faults';
 import { ScheduleBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
-import { cap1, capLabel, capValue, findItem, isOn, rangeOf, str } from './model';
+import {
+  cap1,
+  capLabel,
+  capValue,
+  compSpdItem,
+  findItem,
+  isOn,
+  rangeOf,
+  str
+} from './model';
 import type { SysItem } from './model';
 import {
   findSwitchItem,
@@ -1031,7 +1040,9 @@ export const SummaryTile = ({
   const f = (key?: string) => (key ? findItem(items, key) : undefined);
   const big = f(def.big);
   const status = f(def.status);
-  const rows = def.rows.map((k) => f(k)).filter((i): i is SysItem => !!i);
+  const rows = def.rows
+    .map((k) => (k === 'heatpump:hpcompspd' ? compSpdItem(items) : f(k)))
+    .filter((i): i is SysItem => !!i);
   if (!big && !status && rows.length === 0) return null;
   return (
     <Tile

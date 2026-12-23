@@ -7,7 +7,14 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { DeviceValueUOM } from '../main/types';
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
-import { cap1, capLabel, findItem, isOn as isOnValue, str } from './model';
+import {
+  cap1,
+  capLabel,
+  compSpdItem,
+  findItem,
+  isOn as isOnValue,
+  str
+} from './model';
 import type { SysItem } from './model';
 
 // Heat-pump system overview: a simple house schematic driven by live boiler:hp* /
@@ -481,14 +488,15 @@ export const HpSchematic = ({
   const booster = hpItem(items, 'auxheaterstatus');
   const pump =
     hpItem(items, 'heatingpump') ?? findItem(items, 'heatpump:heatingpumpmod');
+  // hybrid (HM200 + gas boiler): boiler:curflowtemp/rettemp are the gas boiler's, so the HP module wins
   const supply =
     hpItem(items, 'hptc1') ??
-    findItem(items, 'boiler:curflowtemp') ??
-    findItem(items, 'heatpump:curflowtemp');
+    findItem(items, 'heatpump:curflowtemp') ??
+    findItem(items, 'boiler:curflowtemp');
   const ret =
     hpItem(items, 'hptc0') ??
-    findItem(items, 'boiler:rettemp') ??
-    findItem(items, 'heatpump:rettemp');
+    findItem(items, 'heatpump:rettemp') ??
+    findItem(items, 'boiler:rettemp');
   const outdoor =
     findItem(items, 'boiler:outdoortemp') ??
     hpItem(items, 'hptl2') ??
@@ -532,7 +540,7 @@ export const HpSchematic = ({
     hpItem(items, 'hppumpflow')
   );
   const fanSpd = firstWithValue(hpItem(items, 'fanspd'));
-  const compSpd = firstWithValue(hpItem(items, 'hpcompspd'));
+  const compSpd = firstWithValue(compSpdItem(items));
   const room = items.find(
     (i) => i.key === 'thermostat:hc/currtemp' && num(i) !== '–'
   );
