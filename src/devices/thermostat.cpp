@@ -258,17 +258,19 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
 
         // weekly switch program, 84 bytes: 7 days * 6 points * (mode, time). #3520 #1594
         // program A/B and level/absolute pick which telegram is fetched; the others are only decoded if they match
-        if (isRC300()) {
+        if (hasSwitchProg()) {
             for (uint8_t i = 0; i < 4; i++) {
                 register_telegram_type(0x02C3 + i, "RC300Timer", false, MAKE_PF_CB(process_RC300Timer), 84);
                 register_telegram_type(0x0449 + i, "RC300TimerB", false, MAKE_PF_CB(process_RC300Timer), 84);
                 register_telegram_type(0x0683 + i, "RC300TimerAbs", false, MAKE_PF_CB(process_RC300Timer), 84);
                 register_telegram_type(0x068D + i, "RC300TimerBAbs", false, MAKE_PF_CB(process_RC300Timer), 84);
             }
-            register_telegram_type(0x02FF, "RC300WWTimer", true, MAKE_PF_CB(process_RC300wwTimer), 84);
-            register_telegram_type(0x0309, "RC300CircTimer", true, MAKE_PF_CB(process_RC300wwTimer), 84);
             // JSON output: readable with a read-only API key, no readonly mode or write limits. Registered once, they look up the thermostat
             Command::add_json(device_type, "switchprogram", command_switchprogram, FL_(switchprogram_cmd), CommandFlag::CMD_FLAG_HC);
+        }
+        if (isRC300()) {
+            register_telegram_type(0x02FF, "RC300WWTimer", true, MAKE_PF_CB(process_RC300wwTimer), 84);
+            register_telegram_type(0x0309, "RC300CircTimer", true, MAKE_PF_CB(process_RC300wwTimer), 84);
             Command::add_json(device_type, "switchprogram", command_dhwswitchprogram, FL_(switchprogram_cmd), CommandFlag::CMD_FLAG_DHW);
             Command::add_json(device_type, "circswitchprogram", command_circswitchprogram, FL_(switchprogram_cmd), CommandFlag::CMD_FLAG_DHW);
         }
@@ -499,7 +501,7 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
     for (const auto & heating_circuit : heating_circuits_) {
         if (heating_circuit->hc_num() == hc_num) {
             // a circuit can exist before its program is chosen (the test build creates hc1 up front)
-            if (isRC300() && heating_circuit->switch_type_ == 0) {
+            if (hasSwitchProg() && heating_circuit->switch_type_ == 0) {
                 select_switchprog(heating_circuit);
             }
             return heating_circuit;
@@ -583,7 +585,7 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
         new_hc->remotehum  = Roomctrl::remotehum(hc_num - 1);
     }
 
-    if (isRC300()) {
+    if (hasSwitchProg()) {
         select_switchprog(new_hc);
     }
 
@@ -1575,7 +1577,7 @@ bool Thermostat::switchraw_ask(uint16_t type_id, const uint8_t * raw, uint32_t &
 // goes out every 10 seconds if the bus has nothing else waiting. Not at the very start (more devices may still show up),
 // and only in the first half hour, then the normal cycle takes over again.
 void Thermostat::load_tick() {
-    if (!isRC300() || EMSbus::bus_uptime() < 90 || EMSbus::bus_uptime() > 1800 || !EMSESP::txservice_.tx_queue_empty()) {
+    if (!hasSwitchProg() || EMSbus::bus_uptime() < 90 || EMSbus::bus_uptime() > 1800 || !EMSESP::txservice_.tx_queue_empty()) {
         return;
     }
 
@@ -1631,7 +1633,7 @@ void Thermostat::refresh_switchdays() {
 
 // all 7 days from switchraw_ for the Home schedule card - no EMS write, no switchday_ change
 bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id, int8_t program) const {
-    if (!isRC300()) {
+    if (!hasSwitchProg()) {
         return false;
     }
 
@@ -1654,7 +1656,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id, int8_t p
     snprintf(tag, sizeof(tag), "hc%u", hc->hc_num());
     output["hc"]       = hc->hc_num();
     output["tag"]      = tag;
-    output["rc300"]    = true; // firmware model flag - UI must not guess from the device name
+    output["rc300"]    = isRC300(); // firmware model flag, false keeps the Schedule card read-only (RC100) - UI must not guess from the device name
     output["absolute"] = hc->switch_absolute_;
 
     // program 1 = A, 2 = B, 0 = the selected one. "active" is the one the thermostat follows
@@ -2521,7 +2523,7 @@ void Thermostat::process_RCTime(const std::shared_ptr<const Telegram> & telegram
         return;
     }
 
-    if (isRC300()) {
+    if (hasSwitchProg()) {
         refresh_switchdays();
     }
 
@@ -6658,6 +6660,9 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
             // one day of the weekly program. Send the day name to show another day. #3520
             register_device_value(
                 tag, &hc->switchtime1, DeviceValueType::STRING, FL_(tpl_switchtime_rc300), FL_(switchtime), DeviceValueUOM::NONE, MAKE_CF_CB(set_switchtime1));
+        } else if (hasSwitchProg()) {
+            // RC100 (CR50): read-only, shows today. #3623
+            register_device_value(tag, &hc->switchtime1, DeviceValueType::STRING, FL_(switchtime), DeviceValueUOM::NONE);
         }
 
         register_device_value(tag,

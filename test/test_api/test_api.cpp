@@ -638,6 +638,38 @@ void switchprog_test() {
     TEST_ASSERT_EQUAL(7, doc["days"].size());
 }
 
+// CR50 (RC100 model) reads the hc program read-only, capture from #3623: every day 04:30 heating (03), 18:00 setback (01)
+void cr50_switchprog_test() {
+    add_device(0x18, 157);
+    uart_telegram("18 00 FF 00 01 A5 00 00 00 2A"); // hc1 monitor
+    uart_telegram("18 00 FF 00 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("18 00 FF 18 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("18 00 FF 30 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("18 00 FF 48 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    EMSESP::rxservice_.loop();
+
+    Thermostat * cr50 = nullptr;
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice && emsdevice->device_id() == 0x18 && emsdevice->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
+            cr50 = static_cast<Thermostat *>(emsdevice.get());
+        }
+    }
+    TEST_ASSERT_NOT_NULL(cr50);
+
+    JsonDocument doc;
+    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 1, 0));
+    TEST_ASSERT_FALSE(doc["rc300"].as<bool>()); // keeps the Schedule card read-only
+    TEST_ASSERT_TRUE(doc["complete"].as<bool>());
+    TEST_ASSERT_EQUAL(2, doc["days"][6]["points"].size());
+    TEST_ASSERT_EQUAL_STRING("04:30", doc["days"][6]["points"][0]["time"]);
+    TEST_ASSERT_EQUAL_STRING("comfort", doc["days"][6]["points"][0]["mode"]);
+    TEST_ASSERT_EQUAL_STRING("18:00", doc["days"][6]["points"][1]["time"]);
+    TEST_ASSERT_EQUAL_STRING("eco", doc["days"][6]["points"][1]["mode"]);
+
+    // no hot water program on an RC100
+    TEST_ASSERT_FALSE(cr50->switch_program_dhw_toJson(doc.to<JsonObject>(), false));
+}
+
 // RC300 designtemp is the radiator (offset 4) or floor (offset 5) value of 0x2AF, picked by heatingtype from 0x29B.
 // After a restart 0x2AF can come first, then the radiator value was shown for a floor circuit #3626
 void designtemp_order_test() {
@@ -1106,6 +1138,7 @@ int main() {
     run_web_services_tests();
     RUN_TEST(ventilation_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
+    RUN_TEST(cr50_switchprog_test);
     RUN_TEST(designtemp_order_test);
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);

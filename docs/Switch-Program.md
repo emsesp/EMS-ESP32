@@ -2,6 +2,8 @@
 
 UI800, RC300/RC310 and BC400 thermostats have a weekly program per heating circuit with up to 6 switch points a day. EMS-ESP reads it from telegrams 0x02C3/0x0449 (level program) and 0x0683/0x068D (absolute temperatures). Hot water (0x02FF) and the circulation pump (0x0309) have the same kind of program.
 
+RC200, CW100, CR120 and CR50 (RC100 model, as at 0x18) are read-only: their heating circuit program shows in `switchtime` (today only), `switchprogram` and the Schedule card with `"rc300": false`, so it can't be edited. They use a fixed heating/setback pattern, shown as `comfort`/`eco`, and have no hot water program.
+
 ## Entities
 
 | Entity | Program |
@@ -55,7 +57,7 @@ The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is
 | Field | Meaning |
 | --- | --- |
 | `hc`, `tag` | the heating circuit |
-| `rc300` | always `true` when a program was found; the Web UI uses it instead of guessing from the thermostat name |
+| `rc300` | `true` when a program was found and can be edited, `false` for the read-only RC100 model; the Web UI uses it instead of guessing from the thermostat name |
 | `absolute` | the program uses temperatures (`mode` is e.g. `21.0`) instead of levels |
 | `days[].day` | `mo` … `su` |
 | `days[].points[].no` | the switch point number 0 to 5, to use in a write. Unused points are left out, so numbers can have gaps |
