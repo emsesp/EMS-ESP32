@@ -24,7 +24,14 @@ import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 import { saveBlob, useInterval } from 'utils';
 
-import { readCoreData, readDeviceData, writeDeviceValue } from '../../api/app';
+import {
+  readCoreData,
+  readDeviceData,
+  readDeviceEntities,
+  writeDeviceValue
+} from '../../api/app';
+import { buildItems, str } from '../system/model';
+import { useEebusConfirm } from '../system/useEebusConfirm';
 import DeviceIcon from './DeviceIcon';
 import './Devices.css';
 import DevicesDialog from './DevicesDialog';
@@ -142,6 +149,8 @@ const Devices = () => {
     (data: { id: number; c: string; v: unknown }) => writeDeviceValue(data),
     { immediate: false }
   );
+
+  const eebus = useEebusConfirm();
 
   const device = coreData?.devices.find((d) => d.id === selectedId);
   const coreLoaded = !!coreData;
@@ -309,6 +318,19 @@ const Devices = () => {
         setSelectedValue(undefined);
         void fetchDeviceData(selectedId);
       });
+  };
+
+  // EEBUS pairing asks first and shows the SKI, like the card on the Dashboard
+  const askSave = async (dv: DeviceValue) => {
+    if (dv.c !== 'eebuspairing' || !device) return saveValue(dv);
+    try {
+      const { nodes } = await readDeviceData(device.id);
+      const items = buildItems(device, nodes, await readDeviceEntities(device.id));
+      setSelectedValue(undefined);
+      eebus.ask(items, str(dv.v), () => saveValue(dv));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error));
+    }
   };
 
   const closeValue = () => {
@@ -582,13 +604,14 @@ const Devices = () => {
       {selectedValue && (
         <DevicesDialog
           onClose={closeValue}
-          onSave={(dv) => void saveValue(dv)}
+          onSave={(dv) => void askSave(dv)}
           selectedItem={selectedValue}
           writeable={canWrite(selectedValue)}
           validator={deviceValueItemValidation(selectedValue)}
           progress={submitting}
         />
       )}
+      {eebus.dialog}
     </div>
   );
 };

@@ -570,6 +570,9 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
     if (!caller_may(device_type, cf->cmd_)) {
         return access_refused(dname, cmd, output);
     }
+    if (caller_access_ != Access::ALL && not_for_mqtt(device_type, cf->cmd_)) {
+        return access_refused(dname, cmd, output, "only allowed in the Web UI or the API");
+    }
 
     // before calling the command, check permissions and abort if not authorized
     if (cf->has_flags(CommandFlag::ADMIN_ONLY) && !is_admin && !(is_user && cf->has_flags(CommandFlag::GUEST))) {
@@ -713,8 +716,14 @@ bool Command::caller_may(const uint8_t device_type, const char * cmd) {
     }
 }
 
-uint8_t Command::access_refused(const char * dname, const char * cmd, JsonObject output) {
-    const char * reason = caller_access_reason_ ? caller_access_reason_ : "not allowed";
+bool Command::not_for_mqtt(const uint8_t device_type, const char * cmd) {
+    return device_type == EMSdevice::DeviceType::GATEWAY && !strcmp(cmd, FL_(eebusPairing)[0]);
+}
+
+uint8_t Command::access_refused(const char * dname, const char * cmd, JsonObject output, const char * reason) {
+    if (!reason) {
+        reason = caller_access_reason_ ? caller_access_reason_ : "not allowed";
+    }
     LOG_WARNING("Command %s/%s refused (by %s): %s", dname, cmd, caller_source_ ? caller_source_ : "unknown", reason);
     output["message"] = reason;
     return CommandRet::NOT_ALLOWED;

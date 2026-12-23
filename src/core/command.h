@@ -216,6 +216,9 @@ class Command {
         READ      // only read values (a browser's Basic login on /api, MQTT with commands off)
     };
 
+    // pairing with EEBUS can remove the power limit of a grid operator. The Web UI asks first, MQTT and Home Assistant can't
+    static bool not_for_mqtt(const uint8_t device_type, const char * cmd);
+
     static Access caller_access() {
         return caller_access_;
     }
@@ -264,7 +267,7 @@ class Command {
 
     static uint8_t json_message(uint8_t error_code, const char * message, JsonObject output, const char * object = nullptr);
     static bool    caller_may(const uint8_t device_type, const char * cmd);
-    static uint8_t access_refused(const char * dname, const char * cmd, JsonObject output);
+    static uint8_t access_refused(const char * dname, const char * cmd, JsonObject output, const char * reason = nullptr);
 };
 
 // splits the path of a URL into its folders, the query string is ignored
