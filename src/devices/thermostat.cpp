@@ -1964,10 +1964,11 @@ void Thermostat::process_RC300Summer(const std::shared_ptr<const Telegram> & tel
         has_update(telegram, hc->summersetmode, 7);
     }
 
-    if (hc->heatingtype != 3) {
-        has_update(telegram, hc->designtemp, 4);
-    } else {
+    // radiator or floor value, wait for 0x29B: process_RC300Curve() reads it again once the type is known #3626
+    if (hc->heatingtype == 3) {
         has_update(telegram, hc->designtemp, 5);
+    } else if (hc->heatingtype != EMS_VALUE_UINT8_NOTSET) {
+        has_update(telegram, hc->designtemp, 4);
     }
 
     // minflowtemp could be in 8 or 13 #2969
@@ -2047,7 +2048,12 @@ void Thermostat::process_RC300Curve(const std::shared_ptr<const Telegram> & tele
     }
 
     has_enumupdate(telegram, hc->controlmode, 0, 1); // 1-weather_compensated, 2-outside_footpoint,3-n/a, 4-room --  RC310
-    has_update(telegram, hc->heatingtype, 1);        // 1=radiator, 2=convector, 3=floor
+    const uint8_t heatingtype = hc->heatingtype;
+    has_update(telegram, hc->heatingtype, 1); // 1=radiator, 2=convector, 3=floor
+    // designtemp in 0x2AF depends on the type: read it again instead of waiting for the slow fetch #3626
+    if (hc->heatingtype != heatingtype && hc->hc() < summer_typeids.size() && is_received(summer_typeids[hc->hc()])) {
+        read_command(summer_typeids[hc->hc()], 4, 2);
+    }
     has_update(telegram, hc->switchonoptimization, 4);
     has_update(telegram, hc->nofrostmode, 5); // 0-off, 1-room, 2-outdoor, 3-room & outdoor
     has_update(telegram, hc->nofrosttemp, 6);
@@ -5566,8 +5572,8 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
             validate_typeid = set_typeid;
             if (hc->heatingtype == 3) {
                 offset = 5;
-            } else {
-                offset = 4;
+            } else if (hc->heatingtype != EMS_VALUE_UINT8_NOTSET) {
+                offset = 4; // not before the type is known, it could be the floor value #3626
             }
 
             factor = 1;
@@ -5587,7 +5593,9 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
         case HeatingCircuit::Mode::MAXFLOW:
             set_typeid      = curve_typeids[hc->hc()];
             validate_typeid = set_typeid;
-            offset          = hc->heatingtype == 3 ? 7 : 8;
+            if (hc->heatingtype != EMS_VALUE_UINT8_NOTSET) {
+                offset = hc->heatingtype == 3 ? 7 : 8;
+            }
             factor          = 1;
             break;
         case HeatingCircuit::Mode::NOFROST:

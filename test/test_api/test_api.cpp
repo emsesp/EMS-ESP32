@@ -638,6 +638,42 @@ void switchprog_test() {
     TEST_ASSERT_EQUAL(7, doc["days"].size());
 }
 
+// RC300 designtemp is the radiator (offset 4) or floor (offset 5) value of 0x2AF, picked by heatingtype from 0x29B.
+// After a restart 0x2AF can come first, then the radiator value was shown for a floor circuit #3626
+void designtemp_order_test() {
+    add_device(0x11, 253);                          // UI800
+    uart_telegram("11 00 FF 00 01 A5 00 00 00 2A"); // hc1 monitor
+    EMSESP::rxservice_.loop();
+    EMSdevice * ui800 = nullptr; // not over /api: the FW120 at 0x10 has designtemp too and is found first
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice && emsdevice->device_id() == 0x11) {
+            ui800 = emsdevice.get();
+        }
+    }
+    TEST_ASSERT_NOT_NULL(ui800);
+    auto designtemp = [ui800]() {
+        JsonDocument doc;
+        ui800->get_value_info(doc.to<JsonObject>(), "designtemp", DeviceValueTAG::TAG_HC1);
+        std::string value;
+        serializeJson(doc["value"], value);
+        return value;
+    };
+
+    uart_telegram("11 00 FF 00 01 AF 00 00 00 00 4B 21 11 00 FF 00 00 00 00 FF"); // radiator 75, floor 33
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("null", designtemp().c_str()); // type not known yet, was 75 (radiator)
+
+    uart_telegram("11 00 FF 00 01 9B 01 03 00 FF FF 01 05 30 52"); // heatingtype 3 = floor
+    EMSESP::rxservice_.loop();
+    const auto queue = EMSESP::txservice_.queue();
+    TEST_ASSERT_TRUE(std::any_of(queue.begin(), queue.end(), [](const auto & item) {
+        return item.telegram_->type_id == 0x2AF && item.telegram_->offset == 4 && item.telegram_->operation == Telegram::Operation::TX_READ;
+    }));
+    uart_telegram("11 00 FF 04 01 AF 4B 21"); // the answer
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("33", designtemp().c_str());
+}
+
 // MV200 power (0x58F) and energy counters (0x590) at the offsets found on a Bosch 5000c #3547
 void ventilation_test() {
     add_device(0x51, 231);
@@ -1070,6 +1106,7 @@ int main() {
     run_web_services_tests();
     RUN_TEST(ventilation_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
+    RUN_TEST(designtemp_order_test);
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);
     RUN_TEST(rx_trust_test);
