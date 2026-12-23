@@ -654,7 +654,7 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
 
     // report back. If not OK show output from error, otherwise return the error code
     if (return_code != CommandRet::OK) {
-        char         error[100];
+        char error[100];
         // a JSON command may say why it failed in output["message"]
         const char * own = (has_json_output && output["message"].is<const char *>()) ? output["message"].as<const char *>() : nullptr;
         const char * why = reason[0] ? reason : own ? own : return_code_string(return_code);

@@ -139,7 +139,7 @@ void echo_split_bad_crc_test() {
     EMSESP::rxservice_.loop();
 }
 
-// resync_tail(): junk before a broadcast, from aeife's dev.32-1 logs in #3549
+// resync_tail(): junk before a broadcast, from dev.32-1 logs in #3549
 // "Incomplete Rx: 08 08 00 2A ...", "FF 08 00 34 ..." and a dropped RC300 fragment followed by a whole 0x2A
 void resync_tail_test() {
     EMSESP::rxservice_.loop();

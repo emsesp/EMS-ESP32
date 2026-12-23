@@ -1924,8 +1924,7 @@ bool EMSESP::resync_tail(uint8_t * data, const uint8_t length) {
     }
     for (uint8_t k = 1; length - k >= 5; k++) {
         const uint8_t * t = data + k;
-        if ((t[1] == 0x00 || t[1] == EMSbus::ems_bus_id()) && EMSbus::calculate_crc(t, length - k - 1) == data[length - 1]
-            && device_exists(t[0] & 0x7F)) {
+        if ((t[1] == 0x00 || t[1] == EMSbus::ems_bus_id()) && EMSbus::calculate_crc(t, length - k - 1) == data[length - 1] && device_exists(t[0] & 0x7F)) {
             LOG_TRACE("Resynced Rx, dropped %d bytes: %s", k, Helpers::data_to_hex(data, length).c_str());
             incoming_telegram(data + k, length - k);
             return true;
