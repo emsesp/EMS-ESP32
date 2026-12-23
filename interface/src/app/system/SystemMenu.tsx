@@ -33,11 +33,12 @@ import {
 } from './Tiles';
 import { ValueRow } from './ValueRow';
 import type { SectionId } from './catalog';
-import { buildMenus, groupItems } from './model';
+import { buildMenus, findItem, groupItems, str } from './model';
 import type { SysItem } from './model';
 import { matchEntries, useModuleIndex } from './moduleSearch';
 import type { ModulePage } from './moduleSearch';
 import { useConfirmWrite } from './useConfirmWrite';
+import { useEebusConfirm } from './useEebusConfirm';
 import { useFavorites } from './useFavorites';
 import { useMasonry } from './useMasonry';
 import { useEdits, useSystemData } from './useSystemData';
@@ -104,6 +105,7 @@ const SystemMenu = memo(() => {
   const data = useSystemData();
   const edits = useEdits(data);
   const { ask, dialog } = useConfirmWrite();
+  const eebus = useEebusConfirm(data.reload);
   const sensors = useSensors();
   const navigate = useNavigate();
   const masonry = useMasonry();
@@ -113,13 +115,16 @@ const SystemMenu = memo(() => {
       edits.pending.size > 0 && !nextLocation.pathname.startsWith('/dashboard')
   );
 
-  // a reset of the boiler asks first, on every page; the changes stay pending when it is cancelled
+  // a reset of the boiler and EEBUS pairing ask first, on every page; the changes stay pending when it is cancelled
   const save = () => {
     const send = () => edits.apply(LL.WRITE_CMD_SENT());
     const reset = pendingReset(data.items, edits.pending);
-    if (reset)
-      ask({ ...reset, title: LL.SYS_CONFIRM_TITLE_RESET(), from: '', send });
-    else void send();
+    const pairing = findItem(data.items, 'gateway:eebuspairing');
+    eebus.ask(data.items, str(pairing && edits.pending.get(pairing.uid)), () => {
+      if (reset)
+        ask({ ...reset, title: LL.SYS_CONFIRM_TITLE_RESET(), from: '', send });
+      else void send();
+    });
   };
 
   const menu = useParams()['*'];
@@ -559,6 +564,7 @@ const SystemMenu = memo(() => {
         />
       )}
       {dialog}
+      {eebus.dialog}
       <BlockNavigation blocker={blocker} />
     </>
   );

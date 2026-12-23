@@ -1039,7 +1039,7 @@ void EMSdevice::publish_value(void * value_p) const {
     }
 
     for (const auto & dv : devicevalues_) {
-        if (dv.value_p == value_p && !dv.has_state(DeviceValueState::DV_API_MQTT_EXCLUDE)) {
+        if (dv.value_p == value_p && !dv.has_state(DeviceValueState::DV_API_MQTT_EXCLUDE) && !Command::not_for_mqtt(device_type_, dv.short_name)) {
             char topic[Mqtt::MQTT_TOPIC_MAX_SIZE];
             if (Mqtt::publish_single2cmd()) {
                 if (dv.tag >= DeviceValueTAG::TAG_HC1) {
@@ -2594,7 +2594,7 @@ void EMSdevice::mqtt_ha_entity_config_create() {
         }
 
         if (!dv.has_state(DeviceValueState::DV_HA_CONFIG_CREATED) && dv.has_state(DeviceValueState::DV_ACTIVE)
-            && !dv.has_state(DeviceValueState::DV_API_MQTT_EXCLUDE)) {
+            && !dv.has_state(DeviceValueState::DV_API_MQTT_EXCLUDE) && !Command::not_for_mqtt(device_type_, dv.short_name)) {
             // create_device_config is only done once for the EMS device. It can added to any entity, so we take the first
             if (Mqtt::publish_ha_sensor_config_dv(
                     dv, name().c_str(), brand_to_cstr(), to_string_version().c_str(), false, create_device_config, status_topic.c_str())) {

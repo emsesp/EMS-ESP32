@@ -1,24 +1,18 @@
 import { useContext, useEffect, useState } from 'react';
 
-import { readDeviceData, writeDeviceValue } from 'api/app';
+import { writeDeviceValue } from 'api/app';
 
-import {
-  Button,
-  ConfirmDialog,
-  KeyValueList,
-  Message,
-  ProgressBar,
-  toast
-} from 'components/ui';
+import { Button, KeyValueList, ProgressBar, toast } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
-import { eebusState, formatSki, isStillFound } from './eebus';
-import type { EebusDevice, FoundDevice } from './eebus';
+import { eebusState, formatSki } from './eebus';
+import type { EebusDevice } from './eebus';
 import { capValue, str } from './model';
 import type { SysItem } from './model';
+import { useEebusConfirm } from './useEebusConfirm';
 
 // EEBUS card: the paired device and the ones found by the last search, with buttons to search, pair and
 // unpair, so nobody has to go to the heat pump for it.
@@ -26,11 +20,6 @@ import type { SysItem } from './model';
 const RELOAD_MS = 5000;
 const SEARCH_MS = 45000; // the gateway searches, then EMS-ESP reads the 5 places one after the other
 const PAIR_MS = 15000;
-
-interface Request {
-  device: EebusDevice;
-  pair?: FoundDevice; // not set: unpair
-}
 
 // EMS-ESP doesn't tell how far it is, so the bar shows the time
 const SearchProgress = () => {
@@ -69,7 +58,7 @@ export const EebusCard = ({
   const { me } = useContext(AuthenticatedContext);
   const format = useFormat();
   const [busy, setBusy] = useState(false);
-  const [request, setRequest] = useState<Request | null>(null);
+  const { ask, dialog } = useEebusConfirm(onReload);
   // after a command: how long to reload more often than the page does
   const [wait, setWait] = useState<{ ms: number; search: boolean } | null>(null);
 
@@ -103,15 +92,10 @@ export const EebusCard = ({
   const searching = !!wait?.search;
 
   // the values are the ones of the firmware, not translated
-  const send = async (value: string, pair?: FoundDevice) => {
+  const send = async (value: string) => {
     if (!command?.dv.c) return;
     setBusy(true);
     try {
-      if (pair && !isStillFound((await readDeviceData(command.devId)).nodes, pair)) {
-        toast.error(LL.SYS_EEBUS_CHANGED());
-        await onReload?.();
-        return;
-      }
       await writeDeviceValue({ id: command.devId, c: command.dv.c, v: value });
       toast.success(LL.WRITE_CMD_SENT());
       const search = value === 'search';
@@ -124,14 +108,8 @@ export const EebusCard = ({
     }
   };
 
-  const confirm = async () => {
-    if (!request) return;
-    setRequest(null);
-    const { pair } = request;
-    await send(pair ? `pair ${pair.place}` : 'unpair', pair);
-  };
+  const askSend = (value: string) => ask(items, value, () => send(value));
 
-  const unpair = !request?.pair;
   const statusText = capValue(str(status.dv.v));
 
   const row = (device: EebusDevice, action: React.ReactNode, key: string) => (
@@ -182,7 +160,7 @@ export const EebusCard = ({
                     color="error"
                     icon="link_off"
                     disabled={busy}
-                    onClick={() => setRequest({ device: paired })}
+                    onClick={() => askSend('unpair')}
                   >
                     {LL.SYS_EEBUS_UNPAIR()}
                   </Button>
@@ -225,7 +203,7 @@ export const EebusCard = ({
                     size="sm"
                     icon="add"
                     disabled={busy}
-                    onClick={() => setRequest({ device, pair: device })}
+                    onClick={() => askSend(`pair ${device.place}`)}
                   >
                     {LL.SYS_EEBUS_PAIR()}
                   </Button>
@@ -243,29 +221,7 @@ export const EebusCard = ({
         )}
       </Tile>
 
-      <ConfirmDialog
-        open={!!request}
-        title={unpair ? LL.SYS_EEBUS_UNPAIR() : LL.SYS_EEBUS_PAIR()}
-        label={unpair ? LL.SYS_EEBUS_UNPAIR() : LL.SYS_EEBUS_PAIR()}
-        icon={unpair ? 'link_off' : 'add'}
-        color={unpair ? 'error' : 'primary'}
-        onConfirm={confirm}
-        onClose={() => setRequest(null)}
-      >
-        {request && (
-          <>
-            <Message level="warning">
-              {unpair ? LL.SYS_EEBUS_UNPAIR_HINT() : LL.SYS_EEBUS_PAIR_HINT()}
-            </Message>
-            <KeyValueList
-              rows={[
-                { label: LL.NAME(0), value: request.device.name || '–' },
-                { label: 'SKI', value: formatSki(request.device.ski) }
-              ]}
-            />
-          </>
-        )}
-      </ConfirmDialog>
+      {dialog}
     </>
   );
 };
