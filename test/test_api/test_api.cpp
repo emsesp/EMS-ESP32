@@ -711,6 +711,8 @@ void eebus_test() {
     gateway->load_tick();
     TEST_ASSERT_EQUAL(5, reads());
     TEST_ASSERT_EQUAL(0x4DF, EMSESP::txservice_.queue().front().telegram_->type_id);
+    gateway->load_tick();
+    TEST_ASSERT_EQUAL(5, reads()); // not asked again while they wait
 
     uart_telegram("4B 10 FF 00 03 DF 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 FF");
     EMSESP::rxservice_.loop();

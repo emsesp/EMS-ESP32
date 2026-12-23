@@ -188,6 +188,14 @@ void Gateway::load_tick() {
         return;
     }
 
+    // the reads of the last round are still waiting
+    const auto queue = EMSESP::txservice_.queue();
+    if (std::any_of(queue.begin(), queue.end(), [](const auto & item) {
+            return item.telegram_->type_id >= 0x4DF && item.telegram_->type_id < 0x4DF + EEBUS_FOUND_MAX;
+        })) {
+        return;
+    }
+
     // someone is waiting for the list, so to the front of the queue: it is hardly ever empty in the first minutes after a start
     for (uint8_t i = EEBUS_FOUND_MAX; i-- > 0;) {
         if (eebusFoundWait_ & (1 << i)) {

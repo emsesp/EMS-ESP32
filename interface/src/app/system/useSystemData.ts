@@ -52,7 +52,7 @@ export const useSystemData = (): SystemData => {
       for (const d of devices) {
         // an empty list is read again: some devices add their values with the first telegram
         const known = entities.current.get(d.id);
-        if (known === undefined || known?.length === 0) {
+        if (known === undefined || (known?.length === 0 && d.e > 0)) {
           try {
             entities.current.set(d.id, await readDeviceEntities(d.id));
           } catch {
