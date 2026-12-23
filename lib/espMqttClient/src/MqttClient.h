@@ -133,6 +133,7 @@ class MqttClient {
 #if defined(ARDUINO_ARCH_ESP32)
   SemaphoreHandle_t _xSemaphore;
   TaskHandle_t _taskHandle;
+  bool _taskInPsram = false;  // created with xTaskCreatePinnedToCoreWithCaps, so deleted with vTaskDeleteWithCaps
   static void _loop(MqttClient* c);
 #elif defined(ARDUINO_ARCH_ESP8266) && EMC_ESP8266_MULTITHREADING
   std::atomic<bool> _xSemaphore = false;

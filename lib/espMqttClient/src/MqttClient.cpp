@@ -8,6 +8,11 @@ the LICENSE file.
 
 #include "MqttClient.h"
 
+#if defined(ARDUINO_ARCH_ESP32)
+#include <esp_heap_caps.h>
+#include <freertos/idf_additions.h>
+#endif
+
 using espMqttClientInternals::Packet;
 using espMqttClientInternals::PacketType;
 using espMqttClientTypes::DisconnectReason;
@@ -64,15 +69,19 @@ MqttClient::MqttClient(espMqttClientTypes::UseInternalTask useInternalTask, uint
   EMC_SEMAPHORE_GIVE();  // release before first use
   if (_useInternalTask == espMqttClientTypes::UseInternalTask::YES) {
 #ifdef CONFIG_FREERTOS_UNICORE
-    // no core to pin to on single-core targets (S2, C3, C6)
-    xTaskCreate((TaskFunction_t)_loop, "mqttclient", stackSize, this, priority, &_taskHandle);
+    const BaseType_t pin = tskNO_AFFINITY;  // no core to pin to on single-core targets (S2, C3, C6)
 #else
-    if (core > 1) {
-      xTaskCreate((TaskFunction_t)_loop, "mqttclient", stackSize, this, priority, &_taskHandle);
-    } else {
-      xTaskCreatePinnedToCore((TaskFunction_t)_loop, "mqttclient", stackSize, this, priority, &_taskHandle, core);
-    }
+    const BaseType_t pin = core > 1 ? tskNO_AFFINITY : core;
 #endif
+#if CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM || CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY
+    // stack in PSRAM to save internal heap. Nothing on this task may write flash (IDF asserts with a PSRAM stack):
+    // EMS-ESP only does network I/O here, messages are handed to the loop task (MqttSettingsService::processEvents)
+    _taskInPsram = xTaskCreatePinnedToCoreWithCaps((TaskFunction_t)_loop, "mqttclient", stackSize, this, priority, &_taskHandle, pin,
+                                                   MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS;
+#endif
+    if (!_taskInPsram) {
+      xTaskCreatePinnedToCore((TaskFunction_t)_loop, "mqttclient", stackSize, this, priority, &_taskHandle, pin);
+    }
   }
 #else
   (void) useInternalTask;
@@ -93,7 +102,11 @@ MqttClient::~MqttClient() {
     #if EMC_USE_WATCHDOG
     esp_task_wdt_delete(_taskHandle);  // not sure if this is really needed
     #endif
-    vTaskDelete(_taskHandle);
+    if (_taskInPsram) {
+      vTaskDeleteWithCaps(_taskHandle);
+    } else {
+      vTaskDelete(_taskHandle);
+    }
   }
 #endif
 }
