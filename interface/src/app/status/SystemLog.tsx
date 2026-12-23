@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import {
+  clearLog,
   fetchLogES,
   readLogSettings,
   runConsoleCommand,
@@ -225,10 +226,17 @@ const SystemLog = () => {
       pausedAt === undefined ? (entries[entries.length - 1]?.i ?? 0) : undefined
     );
 
-  const onClear = () => {
+  const onClear = async () => {
     setEntries([]);
     setBlocks([]);
     setPausedAt(undefined);
+    // guests only clear their view, the device buffer needs admin
+    if (!me.admin) return;
+    try {
+      await clearLog();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
   const onDownload = () => {
@@ -374,7 +382,7 @@ const SystemLog = () => {
           icon="delete_sweep"
           size="sm"
           disabled={entries.length === 0 && blocks.length === 0}
-          onClick={onClear}
+          onClick={() => void onClear()}
         >
           {LL.CLEAR()}
         </Button>

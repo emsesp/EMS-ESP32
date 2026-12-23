@@ -19,6 +19,8 @@ export const readLogSettings = () =>
   alovaInstance.Get<LogSettings>('/rest/logSettings');
 export const updateLogSettings = (data: LogSettings) =>
   alovaInstance.Post('/rest/logSettings', data);
+export const clearLog = () =>
+  alovaInstance.Post('/rest/logSettings', { clear: true });
 export const fetchLogES = () => alovaInstance.Get('/es/log');
 export const runConsoleCommand = (command: string) =>
   alovaInstance.Post<ConsoleOutput>('/rest/console', { command });

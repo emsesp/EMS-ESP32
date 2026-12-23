@@ -6166,7 +6166,12 @@ const DEMO_IGNORED_SAVES = new Set([
 router
   .get(LOG_SETTINGS_ENDPOINT, () => log_settings)
   .post(LOG_SETTINGS_ENDPOINT, async (request: any) => {
-    log_settings = await request.json();
+    const body = await request.json();
+    if (body.clear) {
+      console.log('log cleared');
+      return status(200);
+    }
+    log_settings = body;
     console.log('log settings saved', log_settings);
     return status(200);
   })

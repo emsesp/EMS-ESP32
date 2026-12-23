@@ -283,6 +283,14 @@ void WebLogService::getSetValues(AsyncWebServerRequest * request, JsonVariant js
         return;
     }
 
+    // POST {"clear":true} - empty the buffer so a page reload doesn't bring old messages back
+    if (json["clear"] | false) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        log_messages_.clear();
+        request->send(200);
+        return;
+    }
+
     // POST - write the settings
     level_ = json["level"];
     // keep the current size if the key is missing or 0 - a 0 would be stored and make
