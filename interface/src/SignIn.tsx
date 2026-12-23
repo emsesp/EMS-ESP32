@@ -12,6 +12,9 @@ import type { ValidateFieldsError } from 'validators/schema';
 
 import './SignIn.css';
 
+// hosted demo (vite build --mode hosted): any username and password, even empty, signs in
+const DEMO = import.meta.env.MODE === 'hosted';
+
 const SignIn = memo(() => {
   const authenticationContext = useContext(AuthenticationContext);
   const { LL } = useI18nContext();
@@ -54,7 +57,9 @@ const SignIn = memo(() => {
       required: LL.IS_REQUIRED('%s')
     });
     try {
-      await validate(SIGN_IN_REQUEST_VALIDATOR, signInRequest);
+      if (!DEMO) {
+        await validate(SIGN_IN_REQUEST_VALIDATOR, signInRequest);
+      }
       await signIn();
     } catch (error) {
       setFieldErrors((error as ValidationError).fieldErrors);
