@@ -205,6 +205,18 @@ void security_test_mqtt_commands() {
     Mqtt::mqtt_commands(Mqtt::Commands::COMMANDS_VALUES);
 }
 
+// EEBUS pairing never comes from MQTT, so not from Home Assistant either. Uses the gateway of eebus_test
+void security_test_mqtt_eebus() {
+    for (const auto commands : {Mqtt::Commands::COMMANDS_ALL, Mqtt::Commands::COMMANDS_VALUES}) {
+        Mqtt::mqtt_commands(commands);
+        for (const char * value : {"search", "pair 1", "unpair"}) {
+            TEST_ASSERT_TRUE_MESSAGE(contains(mqtt_send("gateway/eebuspairing", value), "only allowed in the Web UI or the API"), value);
+        }
+        TEST_ASSERT_TRUE(contains(mqtt_send("gateway", "{\"entity\":\"eebuspairing\",\"value\":\"unpair\"}"), "only allowed in the Web UI or the API"));
+    }
+    TEST_ASSERT_EQUAL_STRING("[{}]", call_url("/api/gateway/eebuspairing", "{\"value\":\"search\"}"));
+}
+
 void security_test_basic_auth_parse() {
     std::string user, pass;
     TEST_ASSERT_TRUE(BasicAuth::parse("Basic YWRtaW46c2VjcmV0", user, pass)); // admin:secret
@@ -1182,6 +1194,7 @@ void run_security_tests() {
     RUN_TEST(security_test_api_read_needs_token);
     RUN_TEST(security_test_api_basic_read_only);
     RUN_TEST(security_test_mqtt_commands);
+    RUN_TEST(security_test_mqtt_eebus);
     RUN_TEST(security_test_basic_auth_parse);
     RUN_TEST(security_test_basic_auth_cache);
     RUN_TEST(security_test_api_guest_command_needs_token);

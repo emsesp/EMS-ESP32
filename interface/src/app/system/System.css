@@ -151,6 +151,50 @@
   color: var(--warning);
 }
 
+/* ----- EEBUS card ----- */
+.sys-eebus-title {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.sys-eebus-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sys-eebus-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sys-eebus-row .grow {
+  min-width: 0;
+}
+.sys-eebus-row .name {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.sys-eebus-row .ski {
+  display: block;
+  font-family: monospace;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.sys-eebus-search {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sys-eebus-empty {
+  margin: 0;
+  color: var(--text-3);
+}
+
 /* ----- Home: tiles ----- */
 .sys-layout-bar {
   display: flex;

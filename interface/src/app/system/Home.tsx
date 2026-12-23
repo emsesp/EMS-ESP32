@@ -12,6 +12,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { usePersistState } from 'utils';
 
 import { AwayCard, hasAway } from './AwayCard';
+import { EebusCard, hasEebus } from './EebusCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
 import { HomeHeader, TitleActions } from './HomeHeader';
@@ -215,6 +216,7 @@ const Home = ({
     if (hasEnergyBreakdown(items)) ids.push('energy');
     if (hasStarts(items)) ids.push('starts');
     if (showPrice) ids.push('price');
+    if (hasEebus(items)) ids.push('eebus');
     // a tall card: before the short ones, which then fill up the shorter columns
     ids.push('notes');
     if (schedTags.length > 0) ids.push('schedule');
@@ -348,6 +350,15 @@ const Home = ({
         return <StartsCard items={items} to="/dashboard/boiler" drag={drag} />;
       case 'price':
         return price ? <PriceCard price={price} to="/energy" drag={drag} /> : null;
+      case 'eebus':
+        return (
+          <EebusCard
+            items={items}
+            to="/dashboard/other"
+            onReload={onReload}
+            drag={drag}
+          />
+        );
       case 'sensors-temps':
         return (
           <SensorsTile
