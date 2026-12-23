@@ -393,6 +393,8 @@ ModbusMessage Modbus::handleWrite(const ModbusMessage & request) {
     JsonDocument          output_doc;
     JsonObject            output = output_doc.to<JsonObject>();
     Command::CallerSource caller("modbus");
+    // Modbus has no login and nothing asks first: like MQTT, EEBUS pairing is refused (Command::not_for_mqtt)
+    Command::CallerAccess access(Command::Access::NO_ERASE, "not allowed over Modbus");
     uint8_t               return_code = Command::process(path.c_str(), true, input, output); // modbus is always authenticated
 
     if (return_code != CommandRet::OK) {
