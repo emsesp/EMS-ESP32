@@ -23,6 +23,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
+#include "freertos/idf_additions.h"
+#include "esp_heap_caps.h"
 #include "driver/uart.h"
 #include "driver/gpio.h"
 #include "hal/uart_ll.h"
@@ -115,10 +117,21 @@ void EMSuart::start(const uint8_t tx_mode, const uint8_t rx_gpio, const uint8_t 
 
         // note esp32s3 crashes with 2k stacksize, stack overflow here sometimes wipes settingsfiles.
 #if defined(CONFIG_FREERTOS_UNICORE) || (EMSESP_UART_RUNNING_CORE < 0)
-        xTaskCreate(uart_event_task, "uart_event_task", EMSESP_UART_STACKSIZE, NULL, EMSESP_UART_PRIORITY, NULL);
+        const BaseType_t core = tskNO_AFFINITY;
 #else
-        xTaskCreatePinnedToCore(uart_event_task, "uart_event_task", EMSESP_UART_STACKSIZE, NULL, EMSESP_UART_PRIORITY, NULL, EMSESP_UART_RUNNING_CORE);
+        const BaseType_t core = EMSESP_UART_RUNNING_CORE;
 #endif
+        bool created = false;
+#if CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM || CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY
+        // stack in PSRAM to save internal heap (M15). Nothing on this task may write flash (IDF asserts with a PSRAM stack):
+        // it only queues telegrams, answers on the bus and logs. The task is never deleted
+        created = xTaskCreatePinnedToCoreWithCaps(
+                      uart_event_task, "uart_event_task", EMSESP_UART_STACKSIZE, NULL, EMSESP_UART_PRIORITY, NULL, core, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+                  == pdPASS;
+#endif
+        if (!created) {
+            xTaskCreatePinnedToCore(uart_event_task, "uart_event_task", EMSESP_UART_STACKSIZE, NULL, EMSESP_UART_PRIORITY, NULL, core);
+        }
     } else {
         gpio_reset_pin((gpio_num_t)rx_gpio);
         uart_set_pin(EMSUART_NUM, tx_gpio, rx_gpio, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
