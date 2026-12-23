@@ -47,19 +47,22 @@ class Gateway : public EMSdevice {
         char name[EEBUS_NAME_LEN];
     };
 
-    uint8_t     eebusStatus_ = EMS_VALUE_UINT8_NOTSET;
-    uint8_t     eebusLpcState_;
-    uint32_t    eebusLpcLimit_; // uint16 on the bus, 65535 (no limit) is above the uint16 notset
-    uint16_t    eebusFailsafeLimit_;
-    uint16_t    eebusFailsafeTime_; // minutes
-    char        eebusLpcSince_[17]; // dd.mm.yyyy hh:mm, start of the limitation
-    uint8_t     eebusPairing_;
-    EebusDevice eebusPaired_{};
-    EebusDevice eebusFound_[EEBUS_FOUND_MAX]{};
-    uint8_t     eebusFoundWait_   = 0; // bit per found device that is still to be read after a search
-    uint32_t    eebusSearchTime_  = 0; // uptime (ms)
-    uint32_t    eebusUnpairTime_  = 0; // uptime (ms) of the unpairing, 0 when done
-    bool        eebus_registered_ = false;
+    // only a gateway that sends 0x4D6 gets these, the others save the ~680 bytes
+    struct Eebus {
+        uint8_t     eebusStatus_ = EMS_VALUE_UINT8_NOTSET;
+        uint8_t     eebusLpcState_;
+        uint32_t    eebusLpcLimit_; // uint16 on the bus, 65535 (no limit) is above the uint16 notset
+        uint16_t    eebusFailsafeLimit_;
+        uint16_t    eebusFailsafeTime_; // minutes
+        char        eebusLpcSince_[17]; // dd.mm.yyyy hh:mm, start of the limitation
+        uint8_t     eebusPairing_;
+        EebusDevice eebusPaired_{};
+        EebusDevice eebusFound_[EEBUS_FOUND_MAX]{};
+        uint8_t     eebusFoundWait_  = 0; // bit per found device that is still to be read after a search
+        uint32_t    eebusSearchTime_ = 0; // uptime (ms)
+        uint32_t    eebusUnpairTime_ = 0; // uptime (ms) of the unpairing, 0 when done
+    };
+    std::unique_ptr<Eebus> eebus_; // set with the first 0x4D6, together with the values
 
     void register_eebus_values();
     void update_eebus_device(const std::shared_ptr<const Telegram> & telegram, EebusDevice & device);
