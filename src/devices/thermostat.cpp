@@ -5598,7 +5598,7 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
             if (hc->heatingtype != EMS_VALUE_UINT8_NOTSET) {
                 offset = hc->heatingtype == 3 ? 7 : 8;
             }
-            factor          = 1;
+            factor = 1;
             break;
         case HeatingCircuit::Mode::NOFROST:
             set_typeid      = curve_typeids[hc->hc()];

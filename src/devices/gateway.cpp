@@ -41,10 +41,10 @@ void Gateway::register_eebus_values() {
     eebus_registered_ = true;
 
     static const char * const * const found_ski[EEBUS_FOUND_MAX]  = {FL_(eebusFoundSki1),
-                                                                    FL_(eebusFoundSki2),
-                                                                    FL_(eebusFoundSki3),
-                                                                    FL_(eebusFoundSki4),
-                                                                    FL_(eebusFoundSki5)};
+                                                                     FL_(eebusFoundSki2),
+                                                                     FL_(eebusFoundSki3),
+                                                                     FL_(eebusFoundSki4),
+                                                                     FL_(eebusFoundSki5)};
     static const char * const * const found_name[EEBUS_FOUND_MAX] = {FL_(eebusFoundName1),
                                                                      FL_(eebusFoundName2),
                                                                      FL_(eebusFoundName3),
