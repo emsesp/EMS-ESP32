@@ -263,7 +263,7 @@ struct Message {
 	 * @param[in] text Log message text.
 	 * @since 1.0.0
 	 */
-    Message(uint64_t uptime_ms, Level level, Facility facility, const char * name, const std::string && text);
+    Message(uint64_t uptime_ms, Level level, Facility facility, const char * name, const char * text);
     ~Message() = default;
 
     /**
@@ -303,7 +303,7 @@ struct Message {
 	 *
 	 * @since 1.0.0
 	 */
-    const std::string text;
+    const stringPSRAM text; // in PSRAM, like the Message itself: two allocations per log line, and syslog can hold 100 (M14)
 };
 
 class Logger;
@@ -723,7 +723,7 @@ class PrintHandler : public uuid::log::Handler {
 #if UUID_LOG_THREAD_SAFE
     mutable std::mutex mutex_; /*!< Mutex for configuration, state and queued log messages. @since 2.3.0 */
 #endif
-    size_t maximum_log_messages_ = MAX_LOG_MESSAGES;   /*!< Maximum number of log messages to buffer before they are output. @since 2.2.0 */
+    size_t maximum_log_messages_ = MAX_LOG_MESSAGES; /*!< Maximum number of log messages to buffer before they are output. @since 2.2.0 */
     std::list<std::shared_ptr<Message>, AllocatorPSRAM<std::shared_ptr<Message>>> log_messages_; /*!< Queued log messages, in the order they were received. @since 2.2.0 */
 };
 
