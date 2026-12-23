@@ -127,11 +127,46 @@ void echo_split_bad_crc_test() {
     frame[0] ^= 0x01; // starts with another source than ours
     es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
     EMSESP::incoming_telegram(frame.data(), frame.size());
-    TEST_ASSERT_EQUAL_UINT8(0, es_queued(0x08, ES_TYPE));
+    TEST_ASSERT_EQUAL_UINT8(0, es_queued(id ^ 0x01, ES_TYPE)); // not split as an echo
+    TEST_ASSERT_EQUAL_UINT8(1, es_queued(0x08, ES_TYPE));      // the broadcast is found by resync_tail
+    EMSESP::rxservice_.loop();
 
     es_poll(id ^ EMSbus::ems_mask());
     frame = {static_cast<uint8_t>((id + 1) ^ EMSbus::ems_mask())};
     es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
+    EMSESP::incoming_telegram(frame.data(), frame.size());
+    TEST_ASSERT_EQUAL_UINT8(1, es_queued(0x08, ES_TYPE)); // resync_tail, not the poll-reply split
+    EMSESP::rxservice_.loop();
+}
+
+// resync_tail(): junk before a broadcast, from dev.32-1 logs in #3549
+// "Incomplete Rx: 08 08 00 2A ...", "FF 08 00 34 ..." and a dropped RC300 fragment followed by a whole 0x2A
+void resync_tail_test() {
+    EMSESP::rxservice_.loop();
+    const uint32_t errors = EMSESP::rxservice_.telegram_error_count();
+
+    for (uint8_t junk : {0x08, 0xFF, 0x00}) { // 00: "Invalid source: 00 08 00 07 ..." from dev.33, CRC valid with and without it
+        std::vector<uint8_t> frame{junk};
+        es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
+        EMSESP::incoming_telegram(frame.data(), frame.size());
+        TEST_ASSERT_EQUAL_UINT8(1, es_queued(0x08, ES_TYPE));
+        EMSESP::rxservice_.loop();
+    }
+
+    std::vector<uint8_t> frame{0x10, 0x48, 0xFF, 0x00, 0x01, 0xA5, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77}; // cut-off RC300 telegram
+    es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20});
+    EMSESP::dropped_telegram(frame.data(), frame.size());
+    TEST_ASSERT_EQUAL_UINT8(1, es_queued(0x08, ES_TYPE));
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_UINT32(errors, EMSESP::rxservice_.telegram_error_count());
+
+    // a valid CRC alone is not enough: an unknown source, or a telegram for another device, stays dropped
+    frame = {0x08};
+    es_append(frame, {0x55, 0x00, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
+    EMSESP::incoming_telegram(frame.data(), frame.size());
+    TEST_ASSERT_EQUAL_UINT8(0, es_queued(0x55, ES_TYPE));
+    frame = {0x08};
+    es_append(frame, {0x08, 0x10, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
     EMSESP::incoming_telegram(frame.data(), frame.size());
     TEST_ASSERT_EQUAL_UINT8(0, es_queued(0x08, ES_TYPE));
     EMSESP::rxservice_.loop();
@@ -304,6 +339,7 @@ void run_echo_split_tests() {
     RUN_TEST(echo_split_damaged_echo_test);
     RUN_TEST(echo_split_trailing_ff_test);
     RUN_TEST(echo_split_bad_crc_test);
+    RUN_TEST(resync_tail_test);
     RUN_TEST(raw_read_multipart_test);
     RUN_TEST(ems1_empty_reply_test);
     RUN_TEST(mqtt_own_echo_test);

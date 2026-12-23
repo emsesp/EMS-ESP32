@@ -372,6 +372,7 @@ class EMSESP {
     static void        check_device_status();
     static void        reply_own_request(const uint8_t * data, const uint8_t length, const uint8_t tx_state);
     static bool        split_own_echo(uint8_t * data, const uint8_t length);
+    static bool        resync_tail(uint8_t * data, const uint8_t length);
 #ifdef EMSESP_OWN_IDENTITY
     static void reply_identity(const uint8_t dest, const uint8_t type_id, const uint8_t offset, const uint8_t length, const uint8_t mask);
 #endif
