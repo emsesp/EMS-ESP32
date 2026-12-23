@@ -1518,3 +1518,7 @@ ventoutrpm
 heatrecoverypower
 outexhausthumidity
 Magnus
+dhwswitchprogram
+circswitchprogram
+resync
+Resynced

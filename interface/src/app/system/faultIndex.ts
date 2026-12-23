@@ -20,7 +20,8 @@ const isBrand = (b: unknown): b is FaultIndexBrand => {
     typeof x.brand === 'string' &&
     /^[a-z0-9-]{1,24}$/.test(x.brand) &&
     (x.products === undefined ||
-      (Array.isArray(x.products) && x.products.every((p) => typeof p === 'number'))) &&
+      (Array.isArray(x.products) &&
+        x.products.every((p) => typeof p === 'number'))) &&
     (x.names === undefined ||
       (Array.isArray(x.names) && x.names.every((n) => typeof n === 'string')))
   );

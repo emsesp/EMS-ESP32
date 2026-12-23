@@ -261,7 +261,13 @@ class Thermostat : public EMSdevice {
     // (does not change switchday_ / MQTT). hc_id = -1 picks the first circuit with data.
     bool switch_program_toJson(JsonObject output, int8_t hc_id = -1, int8_t program = 0) const;
     bool switch_program_dhw_toJson(JsonObject output, bool circ);
-    void switch_days_toJson(JsonObject output, const uint8_t * raw, bool absolute) const;
+    void switch_days_toJson(JsonObject output, const uint8_t * raw, bool absolute, bool ww = false) const;
+    // the program of the first RC300-family thermostat that has it. target: 0 heating circuit, 'd' hot water, 'c' circulation. Caller holds devices_mutex_
+    static bool switch_program_find(JsonObject output, int8_t hc_id, int8_t program, char target);
+    // api/thermostat/hc<n>/switchprogram, dhw/switchprogram and dhw/circswitchprogram: the whole week, read-only. #3623
+    static bool command_switchprogram(const char * value, const int8_t id, JsonObject output);
+    static bool command_dhwswitchprogram(const char * value, const int8_t id, JsonObject output);
+    static bool command_circswitchprogram(const char * value, const int8_t id, JsonObject output);
 
     // remote room temperature emulation timed out, show remotetemp as off (bit per hc from Roomctrl::take_timeouts)
     void remote_timeout(const uint8_t hc_mask);
@@ -575,10 +581,10 @@ class Thermostat : public EMSdevice {
     bool     switchraw_ask(uint16_t type_id, const uint8_t * raw, uint32_t & last_try);
     void     refresh_switchdays();
     void     load_tick() override;
-    bool     render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute) const;
+    bool     render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute, bool ww = false) const;
     bool     parse_switch_day(const char * s, uint8_t & day) const;
     bool     parse_switch_time(const char * s, uint8_t & tim) const;
-    bool     parse_switch_mode(const char * s, bool absolute, uint8_t & mode, bool & clear) const;
+    bool     parse_switch_mode(const char * s, bool absolute, uint8_t & mode, bool & clear, bool ww = false) const;
 
     // set functions - these use the id/hc
     bool        set_mode(const char * value, const int8_t id);

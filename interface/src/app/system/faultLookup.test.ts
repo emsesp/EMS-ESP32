@@ -33,10 +33,15 @@ describe('inScope / suggestBrands', () => {
   ];
   it('matches by product id', () => {
     expect(suggestBrands(index, { product: 172, name: '' })).toEqual(['bosch']);
-    expect(suggestBrands(index, { product: 8, name: 'x' })).toEqual(['bosch', 'buderus']);
+    expect(suggestBrands(index, { product: 8, name: 'x' })).toEqual([
+      'bosch',
+      'buderus'
+    ]);
   });
   it('matches by a word in the name, ignoring spaces and case', () => {
-    expect(suggestBrands(index, { product: 1, name: 'CERAPUR 25' })).toEqual(['bosch']);
+    expect(suggestBrands(index, { product: 1, name: 'CERAPUR 25' })).toEqual([
+      'bosch'
+    ]);
   });
   it('suggests nothing without index or match', () => {
     expect(suggestBrands(null, { product: 8, name: '' })).toEqual([]);
