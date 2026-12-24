@@ -27,12 +27,14 @@
 #include <map>
 #endif
 
+#include <algorithm>
 #include <ctime>
 
 namespace emsesp {
 
 std::mutex TempHistory::mutex_;
 uint32_t   TempHistory::last_slot_ = 0;
+uint32_t   TempHistory::last_day_  = 0;
 
 struct TempSrc {
     uint8_t      dev;
@@ -47,12 +49,13 @@ struct TempSrc {
 #define T_SOLAR(n) {EMSdevice::DeviceType::SOLAR, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, 1, n}
 #define T_VENT(n) {EMSdevice::DeviceType::VENTILATION, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, 1, n}
 
-static const TempSrc SOURCES[] = {
+static constexpr TempSrc SOURCES[] = {
     T_BOILER("outdoortemp"),
     T_BOILER("curflowtemp"),
     T_BOILER("rettemp"),
     T_BOILER("headertemp"),
-    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, 2, "curtemp"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, 1, "curtemp"},
+    {EMSdevice::DeviceType::POOL, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, 1, "pooltemp"},
     {EMSdevice::DeviceType::WATER, DeviceValue::DeviceValueTAG::TAG_DHW1, 2, "temp"},
     {EMSdevice::DeviceType::THERMOSTAT, DeviceValue::DeviceValueTAG::TAG_HC1, 8, "currtemp"},
     {EMSdevice::DeviceType::THERMOSTAT, DeviceValue::DeviceValueTAG::TAG_HC1, 8, "seltemp"},
@@ -70,11 +73,9 @@ static const TempSrc SOURCES[] = {
     T_BOILER("hptr6"),
     T_BOILER("hptr7"),
     T_BOILER("hptl2"),
-    T_BOILER("hpta4"),
     T_BOILER("hptw1"),
     T_HEATPUMP("curflowtemp"),
     T_HEATPUMP("rettemp"),
-    T_HEATPUMP("hpta4"),
     T_HEATPUMP("hptr1"),
     T_HEATPUMP("hptr3"),
     T_HEATPUMP("hptr4"),
@@ -92,7 +93,6 @@ static const TempSrc SOURCES[] = {
     T_VENT("infresh"),
     T_VENT("outexhaust"),
     T_VENT("inexhaust"),
-    {EMSdevice::DeviceType::POOL, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, 1, "pooltemp"},
 };
 
 // where the Dashboard takes the outdoor temperature from when the boiler has no sensor value
@@ -112,8 +112,17 @@ static bool read_value(uint8_t dev, const char * name, int8_t tag, int16_t & dec
     return false;
 }
 
+static constexpr size_t count_series() {
+    size_t n = 0;
+    for (const auto & src : SOURCES) {
+        n += src.tags;
+    }
+    return n;
+}
+
 static constexpr size_t MAX_SERIES = 64; // bits of the row mask
 static constexpr size_t ROW_HEAD   = sizeof(uint32_t) + sizeof(uint64_t);
+static_assert(count_series() <= MAX_SERIES, "more temperature series than bits in the row mask");
 
 #ifdef EMSESP_STANDALONE
 static std::map<uint32_t, std::vector<uint8_t>> days_; // no LittleFS in the native build
@@ -168,62 +177,89 @@ bool TempHistory::append_day(uint32_t day, const uint8_t * row, size_t len) {
 #endif
 }
 
-// remove the days that are too old, and those a clock that was ahead wrote
+// Keep today and the newest N_DAYS - 1 other days. The files are counted and not compared with the clock, so a wrong
+// date (the clock can come from the thermostat) costs one day at most.
 void TempHistory::prune(uint32_t today) {
+    std::vector<uint32_t> days;
 #ifndef EMSESP_STANDALONE
-    std::vector<uint32_t> old;
-    File                  root = LittleFS.open("/");
+    File root = LittleFS.open("/");
     for (File f = root.openNextFile(); f; f = root.openNextFile()) {
-        unsigned long day = 0;
+        unsigned long day  = 0;
         const char *  name = f.name();
         if (name[0] == '/') {
             name++;
         }
-        if (sscanf(name, "temp_hist_%lu.bin", &day) == 1 && (day > today || day + N_DAYS <= today)) {
-            old.push_back(day);
+        if (sscanf(name, "temp_hist_%lu.bin", &day) == 1 && day != today) {
+            days.push_back(day);
         }
     }
     root.close();
-    for (const auto day : old) {
-        char path[24];
-        day_path(day, path, sizeof(path));
-        LittleFS.remove(path);
-    }
 #else
-    for (auto it = days_.begin(); it != days_.end();) {
-        it = (it->first > today || it->first + N_DAYS <= today) ? days_.erase(it) : std::next(it);
+    for (const auto & d : days_) {
+        if (d.first != today) {
+            days.push_back(d.first);
+        }
     }
 #endif
+    if (days.size() < N_DAYS) {
+        return;
+    }
+    std::sort(days.begin(), days.end()); // oldest first
+    for (size_t i = 0; i + N_DAYS <= days.size(); i++) {
+#ifndef EMSESP_STANDALONE
+        char path[24];
+        day_path(days[i], path, sizeof(path));
+        LittleFS.remove(path);
+#else
+        days_.erase(days[i]);
+#endif
+    }
 }
+
+#ifdef EMSESP_STANDALONE
+void TempHistory::reset() {
+    days_.clear();
+    last_slot_ = 0;
+    last_day_  = 0;
+}
+
+size_t TempHistory::series_count() {
+    return count_series();
+}
+
+bool TempHistory::has_day(uint32_t day) {
+    return days_.count(day) != 0;
+}
+#endif
 
 void TempHistory::loop() {
     static uint32_t last_check = 0;
-    static uint32_t last_day   = 0;
     const uint32_t  now_sec    = uuid::get_uptime_sec();
     // after a start the devices report their values one by one, a sample taken too early would miss some
     if (now_sec < 180 || now_sec - last_check < 30) {
         return;
     }
     last_check = now_sec;
+    record(time(nullptr));
+}
 
-    const time_t now = time(nullptr);
+// take the sample of this quarter hour from the devices, if it isn't stored yet
+void TempHistory::record(time_t now) {
     if (now < 1577836800) { // clock not set yet (before 2020)
         return;
     }
     const uint32_t slot = static_cast<uint32_t>(now) / STEP;
-    const uint32_t day  = slot / 96;
     if (slot == last_slot_) {
         return;
     }
 
-    uint8_t  row[ROW_HEAD + MAX_SERIES * sizeof(int16_t)];
     uint64_t mask = 0;
-    size_t   len  = ROW_HEAD;
+    int16_t  values[MAX_SERIES];
     {
         std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
         size_t                        series = 0;
         for (const auto & src : SOURCES) {
-            for (uint8_t t = 0; t < src.tags && series < MAX_SERIES; t++, series++) {
+            for (uint8_t t = 0; t < src.tags; t++, series++) {
                 int16_t deci  = 0;
                 bool    found = read_value(src.dev, src.name, src.tag + t, deci);
                 if (!found && series == 0) { // outdoor temperature
@@ -235,22 +271,35 @@ void TempHistory::loop() {
                 }
                 if (found) {
                     mask |= 1ULL << series;
-                    memcpy(row + len, &deci, sizeof(deci));
-                    len += sizeof(deci);
+                    values[series] = deci;
                 }
             }
         }
     }
+    store(slot, mask, values);
+}
+
+// append a row, values[i] is read where bit i of the mask is set
+void TempHistory::store(uint32_t slot, uint64_t mask, const int16_t * values) {
     if (!mask) {
         return; // no device has reported yet, try again
     }
+    uint8_t row[ROW_HEAD + MAX_SERIES * sizeof(int16_t)];
+    size_t  len = ROW_HEAD;
     memcpy(row, &slot, sizeof(slot));
     memcpy(row + sizeof(slot), &mask, sizeof(mask));
+    for (size_t series = 0; series < MAX_SERIES; series++) {
+        if (mask & (1ULL << series)) {
+            memcpy(row + len, &values[series], sizeof(int16_t));
+            len += sizeof(int16_t);
+        }
+    }
 
+    const uint32_t              day = slot / 96;
     std::lock_guard<std::mutex> lock(mutex_); // toJson runs on the web task
-    if (day != last_day) {
-        prune(day);
-        last_day = day;
+    if (day != last_day_) {
+        prune(day); // before writing, so a full filesystem gets the space of the oldest day
+        last_day_ = day;
     }
     // after a restart the quarter hour can already be in the file, toJson takes the first row
     if (append_day(day, row, len)) {
@@ -259,23 +308,23 @@ void TempHistory::loop() {
 }
 
 // {"step":900,"end":<epoch of the newest value>,"series":[{"name":"outdoortemp","dev":"boiler","tag":"","v":[52,null,...]}]}
-void TempHistory::toJson(JsonObject output, uint16_t hours) {
+// The files are read twice: once for the series that are there, once to fill them all.
+void TempHistory::toJson(JsonObject output, uint16_t hours, time_t now) {
     const uint16_t per    = hours > 168 ? 4 : 1; // quarter hours in one value
     const uint32_t points = hours * 4 / per;
 
     std::lock_guard<std::mutex> lock(mutex_);
-    const time_t                now   = time(nullptr);
-    const uint32_t              last  = static_cast<uint32_t>(now) / STEP / per; // newest bucket
+    const uint32_t              last  = static_cast<uint32_t>(now ? now : time(nullptr)) / STEP / per; // newest bucket
     const uint32_t              first = last - points + 1;
 
     std::vector<uint8_t> buf;
     // calls f(bucket, series, value) for the rows in range, oldest first
     auto scan = [&](auto && f) {
+        uint32_t prev = 0;
         for (uint32_t day = first * per / 96; day <= (last * per + per - 1) / 96; day++) {
             if (!read_day(day, buf)) {
                 continue;
             }
-            uint32_t prev = 0;
             for (size_t pos = 0; pos + ROW_HEAD <= buf.size();) {
                 uint32_t slot;
                 uint64_t mask;
@@ -287,7 +336,8 @@ void TempHistory::toJson(JsonObject output, uint16_t hours) {
                     break;
                 }
                 const uint32_t bucket = slot / per;
-                if (slot != prev && bucket >= first && bucket <= last) {
+                // a quarter hour written again, or one the clock went back to, is left out
+                if (slot > prev && bucket >= first && bucket <= last) {
                     size_t p = pos;
                     for (uint8_t s = 0; s < MAX_SERIES; s++) {
                         if (mask & (1ULL << s)) {
@@ -297,8 +347,8 @@ void TempHistory::toJson(JsonObject output, uint16_t hours) {
                             f(bucket - first, s, value);
                         }
                     }
+                    prev = slot;
                 }
-                prev = slot;
                 pos += size;
             }
         }
@@ -318,21 +368,13 @@ void TempHistory::toJson(JsonObject output, uint16_t hours) {
         return;
     }
 
-    size_t number = 0;
+    JsonArray values[MAX_SERIES];
+    size_t    number = 0;
     for (const auto & src : SOURCES) {
-        for (uint8_t t = 0; t < src.tags && number < MAX_SERIES; t++, number++) {
+        for (uint8_t t = 0; t < src.tags; t++, number++) {
             if (!(present & (1ULL << number))) {
                 continue;
             }
-            // one series at a time, to keep the memory use small
-            std::vector<int32_t> sum(newest + 1, 0);
-            std::vector<uint8_t> count(newest + 1, 0);
-            scan([&](uint32_t i, uint8_t s, int16_t value) {
-                if (s == number && count[i] < UINT8_MAX) {
-                    sum[i] += value;
-                    count[i]++;
-                }
-            });
             JsonObject serie = series.add<JsonObject>();
             serie["name"]    = src.name;
             serie["dev"]     = EMSdevice::device_type_2_device_name(src.dev);
@@ -342,15 +384,37 @@ void TempHistory::toJson(JsonObject output, uint16_t hours) {
             } else if (tag >= DeviceValue::DeviceValueTAG::TAG_HC1) {
                 serie["tag"] = "hc" + std::to_string(tag - DeviceValue::DeviceValueTAG::TAG_HC1 + 1);
             }
-            JsonArray v = serie["v"].to<JsonArray>();
-            for (uint32_t i = 0; i <= newest; i++) {
-                if (count[i]) {
-                    v.add(sum[i] / count[i]);
+            values[number] = serie["v"].to<JsonArray>();
+        }
+    }
+
+    // the rows come in time order, so one running sum and count per series is enough
+    int32_t  sum[MAX_SERIES]   = {};
+    uint8_t  count[MAX_SERIES] = {};
+    uint32_t bucket            = 0;
+    auto     flush             = [&]() {
+        for (size_t s = 0; s < MAX_SERIES; s++) {
+            if (present & (1ULL << s)) {
+                if (count[s]) {
+                    values[s].add(sum[s] / count[s]);
                 } else {
-                    v.add(nullptr);
+                    values[s].add(nullptr);
                 }
+                sum[s]   = 0;
+                count[s] = 0;
             }
         }
+        bucket++;
+    };
+    scan([&](uint32_t i, uint8_t s, int16_t value) {
+        while (bucket < i) {
+            flush();
+        }
+        sum[s] += value;
+        count[s]++;
+    });
+    while (bucket <= newest) {
+        flush();
     }
 }
 

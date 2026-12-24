@@ -48,12 +48,20 @@ class TempHistory {
     static constexpr int16_t MISSING = INT16_MIN;
 
     static void loop();
-    // hours is 24, 168 or 744 (month, hourly means)
-    static void toJson(JsonObject output, uint16_t hours);
+    // hours is 24, 168 or 744 (month, hourly means), now 0 = the current time
+    static void toJson(JsonObject output, uint16_t hours, time_t now = 0);
+    static void record(time_t now);
+    static void store(uint32_t slot, uint64_t mask, const int16_t * values);
+#ifdef EMSESP_STANDALONE
+    static void   reset(); // for the tests
+    static size_t series_count();
+    static bool   has_day(uint32_t day);
+#endif
 
   private:
     static std::mutex mutex_;
     static uint32_t   last_slot_; // epoch / STEP of the newest row written since the start
+    static uint32_t   last_day_;  // day of that row, the old files are removed when it changes
 
     static bool read_day(uint32_t day, std::vector<uint8_t> & out);
     static bool append_day(uint32_t day, const uint8_t * row, size_t len);
