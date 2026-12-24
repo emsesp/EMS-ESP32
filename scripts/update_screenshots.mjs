@@ -1,5 +1,5 @@
 // Regenerates the WebUI screenshots in media/ that are shown in README.md,
-// and web_conditions_* and web_scheduler* for the docs.
+// and the ones for the docs.
 //
 // Usage, from the repo root:
 //   node scripts/update_screenshots.mjs              # all screenshots
@@ -16,7 +16,7 @@
 //   BASE_URL  WebUI address (default http://localhost:3000, no server is started when set)
 //   OUT_DIR   output folder (default media/)
 //
-// Screenshots are 1280x800 (the ones for the docs only the dialog or table) in dark mode, signed in as admin/admin.
+// Screenshots are 1280x800 (some for the docs only the dialog or table) in dark mode, signed in as admin/admin.
 // ha.png is not covered, it comes from Home Assistant.
 
 import { spawn } from 'child_process';
@@ -39,7 +39,8 @@ const openBoiler = async (page) => {
 // example data for the page: only faked in the browser, not saved on the server
 const fake = async (page, data) => {
   for (const [endpoint, items] of Object.entries(data)) {
-    const json = { [endpoint === 'customEntities' ? 'entities' : endpoint]: items };
+    // lists are sent as { <name>: list }, anything else as it is
+    const json = Array.isArray(items) ? { [endpoint === 'customEntities' ? 'entities' : endpoint]: items } : items;
     await page.route(`**/rest/${endpoint}`, (route) => route.fulfill({ json }));
   }
   await page.reload();
@@ -69,6 +70,17 @@ const SCHEDULES = [
   [false, 130, 'system/network/rssi < -70', 'system/restart', '', 'bad_wifi']
 ];
 
+// draws a red box, or an ellipse with a radius of 50%; inside an open dialog, as that covers the page
+const mark = (page, { x, y, width, height }, radius = '0') =>
+  page.evaluate(
+    (css) => {
+      const box = document.createElement('div');
+      box.style.cssText = css;
+      (document.querySelector('dialog[open]') ?? document.body).append(box);
+    },
+    `position:fixed;box-sizing:border-box;border:2px solid red;border-radius:${radius};top:${y}px;left:${x}px;width:${width}px;height:${height}px`
+  );
+
 // the schedule table with a red box around the two remote thermostat rows
 const scheduleTable = async (page) => {
   await fake(page, {
@@ -77,14 +89,7 @@ const scheduleTable = async (page) => {
   });
   const first = await page.locator('tr', { hasText: 'start_rTemp' }).boundingBox();
   const last = await page.locator('tr', { hasText: 'start_rHum' }).boundingBox();
-  await page.evaluate(
-    ([top, left, width, height]) => {
-      const box = document.createElement('div');
-      box.style.cssText = `position:fixed;box-sizing:border-box;border:2px solid red;top:${top}px;left:${left}px;width:${width}px;height:${height}px`;
-      document.body.append(box);
-    },
-    [first.y, first.x, first.width, last.y + last.height - first.y]
-  );
+  await mark(page, { ...first, height: last.y + last.height - first.y });
 };
 
 const editCustomEntity = async (page) => {
@@ -97,10 +102,86 @@ const editCustomEntity = async (page) => {
   await page.locator('dialog[open]').waitFor();
 };
 
+// pick an option in one of the WebUI's own list boxes; without an option the list stays open
+const pick = async (dialog, label, option) => {
+  await dialog.getByLabel(label, { exact: true }).click();
+  if (option) await dialog.getByRole('option', { name: option, exact: true }).click();
+};
+
+const addCustomEntity = async (page) => {
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.getByLabel('Name', { exact: true }).fill('boiler_flowtemp');
+  await dialog.getByLabel('Device ID', { exact: true }).fill('0x08');
+  await dialog.getByLabel('Type ID', { exact: true }).fill('0x18');
+  await pick(dialog, 'Value Type', 'INT8');
+  await dialog.getByLabel('Factor', { exact: true }).fill('1');
+  await pick(dialog, 'UoM', '°C');
+  await dialog.getByText('Writeable', { exact: true }).click();
+};
+
+const customizeEntity = async (page) => {
+  await pick(page, 'EMS Device', /^Buderus GB125/);
+  await page.getByRole('button', { name: 'selected flow temperature', exact: true }).click();
+  await page.getByLabel('New Entity Name', { exact: true }).fill('Chosen flow temp');
+  await page.getByLabel('min', { exact: true }).fill('0');
+  await page.getByLabel('max', { exact: true }).fill('90');
+};
+
+const sensor = (id, g, n, v, t, u) => ({ id, g, n, v, t, u, o: 0, f: 1, d: false, s: false });
+const SENSORS = {
+  ts: [
+    { id: '28-233D-9497-0C03', n: 'Dallas_1', t: 25.7, o: 0, u: 1, s: false },
+    { id: '28-243D-7437-1E3A', n: 'Dallas_2_outside', t: 26.1, o: 0, u: 1, s: false },
+    { id: '28-243E-7437-1E3B', n: 'Zolder', t: 27.1, o: 0, u: 1, s: false }
+  ],
+  as: [sensor(1, 37, 'External_switch', 1, 1, 0), sensor(2, 39, 'Pulse_count', 144, 2, 0), sensor(3, 36, 'Pressure', 16, 3, 17)],
+  analog_enabled: true,
+  available_gpios: [21, 27],
+  exclude_types: [],
+  platform: 'ESP32'
+};
+
+const addSensor = async (page) => {
+  await fake(page, { sensorData: SENSORS });
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  return page.locator('dialog[open]');
+};
+
+const digitalOut = async (page) => {
+  const dialog = await addSensor(page);
+  await dialog.getByLabel('Name', { exact: true }).fill('switch');
+  await pick(dialog, 'GPIO', '27');
+  await pick(dialog, 'Type', 'Digital Out');
+  await pick(dialog, 'Start Value');
+};
+
+// the types to choose from, with the Add button circled
+const sensorTypes = async (page) => {
+  await pick(await addSensor(page), 'Type');
+  // the button behind the dialog, not the one in it
+  const { x, y, width, height } = await page.locator('main button:not(dialog *)', { hasText: 'Add' }).boundingBox();
+  await mark(page, { x: x - 12, y: y - 18, width: width + 24, height: height + 36 }, '50%');
+};
+
+// the key in the answer is made up, so no key is created on the server
+const newApiKey = async (page) => {
+  await page.route('**/rest/apiKeys', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ json: { key: 'emsesp_' + '0123456789abcdef'.repeat(3).slice(0, 40) } })
+      : route.continue()
+  );
+  await page.getByRole('button', { name: 'Create Key', exact: true }).click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.getByLabel('Name', { exact: true }).fill('node_red');
+  await dialog.getByRole('button', { name: 'Create Key', exact: true }).click();
+  await page.getByText('emsesp_0123').waitFor();
+};
+
 const SHOTS = [
   { name: 'web_dashboard', path: '/dashboard' },
   // the whole Home page on a wide screen, rendered at half size
-  { name: 'web_home', path: '/dashboard', wide: true },
+  { name: 'web_home', path: '/dashboard', size: { width: 2048, height: 1280 }, scale: 0.5 },
   { name: 'web_settings', path: '/settings' },
   { name: 'web_status', path: '/status' },
   { name: 'web_devices', path: '/devices', prep: openBoiler },
@@ -162,7 +243,16 @@ const SHOTS = [
       cmd: 'boiler/selflowtemp',
       value: 'custom/my_own_flowtemp/value'
     })
-  }
+  },
+  // the other pages in the docs
+  { name: 'web_main-screen', path: '/devices', size: { width: 1417, height: 1162 }, prep: openBoiler },
+  { name: 'web_login', path: '/', size: { width: 480, height: 640 }, signedOut: true },
+  { name: 'web_customentities', path: '/customentities', element: 'dialog[open]', prep: addCustomEntity },
+  { name: 'web_customizations', path: '/customizations', prep: customizeEntity },
+  // the open list sticks out of the dialog
+  { name: 'web_sensor', path: '/sensors', element: 'dialog[open], .lbx-list', prep: digitalOut },
+  { name: 'web_sensors', path: '/sensors', prep: sensorTypes },
+  { name: 'web_users', path: '/settings/security/apikeys', prep: newApiKey }
 ];
 
 const up = () =>
@@ -192,7 +282,6 @@ if (!process.env.BASE_URL && !(await up())) {
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
 const mainPage = await context.newPage();
-let widePage;
 
 try {
   await mainPage.goto(BASE + '/');
@@ -211,17 +300,16 @@ try {
 
   for (const shot of SHOTS) {
     if (only.length && !only.includes(shot.name)) continue;
-    if (shot.wide && !widePage) {
-      // same sign-in, 2048x1280 layout saved as 1024x640
-      const wide = await browser.newContext({
-        viewport: { width: 2048, height: 1280 },
-        deviceScaleFactor: 0.5,
+    let page = mainPage;
+    if (shot.size) {
+      const other = await browser.newContext({
+        viewport: shot.size,
+        deviceScaleFactor: shot.scale ?? 1,
         colorScheme: 'dark',
-        storageState: await context.storageState()
+        ...(!shot.signedOut && { storageState: await context.storageState() })
       });
-      widePage = await wide.newPage();
+      page = await other.newPage();
     }
-    const page = shot.wide ? widePage : mainPage;
     await page.goto(BASE + shot.path);
     // pages with an event stream (e.g. the log) never go idle
     await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
@@ -240,7 +328,16 @@ try {
     await page.mouse.move(width - 1, height - 1);
     await page.waitForTimeout(500);
     const file = path.join(OUT, `${shot.name}.${shot.ext ?? 'png'}`);
-    await (shot.element ? page.locator(shot.element) : page).screenshot({ path: file });
+    const elements = shot.element ? await page.locator(shot.element).all() : [];
+    if (elements.length > 1) {
+      // the smallest area with all of them
+      const boxes = await Promise.all(elements.map((e) => e.boundingBox()));
+      const x = Math.min(...boxes.map((b) => b.x));
+      const y = Math.min(...boxes.map((b) => b.y));
+      const width = Math.max(...boxes.map((b) => b.x + b.width)) - x;
+      const height = Math.max(...boxes.map((b) => b.y + b.height)) - y;
+      await page.screenshot({ path: file, clip: { x, y, width, height } });
+    } else await (elements[0] ?? page).screenshot({ path: file });
     console.log('saved', file);
   }
 } finally {
