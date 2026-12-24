@@ -1395,3 +1395,48 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+
+/* temperature history card */
+.sys-temps-lbl {
+  font-size: 10px;
+  fill: var(--text-3);
+}
+.sys-temps-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sys-temps-legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.sys-temps-legend button.off {
+  opacity: 0.45;
+}
+.sys-temps-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.sys-temps-legend small {
+  color: var(--text-3);
+}
+.sys-temps-groups {
+  margin-bottom: 8px;
+}
+/* up to five kinds of device: they wrap instead of scrolling sideways */
+.sys-temps-groups .segmented > .toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+}
