@@ -23,7 +23,7 @@ const GROUPS: readonly Group[] = ['heating', 'dhw', 'hp', 'solar', 'vent'];
 const HOURS = { day: 24, week: 168, month: 744 } as const;
 
 const NAMES =
-  /[:/](outdoortemp|curflowtemp|currtemp|curtemp|flowtemphc|hp(brinein|brineout|tc0|tc1|ta4|tl2|tr1)|collectortemp|cylbottomtemp|outfresh|infresh)$/;
+  /[:/](outdoortemp|curflowtemp|currtemp|curtemp|flowtemphc|hp(brinein|brineout|tc0|tc1|tl2|tr1)|collectortemp|cylbottomtemp|outfresh|infresh)$/;
 
 export const hasTemps = (items: readonly SysItem[]): boolean =>
   items.some((i) => NAMES.test(i.key));
@@ -100,11 +100,17 @@ const liveOf = (items: readonly SysItem[], s: Serie): number | undefined => {
           : i.key === `${s.dev}:${s.name}`
       );
   const v = item?.dv.v;
-  // the history is in Celsius
-  return typeof v === 'number' && item?.dv.u !== DeviceValueUOM.FAHRENHEIT
-    ? Math.round(v * 10)
-    : undefined;
+  return typeof v === 'number' ? Math.round(v * 10) : undefined;
 };
+
+// the history is in Celsius, shown in the unit the device values have
+const toFahrenheit = (history: TempHistory): TempHistory => ({
+  ...history,
+  series: (history.series ?? []).map((s) => ({
+    ...s,
+    v: s.v.map((v) => (v === null ? null : Math.round(v * 1.8 + 320)))
+  }))
+});
 
 const useSeriesName = (items: readonly SysItem[]) => {
   const { LL } = useI18nContext();
@@ -129,8 +135,13 @@ const useSeriesName = (items: readonly SysItem[]) => {
   };
 };
 
-const exportCsv = async (name: (s: Serie) => string, ids: readonly string[]) => {
-  const month = await readTempHistory(HOURS.month);
+const exportCsv = async (
+  name: (s: Serie) => string,
+  ids: readonly string[],
+  fahrenheit: boolean
+) => {
+  const answer = await readTempHistory(HOURS.month);
+  const month = fahrenheit ? toFahrenheit(answer) : answer;
   // the values the card has, so a device page saves only its own
   const data = {
     ...month,
@@ -151,7 +162,9 @@ const exportCsv = async (name: (s: Serie) => string, ids: readonly string[]) => 
   const head = [
     'time_utc',
     ...data.series.map((s) =>
-      quote(`${name(s)}${s.name === 'seltemp' ? ' (set)' : ''} [${idOf(s)}] C`)
+      quote(
+        `${name(s)}${s.name === 'seltemp' ? ' (set)' : ''} [${idOf(s)}] ${fahrenheit ? 'F' : 'C'}`
+      )
     )
   ];
   saveBlob(
@@ -180,11 +193,19 @@ export const TempHistoryCard = ({
     `temps-switched:${me.username}`
   );
   const [cursor, setCursor] = useState<number | null>(null);
-  const { data, send } = useRequest((h: number = HOURS.day) => readTempHistory(h), {
+  const {
+    data: answer,
+    error,
+    send
+  } = useRequest((h: number = HOURS.day) => readTempHistory(h), {
     force: true
   });
   useInterval(() => void send(hours), 300000);
   const name = useSeriesName(items);
+  const fahrenheit = items.some((i) => i.dv.u === DeviceValueUOM.FAHRENHEIT);
+  const data = answer && fahrenheit ? toFahrenheit(answer) : answer;
+  // the range of the data shown: the old one stays until the new one is here
+  const shownHours = data?.hours ?? hours;
 
   const all = data?.series ?? [];
   const series = page
@@ -239,8 +260,8 @@ export const TempHistoryCard = ({
   };
 
   // the axis always spans the whole day or week, newest value at the right
-  const step = data?.step ?? (hours === HOURS.month ? 3600 : 900);
-  const total = (hours * 3600) / step;
+  const step = data?.step ?? (shownHours === HOURS.month ? 3600 : 900);
+  const total = (shownHours * 3600) / step;
   const end = data?.end ?? 0;
   const values = shown
     .flatMap((s) => [...s.v, ...(setOf(s)?.v ?? [])])
@@ -270,8 +291,8 @@ export const TempHistoryCard = ({
 
   const timeOf = (age: number) =>
     new Date((end - age * step) * 1000).toLocaleString(locale, {
-      ...(hours === HOURS.week ? { weekday: 'short' } : {}),
-      ...(hours === HOURS.month ? { day: 'numeric', month: 'numeric' } : {}),
+      ...(shownHours === HOURS.week ? { weekday: 'short' } : {}),
+      ...(shownHours === HOURS.month ? { day: 'numeric', month: 'numeric' } : {}),
       hour: '2-digit',
       minute: '2-digit'
     });
@@ -289,17 +310,24 @@ export const TempHistoryCard = ({
   let midnights = 0;
   for (let age = 0; end && age < total; age++) {
     const t = new Date((end - age * step) * 1000);
-    if (t.getMinutes() * 60 >= step) continue;
-    if (hours === HOURS.day ? t.getHours() % 6 !== 0 : t.getHours() !== 0) continue;
-    if (hours === HOURS.month && midnights++ % 7 !== 0) continue;
+    // the first value of an hour or of a day, also when a step covers two hours
+    const sinceHour = t.getMinutes() * 60;
+    const sinceMidnight = t.getHours() * 3600 + sinceHour;
+    if (
+      shownHours === HOURS.day
+        ? t.getHours() % 6 !== 0 || sinceHour >= step
+        : sinceMidnight >= step
+    )
+      continue;
+    if (shownHours === HOURS.month && midnights++ % 7 !== 0) continue;
     marks.push({
       age,
       label:
-        hours === HOURS.day
+        shownHours === HOURS.day
           ? `${t.getHours()}:00`
           : t.toLocaleDateString(
               locale,
-              hours === HOURS.week
+              shownHours === HOURS.week
                 ? { weekday: 'short' }
                 : { day: 'numeric', month: 'numeric' }
             )
@@ -307,7 +335,7 @@ export const TempHistoryCard = ({
   }
 
   const download = () =>
-    exportCsv(name, series.map(idOf))
+    exportCsv(name, series.map(idOf), fahrenheit)
       .then((saved) => {
         if (!saved) toast.info(LL.SYS_TEMPS_EMPTY());
       })
@@ -336,7 +364,7 @@ export const TempHistoryCard = ({
       summary={cursor !== null && end ? timeOf(cursor) : undefined}
     >
       <div className="sys-energy-hist-head">
-        <strong>°C</strong>
+        <strong>{fahrenheit ? '°F' : '°C'}</strong>
         {series.length > 0 && (
           <IconButton
             icon="download"
@@ -373,7 +401,9 @@ export const TempHistoryCard = ({
         </div>
       )}
       {lines.length === 0 ? (
-        <p className="sys-energy-hist-empty">{LL.SYS_TEMPS_EMPTY()}</p>
+        <p className="sys-energy-hist-empty">
+          {error ? error.message : data && LL.SYS_TEMPS_EMPTY()}
+        </p>
       ) : (
         <>
           <svg
@@ -454,6 +484,7 @@ export const TempHistoryCard = ({
               />
             )}
           </svg>
+          {error && <p className="sys-energy-hist-summary">{error.message}</p>}
           <div className="sys-temps-legend">
             {lines.map((s) => {
               const off = isHidden(s);

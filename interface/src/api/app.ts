@@ -250,6 +250,7 @@ export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day', n?: numbe
   });
 export interface TempHistory {
   off?: boolean; // not recorded on this board
+  hours?: number; // the range asked for
   step: number; // seconds between values
   end: number; // epoch seconds of the newest value
   series: {
