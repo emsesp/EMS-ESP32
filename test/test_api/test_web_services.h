@@ -388,6 +388,33 @@ void alerts_keep_webhook_token_test() {
     EMSESP::webAlertService.updateWithoutPropagation(original.as<JsonObject>(), WebAlerts::update);
 }
 
+// a save doesn't forget which alerts are triggered, unless the condition changed
+void alerts_keep_state_test() {
+    JsonDocument original;
+    EMSESP::webAlertService.read(original.to<JsonObject>(), WebAlerts::read);
+
+    JsonDocument doc;
+    JsonObject   item = doc["alerts"].to<JsonArray>().add<JsonObject>();
+    item["name"]      = "cold";
+    item["entity"]    = "boiler/outdoortemp";
+    item["threshold"] = "5";
+    auto save         = [&] {
+        AlertState state = AlertState::Idle;
+        EMSESP::webAlertService.updateWithoutPropagation(doc.as<JsonObject>(), WebAlerts::update);
+        EMSESP::webAlertService.read([&](WebAlerts & alerts) { state = alerts.alertItems.front().state; });
+        return state;
+    };
+
+    TEST_ASSERT_TRUE(save() == AlertState::Idle);
+    EMSESP::webAlertService.read([](WebAlerts & alerts) { alerts.alertItems.front().state = AlertState::Triggered; });
+    item["message_trig"] = "it is cold";
+    TEST_ASSERT_TRUE(save() == AlertState::Triggered);
+    item["threshold"] = "3";
+    TEST_ASSERT_TRUE(save() == AlertState::Idle);
+
+    EMSESP::webAlertService.updateWithoutPropagation(original.as<JsonObject>(), WebAlerts::update);
+}
+
 // a filesystem in memory with room for a number of bytes, which like the real one doesn't rename over an existing file
 class FakeFS {
   public:
@@ -504,6 +531,7 @@ void run_web_services_tests() {
     RUN_TEST(analog_edit_keeps_values_test);
     RUN_TEST(analog_type_change_test);
     RUN_TEST(alerts_keep_webhook_token_test);
+    RUN_TEST(alerts_keep_state_test);
     RUN_TEST(json_file_test);
     RUN_TEST(nvs_key_test);
     RUN_TEST(modbus_write_reply_test);
