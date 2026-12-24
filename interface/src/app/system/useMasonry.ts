@@ -27,11 +27,11 @@ export const useMasonry = () => {
           css.position !== 'absolute'
         );
       });
-      // a card placed in a column the grid no longer has (it got narrower) would add that column back,
-      // and cards keeping their old overlapping rows would add narrow implicit columns to fit side by side
       // without their rows the cards shrink the grid for a moment; the page would be shorter than the
       // scroll position and the browser would jump up, so hold the height while placing them again
       grid.style.minHeight = `${grid.offsetHeight}px`;
+      // a card placed in a column the grid no longer has (it got narrower) would add that column back,
+      // and cards keeping their old overlapping rows would add narrow implicit columns to fit side by side
       for (const el of cards) {
         el.style.gridColumn = '';
         el.style.gridRowStart = '';
