@@ -1653,7 +1653,8 @@ bool EMSESP::add_device(const uint8_t device_id, const uint8_t product_id, const
         default_name = "HMC310";
     }
 
-    if (product_id == 158 && strncmp(version, "11", 2) == 0) {
+    // only 11.05 is confirmed to send the dhw chargeduration in minutes, 11.07 uses steps of 15 min, see #3318 and #3635
+    if (product_id == 158 && strcmp(version, "11.05") == 0) {
         flags        = DeviceFlags::EMS_DEVICE_FLAG_RC300V11;
         default_name = "RC300";
     }

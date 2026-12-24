@@ -1252,6 +1252,31 @@ void hphystpool_test() {
     check(41, {0x00, 0x00, 0x54, 0x20}, "1500"); // the next block doesn't touch it
 }
 
+// RC300 dhw/chargeduration: 11.05 sends minutes modulo 256, other 11.x versions steps of 15 minutes. #3318 #3635
+void chargeduration_test() {
+    auto check = [](uint8_t device_id, uint8_t minor, const char * raw, const char * expected) {
+        uart_telegram({device_id, 0x49, EMSdevice::EMS_TYPE_VERSION, 0, 158, 11, minor});
+        EMSESP::rxservice_.loop(); // creates the device
+        char telegram[60];
+        snprintf(telegram, sizeof(telegram), "%02X 00 FF 00 01 F5 01 00 04 03 00 00 08 01 00 08 %s 00", device_id, raw);
+        uart_telegram(telegram);
+        EMSESP::rxservice_.loop();
+
+        JsonDocument doc;
+        for (const auto & emsdevice : EMSESP::emsdevices) {
+            if (emsdevice && emsdevice->is_device_id(device_id)) {
+                emsdevice->get_value_info(doc.to<JsonObject>(), "chargeduration", DeviceValueTAG::TAG_DHW1);
+            }
+        }
+        TEST_ASSERT_EQUAL_STRING(expected, doc["value"].as<std::string>().c_str());
+    };
+
+    check(0x12, 5, "3C", "60");
+    check(0x12, 5, "0E", "270");
+    check(0x13, 7, "01", "15");
+    check(0x13, 7, "04", "60");
+}
+
 #include "test_security.h"
 #include "test_firmware_signature.h"
 #include "test_upload_target.h"
@@ -1326,6 +1351,7 @@ int main() {
     RUN_TEST(command_keeps_caller_limits_test);
     RUN_TEST(empty_version_test);
     run_echo_split_tests();
+    RUN_TEST(chargeduration_test);
     RUN_TEST(hphystpool_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
 
