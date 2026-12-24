@@ -331,6 +331,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - restoring a backup on an almost full filesystem could leave half a settings file, which starts as factory defaults. Backups, price scenarios and view levels now only replace a file once the new one is complete
 - security: an upload without a login could restart the EMS bus connection, stop a firmware or fault code pack upload of an admin and cancel a pending restart
 - schedules and NVS custom entities with a name longer than 13 characters lost the state set over the API or MQTT after a restart
+- Modbus: the reply to writing a single register (function 6) has the written value, as the Modbus specification says
 
 ## Changed
 

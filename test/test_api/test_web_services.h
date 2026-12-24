@@ -477,6 +477,17 @@ void nvs_key_test() {
     TEST_ASSERT_TRUE(night != Helpers::nvs_key('c', "heating_off_night_1"));
 }
 
+// the reply to a single write has the written value, that to a multiple write the number of registers
+void modbus_write_reply_test() {
+    const uint16_t reg = Modbus::REGISTER_BLOCK_SIZE * DeviceValueTAG::TAG_HC1; // thermostat hc1/seltemp
+    const uint8_t  hi = reg >> 8, lo = reg & 0xFF, id = EMSdevice::DeviceType::THERMOSTAT;
+
+    const auto single = Modbus::handleWrite(ModbusMessage({id, 0x06, hi, lo, 0, 42}))._data;
+    TEST_ASSERT_TRUE(single == std::vector<uint8_t>({id, 0x06, hi, lo, 0, 42}));
+    const auto multiple = Modbus::handleWrite(ModbusMessage({id, 0x10, hi, lo, 0, 1, 2, 0, 42}))._data;
+    TEST_ASSERT_TRUE(multiple == std::vector<uint8_t>({id, 0x10, hi, lo, 0, 1}));
+}
+
 void run_web_services_tests() {
 #ifndef NO_EMSESP_FEATURE_PRICE
     RUN_TEST(price_fold_clock_change_test);
@@ -495,4 +506,5 @@ void run_web_services_tests() {
     RUN_TEST(alerts_keep_webhook_token_test);
     RUN_TEST(json_file_test);
     RUN_TEST(nvs_key_test);
+    RUN_TEST(modbus_write_reply_test);
 }
