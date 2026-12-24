@@ -1,4 +1,5 @@
-// Regenerates the WebUI screenshots in media/ that are shown in README.md, and web_conditions_* for the docs.
+// Regenerates the WebUI screenshots in media/ that are shown in README.md,
+// and web_conditions_* and web_scheduler* for the docs.
 //
 // Usage, from the repo root:
 //   node scripts/update_screenshots.mjs              # all screenshots
@@ -15,7 +16,7 @@
 //   BASE_URL  WebUI address (default http://localhost:3000, no server is started when set)
 //   OUT_DIR   output folder (default media/)
 //
-// Screenshots are 1280x800 (web_conditions_* only the dialog) in dark mode, signed in as admin/admin.
+// Screenshots are 1280x800 (the ones for the docs only the dialog or table) in dark mode, signed in as admin/admin.
 // ha.png is not covered, it comes from Home Assistant.
 
 import { spawn } from 'child_process';
@@ -35,18 +36,65 @@ const openBoiler = async (page) => {
   await page.waitForTimeout(1500);
 };
 
-// the Add Schedule dialog filled in; the command it runs is only faked in this page, not saved on the server
-const addSchedule = (type, time, command) => async (page) => {
-  await page.route('**/rest/commands', (route) =>
-    route.fulfill({ json: { commands: [{ id: 1, guest: true, ...command }] } })
-  );
+// example data for the page: only faked in the browser, not saved on the server
+const fake = async (page, data) => {
+  for (const [endpoint, items] of Object.entries(data)) {
+    const json = { [endpoint === 'customEntities' ? 'entities' : endpoint]: items };
+    await page.route(`**/rest/${endpoint}`, (route) => route.fulfill({ json }));
+  }
   await page.reload();
+};
+
+// the Add Schedule dialog filled in; a weekly schedule starts with every day on
+const addSchedule = (type, time, command, daysOff = []) => async (page) => {
+  await fake(page, { commands: [{ id: 1, guest: true, ...command }] });
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   const dialog = page.locator('dialog[open]');
   await dialog.getByRole('button', { name: type, exact: true }).click();
+  for (const day of daysOff) await dialog.getByRole('button', { name: day, exact: true }).click();
   await dialog.locator('textarea, input[type="time"]').fill(time);
   await dialog.getByLabel('Name', { exact: true }).fill(command.name);
   await dialog.getByText('Active', { exact: true }).click();
+};
+
+// active, flags (days or type, see ScheduleFlag in types.ts), time, command, value, name
+const SCHEDULES = [
+  [false, 1, '04:00', 'system/restart', '', 'auto_restart'],
+  [true, 6, '07:30', 'hc1/mode', 'day', 'day_mode'],
+  [true, 10, '00:00', 'thermostat/hc2/seltemp', '20', 'temp_20'],
+  [true, 31, '23:00', 'hc1/mode', 'night', 'night_mode'],
+  [true, 128, '00:00', 'thermostat/hc1/remotetemp', '18', 'start_rTemp'],
+  [true, 128, '00:00', 'thermostat/hc1/remotehum', '60', 'start_rHum'],
+  [false, 129, 'boiler/outdoortemp', 'boiler/selflowtemp', '(custom/setpoint - boiler/outdoortemp) * 2.8 + 3', 'heatingcurve'],
+  [false, 130, 'system/network/rssi < -70', 'system/restart', '', 'bad_wifi']
+];
+
+// the schedule table with a red box around the two remote thermostat rows
+const scheduleTable = async (page) => {
+  await fake(page, {
+    commands: SCHEDULES.map(([, , , cmd, value, name], id) => ({ id, cmd, value, name, guest: true })),
+    schedule: SCHEDULES.map(([active, flags, time, , , name], id) => ({ id, active, flags, time, name, cmd_name: name }))
+  });
+  const first = await page.locator('tr', { hasText: 'start_rTemp' }).boundingBox();
+  const last = await page.locator('tr', { hasText: 'start_rHum' }).boundingBox();
+  await page.evaluate(
+    ([top, left, width, height]) => {
+      const box = document.createElement('div');
+      box.style.cssText = `position:fixed;box-sizing:border-box;border:2px solid red;top:${top}px;left:${left}px;width:${width}px;height:${height}px`;
+      document.body.append(box);
+    },
+    [first.y, first.x, first.width, last.y + last.height - first.y]
+  );
+};
+
+const editCustomEntity = async (page) => {
+  await fake(page, {
+    customEntities: [
+      { id: 1, ram: 1, device_id: 0, type_id: 0, offset: 0, factor: 1, name: 'test_custom', uom: 12, value_type: 0, writeable: true, hide: false, value: 56 }
+    ]
+  });
+  await page.getByText('test_custom', { exact: true }).first().click();
+  await page.locator('dialog[open]').waitFor();
 };
 
 const SHOTS = [
@@ -87,6 +135,32 @@ const SHOTS = [
       name: 'heatingcurve',
       cmd: 'boiler/selflowtemp',
       value: '(custom/seltemp - boiler/outdoortemp) * 2.8 + 5'
+    })
+  },
+  // examples for the Scheduler and Special Functions docs
+  {
+    name: 'web_scheduler',
+    path: '/scheduler',
+    element: 'dialog[open]',
+    prep: addSchedule('Weekly', '23:00', { name: 'night_mode', cmd: 'hc1/mode', value: 'night' }, ['Fri', 'Sat'])
+  },
+  {
+    name: 'web_scheduler_a',
+    ext: 'jpg',
+    path: '/scheduler',
+    element: 'dialog[open]',
+    prep: addSchedule('Timer', '00:00', { name: 'start_rTemp', cmd: 'thermostat/hc1/remotetemp', value: '18' })
+  },
+  { name: 'web_scheduler_b', ext: 'jpg', path: '/scheduler', element: '.tbl-wrap', prep: scheduleTable },
+  { name: 'web_scheduler_custom', path: '/customentities', element: 'dialog[open]', prep: editCustomEntity },
+  {
+    name: 'web_scheduler_flowtemp',
+    path: '/scheduler',
+    element: 'dialog[open]',
+    prep: addSchedule('Timer', '00:01', {
+      name: 'manual_flowtemp',
+      cmd: 'boiler/selflowtemp',
+      value: 'custom/my_own_flowtemp/value'
     })
   }
 ];
@@ -165,7 +239,7 @@ try {
     const { width, height } = page.viewportSize();
     await page.mouse.move(width - 1, height - 1);
     await page.waitForTimeout(500);
-    const file = path.join(OUT, `${shot.name}.png`);
+    const file = path.join(OUT, `${shot.name}.${shot.ext ?? 'png'}`);
     await (shot.element ? page.locator(shot.element) : page).screenshot({ path: file });
     console.log('saved', file);
   }
