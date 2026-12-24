@@ -31,5 +31,3 @@ This table shows how device types are mapped to server unit identifiers.
 | VENTILATION | 19 |
 | WATER | 20 |
 | POOL | 21 |
-| PROFILE | 22 |
-| PRICE | 23 |

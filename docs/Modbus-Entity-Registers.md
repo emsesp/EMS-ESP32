@@ -18,7 +18,6 @@ This file has been auto-generated. Do not modify.
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -29,20 +28,14 @@ uint8
 | boiltemp | actual boiler temperature | uint16 | C | false | DEVICE_DATA | 12 | 1 | 1/10 |
 | headertemp | low loss header | uint16 | C | false | DEVICE_DATA | 13 | 1 | 1/10 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -57,21 +50,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | mandefrost | manual defrost | cmd |   | true | DEVICE_DATA | 88 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
@@ -114,13 +103,9 @@ uint16
 | nrgsuppcooling | total energy supplied cooling | uint24 | kWh | false | DEVICE_DATA | 145 | 2 | 1 |
 | nrgsupppool | total energy supplied pool | uint24 | kWh | false | DEVICE_DATA | 147 | 2 | 1 |
 | hppower | compressor power output | uint16 | kW | false | DEVICE_DATA | 149 | 1 | 1/10 |
-uint8
-| hpmaxpower | compressor max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 150 | 1 | 1 |
-uint8
-| pvmaxcomp | pv compressor max power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
-uint8
+| hpmaxpower | compressor max power | uint8 | % | true | DEVICE_DATA | 150 | 1 | 1 |
+| pvmaxcomp | pv compressor max power | uint8 | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
 | powerreduction | power reduction silent mode | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
-uint8
 | hpsetdiffpress | set differential pressure | uint8 (&gt;=150&lt;=750) | mbar | true | DEVICE_DATA | 153 | 1 | 50 |
 | hpcompon | hp compressor | boolean |   | false | DEVICE_DATA | 154 | 1 | 1 |
 | hpactivity | compressor activity | enum |   | false | DEVICE_DATA | 155 | 1 | 1 |
@@ -156,8 +141,7 @@ uint8
 | hpta4 | drain pan temp (TA4) | int16 | C | false | DEVICE_DATA | 178 | 1 | 1/10 |
 | hptw1 | reservoir temp (TW1) | int16 | C | false | DEVICE_DATA | 179 | 1 | 1/10 |
 | poolon | pool on | boolean |   | true | DEVICE_DATA | 180 | 1 | 1 |
-uint8
-| poolsettemp | pool setpoint | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
+| poolsettemp | pool setpoint | uint8 | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
 | hp4way | 4-way valve (VR4) | boolean |   | false | DEVICE_DATA | 182 | 1 | 1 |
 | hpin1 | input 1 state | boolean |   | false | DEVICE_DATA | 183 | 1 | 1 |
 | hpin1opt | input 1 options | string |   | true | DEVICE_DATA | 184 | 8 | 1 |
@@ -176,111 +160,73 @@ uint8
 | auxheateroff | disable aux heater | boolean |   | true | DEVICE_DATA | 224 | 1 | 1 |
 | auxheaterstatus | aux heater status | enum |   | false | DEVICE_DATA | 225 | 1 | 1 |
 | auxheaterlevel | aux heater level | uint8 | % | false | DEVICE_DATA | 226 | 1 | 1 |
-uint16
 | auxheaterdelay | aux heater on delay | uint16 (&gt;=10&lt;=1000) | K*min | true | DEVICE_DATA | 227 | 1 | 10 |
-uint8
 | auxmaxlimit | aux heater max limit | uint8 (&gt;=0&lt;=10) | K | true | DEVICE_DATA | 228 | 1 | 1/10 |
-uint8
 | auxlimitstart | aux heater limit start | uint8 (&gt;=0&lt;=10) | K | true | DEVICE_DATA | 229 | 1 | 1/10 |
 | auxheatrmode | aux heater mode | enum |   | true | DEVICE_DATA | 230 | 1 | 1 |
-uint16
 | hphystheat | on/off hyst heat | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 231 | 1 | 5 |
-uint16
 | hphystcool | on/off hyst cool | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 232 | 1 | 5 |
-uint16
 | hphystpool | on/off hyst pool | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 233 | 1 | 5 |
 | silentmode | silent mode | enum |   | true | DEVICE_DATA | 234 | 1 | 1 |
-uint8
-| silentfrom | silent mode from | uint8 (&gt;=0&lt;=0) | minutes | true | DEVICE_DATA | 235 | 1 | 15 |
-uint8
-| silentto | silent mode to | uint8 (&gt;=0&lt;=0) | minutes | true | DEVICE_DATA | 236 | 1 | 15 |
-int8
-| mintempsilent | min outside temp for silent mode | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 237 | 1 | 1 |
-int8
-| tempparmode | outside temp parallel mode | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 238 | 1 | 1 |
+| silentfrom | silent mode from | uint8 | minutes | true | DEVICE_DATA | 235 | 1 | 15 |
+| silentto | silent mode to | uint8 | minutes | true | DEVICE_DATA | 236 | 1 | 15 |
+| mintempsilent | min outside temp for silent mode | int8 | C | true | DEVICE_DATA | 237 | 1 | 1 |
+| tempparmode | outside temp parallel mode | int8 | C | true | DEVICE_DATA | 238 | 1 | 1 |
 | auxheatmix | aux heater mixing valve | int8 | % | false | DEVICE_DATA | 239 | 1 | 1 |
-uint8
 | tempdiffheat | temp diff TC3/TC0 heat | uint8 (&gt;=2&lt;=10) | K | true | DEVICE_DATA | 240 | 1 | 1/10 |
-uint8
 | tempdiffcool | temp diff TC3/TC0 cool | uint8 (&gt;=2&lt;=10) | K | true | DEVICE_DATA | 241 | 1 | 1/10 |
 | vpcooling | valve/pump cooling | boolean |   | true | DEVICE_DATA | 242 | 1 | 1 |
 | heatcable | heating cable | boolean |   | true | DEVICE_DATA | 243 | 1 | 1 |
 | vc0valve | VC0 valve | boolean |   | true | DEVICE_DATA | 244 | 1 | 1 |
 | primepump | primary heatpump | boolean |   | true | DEVICE_DATA | 245 | 1 | 1 |
-uint8
-| primepumpmod | primary heatpump modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 246 | 1 | 1 |
+| primepumpmod | primary heatpump modulation | uint8 | % | true | DEVICE_DATA | 246 | 1 | 1 |
 | hp3way | 3-way valve | boolean |   | true | DEVICE_DATA | 247 | 1 | 1 |
 | elheatstep1 | el. heater step 1 | boolean |   | true | DEVICE_DATA | 248 | 1 | 1 |
 | elheatstep2 | el. heater step 2 | boolean |   | true | DEVICE_DATA | 249 | 1 | 1 |
 | elheatstep3 | el. heater step 3 | boolean |   | true | DEVICE_DATA | 250 | 1 | 1 |
 | hpea0 | condensate reservoir heating (EA0) | boolean |   | false | DEVICE_DATA | 251 | 1 | 1 |
 | hppumpmode | primary heating pump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
-uint8
 | fan | fan | uint8 (&gt;=20&lt;=100) | % | true | DEVICE_DATA | 253 | 1 | 1 |
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
 | shutdown | shutdown | cmd |   | true | DEVICE_DATA | 255 | 1 | 1 |
 | hpcurrpower | compressor current power | uint16 | W | false | DEVICE_DATA | 256 | 1 | 1 |
-uint16
-| hppowerlimit | power limit | uint16 (&gt;=0&lt;=0) | W | true | DEVICE_DATA | 257 | 1 | 1 |
-uint24
+| hppowerlimit | power limit | uint16 | W | true | DEVICE_DATA | 257 | 1 | 1 |
 | eebuspowerlimit | EEBUS power limit | uint24 (&gt;=0&lt;=65535) | W | true | DEVICE_DATA | 291 | 2 | 1 |
 | eebuslimitactive | EEBUS power limit active | boolean |   | false | DEVICE_DATA | 293 | 1 | 1 |
 | auxheater | aux heater | boolean |   | true | DEVICE_DATA | 258 | 1 | 1 |
 | dhw.alternatingop | alternating operation | boolean |   | true | DHW | 17 | 1 | 1 |
-uint8
 | dhw.altopprioheat | prioritise heating during dhw | uint8 (&gt;=20&lt;=120) | minutes | true | DHW | 18 | 1 | 1 |
-uint8
 | dhw.altopprio | prioritise dhw during heating | uint8 (&gt;=30&lt;=120) | minutes | true | DHW | 19 | 1 | 1 |
-uint8
 | dhw.comfoff | comfort switch off | uint8 (&gt;=15&lt;=65) | C | true | DHW | 20 | 1 | 1 |
-uint8
 | dhw.ecooff | eco switch off | uint8 (&gt;=15&lt;=65) | C | true | DHW | 21 | 1 | 1 |
-uint8
 | dhw.ecoplusoff | eco+ switch off | uint8 (&gt;=48&lt;=63) | C | true | DHW | 22 | 1 | 1 |
-uint8
 | dhw.comfdiff | comfort diff | uint8 (&gt;=4&lt;=18) | K | true | DHW | 23 | 1 | 1 |
-uint8
 | dhw.ecodiff | eco diff | uint8 (&gt;=4&lt;=18) | K | true | DHW | 24 | 1 | 1 |
-uint8
 | dhw.ecoplusdiff | eco+ diff | uint8 (&gt;=4&lt;=15) | K | true | DHW | 25 | 1 | 1 |
-uint8
-| dhw.comfstop | comfort stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 26 | 1 | 1 |
-uint8
-| dhw.ecostop | eco stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 27 | 1 | 1 |
-uint8
-| dhw.ecoplusstop | eco+ stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 28 | 1 | 1 |
+| dhw.comfstop | comfort stop temp | uint8 | C | true | DHW | 26 | 1 | 1 |
+| dhw.ecostop | eco stop temp | uint8 | C | true | DHW | 27 | 1 | 1 |
+| dhw.ecoplusstop | eco+ stop temp | uint8 | C | true | DHW | 28 | 1 | 1 |
 | dhw.hpcircpump | circulation pump available during dhw | boolean |   | true | DHW | 29 | 1 | 1 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
-uint8
 | dhw.disinfectduration | disinfection duration | uint8 (&gt;=120&lt;=240) | minutes | true | DHW | 50 | 1 | 10 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -305,18 +251,12 @@ uint8
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
 | hpdefrostpossible | defrost possible | boolean |   | false | DEVICE_DATA | 302 | 1 | 1 |
 | buffertank | buffer tank installed | boolean |   | false | DEVICE_DATA | 303 | 1 | 1 |
-uint8
 | auxheateropmode | aux heater op mode | uint8 (&gt;=3&lt;=7) |   | true | DEVICE_DATA | 304 | 1 | 1 |
 | airpurgemode | venting function | enum |   | true | DEVICE_DATA | 305 | 1 | 1 |
-uint8
 | minsyspress | min system pressure | uint8 (&gt;=0&lt;=1) | bar | true | DEVICE_DATA | 306 | 1 | 1/10 |
-uint8
 | targetsyspress | target system pressure | uint8 (&gt;=1&lt;=3) | bar | true | DEVICE_DATA | 307 | 1 | 1/10 |
-uint8
 | dhw.emstoptemp | EM stop temp | uint8 (&gt;=48&lt;=63) | C | true | DHW | 79 | 1 | 1 |
-uint8
 | dhw.emstarttemp | EM start temp | uint8 (&gt;=32&lt;=48) | C | true | DHW | 80 | 1 | 1 |
-uint8
 | dhw.emt7stoptemp | EM T7 stop temp | uint8 (&gt;=48&lt;=63) | C | true | DHW | 81 | 1 | 1 |
 | dhwtank | dhw tank installed | boolean |   | false | DEVICE_DATA | 311 | 1 | 1 |
 
@@ -329,7 +269,6 @@ uint8
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -346,49 +285,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -403,21 +324,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -427,33 +344,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -476,12 +383,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### C1200W
@@ -493,7 +397,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -510,49 +413,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -567,21 +452,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -591,33 +472,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -640,12 +511,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### CS5800iG
@@ -657,7 +525,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -674,49 +541,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -731,21 +580,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -755,33 +600,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -804,12 +639,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### BK13/BK15, Smartline, GB1*2
@@ -821,7 +653,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -838,49 +669,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -895,21 +708,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -919,33 +728,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -968,12 +767,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Logano GB1*5, Logamatic MC10
@@ -985,7 +781,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -1002,47 +797,30 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -1057,21 +835,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -1081,33 +855,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -1130,12 +894,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Cascade CM10
@@ -1147,7 +908,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -1164,49 +924,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -1221,21 +963,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -1245,33 +983,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -1294,12 +1022,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Logamax Plus GB022
@@ -1311,7 +1036,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -1328,49 +1052,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -1385,21 +1091,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -1409,33 +1111,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -1458,12 +1150,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Condens, Logamax/Logomatic, Cerapur Top, Greenstar, Generic HT3
@@ -1475,7 +1164,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -1492,47 +1180,30 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -1547,21 +1218,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -1571,33 +1238,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -1620,12 +1277,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Topline, GB162
@@ -1637,7 +1291,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -1654,49 +1307,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -1711,21 +1346,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -1735,33 +1366,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -1784,12 +1405,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Cascade MCM10
@@ -1801,7 +1419,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -1818,49 +1435,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -1875,21 +1474,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -1899,33 +1494,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -1948,12 +1533,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Proline
@@ -1965,7 +1547,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -1982,49 +1563,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -2039,21 +1602,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -2063,33 +1622,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -2112,12 +1661,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### GB*72, Trendline, Cerapur, Greenstar Si
@@ -2129,7 +1675,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -2146,49 +1691,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -2203,21 +1730,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -2227,33 +1750,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -2276,12 +1789,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### GB212
@@ -2293,7 +1803,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -2310,49 +1819,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -2367,21 +1858,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -2391,33 +1878,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -2440,12 +1917,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### GC7000F
@@ -2457,7 +1931,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -2474,49 +1947,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -2531,21 +1986,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -2555,33 +2006,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -2604,12 +2045,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Logano GB125/KB195i, Logamatic MC110
@@ -2621,7 +2059,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -2638,49 +2075,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -2695,21 +2114,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -2719,33 +2134,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -2768,12 +2173,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Greenstar 30Ri Compact
@@ -2785,7 +2187,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -2802,49 +2203,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -2859,21 +2242,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -2883,33 +2262,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -2932,12 +2301,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Suprapur-o
@@ -2949,7 +2315,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -2966,49 +2331,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -3023,21 +2370,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -3047,33 +2390,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -3096,12 +2429,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Cerapur Aero
@@ -3113,7 +2443,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -3130,49 +2459,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -3187,21 +2498,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -3211,33 +2518,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -3260,12 +2557,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Hybrid Heatpump
@@ -3277,7 +2571,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -3294,47 +2587,30 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -3349,21 +2625,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -3373,33 +2645,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -3422,12 +2684,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Logano GB212
@@ -3439,7 +2698,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -3456,49 +2714,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -3513,21 +2753,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -3537,33 +2773,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -3586,12 +2812,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i
@@ -3603,7 +2826,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -3614,20 +2836,14 @@ uint8
 | boiltemp | actual boiler temperature | uint16 | C | false | DEVICE_DATA | 12 | 1 | 1/10 |
 | headertemp | low loss header | uint16 | C | false | DEVICE_DATA | 13 | 1 | 1/10 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -3642,21 +2858,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | mandefrost | manual defrost | cmd |   | true | DEVICE_DATA | 88 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
@@ -3699,13 +2911,9 @@ uint16
 | nrgsuppcooling | total energy supplied cooling | uint24 | kWh | false | DEVICE_DATA | 145 | 2 | 1 |
 | nrgsupppool | total energy supplied pool | uint24 | kWh | false | DEVICE_DATA | 147 | 2 | 1 |
 | hppower | compressor power output | uint16 | kW | false | DEVICE_DATA | 149 | 1 | 1/10 |
-uint8
-| hpmaxpower | compressor max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 150 | 1 | 1 |
-uint8
-| pvmaxcomp | pv compressor max power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
-uint8
+| hpmaxpower | compressor max power | uint8 | % | true | DEVICE_DATA | 150 | 1 | 1 |
+| pvmaxcomp | pv compressor max power | uint8 | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
 | powerreduction | power reduction silent mode | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
-uint8
 | hpsetdiffpress | set differential pressure | uint8 (&gt;=150&lt;=750) | mbar | true | DEVICE_DATA | 153 | 1 | 50 |
 | hpcompon | hp compressor | boolean |   | false | DEVICE_DATA | 154 | 1 | 1 |
 | hpactivity | compressor activity | enum |   | false | DEVICE_DATA | 155 | 1 | 1 |
@@ -3741,8 +2949,7 @@ uint8
 | hpta4 | drain pan temp (TA4) | int16 | C | false | DEVICE_DATA | 178 | 1 | 1/10 |
 | hptw1 | reservoir temp (TW1) | int16 | C | false | DEVICE_DATA | 179 | 1 | 1/10 |
 | poolon | pool on | boolean |   | true | DEVICE_DATA | 180 | 1 | 1 |
-uint8
-| poolsettemp | pool setpoint | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
+| poolsettemp | pool setpoint | uint8 | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
 | hp4way | 4-way valve (VR4) | boolean |   | false | DEVICE_DATA | 182 | 1 | 1 |
 | hpin1 | input 1 state | boolean |   | false | DEVICE_DATA | 183 | 1 | 1 |
 | hpin1opt | input 1 options | string |   | true | DEVICE_DATA | 184 | 8 | 1 |
@@ -3761,111 +2968,73 @@ uint8
 | auxheateroff | disable aux heater | boolean |   | true | DEVICE_DATA | 224 | 1 | 1 |
 | auxheaterstatus | aux heater status | enum |   | false | DEVICE_DATA | 225 | 1 | 1 |
 | auxheaterlevel | aux heater level | uint8 | % | false | DEVICE_DATA | 226 | 1 | 1 |
-uint16
 | auxheaterdelay | aux heater on delay | uint16 (&gt;=10&lt;=1000) | K*min | true | DEVICE_DATA | 227 | 1 | 10 |
-uint8
 | auxmaxlimit | aux heater max limit | uint8 (&gt;=0&lt;=10) | K | true | DEVICE_DATA | 228 | 1 | 1/10 |
-uint8
 | auxlimitstart | aux heater limit start | uint8 (&gt;=0&lt;=10) | K | true | DEVICE_DATA | 229 | 1 | 1/10 |
 | auxheatrmode | aux heater mode | enum |   | true | DEVICE_DATA | 230 | 1 | 1 |
-uint16
 | hphystheat | on/off hyst heat | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 231 | 1 | 5 |
-uint16
 | hphystcool | on/off hyst cool | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 232 | 1 | 5 |
-uint16
 | hphystpool | on/off hyst pool | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 233 | 1 | 5 |
 | silentmode | silent mode | enum |   | true | DEVICE_DATA | 234 | 1 | 1 |
-uint8
-| silentfrom | silent mode from | uint8 (&gt;=0&lt;=0) | minutes | true | DEVICE_DATA | 235 | 1 | 15 |
-uint8
-| silentto | silent mode to | uint8 (&gt;=0&lt;=0) | minutes | true | DEVICE_DATA | 236 | 1 | 15 |
-int8
-| mintempsilent | min outside temp for silent mode | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 237 | 1 | 1 |
-int8
-| tempparmode | outside temp parallel mode | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 238 | 1 | 1 |
+| silentfrom | silent mode from | uint8 | minutes | true | DEVICE_DATA | 235 | 1 | 15 |
+| silentto | silent mode to | uint8 | minutes | true | DEVICE_DATA | 236 | 1 | 15 |
+| mintempsilent | min outside temp for silent mode | int8 | C | true | DEVICE_DATA | 237 | 1 | 1 |
+| tempparmode | outside temp parallel mode | int8 | C | true | DEVICE_DATA | 238 | 1 | 1 |
 | auxheatmix | aux heater mixing valve | int8 | % | false | DEVICE_DATA | 239 | 1 | 1 |
-uint8
 | tempdiffheat | temp diff TC3/TC0 heat | uint8 (&gt;=2&lt;=10) | K | true | DEVICE_DATA | 240 | 1 | 1/10 |
-uint8
 | tempdiffcool | temp diff TC3/TC0 cool | uint8 (&gt;=2&lt;=10) | K | true | DEVICE_DATA | 241 | 1 | 1/10 |
 | vpcooling | valve/pump cooling | boolean |   | true | DEVICE_DATA | 242 | 1 | 1 |
 | heatcable | heating cable | boolean |   | true | DEVICE_DATA | 243 | 1 | 1 |
 | vc0valve | VC0 valve | boolean |   | true | DEVICE_DATA | 244 | 1 | 1 |
 | primepump | primary heatpump | boolean |   | true | DEVICE_DATA | 245 | 1 | 1 |
-uint8
-| primepumpmod | primary heatpump modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 246 | 1 | 1 |
+| primepumpmod | primary heatpump modulation | uint8 | % | true | DEVICE_DATA | 246 | 1 | 1 |
 | hp3way | 3-way valve | boolean |   | true | DEVICE_DATA | 247 | 1 | 1 |
 | elheatstep1 | el. heater step 1 | boolean |   | true | DEVICE_DATA | 248 | 1 | 1 |
 | elheatstep2 | el. heater step 2 | boolean |   | true | DEVICE_DATA | 249 | 1 | 1 |
 | elheatstep3 | el. heater step 3 | boolean |   | true | DEVICE_DATA | 250 | 1 | 1 |
 | hpea0 | condensate reservoir heating (EA0) | boolean |   | false | DEVICE_DATA | 251 | 1 | 1 |
 | hppumpmode | primary heating pump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
-uint8
 | fan | fan | uint8 (&gt;=20&lt;=100) | % | true | DEVICE_DATA | 253 | 1 | 1 |
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
 | shutdown | shutdown | cmd |   | true | DEVICE_DATA | 255 | 1 | 1 |
 | hpcurrpower | compressor current power | uint16 | W | false | DEVICE_DATA | 256 | 1 | 1 |
-uint16
-| hppowerlimit | power limit | uint16 (&gt;=0&lt;=0) | W | true | DEVICE_DATA | 257 | 1 | 1 |
-uint24
+| hppowerlimit | power limit | uint16 | W | true | DEVICE_DATA | 257 | 1 | 1 |
 | eebuspowerlimit | EEBUS power limit | uint24 (&gt;=0&lt;=65535) | W | true | DEVICE_DATA | 291 | 2 | 1 |
 | eebuslimitactive | EEBUS power limit active | boolean |   | false | DEVICE_DATA | 293 | 1 | 1 |
 | auxheater | aux heater | boolean |   | true | DEVICE_DATA | 258 | 1 | 1 |
 | dhw.alternatingop | alternating operation | boolean |   | true | DHW | 17 | 1 | 1 |
-uint8
 | dhw.altopprioheat | prioritise heating during dhw | uint8 (&gt;=20&lt;=120) | minutes | true | DHW | 18 | 1 | 1 |
-uint8
 | dhw.altopprio | prioritise dhw during heating | uint8 (&gt;=30&lt;=120) | minutes | true | DHW | 19 | 1 | 1 |
-uint8
 | dhw.comfoff | comfort switch off | uint8 (&gt;=15&lt;=65) | C | true | DHW | 20 | 1 | 1 |
-uint8
 | dhw.ecooff | eco switch off | uint8 (&gt;=15&lt;=65) | C | true | DHW | 21 | 1 | 1 |
-uint8
 | dhw.ecoplusoff | eco+ switch off | uint8 (&gt;=48&lt;=63) | C | true | DHW | 22 | 1 | 1 |
-uint8
 | dhw.comfdiff | comfort diff | uint8 (&gt;=4&lt;=18) | K | true | DHW | 23 | 1 | 1 |
-uint8
 | dhw.ecodiff | eco diff | uint8 (&gt;=4&lt;=18) | K | true | DHW | 24 | 1 | 1 |
-uint8
 | dhw.ecoplusdiff | eco+ diff | uint8 (&gt;=4&lt;=15) | K | true | DHW | 25 | 1 | 1 |
-uint8
-| dhw.comfstop | comfort stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 26 | 1 | 1 |
-uint8
-| dhw.ecostop | eco stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 27 | 1 | 1 |
-uint8
-| dhw.ecoplusstop | eco+ stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 28 | 1 | 1 |
+| dhw.comfstop | comfort stop temp | uint8 | C | true | DHW | 26 | 1 | 1 |
+| dhw.ecostop | eco stop temp | uint8 | C | true | DHW | 27 | 1 | 1 |
+| dhw.ecoplusstop | eco+ stop temp | uint8 | C | true | DHW | 28 | 1 | 1 |
 | dhw.hpcircpump | circulation pump available during dhw | boolean |   | true | DHW | 29 | 1 | 1 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
-uint8
 | dhw.disinfectduration | disinfection duration | uint8 (&gt;=120&lt;=240) | minutes | true | DHW | 50 | 1 | 10 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -3898,7 +3067,6 @@ uint8
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -3909,20 +3077,14 @@ uint8
 | boiltemp | actual boiler temperature | uint16 | C | false | DEVICE_DATA | 12 | 1 | 1/10 |
 | headertemp | low loss header | uint16 | C | false | DEVICE_DATA | 13 | 1 | 1/10 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -3937,21 +3099,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | mandefrost | manual defrost | cmd |   | true | DEVICE_DATA | 88 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
@@ -3994,13 +3152,9 @@ uint16
 | nrgsuppcooling | total energy supplied cooling | uint24 | kWh | false | DEVICE_DATA | 145 | 2 | 1 |
 | nrgsupppool | total energy supplied pool | uint24 | kWh | false | DEVICE_DATA | 147 | 2 | 1 |
 | hppower | compressor power output | uint16 | kW | false | DEVICE_DATA | 149 | 1 | 1/10 |
-uint8
-| hpmaxpower | compressor max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 150 | 1 | 1 |
-uint8
-| pvmaxcomp | pv compressor max power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
-uint8
+| hpmaxpower | compressor max power | uint8 | % | true | DEVICE_DATA | 150 | 1 | 1 |
+| pvmaxcomp | pv compressor max power | uint8 | kW | true | DEVICE_DATA | 151 | 1 | 1/10 |
 | powerreduction | power reduction silent mode | uint8 (&gt;=30&lt;=60) | % | true | DEVICE_DATA | 152 | 1 | 10 |
-uint8
 | hpsetdiffpress | set differential pressure | uint8 (&gt;=150&lt;=750) | mbar | true | DEVICE_DATA | 153 | 1 | 50 |
 | hpcompon | hp compressor | boolean |   | false | DEVICE_DATA | 154 | 1 | 1 |
 | hpactivity | compressor activity | enum |   | false | DEVICE_DATA | 155 | 1 | 1 |
@@ -4036,8 +3190,7 @@ uint8
 | hpta4 | drain pan temp (TA4) | int16 | C | false | DEVICE_DATA | 178 | 1 | 1/10 |
 | hptw1 | reservoir temp (TW1) | int16 | C | false | DEVICE_DATA | 179 | 1 | 1/10 |
 | poolon | pool on | boolean |   | true | DEVICE_DATA | 180 | 1 | 1 |
-uint8
-| poolsettemp | pool setpoint | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
+| poolsettemp | pool setpoint | uint8 | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
 | hp4way | 4-way valve (VR4) | boolean |   | false | DEVICE_DATA | 182 | 1 | 1 |
 | hpin1 | input 1 state | boolean |   | false | DEVICE_DATA | 183 | 1 | 1 |
 | hpin1opt | input 1 options | string |   | true | DEVICE_DATA | 184 | 8 | 1 |
@@ -4056,111 +3209,73 @@ uint8
 | auxheateroff | disable aux heater | boolean |   | true | DEVICE_DATA | 224 | 1 | 1 |
 | auxheaterstatus | aux heater status | enum |   | false | DEVICE_DATA | 225 | 1 | 1 |
 | auxheaterlevel | aux heater level | uint8 | % | false | DEVICE_DATA | 226 | 1 | 1 |
-uint16
 | auxheaterdelay | aux heater on delay | uint16 (&gt;=10&lt;=1000) | K*min | true | DEVICE_DATA | 227 | 1 | 10 |
-uint8
 | auxmaxlimit | aux heater max limit | uint8 (&gt;=0&lt;=10) | K | true | DEVICE_DATA | 228 | 1 | 1/10 |
-uint8
 | auxlimitstart | aux heater limit start | uint8 (&gt;=0&lt;=10) | K | true | DEVICE_DATA | 229 | 1 | 1/10 |
 | auxheatrmode | aux heater mode | enum |   | true | DEVICE_DATA | 230 | 1 | 1 |
-uint16
 | hphystheat | on/off hyst heat | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 231 | 1 | 5 |
-uint16
 | hphystcool | on/off hyst cool | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 232 | 1 | 5 |
-uint16
 | hphystpool | on/off hyst pool | uint16 (&gt;=50&lt;=1500) | K*min | true | DEVICE_DATA | 233 | 1 | 5 |
 | silentmode | silent mode | enum |   | true | DEVICE_DATA | 234 | 1 | 1 |
-uint8
-| silentfrom | silent mode from | uint8 (&gt;=0&lt;=0) | minutes | true | DEVICE_DATA | 235 | 1 | 15 |
-uint8
-| silentto | silent mode to | uint8 (&gt;=0&lt;=0) | minutes | true | DEVICE_DATA | 236 | 1 | 15 |
-int8
-| mintempsilent | min outside temp for silent mode | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 237 | 1 | 1 |
-int8
-| tempparmode | outside temp parallel mode | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 238 | 1 | 1 |
+| silentfrom | silent mode from | uint8 | minutes | true | DEVICE_DATA | 235 | 1 | 15 |
+| silentto | silent mode to | uint8 | minutes | true | DEVICE_DATA | 236 | 1 | 15 |
+| mintempsilent | min outside temp for silent mode | int8 | C | true | DEVICE_DATA | 237 | 1 | 1 |
+| tempparmode | outside temp parallel mode | int8 | C | true | DEVICE_DATA | 238 | 1 | 1 |
 | auxheatmix | aux heater mixing valve | int8 | % | false | DEVICE_DATA | 239 | 1 | 1 |
-uint8
 | tempdiffheat | temp diff TC3/TC0 heat | uint8 (&gt;=2&lt;=10) | K | true | DEVICE_DATA | 240 | 1 | 1/10 |
-uint8
 | tempdiffcool | temp diff TC3/TC0 cool | uint8 (&gt;=2&lt;=10) | K | true | DEVICE_DATA | 241 | 1 | 1/10 |
 | vpcooling | valve/pump cooling | boolean |   | true | DEVICE_DATA | 242 | 1 | 1 |
 | heatcable | heating cable | boolean |   | true | DEVICE_DATA | 243 | 1 | 1 |
 | vc0valve | VC0 valve | boolean |   | true | DEVICE_DATA | 244 | 1 | 1 |
 | primepump | primary heatpump | boolean |   | true | DEVICE_DATA | 245 | 1 | 1 |
-uint8
-| primepumpmod | primary heatpump modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 246 | 1 | 1 |
+| primepumpmod | primary heatpump modulation | uint8 | % | true | DEVICE_DATA | 246 | 1 | 1 |
 | hp3way | 3-way valve | boolean |   | true | DEVICE_DATA | 247 | 1 | 1 |
 | elheatstep1 | el. heater step 1 | boolean |   | true | DEVICE_DATA | 248 | 1 | 1 |
 | elheatstep2 | el. heater step 2 | boolean |   | true | DEVICE_DATA | 249 | 1 | 1 |
 | elheatstep3 | el. heater step 3 | boolean |   | true | DEVICE_DATA | 250 | 1 | 1 |
 | hpea0 | condensate reservoir heating (EA0) | boolean |   | false | DEVICE_DATA | 251 | 1 | 1 |
 | hppumpmode | primary heating pump mode | enum |   | true | DEVICE_DATA | 252 | 1 | 1 |
-uint8
 | fan | fan | uint8 (&gt;=20&lt;=100) | % | true | DEVICE_DATA | 253 | 1 | 1 |
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
 | shutdown | shutdown | cmd |   | true | DEVICE_DATA | 255 | 1 | 1 |
 | hpcurrpower | compressor current power | uint16 | W | false | DEVICE_DATA | 256 | 1 | 1 |
-uint16
-| hppowerlimit | power limit | uint16 (&gt;=0&lt;=0) | W | true | DEVICE_DATA | 257 | 1 | 1 |
-uint24
+| hppowerlimit | power limit | uint16 | W | true | DEVICE_DATA | 257 | 1 | 1 |
 | eebuspowerlimit | EEBUS power limit | uint24 (&gt;=0&lt;=65535) | W | true | DEVICE_DATA | 291 | 2 | 1 |
 | eebuslimitactive | EEBUS power limit active | boolean |   | false | DEVICE_DATA | 293 | 1 | 1 |
 | auxheater | aux heater | boolean |   | true | DEVICE_DATA | 258 | 1 | 1 |
 | dhw.alternatingop | alternating operation | boolean |   | true | DHW | 17 | 1 | 1 |
-uint8
 | dhw.altopprioheat | prioritise heating during dhw | uint8 (&gt;=20&lt;=120) | minutes | true | DHW | 18 | 1 | 1 |
-uint8
 | dhw.altopprio | prioritise dhw during heating | uint8 (&gt;=30&lt;=120) | minutes | true | DHW | 19 | 1 | 1 |
-uint8
 | dhw.comfoff | comfort switch off | uint8 (&gt;=15&lt;=65) | C | true | DHW | 20 | 1 | 1 |
-uint8
 | dhw.ecooff | eco switch off | uint8 (&gt;=15&lt;=65) | C | true | DHW | 21 | 1 | 1 |
-uint8
 | dhw.ecoplusoff | eco+ switch off | uint8 (&gt;=48&lt;=63) | C | true | DHW | 22 | 1 | 1 |
-uint8
 | dhw.comfdiff | comfort diff | uint8 (&gt;=4&lt;=18) | K | true | DHW | 23 | 1 | 1 |
-uint8
 | dhw.ecodiff | eco diff | uint8 (&gt;=4&lt;=18) | K | true | DHW | 24 | 1 | 1 |
-uint8
 | dhw.ecoplusdiff | eco+ diff | uint8 (&gt;=4&lt;=15) | K | true | DHW | 25 | 1 | 1 |
-uint8
-| dhw.comfstop | comfort stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 26 | 1 | 1 |
-uint8
-| dhw.ecostop | eco stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 27 | 1 | 1 |
-uint8
-| dhw.ecoplusstop | eco+ stop temp | uint8 (&gt;=0&lt;=0) | C | true | DHW | 28 | 1 | 1 |
+| dhw.comfstop | comfort stop temp | uint8 | C | true | DHW | 26 | 1 | 1 |
+| dhw.ecostop | eco stop temp | uint8 | C | true | DHW | 27 | 1 | 1 |
+| dhw.ecoplusstop | eco+ stop temp | uint8 | C | true | DHW | 28 | 1 | 1 |
 | dhw.hpcircpump | circulation pump available during dhw | boolean |   | true | DHW | 29 | 1 | 1 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
-uint8
 | dhw.disinfectduration | disinfection duration | uint8 (&gt;=120&lt;=240) | minutes | true | DHW | 50 | 1 | 10 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -4193,7 +3308,6 @@ uint8
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -4210,49 +3324,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -4267,21 +3363,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -4291,33 +3383,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -4340,12 +3422,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Logamax U122, Cerapur
@@ -4357,7 +3436,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -4374,49 +3452,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -4431,21 +3491,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -4455,33 +3511,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -4504,12 +3550,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Ecomline Excellent
@@ -4521,7 +3564,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -4538,49 +3580,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -4595,21 +3619,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -4619,33 +3639,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -4668,12 +3678,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Logamax Plus, GB192, Condens GC9000, Greenstar ErP
@@ -4685,7 +3692,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -4702,49 +3708,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -4759,21 +3747,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -4783,33 +3767,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -4832,12 +3806,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Cascade MC400
@@ -4849,7 +3820,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -4866,49 +3836,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -4923,21 +3875,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -4947,33 +3895,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -4996,12 +3934,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### EasyControl Adapter
@@ -5013,7 +3948,6 @@ uint24
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -5030,49 +3964,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -5087,21 +4003,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -5111,33 +4023,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -5160,12 +4062,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ### Greenstar HIU, Logamax kompakt WS170
@@ -5175,17 +4074,14 @@ uint24
 | netflowtemp | heat network flow temp | uint16 | C | false | DEVICE_DATA | 286 | 1 | 1/10 |
 | heatvalve | heating valve | uint8 | % | false | DEVICE_DATA | 287 | 1 | 1 |
 | dhw.dhwvalve | valve | uint8 | % | false | DHW | 78 | 1 | 1 |
-uint8
-| keepwarmtemp | keep warm temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 288 | 1 | 1 |
-uint8
-| setreturntemp | set temp return | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 289 | 1 | 1 |
+| keepwarmtemp | keep warm temperature | uint8 | C | true | DEVICE_DATA | 288 | 1 | 1 |
+| setreturntemp | set temp return | uint8 | C | true | DEVICE_DATA | 289 | 1 | 1 |
 | heating | heating | boolean |   | false | DEVICE_DATA | 290 | 1 | 1 |
 | reset | reset | cmd |   | true | DEVICE_DATA | 0 | 1 | 1 |
 | chimneysweeper | chimney sweeper | cmd |   | true | DEVICE_DATA | 1 | 1 | 1 |
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -5196,20 +4092,14 @@ uint8
 | boiltemp | actual boiler temperature | uint16 | C | false | DEVICE_DATA | 12 | 1 | 1/10 |
 | headertemp | low loss header | uint16 | C | false | DEVICE_DATA | 13 | 1 | 1/10 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -5224,21 +4114,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -5248,33 +4134,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -5307,7 +4183,6 @@ uint8
 | heatingoff | force heating off | boolean |   | true | DEVICE_DATA | 2 | 1 | 1 |
 | heatingactive | heating active | boolean |   | false | DEVICE_DATA | 3 | 1 | 1 |
 | tapwateractive | tapwater active | boolean |   | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
 | selflowtemp | selected flow temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | heatingpumpmod | heating pump modulation | uint8 | % | false | DEVICE_DATA | 6 | 1 | 1 |
 | outdoortemp | outside temperature | int16 | C | false | DEVICE_DATA | 7 | 1 | 1/10 |
@@ -5324,49 +4199,31 @@ uint8
 | fanwork | fan | boolean |   | false | DEVICE_DATA | 263 | 1 | 1 |
 | ignwork | ignition | boolean |   | false | DEVICE_DATA | 264 | 1 | 1 |
 | oilpreheat | oil preheating | boolean |   | false | DEVICE_DATA | 265 | 1 | 1 |
-uint8
-| burnminpower | burner min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 266 | 1 | 1 |
-uint8
+| burnminpower | burner min power | uint8 | % | true | DEVICE_DATA | 266 | 1 | 1 |
 | burnmaxpower | burner max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 267 | 1 | 1 |
-uint8
 | burnpowerlimit | burner power limit | uint8 (&gt;=0&lt;=100) | % | true | DEVICE_DATA | 308 | 1 | 1 |
-uint8
 | burnminperiod | burner min period | uint8 (&gt;=0&lt;=120) | minutes | true | DEVICE_DATA | 268 | 1 | 1 |
 | absburnpow | burner current power (absolute) | uint8 | % | false | DEVICE_DATA | 269 | 1 | 1 |
 | heatblock | Heatblock temperature | uint16 | C | false | DEVICE_DATA | 270 | 1 | 1/10 |
-int8
 | boilhyston | hysteresis on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 271 | 1 | 1 |
-int8
 | boilhystoff | hysteresis off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 272 | 1 | 1 |
-int8
 | boil2hyston | hysteresis stage 2 on temperature | int8 (&gt;=-20&lt;=0) | C | true | DEVICE_DATA | 273 | 1 | 1 |
-int8
 | boil2hystoff | hysteresis stage 2 off temperature | int8 (&gt;=0&lt;=20) | C | true | DEVICE_DATA | 274 | 1 | 1 |
 | curveon | heatingcurve on | boolean |   | true | DEVICE_DATA | 275 | 1 | 1 |
-uint8
 | curvebase | heatingcurve base | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 276 | 1 | 1 |
-uint8
 | curveend | heatingcurve end | uint8 (&gt;=20&lt;=90) | C | true | DEVICE_DATA | 277 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=0&lt;=45) | C | true | DEVICE_DATA | 278 | 1 | 1 |
 | nofrostmode | nofrost mode | boolean |   | true | DEVICE_DATA | 279 | 1 | 1 |
-uint8
 | nofrosttemp | nofrost temperature | uint8 (&gt;=0&lt;=10) | C | true | DEVICE_DATA | 280 | 1 | 1 |
 | heatingactivated | heating activated | boolean |   | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | heatingtemp | heating temperature | uint8 (&gt;=0&lt;=90) | C | true | DEVICE_DATA | 15 | 1 | 1 |
 | heatingpump | heating pump | boolean |   | false | DEVICE_DATA | 16 | 1 | 1 |
-uint8
-| pumpmodmax | boiler pump max power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
-| pumpmodmin | boiler pump min power | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 18 | 1 | 1 |
+| pumpmodmax | boiler pump max power | uint8 | % | true | DEVICE_DATA | 17 | 1 | 1 |
+| pumpmodmin | boiler pump min power | uint8 | % | true | DEVICE_DATA | 18 | 1 | 1 |
 | pumpmode | boiler pump mode | enum |   | true | DEVICE_DATA | 19 | 1 | 1 |
 | pumpcharacter | boiler pump characteristic | enum |   | true | DEVICE_DATA | 20 | 1 | 1 |
-uint8
 | pumpdelay | pump delay | uint8 (&gt;=0&lt;=60) | minutes | true | DEVICE_DATA | 21 | 1 | 1 |
-uint8
 | pumpontemp | pump logic temperature | uint8 (&gt;=0&lt;=60) | C | true | DEVICE_DATA | 22 | 1 | 1 |
-uint8
 | selburnpow | burner selected max power | uint8 (&gt;=0&lt;=254) | % | true | DEVICE_DATA | 23 | 1 | 1 |
 | curburnpow | burner current power | uint8 | % | false | DEVICE_DATA | 24 | 1 | 1 |
 | burnstarts | burner starts | uint24 |   | false | DEVICE_DATA | 25 | 2 | 1 |
@@ -5381,21 +4238,17 @@ uint8
 | servicecodenumber | service code number | uint16 |   | false | DEVICE_DATA | 67 | 1 | 1 |
 | maintenancemessage | maintenance message | string |   | false | DEVICE_DATA | 68 | 2 | 1 |
 | maintenance | maintenance scheduled | enum |   | true | DEVICE_DATA | 70 | 1 | 1 |
-uint16
-| maintenancetime | time to next maintenance | uint16 (&gt;=0&lt;=0) | hours | true | DEVICE_DATA | 71 | 1 | 1 |
+| maintenancetime | time to next maintenance | uint16 | hours | true | DEVICE_DATA | 71 | 1 | 1 |
 | maintenancedate | next maintenance date | string |   | true | DEVICE_DATA | 72 | 6 | 1 |
 | emergencyops | emergency operation | boolean |   | true | DEVICE_DATA | 78 | 1 | 1 |
-uint8
 | emergencytemp | emergency temperature | uint8 (&gt;=15&lt;=70) | C | true | DEVICE_DATA | 79 | 1 | 1 |
 | pc0lpm | Flow PC0 | uint16 | l/min | false | DEVICE_DATA | 80 | 1 | 1/10 |
 | pc0flow | Flow PC0 | uint16 | l/h | false | DEVICE_DATA | 81 | 1 | 1 |
 | pc1flow | Flow PC1 | uint16 | l/h | false | DEVICE_DATA | 82 | 1 | 1 |
 | pc1on | PC1 | boolean |   | false | DEVICE_DATA | 83 | 1 | 1 |
 | pc1rate | PC1 rate | uint8 | % | false | DEVICE_DATA | 84 | 1 | 1 |
-uint8
 | pumpkickhour | pump kick hour | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 85 | 1 | 1 |
 | pumpkickday | pump kick day | enum |   | true | DEVICE_DATA | 86 | 1 | 1 |
-uint16
 | pumpkickdelay | pump kick delay | uint16 (&gt;=0&lt;=32767) | minutes | true | DEVICE_DATA | 87 | 1 | 1 |
 | meterheat | meter heating | uint24 | kWh | false | DEVICE_DATA | 103 | 2 | 1/10 |
 | dhw.meter | meter | uint24 | kWh | false | DHW | 2 | 2 | 1/10 |
@@ -5405,33 +4258,23 @@ uint16
 | dhw.nrg2 | energy 2 | uint24 | kWh | false | DHW | 76 | 2 | 1/10 |
 | dhw.tapactivated | turn on/off | boolean |   | true | DHW | 30 | 1 | 1 |
 | dhw.settemp | set temperature | uint8 | C | false | DHW | 31 | 1 | 1 |
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 32 | 1 | 1 |
-uint8
-| dhw.seltemplow | selected lower temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 33 | 1 | 1 |
-uint8
-| dhw.tempecoplus | selected eco+ temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 34 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 32 | 1 | 1 |
+| dhw.seltemplow | selected lower temperature | uint8 | C | true | DHW | 33 | 1 | 1 |
+| dhw.tempecoplus | selected eco+ temperature | uint8 | C | true | DHW | 34 | 1 | 1 |
 | dhw.seltempoff | selected temperature for off | uint8 | C | false | DHW | 35 | 1 | 1 |
-uint8
-| dhw.seltempsingle | single charge temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 36 | 1 | 1 |
+| dhw.seltempsingle | single charge temperature | uint8 | C | true | DHW | 36 | 1 | 1 |
 | dhw.solartemp | solar boiler temperature | uint16 | C | false | DHW | 37 | 1 | 1/10 |
 | dhw.type | type | enum |   | false | DHW | 38 | 1 | 1 |
 | dhw.comfort | comfort | enum |   | true | DHW | 39 | 1 | 1 |
 | dhw.comfort1 | comfort mode | enum |   | true | DHW | 40 | 1 | 1 |
-uint8
 | dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=100) | C | true | DHW | 41 | 1 | 1 |
 | dhw.chargeoptimization | charge optimization | boolean |   | true | DHW | 42 | 1 | 1 |
-uint8
 | dhw.maxpower | max power | uint8 (&gt;=0&lt;=254) | % | true | DHW | 43 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=80) | C | true | DHW | 44 | 1 | 1 |
 | dhw.circpump | circulation pump available | boolean |   | true | DHW | 45 | 1 | 1 |
 | dhw.chargetype | charging type | enum |   | false | DHW | 46 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 47 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 48 | 1 | 1 |
-uint8
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 47 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 48 | 1 | 1 |
 | dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 49 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 51 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 52 | 1 | 1 |
@@ -5454,12 +4297,9 @@ uint8
 | dhw.dhwprio | dhw priority | boolean |   | true | DHW | 69 | 1 | 1 |
 | dhw.starts | starts | uint24 |   | false | DHW | 70 | 2 | 1 |
 | dhw.workm | active time | time | minutes | false | DHW | 72 | 2 | 1 |
-uint8
-| nompower | nominal Power | uint8 (&gt;=0&lt;=0) | kW | true | DEVICE_DATA | 285 | 1 | 1 |
+| nompower | nominal Power | uint8 | kW | true | DEVICE_DATA | 285 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 89 | 2 | 1/100 |
-uint24
 | nrgheat | energy heating | uint24 (&gt;=0&lt;=10000000) | kWh | true | DEVICE_DATA | 91 | 2 | 1/100 |
-uint24
 | dhw.nrg | energy | uint24 (&gt;=0&lt;=10000000) | kWh | true | DHW | 0 | 2 | 1/100 |
 
 ## Devices of type \_thermostat
@@ -5493,71 +4333,47 @@ uint24
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | true | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
 | floordry | floor drying | enum |   | false | DEVICE_DATA | 47 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int16 | C | false | DEVICE_DATA | 48 | 1 | 1/10 |
 | floordrytemp | floor drying temperature | uint8 | C | false | DEVICE_DATA | 49 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | solar | solar | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
 | pvenabledhw | enable raise dhw | boolean |   | true | DEVICE_DATA | 61 | 1 | 1 |
-int8
 | pvraiseheat | raise heating with PV | int8 (&gt;=0&lt;=5) | K | true | DEVICE_DATA | 62 | 1 | 1 |
-int8
 | pvlowercool | lower cooling with PV | int8 (&gt;=-5&lt;=0) | K | true | DEVICE_DATA | 63 | 1 | 1 |
 | absent | absent | boolean |   | true | DEVICE_DATA | 64 | 1 | 1 |
 | auxheatermode | aux heater mode | enum |   | true | DEVICE_DATA | 65 | 1 | 1 |
 | poolmode | pool mode | enum |   | true | DEVICE_DATA | 100 | 1 | 1 |
-uint8
-| poolflowtemp | pool flow temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 101 | 1 | 1 |
-int16
+| poolflowtemp | pool flow temperature | uint8 | C | true | DEVICE_DATA | 101 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-uint8
-| hc1.manualtemp | manual temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 6 | 1 | 1/2 |
-uint8
-| hc1.comforttemp | comfort temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 7 | 1 | 1/2 |
-uint8
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.manualtemp | manual temperature | uint8 | C | true | HC | 6 | 1 | 1/2 |
+| hc1.comforttemp | comfort temperature | uint8 | C | true | HC | 7 | 1 | 1/2 |
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
-uint8
-| hc1.designtemp | design temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 9 | 1 | 1 |
-int8
-| hc1.offsettemp | offset temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 10 | 1 | 1 |
-uint8
-| hc1.baseflowtemp | base flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 11 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=0) | C | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) |   | true | HC | 15 | 1 | 1/10 |
+| hc1.designtemp | design temperature | uint8 | C | true | HC | 9 | 1 | 1 |
+| hc1.offsettemp | offset temperature | int8 | C | true | HC | 10 | 1 | 1 |
+| hc1.baseflowtemp | base flow temperature | uint8 | C | true | HC | 11 | 1 | 1 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.roominfluence | room influence | uint8 | C | true | HC | 14 | 1 | 1 |
+| hc1.roominflfactor | room influence factor | uint8 |   | true | HC | 15 | 1 | 1/10 |
 | hc1.curroominfl | current room influence | int16 | C | false | HC | 16 | 1 | 1/10 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.summersetmode | set summer mode | enum |   | true | HC | 21 | 1 | 1 |
@@ -5567,86 +4383,57 @@ int8
 | hc1.vacationmode | vacation mode | boolean |   | false | HC | 25 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int8
 | hc1.tempautotemp | temporary set temperature automode | int8 (&gt;=-1&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.cooltemp | cooling temperature | int8 (&gt;=-1&lt;=30) | C | true | HC | 29 | 1 | 1/2 |
-uint8
-| hc1.fastheatup | fast heatup | uint8 (&gt;=0&lt;=0) | % | true | HC | 30 | 1 | 1 |
-uint8
+| hc1.fastheatup | fast heatup | uint8 | % | true | HC | 30 | 1 | 1 |
 | hc1.comfoffset | comfort point offset | uint8 (&gt;=0&lt;=10) | C | true | HC | 31 | 1 | 1 |
-int8
 | hc1.comftemp | comfort point temperature | int8 (&gt;=-5&lt;=15) | C | true | HC | 32 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
-int8
-| hc1.noreducetemp | no reduce below temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 35 | 1 | 1 |
-int8
-| hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 36 | 1 | 1 |
+| hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
+| hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
-uint8
 | hc1.dewoffset | dew point offset | uint8 (&gt;=2&lt;=10) | K | true | HC | 41 | 1 | 1 |
-uint8
-| hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
-uint8
+| hc1.roomtempdiff | room temp difference | uint8 | K | true | HC | 42 | 1 | 1 |
 | hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
-uint8
 | hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
-uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 | hc1.control | control device | enum |   | true | HC | 44 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
-uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
-uint8
 | hc1.heatoffdelay | heat-off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 48 | 1 | 1 |
-uint8
 | hc1.coolondelay | cooling on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 49 | 1 | 1 |
-uint8
 | hc1.cooloffdelay | cooling off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 50 | 1 | 1 |
-uint8
 | hc1.instantstart | instant start | uint8 (&gt;=1&lt;=10) | K | true | HC | 51 | 1 | 1 |
-uint8
 | hc1.coolstart | cooling starttemp | uint8 (&gt;=20&lt;=35) | C | true | HC | 52 | 1 | 1 |
 | hc1.boost | boost mode | boolean |   | true | HC | 53 | 1 | 1 |
-uint8
-| hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
+| hc1.boosttime | boost time | uint8 | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
 | hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
-int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
-int8
 | hc1.solarinfl | solar influence | int8 (&gt;=-5&lt;=0) | C | true | HC | 57 | 1 | 1 |
 | hc1.currsolarinfl | current solar influence | int8 | C | false | HC | 58 | 1 | 1/10 |
 | hc1.heatingpid | heating PID | enum |   | true | HC | 59 | 1 | 1 |
 | hc1.pumpopt | pump optimization | boolean |   | true | HC | 60 | 1 | 1 |
-uint8
 | hc1.inttimefloor | integral time floor | uint8 (&gt;=160&lt;=320) | minutes | true | HC | 61 | 1 | 10 |
-uint8
 | hc1.inttime | integral time | uint8 (&gt;=3&lt;=80) | minutes | true | HC | 62 | 1 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.modetype | mode type | enum |   | false | DHW | 1 | 1 | 1 |
-uint8
-| dhw.settemp | set temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 2 | 1 | 1 |
-uint8
-| dhw.settemplow | set low temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 3 | 1 | 1 |
+| dhw.settemp | set temperature | uint8 | C | true | DHW | 2 | 1 | 1 |
+| dhw.settemplow | set low temperature | uint8 | C | true | DHW | 3 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
-uint8
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
-uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
 | dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
 | dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
@@ -5657,7 +4444,6 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
@@ -5672,27 +4458,19 @@ int16
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
-int16
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.daytemp | day temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 63 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
+| hc1.daytemp | day temperature | uint8 | C | true | HC | 63 | 1 | 1/2 |
+| hc1.nighttemp | night temperature | uint8 | C | true | HC | 64 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=0) | C | true | HC | 28 | 1 | 1/2 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.tempautotemp | temporary set temperature automode | uint8 | C | true | HC | 28 | 1 | 1/2 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 
@@ -5705,48 +4483,33 @@ uint8
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | false | DEVICE_DATA | 67 | 1 | 1 |
-int8
-| clockoffset | clock offset | int8 (&gt;=0&lt;=0) | seconds | true | DEVICE_DATA | 68 | 1 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| clockoffset | clock offset | int8 | seconds | true | DEVICE_DATA | 68 | 1 | 1 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | inttemp1 | temperature sensor 1 | int16 | C | false | DEVICE_DATA | 69 | 1 | 1/10 |
 | inttemp2 | temperature sensor 2 | int16 | C | false | DEVICE_DATA | 70 | 1 | 1/10 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int8 | C | false | DEVICE_DATA | 48 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
 | hc1.daytemp | day temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 63 | 1 | 1/2 |
-uint8
 | hc1.nighttemp | night temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 64 | 1 | 1/2 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
-int8
 | hc1.offsettemp | offset temperature | int8 (&gt;=-5&lt;=5) | C | true | HC | 10 | 1 | 1/2 |
-uint8
 | hc1.holidaytemp | holiday temperature | uint8 (&gt;=5&lt;=30) | C | true | HC | 65 | 1 | 1/2 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 | hc1.holidaymode | holiday mode | boolean |   | false | HC | 66 | 1 | 1 |
-int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 18 | 1 | 1 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-uint8
 | hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=10) | C | true | HC | 14 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | C | true | HC | 67 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
@@ -5755,20 +4518,13 @@ uint8
 | hc1.holidays | holiday dates | string |   | true | HC | 68 | 13 | 1 |
 | hc1.vacations | vacation dates | string |   | true | HC | 81 | 13 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
 | hc1.pause | pause time | uint8 (&gt;=0&lt;=99) | hours | true | HC | 94 | 1 | 1 |
-uint8
 | hc1.party | party time | uint8 (&gt;=0&lt;=99) | hours | true | HC | 95 | 1 | 1 |
-uint8
 | hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.noreducetemp | no reduce below temperature | int8 (&gt;=-31&lt;=10) | C | true | HC | 35 | 1 | 1 |
-int8
 | hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 36 | 1 | 1 |
-int8
 | hc1.vacreducetemp | vacations off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 96 | 1 | 1 |
 | hc1.vacreducemode | vacations reduce mode | enum |   | true | HC | 97 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -5779,10 +4535,8 @@ int16
 | dhw.circprog | circulation program | enum |   | true | DHW | 14 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
-uint8
-| dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 16 | 1 | 1 |
+| dhw.maxtemp | maximum temperature | uint8 | C | true | DHW | 16 | 1 | 1 |
 | dhw.onetimekey | one time key function | boolean |   | true | DHW | 17 | 1 | 1 |
 | dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
 | dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
@@ -5796,23 +4550,16 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
-uint8
-| hc1.manualtemp | manual temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 6 | 1 | 1/2 |
-uint8
-| hc1.offtemp | temperature when mode is off | uint8 (&gt;=0&lt;=0) | C | true | HC | 114 | 1 | 1/2 |
-uint8
-| hc1.daytemp2 | day temperature T2 | uint8 (&gt;=0&lt;=0) | C | true | HC | 115 | 1 | 1/2 |
-uint8
-| hc1.daytemp3 | day temperature T3 | uint8 (&gt;=0&lt;=0) | C | true | HC | 116 | 1 | 1/2 |
-uint8
-| hc1.daytemp4 | day temperature T4 | uint8 (&gt;=0&lt;=0) | C | true | HC | 117 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature T1 | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
+| hc1.manualtemp | manual temperature | uint8 | C | true | HC | 6 | 1 | 1/2 |
+| hc1.offtemp | temperature when mode is off | uint8 | C | true | HC | 114 | 1 | 1/2 |
+| hc1.daytemp2 | day temperature T2 | uint8 | C | true | HC | 115 | 1 | 1/2 |
+| hc1.daytemp3 | day temperature T3 | uint8 | C | true | HC | 116 | 1 | 1/2 |
+| hc1.daytemp4 | day temperature T4 | uint8 | C | true | HC | 117 | 1 | 1/2 |
+| hc1.nighttemp | night temperature T1 | uint8 | C | true | HC | 64 | 1 | 1/2 |
 | hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
 
 ### Moduline 400
@@ -5822,29 +4569,22 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| clockoffset | clock offset | int8 (&gt;=0&lt;=0) | seconds | true | DEVICE_DATA | 68 | 1 | 1 |
+| clockoffset | clock offset | int8 | seconds | true | DEVICE_DATA | 68 | 1 | 1 |
 | autodst | automatic change daylight saving time | boolean |   | true | DEVICE_DATA | 71 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | backlight | key backlight | boolean |   | true | DEVICE_DATA | 72 | 1 | 1 |
-int8
 | brightness | screen brightness | int8 (&gt;=-15&lt;=15) |   | true | DEVICE_DATA | 73 | 1 | 1 |
-uint8
 | mixingvalves | mixing valves | uint8 (&gt;=0&lt;=2) |   | true | DEVICE_DATA | 74 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
 | heatingpid | heating PID | enum |   | true | DEVICE_DATA | 75 | 1 | 1 |
 | preheating | preheating in the clock program | boolean |   | true | DEVICE_DATA | 76 | 1 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-int16
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
-uint8
-| hc1.pause | pause time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 94 | 1 | 1 |
-uint8
-| hc1.party | party time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 95 | 1 | 1 |
+| hc1.pause | pause time | uint8 | hours | true | HC | 94 | 1 | 1 |
+| hc1.party | party time | uint8 | hours | true | HC | 95 | 1 | 1 |
 | hc1.vacations1 | vacation dates 1 | string |   | true | HC | 126 | 11 | 1 |
 | hc1.vacations2 | vacation dates 2 | string |   | true | HC | 137 | 11 | 1 |
 | hc1.vacations3 | vacation dates 3 | string |   | true | HC | 148 | 11 | 1 |
@@ -5856,25 +4596,17 @@ uint8
 | hc1.switchtime1 | own1 program switchtime | string |   | true | HC | 98 | 8 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
-| hc1.holidaytemp | holiday temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 65 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature T1 | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
-uint8
-| hc1.daytemp2 | day temperature T2 | uint8 (&gt;=0&lt;=0) | C | true | HC | 115 | 1 | 1/2 |
-uint8
-| hc1.daytemp3 | day temperature T3 | uint8 (&gt;=0&lt;=0) | C | true | HC | 116 | 1 | 1/2 |
-uint8
-| hc1.daytemp4 | day temperature T4 | uint8 (&gt;=0&lt;=0) | C | true | HC | 117 | 1 | 1/2 |
-uint8
-| hc1.manualtemp | manual temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 6 | 1 | 1/2 |
-uint8
-| hc1.offtemp | temperature when mode is off | uint8 (&gt;=0&lt;=0) | C | true | HC | 114 | 1 | 1/2 |
+| hc1.holidaytemp | holiday temperature | uint8 | C | true | HC | 65 | 1 | 1/2 |
+| hc1.nighttemp | night temperature T1 | uint8 | C | true | HC | 64 | 1 | 1/2 |
+| hc1.daytemp2 | day temperature T2 | uint8 | C | true | HC | 115 | 1 | 1/2 |
+| hc1.daytemp3 | day temperature T3 | uint8 | C | true | HC | 116 | 1 | 1/2 |
+| hc1.daytemp4 | day temperature T4 | uint8 | C | true | HC | 117 | 1 | 1/2 |
+| hc1.manualtemp | manual temperature | uint8 | C | true | HC | 6 | 1 | 1/2 |
+| hc1.offtemp | temperature when mode is off | uint8 | C | true | HC | 114 | 1 | 1/2 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.whenmodeoff | when thermostat mode off | boolean |   | true | DHW | 60 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
 
 ### RC10, Moduline 100
@@ -5883,47 +4615,34 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
 | heatingpid | heating PID | enum |   | true | DEVICE_DATA | 75 | 1 | 1 |
 | backlight | key backlight | boolean |   | true | DEVICE_DATA | 72 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
-uint8
-| hc1.daytemp | day temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 63 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
-uint8
-| hc1.reducehours | duration for nighttemp | uint8 (&gt;=0&lt;=0) | hours | true | HC | 203 | 1 | 1 |
+| hc1.daytemp | day temperature | uint8 | C | true | HC | 63 | 1 | 1/2 |
+| hc1.nighttemp | night temperature | uint8 | C | true | HC | 64 | 1 | 1/2 |
+| hc1.reducehours | duration for nighttemp | uint8 | hours | true | HC | 203 | 1 | 1 |
 | hc1.reduceminutes | remaining time for nightmode | uint16 | minutes | false | HC | 204 | 1 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
-int16
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.daytemp | day temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 63 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
+| hc1.daytemp | day temperature | uint8 | C | true | HC | 63 | 1 | 1/2 |
+| hc1.nighttemp | night temperature | uint8 | C | true | HC | 64 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=0) | C | true | HC | 28 | 1 | 1/2 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.tempautotemp | temporary set temperature automode | uint8 | C | true | HC | 28 | 1 | 1/2 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 
@@ -5933,21 +4652,16 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
 | heatingpid | heating PID | enum |   | true | DEVICE_DATA | 75 | 1 | 1 |
 | backlight | key backlight | boolean |   | true | DEVICE_DATA | 72 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
-uint8
-| hc1.daytemp | day temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 63 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
-uint8
-| hc1.reducehours | duration for nighttemp | uint8 (&gt;=0&lt;=0) | hours | true | HC | 203 | 1 | 1 |
+| hc1.daytemp | day temperature | uint8 | C | true | HC | 63 | 1 | 1/2 |
+| hc1.nighttemp | night temperature | uint8 | C | true | HC | 64 | 1 | 1/2 |
+| hc1.reducehours | duration for nighttemp | uint8 | hours | true | HC | 203 | 1 | 1 |
 | hc1.reduceminutes | remaining time for nightmode | uint16 | minutes | false | HC | 204 | 1 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 
@@ -5958,46 +4672,32 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | true | DEVICE_DATA | 33 | 13 | 1 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-5&lt;=5) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-int8
 | minexttemp | minimal external temperature | int8 (&gt;=-30&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | inttemp1 | temperature sensor 1 | int16 | C | false | DEVICE_DATA | 69 | 1 | 1/10 |
 | inttemp2 | temperature sensor 2 | int16 | C | false | DEVICE_DATA | 70 | 1 | 1/10 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int8 | C | false | DEVICE_DATA | 48 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
 | hc1.daytemp | day temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 63 | 1 | 1/2 |
-uint8
 | hc1.nighttemp | night temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 64 | 1 | 1/2 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
-int8
 | hc1.offsettemp | offset temperature | int8 (&gt;=-5&lt;=5) | C | true | HC | 10 | 1 | 1/2 |
-uint8
 | hc1.holidaytemp | holiday temperature | uint8 (&gt;=5&lt;=30) | C | true | HC | 65 | 1 | 1/2 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 | hc1.holidaymode | holiday mode | boolean |   | false | HC | 66 | 1 | 1 |
-int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 18 | 1 | 1 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-uint8
 | hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=10) | C | true | HC | 14 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | C | true | HC | 67 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
@@ -6006,20 +4706,13 @@ uint8
 | hc1.holidays | holiday dates | string |   | true | HC | 68 | 13 | 1 |
 | hc1.vacations | vacation dates | string |   | true | HC | 81 | 13 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
 | hc1.pause | pause time | uint8 (&gt;=0&lt;=99) | hours | true | HC | 94 | 1 | 1 |
-uint8
 | hc1.party | party time | uint8 (&gt;=0&lt;=99) | hours | true | HC | 95 | 1 | 1 |
-uint8
 | hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.noreducetemp | no reduce below temperature | int8 (&gt;=-31&lt;=10) | C | true | HC | 35 | 1 | 1 |
-int8
 | hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 36 | 1 | 1 |
-int8
 | hc1.vacreducetemp | vacations off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 96 | 1 | 1 |
 | hc1.vacreducemode | vacations reduce mode | enum |   | true | HC | 97 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -6031,9 +4724,7 @@ int16
 | dhw.circprog | circulation program | enum |   | true | DHW | 14 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 16 | 1 | 1 |
 | dhw.onetimekey | one time key function | boolean |   | true | DHW | 17 | 1 | 1 |
 | dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
@@ -6048,23 +4739,16 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
-uint8
-| hc1.manualtemp | manual temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 6 | 1 | 1/2 |
-uint8
-| hc1.offtemp | temperature when mode is off | uint8 (&gt;=0&lt;=0) | C | true | HC | 114 | 1 | 1/2 |
-uint8
-| hc1.daytemp2 | day temperature T2 | uint8 (&gt;=0&lt;=0) | C | true | HC | 115 | 1 | 1/2 |
-uint8
-| hc1.daytemp3 | day temperature T3 | uint8 (&gt;=0&lt;=0) | C | true | HC | 116 | 1 | 1/2 |
-uint8
-| hc1.daytemp4 | day temperature T4 | uint8 (&gt;=0&lt;=0) | C | true | HC | 117 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature T1 | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
+| hc1.manualtemp | manual temperature | uint8 | C | true | HC | 6 | 1 | 1/2 |
+| hc1.offtemp | temperature when mode is off | uint8 | C | true | HC | 114 | 1 | 1/2 |
+| hc1.daytemp2 | day temperature T2 | uint8 | C | true | HC | 115 | 1 | 1/2 |
+| hc1.daytemp3 | day temperature T3 | uint8 | C | true | HC | 116 | 1 | 1/2 |
+| hc1.daytemp4 | day temperature T4 | uint8 | C | true | HC | 117 | 1 | 1/2 |
+| hc1.nighttemp | night temperature T1 | uint8 | C | true | HC | 64 | 1 | 1/2 |
 | hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
 
 ### RFM20 Remote
@@ -6074,7 +4758,6 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
@@ -6086,27 +4769,19 @@ int16
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
-int16
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.daytemp | day temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 63 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
+| hc1.daytemp | day temperature | uint8 | C | true | HC | 63 | 1 | 1/2 |
+| hc1.nighttemp | night temperature | uint8 | C | true | HC | 64 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=0) | C | true | HC | 28 | 1 | 1/2 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.tempautotemp | temporary set temperature automode | uint8 | C | true | HC | 28 | 1 | 1/2 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 
@@ -6117,72 +4792,48 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | true | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
 | floordry | floor drying | enum |   | false | DEVICE_DATA | 47 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int16 | C | false | DEVICE_DATA | 48 | 1 | 1/10 |
 | floordrytemp | floor drying temperature | uint8 | C | false | DEVICE_DATA | 49 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | solar | solar | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | vacations | vacation dates | string |   | true | DEVICE_DATA | 77 | 13 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
 | pvenabledhw | enable raise dhw | boolean |   | true | DEVICE_DATA | 61 | 1 | 1 |
-int8
 | pvraiseheat | raise heating with PV | int8 (&gt;=0&lt;=5) | K | true | DEVICE_DATA | 62 | 1 | 1 |
-int8
 | pvlowercool | lower cooling with PV | int8 (&gt;=-5&lt;=0) | K | true | DEVICE_DATA | 63 | 1 | 1 |
 | absent | absent | boolean |   | true | DEVICE_DATA | 64 | 1 | 1 |
 | auxheatermode | aux heater mode | enum |   | true | DEVICE_DATA | 65 | 1 | 1 |
 | poolmode | pool mode | enum |   | true | DEVICE_DATA | 100 | 1 | 1 |
-uint8
-| poolflowtemp | pool flow temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 101 | 1 | 1 |
-int16
+| poolflowtemp | pool flow temperature | uint8 | C | true | DEVICE_DATA | 101 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-uint8
-| hc1.manualtemp | manual temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 6 | 1 | 1/2 |
-uint8
-| hc1.comforttemp | comfort temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 7 | 1 | 1/2 |
-uint8
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.manualtemp | manual temperature | uint8 | C | true | HC | 6 | 1 | 1/2 |
+| hc1.comforttemp | comfort temperature | uint8 | C | true | HC | 7 | 1 | 1/2 |
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
-uint8
-| hc1.designtemp | design temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 9 | 1 | 1 |
-int8
-| hc1.offsettemp | offset temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 10 | 1 | 1 |
-uint8
-| hc1.baseflowtemp | base flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 11 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=0) | C | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) |   | true | HC | 15 | 1 | 1/10 |
+| hc1.designtemp | design temperature | uint8 | C | true | HC | 9 | 1 | 1 |
+| hc1.offsettemp | offset temperature | int8 | C | true | HC | 10 | 1 | 1 |
+| hc1.baseflowtemp | base flow temperature | uint8 | C | true | HC | 11 | 1 | 1 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.roominfluence | room influence | uint8 | C | true | HC | 14 | 1 | 1 |
+| hc1.roominflfactor | room influence factor | uint8 |   | true | HC | 15 | 1 | 1/10 |
 | hc1.curroominfl | current room influence | int16 | C | false | HC | 16 | 1 | 1/10 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.summersetmode | set summer mode | enum |   | true | HC | 21 | 1 | 1 |
@@ -6192,82 +4843,54 @@ int8
 | hc1.vacationmode | vacation mode | boolean |   | false | HC | 25 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int8
 | hc1.tempautotemp | temporary set temperature automode | int8 (&gt;=-1&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.cooltemp | cooling temperature | int8 (&gt;=-1&lt;=30) | C | true | HC | 29 | 1 | 1/2 |
-uint8
-| hc1.fastheatup | fast heatup | uint8 (&gt;=0&lt;=0) | % | true | HC | 30 | 1 | 1 |
-uint8
+| hc1.fastheatup | fast heatup | uint8 | % | true | HC | 30 | 1 | 1 |
 | hc1.comfoffset | comfort point offset | uint8 (&gt;=0&lt;=10) | C | true | HC | 31 | 1 | 1 |
-int8
 | hc1.comftemp | comfort point temperature | int8 (&gt;=-5&lt;=15) | C | true | HC | 32 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
-int8
-| hc1.noreducetemp | no reduce below temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 35 | 1 | 1 |
-int8
-| hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 36 | 1 | 1 |
+| hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
+| hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
-uint8
 | hc1.dewoffset | dew point offset | uint8 (&gt;=2&lt;=10) | K | true | HC | 41 | 1 | 1 |
-uint8
-| hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
-uint8
+| hc1.roomtempdiff | room temp difference | uint8 | K | true | HC | 42 | 1 | 1 |
 | hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
-uint8
 | hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
-uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
-uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
-uint8
 | hc1.heatoffdelay | heat-off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 48 | 1 | 1 |
-uint8
 | hc1.coolondelay | cooling on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 49 | 1 | 1 |
-uint8
 | hc1.cooloffdelay | cooling off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 50 | 1 | 1 |
-uint8
 | hc1.instantstart | instant start | uint8 (&gt;=1&lt;=10) | K | true | HC | 51 | 1 | 1 |
-uint8
 | hc1.coolstart | cooling starttemp | uint8 (&gt;=20&lt;=35) | C | true | HC | 52 | 1 | 1 |
 | hc1.boost | boost mode | boolean |   | true | HC | 53 | 1 | 1 |
-uint8
-| hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
+| hc1.boosttime | boost time | uint8 | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
-| hc1.switchtime | program switchtime | string |   | false | HC | 118 | 8 | 1 |
-int8
+| hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
-int8
 | hc1.solarinfl | solar influence | int8 (&gt;=-5&lt;=0) | C | true | HC | 57 | 1 | 1 |
 | hc1.currsolarinfl | current solar influence | int8 | C | false | HC | 58 | 1 | 1/10 |
 | hc1.heatingpid | heating PID | enum |   | true | HC | 59 | 1 | 1 |
 | hc1.pumpopt | pump optimization | boolean |   | true | HC | 60 | 1 | 1 |
-uint8
 | hc1.inttimefloor | integral time floor | uint8 (&gt;=160&lt;=320) | minutes | true | HC | 61 | 1 | 10 |
-uint8
 | hc1.inttime | integral time | uint8 (&gt;=3&lt;=80) | minutes | true | HC | 62 | 1 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.modetype | mode type | enum |   | false | DHW | 1 | 1 | 1 |
-uint8
-| dhw.settemp | set temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 2 | 1 | 1 |
-uint8
-| dhw.settemplow | set low temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 3 | 1 | 1 |
+| dhw.settemp | set temperature | uint8 | C | true | DHW | 2 | 1 | 1 |
+| dhw.settemplow | set low temperature | uint8 | C | true | DHW | 3 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
-uint8
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
-uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
 
 ### RC3*0, Moduline 3000/1010H, CW400, Sense II, HPC410
@@ -6277,71 +4900,47 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | true | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
 | floordry | floor drying | enum |   | false | DEVICE_DATA | 47 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int16 | C | false | DEVICE_DATA | 48 | 1 | 1/10 |
 | floordrytemp | floor drying temperature | uint8 | C | false | DEVICE_DATA | 49 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | solar | solar | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
 | pvenabledhw | enable raise dhw | boolean |   | true | DEVICE_DATA | 61 | 1 | 1 |
-int8
 | pvraiseheat | raise heating with PV | int8 (&gt;=0&lt;=5) | K | true | DEVICE_DATA | 62 | 1 | 1 |
-int8
 | pvlowercool | lower cooling with PV | int8 (&gt;=-5&lt;=0) | K | true | DEVICE_DATA | 63 | 1 | 1 |
 | absent | absent | boolean |   | true | DEVICE_DATA | 64 | 1 | 1 |
 | auxheatermode | aux heater mode | enum |   | true | DEVICE_DATA | 65 | 1 | 1 |
 | poolmode | pool mode | enum |   | true | DEVICE_DATA | 100 | 1 | 1 |
-uint8
-| poolflowtemp | pool flow temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 101 | 1 | 1 |
-int16
+| poolflowtemp | pool flow temperature | uint8 | C | true | DEVICE_DATA | 101 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-uint8
-| hc1.manualtemp | manual temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 6 | 1 | 1/2 |
-uint8
-| hc1.comforttemp | comfort temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 7 | 1 | 1/2 |
-uint8
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.manualtemp | manual temperature | uint8 | C | true | HC | 6 | 1 | 1/2 |
+| hc1.comforttemp | comfort temperature | uint8 | C | true | HC | 7 | 1 | 1/2 |
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
-uint8
-| hc1.designtemp | design temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 9 | 1 | 1 |
-int8
-| hc1.offsettemp | offset temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 10 | 1 | 1 |
-uint8
-| hc1.baseflowtemp | base flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 11 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=0) | C | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) |   | true | HC | 15 | 1 | 1/10 |
+| hc1.designtemp | design temperature | uint8 | C | true | HC | 9 | 1 | 1 |
+| hc1.offsettemp | offset temperature | int8 | C | true | HC | 10 | 1 | 1 |
+| hc1.baseflowtemp | base flow temperature | uint8 | C | true | HC | 11 | 1 | 1 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.roominfluence | room influence | uint8 | C | true | HC | 14 | 1 | 1 |
+| hc1.roominflfactor | room influence factor | uint8 |   | true | HC | 15 | 1 | 1/10 |
 | hc1.curroominfl | current room influence | int16 | C | false | HC | 16 | 1 | 1/10 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.summersetmode | set summer mode | enum |   | true | HC | 21 | 1 | 1 |
@@ -6351,85 +4950,56 @@ int8
 | hc1.vacationmode | vacation mode | boolean |   | false | HC | 25 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int8
 | hc1.tempautotemp | temporary set temperature automode | int8 (&gt;=-1&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.cooltemp | cooling temperature | int8 (&gt;=-1&lt;=30) | C | true | HC | 29 | 1 | 1/2 |
-uint8
-| hc1.fastheatup | fast heatup | uint8 (&gt;=0&lt;=0) | % | true | HC | 30 | 1 | 1 |
-uint8
+| hc1.fastheatup | fast heatup | uint8 | % | true | HC | 30 | 1 | 1 |
 | hc1.comfoffset | comfort point offset | uint8 (&gt;=0&lt;=10) | C | true | HC | 31 | 1 | 1 |
-int8
 | hc1.comftemp | comfort point temperature | int8 (&gt;=-5&lt;=15) | C | true | HC | 32 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
-int8
-| hc1.noreducetemp | no reduce below temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 35 | 1 | 1 |
-int8
-| hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 36 | 1 | 1 |
+| hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
+| hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
-uint8
 | hc1.dewoffset | dew point offset | uint8 (&gt;=2&lt;=10) | K | true | HC | 41 | 1 | 1 |
-uint8
-| hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
-uint8
+| hc1.roomtempdiff | room temp difference | uint8 | K | true | HC | 42 | 1 | 1 |
 | hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
-uint8
 | hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
-uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
-uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
-uint8
 | hc1.heatoffdelay | heat-off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 48 | 1 | 1 |
-uint8
 | hc1.coolondelay | cooling on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 49 | 1 | 1 |
-uint8
 | hc1.cooloffdelay | cooling off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 50 | 1 | 1 |
-uint8
 | hc1.instantstart | instant start | uint8 (&gt;=1&lt;=10) | K | true | HC | 51 | 1 | 1 |
-uint8
 | hc1.coolstart | cooling starttemp | uint8 (&gt;=20&lt;=35) | C | true | HC | 52 | 1 | 1 |
 | hc1.boost | boost mode | boolean |   | true | HC | 53 | 1 | 1 |
-uint8
-| hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
+| hc1.boosttime | boost time | uint8 | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
 | hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
-int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
-int8
 | hc1.solarinfl | solar influence | int8 (&gt;=-5&lt;=0) | C | true | HC | 57 | 1 | 1 |
 | hc1.currsolarinfl | current solar influence | int8 | C | false | HC | 58 | 1 | 1/10 |
 | hc1.heatingpid | heating PID | enum |   | true | HC | 59 | 1 | 1 |
 | hc1.pumpopt | pump optimization | boolean |   | true | HC | 60 | 1 | 1 |
-uint8
 | hc1.inttimefloor | integral time floor | uint8 (&gt;=160&lt;=320) | minutes | true | HC | 61 | 1 | 10 |
-uint8
 | hc1.inttime | integral time | uint8 (&gt;=3&lt;=80) | minutes | true | HC | 62 | 1 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.modetype | mode type | enum |   | false | DHW | 1 | 1 | 1 |
-uint8
-| dhw.settemp | set temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 2 | 1 | 1 |
-uint8
-| dhw.settemplow | set low temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 3 | 1 | 1 |
+| dhw.settemp | set temperature | uint8 | C | true | DHW | 2 | 1 | 1 |
+| dhw.settemplow | set low temperature | uint8 | C | true | DHW | 3 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
-uint8
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
-uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
 | dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
 | dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
@@ -6440,7 +5010,6 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
@@ -6455,72 +5024,48 @@ int16
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | true | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
 | floordry | floor drying | enum |   | false | DEVICE_DATA | 47 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int16 | C | false | DEVICE_DATA | 48 | 1 | 1/10 |
 | floordrytemp | floor drying temperature | uint8 | C | false | DEVICE_DATA | 49 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | solar | solar | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | vacations | vacation dates | string |   | true | DEVICE_DATA | 77 | 13 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
 | pvenabledhw | enable raise dhw | boolean |   | true | DEVICE_DATA | 61 | 1 | 1 |
-int8
 | pvraiseheat | raise heating with PV | int8 (&gt;=0&lt;=5) | K | true | DEVICE_DATA | 62 | 1 | 1 |
-int8
 | pvlowercool | lower cooling with PV | int8 (&gt;=-5&lt;=0) | K | true | DEVICE_DATA | 63 | 1 | 1 |
 | absent | absent | boolean |   | true | DEVICE_DATA | 64 | 1 | 1 |
 | auxheatermode | aux heater mode | enum |   | true | DEVICE_DATA | 65 | 1 | 1 |
 | poolmode | pool mode | enum |   | true | DEVICE_DATA | 100 | 1 | 1 |
-uint8
-| poolflowtemp | pool flow temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 101 | 1 | 1 |
-int16
+| poolflowtemp | pool flow temperature | uint8 | C | true | DEVICE_DATA | 101 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-uint8
-| hc1.manualtemp | manual temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 6 | 1 | 1/2 |
-uint8
-| hc1.comforttemp | comfort temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 7 | 1 | 1/2 |
-uint8
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.manualtemp | manual temperature | uint8 | C | true | HC | 6 | 1 | 1/2 |
+| hc1.comforttemp | comfort temperature | uint8 | C | true | HC | 7 | 1 | 1/2 |
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
-uint8
-| hc1.designtemp | design temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 9 | 1 | 1 |
-int8
-| hc1.offsettemp | offset temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 10 | 1 | 1 |
-uint8
-| hc1.baseflowtemp | base flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 11 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=0) | C | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) |   | true | HC | 15 | 1 | 1/10 |
+| hc1.designtemp | design temperature | uint8 | C | true | HC | 9 | 1 | 1 |
+| hc1.offsettemp | offset temperature | int8 | C | true | HC | 10 | 1 | 1 |
+| hc1.baseflowtemp | base flow temperature | uint8 | C | true | HC | 11 | 1 | 1 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.roominfluence | room influence | uint8 | C | true | HC | 14 | 1 | 1 |
+| hc1.roominflfactor | room influence factor | uint8 |   | true | HC | 15 | 1 | 1/10 |
 | hc1.curroominfl | current room influence | int16 | C | false | HC | 16 | 1 | 1/10 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.summersetmode | set summer mode | enum |   | true | HC | 21 | 1 | 1 |
@@ -6530,85 +5075,56 @@ int8
 | hc1.vacationmode | vacation mode | boolean |   | false | HC | 25 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int8
 | hc1.tempautotemp | temporary set temperature automode | int8 (&gt;=-1&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.cooltemp | cooling temperature | int8 (&gt;=-1&lt;=30) | C | true | HC | 29 | 1 | 1/2 |
-uint8
-| hc1.fastheatup | fast heatup | uint8 (&gt;=0&lt;=0) | % | true | HC | 30 | 1 | 1 |
-uint8
+| hc1.fastheatup | fast heatup | uint8 | % | true | HC | 30 | 1 | 1 |
 | hc1.comfoffset | comfort point offset | uint8 (&gt;=0&lt;=10) | C | true | HC | 31 | 1 | 1 |
-int8
 | hc1.comftemp | comfort point temperature | int8 (&gt;=-5&lt;=15) | C | true | HC | 32 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
-int8
-| hc1.noreducetemp | no reduce below temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 35 | 1 | 1 |
-int8
-| hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 36 | 1 | 1 |
+| hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
+| hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
-uint8
 | hc1.dewoffset | dew point offset | uint8 (&gt;=2&lt;=10) | K | true | HC | 41 | 1 | 1 |
-uint8
-| hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
-uint8
+| hc1.roomtempdiff | room temp difference | uint8 | K | true | HC | 42 | 1 | 1 |
 | hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
-uint8
 | hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
-uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
-uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
-uint8
 | hc1.heatoffdelay | heat-off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 48 | 1 | 1 |
-uint8
 | hc1.coolondelay | cooling on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 49 | 1 | 1 |
-uint8
 | hc1.cooloffdelay | cooling off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 50 | 1 | 1 |
-uint8
 | hc1.instantstart | instant start | uint8 (&gt;=1&lt;=10) | K | true | HC | 51 | 1 | 1 |
-uint8
 | hc1.coolstart | cooling starttemp | uint8 (&gt;=20&lt;=35) | C | true | HC | 52 | 1 | 1 |
 | hc1.boost | boost mode | boolean |   | true | HC | 53 | 1 | 1 |
-uint8
-| hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
+| hc1.boosttime | boost time | uint8 | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
 | hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
-int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
-int8
 | hc1.solarinfl | solar influence | int8 (&gt;=-5&lt;=0) | C | true | HC | 57 | 1 | 1 |
 | hc1.currsolarinfl | current solar influence | int8 | C | false | HC | 58 | 1 | 1/10 |
 | hc1.heatingpid | heating PID | enum |   | true | HC | 59 | 1 | 1 |
 | hc1.pumpopt | pump optimization | boolean |   | true | HC | 60 | 1 | 1 |
-uint8
 | hc1.inttimefloor | integral time floor | uint8 (&gt;=160&lt;=320) | minutes | true | HC | 61 | 1 | 10 |
-uint8
 | hc1.inttime | integral time | uint8 (&gt;=3&lt;=80) | minutes | true | HC | 62 | 1 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.modetype | mode type | enum |   | false | DHW | 1 | 1 | 1 |
-uint8
-| dhw.settemp | set temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 2 | 1 | 1 |
-uint8
-| dhw.settemplow | set low temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 3 | 1 | 1 |
+| dhw.settemp | set temperature | uint8 | C | true | DHW | 2 | 1 | 1 |
+| dhw.settemplow | set low temperature | uint8 | C | true | DHW | 3 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
-uint8
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
-uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
 | dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
 | dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
@@ -6662,86 +5178,55 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | true | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
 | floordry | floor drying | enum |   | false | DEVICE_DATA | 47 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int16 | C | false | DEVICE_DATA | 48 | 1 | 1/10 |
 | floordrytemp | floor drying temperature | uint8 | C | false | DEVICE_DATA | 49 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | solar | solar | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
 | pvenabledhw | enable raise dhw | boolean |   | true | DEVICE_DATA | 61 | 1 | 1 |
-int8
 | pvraiseheat | raise heating with PV | int8 (&gt;=0&lt;=5) | K | true | DEVICE_DATA | 62 | 1 | 1 |
-int8
 | pvlowercool | lower cooling with PV | int8 (&gt;=-5&lt;=0) | K | true | DEVICE_DATA | 63 | 1 | 1 |
 | absent | absent | boolean |   | true | DEVICE_DATA | 64 | 1 | 1 |
 | hpoperatingmode | heatpump operating mode | enum |   | true | DEVICE_DATA | 90 | 1 | 1 |
-uint8
 | summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | DEVICE_DATA | 91 | 1 | 1 |
-uint8
 | instantstart | instant start | uint8 (&gt;=1&lt;=10) | K | true | DEVICE_DATA | 92 | 1 | 1 |
-uint8
 | coolstart | cooling starttemp | uint8 (&gt;=24&lt;=35) | C | true | DEVICE_DATA | 93 | 1 | 1 |
-uint8
 | heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | DEVICE_DATA | 94 | 1 | 1/4 |
-uint8
 | heatoffdelay | heat-off delay | uint8 (&gt;=1&lt;=48) | hours | true | DEVICE_DATA | 95 | 1 | 1/4 |
-uint8
 | coolondelay | cooling on delay | uint8 (&gt;=1&lt;=48) | hours | true | DEVICE_DATA | 96 | 1 | 1/4 |
-uint8
 | cooloffdelay | cooling off delay | uint8 (&gt;=1&lt;=48) | hours | true | DEVICE_DATA | 97 | 1 | 1/4 |
 | auxheatermode | aux heater mode | enum |   | true | DEVICE_DATA | 65 | 1 | 1 |
 | poolmode | pool mode | enum |   | true | DEVICE_DATA | 100 | 1 | 1 |
-uint8
-| poolflowtemp | pool flow temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 101 | 1 | 1 |
-int16
+| poolflowtemp | pool flow temperature | uint8 | C | true | DEVICE_DATA | 101 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-uint8
-| hc1.manualtemp | manual temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 6 | 1 | 1/2 |
-uint8
-| hc1.comforttemp | comfort temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 7 | 1 | 1/2 |
-uint8
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.manualtemp | manual temperature | uint8 | C | true | HC | 6 | 1 | 1/2 |
+| hc1.comforttemp | comfort temperature | uint8 | C | true | HC | 7 | 1 | 1/2 |
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
-uint8
-| hc1.designtemp | design temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 9 | 1 | 1 |
-int8
-| hc1.offsettemp | offset temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 10 | 1 | 1 |
-uint8
-| hc1.baseflowtemp | base flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 11 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=0) | C | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) |   | true | HC | 15 | 1 | 1/10 |
+| hc1.designtemp | design temperature | uint8 | C | true | HC | 9 | 1 | 1 |
+| hc1.offsettemp | offset temperature | int8 | C | true | HC | 10 | 1 | 1 |
+| hc1.baseflowtemp | base flow temperature | uint8 | C | true | HC | 11 | 1 | 1 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.roominfluence | room influence | uint8 | C | true | HC | 14 | 1 | 1 |
+| hc1.roominflfactor | room influence factor | uint8 |   | true | HC | 15 | 1 | 1/10 |
 | hc1.curroominfl | current room influence | int16 | C | false | HC | 16 | 1 | 1/10 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.summersetmode | set summer mode | enum |   | true | HC | 21 | 1 | 1 |
@@ -6751,86 +5236,57 @@ int8
 | hc1.vacationmode | vacation mode | boolean |   | false | HC | 25 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int8
 | hc1.tempautotemp | temporary set temperature automode | int8 (&gt;=-1&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.cooltemp | cooling temperature | int8 (&gt;=-1&lt;=30) | C | true | HC | 29 | 1 | 1/2 |
-uint8
-| hc1.fastheatup | fast heatup | uint8 (&gt;=0&lt;=0) | % | true | HC | 30 | 1 | 1 |
-uint8
+| hc1.fastheatup | fast heatup | uint8 | % | true | HC | 30 | 1 | 1 |
 | hc1.comfoffset | comfort point offset | uint8 (&gt;=0&lt;=10) | C | true | HC | 31 | 1 | 1 |
-int8
 | hc1.comftemp | comfort point temperature | int8 (&gt;=-5&lt;=15) | C | true | HC | 32 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
-int8
-| hc1.noreducetemp | no reduce below temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 35 | 1 | 1 |
-int8
-| hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 36 | 1 | 1 |
+| hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
+| hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
-uint8
 | hc1.dewoffset | dew point offset | uint8 (&gt;=2&lt;=10) | K | true | HC | 41 | 1 | 1 |
-uint8
-| hc1.roomtempdiff | room temp difference | uint8 (&gt;=0&lt;=0) | K | true | HC | 42 | 1 | 1 |
-uint8
+| hc1.roomtempdiff | room temp difference | uint8 | K | true | HC | 42 | 1 | 1 |
 | hc1.hpminflowtemp | min. flow temp. cooling | uint8 (&gt;=7&lt;=35) | C | true | HC | 43 | 1 | 1 |
-uint8
 | hc1.hpminflowwith | min. flow temp with sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 210 | 1 | 1 |
-uint8
 | hc1.hpminflowwithout | min. flow temp without sensor | uint8 (&gt;=7&lt;=35) | C | true | HC | 211 | 1 | 1 |
 | hc1.dewpointcontrol | dew point control | boolean |   | true | HC | 212 | 1 | 1 |
 | hc1.control | control device | enum |   | true | HC | 44 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.remotehum | room humidity from remote | cmd | % | true | HC | 46 | 1 | 1 |
-uint8
 | hc1.heatondelay | heat-on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 47 | 1 | 1 |
-uint8
 | hc1.heatoffdelay | heat-off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 48 | 1 | 1 |
-uint8
 | hc1.coolondelay | cooling on delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 49 | 1 | 1 |
-uint8
 | hc1.cooloffdelay | cooling off delay | uint8 (&gt;=1&lt;=48) | hours | true | HC | 50 | 1 | 1 |
-uint8
 | hc1.instantstart | instant start | uint8 (&gt;=1&lt;=10) | K | true | HC | 51 | 1 | 1 |
-uint8
 | hc1.coolstart | cooling starttemp | uint8 (&gt;=20&lt;=35) | C | true | HC | 52 | 1 | 1 |
 | hc1.boost | boost mode | boolean |   | true | HC | 53 | 1 | 1 |
-uint8
-| hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
+| hc1.boosttime | boost time | uint8 | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
 | hc1.switchtime | program switchtime | string |   | true | HC | 118 | 8 | 1 |
-int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
-int8
 | hc1.solarinfl | solar influence | int8 (&gt;=-5&lt;=0) | C | true | HC | 57 | 1 | 1 |
 | hc1.currsolarinfl | current solar influence | int8 | C | false | HC | 58 | 1 | 1/10 |
 | hc1.heatingpid | heating PID | enum |   | true | HC | 59 | 1 | 1 |
 | hc1.pumpopt | pump optimization | boolean |   | true | HC | 60 | 1 | 1 |
-uint8
 | hc1.inttimefloor | integral time floor | uint8 (&gt;=160&lt;=320) | minutes | true | HC | 61 | 1 | 10 |
-uint8
 | hc1.inttime | integral time | uint8 (&gt;=3&lt;=80) | minutes | true | HC | 62 | 1 | 1 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.modetype | mode type | enum |   | false | DHW | 1 | 1 | 1 |
-uint8
-| dhw.settemp | set temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 2 | 1 | 1 |
-uint8
-| dhw.settemplow | set low temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 3 | 1 | 1 |
+| dhw.settemp | set temperature | uint8 | C | true | DHW | 2 | 1 | 1 |
+| dhw.settemplow | set low temperature | uint8 | C | true | DHW | 3 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
-uint8
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
-uint8
 | dhw.dailyheattime | daily heating time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 12 | 1 | 15 |
 | dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
 | dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
@@ -6842,53 +5298,37 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
-int16
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.daytemp | day temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 63 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
+| hc1.daytemp | day temperature | uint8 | C | true | HC | 63 | 1 | 1/2 |
+| hc1.nighttemp | night temperature | uint8 | C | true | HC | 64 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=0) | C | true | HC | 28 | 1 | 1/2 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.tempautotemp | temporary set temperature automode | uint8 | C | true | HC | 28 | 1 | 1/2 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
-int16
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.daytemp | day temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 63 | 1 | 1/2 |
-uint8
-| hc1.nighttemp | night temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 64 | 1 | 1/2 |
+| hc1.daytemp | day temperature | uint8 | C | true | HC | 63 | 1 | 1/2 |
+| hc1.nighttemp | night temperature | uint8 | C | true | HC | 64 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
-| hc1.minflowtemp | min flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 12 | 1 | 1 |
-uint8
-| hc1.maxflowtemp | max flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 13 | 1 | 1 |
-uint8
-| hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=0) | C | true | HC | 28 | 1 | 1/2 |
+| hc1.minflowtemp | min flow temperature | uint8 | C | true | HC | 12 | 1 | 1 |
+| hc1.maxflowtemp | max flow temperature | uint8 | C | true | HC | 13 | 1 | 1 |
+| hc1.tempautotemp | temporary set temperature automode | uint8 | C | true | HC | 28 | 1 | 1/2 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 
@@ -6901,48 +5341,33 @@ uint8
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | false | DEVICE_DATA | 67 | 1 | 1 |
-int8
-| clockoffset | clock offset | int8 (&gt;=0&lt;=0) | seconds | true | DEVICE_DATA | 68 | 1 | 1 |
-int8
-| intoffset | internal temperature offset | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| clockoffset | clock offset | int8 | seconds | true | DEVICE_DATA | 68 | 1 | 1 |
+| intoffset | internal temperature offset | int8 | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | inttemp1 | temperature sensor 1 | int16 | C | false | DEVICE_DATA | 69 | 1 | 1/10 |
 | inttemp2 | temperature sensor 2 | int16 | C | false | DEVICE_DATA | 70 | 1 | 1/10 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int8 | C | false | DEVICE_DATA | 48 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
 | hc1.daytemp | day temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 63 | 1 | 1/2 |
-uint8
 | hc1.nighttemp | night temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 64 | 1 | 1/2 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
-int8
 | hc1.offsettemp | offset temperature | int8 (&gt;=-5&lt;=5) | C | true | HC | 10 | 1 | 1/2 |
-uint8
 | hc1.holidaytemp | holiday temperature | uint8 (&gt;=5&lt;=30) | C | true | HC | 65 | 1 | 1/2 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 | hc1.holidaymode | holiday mode | boolean |   | false | HC | 66 | 1 | 1 |
-int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 18 | 1 | 1 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-uint8
 | hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=10) | C | true | HC | 14 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | C | true | HC | 67 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
@@ -6951,20 +5376,13 @@ uint8
 | hc1.holidays | holiday dates | string |   | true | HC | 68 | 13 | 1 |
 | hc1.vacations | vacation dates | string |   | true | HC | 81 | 13 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
 | hc1.pause | pause time | uint8 (&gt;=0&lt;=99) | hours | true | HC | 94 | 1 | 1 |
-uint8
 | hc1.party | party time | uint8 (&gt;=0&lt;=99) | hours | true | HC | 95 | 1 | 1 |
-uint8
 | hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.noreducetemp | no reduce below temperature | int8 (&gt;=-31&lt;=10) | C | true | HC | 35 | 1 | 1 |
-int8
 | hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 36 | 1 | 1 |
-int8
 | hc1.vacreducetemp | vacations off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 96 | 1 | 1 |
 | hc1.vacreducemode | vacations reduce mode | enum |   | true | HC | 97 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -6976,10 +5394,8 @@ int16
 | dhw.circprog | circulation program | enum |   | true | DHW | 14 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
-uint8
-| dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 16 | 1 | 1 |
+| dhw.maxtemp | maximum temperature | uint8 | C | true | DHW | 16 | 1 | 1 |
 | dhw.onetimekey | one time key function | boolean |   | true | DHW | 17 | 1 | 1 |
 | dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
 | dhw.circswitchtime | circulation program switchtime | string |   | true | DHW | 26 | 8 | 1 |
@@ -6993,46 +5409,32 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | true | DEVICE_DATA | 33 | 13 | 1 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-5&lt;=5) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-int8
 | minexttemp | minimal external temperature | int8 (&gt;=-30&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | inttemp1 | temperature sensor 1 | int16 | C | false | DEVICE_DATA | 69 | 1 | 1/10 |
 | inttemp2 | temperature sensor 2 | int16 | C | false | DEVICE_DATA | 70 | 1 | 1/10 |
 | damping | damping outdoor temperature | boolean |   | true | DEVICE_DATA | 52 | 1 | 1 |
 | dampedoutdoortemp | damped outdoor temperature | int8 | C | false | DEVICE_DATA | 48 | 1 | 1 |
 | building | building type | enum |   | true | DEVICE_DATA | 50 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
 | hc1.daytemp | day temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 63 | 1 | 1/2 |
-uint8
 | hc1.nighttemp | night temperature | uint8 (&gt;=10&lt;=30) | C | true | HC | 64 | 1 | 1/2 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
-int8
 | hc1.offsettemp | offset temperature | int8 (&gt;=-5&lt;=5) | C | true | HC | 10 | 1 | 1/2 |
-uint8
 | hc1.holidaytemp | holiday temperature | uint8 (&gt;=5&lt;=30) | C | true | HC | 65 | 1 | 1/2 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1 |
 | hc1.summermode | summer mode | enum |   | false | HC | 23 | 1 | 1 |
 | hc1.holidaymode | holiday mode | boolean |   | false | HC | 66 | 1 | 1 |
-int8
 | hc1.nofrosttemp | nofrost temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 18 | 1 | 1 |
 | hc1.nofrostmode | nofrost mode | enum |   | true | HC | 17 | 1 | 1 |
-uint8
 | hc1.roominfluence | room influence | uint8 (&gt;=0&lt;=10) | C | true | HC | 14 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | C | true | HC | 67 | 1 | 1 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
@@ -7041,20 +5443,13 @@ uint8
 | hc1.holidays | holiday dates | string |   | true | HC | 68 | 13 | 1 |
 | hc1.vacations | vacation dates | string |   | true | HC | 81 | 13 | 1 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-uint8
 | hc1.pause | pause time | uint8 (&gt;=0&lt;=99) | hours | true | HC | 94 | 1 | 1 |
-uint8
 | hc1.party | party time | uint8 (&gt;=0&lt;=99) | hours | true | HC | 95 | 1 | 1 |
-uint8
 | hc1.tempautotemp | temporary set temperature automode | uint8 (&gt;=0&lt;=30) | C | true | HC | 28 | 1 | 1/2 |
-int8
 | hc1.noreducetemp | no reduce below temperature | int8 (&gt;=-31&lt;=10) | C | true | HC | 35 | 1 | 1 |
-int8
 | hc1.reducetemp | off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 36 | 1 | 1 |
-int8
 | hc1.vacreducetemp | vacations off/reduce switch temperature | int8 (&gt;=-20&lt;=10) | C | true | HC | 96 | 1 | 1 |
 | hc1.vacreducemode | vacations reduce mode | enum |   | true | HC | 97 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
@@ -7066,9 +5461,7 @@ int16
 | dhw.circprog | circulation program | enum |   | true | DHW | 14 | 1 | 1 |
 | dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
-uint8
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
-uint8
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 16 | 1 | 1 |
 | dhw.onetimekey | one time key function | boolean |   | true | DHW | 17 | 1 | 1 |
 | dhw.switchtime | program switchtime | string |   | true | DHW | 18 | 8 | 1 |
@@ -7086,59 +5479,39 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1/2 |
 | hc1.roomsensor | room sensor | enum |   | true | HC | 206 | 1 | 1 |
 | hc1.heatup | heatup | enum |   | true | HC | 207 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
 | hc1.roominfluence | room influence | enum |   | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) | % | true | HC | 15 | 1 | 10 |
+| hc1.roominflfactor | room influence factor | uint8 | % | true | HC | 15 | 1 | 10 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7152,59 +5525,39 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1/2 |
 | hc1.roomsensor | room sensor | enum |   | true | HC | 206 | 1 | 1 |
 | hc1.heatup | heatup | enum |   | true | HC | 207 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
 | hc1.roominfluence | room influence | enum |   | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) | % | true | HC | 15 | 1 | 10 |
+| hc1.roominflfactor | room influence factor | uint8 | % | true | HC | 15 | 1 | 10 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7218,51 +5571,33 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.adaptfactor | adaptation factor | uint8 (&gt;=0&lt;=100) | % | true | HC | 208 | 1 | 5 |
-uint8
 | hc1.gainfactor | gain factor | uint8 (&gt;=40&lt;=100) | % | true | HC | 209 | 1 | 5 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7276,51 +5611,33 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.adaptfactor | adaptation factor | uint8 (&gt;=0&lt;=100) | % | true | HC | 208 | 1 | 5 |
-uint8
 | hc1.gainfactor | gain factor | uint8 (&gt;=40&lt;=100) | % | true | HC | 209 | 1 | 5 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7334,59 +5651,39 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1/2 |
 | hc1.roomsensor | room sensor | enum |   | true | HC | 206 | 1 | 1 |
 | hc1.heatup | heatup | enum |   | true | HC | 207 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
 | hc1.roominfluence | room influence | enum |   | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) | % | true | HC | 15 | 1 | 10 |
+| hc1.roominflfactor | room influence factor | uint8 | % | true | HC | 15 | 1 | 10 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7400,59 +5697,39 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1/2 |
 | hc1.roomsensor | room sensor | enum |   | true | HC | 206 | 1 | 1 |
 | hc1.heatup | heatup | enum |   | true | HC | 207 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
 | hc1.roominfluence | room influence | enum |   | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) | % | true | HC | 15 | 1 | 10 |
+| hc1.roominflfactor | room influence factor | uint8 | % | true | HC | 15 | 1 | 10 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7466,51 +5743,33 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.adaptfactor | adaptation factor | uint8 (&gt;=0&lt;=100) | % | true | HC | 208 | 1 | 5 |
-uint8
 | hc1.gainfactor | gain factor | uint8 (&gt;=40&lt;=100) | % | true | HC | 209 | 1 | 5 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7524,59 +5783,39 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1/2 |
 | hc1.roomsensor | room sensor | enum |   | true | HC | 206 | 1 | 1 |
 | hc1.heatup | heatup | enum |   | true | HC | 207 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
 | hc1.roominfluence | room influence | enum |   | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) | % | true | HC | 15 | 1 | 10 |
+| hc1.roominflfactor | room influence factor | uint8 | % | true | HC | 15 | 1 | 10 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7590,49 +5829,33 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | false | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
 | hc1.heattemp | heat temperature | uint8 | C | false | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
 | hc1.maxflowtemp | max flow temperature | uint8 | C | false | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.adaptfactor | adaptation factor | uint8 (&gt;=0&lt;=100) | % | true | HC | 208 | 1 | 5 |
-uint8
 | hc1.gainfactor | gain factor | uint8 (&gt;=40&lt;=100) | % | true | HC | 209 | 1 | 5 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7646,51 +5869,33 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.adaptfactor | adaptation factor | uint8 (&gt;=0&lt;=100) | % | true | HC | 208 | 1 | 5 |
-uint8
 | hc1.gainfactor | gain factor | uint8 (&gt;=40&lt;=100) | % | true | HC | 209 | 1 | 5 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7704,59 +5909,39 @@ uint8
 | display | display | enum |   | true | DEVICE_DATA | 66 | 1 | 1 |
 | language | language | enum |   | true | DEVICE_DATA | 67 | 1 | 1 |
 | dateformat | date format | enum |   | true | DEVICE_DATA | 98 | 1 | 1 |
-uint8
 | contrast | display contrast | uint8 (&gt;=25&lt;=75) | % | true | DEVICE_DATA | 99 | 1 | 1/2 |
-int8
 | intoffset | internal temperature offset | int8 (&gt;=-3&lt;=3) | C | true | DEVICE_DATA | 46 | 1 | 1/10 |
-uint8
-| building | building type | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 50 | 1 | 10 |
-int8
-| minexttemp | minimal external temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 51 | 1 | 1 |
+| building | building type | uint8 | % | true | DEVICE_DATA | 50 | 1 | 10 |
+| minexttemp | minimal external temperature | int8 | C | true | DEVICE_DATA | 51 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 54 | 1 | 1 |
-int8
 | switchovertemp | outside switchover temperature | int8 (&gt;=-20&lt;=20) | C | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
 | energycostratio | energy cost ratio | uint8 (&gt;=0&lt;=20) |   | true | DEVICE_DATA | 56 | 1 | 1/10 |
-uint8
 | fossilefactor | fossile energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
 | electricfactor | electric energy factor | uint8 (&gt;=0&lt;=5) |   | true | DEVICE_DATA | 58 | 1 | 1/10 |
-uint8
 | delayboiler | delay boiler support | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
 | tempdiffboiler | temp diff boiler support | uint8 (&gt;=1&lt;=99) | C | true | DEVICE_DATA | 60 | 1 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/10 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
 | hc1.mode | operating mode | enum |   | true | HC | 3 | 1 | 1 |
 | hc1.modetype | mode type | enum |   | false | HC | 4 | 1 | 1 |
-uint8
-| hc1.heattemp | heat temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 205 | 1 | 1/2 |
-uint8
-| hc1.ecotemp | eco temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 5 | 1 | 1/2 |
-int8
-| hc1.nofrosttemp | nofrost temperature | int8 (&gt;=0&lt;=0) | C | true | HC | 18 | 1 | 1/2 |
+| hc1.heattemp | heat temperature | uint8 | C | true | HC | 205 | 1 | 1/2 |
+| hc1.ecotemp | eco temperature | uint8 | C | true | HC | 5 | 1 | 1/2 |
+| hc1.nofrosttemp | nofrost temperature | int8 | C | true | HC | 18 | 1 | 1/2 |
 | hc1.program | program | enum |   | true | HC | 27 | 1 | 1 |
-int16
 | hc1.remotetemp | room temperature from remote | int16 (&gt;=-1&lt;=101) | C | true | HC | 45 | 1 | 1/10 |
 | hc1.targetflowtemp | target flow temperature | uint8 | C | false | HC | 19 | 1 | 1 |
 | hc1.holidaymode | holiday mode | enum |   | true | HC | 66 | 1 | 1 |
 | hc1.switchonoptimization | switch-on optimization | boolean |   | true | HC | 33 | 1 | 1 |
-uint8
 | hc1.maxflowtemp | max flow temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 13 | 1 | 1 |
 | hc1.controlmode | control mode | enum |   | true | HC | 26 | 1 | 1 |
-uint8
 | hc1.summertemp | summer temperature | uint8 (&gt;=9&lt;=25) | C | true | HC | 8 | 1 | 1/2 |
 | hc1.roomsensor | room sensor | enum |   | true | HC | 206 | 1 | 1 |
 | hc1.heatup | heatup | enum |   | true | HC | 207 | 1 | 1 |
-uint8
 | hc1.minflowtemp | min flow temperature | uint8 (&gt;=5&lt;=70) | C | true | HC | 12 | 1 | 1 |
-uint8
 | hc1.designtemp | design temperature | uint8 (&gt;=30&lt;=90) | C | true | HC | 9 | 1 | 1 |
 | hc1.roominfluence | room influence | enum |   | true | HC | 14 | 1 | 1 |
-uint8
-| hc1.roominflfactor | room influence factor | uint8 (&gt;=0&lt;=0) | % | true | HC | 15 | 1 | 10 |
+| hc1.roominflfactor | room influence factor | uint8 | % | true | HC | 15 | 1 | 10 |
 | hc1.heatingtype | heating type | enum |   | true | HC | 20 | 1 | 1 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 
@@ -7767,7 +5952,6 @@ uint8
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
@@ -7779,7 +5963,6 @@ int16
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
@@ -7791,7 +5974,6 @@ int16
 | errorcode | error code | string |   | false | DEVICE_DATA | 0 | 8 | 1 |
 | lastcode | last error code | string |   | false | DEVICE_DATA | 8 | 25 | 1 |
 | datetime | date/time | string |   | false | DEVICE_DATA | 33 | 13 | 1 |
-int16
 | hc1.seltemp | selected room temperature | int16 (&gt;=0&lt;=30) | C | true | HC | 0 | 1 | 1/2 |
 | hc1.currtemp | current room temperature | int16 | C | false | HC | 1 | 1 | 1/10 |
 | hc1.haclimate | mqtt discovery current room temperature | enum |   | false | HC | 2 | 1 | 1 |
@@ -7804,16 +5986,12 @@ int16
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | uint8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
 | hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
-uint8
-| hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
-uint8
+| hc1.setdiffpress | set differential pressure | uint8 | mbar | true | HC | 6 | 1 | 50 |
 | hc1.valvesettime | time to set valve | uint8 (&gt;=10&lt;=600) | seconds | true | HC | 7 | 1 | 10 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | K | true | HC | 8 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 9 | 1 | 1 |
 
@@ -7823,11 +6001,9 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | int8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
-uint8
 | hc1.valvesettime | time to set valve | uint8 (&gt;=10&lt;=600) | seconds | true | HC | 7 | 1 | 10 |
 
 ### IPM
@@ -7836,8 +6012,7 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | uint8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.flowtempvf | flow temperature in header (T0/Vf) | uint16 | C | false | HC | 10 | 1 | 1/10 |
 
@@ -7847,8 +6022,7 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | uint8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.flowtempvf | flow temperature in header (T0/Vf) | uint16 | C | false | HC | 10 | 1 | 1/10 |
 
@@ -7858,16 +6032,12 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | uint8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
 | hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
-uint8
-| hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
-uint8
+| hc1.setdiffpress | set differential pressure | uint8 | mbar | true | HC | 6 | 1 | 50 |
 | hc1.valvesettime | time to set valve | uint8 (&gt;=10&lt;=600) | seconds | true | HC | 7 | 1 | 10 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | K | true | HC | 8 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 9 | 1 | 1 |
 
@@ -7877,16 +6047,12 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | uint8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
 | hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
-uint8
-| hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
-uint8
+| hc1.setdiffpress | set differential pressure | uint8 | mbar | true | HC | 6 | 1 | 50 |
 | hc1.valvesettime | time to set valve | uint8 (&gt;=10&lt;=600) | seconds | true | HC | 7 | 1 | 10 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | K | true | HC | 8 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 9 | 1 | 1 |
 
@@ -7896,16 +6062,12 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | uint8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
 | hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
-uint8
-| hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
-uint8
+| hc1.setdiffpress | set differential pressure | uint8 | mbar | true | HC | 6 | 1 | 50 |
 | hc1.valvesettime | time to set valve | uint8 (&gt;=10&lt;=600) | seconds | true | HC | 7 | 1 | 10 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | K | true | HC | 8 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 9 | 1 | 1 |
 
@@ -7915,16 +6077,12 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | uint8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
 | hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
-uint8
-| hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
-uint8
+| hc1.setdiffpress | set differential pressure | uint8 | mbar | true | HC | 6 | 1 | 50 |
 | hc1.valvesettime | time to set valve | uint8 (&gt;=10&lt;=600) | seconds | true | HC | 7 | 1 | 10 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | K | true | HC | 8 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 9 | 1 | 1 |
 
@@ -7934,16 +6092,12 @@ uint8
 |-|-|-|-|-|-|-|-|-|
 | hc1.flowtemphc | flow temperature (TC1) | uint16 | C | false | HC | 0 | 1 | 1/10 |
 | hc1.valvestatus | mixing valve actuator (VC1) | uint8 | % | false | HC | 1 | 1 | 1 |
-uint8
-| hc1.flowsettemp | setpoint flow temperature | uint8 (&gt;=0&lt;=0) | C | true | HC | 2 | 1 | 1 |
+| hc1.flowsettemp | setpoint flow temperature | uint8 | C | true | HC | 2 | 1 | 1 |
 | hc1.pumpstatus | pump status (PC1) | boolean |   | true | HC | 3 | 1 | 1 |
 | hc1.activated | activated | boolean |   | true | HC | 4 | 1 | 1 |
 | hc1.flow | flow rate | uint16 | l/h | false | HC | 5 | 1 | 1 |
-uint8
-| hc1.setdiffpress | set differential pressure | uint8 (&gt;=0&lt;=0) | mbar | true | HC | 6 | 1 | 50 |
-uint8
+| hc1.setdiffpress | set differential pressure | uint8 | mbar | true | HC | 6 | 1 | 50 |
 | hc1.valvesettime | time to set valve | uint8 (&gt;=10&lt;=600) | seconds | true | HC | 7 | 1 | 10 |
-uint8
 | hc1.flowtempoffset | flow temperature offset for mixer | uint8 (&gt;=0&lt;=20) | K | true | HC | 8 | 1 | 1 |
 | hc1.dhwprio | dhw priority | boolean |   | true | HC | 9 | 1 | 1 |
 
@@ -7957,23 +6111,17 @@ uint8
 | cylbottomtemp | cylinder bottom temperature (TS2) | int16 | C | false | DEVICE_DATA | 1 | 1 | 1/10 |
 | solarpump | pump (PS1) | boolean |   | false | DEVICE_DATA | 2 | 1 | 1 |
 | pumpworktime | pump working time | time | minutes | false | DEVICE_DATA | 3 | 2 | 1 |
-uint8
-| cylmaxtemp | maximum cylinder temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 5 | 1 | 1 |
+| cylmaxtemp | maximum cylinder temperature | uint8 | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | collectorshutdown | collector shutdown | boolean |   | false | DEVICE_DATA | 6 | 1 | 1 |
 | cylheated | cyl heated | boolean |   | false | DEVICE_DATA | 7 | 1 | 1 |
 | solarpumpmod | pump modulation (PS1) | uint8 | % | false | DEVICE_DATA | 8 | 1 | 1 |
-uint8
-| pumpminmod | minimum pump modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 9 | 1 | 1 |
-uint8
-| turnondiff | pump turn on difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 10 | 1 | 1 |
-uint8
-| turnoffdiff | pump turn off difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 11 | 1 | 1 |
+| pumpminmod | minimum pump modulation | uint8 | % | true | DEVICE_DATA | 9 | 1 | 1 |
+| turnondiff | pump turn on difference | uint8 | C | true | DEVICE_DATA | 10 | 1 | 1 |
+| turnoffdiff | pump turn off difference | uint8 | C | true | DEVICE_DATA | 11 | 1 | 1 |
 | solarpower | actual solar power | int16 | W | false | DEVICE_DATA | 12 | 1 | 1 |
 | energylasthour | energy last hour | uint24 | Wh | false | DEVICE_DATA | 13 | 2 | 1/10 |
-uint8
-| maxflow | maximum solar flow | uint8 (&gt;=0&lt;=0) | l/min | true | DEVICE_DATA | 15 | 1 | 1/10 |
-uint8
-| dhw.mintemp | minimum temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 0 | 1 | 1 |
+| maxflow | maximum solar flow | uint8 | l/min | true | DEVICE_DATA | 15 | 1 | 1/10 |
+| dhw.mintemp | minimum temperature | uint8 | C | true | DHW | 0 | 1 | 1 |
 | solarenabled | solarmodule enabled | boolean |   | true | DEVICE_DATA | 16 | 1 | 1 |
 
 ### ISM1
@@ -7984,8 +6132,7 @@ uint8
 | cylbottomtemp | cylinder bottom temperature (TS2) | int16 | C | false | DEVICE_DATA | 1 | 1 | 1/10 |
 | solarpump | pump (PS1) | boolean |   | false | DEVICE_DATA | 2 | 1 | 1 |
 | pumpworktime | pump working time | time | minutes | false | DEVICE_DATA | 3 | 2 | 1 |
-uint8
-| cylmaxtemp | maximum cylinder temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 5 | 1 | 1 |
+| cylmaxtemp | maximum cylinder temperature | uint8 | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | collectorshutdown | collector shutdown | boolean |   | false | DEVICE_DATA | 6 | 1 | 1 |
 | cylheated | cyl heated | boolean |   | false | DEVICE_DATA | 7 | 1 | 1 |
 | cylmiddletemp | cylinder middle temperature (TS14) | int16 | C | false | DEVICE_DATA | 17 | 1 | 1/10 |
@@ -8001,8 +6148,7 @@ uint8
 | cylbottomtemp | cylinder bottom temperature (TS2) | int16 | C | false | DEVICE_DATA | 1 | 1 | 1/10 |
 | solarpump | pump (PS1) | boolean |   | false | DEVICE_DATA | 2 | 1 | 1 |
 | pumpworktime | pump working time | time | minutes | false | DEVICE_DATA | 3 | 2 | 1 |
-uint8
-| cylmaxtemp | maximum cylinder temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 5 | 1 | 1 |
+| cylmaxtemp | maximum cylinder temperature | uint8 | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | collectorshutdown | collector shutdown | boolean |   | false | DEVICE_DATA | 6 | 1 | 1 |
 | cylheated | cyl heated | boolean |   | false | DEVICE_DATA | 7 | 1 | 1 |
 | cylmiddletemp | cylinder middle temperature (TS14) | int16 | C | false | DEVICE_DATA | 17 | 1 | 1/10 |
@@ -8018,17 +6164,13 @@ uint8
 | cylbottomtemp | cylinder bottom temperature (TS2) | int16 | C | false | DEVICE_DATA | 1 | 1 | 1/10 |
 | solarpump | pump (PS1) | boolean |   | false | DEVICE_DATA | 2 | 1 | 1 |
 | pumpworktime | pump working time | time | minutes | false | DEVICE_DATA | 3 | 2 | 1 |
-uint8
-| cylmaxtemp | maximum cylinder temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 5 | 1 | 1 |
+| cylmaxtemp | maximum cylinder temperature | uint8 | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | collectorshutdown | collector shutdown | boolean |   | false | DEVICE_DATA | 6 | 1 | 1 |
 | cylheated | cyl heated | boolean |   | false | DEVICE_DATA | 7 | 1 | 1 |
 | solarpumpmod | pump modulation (PS1) | uint8 | % | false | DEVICE_DATA | 8 | 1 | 1 |
-uint8
-| pumpminmod | minimum pump modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 9 | 1 | 5 |
-uint8
-| turnondiff | pump turn on difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 10 | 1 | 1/10 |
-uint8
-| turnoffdiff | pump turn off difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 11 | 1 | 1/10 |
+| pumpminmod | minimum pump modulation | uint8 | % | true | DEVICE_DATA | 9 | 1 | 5 |
+| turnondiff | pump turn on difference | uint8 | C | true | DEVICE_DATA | 10 | 1 | 1/10 |
+| turnoffdiff | pump turn off difference | uint8 | C | true | DEVICE_DATA | 11 | 1 | 1/10 |
 | collector2temp | collector 2 temperature (TS7) | int16 | C | false | DEVICE_DATA | 20 | 1 | 1/10 |
 | cylmiddletemp | cylinder middle temperature (TS14) | int16 | C | false | DEVICE_DATA | 17 | 1 | 1/10 |
 | ts3 | cylinder middle temperature (TS3) | int16 | C | false | DEVICE_DATA | 21 | 1 | 1/10 |
@@ -8049,10 +6191,8 @@ uint8
 | vs3status | valve status VS3 | boolean |   | false | DEVICE_DATA | 34 | 1 | 1 |
 | transferpump | transfer pump | boolean |   | false | DEVICE_DATA | 35 | 1 | 1 |
 | transferpumpmod | transfer pump modulation | uint8 | % | false | DEVICE_DATA | 36 | 1 | 1 |
-uint8
-| collectormaxtemp | maximum collector temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 37 | 1 | 1 |
-uint8
-| collectormintemp | minimum collector temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 38 | 1 | 1 |
+| collectormaxtemp | maximum collector temperature | uint8 | C | true | DEVICE_DATA | 37 | 1 | 1 |
+| collectormintemp | minimum collector temperature | uint8 | C | true | DEVICE_DATA | 38 | 1 | 1 |
 | energylasthour | energy last hour | uint24 | Wh | false | DEVICE_DATA | 13 | 2 | 1/10 |
 | energytoday | total energy today | uint24 | Wh | false | DEVICE_DATA | 39 | 2 | 1 |
 | energytotal | total energy | uint24 | kWh | false | DEVICE_DATA | 41 | 2 | 1/10 |
@@ -8067,20 +6207,14 @@ uint8
 | solarpumpkick | solar pump kick | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | plainwatermode | plain water mode | boolean |   | true | DEVICE_DATA | 54 | 1 | 1 |
 | doublematchflow | doublematchflow | boolean |   | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
-| pump2minmod | minimum pump 2 modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 56 | 1 | 1 |
-uint8
-| turnondiff2 | pump 2 turn on difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
-| turnoffdiff2 | pump 2 turn off difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
+| pump2minmod | minimum pump 2 modulation | uint8 | % | true | DEVICE_DATA | 56 | 1 | 1 |
+| turnondiff2 | pump 2 turn on difference | uint8 | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
+| turnoffdiff2 | pump 2 turn off difference | uint8 | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
 | pump2kick | pump kick 2 | boolean |   | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
-| climatezone | climate zone | uint8 (&gt;=0&lt;=0) |   | true | DEVICE_DATA | 60 | 1 | 1 |
-uint16
-| collector1area | collector 1 area | uint16 (&gt;=0&lt;=0) | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |
+| climatezone | climate zone | uint8 |   | true | DEVICE_DATA | 60 | 1 | 1 |
+| collector1area | collector 1 area | uint16 | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |
 | collector1type | collector 1 type | enum |   | true | DEVICE_DATA | 62 | 1 | 1 |
-uint16
-| collector2area | collector 2 area | uint16 (&gt;=0&lt;=0) | m² | true | DEVICE_DATA | 63 | 1 | 1/10 |
+| collector2area | collector 2 area | uint16 | m² | true | DEVICE_DATA | 63 | 1 | 1/10 |
 | collector2type | collector 2 type | enum |   | true | DEVICE_DATA | 64 | 1 | 1 |
 | cylpriority | cylinder priority | enum |   | true | DEVICE_DATA | 65 | 1 | 1 |
 | heatcntflowtemp | heat counter flow temperature | uint16 | C | false | DEVICE_DATA | 66 | 1 | 1/10 |
@@ -8088,10 +6222,8 @@ uint16
 | heatcnt | heat counter impulses | uint8 |   | false | DEVICE_DATA | 68 | 1 | 1 |
 | swapflowtemp | swap flow temperature (TS14) | uint16 | C | false | DEVICE_DATA | 69 | 1 | 1/10 |
 | swaprettemp | swap return temperature (TS15) | uint16 | C | false | DEVICE_DATA | 70 | 1 | 1/10 |
-int8
-| heatassiston | heat assistance on | int8 (&gt;=0&lt;=0) | K | true | DEVICE_DATA | 71 | 1 | 1/10 |
-int8
-| heatassistoff | heat assistance off | int8 (&gt;=0&lt;=0) | K | true | DEVICE_DATA | 72 | 1 | 1/10 |
+| heatassiston | heat assistance on | int8 | K | true | DEVICE_DATA | 71 | 1 | 1/10 |
+| heatassistoff | heat assistance off | int8 | K | true | DEVICE_DATA | 72 | 1 | 1/10 |
 
 ### SM100, MS100
 
@@ -8101,17 +6233,13 @@ int8
 | cylbottomtemp | cylinder bottom temperature (TS2) | int16 | C | false | DEVICE_DATA | 1 | 1 | 1/10 |
 | solarpump | pump (PS1) | boolean |   | false | DEVICE_DATA | 2 | 1 | 1 |
 | pumpworktime | pump working time | time | minutes | false | DEVICE_DATA | 3 | 2 | 1 |
-uint8
-| cylmaxtemp | maximum cylinder temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 5 | 1 | 1 |
+| cylmaxtemp | maximum cylinder temperature | uint8 | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | collectorshutdown | collector shutdown | boolean |   | false | DEVICE_DATA | 6 | 1 | 1 |
 | cylheated | cyl heated | boolean |   | false | DEVICE_DATA | 7 | 1 | 1 |
 | solarpumpmod | pump modulation (PS1) | uint8 | % | false | DEVICE_DATA | 8 | 1 | 1 |
-uint8
-| pumpminmod | minimum pump modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 9 | 1 | 5 |
-uint8
-| turnondiff | pump turn on difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 10 | 1 | 1/10 |
-uint8
-| turnoffdiff | pump turn off difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 11 | 1 | 1/10 |
+| pumpminmod | minimum pump modulation | uint8 | % | true | DEVICE_DATA | 9 | 1 | 5 |
+| turnondiff | pump turn on difference | uint8 | C | true | DEVICE_DATA | 10 | 1 | 1/10 |
+| turnoffdiff | pump turn off difference | uint8 | C | true | DEVICE_DATA | 11 | 1 | 1/10 |
 | collector2temp | collector 2 temperature (TS7) | int16 | C | false | DEVICE_DATA | 20 | 1 | 1/10 |
 | cylmiddletemp | cylinder middle temperature (TS14) | int16 | C | false | DEVICE_DATA | 17 | 1 | 1/10 |
 | ts3 | cylinder middle temperature (TS3) | int16 | C | false | DEVICE_DATA | 21 | 1 | 1/10 |
@@ -8132,10 +6260,8 @@ uint8
 | vs3status | valve status VS3 | boolean |   | false | DEVICE_DATA | 34 | 1 | 1 |
 | transferpump | transfer pump | boolean |   | false | DEVICE_DATA | 35 | 1 | 1 |
 | transferpumpmod | transfer pump modulation | uint8 | % | false | DEVICE_DATA | 36 | 1 | 1 |
-uint8
-| collectormaxtemp | maximum collector temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 37 | 1 | 1 |
-uint8
-| collectormintemp | minimum collector temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 38 | 1 | 1 |
+| collectormaxtemp | maximum collector temperature | uint8 | C | true | DEVICE_DATA | 37 | 1 | 1 |
+| collectormintemp | minimum collector temperature | uint8 | C | true | DEVICE_DATA | 38 | 1 | 1 |
 | energylasthour | energy last hour | uint24 | Wh | false | DEVICE_DATA | 13 | 2 | 1/10 |
 | energytoday | total energy today | uint24 | Wh | false | DEVICE_DATA | 39 | 2 | 1 |
 | energytotal | total energy | uint24 | kWh | false | DEVICE_DATA | 41 | 2 | 1/10 |
@@ -8150,20 +6276,14 @@ uint8
 | solarpumpkick | solar pump kick | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | plainwatermode | plain water mode | boolean |   | true | DEVICE_DATA | 54 | 1 | 1 |
 | doublematchflow | doublematchflow | boolean |   | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
-| pump2minmod | minimum pump 2 modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 56 | 1 | 1 |
-uint8
-| turnondiff2 | pump 2 turn on difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
-| turnoffdiff2 | pump 2 turn off difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
+| pump2minmod | minimum pump 2 modulation | uint8 | % | true | DEVICE_DATA | 56 | 1 | 1 |
+| turnondiff2 | pump 2 turn on difference | uint8 | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
+| turnoffdiff2 | pump 2 turn off difference | uint8 | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
 | pump2kick | pump kick 2 | boolean |   | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
-| climatezone | climate zone | uint8 (&gt;=0&lt;=0) |   | true | DEVICE_DATA | 60 | 1 | 1 |
-uint16
-| collector1area | collector 1 area | uint16 (&gt;=0&lt;=0) | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |
+| climatezone | climate zone | uint8 |   | true | DEVICE_DATA | 60 | 1 | 1 |
+| collector1area | collector 1 area | uint16 | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |
 | collector1type | collector 1 type | enum |   | true | DEVICE_DATA | 62 | 1 | 1 |
-uint16
-| collector2area | collector 2 area | uint16 (&gt;=0&lt;=0) | m² | true | DEVICE_DATA | 63 | 1 | 1/10 |
+| collector2area | collector 2 area | uint16 | m² | true | DEVICE_DATA | 63 | 1 | 1/10 |
 | collector2type | collector 2 type | enum |   | true | DEVICE_DATA | 64 | 1 | 1 |
 | cylpriority | cylinder priority | enum |   | true | DEVICE_DATA | 65 | 1 | 1 |
 | heatcntflowtemp | heat counter flow temperature | uint16 | C | false | DEVICE_DATA | 66 | 1 | 1/10 |
@@ -8171,10 +6291,8 @@ uint16
 | heatcnt | heat counter impulses | uint8 |   | false | DEVICE_DATA | 68 | 1 | 1 |
 | swapflowtemp | swap flow temperature (TS14) | uint16 | C | false | DEVICE_DATA | 69 | 1 | 1/10 |
 | swaprettemp | swap return temperature (TS15) | uint16 | C | false | DEVICE_DATA | 70 | 1 | 1/10 |
-int8
-| heatassiston | heat assistance on | int8 (&gt;=0&lt;=0) | K | true | DEVICE_DATA | 71 | 1 | 1/10 |
-int8
-| heatassistoff | heat assistance off | int8 (&gt;=0&lt;=0) | K | true | DEVICE_DATA | 72 | 1 | 1/10 |
+| heatassiston | heat assistance on | int8 | K | true | DEVICE_DATA | 71 | 1 | 1/10 |
+| heatassistoff | heat assistance off | int8 | K | true | DEVICE_DATA | 72 | 1 | 1/10 |
 
 ### SM200, MS200
 
@@ -8184,17 +6302,13 @@ int8
 | cylbottomtemp | cylinder bottom temperature (TS2) | int16 | C | false | DEVICE_DATA | 1 | 1 | 1/10 |
 | solarpump | pump (PS1) | boolean |   | false | DEVICE_DATA | 2 | 1 | 1 |
 | pumpworktime | pump working time | time | minutes | false | DEVICE_DATA | 3 | 2 | 1 |
-uint8
-| cylmaxtemp | maximum cylinder temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 5 | 1 | 1 |
+| cylmaxtemp | maximum cylinder temperature | uint8 | C | true | DEVICE_DATA | 5 | 1 | 1 |
 | collectorshutdown | collector shutdown | boolean |   | false | DEVICE_DATA | 6 | 1 | 1 |
 | cylheated | cyl heated | boolean |   | false | DEVICE_DATA | 7 | 1 | 1 |
 | solarpumpmod | pump modulation (PS1) | uint8 | % | false | DEVICE_DATA | 8 | 1 | 1 |
-uint8
-| pumpminmod | minimum pump modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 9 | 1 | 5 |
-uint8
-| turnondiff | pump turn on difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 10 | 1 | 1/10 |
-uint8
-| turnoffdiff | pump turn off difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 11 | 1 | 1/10 |
+| pumpminmod | minimum pump modulation | uint8 | % | true | DEVICE_DATA | 9 | 1 | 5 |
+| turnondiff | pump turn on difference | uint8 | C | true | DEVICE_DATA | 10 | 1 | 1/10 |
+| turnoffdiff | pump turn off difference | uint8 | C | true | DEVICE_DATA | 11 | 1 | 1/10 |
 | collector2temp | collector 2 temperature (TS7) | int16 | C | false | DEVICE_DATA | 20 | 1 | 1/10 |
 | cylmiddletemp | cylinder middle temperature (TS14) | int16 | C | false | DEVICE_DATA | 17 | 1 | 1/10 |
 | ts3 | cylinder middle temperature (TS3) | int16 | C | false | DEVICE_DATA | 21 | 1 | 1/10 |
@@ -8215,10 +6329,8 @@ uint8
 | vs3status | valve status VS3 | boolean |   | false | DEVICE_DATA | 34 | 1 | 1 |
 | transferpump | transfer pump | boolean |   | false | DEVICE_DATA | 35 | 1 | 1 |
 | transferpumpmod | transfer pump modulation | uint8 | % | false | DEVICE_DATA | 36 | 1 | 1 |
-uint8
-| collectormaxtemp | maximum collector temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 37 | 1 | 1 |
-uint8
-| collectormintemp | minimum collector temperature | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 38 | 1 | 1 |
+| collectormaxtemp | maximum collector temperature | uint8 | C | true | DEVICE_DATA | 37 | 1 | 1 |
+| collectormintemp | minimum collector temperature | uint8 | C | true | DEVICE_DATA | 38 | 1 | 1 |
 | energylasthour | energy last hour | uint24 | Wh | false | DEVICE_DATA | 13 | 2 | 1/10 |
 | energytoday | total energy today | uint24 | Wh | false | DEVICE_DATA | 39 | 2 | 1 |
 | energytotal | total energy | uint24 | kWh | false | DEVICE_DATA | 41 | 2 | 1/10 |
@@ -8233,20 +6345,14 @@ uint8
 | solarpumpkick | solar pump kick | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | plainwatermode | plain water mode | boolean |   | true | DEVICE_DATA | 54 | 1 | 1 |
 | doublematchflow | doublematchflow | boolean |   | true | DEVICE_DATA | 55 | 1 | 1 |
-uint8
-| pump2minmod | minimum pump 2 modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 56 | 1 | 1 |
-uint8
-| turnondiff2 | pump 2 turn on difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
-uint8
-| turnoffdiff2 | pump 2 turn off difference | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
+| pump2minmod | minimum pump 2 modulation | uint8 | % | true | DEVICE_DATA | 56 | 1 | 1 |
+| turnondiff2 | pump 2 turn on difference | uint8 | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
+| turnoffdiff2 | pump 2 turn off difference | uint8 | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
 | pump2kick | pump kick 2 | boolean |   | true | DEVICE_DATA | 59 | 1 | 1 |
-uint8
-| climatezone | climate zone | uint8 (&gt;=0&lt;=0) |   | true | DEVICE_DATA | 60 | 1 | 1 |
-uint16
-| collector1area | collector 1 area | uint16 (&gt;=0&lt;=0) | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |
+| climatezone | climate zone | uint8 |   | true | DEVICE_DATA | 60 | 1 | 1 |
+| collector1area | collector 1 area | uint16 | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |
 | collector1type | collector 1 type | enum |   | true | DEVICE_DATA | 62 | 1 | 1 |
-uint16
-| collector2area | collector 2 area | uint16 (&gt;=0&lt;=0) | m² | true | DEVICE_DATA | 63 | 1 | 1/10 |
+| collector2area | collector 2 area | uint16 | m² | true | DEVICE_DATA | 63 | 1 | 1/10 |
 | collector2type | collector 2 type | enum |   | true | DEVICE_DATA | 64 | 1 | 1 |
 | cylpriority | cylinder priority | enum |   | true | DEVICE_DATA | 65 | 1 | 1 |
 | heatcntflowtemp | heat counter flow temperature | uint16 | C | false | DEVICE_DATA | 66 | 1 | 1/10 |
@@ -8254,10 +6360,8 @@ uint16
 | heatcnt | heat counter impulses | uint8 |   | false | DEVICE_DATA | 68 | 1 | 1 |
 | swapflowtemp | swap flow temperature (TS14) | uint16 | C | false | DEVICE_DATA | 69 | 1 | 1/10 |
 | swaprettemp | swap return temperature (TS15) | uint16 | C | false | DEVICE_DATA | 70 | 1 | 1/10 |
-int8
-| heatassiston | heat assistance on | int8 (&gt;=0&lt;=0) | K | true | DEVICE_DATA | 71 | 1 | 1/10 |
-int8
-| heatassistoff | heat assistance off | int8 (&gt;=0&lt;=0) | K | true | DEVICE_DATA | 72 | 1 | 1/10 |
+| heatassiston | heat assistance on | int8 | K | true | DEVICE_DATA | 71 | 1 | 1/10 |
+| heatassistoff | heat assistance off | int8 | K | true | DEVICE_DATA | 72 | 1 | 1/10 |
 
 ## Devices of type \_heatpump
 
@@ -8290,25 +6394,17 @@ int8
 | smartgridmode | smart grid mode | uint8 |   | false | DEVICE_DATA | 22 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 23 | 1 | 1 |
 | lownoisemode | low noise mode | enum |   | true | DEVICE_DATA | 24 | 1 | 1 |
-uint8
 | lownoisestart | low noise starttime | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 25 | 1 | 1 |
-uint8
 | lownoisestop | low noise stoptime | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 26 | 1 | 1 |
 | dhw.hybriddhw | hybrid DHW | enum |   | true | DHW | 0 | 1 | 1 |
-uint8
-| energypricegas | energy price gas | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 27 | 1 | 1 |
-uint8
-| energypriceel | energy price electric | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 28 | 1 | 1 |
-uint8
-| energyfeedpv | feed in PV | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
-int8
-| switchovertemp | outside switchover temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 30 | 1 | 1 |
+| energypricegas | energy price gas | uint8 | ct/kWh | true | DEVICE_DATA | 27 | 1 | 1 |
+| energypriceel | energy price electric | uint8 | ct/kWh | true | DEVICE_DATA | 28 | 1 | 1 |
+| energyfeedpv | feed in PV | uint8 | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
+| switchovertemp | outside switchover temperature | int8 | C | true | DEVICE_DATA | 30 | 1 | 1 |
 | airpurgemode | venting function | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
-uint8
-| heatpumpoutput | heatpump output | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 32 | 1 | 1 |
+| heatpumpoutput | heatpump output | uint8 | % | true | DEVICE_DATA | 32 | 1 | 1 |
 | coolingcircuit | cooling circuit | boolean |   | true | DEVICE_DATA | 33 | 1 | 1 |
-uint8
-| compstartmod | compressor start modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 34 | 1 | 1 |
+| compstartmod | compressor start modulation | uint8 | % | true | DEVICE_DATA | 34 | 1 | 1 |
 | heatdrainpan | heat drain pan | boolean |   | true | DEVICE_DATA | 35 | 1 | 1 |
 | heatcable | heating cable | boolean |   | true | DEVICE_DATA | 36 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 37 | 2 | 1/100 |
@@ -8357,25 +6453,17 @@ uint8
 | smartgridmode | smart grid mode | uint8 |   | false | DEVICE_DATA | 22 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 23 | 1 | 1 |
 | lownoisemode | low noise mode | enum |   | true | DEVICE_DATA | 24 | 1 | 1 |
-uint8
 | lownoisestart | low noise starttime | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 25 | 1 | 1 |
-uint8
 | lownoisestop | low noise stoptime | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 26 | 1 | 1 |
 | dhw.hybriddhw | hybrid DHW | enum |   | true | DHW | 0 | 1 | 1 |
-uint8
-| energypricegas | energy price gas | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 27 | 1 | 1 |
-uint8
-| energypriceel | energy price electric | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 28 | 1 | 1 |
-uint8
-| energyfeedpv | feed in PV | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
-int8
-| switchovertemp | outside switchover temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 30 | 1 | 1 |
+| energypricegas | energy price gas | uint8 | ct/kWh | true | DEVICE_DATA | 27 | 1 | 1 |
+| energypriceel | energy price electric | uint8 | ct/kWh | true | DEVICE_DATA | 28 | 1 | 1 |
+| energyfeedpv | feed in PV | uint8 | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
+| switchovertemp | outside switchover temperature | int8 | C | true | DEVICE_DATA | 30 | 1 | 1 |
 | airpurgemode | venting function | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
-uint8
-| heatpumpoutput | heatpump output | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 32 | 1 | 1 |
+| heatpumpoutput | heatpump output | uint8 | % | true | DEVICE_DATA | 32 | 1 | 1 |
 | coolingcircuit | cooling circuit | boolean |   | true | DEVICE_DATA | 33 | 1 | 1 |
-uint8
-| compstartmod | compressor start modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 34 | 1 | 1 |
+| compstartmod | compressor start modulation | uint8 | % | true | DEVICE_DATA | 34 | 1 | 1 |
 | heatdrainpan | heat drain pan | boolean |   | true | DEVICE_DATA | 35 | 1 | 1 |
 | heatcable | heating cable | boolean |   | true | DEVICE_DATA | 36 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 37 | 2 | 1/100 |
@@ -8424,25 +6512,17 @@ uint8
 | smartgridmode | smart grid mode | uint8 |   | false | DEVICE_DATA | 22 | 1 | 1 |
 | hybridstrategy | hybrid control strategy | enum |   | true | DEVICE_DATA | 23 | 1 | 1 |
 | lownoisemode | low noise mode | enum |   | true | DEVICE_DATA | 24 | 1 | 1 |
-uint8
 | lownoisestart | low noise starttime | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 25 | 1 | 1 |
-uint8
 | lownoisestop | low noise stoptime | uint8 (&gt;=0&lt;=23) | hours | true | DEVICE_DATA | 26 | 1 | 1 |
 | dhw.hybriddhw | hybrid DHW | enum |   | true | DHW | 0 | 1 | 1 |
-uint8
-| energypricegas | energy price gas | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 27 | 1 | 1 |
-uint8
-| energypriceel | energy price electric | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 28 | 1 | 1 |
-uint8
-| energyfeedpv | feed in PV | uint8 (&gt;=0&lt;=0) | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
-int8
-| switchovertemp | outside switchover temperature | int8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 30 | 1 | 1 |
+| energypricegas | energy price gas | uint8 | ct/kWh | true | DEVICE_DATA | 27 | 1 | 1 |
+| energypriceel | energy price electric | uint8 | ct/kWh | true | DEVICE_DATA | 28 | 1 | 1 |
+| energyfeedpv | feed in PV | uint8 | ct/kWh | true | DEVICE_DATA | 29 | 1 | 1 |
+| switchovertemp | outside switchover temperature | int8 | C | true | DEVICE_DATA | 30 | 1 | 1 |
 | airpurgemode | venting function | boolean |   | true | DEVICE_DATA | 31 | 1 | 1 |
-uint8
-| heatpumpoutput | heatpump output | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 32 | 1 | 1 |
+| heatpumpoutput | heatpump output | uint8 | % | true | DEVICE_DATA | 32 | 1 | 1 |
 | coolingcircuit | cooling circuit | boolean |   | true | DEVICE_DATA | 33 | 1 | 1 |
-uint8
-| compstartmod | compressor start modulation | uint8 (&gt;=0&lt;=0) | % | true | DEVICE_DATA | 34 | 1 | 1 |
+| compstartmod | compressor start modulation | uint8 | % | true | DEVICE_DATA | 34 | 1 | 1 |
 | heatdrainpan | heat drain pan | boolean |   | true | DEVICE_DATA | 35 | 1 | 1 |
 | heatcable | heating cable | boolean |   | true | DEVICE_DATA | 36 | 1 | 1 |
 | nrgtotal | total energy | uint24 | kWh | false | DEVICE_DATA | 37 | 2 | 1/100 |
@@ -8497,7 +6577,6 @@ uint8
 | src1.currtemp | current room temperature | int16 | C | false | SRC | 0 | 1 | 1/10 |
 | src1.airhumidity | relative air humidity | uint8 | % | false | SRC | 1 | 1 | 1 |
 | src1.dewtemperature | dew point temperature | int16 | C | false | SRC | 2 | 1 | 1/10 |
-uint8
 | src1.seltemp | selected room temperature | uint8 (&gt;=5&lt;=30) | C | true | SRC | 3 | 1 | 1/2 |
 | src1.mode | operating mode | enum |   | true | SRC | 4 | 1 | 1 |
 | src1.name | name | string |   | true | SRC | 5 | 26 | 1 |
@@ -8524,14 +6603,10 @@ uint8
 | outpow | output IO1 | uint8 | % | false | DEVICE_DATA | 2 | 1 | 1 |
 | setpower | request power | uint8 | % | false | DEVICE_DATA | 3 | 1 | 1 |
 | setpoint | set temp. | uint8 | C | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
-| minv | min volt. | uint8 (&gt;=0&lt;=0) | V | true | DEVICE_DATA | 5 | 1 | 1/10 |
-uint8
-| maxv | max volt. | uint8 (&gt;=0&lt;=0) | V | true | DEVICE_DATA | 6 | 1 | 1/10 |
-uint8
-| mint | min temp. | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 7 | 1 | 1 |
-uint8
-| maxt | max temp. | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 8 | 1 | 1 |
+| minv | min volt. | uint8 | V | true | DEVICE_DATA | 5 | 1 | 1/10 |
+| maxv | max volt. | uint8 | V | true | DEVICE_DATA | 6 | 1 | 1/10 |
+| mint | min temp. | uint8 | C | true | DEVICE_DATA | 7 | 1 | 1 |
+| maxt | max temp. | uint8 | C | true | DEVICE_DATA | 8 | 1 | 1 |
 | mode | operating mode | uint8 |   | false | DEVICE_DATA | 9 | 1 | 1 |
 
 ### T1RF
@@ -8543,14 +6618,10 @@ uint8
 | outpow | output IO1 | uint8 | % | false | DEVICE_DATA | 2 | 1 | 1 |
 | setpower | request power | uint8 | % | false | DEVICE_DATA | 3 | 1 | 1 |
 | setpoint | set temp. | uint8 | C | false | DEVICE_DATA | 4 | 1 | 1 |
-uint8
-| minv | min volt. | uint8 (&gt;=0&lt;=0) | V | true | DEVICE_DATA | 5 | 1 | 1/10 |
-uint8
-| maxv | max volt. | uint8 (&gt;=0&lt;=0) | V | true | DEVICE_DATA | 6 | 1 | 1/10 |
-uint8
-| mint | min temp. | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 7 | 1 | 1 |
-uint8
-| maxt | max temp. | uint8 (&gt;=0&lt;=0) | C | true | DEVICE_DATA | 8 | 1 | 1 |
+| minv | min volt. | uint8 | V | true | DEVICE_DATA | 5 | 1 | 1/10 |
+| maxv | max volt. | uint8 | V | true | DEVICE_DATA | 6 | 1 | 1/10 |
+| mint | min temp. | uint8 | C | true | DEVICE_DATA | 7 | 1 | 1 |
+| maxt | max temp. | uint8 | C | true | DEVICE_DATA | 8 | 1 | 1 |
 | mode | operating mode | uint8 |   | false | DEVICE_DATA | 9 | 1 | 1 |
 
 ## Devices of type \_heatsource
@@ -8574,24 +6645,17 @@ uint8
 | ahs1.ahsactivated | alternate heat source activation | boolean |   | true | AHS | 12 | 1 | 1 |
 | ahs1.apumpconfig | primary pump config | boolean |   | true | AHS | 13 | 1 | 1 |
 | ahs1.apumpsignal | output for pr1 pump | enum |   | true | AHS | 14 | 1 | 1 |
-uint8
 | ahs1.apumpmin | min output pump pr1 | uint8 (&gt;=12&lt;=50) | % | true | AHS | 15 | 1 | 1 |
 | ahs1.temprise | ahs return temp rise | boolean |   | true | AHS | 16 | 1 | 1 |
-uint8
 | ahs1.setreturntemp | set temp return | uint8 (&gt;=40&lt;=75) | C | true | AHS | 17 | 1 | 1 |
-uint16
 | ahs1.mixruntime | mixer run time | uint16 (&gt;=0&lt;=600) | seconds | true | AHS | 18 | 1 | 1 |
-uint8
 | ahs1.setflowtemp | set flow temperature | uint8 (&gt;=40&lt;=75) | C | true | AHS | 19 | 1 | 1 |
 | ahs1.bufbypass | buffer bypass config | enum |   | true | AHS | 20 | 1 | 1 |
-uint16
 | ahs1.bufmixruntime | bypass mixer run time | uint16 (&gt;=0&lt;=600) | seconds | true | AHS | 21 | 1 | 1 |
 | ahs1.bufconfig | dhw buffer config | enum |   | true | AHS | 22 | 1 | 1 |
 | ahs1.blockmode | config htg. blocking mode | enum |   | true | AHS | 23 | 1 | 1 |
 | ahs1.blockterm | config of block terminal | enum |   | true | AHS | 24 | 1 | 1 |
-int8
 | ahs1.blockhyst | hyst. for boiler block | int8 (&gt;=0&lt;=50) | C | true | AHS | 25 | 1 | 1 |
-uint8
 | ahs1.releasewait | boiler release wait time | uint8 (&gt;=0&lt;=240) | minutes | true | AHS | 26 | 1 | 1 |
 | ahs1.burner | burner | boolean |   | false | AHS | 27 | 1 | 1 |
 | ahs1.apump | alternative hs pump | boolean |   | false | AHS | 28 | 1 | 1 |
@@ -8620,16 +6684,11 @@ uint8
 | airhumidity | relative air humidity | uint8 | % | false | DEVICE_DATA | 8 | 1 | 1 |
 | humiditycontrol | humidity control | enum |   | true | DEVICE_DATA | 25 | 1 | 1 |
 | airqualitycontrol | air quality control | enum |   | true | DEVICE_DATA | 26 | 1 | 1 |
-uint8
 | sleepduration | sleep duration | uint8 (&gt;=5&lt;=120) | minutes | true | DEVICE_DATA | 31 | 1 | 5 |
-uint8
 | intensiveduration | intensive ventilation duration | uint8 (&gt;=5&lt;=60) | minutes | true | DEVICE_DATA | 32 | 1 | 5 |
-uint8
 | partyduration | party duration | uint8 (&gt;=1&lt;=12) | hours | true | DEVICE_DATA | 33 | 1 | 1 |
-uint8
 | bypassduration | manual bypass duration | uint8 (&gt;=1&lt;=12) | hours | true | DEVICE_DATA | 34 | 1 | 1 |
 | filterreset | confirm filter change | cmd |   | true | DEVICE_DATA | 35 | 1 | 1 |
-uint8
 | filterinterval | filter interval (months) | uint8 (&gt;=1&lt;=12) |   | true | DEVICE_DATA | 36 | 1 | 1 |
 | hydrheater | hydraulic heater/cooler | boolean |   | false | DEVICE_DATA | 37 | 1 | 1 |
 | extelpreheater | external electric preheater | boolean |   | false | DEVICE_DATA | 38 | 1 | 1 |
@@ -8641,19 +6700,12 @@ uint8
 | ventinrpm | supply fan speed | uint16 |   | false | DEVICE_DATA | 11 | 1 | 1 |
 | ventoutvoltage | exhaust fan voltage | uint8 | V | false | DEVICE_DATA | 12 | 1 | 1/10 |
 | ventinvoltage | supply fan voltage | uint8 | V | false | DEVICE_DATA | 13 | 1 | 1/10 |
-uint8
 | ventbalance | volume flow balance exhaust | uint8 (&gt;=90&lt;=110) | % | true | DEVICE_DATA | 14 | 1 | 1 |
-uint8
 | level1pct | level L1 | uint8 (&gt;=0&lt;=150) | % | true | DEVICE_DATA | 15 | 1 | 1 |
-uint8
 | level2pct | level L2 | uint8 (&gt;=0&lt;=150) | % | true | DEVICE_DATA | 16 | 1 | 1 |
-uint8
 | level4pct | level L4 | uint8 (&gt;=0&lt;=150) | % | true | DEVICE_DATA | 17 | 1 | 1 |
-uint8
 | bypassminoutdoortemp | bypass minimum outdoor temperature | uint8 (&gt;=12&lt;=19) | C | true | DEVICE_DATA | 18 | 1 | 1 |
-uint8
 | bypassmaxsupplytemp | bypass maximum supply air temperature | uint8 (&gt;=21&lt;=30) | C | true | DEVICE_DATA | 19 | 1 | 1 |
-uint16
 | nominalairflow | nominal airflow (m³/h) | uint16 (&gt;=75&lt;=450) |   | true | DEVICE_DATA | 20 | 1 | 1 |
 | filterusedtime | filter time since change | time | minutes | false | DEVICE_DATA | 42 | 2 | 1 |
 | ventinflow | supply airflow (m³/h) | uint16 |   | false | DEVICE_DATA | 44 | 1 | 1 |
@@ -8678,20 +6730,15 @@ uint16
 
 | shortname | fullname | type | uom | writeable | tag type | register offset | register count | scale factor |
 |-|-|-|-|-|-|-|-|-|
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 0 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 0 | 1 | 1 |
 | dhw.temp | current temperature | uint16 | C | false | DHW | 1 | 1 | 1/10 |
 | dhw.curtemp2 | current extern temperature | uint16 | C | false | DHW | 2 | 1 | 1/10 |
 | dhw.hydrTemp | hydraulic header temperature | uint16 | C | false | DHW | 3 | 1 | 1/10 |
 | dhw.pump | pump | boolean |   | false | DHW | 4 | 1 | 1 |
-uint8
-| dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=0) | C | true | DHW | 5 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 6 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 7 | 1 | 1 |
-uint8
-| dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 8 | 1 | 1 |
+| dhw.flowtempoffset | flow temperature offset | uint8 | C | true | DHW | 5 | 1 | 1 |
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 6 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 7 | 1 | 1 |
+| dhw.disinfectiontemp | disinfection temperature | uint8 | C | true | DHW | 8 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 9 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 10 | 1 | 1 |
 
@@ -8699,20 +6746,15 @@ uint8
 
 | shortname | fullname | type | uom | writeable | tag type | register offset | register count | scale factor |
 |-|-|-|-|-|-|-|-|-|
-uint8
-| dhw.seltemp | selected temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 0 | 1 | 1 |
+| dhw.seltemp | selected temperature | uint8 | C | true | DHW | 0 | 1 | 1 |
 | dhw.temp | current temperature | uint16 | C | false | DHW | 1 | 1 | 1/10 |
 | dhw.curtemp2 | current extern temperature | uint16 | C | false | DHW | 2 | 1 | 1/10 |
 | dhw.hydrTemp | hydraulic header temperature | uint16 | C | false | DHW | 3 | 1 | 1/10 |
 | dhw.pump | pump | boolean |   | false | DHW | 4 | 1 | 1 |
-uint8
-| dhw.flowtempoffset | flow temperature offset | uint8 (&gt;=0&lt;=0) | C | true | DHW | 5 | 1 | 1 |
-int8
-| dhw.hyston | hysteresis on temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 6 | 1 | 1 |
-int8
-| dhw.hystoff | hysteresis off temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 7 | 1 | 1 |
-uint8
-| dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 8 | 1 | 1 |
+| dhw.flowtempoffset | flow temperature offset | uint8 | C | true | DHW | 5 | 1 | 1 |
+| dhw.hyston | hysteresis on temperature | int8 | C | true | DHW | 6 | 1 | 1 |
+| dhw.hystoff | hysteresis off temperature | int8 | C | true | DHW | 7 | 1 | 1 |
+| dhw.disinfectiontemp | disinfection temperature | uint8 | C | true | DHW | 8 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 9 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 10 | 1 | 1 |
 
@@ -8723,16 +6765,11 @@ uint8
 | dhw.temp | current temperature | uint16 | C | false | DHW | 1 | 1 | 1/10 |
 | dhw.tempstatus | temperature switch in assigned dhw (MC1) | int8 |   | false | DHW | 11 | 1 | 1 |
 | dhw.pump | pump | boolean |   | false | DHW | 4 | 1 | 1 |
-uint8
-| dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 12 | 1 | 1 |
-int8
-| dhw.difftemp | start differential temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 13 | 1 | 1 |
-uint8
-| dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 8 | 1 | 1 |
-uint8
-| dhw.redtemp | reduced temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 14 | 1 | 1 |
-uint8
-| dhw.requiredtemp | required temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 15 | 1 | 1 |
+| dhw.maxtemp | maximum temperature | uint8 | C | true | DHW | 12 | 1 | 1 |
+| dhw.difftemp | start differential temperature | int8 | C | true | DHW | 13 | 1 | 1 |
+| dhw.disinfectiontemp | disinfection temperature | uint8 | C | true | DHW | 8 | 1 | 1 |
+| dhw.redtemp | reduced temperature | uint8 | C | true | DHW | 14 | 1 | 1 |
+| dhw.requiredtemp | required temperature | uint8 | C | true | DHW | 15 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 9 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 10 | 1 | 1 |
 
@@ -8743,16 +6780,11 @@ uint8
 | dhw.temp | current temperature | uint16 | C | false | DHW | 1 | 1 | 1/10 |
 | dhw.tempstatus | temperature switch in assigned dhw (MC1) | int8 |   | false | DHW | 11 | 1 | 1 |
 | dhw.pump | pump | boolean |   | false | DHW | 4 | 1 | 1 |
-uint8
-| dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 12 | 1 | 1 |
-int8
-| dhw.difftemp | start differential temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 13 | 1 | 1 |
-uint8
-| dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 8 | 1 | 1 |
-uint8
-| dhw.redtemp | reduced temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 14 | 1 | 1 |
-uint8
-| dhw.requiredtemp | required temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 15 | 1 | 1 |
+| dhw.maxtemp | maximum temperature | uint8 | C | true | DHW | 12 | 1 | 1 |
+| dhw.difftemp | start differential temperature | int8 | C | true | DHW | 13 | 1 | 1 |
+| dhw.disinfectiontemp | disinfection temperature | uint8 | C | true | DHW | 8 | 1 | 1 |
+| dhw.redtemp | reduced temperature | uint8 | C | true | DHW | 14 | 1 | 1 |
+| dhw.requiredtemp | required temperature | uint8 | C | true | DHW | 15 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 9 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 10 | 1 | 1 |
 
@@ -8763,16 +6795,11 @@ uint8
 | dhw.temp | current temperature | uint16 | C | false | DHW | 1 | 1 | 1/10 |
 | dhw.tempstatus | temperature switch in assigned dhw (MC1) | int8 |   | false | DHW | 11 | 1 | 1 |
 | dhw.pump | pump | boolean |   | false | DHW | 4 | 1 | 1 |
-uint8
-| dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 12 | 1 | 1 |
-int8
-| dhw.difftemp | start differential temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 13 | 1 | 1 |
-uint8
-| dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 8 | 1 | 1 |
-uint8
-| dhw.redtemp | reduced temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 14 | 1 | 1 |
-uint8
-| dhw.requiredtemp | required temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 15 | 1 | 1 |
+| dhw.maxtemp | maximum temperature | uint8 | C | true | DHW | 12 | 1 | 1 |
+| dhw.difftemp | start differential temperature | int8 | C | true | DHW | 13 | 1 | 1 |
+| dhw.disinfectiontemp | disinfection temperature | uint8 | C | true | DHW | 8 | 1 | 1 |
+| dhw.redtemp | reduced temperature | uint8 | C | true | DHW | 14 | 1 | 1 |
+| dhw.requiredtemp | required temperature | uint8 | C | true | DHW | 15 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 9 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 10 | 1 | 1 |
 
@@ -8783,16 +6810,11 @@ uint8
 | dhw.temp | current temperature | uint16 | C | false | DHW | 1 | 1 | 1/10 |
 | dhw.tempstatus | temperature switch in assigned dhw (MC1) | int8 |   | false | DHW | 11 | 1 | 1 |
 | dhw.pump | pump | boolean |   | false | DHW | 4 | 1 | 1 |
-uint8
-| dhw.maxtemp | maximum temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 12 | 1 | 1 |
-int8
-| dhw.difftemp | start differential temperature | int8 (&gt;=0&lt;=0) | C | true | DHW | 13 | 1 | 1 |
-uint8
-| dhw.disinfectiontemp | disinfection temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 8 | 1 | 1 |
-uint8
-| dhw.redtemp | reduced temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 14 | 1 | 1 |
-uint8
-| dhw.requiredtemp | required temperature | uint8 (&gt;=0&lt;=0) | C | true | DHW | 15 | 1 | 1 |
+| dhw.maxtemp | maximum temperature | uint8 | C | true | DHW | 12 | 1 | 1 |
+| dhw.difftemp | start differential temperature | int8 | C | true | DHW | 13 | 1 | 1 |
+| dhw.disinfectiontemp | disinfection temperature | uint8 | C | true | DHW | 8 | 1 | 1 |
+| dhw.redtemp | reduced temperature | uint8 | C | true | DHW | 14 | 1 | 1 |
+| dhw.requiredtemp | required temperature | uint8 | C | true | DHW | 15 | 1 | 1 |
 | dhw.circ | circulation active | boolean |   | true | DHW | 9 | 1 | 1 |
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 10 | 1 | 1 |
 
