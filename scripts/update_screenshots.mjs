@@ -1,4 +1,4 @@
-// Regenerates the WebUI screenshots in media/ that are shown in README.md.
+// Regenerates the WebUI screenshots in media/ that are shown in README.md, and web_conditions_* for the docs.
 //
 // Usage, from the repo root:
 //   node scripts/update_screenshots.mjs              # all screenshots
@@ -15,7 +15,7 @@
 //   BASE_URL  WebUI address (default http://localhost:3000, no server is started when set)
 //   OUT_DIR   output folder (default media/)
 //
-// Screenshots are 1280x800 in dark mode, signed in as admin/admin.
+// Screenshots are 1280x800 (web_conditions_* only the dialog) in dark mode, signed in as admin/admin.
 // ha.png is not covered, it comes from Home Assistant.
 
 import { spawn } from 'child_process';
@@ -33,6 +33,20 @@ const only = process.argv.slice(2);
 const openBoiler = async (page) => {
   await page.getByText('Buderus GB125', { exact: true }).first().click();
   await page.waitForTimeout(1500);
+};
+
+// the Add Schedule dialog filled in; the command it runs is only faked in this page, not saved on the server
+const addSchedule = (type, time, command) => async (page) => {
+  await page.route('**/rest/commands', (route) =>
+    route.fulfill({ json: { commands: [{ id: 1, guest: true, ...command }] } })
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.getByRole('button', { name: type, exact: true }).click();
+  await dialog.locator('textarea, input[type="time"]').fill(time);
+  await dialog.getByLabel('Name', { exact: true }).fill(command.name);
+  await dialog.getByText('Active', { exact: true }).click();
 };
 
 const SHOTS = [
@@ -53,7 +67,28 @@ const SHOTS = [
   },
   { name: 'web_mqtt', path: '/settings/mqtt' },
   // the mock streams a log line every 0.5s, ~7s fills the panel without scrolling
-  { name: 'web_log', path: '/status/log', prep: (page) => page.waitForTimeout(7000) }
+  { name: 'web_log', path: '/status/log', prep: (page) => page.waitForTimeout(7000) },
+  // only the dialog; examples for the conditions section of the Scheduler docs
+  {
+    name: 'web_conditions_1',
+    path: '/scheduler',
+    element: 'dialog[open]',
+    prep: addSchedule('Condition', 'status == 1 && solar/cylbottomtemp > (temperaturesensor/boiler_backflow + 4)', {
+      name: 'assist_on',
+      cmd: 'analogsensor/relais',
+      value: '1'
+    })
+  },
+  {
+    name: 'web_conditions_2',
+    path: '/scheduler',
+    element: 'dialog[open]',
+    prep: addSchedule('Timer', '00:01', {
+      name: 'heatingcurve',
+      cmd: 'boiler/selflowtemp',
+      value: '(custom/seltemp - boiler/outdoortemp) * 2.8 + 5'
+    })
+  }
 ];
 
 const up = () =>
@@ -88,6 +123,10 @@ let widePage;
 try {
   await mainPage.goto(BASE + '/');
   await mainPage.waitForLoadState('networkidle');
+  // another dev server (e.g. the docs site) may hold the port, stop before overwriting any image
+  if (!(await mainPage.locator('link[href="/app/manifest.json"]').count())) {
+    throw new Error(`${BASE} is not the EMS-ESP WebUI, stop that server or set BASE_URL`);
+  }
   const password = mainPage.locator('input[type="password"]');
   if (await password.count()) {
     await mainPage.locator('input').first().fill('admin');
@@ -127,7 +166,7 @@ try {
     await page.mouse.move(width - 1, height - 1);
     await page.waitForTimeout(500);
     const file = path.join(OUT, `${shot.name}.png`);
-    await page.screenshot({ path: file });
+    await (shot.element ? page.locator(shot.element) : page).screenshot({ path: file });
     console.log('saved', file);
   }
 } finally {
