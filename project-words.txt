@@ -1537,3 +1537,7 @@ circswitchprogram
 resync
 Resynced
 hpcompspder
+serie
+popcountll
+brinein
+brineout

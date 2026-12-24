@@ -43,9 +43,9 @@ class TempHistory {
 #else
 class TempHistory {
   public:
-    static constexpr uint16_t STEP = 900; // seconds between samples
-    static constexpr uint16_t N_DAYS = 32; // today and the 31 before
-    static constexpr size_t MAX_VALUES_NO_PSRAM = 5000; // values in one answer, all series together
+    static constexpr uint16_t STEP                = 900;  // seconds between samples
+    static constexpr uint16_t N_DAYS              = 32;   // today and the 31 before
+    static constexpr size_t   MAX_VALUES_NO_PSRAM = 5000; // values in one answer, all series together
 
     static void loop();
     // hours is 24, 168 or 744 (month, hourly means), now 0 = the current time, max_values 0 = as the memory allows
