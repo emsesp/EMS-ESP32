@@ -193,7 +193,6 @@ class EMSESP {
 
 #ifdef EMSESP_STANDALONE
     static void run_test(uuid::console::Shell & shell, const std::string & command); // only for testing
-    static void dummy_mqtt_commands(const char * message);
     static void uart_telegram(const std::vector<uint8_t> & rx_data);
 #endif
 

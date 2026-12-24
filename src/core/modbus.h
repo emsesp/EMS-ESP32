@@ -34,7 +34,6 @@ class Modbus {
 #if defined(EMSESP_STANDALONE)
     int getRegisterOffset(const DeviceValue & dv);
     int getRegisterCount(const DeviceValue & dv);
-    int getRegisterStartAddress(const DeviceValue & dv);
 #endif
 
   private:

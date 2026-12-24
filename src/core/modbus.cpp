@@ -492,11 +492,6 @@ int Modbus::getRegisterCount(const DeviceValue & dv) {
 
     return 0;
 }
-
-// return the absolute register start address for a DeviceValue
-int Modbus::getRegisterStartAddress(const DeviceValue & dv) {
-    return dv.tag * REGISTER_BLOCK_SIZE + getRegisterOffset(dv);
-}
 #endif
 
 } // namespace emsesp
