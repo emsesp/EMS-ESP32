@@ -2,11 +2,11 @@
 // width and lists translated text that is clipped, truncated or pushed off screen.
 // Also checks English short labels in the web UI for title case (see checkEnglishCasing).
 // Firmware names in ../src/core/locale_translations.h are not checked.
-// Needs the mock server running (`pnpm standalone`) and Chromium (`pnpm exec playwright-core install chromium`).
+// Needs the mock server running (`pnpm standalone`) and Chromium (`pnpm exec playwright install chromium`).
 // usage: node check-layout.js [--url http://localhost:3000] [--lang nl,de] [--width 390] [--route /status/log]
 //        [--concurrency 6] [--help]
+import { chromium } from '@playwright/test';
 import { readFileSync } from 'fs';
-import { chromium } from 'playwright-core';
 
 import { checkEnglishCasing } from './english-casing.js';
 import { scriptArgs } from './script-args.js';

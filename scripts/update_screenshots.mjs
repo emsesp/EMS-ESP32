@@ -9,8 +9,8 @@
 // If nothing answers on http://localhost:3000 the standalone WebUI with the mock API
 // (cd interface && pnpm standalone) is started, and stopped again when done.
 //
-// Uses playwright-core from interface/node_modules. If Chromium is missing, install it with:
-//   cd interface && npx playwright-core install chromium
+// Uses @playwright/test from interface/node_modules. If Chromium is missing, install it with:
+//   cd interface && pnpm exec playwright install chromium
 //
 // Options (environment variables):
 //   BASE_URL  WebUI address (default http://localhost:3000, no server is started when set)
@@ -25,7 +25,7 @@ import path from 'path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const require = createRequire(path.join(ROOT, 'interface', 'package.json'));
-const { chromium } = require('playwright-core');
+const { chromium } = require('@playwright/test');
 
 const BASE = process.env.BASE_URL || 'http://localhost:3000';
 const OUT = process.env.OUT_DIR || path.join(ROOT, 'media');
