@@ -16,7 +16,7 @@
 //   OUT_DIR   output folder (default media/)
 //
 // Screenshots are 1280x800 in dark mode, signed in as admin/admin.
-// console0.png and ha_lovelace.png are not covered, they come from telnet and Home Assistant.
+// ha.png is not covered, it comes from Home Assistant.
 
 import { spawn } from 'child_process';
 import { createRequire } from 'module';
