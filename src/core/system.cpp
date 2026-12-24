@@ -23,6 +23,7 @@
 #include "emsesp.h" // for send_raw_telegram() command
 #include "write_limiter.h"
 #include "energy_history.h"
+#include "temp_history.h"
 
 #ifndef EMSESP_STANDALONE
 #include "esp_image_format.h"
@@ -1186,6 +1187,7 @@ bool System::loop() {
     send_info_mqtt();
 
     EnergyHistory::loop(); // midnight snapshot of heat-pump energy counters
+    TempHistory::loop();   // temperatures for the Dashboard chart
 
     return false;
 }
