@@ -1026,8 +1026,6 @@ const hu: Translation = {
   SYS_TEMPS_WEEK: 'Hét',
   SYS_TEMPS_ROOM: 'Helyiség, {0}. kör',
   SYS_TEMPS_OUTDOOR: 'Külső',
-  SYS_TEMPS_FLOW: 'Előremenő',
-  SYS_TEMPS_RETURN: 'Visszatérő',
   SYS_TEMPS_SET: 'Szaggatott: beállított helyiség-hőmérséklet',
   SYS_TEMPS_EMPTY: 'Az előzmények az óra beállítása és az első hőmérsékletek után kezdődnek.',
   SYS_STARTS_EMPTY: 'Az előzmények akkor indulnak, amikor az óra be van állítva és megérkeznek az első indításszámlálók.', 

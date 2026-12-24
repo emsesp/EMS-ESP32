@@ -1014,8 +1014,6 @@ const no: Translation = {
   SYS_TEMPS_WEEK: 'Uke',
   SYS_TEMPS_ROOM: 'Rom krets {0}',
   SYS_TEMPS_OUTDOOR: 'Ute',
-  SYS_TEMPS_FLOW: 'Turtemperatur',
-  SYS_TEMPS_RETURN: 'Retur',
   SYS_TEMPS_SET: 'Stiplet: innstilt romtemperatur',
   SYS_TEMPS_EMPTY: 'Historikken starter når klokken er stilt og temperaturer rapporteres.',
   SYS_STARTS_EMPTY: 'Historikken starter når klokken er stilt og de første starttellerne er rapportert.', 

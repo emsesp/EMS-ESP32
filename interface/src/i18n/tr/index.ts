@@ -1020,8 +1020,6 @@ const tr: Translation = {
   SYS_TEMPS_WEEK: 'Hafta',
   SYS_TEMPS_ROOM: 'Oda devre {0}',
   SYS_TEMPS_OUTDOOR: 'Dış',
-  SYS_TEMPS_FLOW: 'Gidiş',
-  SYS_TEMPS_RETURN: 'Dönüş',
   SYS_TEMPS_SET: 'Kesikli çizgi: ayarlanan oda sıcaklığı',
   SYS_TEMPS_EMPTY: 'Geçmiş, saat ayarlanıp sıcaklıklar bildirilince başlar.',
   SYS_STARTS_EMPTY: 'Geçmiş, saat ayarlandığında ve ilk başlatma sayaçları geldiğinde başlar.', 

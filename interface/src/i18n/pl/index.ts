@@ -1028,8 +1028,6 @@ const pl: Translation = {
   SYS_TEMPS_WEEK: 'Tydzień',
   SYS_TEMPS_ROOM: 'Pomieszczenie obieg {0}',
   SYS_TEMPS_OUTDOOR: 'Na zewnątrz',
-  SYS_TEMPS_FLOW: 'Zasilanie',
-  SYS_TEMPS_RETURN: 'Powrót',
   SYS_TEMPS_SET: 'Linia przerywana: zadana temperatura pomieszczenia',
   SYS_TEMPS_EMPTY: 'Historia rozpocznie się po ustawieniu zegara i odebraniu temperatur.',
   SYS_STARTS_EMPTY: 'Historia zaczyna się, gdy zegar jest ustawiony i pojawią się pierwsze liczniki startów.', 

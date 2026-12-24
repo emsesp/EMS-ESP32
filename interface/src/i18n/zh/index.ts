@@ -965,8 +965,6 @@ const zh: Translation = {
   SYS_TEMPS_WEEK: '周',
   SYS_TEMPS_ROOM: '回路 {0} 室温',
   SYS_TEMPS_OUTDOOR: '室外',
-  SYS_TEMPS_FLOW: '供水',
-  SYS_TEMPS_RETURN: '回水',
   SYS_TEMPS_SET: '虚线：设定室温',
   SYS_TEMPS_EMPTY: '时钟设置完成并收到温度后开始记录历史。',
   SYS_STARTS_EMPTY: '时钟设置好并收到首个启动计数后开始记录历史。', 

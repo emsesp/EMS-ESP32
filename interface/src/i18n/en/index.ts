@@ -1006,8 +1006,6 @@ const en: BaseTranslation = {
   SYS_TEMPS_WEEK: 'Week',
   SYS_TEMPS_ROOM: 'Room HC{0}',
   SYS_TEMPS_OUTDOOR: 'Outdoor',
-  SYS_TEMPS_FLOW: 'Flow',
-  SYS_TEMPS_RETURN: 'Return',
   SYS_TEMPS_SET: 'Dashed: set room temperature',
   SYS_TEMPS_EMPTY: 'History starts once the clock is set and temperatures are reported.',
   SYS_STARTS_EMPTY: 'History starts once the clock is set and the first start counters are reported.', 

@@ -1013,8 +1013,6 @@ const sv: Translation = {
   SYS_TEMPS_WEEK: 'Vecka',
   SYS_TEMPS_ROOM: 'Rum krets {0}',
   SYS_TEMPS_OUTDOOR: 'Ute',
-  SYS_TEMPS_FLOW: 'Framledning',
-  SYS_TEMPS_RETURN: 'Retur',
   SYS_TEMPS_SET: 'Streckad: inställd rumstemperatur',
   SYS_TEMPS_EMPTY: 'Historiken börjar när klockan är inställd och temperaturer rapporteras.',
   SYS_STARTS_EMPTY: 'Historiken börjar när klockan är ställd och de första startmätarna rapporteras.', 

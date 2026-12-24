@@ -1035,8 +1035,6 @@ const de: Translation = {
   SYS_TEMPS_WEEK: 'Woche',
   SYS_TEMPS_ROOM: 'Raum HK{0}',
   SYS_TEMPS_OUTDOOR: 'Außen',
-  SYS_TEMPS_FLOW: 'Vorlauf',
-  SYS_TEMPS_RETURN: 'Rücklauf',
   SYS_TEMPS_SET: 'Gestrichelt: eingestellte Raumtemperatur',
   SYS_TEMPS_EMPTY: 'Der Verlauf beginnt, sobald die Uhr gestellt ist und Temperaturen gemeldet werden.',
   SYS_STARTS_EMPTY: 'Der Verlauf beginnt, sobald die Uhr gestellt ist und die ersten Startzähler gemeldet werden.', 

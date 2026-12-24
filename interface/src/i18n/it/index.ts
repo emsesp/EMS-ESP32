@@ -1023,8 +1023,6 @@ const it: Translation = {
   SYS_TEMPS_WEEK: 'Settimana',
   SYS_TEMPS_ROOM: 'Ambiente circuito {0}',
   SYS_TEMPS_OUTDOOR: 'Esterna',
-  SYS_TEMPS_FLOW: 'Mandata',
-  SYS_TEMPS_RETURN: 'Ritorno',
   SYS_TEMPS_SET: 'Tratteggiata: temperatura ambiente impostata',
   SYS_TEMPS_EMPTY: 'Lo storico inizia quando l’orologio è impostato e arrivano le temperature.',
   SYS_STARTS_EMPTY: 'Lo storico inizia quando l\'orologio è impostato e arrivano i primi contatori di avvii.', 

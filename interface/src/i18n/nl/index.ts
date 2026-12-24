@@ -1023,8 +1023,6 @@ const nl: Translation = {
   SYS_TEMPS_WEEK: 'Week',
   SYS_TEMPS_ROOM: 'Ruimte circuit {0}',
   SYS_TEMPS_OUTDOOR: 'Buiten',
-  SYS_TEMPS_FLOW: 'Aanvoer',
-  SYS_TEMPS_RETURN: 'Retour',
   SYS_TEMPS_SET: 'Gestippeld: ingestelde ruimtetemperatuur',
   SYS_TEMPS_EMPTY: 'Het verloop begint zodra de klok is ingesteld en temperaturen binnenkomen.',
   SYS_STARTS_EMPTY: 'De geschiedenis begint zodra de klok is ingesteld en de eerste starttellers worden gemeld.', 

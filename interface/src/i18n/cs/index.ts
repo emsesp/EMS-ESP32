@@ -1015,8 +1015,6 @@ const cs: Translation = {
   SYS_TEMPS_WEEK: 'Týden',
   SYS_TEMPS_ROOM: 'Místnost okruh {0}',
   SYS_TEMPS_OUTDOOR: 'Venkovní',
-  SYS_TEMPS_FLOW: 'Výstup',
-  SYS_TEMPS_RETURN: 'Zpátečka',
   SYS_TEMPS_SET: 'Čárkovaně: nastavená teplota v místnosti',
   SYS_TEMPS_EMPTY: 'Historie začne, jakmile jsou nastaveny hodiny a přicházejí teploty.',
   SYS_STARTS_EMPTY: 'Historie začne, jakmile jsou nastavené hodiny a přijdou první počítadla startů.', 

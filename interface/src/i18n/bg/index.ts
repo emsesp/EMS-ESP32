@@ -1002,8 +1002,6 @@ const bg: Translation = {
   SYS_TEMPS_WEEK: 'Седмица',
   SYS_TEMPS_ROOM: 'Стая кръг {0}',
   SYS_TEMPS_OUTDOOR: 'Външна',
-  SYS_TEMPS_FLOW: 'Подаване',
-  SYS_TEMPS_RETURN: 'Връщане',
   SYS_TEMPS_SET: 'Пунктир: зададена стайна температура',
   SYS_TEMPS_EMPTY: 'Историята започва, след като часовникът е сверен и постъпят температури.',
   SYS_STARTS_EMPTY: 'Историята започва, когато часовникът е сверен и пристигнат първите броячи на стартове.',

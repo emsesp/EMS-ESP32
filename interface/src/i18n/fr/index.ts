@@ -1035,8 +1035,6 @@ const fr: Translation = {
   SYS_TEMPS_WEEK: 'Semaine',
   SYS_TEMPS_ROOM: 'Pièce circuit {0}',
   SYS_TEMPS_OUTDOOR: 'Extérieur',
-  SYS_TEMPS_FLOW: 'Départ',
-  SYS_TEMPS_RETURN: 'Retour',
   SYS_TEMPS_SET: 'Pointillés : température ambiante réglée',
   SYS_TEMPS_EMPTY: 'L’historique commence une fois l’horloge réglée et les températures reçues.',
   SYS_STARTS_EMPTY: 'L\'historique commence dès que l\'horloge est réglée et que les premiers compteurs de démarrages sont reçus.', 

@@ -1020,8 +1020,6 @@ const sk: Translation = {
   SYS_TEMPS_WEEK: 'Týždeň',
   SYS_TEMPS_ROOM: 'Miestnosť okruh {0}',
   SYS_TEMPS_OUTDOOR: 'Vonkajšia',
-  SYS_TEMPS_FLOW: 'Výstup',
-  SYS_TEMPS_RETURN: 'Spiatočka',
   SYS_TEMPS_SET: 'Čiarkovane: nastavená teplota v miestnosti',
   SYS_TEMPS_EMPTY: 'História sa začne po nastavení hodín a prijatí teplôt.',
   SYS_STARTS_EMPTY: 'História začne, keď sú nastavené hodiny a prídu prvé počítadlá štartov.', 
