@@ -29,6 +29,9 @@ export const useMasonry = () => {
       });
       // a card placed in a column the grid no longer has (it got narrower) would add that column back,
       // and cards keeping their old overlapping rows would add narrow implicit columns to fit side by side
+      // without their rows the cards shrink the grid for a moment; the page would be shorter than the
+      // scroll position and the browser would jump up, so hold the height while placing them again
+      grid.style.minHeight = `${grid.offsetHeight}px`;
       for (const el of cards) {
         el.style.gridColumn = '';
         el.style.gridRowStart = '';
@@ -49,6 +52,7 @@ export const useMasonry = () => {
         el.style.gridRowEnd = `span ${span}`;
         heights[col] = (heights[col] ?? 0) + span;
       }
+      grid.style.minHeight = '';
     };
     // Placing the cards changes the size of the grid, so not inside the observer's callback (that is the
     // "ResizeObserver loop" error). A timeout, not an animation frame, so it also runs in a hidden tab.
