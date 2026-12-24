@@ -5,6 +5,28 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+// a profile called without a value runs, it doesn't return its details. Lists and attributes still only read
+void profile_empty_call_test() {
+    JsonDocument in;
+    JsonObject   no_value = in.to<JsonObject>();
+
+    JsonDocument run;
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/profiles/eco_high_price", true, no_value, run.to<JsonObject>()));
+    TEST_ASSERT_FALSE(run["steps"].is<int>());
+
+    // not marked "Guests may run"
+    JsonDocument guest;
+    TEST_ASSERT_EQUAL(CommandRet::NOT_ALLOWED, Command::process("/api/profiles/eco_high_price", false, no_value, guest.to<JsonObject>(), true));
+
+    JsonDocument list;
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/profiles", false, no_value, list.to<JsonObject>(), true));
+    TEST_ASSERT_EQUAL(2, list["eco_high_price"].as<int>());
+
+    JsonDocument steps;
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/profiles/eco_high_price/steps", false, no_value, steps.to<JsonObject>(), true));
+    TEST_ASSERT_EQUAL_STRING("2", steps["api_data"]);
+}
+
 // reading a profile's value doesn't run it, and a lookup with a string in flash doesn't write into it
 void profile_value_read_test() {
     JsonDocument doc;
@@ -373,6 +395,7 @@ void run_web_services_tests() {
     RUN_TEST(settings_keep_email_pass_test);
     RUN_TEST(settings_rejected_gpio_test);
     RUN_TEST(lock_order_check_test);
+    RUN_TEST(profile_empty_call_test);
     RUN_TEST(profile_value_read_test);
     RUN_TEST(mqtt_pieces_test);
     RUN_TEST(settings_first_load_gpio_test);

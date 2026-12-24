@@ -96,7 +96,6 @@ def print_device_entities(device_name, device_entities):
         # Optimize type_rest extraction and int range detection
         type_rest_str = ""
         if "int" in type_base and "(" in type_suffix:
-            print(type_base)
             try:
                 # Extract inner part of parentheses
                 range_inner = type_suffix[type_suffix.index("(")+1:type_suffix.index(")")]
@@ -106,7 +105,8 @@ def print_device_entities(device_name, device_entities):
                     min_value, max_value = range_inner.replace(">=", "").split("<=")
                 elif "/" in range_inner:
                     min_value, max_value = range_inner.split("/")
-                if min_value is not None and max_value is not None:
+                # 0 to 0 means the entity has no limits of its own
+                if min_value is not None and max_value is not None and (min_value.strip(), max_value.strip()) != ("0", "0"):
                     type_rest_str = f" (&gt;={min_value.strip()}&lt;={max_value.strip()})"
             except Exception:
                 # fallback to original

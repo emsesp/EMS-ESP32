@@ -1098,7 +1098,9 @@ bool Solar::set_collector1Area(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x380, 3, (uint16_t)(area * 10), 0x380);
+    uint16_t v       = area * 10;
+    uint8_t  data[2] = {(uint8_t)(v >> 8), (uint8_t)v};
+    write_command(0x380, 3, data, 2, 0x380);
     return true;
 }
 
@@ -1109,7 +1111,9 @@ bool Solar::set_collector2Area(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x380, 6, (uint16_t)(area * 10), 0x380);
+    uint16_t v       = area * 10;
+    uint8_t  data[2] = {(uint8_t)(v >> 8), (uint8_t)v};
+    write_command(0x380, 6, data, 2, 0x380);
     return true;
 }
 

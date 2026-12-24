@@ -490,11 +490,12 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
             return Command::list(device_type, output);
         }
 
-        // for the Commands device, calling a named command executes it (using its stored value)
+        // for the Commands and Profiles devices, calling a named command or profile executes it (using its stored values)
         // rather than returning its definition, so skip the value-info lookup and fall through
         // to the registered command function. The list keywords above are still handled.
-        bool is_named_command = (device_type == EMSdevice::DeviceType::COMMAND) && strcmp(cmd, F_(info)) && strcmp(cmd, F_(values)) && strcmp(cmd, F_(entities))
-                                && strcmp(cmd, F_(metrics)) && !strchr(cmd, '/') && (is_admin || is_user);
+        bool is_named_command = (device_type == EMSdevice::DeviceType::COMMAND || device_type == EMSdevice::DeviceType::PROFILE) && strcmp(cmd, F_(info))
+                                && strcmp(cmd, F_(values)) && strcmp(cmd, F_(entities)) && strcmp(cmd, F_(metrics)) && !strchr(cmd, '/')
+                                && (is_admin || is_user);
 
         // command definitions can hold credentials (URLs, mail settings), so only admins may read them
         if (device_type == EMSdevice::DeviceType::COMMAND && !is_admin && !is_named_command && strcmp(cmd, F_(metrics))) {

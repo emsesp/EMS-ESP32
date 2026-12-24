@@ -1536,3 +1536,4 @@ dhwswitchprogram
 circswitchprogram
 resync
 Resynced
+hpcompspder

@@ -6239,6 +6239,7 @@ uint8
 uint8
 | hc1.boosttime | boost time | uint8 (&gt;=0&lt;=0) | hours | true | HC | 54 | 1 | 1 |
 | hc1.switchprogmode | switch program mode | enum |   | true | HC | 55 | 1 | 1 |
+| hc1.switchtime | program switchtime | string |   | false | HC | 118 | 8 | 1 |
 int8
 | hc1.redthreshold | reduction threshold | int8 (&gt;=12&lt;=22) | C | true | HC | 56 | 1 | 1/2 |
 int8

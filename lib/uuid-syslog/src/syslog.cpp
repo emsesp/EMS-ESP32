@@ -335,11 +335,12 @@ void SyslogService::loop() {
         if (uuid::get_uptime_ms() - last_message_ >= mark_interval_) {
             // This is generated manually because the log level may not
             // be high enough to receive INFO messages.
-            auto message = std::make_shared<uuid::log::Message>(uuid::get_uptime_ms(),
-                                                                uuid::log::Level::INFO,
-                                                                uuid::log::Facility::SYSLOG,
-                                                                (__pstr__logger_name),
-                                                                "-- MARK --");
+            auto message = std::allocate_shared<uuid::log::Message>(AllocatorPSRAM<uuid::log::Message>(),
+                                                                    uuid::get_uptime_ms(),
+                                                                    uuid::log::Level::INFO,
+                                                                    uuid::log::Facility::SYSLOG,
+                                                                    (__pstr__logger_name),
+                                                                    "-- MARK --");
             add_message(message);
         }
     }
@@ -541,7 +542,7 @@ bool SyslogService::transmit(const QueuedLogMessage & message) {
     char id_c_str[15];
     snprintf(id_c_str, sizeof(id_c_str), " %lu: ", message.id_);
     std::string msgstr = uuid::log::format_timestamp_ms(message.content_->uptime_ms, 3) + ' ' + uuid::log::format_level_char(message.content_->level) + id_c_str
-                         + message.content_->text;
+                         + message.content_->text.c_str();
     for (uint16_t i = 0; i < msgstr.length(); i++) {
         if (msgstr.at(i) & 0x80) {
             udp_.print("\xEF\xBB\xBF");

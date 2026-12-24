@@ -2,6 +2,16 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import { type SwitchDay, modeLabel, modeStyle, segmentsOf } from './switchtime';
 
+export const ScheduleHours = () => (
+  <div className="sys-sched-hours">
+    <span>0</span>
+    <span>6</span>
+    <span>12</span>
+    <span>18</span>
+    <span>24</span>
+  </div>
+);
+
 // Horizontal 0–24 h bar of a day's switch program. Optional now-marker and labels.
 
 export const ScheduleBar = ({
@@ -48,15 +58,7 @@ export const ScheduleBar = ({
           />
         )}
       </div>
-      {tall && (
-        <div className="sys-sched-hours">
-          <span>0</span>
-          <span>6</span>
-          <span>12</span>
-          <span>18</span>
-          <span>24</span>
-        </div>
-      )}
+      {tall && <ScheduleHours />}
     </div>
   );
 };

@@ -1030,6 +1030,7 @@ const bg: Translation = {
   SYS_SCHEDULE_UNUSED: 'не се използва в ръчен режим',
   SYS_SCHEDULE_LOAD: 'Докоснете за зареждане',
   SYS_SCHEDULE_HINT: 'Докоснете ден, за да видите или редактирате часовете.',
+  SYS_SCHEDULE_HINT_VIEW: 'Докоснете ден, за да видите часовете.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

@@ -285,7 +285,7 @@ void Shell::loop_normal() {
                 } else if (esc_ == 21) { // F10
                     set_command_str("call system settings");
                 } else if (esc_ == 23) { // F11
-                    line_buffer_ = ("call send \"0B \"");
+                    line_buffer_ = ("call system send \"0B \"");
                     cursor_      = 1;
                 } else if (esc_ == 24) { // F12
                     set_command_str("log debug; watch raw");

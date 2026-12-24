@@ -66,7 +66,7 @@ const EMS_BUS_IDS: SelectOption[] = [
   [0x4a, 'Gateway 3 (0x4A)'],
   [0x4b, 'Gateway 4 (0x4B)'],
   [0x4c, 'Gateway 5 (0x4C)'],
-  [0x4d, 'Gateway 7 (0x4D)']
+  [0x4d, 'Gateway 6 (0x4D)']
 ].map(([value, label]) => ({ value: String(value), label: String(label) }));
 
 const SYSLOG_LEVELS: SelectOption[] = [

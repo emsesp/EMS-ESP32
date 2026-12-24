@@ -1064,6 +1064,7 @@ const de: Translation = {
   SYS_SCHEDULE_LOAD: 'Tippen zum Laden', 
   SYS_SCHEDULE_HINT:
     'Tippe auf einen Tag, um die Schaltzeiten anzusehen oder zu ändern.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Tippe auf einen Tag, um die Schaltzeiten anzusehen.',
   SYS_SCHEDULE_CIRC: 'Zirkulation',
   SYS_SCHEDULE_PROGRAM: 'Programm',
   SYS_SCHEDULE_PROGRAM_N: 'Programm {name}',

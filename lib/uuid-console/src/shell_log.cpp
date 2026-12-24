@@ -120,18 +120,18 @@ void Shell::output_logs() {
 
         if ((message.content_->level == uuid::log::Level::ERR) || (message.content_->level == uuid::log::Level::WARNING)) {
             print(COLOR_RED);
-            println(message.content_->text);
+            println(message.content_->text.c_str());
             print(COLOR_RESET);
         } else if (message.content_->level == uuid::log::Level::INFO) {
             print(COLOR_YELLOW);
-            println(message.content_->text);
+            println(message.content_->text.c_str());
             print(COLOR_RESET);
         } else if (message.content_->level == uuid::log::Level::DEBUG) {
             print(COLOR_CYAN);
-            println(message.content_->text);
+            println(message.content_->text.c_str());
             print(COLOR_RESET);
         } else {
-            println(message.content_->text);
+            println(message.content_->text.c_str());
         }
 
         ::yield();

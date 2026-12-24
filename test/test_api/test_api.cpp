@@ -638,6 +638,80 @@ void switchprog_test() {
     TEST_ASSERT_EQUAL(7, doc["days"].size());
 }
 
+// CR50 (RC100 model) reads the hc program read-only, capture from #3623: every day 04:30 heating (03), 18:00 setback (01)
+void cr50_switchprog_test() {
+    add_device(0x18, 157);
+    uart_telegram("18 00 FF 00 01 A5 00 00 00 2A"); // hc1 monitor
+    uart_telegram("18 00 FF 00 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("18 00 FF 18 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("18 00 FF 30 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("18 00 FF 48 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    EMSESP::rxservice_.loop();
+
+    Thermostat * cr50 = nullptr;
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice && emsdevice->device_id() == 0x18 && emsdevice->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
+            cr50 = static_cast<Thermostat *>(emsdevice.get());
+        }
+    }
+    TEST_ASSERT_NOT_NULL(cr50);
+
+    JsonDocument doc;
+    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 1, 0));
+    TEST_ASSERT_FALSE(doc["rc300"].as<bool>()); // keeps the Schedule card read-only
+    TEST_ASSERT_TRUE(doc["complete"].as<bool>());
+    TEST_ASSERT_EQUAL(2, doc["days"][6]["points"].size());
+    TEST_ASSERT_EQUAL_STRING("04:30", doc["days"][6]["points"][0]["time"]);
+    TEST_ASSERT_EQUAL_STRING("comfort", doc["days"][6]["points"][0]["mode"]);
+    TEST_ASSERT_EQUAL_STRING("18:00", doc["days"][6]["points"][1]["time"]);
+    TEST_ASSERT_EQUAL_STRING("eco", doc["days"][6]["points"][1]["mode"]);
+
+    // program B is answered empty and dropped: only one program left
+    TEST_ASSERT_EQUAL(2, doc["programs"].as<int>());
+    cr50->toggle_fetch(0x0449, false);
+    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 1, 0));
+    TEST_ASSERT_EQUAL(1, doc["programs"].as<int>());
+
+    // no hot water program on an RC100
+    TEST_ASSERT_FALSE(cr50->switch_program_dhw_toJson(doc.to<JsonObject>(), false));
+}
+
+// RC300 designtemp is the radiator (offset 4) or floor (offset 5) value of 0x2AF, picked by heatingtype from 0x29B.
+// After a restart 0x2AF can come first, then the radiator value was shown for a floor circuit #3626
+void designtemp_order_test() {
+    add_device(0x11, 253);                          // UI800
+    uart_telegram("11 00 FF 00 01 A5 00 00 00 2A"); // hc1 monitor
+    EMSESP::rxservice_.loop();
+    EMSdevice * ui800 = nullptr; // not over /api: the FW120 at 0x10 has designtemp too and is found first
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice && emsdevice->device_id() == 0x11) {
+            ui800 = emsdevice.get();
+        }
+    }
+    TEST_ASSERT_NOT_NULL(ui800);
+    auto designtemp = [ui800]() {
+        JsonDocument doc;
+        ui800->get_value_info(doc.to<JsonObject>(), "designtemp", DeviceValueTAG::TAG_HC1);
+        std::string value;
+        serializeJson(doc["value"], value);
+        return value;
+    };
+
+    uart_telegram("11 00 FF 00 01 AF 00 00 00 00 4B 21 11 00 FF 00 00 00 00 FF"); // radiator 75, floor 33
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("null", designtemp().c_str()); // type not known yet, was 75 (radiator)
+
+    uart_telegram("11 00 FF 00 01 9B 01 03 00 FF FF 01 05 30 52"); // heatingtype 3 = floor
+    EMSESP::rxservice_.loop();
+    const auto queue = EMSESP::txservice_.queue();
+    TEST_ASSERT_TRUE(std::any_of(queue.begin(), queue.end(), [](const auto & item) {
+        return item.telegram_->type_id == 0x2AF && item.telegram_->offset == 4 && item.telegram_->operation == Telegram::Operation::TX_READ;
+    }));
+    uart_telegram("11 00 FF 04 01 AF 4B 21"); // the answer
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL_STRING("33", designtemp().c_str());
+}
+
 // MV200 power (0x58F) and energy counters (0x590) at the offsets found on a Bosch 5000c #3547
 void ventilation_test() {
     add_device(0x51, 231);
@@ -1184,6 +1258,51 @@ void hphystpool_test() {
     check(41, {0x00, 0x00, 0x54, 0x20}, "1500"); // the next block doesn't touch it
 }
 
+// RC300 dhw/chargeduration: 11.05 sends minutes modulo 256, other 11.x versions steps of 15 minutes. #3318 #3635
+void chargeduration_test() {
+    auto check = [](uint8_t device_id, uint8_t minor, const char * raw, const char * expected) {
+        uart_telegram({device_id, 0x49, EMSdevice::EMS_TYPE_VERSION, 0, 158, 11, minor});
+        EMSESP::rxservice_.loop(); // creates the device
+        char telegram[60];
+        snprintf(telegram, sizeof(telegram), "%02X 00 FF 00 01 F5 01 00 04 03 00 00 08 01 00 08 %s 00", device_id, raw);
+        uart_telegram(telegram);
+        EMSESP::rxservice_.loop();
+
+        JsonDocument doc;
+        for (const auto & emsdevice : EMSESP::emsdevices) {
+            if (emsdevice && emsdevice->is_device_id(device_id)) {
+                emsdevice->get_value_info(doc.to<JsonObject>(), "chargeduration", DeviceValueTAG::TAG_DHW1);
+            }
+        }
+        TEST_ASSERT_EQUAL_STRING(expected, doc["value"].as<std::string>().c_str());
+    };
+
+    check(0x12, 5, "3C", "60");
+    check(0x12, 5, "0E", "270");
+    check(0x13, 7, "01", "15");
+    check(0x13, 7, "04", "60");
+}
+
+// SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
+void collectorarea_test() {
+    add_device(0x30, 163); // SM100
+    EMSESP::rxservice_.loop();
+
+    auto check = [](const char * cmd, const char * value, uint8_t offset, uint8_t high, uint8_t low) {
+        JsonDocument doc;
+        TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::SOLAR, cmd, value, true, -1, doc.to<JsonObject>()));
+        const auto queue = EMSESP::txservice_.queue();
+        TEST_ASSERT_TRUE(std::any_of(queue.begin(), queue.end(), [&](const auto & item) {
+            const auto & t = *item.telegram_;
+            return t.operation == Telegram::Operation::TX_WRITE && t.dest == 0x30 && t.type_id == 0x380 && t.offset == offset && t.message_length == 2
+                   && t.message_data[0] == high && t.message_data[1] == low;
+        }));
+    };
+
+    check("collector1area", "5.1", 3, 0x00, 0x33);
+    check("collector2area", "30", 6, 0x01, 0x2C); // both bytes
+}
+
 #include "test_security.h"
 #include "test_firmware_signature.h"
 #include "test_upload_target.h"
@@ -1242,6 +1361,8 @@ int main() {
     RUN_TEST(ventilation_test);
     RUN_TEST(eebus_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
+    RUN_TEST(cr50_switchprog_test);
+    RUN_TEST(designtemp_order_test);
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);
     RUN_TEST(rx_trust_test);
@@ -1256,6 +1377,8 @@ int main() {
     RUN_TEST(command_keeps_caller_limits_test);
     RUN_TEST(empty_version_test);
     run_echo_split_tests();
+    RUN_TEST(chargeduration_test);
+    RUN_TEST(collectorarea_test);
     RUN_TEST(hphystpool_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
 

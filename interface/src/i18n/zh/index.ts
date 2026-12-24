@@ -993,6 +993,7 @@ const zh: Translation = {
   SYS_SCHEDULE_UNUSED: '手动模式下不使用', 
   SYS_SCHEDULE_LOAD: '点按加载', 
   SYS_SCHEDULE_HINT: '点按某天以查看或编辑切换时间。', 
+  SYS_SCHEDULE_HINT_VIEW: '点按某天以查看切换时间。',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

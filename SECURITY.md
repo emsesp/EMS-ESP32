@@ -5,7 +5,7 @@
 Please don't report security problems in a public issue, discussion or chat.
 
 - Report it privately on GitHub: [Report a vulnerability](https://github.com/emsesp/EMS-ESP32/security/advisories/new).
-- If you can't use GitHub, use the [Contact Form](https://emsesp.org/About/#-contact).
+- If you can't use GitHub, use the [Contact Form](https://emsesp.org/About#contact).
 
 Say which version and board you use, what an attacker needs (for example access to your network, a guest account, or the USB port) and how to reproduce it. EMS-ESP is maintained by volunteers. We aim to reply within a week, and we'll keep you updated until it's fixed.
 

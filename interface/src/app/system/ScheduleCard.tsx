@@ -20,7 +20,7 @@ import {
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { ScheduleBar } from './ScheduleBar';
+import { ScheduleBar, ScheduleHours } from './ScheduleBar';
 import { CircuitSwitch, Tile, type TileDrag } from './Tiles';
 import { findItem, str } from './model';
 import type { SysItem } from './model';
@@ -84,6 +84,7 @@ const targetOf = (tag: string | undefined): 'dhw' | 'circ' | undefined =>
 
 interface ProgramMeta {
   active?: number;
+  programs?: number;
   complete?: boolean;
   loaded?: number;
   own?: boolean;
@@ -216,6 +217,7 @@ export const ScheduleCard = ({
           return;
         setMeta({
           ...(typeof data.active === 'number' ? { active: data.active } : {}),
+          ...(typeof data.programs === 'number' ? { programs: data.programs } : {}),
           ...(typeof data.complete === 'boolean' ? { complete: data.complete } : {}),
           ...(typeof data.loaded === 'number' ? { loaded: data.loaded } : {}),
           ...(typeof data.own === 'boolean' ? { own: data.own } : {})
@@ -257,6 +259,11 @@ export const ScheduleCard = ({
   // the other program: same
   useEffect(() => setCache({}), [pick]);
 
+  // there is no program B: back to the one in use
+  useEffect(() => {
+    if (meta.programs === 1) setPick(null);
+  }, [meta.programs]);
+
   // the gateway reads the programs from the thermostat one after the other after a start: ask again until they are all here
   useEffect(() => {
     if (!item || meta.complete !== false) return;
@@ -266,7 +273,7 @@ export const ScheduleCard = ({
 
   // hot water and circulation only follow their program in the mode "own program"; otherwise it is shown, not edited
   const editable =
-    rc300 && meta.complete !== false && (!target || meta.own === true);
+    canWrite && rc300 && meta.complete !== false && (!target || meta.own === true);
 
   // also reload when the thermostat publishes a new switchtime (MQTT / poll)
   const switchValue = item?.dv?.v;
@@ -275,8 +282,8 @@ export const ScheduleCard = ({
     void loadWeek();
   }, [item?.devId, tag, loadWeek, switchValue]);
 
-  const openEdit = (day: DayCode) => {
-    if (!canWrite || !editable) return;
+  // also for a program that can't be edited: the dialog then only shows the times
+  const openDay = (day: DayCode) => {
     setDraft(
       (cache[day]?.points ?? [])
         .slice()
@@ -308,7 +315,7 @@ export const ScheduleCard = ({
   };
 
   const saveEdit = async () => {
-    if (!item?.dv.c || !editDay || !canWrite || !editable) return;
+    if (!item?.dv.c || !editDay || !editable) return;
     const sorted = draft.slice().sort((a, b) => a.minutes - b.minutes);
     const invalid = validateDraft(sorted);
     if (invalid) {
@@ -402,7 +409,7 @@ export const ScheduleCard = ({
         drag={drag}
       >
         {onTag && <CircuitSwitch short tags={tags} value={tag} onChange={onTag} />}
-        {!target && (
+        {!target && meta.programs !== 1 && (
           <div className="sys-hc-switch">
             <Segmented
               hideLabel
@@ -452,13 +459,17 @@ export const ScheduleCard = ({
               <button
                 key={code}
                 type="button"
-                aria-label={LL.SYS_SCHEDULE_EDIT_DAY({
-                  day: dayName(code),
-                  circuit: tagLabel(tag)
-                })}
+                aria-label={
+                  editable
+                    ? LL.SYS_SCHEDULE_EDIT_DAY({
+                        day: dayName(code),
+                        circuit: tagLabel(tag)
+                      })
+                    : `${dayName(code)}, ${tagLabel(tag)}`
+                }
                 className={`sys-sched-row${isToday ? ' today' : ''}`}
-                onClick={() => openEdit(code)}
-                disabled={(loading && !d) || !canWrite || !editable}
+                onClick={() => openDay(code)}
+                disabled={!d || meta.complete === false}
               >
                 <span className="day">{dayName(code)}</span>
                 {d ? (
@@ -471,8 +482,11 @@ export const ScheduleCard = ({
               </button>
             );
           })}
+          <ScheduleHours />
         </div>
-        <p className="sys-energy-note">{LL.SYS_SCHEDULE_HINT()}</p>
+        <p className="sys-energy-note">
+          {editable ? LL.SYS_SCHEDULE_HINT() : LL.SYS_SCHEDULE_HINT_VIEW()}
+        </p>
       </Tile>
 
       {confirmDialog}
@@ -488,15 +502,17 @@ export const ScheduleCard = ({
         actions={
           <>
             <Button color="neutral" icon="cancel" onClick={() => setEditDay(null)}>
-              {LL.CANCEL()}
+              {editable ? LL.CANCEL() : LL.CLOSE()}
             </Button>
-            <Button
-              icon="check"
-              onClick={() => void saveEdit()}
-              disabled={saving || !canWrite || changes === 0}
-            >
-              {LL.APPLY_CHANGES(changes)}
-            </Button>
+            {editable && (
+              <Button
+                icon="check"
+                onClick={() => void saveEdit()}
+                disabled={saving || changes === 0}
+              >
+                {LL.APPLY_CHANGES(changes)}
+              </Button>
+            )}
           </>
         }
       >
@@ -507,70 +523,80 @@ export const ScheduleCard = ({
               tall
               showLabels
             />
-            {draft.map((p, i) => (
-              <div key={i} className="sys-sched-point">
-                <input
-                  type="time"
-                  className="input"
-                  step={900}
-                  value={p.time}
-                  onChange={(e) => {
-                    const time = e.currentTarget.value;
-                    setDraft((prev) =>
-                      prev.map((x, j) =>
-                        j === i
-                          ? {
-                              ...x,
-                              time,
-                              minutes:
-                                Number(time.slice(0, 2)) * 60 +
-                                Number(time.slice(3, 5))
-                            }
-                          : x
-                      )
-                    );
-                  }}
-                />
-                {absolute ? (
+            {!editable &&
+              draft.map((p) => (
+                <div key={p.minutes} className="sys-sched-point">
+                  <span>{p.time}</span>
+                  <span>{absolute ? `${p.mode} °C` : modeLabel(p.mode, LL)}</span>
+                </div>
+              ))}
+            {editable &&
+              draft.map((p, i) => (
+                <div key={i} className="sys-sched-point">
                   <input
-                    type="number"
+                    type="time"
                     className="input"
-                    min={5}
-                    max={30}
-                    step={0.5}
-                    value={p.mode}
+                    step={900}
+                    value={p.time}
                     onChange={(e) => {
-                      const mode = e.currentTarget.value;
+                      const time = e.currentTarget.value;
                       setDraft((prev) =>
-                        prev.map((x, j) => (j === i ? { ...x, mode } : x))
+                        prev.map((x, j) =>
+                          j === i
+                            ? {
+                                ...x,
+                                time,
+                                minutes:
+                                  Number(time.slice(0, 2)) * 60 +
+                                  Number(time.slice(3, 5))
+                              }
+                            : x
+                        )
                       );
                     }}
                   />
-                ) : (
-                  <Listbox
-                    hideLabel
-                    fullWidth
-                    label={LL.SYS_SEC_MODE()}
-                    value={p.mode}
-                    options={LEVEL_MODES.map((m) => ({
-                      value: m,
-                      label: modeLabel(m, LL)
-                    }))}
-                    onChange={(mode) =>
-                      setDraft((prev) =>
-                        prev.map((x, j) => (j === i ? { ...x, mode } : x))
-                      )
+                  {absolute ? (
+                    <input
+                      type="number"
+                      className="input"
+                      min={5}
+                      max={30}
+                      step={0.5}
+                      value={p.mode}
+                      onChange={(e) => {
+                        const mode = e.currentTarget.value;
+                        setDraft((prev) =>
+                          prev.map((x, j) => (j === i ? { ...x, mode } : x))
+                        );
+                      }}
+                    />
+                  ) : (
+                    <Listbox
+                      hideLabel
+                      fullWidth
+                      label={LL.SYS_SEC_MODE()}
+                      value={p.mode}
+                      options={LEVEL_MODES.map((m) => ({
+                        value: m,
+                        label: modeLabel(m, LL)
+                      }))}
+                      onChange={(mode) =>
+                        setDraft((prev) =>
+                          prev.map((x, j) => (j === i ? { ...x, mode } : x))
+                        )
+                      }
+                    />
+                  )}
+                  <IconButton
+                    icon="delete"
+                    label={LL.REMOVE()}
+                    onClick={() =>
+                      setDraft((prev) => prev.filter((_, j) => j !== i))
                     }
                   />
-                )}
-                <IconButton
-                  icon="delete"
-                  label={LL.REMOVE()}
-                  onClick={() => setDraft((prev) => prev.filter((_, j) => j !== i))}
-                />
-              </div>
-            ))}
-            {draft.length < 6 && (
+                </div>
+              ))}
+            {editable && draft.length < 6 && (
               <Button
                 icon="add"
                 onClick={() =>

@@ -885,7 +885,10 @@
   text-align: left;
   cursor: pointer;
 }
-.sys-sched-row:hover {
+.sys-sched-row:disabled {
+  cursor: default;
+}
+.sys-sched-row:hover:enabled {
   background: var(--hover);
 }
 .sys-sched-row.today .day {
@@ -902,6 +905,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+/* under the bars of the week, which start after the day name */
+.sys-sched-week > .sys-sched-hours {
+  margin: -4px 0 0 60px;
 }
 /* time | mode | delete: the mode fills the middle so the delete buttons line up */
 .sys-sched-point {

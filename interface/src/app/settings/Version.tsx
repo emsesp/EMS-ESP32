@@ -50,7 +50,8 @@ const STABLE_RELNOTES_URL =
 const DEV_URL = 'https://github.com/emsesp/EMS-ESP32/releases/download/latest/';
 const DEV_RELNOTES_URL =
   'https://github.com/emsesp/EMS-ESP32/blob/dev/CHANGELOG_LATEST.md';
-const UPGRADE_HELP_URL = 'https://docs.emsesp.org/FAQ#upgrading-the-firmware';
+const UPGRADE_HELP_URL = 'https://docs.emsesp.org/Upgrading';
+
 const MAX_VERSION_POLLS = 5; // approx 15 seconds of waiting
 // the factory partition holds the recovery app; it is labelled boot in the partition tables
 const RECOVERY_PARTITION = 'boot';

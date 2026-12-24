@@ -1048,6 +1048,7 @@ const sk: Translation = {
   SYS_SCHEDULE_UNUSED: 'v manuálnom režime sa nepoužíva', 
   SYS_SCHEDULE_LOAD: 'Ťuknutím načítať', 
   SYS_SCHEDULE_HINT: 'Ťuknite na deň na zobrazenie alebo úpravu časov.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Ťuknite na deň na zobrazenie časov.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

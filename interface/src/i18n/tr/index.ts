@@ -1049,6 +1049,7 @@ const tr: Translation = {
   SYS_SCHEDULE_LOAD: 'Yüklemek için dokunun', 
   SYS_SCHEDULE_HINT:
     'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Anahtarlama saatlerini görmek için bir güne dokunun.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

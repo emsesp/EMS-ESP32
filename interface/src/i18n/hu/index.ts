@@ -1055,6 +1055,7 @@ const hu: Translation = {
   SYS_SCHEDULE_LOAD: 'Érintsd meg a betöltéshez', 
   SYS_SCHEDULE_HINT:
     'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Érintsd meg a napot a kapcsolási idők megtekintéséhez.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

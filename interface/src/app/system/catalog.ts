@@ -178,6 +178,7 @@ const SOURCE = [
   // separate HEATPUMP module (HM200) - real short names only (no hpcompon / flowtemp)
   'heatpump:hpactivity|status|1',
   'heatpump:hpcompspd|status|1',
+  'heatpump:hpcompspder1|status|2',
   'heatpump:heatingpumpmod|status|2',
   'heatpump:curflowtemp|status|1',
   'heatpump:rettemp|status|1',

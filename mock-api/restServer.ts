@@ -7076,6 +7076,7 @@ router
       absolute,
       program,
       active,
+      programs: 2,
       ...loaded,
       days
     };

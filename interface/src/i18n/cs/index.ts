@@ -1043,6 +1043,7 @@ const cs: Translation = {
   SYS_SCHEDULE_UNUSED: 'v ručním režimu se nepoužívá', 
   SYS_SCHEDULE_LOAD: 'Klepnutím načíst', 
   SYS_SCHEDULE_HINT: 'Klepněte na den pro zobrazení nebo úpravu časů.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Klepněte na den pro zobrazení časů.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

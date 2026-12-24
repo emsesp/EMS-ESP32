@@ -1063,6 +1063,7 @@ const fr: Translation = {
   SYS_SCHEDULE_UNUSED: 'inactif en mode manuel', 
   SYS_SCHEDULE_LOAD: 'Toucher pour charger', 
   SYS_SCHEDULE_HINT: 'Touchez un jour pour voir ou modifier les horaires.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Touchez un jour pour voir les horaires.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

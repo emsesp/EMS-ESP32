@@ -53,19 +53,19 @@ static Level constrain_level(Level level) {
 }
 //! @endcond
 
-Message::Message(uint64_t uptime_ms, Level level, Facility facility, const char * name, const std::string && text)
+Message::Message(uint64_t uptime_ms, Level level, Facility facility, const char * name, const char * text)
     : uptime_ms(uptime_ms)
     , level(level)
     , facility(facility)
     , name(name)
-    , text(std::move(text)) {
+    , text(text) {
 }
 
 Logger::Logger(const char * name, Facility facility)
     : name_(name)
-    , facility_(facility){
+    , facility_(facility) {
 
-      };
+    };
 
 std::shared_ptr<std::map<Handler *, Level>> & Logger::registered_handlers() {
     static std::shared_ptr<std::map<Handler *, Level>> handlers = std::make_shared<std::map<Handler *, Level>>();
@@ -242,7 +242,7 @@ void Logger::vlog(Level level, Facility facility, const char * format, va_list a
 }
 
 void Logger::dispatch(Level level, Facility facility, std::vector<char, AllocatorPSRAM<char>> & text) const {
-    std::shared_ptr<Message> message = std::make_shared<Message>(get_uptime_ms(), level, facility, name_, text.data());
+    std::shared_ptr<Message> message = std::allocate_shared<Message>(AllocatorPSRAM<Message>(), get_uptime_ms(), level, facility, name_, text.data());
     text.resize(0);
 
 #if UUID_LOG_THREAD_SAFE
