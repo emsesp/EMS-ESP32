@@ -45,11 +45,11 @@ class TempHistory {
   public:
     static constexpr uint16_t STEP = 900; // seconds between samples
     static constexpr uint16_t N_DAYS = 32; // today and the 31 before
-    static constexpr int16_t MISSING = INT16_MIN;
+    static constexpr size_t MAX_VALUES_NO_PSRAM = 5000; // values in one answer, all series together
 
     static void loop();
-    // hours is 24, 168 or 744 (month, hourly means), now 0 = the current time
-    static void toJson(JsonObject output, uint16_t hours, time_t now = 0);
+    // hours is 24, 168 or 744 (month, hourly means), now 0 = the current time, max_values 0 = as the memory allows
+    static void toJson(JsonObject output, uint16_t hours, time_t now = 0, size_t max_values = 0);
     static void record(time_t now);
     static void store(uint32_t slot, uint64_t mask, const int16_t * values);
 #ifdef EMSESP_STANDALONE

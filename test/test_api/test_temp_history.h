@@ -33,7 +33,7 @@ void temp_history_all_series_test() {
     TempHistory::store(TH_SLOT, mask, values);
 
     JsonDocument doc;
-    TempHistory::toJson(doc.to<JsonObject>(), 24, th_time(TH_SLOT));
+    TempHistory::toJson(doc.to<JsonObject>(), 24, th_time(TH_SLOT), SIZE_MAX);
     JsonArray series = doc["series"];
     TEST_ASSERT_EQUAL(n, series.size());
     for (size_t i = 0; i < n; i++) {
@@ -73,6 +73,24 @@ void temp_history_mean_and_gap_test() {
     TEST_ASSERT_EQUAL(-20, m[743].as<int>());
 }
 
+// without PSRAM the answer is kept small: the step doubles until all series fit
+void temp_history_value_budget_test() {
+    TempHistory::reset();
+    int16_t values[64] = {100, 200};
+    for (uint32_t i = 0; i < 8; i++) {
+        values[0] = static_cast<int16_t>(100 + i * 10);
+        TempHistory::store(TH_SLOT + i, 3, values);
+    }
+    JsonDocument doc;
+    TempHistory::toJson(doc.to<JsonObject>(), 744, th_time(TH_SLOT + 7), 1000); // 2 x 744 is too much
+    TEST_ASSERT_EQUAL(744, doc["hours"].as<int>());
+    TEST_ASSERT_EQUAL(7200, doc["step"].as<int>());
+    JsonArray v = doc["series"][0]["v"];
+    TEST_ASSERT_EQUAL(372, v.size());
+    TEST_ASSERT_EQUAL(135, v[371].as<int>()); // mean of the eight samples
+    TEST_ASSERT_EQUAL(200, doc["series"][1]["v"][371].as<int>());
+}
+
 // a wrong date must not cost more than one day of the history
 void temp_history_prune_test() {
     for (const uint32_t wrong : {TH_DAY - 2000, TH_DAY + 2000}) {
@@ -102,7 +120,7 @@ void temp_history_record_test() {
     TempHistory::reset();
     TempHistory::record(th_time(TH_SLOT));
     JsonDocument doc;
-    TempHistory::toJson(doc.to<JsonObject>(), 24, th_time(TH_SLOT));
+    TempHistory::toJson(doc.to<JsonObject>(), 24, th_time(TH_SLOT), SIZE_MAX);
     bool outdoor = false;
     bool room    = false;
     for (JsonObject s : doc["series"].as<JsonArray>()) {
@@ -120,6 +138,7 @@ void run_temp_history_tests() {
 #ifndef EMSESP_ENERGY_HISTORY_SMALL
     RUN_TEST(temp_history_all_series_test);
     RUN_TEST(temp_history_mean_and_gap_test);
+    RUN_TEST(temp_history_value_budget_test);
     RUN_TEST(temp_history_prune_test);
     RUN_TEST(temp_history_record_test);
 #endif

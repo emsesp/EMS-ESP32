@@ -307,18 +307,23 @@ void TempHistory::store(uint32_t slot, uint64_t mask, const int16_t * values) {
     }
 }
 
-// {"step":900,"end":<epoch of the newest value>,"series":[{"name":"outdoortemp","dev":"boiler","tag":"","v":[52,null,...]}]}
+// {"hours":24,"step":900,"end":<epoch of the newest value>,"series":[{"name":"outdoortemp","dev":"boiler","v":[52,null,...]}]}
 // The files are read twice: once for the series that are there, once to fill them all.
-void TempHistory::toJson(JsonObject output, uint16_t hours, time_t now) {
-    const uint16_t per    = hours > 168 ? 4 : 1; // quarter hours in one value
-    const uint32_t points = hours * 4 / per;
+// Without PSRAM a week or month of many series doesn't fit in the heap, then more quarter hours go into one value.
+void TempHistory::toJson(JsonObject output, uint16_t hours, time_t now, size_t max_values) {
+    uint16_t per    = hours > 168 ? 4 : 1; // quarter hours in one value
+    uint32_t points = hours * 4 / per;
+    if (!max_values) {
+        max_values = EMSESP::system_.PSram() ? SIZE_MAX : MAX_VALUES_NO_PSRAM;
+    }
 
     std::lock_guard<std::mutex> lock(mutex_);
-    const uint32_t              last  = static_cast<uint32_t>(now ? now : time(nullptr)) / STEP / per; // newest bucket
-    const uint32_t              first = last - points + 1;
+    const uint32_t              slot_now = static_cast<uint32_t>(now ? now : time(nullptr)) / STEP;
+    uint32_t                    last     = slot_now / per; // newest bucket
+    uint32_t                    first    = last - points + 1;
 
     std::vector<uint8_t> buf;
-    // calls f(bucket, series, value) for the rows in range, oldest first
+    // calls f(quarter hour, series, value) for the rows in range, oldest first
     auto scan = [&](auto && f) {
         uint32_t prev = 0;
         for (uint32_t day = first * per / 96; day <= (last * per + per - 1) / 96; day++) {
@@ -344,7 +349,7 @@ void TempHistory::toJson(JsonObject output, uint16_t hours, time_t now) {
                             int16_t value;
                             memcpy(&value, &buf[p], sizeof(value));
                             p += sizeof(value);
-                            f(bucket - first, s, value);
+                            f(slot, s, value);
                         }
                     }
                     prev = slot;
@@ -354,13 +359,22 @@ void TempHistory::toJson(JsonObject output, uint16_t hours, time_t now) {
         }
     };
 
-    uint64_t present = 0;
-    uint32_t newest  = 0;
-    scan([&](uint32_t i, uint8_t s, int16_t) {
+    uint64_t present     = 0;
+    uint32_t newest_slot = 0;
+    scan([&](uint32_t slot, uint8_t s, int16_t) {
         present |= 1ULL << s;
-        newest = i > newest ? i : newest;
+        newest_slot = slot; // they come in time order
     });
 
+    while (static_cast<size_t>(__builtin_popcountll(present)) * points > max_values) {
+        per *= 2;
+        points = hours * 4 / per;
+        last   = slot_now / per;
+        first  = last - points + 1;
+    }
+    const uint32_t newest = present ? newest_slot / per - first : 0;
+
+    output["hours"]  = hours;
     output["step"]   = STEP * per;
     output["end"]    = present ? (first + newest) * per * STEP : 0;
     JsonArray series = output["series"].to<JsonArray>();
@@ -406,8 +420,8 @@ void TempHistory::toJson(JsonObject output, uint16_t hours, time_t now) {
         }
         bucket++;
     };
-    scan([&](uint32_t i, uint8_t s, int16_t value) {
-        while (bucket < i) {
+    scan([&](uint32_t slot, uint8_t s, int16_t value) {
+        while (bucket < slot / per - first) {
             flush();
         }
         sum[s] += value;

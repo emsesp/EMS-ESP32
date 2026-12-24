@@ -7109,6 +7109,7 @@ router
     const wave = (h: number, shift: number) =>
       Math.sin(((h - shift) / 24) * 2 * Math.PI);
     const synthetic = {
+      hours,
       step,
       end,
       series: [
