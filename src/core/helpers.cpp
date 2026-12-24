@@ -700,6 +700,21 @@ bool Helpers::value2string(const char * value, std::string & value_s) {
     return true;
 }
 
+// NVS key for a named item, like "s:name". NVS keys are max 15 characters, a longer one becomes "s#" and a hash of the name (FNV-1a)
+std::string Helpers::nvs_key(const char prefix, const char * name) {
+    std::string key = std::string(1, prefix) + ":" + name;
+    if (key.length() > 15) {
+        uint32_t hash = 2166136261u;
+        for (const char * p = name; *p; p++) {
+            hash = (hash ^ static_cast<uint8_t>(*p)) * 16777619u;
+        }
+        char buf[12];
+        snprintf(buf, sizeof(buf), "%c#%08lx", prefix, static_cast<unsigned long>(hash));
+        key = buf;
+    }
+    return key;
+}
+
 // checks to see if a string (usually a command or payload cmd) looks like a boolean
 // on, off, true, false, 1, 0
 // uses translated words for on/off

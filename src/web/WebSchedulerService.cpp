@@ -74,10 +74,9 @@ void WebScheduler::read(WebScheduler & webScheduler, JsonObject root) {
 StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webScheduler) {
     Command::erase_device_commands(EMSdevice::DeviceType::SCHEDULER);
     for (ScheduleItem & scheduleItem : webScheduler.scheduleItems) {
-        char key[sizeof(scheduleItem.name) + 2];
-        snprintf(key, sizeof(key), "s:%s", scheduleItem.name);
-        if (EMSESP::nvs_.isKey(key)) {
-            EMSESP::nvs_.remove(key);
+        const auto key = Helpers::nvs_key('s', scheduleItem.name);
+        if (EMSESP::nvs_.isKey(key.c_str())) {
+            EMSESP::nvs_.remove(key.c_str());
         }
     }
 
@@ -110,10 +109,9 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
         }
 
         webScheduler.scheduleItems.push_back(si);
-        char key[sizeof(webScheduler.scheduleItems.back().name) + 2];
-        snprintf(key, sizeof(key), "s:%s", webScheduler.scheduleItems.back().name);
-        if (EMSESP::nvs_.isKey(key)) {
-            webScheduler.scheduleItems.back().active = EMSESP::nvs_.getBool(key);
+        const auto key = Helpers::nvs_key('s', webScheduler.scheduleItems.back().name);
+        if (EMSESP::nvs_.isKey(key.c_str())) {
+            webScheduler.scheduleItems.back().active = EMSESP::nvs_.getBool(key.c_str());
         }
 
         Command::add(
@@ -151,9 +149,8 @@ bool WebSchedulerService::command_setvalue(const char * value, const int8_t id, 
                 publish();
             }
 
-            char key[sizeof(scheduleItem.name) + 2];
-            snprintf(key, sizeof(key), "s:%s", scheduleItem.name);
-            EMSESP::nvs_.putBool(key, scheduleItem.active);
+            const auto key = Helpers::nvs_key('s', scheduleItem.name);
+            EMSESP::nvs_.putBool(key.c_str(), scheduleItem.active);
             return true;
         }
     }

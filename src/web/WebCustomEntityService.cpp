@@ -69,10 +69,9 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
         }
 
         if (entityItem.ram == 2) { // NVS
-            char key[sizeof(entityItem.name) + 2];
-            snprintf(key, sizeof(key), "c:%s", entityItem.name);
-            if (EMSESP::nvs_.isKey(key)) {
-                EMSESP::nvs_.remove(key);
+            const auto key = Helpers::nvs_key('c', entityItem.name);
+            if (EMSESP::nvs_.isKey(key.c_str())) {
+                EMSESP::nvs_.remove(key.c_str());
             }
         }
     }
@@ -131,10 +130,9 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
             }
 
             if (entityItem.ram == 2) { // NVS
-                char key[sizeof(entityItem.name) + 2];
-                snprintf(key, sizeof(key), "c:%s", entityItem.name);
-                if (EMSESP::nvs_.isKey(key)) {
-                    entityItem.data = EMSESP::nvs_.getString(key).c_str();
+                const auto key = Helpers::nvs_key('c', entityItem.name);
+                if (EMSESP::nvs_.isKey(key.c_str())) {
+                    entityItem.data = EMSESP::nvs_.getString(key.c_str()).c_str();
                 }
             }
 
@@ -262,10 +260,9 @@ bool WebCustomEntityService::setvalue_(WebCustomEntity & webEntity, const char *
                 entityItem.data = value;
             } else if (entityItem.ram == 2) { // NVS
                 entityItem.data = value;
-                char key[sizeof(entityItem.name) + 2];
-                snprintf(key, sizeof(key), "c:%s", entityItem.name);
-                if (!EMSESP::nvs_.isKey(key) || EMSESP::nvs_.getString(key) != entityItem.data.c_str()) {
-                    EMSESP::nvs_.putString(key, entityItem.data.c_str());
+                const auto key  = Helpers::nvs_key('c', entityItem.name);
+                if (!EMSESP::nvs_.isKey(key.c_str()) || EMSESP::nvs_.getString(key.c_str()) != entityItem.data.c_str()) {
+                    EMSESP::nvs_.putString(key.c_str(), entityItem.data.c_str());
                 }
             } else if (entityItem.value_type == DeviceValueType::STRING) {
                 // hex bytes separated by spaces or commas, e.g. "01 2a,ff". Nothing is sent if any of them isn't one

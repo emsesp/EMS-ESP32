@@ -468,6 +468,15 @@ void json_file_test() {
     TEST_ASSERT_EQUAL_STRING("{\"a\":22222}", fs.files["/x.json"].c_str());
 }
 
+// NVS keys are max 15 characters, names max 19
+void nvs_key_test() {
+    TEST_ASSERT_EQUAL_STRING("s:thirteenchars", Helpers::nvs_key('s', "thirteenchars").c_str()); // as stored by older versions
+    const auto night = Helpers::nvs_key('s', "heating_off_night_1");
+    TEST_ASSERT_TRUE(night.length() <= 15);
+    TEST_ASSERT_TRUE(night != Helpers::nvs_key('s', "heating_off_night_2"));
+    TEST_ASSERT_TRUE(night != Helpers::nvs_key('c', "heating_off_night_1"));
+}
+
 void run_web_services_tests() {
 #ifndef NO_EMSESP_FEATURE_PRICE
     RUN_TEST(price_fold_clock_change_test);
@@ -485,4 +494,5 @@ void run_web_services_tests() {
     RUN_TEST(analog_type_change_test);
     RUN_TEST(alerts_keep_webhook_token_test);
     RUN_TEST(json_file_test);
+    RUN_TEST(nvs_key_test);
 }
