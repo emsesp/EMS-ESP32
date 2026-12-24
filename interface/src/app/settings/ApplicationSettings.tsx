@@ -510,7 +510,7 @@ const ApplicationSettings = () => {
             }),
           modbusOn &&
             num('modbus_timeout', LL.TIMEOUT(), {
-              unit: 'ms',
+              unit: LL.SECONDS(),
               min: VALIDATION_LIMITS.MODBUS_TIMEOUT_MIN,
               max: VALIDATION_LIMITS.MODBUS_TIMEOUT_MAX
             }),

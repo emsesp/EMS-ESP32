@@ -34,6 +34,8 @@ INTERNAL_DEVICE_TYPES = {
     "SCHEDULER",
     "CUSTOM",
     "COMMAND",
+    "PROFILE",
+    "PRICE",
     "UNKNOWN",
 }
 
