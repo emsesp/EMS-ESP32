@@ -194,7 +194,7 @@ const Dashboard = ({
             The last crash left this summary. Copy it, or download the crash dump,
             and add it to a GitHub issue so the crash can be decoded. See{' '}
             <a
-              href="https://docs.emsesp.org/FAQ#what-to-do-when-ems-esp-crashes"
+              href="https://docs.emsesp.org/Crashes"
               target="_blank"
               rel="noreferrer"
             >
