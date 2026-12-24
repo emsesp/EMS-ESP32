@@ -18,6 +18,7 @@
 
 #include "emsesp.h"
 #include "../core/energy_history.h"
+#include "../core/temp_history.h"
 #include "../devices/thermostat.h"
 
 #ifndef EMSESP_STANDALONE
@@ -38,6 +39,11 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
     // GET /rest/energyHistory?period=day|month|year
     securityManager->addEndpoint(server, EMSESP_ENERGY_HISTORY_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
         energyHistory(request);
+    });
+
+    // GET /rest/tempHistory?hours=24
+    securityManager->addEndpoint(server, EMSESP_TEMP_HISTORY_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
+        tempHistory(request);
     });
 
     // GET /rest/switchProgram?hc=1 - all 7 RC300 switch days from switchraw_ (read-only)
@@ -81,6 +87,23 @@ void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
     auto *     response = new PsramAsyncJsonResponse(false);
     JsonObject root     = response->getRoot();
     EnergyHistory::toJson(root, period, n);
+    response->setLength();
+    request->send(response);
+}
+
+// /rest/tempHistory?hours=24|168|744 - temperatures for the Dashboard chart
+void WebStatusService::tempHistory(AsyncWebServerRequest * request) {
+    uint16_t                      hours = 24;
+    if (const AsyncWebParameter * p = request->getParam("hours")) {
+        const int v = p->value().toInt();
+        if (v == 24 || v == 168 || v == 744) {
+            hours = static_cast<uint16_t>(v);
+        }
+    }
+
+    auto *     response = new PsramAsyncJsonResponse(false);
+    JsonObject root     = response->getRoot();
+    TempHistory::toJson(root, hours);
     response->setLength();
     request->send(response);
 }

@@ -248,6 +248,20 @@ export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day', n?: numbe
   alovaInstance.Get<EnergyHistory>('/rest/energyHistory', {
     params: n !== undefined ? { period, n } : { period }
   });
+export interface TempHistory {
+  off?: boolean; // not recorded on this board
+  hours?: number; // the range asked for
+  step: number; // seconds between values
+  end: number; // epoch seconds of the newest value
+  series: {
+    name: string; // short name of the value, e.g. currtemp
+    dev: string; // device type, e.g. thermostat
+    tag?: string; // hc1, dhw1
+    v: (number | null)[]; // 0.1 °C
+  }[];
+}
+export const readTempHistory = (hours: number) =>
+  alovaInstance.Get<TempHistory>('/rest/tempHistory', { params: { hours } });
 /** Hide a day from the history, or show it again (admin) */
 export const toggleEnergyDay = (ymd: number) =>
   API({ device: 'system', cmd: 'history', id: 0, data: `exclude ${ymd}` });

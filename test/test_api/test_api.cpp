@@ -1343,6 +1343,7 @@ void collectorarea_test() {
 #include "test_upload_target.h"
 #include "test_energy_history.h"
 #include "test_echo_split.h"
+#include "test_temp_history.h"
 #include "test_web_services.h"
 
 #if defined(EMSESP_FUZZ)
@@ -1392,6 +1393,7 @@ int main() {
     run_firmware_signature_tests();
     run_upload_target_tests();
     run_energy_history_tests();
+    run_temp_history_tests();
     run_web_services_tests();
     RUN_TEST(ventilation_test);
     RUN_TEST(eebus_test);

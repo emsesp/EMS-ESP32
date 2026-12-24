@@ -21,6 +21,7 @@ import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
 import { StartsCard, hasStarts } from './StartsCard';
 import SystemHealth from './SystemHealth';
+import { TEMP_PAGES, TempHistoryCard, hasTemps } from './TempHistoryCard';
 import {
   BoilerTile,
   CustomTile,
@@ -316,6 +317,16 @@ const SystemMenu = memo(() => {
   } else if (hasSummary(current)) {
     tiles = (
       <SummaryTile menu={current} title={menuName(current)} items={data.items} />
+    );
+  }
+  // its part of the temperature history, below the other tiles of a device page
+  const isHc = heatingCircuits(data.items).includes(current);
+  if ((isHc || TEMP_PAGES.includes(current)) && hasTemps(data.items)) {
+    tiles = (
+      <>
+        {tiles}
+        <TempHistoryCard key={current} items={data.items} page={current} />
+      </>
     );
   }
   if (tiles) {

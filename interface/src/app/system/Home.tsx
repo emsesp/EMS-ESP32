@@ -22,6 +22,7 @@ import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import { SensorsTile } from './SensorsOverview';
 import type { Sensors } from './SensorsOverview';
 import { StartsCard, hasStarts } from './StartsCard';
+import { TempHistoryCard, hasTemps } from './TempHistoryCard';
 import {
   BoilerTile,
   CustomTile,
@@ -214,6 +215,7 @@ const Home = ({
     if (boilerVisible(items)) ids.push('boiler');
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
+    if (hasTemps(items)) ids.push('temps');
     if (hasStarts(items)) ids.push('starts');
     if (showPrice) ids.push('price');
     if (hasEebus(items)) ids.push('eebus');
@@ -346,6 +348,8 @@ const Home = ({
             drag={drag}
           />
         );
+      case 'temps':
+        return <TempHistoryCard items={items} drag={drag} />;
       case 'starts':
         return <StartsCard items={items} to="/dashboard/boiler" drag={drag} />;
       case 'price':

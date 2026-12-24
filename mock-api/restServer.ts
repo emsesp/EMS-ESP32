@@ -7082,6 +7082,70 @@ router
     };
   })
 
+  // GET /rest/tempHistory?hours=24|168|744 - synthetic temperatures
+  .get(REST_ENDPOINT_ROOT + 'tempHistory', (request: any) => {
+    const hours = Number(
+      new URL(request.url, 'http://localhost').searchParams.get('hours') || '24'
+    );
+    const step = hours > 168 ? 3600 : 900;
+    const n = (hours * 3600) / step;
+    const end = Math.floor(Date.now() / 1000 / step) * step;
+    const make = (
+      dev: string,
+      name: string,
+      f: (h: number) => number,
+      tag?: string
+    ) => ({
+      dev,
+      name,
+      tag,
+      v: Array.from({ length: n }, (_, i) => {
+        const h = new Date((end - (n - 1 - i) * step) * 1000);
+        return Math.round(f(h.getHours() + h.getMinutes() / 60) * 10);
+      })
+    });
+    const day = (h: number) => h >= 6 && h < 22;
+    const sun = (h: number) =>
+      h > 8 && h < 17 ? Math.sin(((h - 8) / 9) * Math.PI) : 0;
+    const wave = (h: number, shift: number) =>
+      Math.sin(((h - shift) / 24) * 2 * Math.PI);
+    const synthetic = {
+      hours,
+      step,
+      end,
+      series: [
+        make('boiler', 'outdoortemp', (h) => 4 + 2.5 * wave(h, 9)),
+        make('boiler', 'curflowtemp', (h) =>
+          day(h) ? 42 + 6 * Math.sin(h * 4) : 24
+        ),
+        make('boiler', 'rettemp', (h) =>
+          day(h) ? 34 + 4 * Math.sin(h * 4 - 1) : 23
+        ),
+        make(
+          'boiler',
+          'curtemp',
+          (h) =>
+            h < 4 ? 38.8 - h * 0.95 : h < 6 ? 35 + (h - 4) * 10 : 55 - (h - 6) * 0.9,
+          'dhw1'
+        ),
+        make('thermostat', 'currtemp', (h) => 19 + 1.8 * wave(h, 7), 'hc1'),
+        make('thermostat', 'currtemp', (h) => 21.8 + 0.9 * wave(h, 10), 'hc2'),
+        make('thermostat', 'seltemp', (h) => (day(h) ? 21 : 17), 'hc1'),
+        make('thermostat', 'seltemp', (h) => (day(h) ? 22.5 : 20), 'hc2'),
+        make('boiler', 'hpbrinein', (h) => 5 + wave(h, 8)),
+        make('boiler', 'hpbrineout', (h) => 2 + wave(h, 8)),
+        make('boiler', 'hptr6', (h) => (day(h) ? 62 + 5 * Math.sin(h * 3) : 30)),
+        make('solar', 'collectortemp', (h) => 6 + 52 * sun(h)),
+        make('solar', 'cylbottomtemp', (h) => 28 + 14 * sun(h - 1.5)),
+        make('ventilation', 'outfresh', (h) => 4 + 2.5 * wave(h, 9)),
+        make('ventilation', 'infresh', (h) => 17 + wave(h, 9)),
+        make('ventilation', 'outexhaust', (h) => 8 + 1.5 * wave(h, 9)),
+        make('ventilation', 'inexhaust', (h) => 21.5 + 0.5 * wave(h, 10))
+      ]
+    };
+    return Response.json(synthetic);
+  })
+
   // GET /rest/energyHistory?period=day|month|year&n=14 - synthetic local history for the Energy card
   .get(EMSESP_ENERGY_HISTORY_ENDPOINT, (request: any) => {
     const url = new URL(request.url, 'http://localhost');
