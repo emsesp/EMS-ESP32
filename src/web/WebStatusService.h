@@ -5,6 +5,7 @@
 #define EMSESP_ACTION_SERVICE_PATH "/rest/action"
 #define EMSESP_COREDUMP_SERVICE_PATH "/rest/coredump"
 #define EMSESP_ENERGY_HISTORY_PATH "/rest/energyHistory"
+#define EMSESP_TEMP_HISTORY_PATH "/rest/tempHistory"
 #define EMSESP_SWITCH_PROGRAM_PATH "/rest/switchProgram"
 
 #include "../core/firmwareVersion.h"
@@ -54,6 +55,7 @@ class WebStatusService {
     void systemStatus(AsyncWebServerRequest * request);
     void action(AsyncWebServerRequest * request, JsonVariant json);
     void energyHistory(AsyncWebServerRequest * request);
+    void tempHistory(AsyncWebServerRequest * request);
     void switchProgram(AsyncWebServerRequest * request);
 
   private:
