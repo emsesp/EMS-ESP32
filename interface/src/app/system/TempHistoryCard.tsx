@@ -1,4 +1,4 @@
-import { type ReactNode, useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 
 import { type TempHistory, readTempHistory } from 'api/app';
 
@@ -33,6 +33,8 @@ const idOf = (s: Serie): string => `${s.dev}:${s.tag ?? ''}:${s.name}`;
 const isOutdoor = (s: Serie): boolean =>
   s.dev === 'boiler' && s.name === 'outdoortemp';
 
+const isBoilerDhw = (s: Serie): boolean => s.dev === 'boiler' && s.tag === 'dhw1';
+
 const groupOf = (s: Serie): Group => {
   if (s.tag?.startsWith('dhw')) return 'dhw';
   if (s.dev === 'solar') return 'solar';
@@ -42,7 +44,7 @@ const groupOf = (s: Serie): Group => {
 };
 
 // these swing a lot or are for service, so they start hidden
-const HIDDEN_DEFAULT = /^(curflowtemp|rettemp|headertemp|hptc3|hptr\d|hpta4|hptw1)$/;
+const HIDDEN_DEFAULT = /^(curflowtemp|rettemp|headertemp|hptc3|hptr\d|hptw1)$/;
 
 /** Pages of the Dashboard menu that show their part of the card, besides the heating circuits (hc1 …). */
 export const TEMP_PAGES = [
@@ -111,9 +113,10 @@ const useSeriesName = (items: readonly SysItem[]) => {
     const nr = s.tag?.startsWith('dhw') && s.tag !== 'dhw1' ? s.tag.slice(3) : '';
     if (isOutdoor(s)) return LL.SYS_TEMPS_OUTDOOR();
     if (s.name === 'currtemp') return LL.SYS_TEMPS_ROOM(hc);
-    if (s.dev === 'boiler' && s.name === 'curflowtemp') return LL.SYS_TEMPS_FLOW();
-    if (s.dev === 'boiler' && s.name === 'rettemp') return LL.SYS_TEMPS_RETURN();
-    if (s.tag?.startsWith('dhw')) return nr ? `${LL.SYS_DHW()} ${nr}` : LL.SYS_DHW();
+    if (s.dev === 'boiler' && s.name === 'curflowtemp') return LL.SYS_FLOW();
+    if (s.dev === 'boiler' && s.name === 'rettemp') return LL.SYS_RETURN();
+    if (s.dev === 'boiler' && s.tag?.startsWith('dhw'))
+      return nr ? `${LL.SYS_DHW()} ${nr}` : LL.SYS_DHW();
     // everything else has the (translated) name the device gives it
     const item = items.find(
       (i) =>
@@ -161,12 +164,10 @@ const exportCsv = async (name: (s: Serie) => string, ids: readonly string[]) => 
 export const TempHistoryCard = ({
   items,
   page,
-  pinned,
   drag
 }: {
   items: readonly SysItem[];
   page?: string; // on a device page only its values, without it (Dashboard) all of them
-  pinned?: ReactNode;
   drag?: TileDrag | undefined;
 }) => {
   const { LL, locale } = useI18nContext();
@@ -202,20 +203,21 @@ export const TempHistoryCard = ({
   const lines = measured.filter((s) =>
     isOutdoor(s) ? group !== 'dhw' : groupOf(s) === group
   );
-  // flow and return are what the boiler page is about, so there they start shown
-  const isBoilerPage = page === 'boiler';
-  const switchId = (s: Serie) => (isBoilerPage ? `boiler|${idOf(s)}` : idOf(s));
+  // flow and return are what the boiler and heat pump pages are about, so there they
+  // start shown, and what the user switches there is kept apart
+  const showsFlow = page === 'boiler' || page === 'heatpump';
+  const switchId = (s: Serie) => (showsFlow ? `${page}|${idOf(s)}` : idOf(s));
   const isHidden = (s: Serie) =>
     (HIDDEN_DEFAULT.test(s.name) &&
-      !(isBoilerPage && (s.name === 'curflowtemp' || s.name === 'rettemp'))) !==
+      !(showsFlow && (s.name === 'curflowtemp' || s.name === 'rettemp'))) !==
     switched.includes(switchId(s));
   const shown = lines.filter((s) => !isHidden(s));
   const colorOf = (s: Serie): string => {
     if (isOutdoor(s)) return OUTDOOR_COLOR;
-    if (s.tag === 'dhw1') return DHW_COLOR;
+    if (isBoilerDhw(s)) return DHW_COLOR;
     // rooms first, so they get the warm colours
     const others = lines
-      .filter((o) => !isOutdoor(o) && o.tag !== 'dhw1')
+      .filter((o) => !isOutdoor(o) && !isBoilerDhw(o))
       .sort((a, b) => Number(b.name === 'currtemp') - Number(a.name === 'currtemp'));
     return PALETTE[others.indexOf(s) % PALETTE.length] ?? DHW_COLOR;
   };
@@ -330,7 +332,6 @@ export const TempHistoryCard = ({
           ? undefined
           : { to: `/dashboard/${groupPage(group)}`, label: groupLabel(group) }
       }
-      pinned={pinned}
       drag={drag}
       summary={cursor !== null && end ? timeOf(cursor) : undefined}
     >
