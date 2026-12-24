@@ -329,6 +329,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - custom entities: writing a very large number could send a wrong value to the device instead of being rejected
 - System Log: Clear now also empties the log on the device, so old messages no longer come back when the page is reloaded [#3627](https://github.com/emsesp/EMS-ESP32/issues/3627)
 - restoring a backup on an almost full filesystem could leave half a settings file, which starts as factory defaults. Backups, price scenarios and view levels now only replace a file once the new one is complete
+- security: an upload without a login could restart the EMS bus connection, stop a firmware or fault code pack upload of an admin and cancel a pending restart
 
 ## Changed
 

@@ -336,8 +336,8 @@ void WebFaultPackService::uploadError(AsyncWebServerRequest * request, int code)
     request->_tempObject = error;
     if (request->_tempFile) {
         request->_tempFile.close();
+        LittleFS.remove(EMSESP_FAULTPACK_TEMP_FILE); // only its own, a refused request must not remove that of a running upload
     }
-    LittleFS.remove(EMSESP_FAULTPACK_TEMP_FILE);
 }
 
 void WebFaultPackService::uploadComplete(AsyncWebServerRequest * request) {
