@@ -17,6 +17,7 @@ import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
 import Home from './Home';
 import { TitleSlotContext } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
+import { PlantView, hasPlantView } from './PlantView';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
 import { StartsCard, hasStarts } from './StartsCard';
@@ -64,6 +65,8 @@ const menuIcon = (id: string): IconName => {
       return 'playlist_add';
     case 'home':
       return 'assessment';
+    case 'plant':
+      return 'valve';
     case 'system':
       return 'memory';
     case 'dhw':
@@ -140,7 +143,8 @@ const SystemMenu = memo(() => {
 
   const menus = useMemo(() => buildMenus(data.items), [data.items]);
   const current: string =
-    menu && (menu === 'fav' || menu === 'sensors' || menu === 'system')
+    menu &&
+    (menu === 'fav' || menu === 'sensors' || menu === 'system' || menu === 'plant')
       ? menu
       : (menus.find((m) => m.id === menu)?.id ??
         // while the devices load there are no menus yet; keep the page of the address
@@ -186,6 +190,8 @@ const SystemMenu = memo(() => {
         return LL.FAVORITES();
       case 'home':
         return LL.SYS_HOME();
+      case 'plant':
+        return LL.SYS_PLANT_VIEW();
       case 'system':
         return LL.SYSTEM(0);
       case 'sensors':
@@ -351,9 +357,7 @@ const SystemMenu = memo(() => {
   }
 
   // pages that are not lists of values: Home, System and the sensors
-  const own =
-    !searching &&
-    (current === 'home' || current === 'system' || current === 'sensors');
+  const own = !searching && ['home', 'system', 'sensors', 'plant'].includes(current);
   const sensorCount = sensors.temps.length + sensors.analogs.length;
   const emptyMsg = (
     <Message level={data.error ? 'error' : 'info'}>
@@ -387,6 +391,8 @@ const SystemMenu = memo(() => {
     }
   } else if (data.items.length === 0) {
     body = emptyMsg;
+  } else if (!searching && current === 'plant') {
+    body = <PlantView items={data.items} />;
   } else {
     body = (
       <>
@@ -512,6 +518,7 @@ const SystemMenu = memo(() => {
       <div className="sys-layout">
         <nav className="sys-nav">
           {navItem('home')}
+          {hasPlantView(data.items) && navItem('plant')}
           {navItem('system')}
           {navItem('fav', favs.length)}
           {(['heating', 'plant', 'overview'] as const).map((g) => {
@@ -536,6 +543,9 @@ const SystemMenu = memo(() => {
               value={current}
               options={[
                 { value: 'home', label: LL.SYS_HOME() },
+                ...(hasPlantView(data.items)
+                  ? [{ value: 'plant', label: menuName('plant') }]
+                  : []),
                 { value: 'system', label: menuName('system') },
                 { value: 'fav', label: LL.FAVORITES() },
                 ...menus.map((m) => ({ value: m.id, label: menuName(m.id) })),
@@ -550,7 +560,10 @@ const SystemMenu = memo(() => {
             </h1>
             <span ref={setTitleSlot} className="sys-title-actions" />
           </div>
-          {!(current === 'home' && !searching && knowsHome) && (
+          {!(
+            !searching &&
+            (current === 'plant' || (current === 'home' && knowsHome))
+          ) && (
             <p className="sys-sub" style={{ margin: '0 0 12px' }}>
               {searching
                 ? LL.SYS_SEARCH_HELP()
