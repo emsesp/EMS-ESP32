@@ -354,6 +354,7 @@ void WebPriceService::load_scenarios_() {
     if (!_fs) {
         return;
     }
+    JsonFile::recover(*_fs, EMSESP_SCENARIOS_FILE);
     File f = _fs->open(EMSESP_SCENARIOS_FILE, "r");
     if (!f) {
         return;
@@ -377,21 +378,7 @@ void WebPriceService::save_scenarios_() {
     JsonObject   root = doc.to<JsonObject>();
     scenarios_to_json_(root);
 
-    // a power cut while writing must not lose the stored scenarios
-    const char * temp = EMSESP_SCENARIOS_FILE ".tmp";
-    File         f    = _fs->open(temp, "w");
-    if (!f) {
-        return;
-    }
-    const size_t written = serializeJson(doc, f);
-    f.close();
-    if (written == 0) {
-        _fs->remove(temp);
-        return;
-    }
-    _fs->remove(EMSESP_SCENARIOS_FILE); // rename doesn't replace an existing file
-    if (!_fs->rename(temp, EMSESP_SCENARIOS_FILE)) {
-        _fs->remove(temp);
+    if (!JsonFile::write(*_fs, EMSESP_SCENARIOS_FILE, doc)) {
         EMSESP::logger().err("Failed to store the scenarios");
     }
 #endif

@@ -55,6 +55,7 @@ WebViewLevelService::WebViewLevelService(AsyncWebServer * server, SecurityManage
 // GET /rest/viewLevels
 void WebViewLevelService::read(AsyncWebServerRequest * request) {
 #ifndef EMSESP_STANDALONE
+    JsonFile::recover(LittleFS, EMSESP_VIEWLEVELS_FILE);
     if (LittleFS.exists(EMSESP_VIEWLEVELS_FILE)) {
         request->send(LittleFS, EMSESP_VIEWLEVELS_FILE, "application/json");
         return;
@@ -85,22 +86,7 @@ void WebViewLevelService::write(AsyncWebServerRequest * request, JsonVariant jso
     }
 
 #ifndef EMSESP_STANDALONE
-    const char * temp = EMSESP_VIEWLEVELS_FILE ".tmp";
-    File         file = LittleFS.open(temp, "w");
-    if (!file) {
-        request->send(500);
-        return;
-    }
-    const size_t written = serializeJson(levels, file);
-    file.close();
-    if (written == 0 && !levels.isNull() && levels.size() > 0) {
-        LittleFS.remove(temp);
-        request->send(500);
-        return;
-    }
-    LittleFS.remove(EMSESP_VIEWLEVELS_FILE); // rename doesn't replace an existing file
-    if (!LittleFS.rename(temp, EMSESP_VIEWLEVELS_FILE)) {
-        LittleFS.remove(temp);
+    if (!JsonFile::write(LittleFS, EMSESP_VIEWLEVELS_FILE, levels)) {
         EMSESP::logger().err("Failed to store the view levels");
         request->send(500);
         return;

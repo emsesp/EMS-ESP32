@@ -1819,10 +1819,7 @@ bool System::check_restore() {
 
                     if (section_type == "customSupport") {
                         // it's a custom support, extract json and write to /config/customSupport.json file
-                        File customSupportFile = LittleFS.open(EMSESP_CUSTOMSUPPORT_FILE, "w");
-                        if (customSupportFile) {
-                            serializeJson(section["data"], customSupportFile);
-                            customSupportFile.close();
+                        if (JsonFile::write(LittleFS, EMSESP_CUSTOMSUPPORT_FILE, section["data"])) {
                             LOG_INFO("Custom support file updated");
                         } else {
                             LOG_ERROR("Failed to save custom support file");
@@ -2453,8 +2450,9 @@ bool System::saveSettings([[maybe_unused]] const char * filename, [[maybe_unused
     JsonObject section_json = input[section];
     if (section_json) {
         JsonDocument current(PSRAM_DOC);
-        bool         has_current  = false;
-        File         current_file = LittleFS.open(filename);
+        bool         has_current = false;
+        JsonFile::recover(LittleFS, filename); // without it a power cut in a restore would lose the device's own secrets
+        File current_file = LittleFS.open(filename);
         if (current_file) {
             has_current = !deserializeJson(current, current_file) && current.is<JsonObject>();
             current_file.close();
@@ -2466,21 +2464,15 @@ bool System::saveSettings([[maybe_unused]] const char * filename, [[maybe_unused
             merge_json(current.as<JsonObject>(), section_json);
         }
 
-        File section_file = LittleFS.open(filename, "w");
-        if (section_file) {
-            LOG_DEBUG("Applying new uploaded %s data", section);
-            if (has_current) {
-                serializeJson(current, section_file);
-            } else {
-                serializeJson(section_json, section_file);
-            }
-            section_file.close();
+        LOG_DEBUG("Applying new uploaded %s data", section);
+        if (JsonFile::write(LittleFS, filename, has_current ? current.as<JsonVariantConst>() : JsonVariantConst(section_json))) {
             return true; // reboot required
         }
+        LOG_ERROR("Failed to restore %s, the current file is kept", filename);
     }
 #endif
 
-    return false; // not found
+    return false; // not found, or not written
 }
 
 // set a entity of services 'network', 'settings', 'mqtt', etc.

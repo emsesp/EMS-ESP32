@@ -59,6 +59,8 @@ class Helpers {
 
     static double transformNumFloat(double value, const int8_t numeric_operator = 0, const uint8_t fahrenheit = 0);
 
+    static std::string nvs_key(const char prefix, const char * name);
+
     static std::string toLower(std::string const & s);
     static std::string toUpper(std::string const & s);
     static std::string toLower(const char * s);

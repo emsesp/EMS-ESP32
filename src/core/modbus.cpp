@@ -416,7 +416,12 @@ ModbusMessage Modbus::handleWrite(const ModbusMessage & request) {
         response.add(request.getServerID());
         response.add(request.getFunctionCode());
         response.add(start_address);
-        response.add(num_words);
+        // a single write echoes the written value, a multiple write the number of registers
+        uint16_t echo = num_words;
+        if (function_code == WRITE_HOLD_REGISTER) {
+            request.get(4, echo);
+        }
+        response.add(echo);
     }
 
     return response;
@@ -486,11 +491,6 @@ int Modbus::getRegisterCount(const DeviceValue & dv) {
     }
 
     return 0;
-}
-
-// return the absolute register start address for a DeviceValue
-int Modbus::getRegisterStartAddress(const DeviceValue & dv) {
-    return dv.tag * REGISTER_BLOCK_SIZE + getRegisterOffset(dv);
 }
 #endif
 

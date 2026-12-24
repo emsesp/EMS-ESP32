@@ -1,4 +1,4 @@
-import { memo, useContext, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 
@@ -110,6 +110,9 @@ const SystemMenu = memo(() => {
   const sensors = useSensors();
   const navigate = useNavigate();
   const masonry = useMasonry();
+  // kept here and not in Home, so the card doesn't show up again each time Home is opened
+  const [tempsOff, setTempsOff] = useState(false);
+  const onTempsOff = useCallback(() => setTempsOff(true), []);
   // the pending changes stay while moving between the pages of the Dashboard
   const blocker = useBlocker(
     ({ nextLocation }) =>
@@ -330,8 +333,7 @@ const SystemMenu = memo(() => {
     );
   }
   if (tiles) {
-    const several =
-      heatingCircuits(data.items).includes(current) || current === 'boiler';
+    const several = isHc || current === 'boiler';
     tiles = (
       <div
         ref={several ? masonry : undefined}
@@ -377,6 +379,8 @@ const SystemMenu = memo(() => {
           edits={edits}
           sensors={sensors}
           favs={favs}
+          tempsOff={tempsOff}
+          onTempsOff={onTempsOff}
           onReload={data.reload}
         />
       );

@@ -210,7 +210,8 @@ StateUpdateResult WebAlerts::updateFromWeb(JsonObject root, WebAlerts & webAlert
 }
 
 StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
-    webAlerts.alertItems.clear();
+    decltype(webAlerts.alertItems) previous;
+    previous.swap(webAlerts.alertItems);
     EMSESP::webAlertService.ha_reset();
     webAlerts.webhook_url     = root["webhook_url"] | "";
     webAlerts.webhook_enabled = root["webhook_enabled"] | false;
@@ -257,6 +258,16 @@ StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
             || ai.message_rest.find('{') != std::string::npos) {
             EMSESP::logger().warning("Alert %s dropped: web requests ({...}) aren't allowed in alerts", ai.name);
             continue;
+        }
+
+        // an unchanged alert keeps its state, so a save doesn't send the notification again
+        for (const AlertItem & old : previous) {
+            if (ai.active && old.active && !strcmp(old.name, ai.name) && old.entity == ai.entity && old.op == ai.op && old.threshold == ai.threshold) {
+                ai.state          = old.state;
+                ai.last_notify_ms = old.last_notify_ms;
+                ai.last_value     = old.last_value;
+                break;
+            }
         }
 
         webAlerts.alertItems.push_back(ai);

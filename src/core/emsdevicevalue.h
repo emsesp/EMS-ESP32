@@ -249,10 +249,6 @@ class DeviceValue {
         state &= ~s;
     }
 
-    uint8_t get_state() const {
-        return state;
-    }
-
     static const char *         DeviceValueUOM_s[];
     static const char * const * DeviceValueTAG_s[];
     static const char * const   DeviceValueTAG_mqtt[];

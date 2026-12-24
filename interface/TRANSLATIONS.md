@@ -174,7 +174,7 @@ pnpm check-layout --lang nl,de --width 390 --route /status/log,/settings
 
 It exits with an error if either casing or layout problems are found. Layout issues are listed by page, width, element and language. Device names that are shortened on purpose are ignored.
 
-It needs Chromium for `playwright-core`; install it once with `pnpm exec playwright-core install chromium` (not `playwright install` - this project depends on `playwright-core`).
+It needs Chromium for `@playwright/test`; install it once with `pnpm exec playwright install chromium`.
 
 Layout only finds text that doesn't fit, not wrapping that looks awkward, so look at the page too. Not covered: edit and confirm dialogs, dropdown option lists, notifications and the recovery app.
 

@@ -146,7 +146,6 @@ class System {
     void system_restart();
     void get_partition_info();
 
-    void show_mem(const char * note);
     void store_settings(class WebSettings & settings);
     void syslog_init();
     void modbus_init();

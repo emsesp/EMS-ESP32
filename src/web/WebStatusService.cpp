@@ -93,7 +93,7 @@ void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
 
 // /rest/tempHistory?hours=24|168|744 - temperatures for the Dashboard chart
 void WebStatusService::tempHistory(AsyncWebServerRequest * request) {
-    uint16_t                      hours = 24;
+    uint16_t hours = 24;
     if (const AsyncWebParameter * p = request->getParam("hours")) {
         const int v = p->value().toInt();
         if (v == 24 || v == 168 || v == 744) {

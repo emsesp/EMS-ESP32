@@ -23,7 +23,11 @@ void UploadFileService::handleUpload(AsyncWebServerRequest * request, const Stri
     // quit if not authorized
     Authentication authentication = _securityManager->authenticateRequest(request);
     if (!AuthenticationPredicates::IS_ADMIN(authentication)) {
-        handleError(request, 403); // send the forbidden response
+        if (index) {
+            handleError(request, 403); // the login ended halfway, clean up its own upload
+        } else {
+            setError(request, 403); // touch nothing, another upload may be running
+        }
         return;
     }
 
@@ -181,6 +185,10 @@ void UploadFileService::logOfficial() {
 void UploadFileService::uploadComplete(AsyncWebServerRequest * request) {
     if (request->_tempObject) {
         const int code = *static_cast<int *>(request->_tempObject);
+        if (code == 403) {
+            request->send(code);
+            return; // the state below belongs to another upload. handleDisconnect() resets it for one that lost its login
+        }
         if (!_response_sent && code >= 400) {
             request->send(request->beginResponse(code));
             _response_sent = true;
@@ -281,8 +289,8 @@ void UploadFileService::uploadComplete(AsyncWebServerRequest * request) {
     handleError(request, 500);
 }
 
-void UploadFileService::handleError(AsyncWebServerRequest * request, int code) {
-    // if we have had an error already, do nothing
+// remembers the error for uploadComplete(), without touching the upload state
+void UploadFileService::setError(AsyncWebServerRequest * request, int code) {
     if (request->_tempObject) {
         return;
     }
@@ -292,8 +300,16 @@ void UploadFileService::handleError(AsyncWebServerRequest * request, int code) {
         *error = code;
     }
     request->_tempObject = error;
-
     emsesp::EMSESP::logger().info("Upload error: %d", code);
+}
+
+void UploadFileService::handleError(AsyncWebServerRequest * request, int code) {
+    // if we have had an error already, do nothing
+    if (request->_tempObject) {
+        return;
+    }
+    setError(request, code);
+
     emsesp::EMSESP::system_.uart_init(); // re-enable UART
     _ota.abort();
 

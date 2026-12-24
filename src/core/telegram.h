@@ -410,10 +410,6 @@ class TxService : public EMSbus {
     uint16_t post_send_query();
     uint16_t read_next_tx(const uint8_t offset, const uint8_t length);
 
-    uint8_t retry_count() const {
-        return retry_count_;
-    }
-
     void reset_retry_count() {
         retry_count_ = 0;
     }

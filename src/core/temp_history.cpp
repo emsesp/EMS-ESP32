@@ -43,7 +43,8 @@ struct TempSrc {
     const char * name;
 };
 
-// the position in this list, expanded by tags, is the series number in the files: only add at the end
+// the position in this list, expanded by tags, is the series number in the files, so don't reorder it.
+// It is full: one more series needs a wider row mask and with that a new file name.
 #define T_BOILER(n) {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, 1, n}
 #define T_HEATPUMP(n) {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, 1, n}
 #define T_SOLAR(n) {EMSdevice::DeviceType::SOLAR, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, 1, n}
@@ -157,23 +158,24 @@ bool TempHistory::read_day(uint32_t day, std::vector<uint8_t> & out) {
     return true;
 }
 
-bool TempHistory::append_day(uint32_t day, const uint8_t * row, size_t len) {
+void TempHistory::append_day(uint32_t day, const uint8_t * row, size_t len) {
 #ifndef EMSESP_STANDALONE
-    if (LittleFS.totalBytes() - LittleFS.usedBytes() < 16 * 1024) {
-        return false; // leave the rest of the filesystem to settings and the energy history
+    // leave the rest of the filesystem to settings and the energy history
+    // usedBytes() is slow, totalBytes() would take the same time again
+    const size_t used = LittleFS.usedBytes();
+    if (EMSESP::system_.FStotal() * 1024 < used + 16 * 1024) {
+        EMSESP::logger().warning("Temperature history not saved, filesystem almost full (%u KB used)", static_cast<unsigned>(used / 1024));
+        return;
     }
     char path[24];
     day_path(day, path, sizeof(path));
     File f = LittleFS.open(path, "a");
-    if (!f) {
-        return false;
+    if (!f || f.write(row, len) != len) {
+        EMSESP::logger().warning("Temperature history not saved, can't write %s", path);
     }
-    const bool ok = f.write(row, len) == len;
     f.close();
-    return ok;
 #else
     days_[day].insert(days_[day].end(), row, row + len);
-    return true;
 #endif
 }
 
@@ -302,9 +304,8 @@ void TempHistory::store(uint32_t slot, uint64_t mask, const int16_t * values) {
         last_day_ = day;
     }
     // after a restart the quarter hour can already be in the file, toJson takes the first row
-    if (append_day(day, row, len)) {
-        last_slot_ = slot;
-    }
+    append_day(day, row, len);
+    last_slot_ = slot; // also if it failed: with a full filesystem the next try is in a quarter hour, not in 30 seconds
 }
 
 // {"hours":24,"step":900,"end":<epoch of the newest value>,"series":[{"name":"outdoortemp","dev":"boiler","v":[52,null,...]}]}
@@ -371,6 +372,9 @@ void TempHistory::toJson(JsonObject output, uint16_t hours, time_t now, size_t m
         points = hours * 4 / per;
         last   = slot_now / per;
         first  = last - points + 1;
+    }
+    if (newest_slot / per < first) {
+        present = 0; // the wider buckets start a bit later, all values can be before that
     }
     const uint32_t newest = present ? newest_slot / per - first : 0;
 
