@@ -1530,6 +1530,17 @@ bool Thermostat::switchraw_complete(const uint8_t * raw) const {
     return true;
 }
 
+// RC100 (CR50): complete, and every day is heating (3), setback (1), three times
+bool Thermostat::switchraw_fixed(const uint8_t * raw) const {
+    for (uint8_t i = 0; i < 42; i++) {
+        if (raw[i * 2] != ((i & 1) ? 1 : 3)) {
+            return false;
+        }
+    }
+
+    return switchraw_complete(raw);
+}
+
 // days of which every time byte has arrived (0-7)
 uint8_t Thermostat::switchraw_days(const uint8_t * raw) const {
     uint8_t days = 0;
@@ -1656,7 +1667,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id, int8_t p
     snprintf(tag, sizeof(tag), "hc%u", hc->hc_num());
     output["hc"]       = hc->hc_num();
     output["tag"]      = tag;
-    output["rc300"]    = isRC300(); // firmware model flag, false keeps the Schedule card read-only (RC100) - UI must not guess from the device name
+    output["rc300"]    = isRC300(); // firmware model flag - UI must not guess from the device name
     output["absolute"] = hc->switch_absolute_;
 
     // program 1 = A, 2 = B, 0 = the selected one. "active" is the one the thermostat follows
@@ -1670,6 +1681,8 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id, int8_t p
     output["programs"]  = is_fetch(hc->switch_type_alt_) ? 2 : 1; // the other program is dropped from the fetch list when it's answered empty
     output["loaded"]    = switchraw_days(raw);
     output["complete"]  = switchraw_complete(raw);
+    // RC100: the modes are fixed, only the times can be written
+    output["times_only"] = !isRC300() && !hc->switch_absolute_ && switchraw_fixed(raw);
 
     switch_days_toJson(output, raw, hc->switch_absolute_);
 
@@ -5198,6 +5211,19 @@ bool Thermostat::set_rc300_switchtime(const char * value, uint8_t * raw, char * 
         // keep day_sel: writing a point must not change the day shown in switchtime1
         uint8_t data[2] = {clear ? static_cast<uint8_t>(0x03) : mode, clear ? static_cast<uint8_t>(0xFF) : tim};
         uint8_t offset  = static_cast<uint8_t>((day * 12) + (no * 2));
+        if (!isRC300()) {
+            // the mode of a point can't be changed and the times of a day must go up. #3623
+            if (absolute || !switchraw_fixed(raw) || (!clear && mode != raw[offset])) {
+                return false;
+            }
+            for (uint8_t i = 0; i < 6 && !clear; i++) {
+                const uint8_t other = raw[(day * 12) + (i * 2) + 1];
+                if (other != 0xFF && ((i < no && other >= tim) || (i > no && other <= tim))) {
+                    return false;
+                }
+            }
+            data[0] = raw[offset];
+        }
         raw[offset]     = data[0];
         raw[offset + 1] = data[1];
         write_command(type_id, offset, data, 2, type_id);
@@ -5220,7 +5246,7 @@ bool Thermostat::set_switchtime1(const char * value, const int8_t id) {
         return false;
     }
 
-    if (isRC300()) {
+    if (hasSwitchProg()) {
         if (hc->switch_type_ == 0) {
             return false;
         }
@@ -6657,13 +6683,10 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
                               FL_(switchProgMode),
                               DeviceValueUOM::NONE,
                               MAKE_CF_CB(set_switchProgMode));
-        if (isRC300()) {
+        if (hasSwitchProg()) {
             // one day of the weekly program. Send the day name to show another day. #3520
             register_device_value(
                 tag, &hc->switchtime1, DeviceValueType::STRING, FL_(tpl_switchtime_rc300), FL_(switchtime), DeviceValueUOM::NONE, MAKE_CF_CB(set_switchtime1));
-        } else if (hasSwitchProg()) {
-            // RC100 (CR50): read-only, shows today. #3623
-            register_device_value(tag, &hc->switchtime1, DeviceValueType::STRING, FL_(switchtime), DeviceValueUOM::NONE);
         }
 
         register_device_value(tag,

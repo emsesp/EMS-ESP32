@@ -213,6 +213,56 @@ export const writePointCmd = (
   );
 };
 
+// A thermostat with a fixed pattern (CR50): slots 0/1, 2/3 and 4/5 are the start of heating and of setback,
+// so a point stays in its slot and the times of a day must go up.
+export type SwitchSlots = readonly (SwitchPoint | undefined)[];
+
+export const slotsOf = (points: readonly SwitchPoint[]): SwitchSlots =>
+  Array.from({ length: 6 }, (_, no) => points.find((p) => p.no === no));
+
+export const slotsAscend = (slots: SwitchSlots): boolean => {
+  const minutes = slots.flatMap((p) => (p ? [p.minutes] : []));
+  return minutes.every((m, i) => i === 0 || m > minutes[i - 1]!);
+};
+
+// the later periods move up, so no slots stay unused in between
+export const removePeriod = (
+  points: readonly SwitchPoint[],
+  no: number
+): SwitchPoint[] => {
+  const first = no - (no % 2);
+  return points
+    .filter((p) => p.no !== first && p.no !== first + 1)
+    .map((p) => (p.no! > first ? { ...p, no: p.no! - 2 } : p));
+};
+
+export const canAddPeriod = (points: readonly SwitchPoint[]): boolean =>
+  points.every((p) => p.no! < 4);
+
+export const addPeriod = (points: readonly SwitchPoint[]): SwitchPoint[] => {
+  const last = points.at(-1);
+  const no = last ? last.no! - (last.no! % 2) + 2 : 0;
+  const start = last ? Math.min(last.minutes + 60, 1410) : 360;
+  const end = last ? Math.min(last.minutes + 120, 1425) : 1320;
+  return [
+    ...points,
+    { no, minutes: start, time: formatTime(start), mode: 'comfort' },
+    { no: no + 1, minutes: end, time: formatTime(end), mode: 'eco' }
+  ];
+};
+
+// The slots are written one by one. Points that move later go first, last one first, then the ones that move
+// earlier: the times on the thermostat go up after every single write.
+export const writeOrder = (
+  changed: readonly number[],
+  prev: SwitchSlots,
+  next: SwitchSlots
+): number[] => {
+  const at = (p: SwitchPoint | undefined) => p?.minutes ?? Infinity;
+  const later = changed.filter((s) => at(next[s]) > at(prev[s]));
+  return [...later.reverse(), ...changed.filter((s) => !later.includes(s))];
+};
+
 export const findSwitchItem = (
   items: readonly SysItem[],
   tag: string

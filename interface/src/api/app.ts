@@ -274,6 +274,8 @@ export interface SwitchProgram {
   /** true when the thermostat is an RC300-family model (firmware isRC300()) */
   rc300?: boolean;
   absolute?: boolean;
+  /** RC100 (CR50): fixed heating/setback pattern, only the times can be changed */
+  times_only?: boolean;
   /** 1 = A, 2 = B: the program in `days` */
   program?: number;
   /** the program the thermostat follows */

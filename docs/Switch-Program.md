@@ -2,7 +2,13 @@
 
 UI800, RC300/RC310 and BC400 thermostats have a weekly program per heating circuit with up to 6 switch points a day. EMS-ESP reads it from telegrams 0x02C3/0x0449 (level program) and 0x0683/0x068D (absolute temperatures). Hot water (0x02FF) and the circulation pump (0x0309) have the same kind of program.
 
-RC200, CW100, CR120 and CR50 (RC100 model, as at 0x18) are read-only: their heating circuit program shows in `switchtime` (today only), `switchprogram` and the Schedule card with `"rc300": false`, so it can't be edited. They use a fixed heating/setback pattern, shown as `comfort`/`eco`, and have no hot water program.
+RC200, CW100, CR120 and CR50 (RC100 model, as at 0x18) have a heating circuit program with a fixed pattern of three heating periods a day: points 0, 2 and 4 start heating (shown as `comfort`), points 1, 3 and 5 start setback (`eco`). Only the times can be changed:
+
+- a write must name the mode the point already has, e.g. `mo 0 06:00 comfort` or `mo 1 22:00 eco`
+- the times of a day must go up from point 0 to 5, so when moving several points, write them in an order that keeps it that way
+- writes are refused until the whole week has loaded, and when the thermostat uses another pattern
+
+They have no hot water program.
 
 ## Entities
 
@@ -40,6 +46,7 @@ The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is
   "tag": "hc1",
   "rc300": true,
   "absolute": false,
+  "times_only": false,
   "program": 1,
   "active": 1,
   "programs": 2,
@@ -62,7 +69,8 @@ The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is
 | Field | Meaning |
 | --- | --- |
 | `hc`, `tag` | the heating circuit |
-| `rc300` | `true` when a program was found and can be edited, `false` for the read-only RC100 model; the Web UI uses it instead of guessing from the thermostat name |
+| `rc300` | `true` for the RC300 family, `false` for the RC100 model; the Web UI uses it instead of guessing from the thermostat name |
+| `times_only` | `true` for an RC100 model whose week has loaded: only the times can be changed, not the modes |
 | `absolute` | the program uses temperatures (`mode` is e.g. `21.0`) instead of levels |
 | `program`, `active` | the program in `days`, and the one the thermostat follows: `1` = A, `2` = B |
 | `programs` | `1` when the thermostat has no other program. It takes about 10 minutes after a restart to find out, until then it's `2`. Heating circuits only |
