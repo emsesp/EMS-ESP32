@@ -160,16 +160,19 @@ bool TempHistory::read_day(uint32_t day, std::vector<uint8_t> & out) {
 
 void TempHistory::append_day(uint32_t day, const uint8_t * row, size_t len) {
 #ifndef EMSESP_STANDALONE
-    if (EMSESP::system_.FStotal() * 1024 < LittleFS.usedBytes() + 16 * 1024) { // LittleFS.totalBytes() is slow
-        return;                                                                // leave the rest of the filesystem to settings and the energy history
+    // leave the rest of the filesystem to settings and the energy history
+    // usedBytes() is slow, totalBytes() would take the same time again
+    const size_t used = LittleFS.usedBytes();
+    if (EMSESP::system_.FStotal() * 1024 < used + 16 * 1024) {
+        EMSESP::logger().warning("Temperature history not saved, filesystem almost full (%u KB used)", static_cast<unsigned>(used / 1024));
+        return;
     }
     char path[24];
     day_path(day, path, sizeof(path));
     File f = LittleFS.open(path, "a");
-    if (!f) {
-        return;
+    if (!f || f.write(row, len) != len) {
+        EMSESP::logger().warning("Temperature history not saved, can't write %s", path);
     }
-    f.write(row, len);
     f.close();
 #else
     days_[day].insert(days_[day].end(), row, row + len);

@@ -183,7 +183,7 @@ export const TempHistoryCard = ({
   items: readonly SysItem[];
   page?: string; // on a device page only its values, without it (Dashboard) all of them
   drag?: TileDrag | undefined;
-  onOff?: (off: boolean) => void; // this board doesn't record, so there is no card
+  onOff?: () => void; // this board doesn't record, so there is no card
 }) => {
   const { LL, locale } = useI18nContext();
   const { me } = useContext(AuthenticatedContext);
@@ -207,7 +207,7 @@ export const TempHistoryCard = ({
   const fahrenheit = items.some((i) => i.dv.u === DeviceValueUOM.FAHRENHEIT);
   const data = answer && fahrenheit ? toFahrenheit(answer) : answer;
   useEffect(() => {
-    if (data?.off) onOff?.(true);
+    if (data?.off) onOff?.();
   }, [data?.off, onOff]);
   // the range of the data shown: the old one stays until the new one is here
   const shownHours = data?.hours ?? hours;

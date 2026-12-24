@@ -122,12 +122,16 @@ const Home = ({
   edits,
   sensors,
   favs = [],
+  tempsOff,
+  onTempsOff,
   onReload
 }: {
   items: readonly SysItem[];
   edits: Edits;
   sensors: Sensors;
   favs?: readonly SysItem[];
+  tempsOff: boolean; // this board doesn't record temperatures
+  onTempsOff: () => void;
   onReload?: (() => Promise<void>) | undefined;
 }) => {
   const { LL } = useI18nContext();
@@ -205,7 +209,6 @@ const Home = ({
   const pickOf = (tags: readonly string[]): string =>
     tags.includes(hcPick) ? hcPick : (tags[0] ?? '');
 
-  const [tempsOff, setTempsOff] = useState(false);
   const visibleIds = useMemo(() => {
     const ids: string[] = [];
     const onSchedule = hcs.filter((tag) => !isHcManual(items, tag));
@@ -350,7 +353,7 @@ const Home = ({
           />
         );
       case 'temps':
-        return <TempHistoryCard items={items} drag={drag} onOff={setTempsOff} />;
+        return <TempHistoryCard items={items} drag={drag} onOff={onTempsOff} />;
       case 'starts':
         return <StartsCard items={items} to="/dashboard/boiler" drag={drag} />;
       case 'price':
