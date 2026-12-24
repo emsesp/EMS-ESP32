@@ -1277,6 +1277,26 @@ void chargeduration_test() {
     check(0x13, 7, "04", "60");
 }
 
+// SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
+void collectorarea_test() {
+    add_device(0x30, 163); // SM100
+    EMSESP::rxservice_.loop();
+
+    auto check = [](const char * cmd, const char * value, uint8_t offset, uint8_t high, uint8_t low) {
+        JsonDocument doc;
+        TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::SOLAR, cmd, value, true, -1, doc.to<JsonObject>()));
+        const auto queue = EMSESP::txservice_.queue();
+        TEST_ASSERT_TRUE(std::any_of(queue.begin(), queue.end(), [&](const auto & item) {
+            const auto & t = *item.telegram_;
+            return t.operation == Telegram::Operation::TX_WRITE && t.dest == 0x30 && t.type_id == 0x380 && t.offset == offset && t.message_length == 2
+                   && t.message_data[0] == high && t.message_data[1] == low;
+        }));
+    };
+
+    check("collector1area", "5.1", 3, 0x00, 0x33);
+    check("collector2area", "30", 6, 0x01, 0x2C); // both bytes
+}
+
 #include "test_security.h"
 #include "test_firmware_signature.h"
 #include "test_upload_target.h"
@@ -1352,6 +1372,7 @@ int main() {
     RUN_TEST(empty_version_test);
     run_echo_split_tests();
     RUN_TEST(chargeduration_test);
+    RUN_TEST(collectorarea_test);
     RUN_TEST(hphystpool_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
 
