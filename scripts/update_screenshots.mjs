@@ -95,10 +95,10 @@ const scheduleTable = async (page) => {
 const editCustomEntity = async (page) => {
   await fake(page, {
     customEntities: [
-      { id: 1, ram: 1, device_id: 0, type_id: 0, offset: 0, factor: 1, name: 'test_custom', uom: 12, value_type: 0, writeable: true, hide: false, value: 56 }
+      { id: 1, ram: 1, device_id: 0, type_id: 0, offset: 0, factor: 1, name: 'my_own_flowtemp', uom: 1, value_type: 0, writeable: true, hide: false, value: 56 }
     ]
   });
-  await page.getByText('test_custom', { exact: true }).first().click();
+  await page.getByText('my_own_flowtemp', { exact: true }).first().click();
   await page.locator('dialog[open]').waitFor();
 };
 
