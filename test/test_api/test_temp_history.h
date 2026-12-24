@@ -91,6 +91,18 @@ void temp_history_value_budget_test() {
     TEST_ASSERT_EQUAL(200, doc["series"][1]["v"][371].as<int>());
 }
 
+// all values are at the start of the range and the doubled step begins just after them
+void temp_history_only_old_values_test() {
+    TempHistory::reset();
+    th_store(TH_SLOT - 2970, 100);
+    JsonDocument doc;
+    TempHistory::toJson(doc.to<JsonObject>(), 744, th_time(TH_SLOT), 744);
+    TEST_ASSERT_EQUAL(1, doc["series"].size());
+    TempHistory::toJson(doc.to<JsonObject>(), 744, th_time(TH_SLOT), 400);
+    TEST_ASSERT_EQUAL(0, doc["series"].size());
+    TEST_ASSERT_EQUAL(0, doc["end"].as<int>());
+}
+
 // a wrong date must not cost more than one day of the history
 void temp_history_prune_test() {
     for (const uint32_t wrong : {TH_DAY - 2000, TH_DAY + 2000}) {
@@ -121,13 +133,13 @@ void temp_history_record_test() {
     TempHistory::record(th_time(TH_SLOT));
     JsonDocument doc;
     TempHistory::toJson(doc.to<JsonObject>(), 24, th_time(TH_SLOT), SIZE_MAX);
-    bool outdoor = false;
-    bool room    = false;
+    bool flow = false;
+    bool room = false;
     for (JsonObject s : doc["series"].as<JsonArray>()) {
-        outdoor |= s["name"] == "outdoortemp";
+        flow |= s["name"] == "curflowtemp";
         room |= s["name"] == "currtemp" && s["tag"].as<std::string>().rfind("hc", 0) == 0;
     }
-    TEST_ASSERT_TRUE(outdoor);
+    TEST_ASSERT_TRUE(flow);
     TEST_ASSERT_TRUE(room);
     TempHistory::reset();
 }
@@ -139,6 +151,7 @@ void run_temp_history_tests() {
     RUN_TEST(temp_history_all_series_test);
     RUN_TEST(temp_history_mean_and_gap_test);
     RUN_TEST(temp_history_value_budget_test);
+    RUN_TEST(temp_history_only_old_values_test);
     RUN_TEST(temp_history_prune_test);
     RUN_TEST(temp_history_record_test);
 #endif

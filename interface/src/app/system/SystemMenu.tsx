@@ -330,8 +330,7 @@ const SystemMenu = memo(() => {
     );
   }
   if (tiles) {
-    const several =
-      heatingCircuits(data.items).includes(current) || current === 'boiler';
+    const several = isHc || current === 'boiler';
     tiles = (
       <div
         ref={several ? masonry : undefined}

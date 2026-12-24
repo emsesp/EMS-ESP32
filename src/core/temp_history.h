@@ -60,11 +60,11 @@ class TempHistory {
 
   private:
     static std::mutex mutex_;
-    static uint32_t   last_slot_; // epoch / STEP of the newest row written since the start
+    static uint32_t   last_slot_; // epoch / STEP of the newest sample taken since the start
     static uint32_t   last_day_;  // day of that row, the old files are removed when it changes
 
     static bool read_day(uint32_t day, std::vector<uint8_t> & out);
-    static bool append_day(uint32_t day, const uint8_t * row, size_t len);
+    static void append_day(uint32_t day, const uint8_t * row, size_t len);
     static void prune(uint32_t today);
 };
 #endif

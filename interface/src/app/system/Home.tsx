@@ -205,6 +205,7 @@ const Home = ({
   const pickOf = (tags: readonly string[]): string =>
     tags.includes(hcPick) ? hcPick : (tags[0] ?? '');
 
+  const [tempsOff, setTempsOff] = useState(false);
   const visibleIds = useMemo(() => {
     const ids: string[] = [];
     const onSchedule = hcs.filter((tag) => !isHcManual(items, tag));
@@ -215,7 +216,7 @@ const Home = ({
     if (boilerVisible(items)) ids.push('boiler');
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
-    if (hasTemps(items)) ids.push('temps');
+    if (hasTemps(items) && !tempsOff) ids.push('temps');
     if (hasStarts(items)) ids.push('starts');
     if (showPrice) ids.push('price');
     if (hasEebus(items)) ids.push('eebus');
@@ -230,7 +231,7 @@ const Home = ({
     if (sensors.analogs.length > 0) ids.push('sensors-analogs');
     if (items.some((i) => i.devType === 'custom')) ids.push('custom');
     return ids;
-  }, [items, sensors, hcs, schedTags, curveTags, showPrice]);
+  }, [items, sensors, hcs, schedTags, curveTags, showPrice, tempsOff]);
 
   const orderedIds = mergeOrder(order, visibleIds);
   // hidden cards stay in Edit layout, dimmed, so they can be shown again
@@ -349,7 +350,7 @@ const Home = ({
           />
         );
       case 'temps':
-        return <TempHistoryCard items={items} drag={drag} />;
+        return <TempHistoryCard items={items} drag={drag} onOff={setTempsOff} />;
       case 'starts':
         return <StartsCard items={items} to="/dashboard/boiler" drag={drag} />;
       case 'price':
