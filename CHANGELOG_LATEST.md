@@ -328,6 +328,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Starts & Run Time card: the month stayed empty when the starts and run time counters were added by an update in the middle of it. It now counts from the day they were added, and the energy history API gives that date as `c` (`starts_from` in the CSV download)
 - custom entities: writing a very large number could send a wrong value to the device instead of being rejected
 - System Log: Clear now also empties the log on the device, so old messages no longer come back when the page is reloaded [#3627](https://github.com/emsesp/EMS-ESP32/issues/3627)
+- restoring a backup on an almost full filesystem could leave half a settings file, which starts as factory defaults. Backups, price scenarios and view levels now only replace a file once the new one is complete
 
 ## Changed
 

@@ -1,6 +1,7 @@
 // web services: spot prices on the days the clocks change, and the secrets the Web UI never gets back
 
 #include "../../src/core/mqtt_pieces.h"
+#include "../../src/ESP32React/JsonFile.h"
 #include <csignal>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -387,6 +388,86 @@ void alerts_keep_webhook_token_test() {
     EMSESP::webAlertService.updateWithoutPropagation(original.as<JsonObject>(), WebAlerts::update);
 }
 
+// a filesystem in memory with room for a number of bytes, which like the real one doesn't rename over an existing file
+class FakeFS {
+  public:
+    std::map<std::string, std::string> files;
+    size_t                             room         = 1000;
+    bool                               rename_fails = false;
+
+    class FakeFile {
+      public:
+        FakeFS *    fs;
+        std::string path;
+        size_t      write(uint8_t c) {
+            return write(&c, 1);
+        }
+        size_t write(const uint8_t * data, size_t len) {
+            const size_t n = std::min(len, fs->room);
+            fs->room -= n;
+            fs->files[path].append(reinterpret_cast<const char *>(data), n);
+            return len; // buffered, a full filesystem isn't noticed here
+        }
+        size_t size() {
+            return fs->files[path].size();
+        }
+        void close() {
+        }
+        operator bool() const {
+            return true;
+        }
+    };
+
+    FakeFile open(const String & path, const char * mode) {
+        if (*mode == 'w') {
+            files[path.c_str()] = "";
+        }
+        return {this, path.c_str()};
+    }
+    bool exists(const String & path) {
+        return files.count(path.c_str()) > 0;
+    }
+    bool remove(const String & path) {
+        return files.erase(path.c_str()) > 0;
+    }
+    bool rename(const String & from, const String & to) {
+        if (rename_fails || exists(to) || !exists(from)) {
+            return false;
+        }
+        files[to.c_str()] = files[from.c_str()];
+        return remove(from);
+    }
+};
+
+// settings survive a full filesystem and a power cut
+void json_file_test() {
+    FakeFS       fs;
+    JsonDocument doc;
+    doc["a"] = 1;
+    TEST_ASSERT_TRUE(JsonFile::write(fs, "/x.json", doc));
+    TEST_ASSERT_EQUAL_STRING("{\"a\":1}", fs.files["/x.json"].c_str());
+
+    // full: the old file stays, without a leftover
+    doc["a"] = 22222;
+    fs.room  = 4;
+    TEST_ASSERT_FALSE(JsonFile::write(fs, "/x.json", doc));
+    TEST_ASSERT_EQUAL_STRING("{\"a\":1}", fs.files["/x.json"].c_str());
+    TEST_ASSERT_EQUAL(1, fs.files.size());
+
+    // cut off before the rename: the copy is picked up
+    fs.room         = 1000;
+    fs.rename_fails = true;
+    TEST_ASSERT_FALSE(JsonFile::write(fs, "/x.json", doc));
+    fs.rename_fails = false;
+    JsonFile::recover(fs, "/x.json");
+    TEST_ASSERT_EQUAL_STRING("{\"a\":22222}", fs.files["/x.json"].c_str());
+
+    // an old leftover never replaces the file
+    fs.files["/x.json.tmp"] = "old";
+    JsonFile::recover(fs, "/x.json");
+    TEST_ASSERT_EQUAL_STRING("{\"a\":22222}", fs.files["/x.json"].c_str());
+}
+
 void run_web_services_tests() {
 #ifndef NO_EMSESP_FEATURE_PRICE
     RUN_TEST(price_fold_clock_change_test);
@@ -403,4 +484,5 @@ void run_web_services_tests() {
     RUN_TEST(analog_edit_keeps_values_test);
     RUN_TEST(analog_type_change_test);
     RUN_TEST(alerts_keep_webhook_token_test);
+    RUN_TEST(json_file_test);
 }
