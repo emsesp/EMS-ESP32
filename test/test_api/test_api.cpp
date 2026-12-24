@@ -638,27 +638,28 @@ void switchprog_test() {
     TEST_ASSERT_EQUAL(7, doc["days"].size());
 }
 
-// CR50 (RC100 model) reads the hc program read-only, capture from #3623: every day 04:30 heating (03), 18:00 setback (01)
+// CR50 (RC100 model) reads the hc program, only its times can be written, capture from #3623: every day 04:30 heating (03), 18:00 setback (01)
 void cr50_switchprog_test() {
-    add_device(0x18, 157);
-    uart_telegram("18 00 FF 00 01 A5 00 00 00 2A"); // hc1 monitor
-    uart_telegram("18 00 FF 00 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
-    uart_telegram("18 00 FF 18 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
-    uart_telegram("18 00 FF 30 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
-    uart_telegram("18 00 FF 48 01 C3 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    add_device(0x19, 157);
+    uart_telegram("19 00 FF 00 01 A6 00 00 00 2A"); // hc2 (0x19) monitor, hc1 is on the UI800
+    uart_telegram("19 00 FF 00 01 C4 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("19 00 FF 18 01 C4 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("19 00 FF 30 01 C4 03 12 01 48 03 FF 01 FF 03 FF 01 FF 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
+    uart_telegram("19 00 FF 48 01 C4 03 12 01 48 03 FF 01 FF 03 FF 01 FF");
     EMSESP::rxservice_.loop();
 
     Thermostat * cr50 = nullptr;
     for (const auto & emsdevice : EMSESP::emsdevices) {
-        if (emsdevice && emsdevice->device_id() == 0x18 && emsdevice->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
+        if (emsdevice && emsdevice->device_id() == 0x19 && emsdevice->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
             cr50 = static_cast<Thermostat *>(emsdevice.get());
         }
     }
     TEST_ASSERT_NOT_NULL(cr50);
 
     JsonDocument doc;
-    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 1, 0));
-    TEST_ASSERT_FALSE(doc["rc300"].as<bool>()); // keeps the Schedule card read-only
+    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 2, 0));
+    TEST_ASSERT_FALSE(doc["rc300"].as<bool>());
+    TEST_ASSERT_TRUE(doc["times_only"].as<bool>());
     TEST_ASSERT_TRUE(doc["complete"].as<bool>());
     TEST_ASSERT_EQUAL(2, doc["days"][6]["points"].size());
     TEST_ASSERT_EQUAL_STRING("04:30", doc["days"][6]["points"][0]["time"]);
@@ -668,9 +669,43 @@ void cr50_switchprog_test() {
 
     // program B is answered empty and dropped: only one program left
     TEST_ASSERT_EQUAL(2, doc["programs"].as<int>());
-    cr50->toggle_fetch(0x0449, false);
-    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 1, 0));
+    cr50->toggle_fetch(0x044A, false);
+    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 2, 0));
     TEST_ASSERT_EQUAL(1, doc["programs"].as<int>());
+
+    // write: only the time changes, always with the mode the slot already has
+    auto write = [](const char * value) {
+        JsonDocument out;
+        return Command::call(EMSdevice::DeviceType::THERMOSTAT, "switchtime", value, true, DeviceValueTAG::TAG_HC2, out.to<JsonObject>()) == CommandRet::OK;
+    };
+    auto sent = [](uint8_t offset, uint8_t mode, uint8_t time) {
+        const auto queue = EMSESP::txservice_.queue();
+        return std::any_of(queue.begin(), queue.end(), [&](const auto & item) {
+            const auto & t = *item.telegram_;
+            return t.operation == Telegram::Operation::TX_WRITE && t.dest == 0x19 && t.type_id == 0x2C4 && t.offset == offset && t.message_length == 2
+                   && t.message_data[0] == mode && t.message_data[1] == time;
+        });
+    };
+    TEST_ASSERT_TRUE(write("tu 1 20:00 eco"));
+    TEST_ASSERT_TRUE(sent(14, 0x01, 80));
+    TEST_ASSERT_TRUE(write("{\"day\":\"tu\",\"no\":2,\"time\":\"21:00\",\"mode\":\"comfort\",\"program\":1}"));
+    TEST_ASSERT_TRUE(sent(16, 0x03, 84));
+    TEST_ASSERT_TRUE(write("tu 2 not_set"));
+    TEST_ASSERT_TRUE(sent(16, 0x03, 0xFF));
+    TEST_ASSERT_TRUE(write("tu 1 not_set"));
+    TEST_ASSERT_TRUE(sent(14, 0x01, 0xFF)); // keeps setback, the RC300 clears with 03
+    TEST_ASSERT_FALSE(write("mo 0 05:00 eco"));     // slot 0 is heating
+    TEST_ASSERT_FALSE(write("mo 0 05:00 off"));
+    TEST_ASSERT_FALSE(write("mo 0 18:00 comfort")); // not before the setback at 18:00
+    TEST_ASSERT_FALSE(write("mo 1 04:30 eco"));     // not after the heating at 04:30
+    TEST_ASSERT_FALSE(write("mo 2 12:00 comfort")); // before slot 1
+
+    // another pattern: not known to be safe, so read-only
+    uart_telegram("19 00 FF 00 01 C4 02 12");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 2, 0));
+    TEST_ASSERT_FALSE(doc["times_only"].as<bool>());
+    TEST_ASSERT_FALSE(write("mo 0 05:00 eco+"));
 
     // no hot water program on an RC100
     TEST_ASSERT_FALSE(cr50->switch_program_dhw_toJson(doc.to<JsonObject>(), false));

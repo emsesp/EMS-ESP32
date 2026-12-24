@@ -293,7 +293,7 @@ class Thermostat : public EMSdevice {
                 || model() == EMSdevice::EMS_DEVICE_FLAG_RC300V11);
     }
 
-    // RC300 weekly switch program (0x02C3...). RC100 (CR50, CW100) only reads it: fixed heating/setback pattern, writes not done yet. #3623
+    // RC300 weekly switch program (0x02C3...). RC100 (CR50, CW100) has a fixed heating/setback pattern, there only the times can be written. #3623
     inline bool hasSwitchProg() const {
         return isRC300() || model() == EMSdevice::EMS_DEVICE_FLAG_RC100;
     }
@@ -576,6 +576,7 @@ class Thermostat : public EMSdevice {
     bool     set_temperature(const float temperature, const uint8_t mode, const int8_t id);
     bool     set_switchtime(const char * value, const uint16_t type_id, char * out, size_t len);
     bool     set_rc300_switchtime(const char * value, uint8_t * raw, char * text, size_t text_len, uint8_t & day_sel, bool absolute, uint16_t type_id);
+    bool     switchraw_fixed(const uint8_t * raw) const;
     void     select_switchprog(const std::shared_ptr<HeatingCircuit> & hc);
     uint16_t switchprog_typeid(uint8_t hc, uint8_t program, uint8_t mode) const;
     bool     switchprog_hc(uint16_t type_id, uint8_t & hc_num, bool & absolute) const;

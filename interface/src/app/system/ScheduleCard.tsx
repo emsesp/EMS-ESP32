@@ -29,12 +29,19 @@ import {
   type DayCode,
   type SwitchDay,
   type SwitchPoint,
+  type SwitchSlots,
+  addPeriod,
+  canAddPeriod,
   findSwitchItem,
   isHcManual,
   isRc300Switchtime,
   isRc300Thermostat,
   modeLabel,
+  removePeriod,
+  slotsAscend,
+  slotsOf,
   todayCode,
+  writeOrder,
   writePointCmd
 } from './switchtime';
 import { useConfirmWrite } from './useConfirmWrite';
@@ -103,7 +110,7 @@ const samePoint = (
 // mid-list gap on the thermostat is wiped (dense index alone left duplicates).
 const changedSlots = (
   previous: readonly SwitchPoint[],
-  sorted: readonly SwitchPoint[]
+  sorted: SwitchSlots
 ): number[] => {
   const prevBySlot = new Map<number, SwitchPoint>();
   for (const p of previous) {
@@ -171,6 +178,7 @@ export const ScheduleCard = ({
   const [cache, setCache] = useState<Partial<Record<DayCode, SwitchDay>>>({});
   const [absolute, setAbsolute] = useState(modeAbsolute);
   const [rc300, setRc300] = useState(true); // firmware flag from /rest/switchProgram
+  const [timesOnly, setTimesOnly] = useState(false); // fixed heating/setback pattern (CR50)
   const [loading, setLoading] = useState(false);
   const [editDay, setEditDay] = useState<DayCode | null>(null);
   const [draft, setDraft] = useState<SwitchPoint[]>([]);
@@ -223,6 +231,7 @@ export const ScheduleCard = ({
           ...(typeof data.own === 'boolean' ? { own: data.own } : {})
         });
         if (typeof data.rc300 === 'boolean') setRc300(data.rc300);
+        setTimesOnly(!!data.times_only);
         if (typeof data.absolute === 'boolean') setAbsolute(data.absolute);
         else setAbsolute(modeAbsolute);
         const next: Partial<Record<DayCode, SwitchDay>> = {};
@@ -273,7 +282,10 @@ export const ScheduleCard = ({
 
   // hot water and circulation only follow their program in the mode "own program"; otherwise it is shown, not edited
   const editable =
-    canWrite && rc300 && meta.complete !== false && (!target || meta.own === true);
+    canWrite &&
+    (rc300 || timesOnly) &&
+    meta.complete !== false &&
+    (!target || meta.own === true);
 
   // also reload when the thermostat publishes a new switchtime (MQTT / poll)
   const switchValue = item?.dv?.v;
@@ -293,7 +305,13 @@ export const ScheduleCard = ({
     setEditDay(day);
   };
 
-  const validateDraft = (points: SwitchPoint[]): string | null => {
+  // the day as it goes to the thermostat, by slot
+  const slotsToWrite = (points: readonly SwitchPoint[]): SwitchSlots =>
+    timesOnly
+      ? slotsOf(points)
+      : points.slice().sort((a, b) => a.minutes - b.minutes);
+
+  const validateDraft = (points: readonly SwitchPoint[]): string | null => {
     const seen = new Set<number>();
     for (const p of points) {
       if (!p.time || !/^\d{1,2}:\d{2}$/.test(p.time)) {
@@ -311,27 +329,32 @@ export const ScheduleCard = ({
       seen.add(p.minutes);
       if (!String(p.mode ?? '').trim()) return LL.SYS_SCHEDULE_INVALID();
     }
+    if (timesOnly && !slotsAscend(slotsOf(points))) return LL.SYS_SCHEDULE_INVALID();
     return null;
   };
 
   const saveEdit = async () => {
     if (!item?.dv.c || !editDay || !editable) return;
-    const sorted = draft.slice().sort((a, b) => a.minutes - b.minutes);
-    const invalid = validateDraft(sorted);
+    const previous = cache[editDay]?.points ?? [];
+    const next = slotsToWrite(draft);
+    const invalid = validateDraft(draft);
     if (invalid) {
       toast.error(invalid);
       return;
     }
     setSaving(true);
     try {
-      for (const slot of changedSlots(cache[editDay]?.points ?? [], sorted)) {
+      const changed = changedSlots(previous, next);
+      for (const slot of timesOnly
+        ? writeOrder(changed, slotsOf(previous), next)
+        : changed) {
         await writeDeviceValue({
           id: item.devId,
           c: item.dv.c,
           v: writePointCmd(
             editDay,
             slot,
-            sorted[slot] ?? null,
+            next[slot] ?? null,
             target ? undefined : shown
           )
         });
@@ -388,10 +411,7 @@ export const ScheduleCard = ({
   };
 
   const changes = editDay
-    ? changedSlots(
-        cache[editDay]?.points ?? [],
-        draft.slice().sort((a, b) => a.minutes - b.minutes)
-      ).length
+    ? changedSlots(cache[editDay]?.points ?? [], slotsToWrite(draft)).length
     : 0;
 
   return (
@@ -555,7 +575,9 @@ export const ScheduleCard = ({
                       );
                     }}
                   />
-                  {absolute ? (
+                  {timesOnly ? (
+                    <span>{modeLabel(p.mode, LL)}</span>
+                  ) : absolute ? (
                     <input
                       type="number"
                       className="input"
@@ -587,28 +609,37 @@ export const ScheduleCard = ({
                       }
                     />
                   )}
-                  <IconButton
-                    icon="delete"
-                    label={LL.REMOVE()}
-                    onClick={() =>
-                      setDraft((prev) => prev.filter((_, j) => j !== i))
-                    }
-                  />
+                  {/* fixed pattern: a heating period goes with its setback */}
+                  {(!timesOnly || (p.no ?? 0) % 2 === 0) && (
+                    <IconButton
+                      icon="delete"
+                      label={LL.REMOVE()}
+                      onClick={() =>
+                        setDraft((prev) =>
+                          timesOnly
+                            ? removePeriod(prev, p.no ?? 0)
+                            : prev.filter((_, j) => j !== i)
+                        )
+                      }
+                    />
+                  )}
                 </div>
               ))}
-            {editable && draft.length < 6 && (
+            {editable && (timesOnly ? canAddPeriod(draft) : draft.length < 6) && (
               <Button
                 icon="add"
                 onClick={() =>
                   setDraft((prev) =>
-                    [
-                      ...prev,
-                      {
-                        time: '06:00',
-                        minutes: 360,
-                        mode: absolute ? '20.0' : 'comfort'
-                      }
-                    ].sort((a, b) => a.minutes - b.minutes)
+                    timesOnly
+                      ? addPeriod(prev)
+                      : [
+                          ...prev,
+                          {
+                            time: '06:00',
+                            minutes: 360,
+                            mode: absolute ? '20.0' : 'comfort'
+                          }
+                        ].sort((a, b) => a.minutes - b.minutes)
                   )
                 }
               >
