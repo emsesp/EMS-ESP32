@@ -1051,6 +1051,7 @@ const it: Translation = {
   SYS_SCHEDULE_UNUSED: 'non usato in modalità manuale', 
   SYS_SCHEDULE_LOAD: 'Tocca per caricare', 
   SYS_SCHEDULE_HINT: 'Tocca un giorno per vedere o modificare gli orari.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Tocca un giorno per vedere gli orari.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

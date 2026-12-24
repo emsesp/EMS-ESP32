@@ -278,6 +278,8 @@ export interface SwitchProgram {
   program?: number;
   /** the program the thermostat follows */
   active?: number;
+  /** 1 = the thermostat has no other program (answered empty) */
+  programs?: number;
   /** days that have arrived from the thermostat (0-7) */
   loaded?: number;
   complete?: boolean;

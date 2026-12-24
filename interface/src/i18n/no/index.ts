@@ -1042,6 +1042,7 @@ const no: Translation = {
   SYS_SCHEDULE_UNUSED: 'brukes ikke i manuell modus', 
   SYS_SCHEDULE_LOAD: 'Trykk for å lade', 
   SYS_SCHEDULE_HINT: 'Trykk på en dag for å se eller endre brytertider.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Trykk på en dag for å se brytertider.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

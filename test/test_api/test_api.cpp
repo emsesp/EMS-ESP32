@@ -666,6 +666,12 @@ void cr50_switchprog_test() {
     TEST_ASSERT_EQUAL_STRING("18:00", doc["days"][6]["points"][1]["time"]);
     TEST_ASSERT_EQUAL_STRING("eco", doc["days"][6]["points"][1]["mode"]);
 
+    // program B is answered empty and dropped: only one program left
+    TEST_ASSERT_EQUAL(2, doc["programs"].as<int>());
+    cr50->toggle_fetch(0x0449, false);
+    TEST_ASSERT_TRUE(cr50->switch_program_toJson(doc.to<JsonObject>(), 1, 0));
+    TEST_ASSERT_EQUAL(1, doc["programs"].as<int>());
+
     // no hot water program on an RC100
     TEST_ASSERT_FALSE(cr50->switch_program_dhw_toJson(doc.to<JsonObject>(), false));
 }

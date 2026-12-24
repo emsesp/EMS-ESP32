@@ -1034,6 +1034,7 @@ const en: BaseTranslation = {
   SYS_SCHEDULE_UNUSED: 'not used in manual mode', 
   SYS_SCHEDULE_LOAD: 'Tap to load', 
   SYS_SCHEDULE_HINT: 'Tap a day to view or edit its switch times.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Tap a day to view its switch times.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

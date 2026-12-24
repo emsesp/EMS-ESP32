@@ -1667,6 +1667,7 @@ bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id, int8_t p
     const uint8_t * raw = (program == active) ? hc->switchraw_ : hc->switchrawAlt_;
     output["program"]   = program;
     output["active"]    = active;
+    output["programs"]  = is_fetch(hc->switch_type_alt_) ? 2 : 1; // the other program is dropped from the fetch list when it's answered empty
     output["loaded"]    = switchraw_days(raw);
     output["complete"]  = switchraw_complete(raw);
 

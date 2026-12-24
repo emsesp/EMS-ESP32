@@ -1056,6 +1056,7 @@ const pl: Translation = {
   SYS_SCHEDULE_UNUSED: 'nieużywany w trybie ręcznym', 
   SYS_SCHEDULE_LOAD: 'Dotknij, aby załadować', 
   SYS_SCHEDULE_HINT: 'Dotknij dnia, aby zobaczyć lub zmienić czasy przełączeń.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Dotknij dnia, aby zobaczyć czasy przełączeń.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',

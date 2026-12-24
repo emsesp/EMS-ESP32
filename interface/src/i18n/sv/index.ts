@@ -1041,6 +1041,7 @@ const sv: Translation = {
   SYS_SCHEDULE_UNUSED: 'används inte i manuellt läge', 
   SYS_SCHEDULE_LOAD: 'Tryck för att ladda', 
   SYS_SCHEDULE_HINT: 'Tryck på en dag för att visa eller ändra bryttider.', 
+  SYS_SCHEDULE_HINT_VIEW: 'Tryck på en dag för att visa bryttider.',
   SYS_SCHEDULE_CIRC: 'Circulation',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',
