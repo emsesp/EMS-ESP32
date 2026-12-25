@@ -5,11 +5,12 @@ import { useNavigate } from 'react-router';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { hasHpSchematic, hpStatus } from './HpSchematic';
+import type { PlacedSensor } from './PlantSensors';
 import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
 import { tempOf } from './heatcurve';
-import { cap1, compSpdItem, findItem, isOn } from './model';
+import { cap1, compSpdItem, findItem, hasMixingValve, isOn } from './model';
 import type { SysItem } from './model';
 
 // Picture of the whole plant: heat source, heating circuits with pumps and mixing valves, hot
@@ -28,6 +29,10 @@ const numVal = (item: SysItem | undefined): number | undefined => {
   const v = item?.dv.v;
   return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 };
+
+// sensor names are chosen by the user and may be long
+const clip = (s: string, n: number): string =>
+  s.length > n ? `${s.slice(0, n - 1)}\u2026` : s;
 
 const deg = (v: number | undefined): string =>
   v === undefined ? '–' : `${Math.round(v * 10) / 10}°`;
@@ -50,8 +55,9 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
     const target = numVal(get('thermostat:hc/seltemp'));
     const pump = get('mixer:hc/pumpstatus');
     const position = get('mixer:hc/valvestatus');
+    const mixed = hasMixingValve(get('mixer:hc/activated'));
     // the MM10 reports -100..100, that is not how far the valve is open
-    const valve = position?.prod === MM10 ? undefined : numVal(position);
+    const valve = !mixed || position?.prod === MM10 ? undefined : numVal(position);
     const demand = numVal(get('thermostat:hc/targetflowtemp'));
     return {
       tag,
@@ -65,7 +71,7 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
         : demand !== undefined
           ? demand > 0
           : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
-      flow: numVal(get('mixer:hc/flowtemphc')),
+      flow: mixed ? numVal(get('mixer:hc/flowtemphc')) : undefined,
       valve,
       hasPump: !!pump,
       // the circuit may still cool while the compressor pauses or makes hot water; not every
@@ -271,6 +277,22 @@ const Chip = ({
     <text x={x} y={y + 3.5} textAnchor="middle" className="sys-hp-lbl sys-hp-val">
       {value}
     </text>
+  </g>
+);
+
+/** A chip with the value of a sensor; its name shows on pointing at it. */
+const SensorChip = ({
+  sensor,
+  ...at
+}: {
+  x: number;
+  y: number;
+  color: string;
+  sensor: PlacedSensor;
+}) => (
+  <g>
+    <title>{sensor.name}</title>
+    <Chip {...at} value={sensor.value} />
   </g>
 );
 
@@ -753,13 +775,15 @@ const HotWater = ({
   y,
   water,
   name,
-  onOpen
+  onOpen,
+  sensor
 }: {
   x: number;
   y: number;
   water: ReturnType<typeof dhwCircuits>[number];
   name: string;
   onOpen: () => void;
+  sensor?: PlacedSensor | undefined;
 }) => {
   const { LL } = useI18nContext();
   const { no, temp, celsius, set, charging, circ } = water;
@@ -803,6 +827,9 @@ const HotWater = ({
         <text x="196" y={y + 28} className="sys-plant-title">
           {name}
         </text>
+        {sensor && (
+          <SensorChip x={292} y={y + 55} sensor={sensor} color="var(--text-3)" />
+        )}
         <text x="196" y={y + 62} className="sys-plant-big">
           {deg(temp)}
         </text>
@@ -838,13 +865,17 @@ const Circuit = ({
   y,
   width,
   returnX,
-  onOpen
+  onOpen,
+  flowSensor,
+  returnSensor
 }: {
   c: PlantCircuit;
   y: number;
   width: number;
   returnX: number;
   onOpen: () => void;
+  flowSensor?: PlacedSensor | undefined;
+  returnSensor?: PlacedSensor | undefined;
 }) => {
   const { LL } = useI18nContext();
   const share = c.valve === undefined ? 1 : Math.max(0, Math.min(1, c.valve / 100));
@@ -879,6 +910,9 @@ const Circuit = ({
       {c.flow !== undefined && (
         <Chip x={84} y={y - 24} value={deg(c.flow)} color={color} />
       )}
+      {c.flow === undefined && flowSensor && (
+        <SensorChip x={84} y={y - 24} sensor={flowSensor} color={WARM} />
+      )}
       <Box x={122} y={y - 38} w={width} h={76} active={heat} />
       {/* radiator, with warmth rising while it heats */}
       {[0, 7, 14, 21, 28].map((x) => (
@@ -909,6 +943,10 @@ const Circuit = ({
       <text x="134" y={y - 22} className="sys-plant-title">
         {name}
       </text>
+      {returnSensor && (
+        // on the lower edge of the box, clear of its texts in every language
+        <SensorChip x={96 + width} y={y + 38} sensor={returnSensor} color={COLD} />
+      )}
       <text x="180" y={y + 12} className="sys-plant-big">
         {deg(c.room)}
       </text>
@@ -1091,12 +1129,24 @@ export const plantData = (items: readonly SysItem[]) => {
   };
 };
 
-export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
+const NO_SENSORS: readonly PlacedSensor[] = [];
+// the slot of the line at the top, which takes any number of sensors
+export const TOP = 'top';
+const TOP_W = 176; // of one sensor in the line at the top
+
+export const PlantView = ({
+  items,
+  sensors = NO_SENSORS
+}: {
+  items: readonly SysItem[];
+  sensors?: readonly PlacedSensor[];
+}) => {
   const { LL } = useI18nContext();
   const format = useFormat();
   const navigate = useNavigate();
   const [ref, narrow] = useNarrow();
   const open = (page: string) => () => void navigate(`/dashboard/${page}`);
+  const at = (slot: string) => sensors.find((s) => s.slot === slot);
   const get = (key: string) => findItem(items, key);
   const typeName = (devType: string): string =>
     items.find((i) => i.devType === devType)?.typeName ?? '';
@@ -1159,6 +1209,10 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
           ]
         ] as [string, string][]
       ).filter(([, value]) => value !== '');
+  const boilerSensor = at('boiler');
+  if (boilerSensor) {
+    boilerStats.push([clip(boilerSensor.name, 12), boilerSensor.value]);
+  }
   // with its inside drawn, the heat pump's box grows
   const hasCycle = hasHeatPump && CYCLE_VALUES.some((name) => !!hp(name));
   const boilerH = 100 + Math.ceil(boilerStats.length / 4) * 28;
@@ -1216,11 +1270,26 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
     ? 360
     : Math.max(760, cellarW + 2 * MARGIN, circuitsW + 2 * MARGIN);
 
-  const ventY = 36;
-  const solarY = narrow ? ventY + (hasVent ? 176 : 0) : 36;
+  // the line at the top: the outdoor temperature, then the sensors, on as many lines as needed
+  const top0 = sensors.filter((s) => s.slot === TOP);
+  const first = outdoor === undefined ? 4 : 124;
+  const fit = (left: number) => Math.max(0, Math.floor((width - left) / TOP_W));
+  const topPos = top0.map((s, i) => {
+    const n = i - fit(first);
+    const perRow = fit(4);
+    return {
+      s,
+      x: n < 0 ? first + i * TOP_W : 4 + (n % perRow) * TOP_W,
+      y: n < 0 ? 6 : 32 + Math.floor(n / perRow) * 26
+    };
+  });
+  const extra = topPos.length ? topPos[topPos.length - 1]!.y - 6 : 0;
+
+  const ventY = 36 + extra;
+  const solarY = narrow ? ventY + (hasVent ? 176 : 0) : 36 + extra;
   const atticEnd = narrow
     ? solarY + solarSpace
-    : Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
+    : extra + Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
 
   const circuitsLeft = narrow ? 0 : (width - circuitsW) / 2;
   const circuitPos = circuits.map((c, i) => {
@@ -1320,6 +1389,28 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
               </text>
             </>
           )}
+
+          {topPos.map(({ s, x, y }) => (
+            <g key={s.key}>
+              <title>{s.name}</title>
+              <rect
+                x={x}
+                y={y}
+                width={TOP_W - 8}
+                height="22"
+                rx="11"
+                fill="var(--fill)"
+              />
+              <text
+                x={x + (TOP_W - 8) / 2}
+                y={y + 15}
+                textAnchor="middle"
+                className="sys-hp-lbl"
+              >
+                {clip(s.name, 16)} <tspan className="sys-hp-val">{s.value}</tspan>
+              </text>
+            </g>
+          ))}
 
           {narrow ? (
             <>
@@ -1456,6 +1547,8 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
                 width={narrow ? 198 : 138}
                 returnX={narrow ? 340 : 272}
                 onOpen={open(p.c.tag)}
+                flowSensor={at(`${p.c.tag}.flow`)}
+                returnSensor={at(`${p.c.tag}.return`)}
               />
             </g>
           ))}
@@ -1537,6 +1630,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
                 waters.length > 1 ? `${LL.SYS_DHW()} ${p.water.no}` : LL.SYS_DHW()
               }
               onOpen={open('dhw')}
+              sensor={at(p.water.no === 1 ? 'dhw' : `dhw${p.water.no}`)}
             />
           ))}
 

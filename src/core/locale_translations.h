@@ -1035,6 +1035,8 @@ MAKE_TRANSLATION(swapRetTemp, "swaprettemp", "swap return temperature (TS15)", "
 
 // * switch
 MAKE_TRANSLATION(activated, "activated", "activated", "Aktiviert", "Geactiveerd", "Aktiverad", "aktywowany", "aktivert", "activé", "başladı", "attivato", "aktivovaný", "aktivováno", "aktiválva", "已激活", "активиран")
+// English stays "activated": the long MQTT entity format builds the Home Assistant ID from it
+MAKE_TRANSLATION(mixerActivated, "activated", "activated", "Mischer vorhanden", "mengklep aanwezig", "blandningsventil monterad", "zawór mieszający zamontowany", "blandeventil montert", "vanne mélangeuse présente", "karışım vanası takılı", "valvola miscelatrice presente", "zmiešavací ventil osadený", "směšovací ventil osazen", "keverőszelep beépítve", "已安装混合阀", "монтиран смесителен вентил")
 MAKE_TRANSLATION(status, "status", "status", "Status", "Status", "Status", "status", "status", "statut", "durum", "Stato", "stav", "stav", "állapot", "状态", "статус")
 
 // * RF sensor

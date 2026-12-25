@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { DeviceValueUOM } from '../main/types';
 import { HpSchematic } from './HpSchematic';
+import type { PlacedSensor } from './PlantSensors';
 import {
   PlantView,
   dhwCircuits,
@@ -108,7 +109,11 @@ afterAll(() => {
   delete (globalThis as { window?: unknown }).window;
 });
 
-const render = (items: SysItem[], width = 1200): string => {
+const render = (
+  items: SysItem[],
+  width = 1200,
+  sensors: PlacedSensor[] = []
+): string => {
   screen = width;
   return renderToStaticMarkup(
     createElement(TypesafeI18n, {
@@ -116,7 +121,7 @@ const render = (items: SysItem[], width = 1200): string => {
       children: createElement(
         MemoryRouter,
         null,
-        createElement(PlantView, { items })
+        createElement(PlantView, { items, sensors })
       )
     })
   );
@@ -276,6 +281,38 @@ describe('what is shown', () => {
   });
 });
 
+describe('sensors of the gateway', () => {
+  const sensor = (slot: string, n: number): PlacedSensor => ({
+    slot,
+    key: `t${n}`,
+    name: `sensor ${n}`,
+    value: `${n}.5\u00b0`
+  });
+  const items = [...boiler, ...circuit(1)];
+
+  it('draws those at a pipe or part', () => {
+    const slots = ['hc1.flow', 'hc1.return', 'boiler'];
+    const html = render(items, 1200, slots.map(sensor));
+    for (const n of [0, 1, 2]) expect(html).toContain(`sensor ${n}`);
+  });
+
+  it('keeps any number of them in the top line inside the picture', () => {
+    const many = Array.from({ length: 23 }, (_, n) => sensor('top', n));
+    for (const width of [1200, 360]) {
+      const html = render(items, width, many);
+      const view = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(html)!;
+      const boxes = [
+        ...html.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="168"/g)
+      ];
+      expect(boxes).toHaveLength(23);
+      for (const b of boxes) {
+        expect(Number(b[1]) + 168).toBeLessThanOrEqual(Number(view[1]));
+        expect(Number(b[2]) + 22).toBeLessThan(Number(view[2]));
+      }
+    }
+  });
+});
+
 // every case here is one kind of hardware that reports differently from the test plant
 describe('hardware that reports differently', () => {
   const pipeMoves = /class="sys-hp-flow"/;
@@ -373,6 +410,23 @@ describe('hardware that reports differently', () => {
     );
     expect(plantCircuits(mm10)[0]).toMatchObject({ on: true, valve: undefined });
     expect(render(mm10)).toMatch(pipeMoves);
+  });
+
+  it('draws no mixing valve where the module says none is fitted', () => {
+    const module = (activated: string) => [
+      ...circuit(1, true).map((i) =>
+        i.key === 'mixer:hc/valvestatus' ? item(i.key, 0, 'hc1') : i
+      ),
+      item('mixer:hc/activated', activated, 'hc1')
+    ];
+    // only the pump is driven: the valve position stays 0 and must not read as closed
+    expect(plantCircuits(module('off'))[0]).toMatchObject({
+      valve: undefined,
+      flow: undefined,
+      hasPump: true,
+      on: true
+    });
+    expect(plantCircuits(module('on'))[0]).toMatchObject({ valve: 0, flow: 31 });
   });
 
   it('takes a second tank from the hot water module', () => {

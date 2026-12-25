@@ -37,6 +37,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Added
 
+- The gateway's temperature and analog sensors can be placed in the Schematic; the places and view levels are part of the system backup
 - Dashboard: new Schematic page, a picture of the whole heating system drawn from what the devices report: boiler or heat pump, heating circuits with pumps and mixing valves, hot water, solar and ventilation. Water moves in a pipe only while the values say so, cooling is drawn cold, and a click on a part opens its page. Nothing has to be configured. It is simplified, not the real piping, and only the first boiler of a cascade is drawn [#3640](https://github.com/emsesp/EMS-ESP32/pull/3640)
 - Dashboard: Temperature History card (day, week, month, CSV download). EMS-ESP stores a sample every 15 minutes for 32 days: outdoor, room actual and set, flow, return, hot water, mixer, heat pump, solar, ventilation and pool temperatures, whatever the devices report. Each device page shows its own part. Not on 4 MB boards
 - Boiler `burnpowerlimit` (0–100 %): the ceiling for `burnmaxpower` on EMS+ boilers, telegram 0xE6 offset 6 (MC110 "Kesselleistung max"). The boiler resets offset 4 to this value, so heating power stays capped until this is raised [#2918](https://github.com/emsesp/EMS-ESP32/issues/2918)
@@ -108,6 +109,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- Schematic: a heating circuit whose mixer module has no mixing valve fitted (`activated` off) was drawn with a closed valve and cold water while it was heating, and the Temperature History could show a flow temperature of 0° for it. In languages other than English the mixer value `activated` is now labelled as "mixing valve fitted" (German "Mischer vorhanden")
 - UI800/RC300 hot water switch program (0x02FF): Comfort and Eco+ were swapped when read and written. Hot water uses 2 = comfort, 3 = eco+ like `dhw/modetype`; the heating program is unchanged. Points written as `comfort` or `eco+` with an earlier 3.10.0 dev build should be set again [#3622](https://github.com/emsesp/EMS-ESP32/issues/3622)
 - Switch programs load faster after a restart: a repeated read asks only for the days still missing, and a program the thermostat answers empty (no program B on a BC400) is no longer asked for every 30 seconds. `dhw/switchprogram` without a hot water circuit says `no hot water program` [#3623](https://github.com/emsesp/EMS-ESP32/issues/3623)
 - heat pump `hphystpool` stayed unknown when the heat pump left out the first byte of the value in its reply [#3624](https://github.com/emsesp/EMS-ESP32/issues/3624)
