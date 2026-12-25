@@ -1,6 +1,6 @@
 import { expect, open, test } from './fixtures';
 
-test('the system view shows the plant and opens the pages of its parts', async ({
+test('the Schematic page shows the plant and opens the pages of its parts', async ({
   page
 }) => {
   await open(page, '/dashboard/plant');
@@ -8,14 +8,14 @@ test('the system view shows the plant and opens the pages of its parts', async (
   await expect(picture).toBeVisible();
   await expect(picture).toHaveClass(/wide/);
   // the name of the page is only in its header, with a line of help below it
-  await expect(page.getByRole('heading', { name: 'System view' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Schematic' })).toBeVisible();
   await expect(page.locator('.sys-tile-head')).toHaveCount(0);
   await expect(page.locator('.sys-sub')).toContainText('Click on a part');
   await picture.getByRole('link', { name: 'Heating Circuit 1' }).click();
   await expect(page).toHaveURL(/\/dashboard\/hc1$/);
 });
 
-test('the system view stacks its parts on a phone', async ({ page }) => {
+test('the Schematic page stacks its parts on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await open(page, '/dashboard/plant');
   const picture = page.locator('svg.sys-plant-svg');

@@ -1116,7 +1116,7 @@ const en: BaseTranslation = {
   SYS_HOLIDAY: 'Holiday', 
   SYS_FLOW: 'Flow', 
   SYS_RETURN: 'Return', 
-  SYS_PLANT_VIEW: 'System view',
+  SYS_PLANT_VIEW: 'Schematic',
   SYS_PLANT_HELP:
     'Your heating system as a picture, drawn from what the devices report. Dots move in a pipe while water flows. Click on a part to open its page.',
   SYS_OUTSIDE: 'Outside',

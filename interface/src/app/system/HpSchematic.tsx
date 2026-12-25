@@ -179,7 +179,7 @@ const numVal = (item: SysItem | undefined): number | undefined => {
 };
 
 /**
- * What the heat pump does, the one set of rules for the schematic and the system view. While the
+ * What the heat pump does, the one set of rules for this card and PlantView. While the
  * utility blocks it the compressor is off, whatever the unit reports. The COP is empty while it
  * cannot be trusted: compressor off or defrosting.
  */
