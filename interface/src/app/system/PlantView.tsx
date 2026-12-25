@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { hasHpSchematic, hpStatus } from './HpSchematic';
-import { Tile, heatingCircuits } from './Tiles';
+import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
 import { tempOf } from './heatcurve';
@@ -41,6 +41,7 @@ export interface PlantCircuit {
   flow: number | undefined;
   valve: number | undefined; // mixing valve in percent, undefined without one
   hasPump: boolean;
+  cooling: boolean;
 }
 
 export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
@@ -66,7 +67,11 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
           : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
       flow: numVal(get('mixer:hc/flowtemphc')),
       valve,
-      hasPump: !!pump
+      hasPump: !!pump,
+      // the circuit may still cool while the compressor pauses or makes hot water; not every
+      // thermostat sends coolingon, then the heat pump has to tell
+      cooling:
+        isOn(get('thermostat:hc/coolingon')) || hpStatus(items).kind === 'cooling'
     };
   });
 
@@ -100,7 +105,7 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
         isOn(get('boiler:dhw/charging')) ||
         isOn(get('water:dhw/pump')) ||
         (no === 1 && isOn(findItem(items, 'boiler:tapwateractive'))),
-      circ: get('boiler:dhw/circ')
+      circ: get('boiler:dhw/circ') ?? get('water:dhw/circ')
     };
   });
 };
@@ -888,6 +893,7 @@ const Circuit = ({
         />
       ))}
       {heat &&
+        !c.cooling &&
         [0, 1, 2].map((n) => (
           <path
             key={n}
@@ -1015,11 +1021,13 @@ const Main = ({
   taps,
   way,
   at,
+  color,
   back
 }: {
   taps: Tap[];
   way: 'H' | 'V';
   at: number;
+  color: string;
   back?: boolean; // the return pipe: the water goes the other way
 }) => (
   <>
@@ -1030,7 +1038,7 @@ const Main = ({
         <Pipe
           key={i}
           d={way === 'H' ? `M${a} ${at} H${b}` : `M${at} ${a} V${b}`}
-          color={back ? COLD : WARM}
+          color={color}
           active={direction !== 0}
         />
       );
@@ -1115,15 +1123,19 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
     efficiency
   } = plantData(items);
   const { compressorOn: hpOn, boosterOn, cop } = hpState;
+  const cooling = hpState.kind === 'cooling';
+  // the pipe the circuits share with the hot water: warm while a tank is charging
+  const supply =
+    (cooling || circuits.some((c) => c.cooling)) && !waters.some((w) => w.charging)
+      ? COLD
+      : WARM;
 
   const input = hp('hpcurrpower');
   // two short lines, the box of the hybrid is narrow
   const hpDetails = [
     [
       hpOn && input ? format(input.dv.v, input.dv.u) : '',
-      cop
-        ? `${hpState.kind === 'cooling' ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP()} ${cop}`
-        : ''
+      cop ? `${cooling ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP()} ${cop}` : ''
     ]
       .filter(Boolean)
       .join(' · '),
@@ -1293,7 +1305,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
   const returnChip = narrow || !main ? 338 : main.x + main.w - 24;
 
   return (
-    <Tile icon="local_fire_department" title={LL.SYS_PLANT_VIEW()}>
+    <section className="sys-tile">
       <div ref={ref}>
         <svg
           className={`sys-hp-svg sys-plant-svg${narrow ? '' : ' wide'}`}
@@ -1311,11 +1323,15 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
 
           {narrow ? (
             <>
-              <Main taps={taps(false)} way="V" at={20} />
-              <Main taps={taps(true)} way="V" at={340} back />
+              <Main taps={taps(false)} way="V" at={20} color={supply} />
+              <Main taps={taps(true)} way="V" at={340} color={COLD} back />
               {sourcePos.map((p) => (
                 <g key={p.id}>
-                  <Pipe d={`M${p.x} ${p.y + 50} H20`} color={WARM} active={fed(p)} />
+                  <Pipe
+                    d={`M${p.x} ${p.y + 50} H20`}
+                    color={supply}
+                    active={fed(p)}
+                  />
                   <Pipe
                     d={`M340 ${p.y + 50} H${p.x + p.w}`}
                     color={COLD}
@@ -1340,8 +1356,8 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
             </>
           ) : (
             <>
-              <Main taps={taps(false)} way="H" at={supplyY} />
-              <Main taps={taps(true)} way="H" at={returnY} back />
+              <Main taps={taps(false)} way="H" at={supplyY} color={supply} />
+              <Main taps={taps(true)} way="H" at={returnY} color={COLD} back />
               {/* risers up to the circuits, segment by segment */}
               {circuitPos.map((p) => {
                 const column = circuitPos.filter((q) => q.column === p.column);
@@ -1351,7 +1367,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
                   <g key={p.c.tag}>
                     <Pipe
                       d={`M${p.x + 20} ${below?.y ?? supplyY} V${p.y}`}
-                      color={WARM}
+                      color={p.c.cooling ? COLD : WARM}
                       active={active}
                     />
                     <Pipe
@@ -1366,7 +1382,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
                 <g key={p.id}>
                   <Pipe
                     d={`M${p.x + 24} ${p.y} V${supplyY}`}
-                    color={WARM}
+                    color={supply}
                     active={fed(p)}
                   />
                   <Pipe
@@ -1405,7 +1421,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
 
           {flowTemp !== undefined && (
             <>
-              <Chip x={supplyChip} y={chipY} value={deg(flowTemp)} color={WARM} />
+              <Chip x={supplyChip} y={chipY} value={deg(flowTemp)} color={supply} />
               <text x={supplyChip + 26} y={chipY + 3} className="sys-hp-lbl">
                 {LL.SYS_FLOW()}
               </text>
@@ -1426,7 +1442,14 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
           )}
 
           {circuitPos.map((p) => (
-            <g key={p.c.tag} transform={`translate(${p.x},0)`}>
+            <g
+              key={p.c.tag}
+              transform={`translate(${p.x},0)`}
+              // everything warm in a circuit is cold while cooling
+              style={
+                p.c.cooling ? ({ '--hp-warm': COLD } as CSSProperties) : undefined
+              }
+            >
               <Circuit
                 c={p.c}
                 y={p.y}
@@ -1544,6 +1567,6 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
           )}
         </svg>
       </div>
-    </Tile>
+    </section>
   );
 };

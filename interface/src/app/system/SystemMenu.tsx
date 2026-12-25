@@ -66,7 +66,7 @@ const menuIcon = (id: string): IconName => {
     case 'home':
       return 'assessment';
     case 'plant':
-      return 'valve';
+      return 'account_tree';
     case 'system':
       return 'memory';
     case 'dhw':
@@ -563,10 +563,7 @@ const SystemMenu = memo(() => {
             </h1>
             <span ref={setTitleSlot} className="sys-title-actions" />
           </div>
-          {!(
-            !searching &&
-            (current === 'plant' || (current === 'home' && knowsHome))
-          ) && (
+          {!(current === 'home' && !searching && knowsHome) && (
             <p className="sys-sub" style={{ margin: '0 0 12px' }}>
               {searching
                 ? LL.SYS_SEARCH_HELP()
@@ -578,7 +575,9 @@ const SystemMenu = memo(() => {
                       ? LL.SYS_SENSORS_HELP()
                       : current === 'system'
                         ? LL.SYS_SYSTEM_HELP()
-                        : LL.SYS_MENU_HELP({ name: menuName(current) })}
+                        : current === 'plant'
+                          ? LL.SYS_PLANT_HELP()
+                          : LL.SYS_MENU_HELP({ name: menuName(current) })}
             </p>
           )}
           <TitleSlotContext.Provider value={titleSlot}>

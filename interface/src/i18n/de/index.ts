@@ -1147,6 +1147,8 @@ const de: Translation = {
   SYS_FLOW: 'Vorlauf', 
   SYS_RETURN: 'Rücklauf', 
   SYS_PLANT_VIEW: 'Anlagenbild',
+  SYS_PLANT_HELP:
+    'Deine Heizungsanlage als Bild, gezeichnet aus den Werten der Geräte. Punkte bewegen sich in einem Rohr, solange Wasser fließt. Ein Klick auf ein Teil öffnet seine Seite.',
   SYS_OUTSIDE: 'Außen',
   SYS_INSIDE: 'Innen',
   SYS_HP_AIR: 'Luft',

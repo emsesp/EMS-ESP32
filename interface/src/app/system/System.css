@@ -1470,6 +1470,16 @@
   font-size: 10px;
   fill: var(--text-3);
 }
+.sys-temps-legends {
+  display: grid;
+}
+.sys-temps-legends > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.sys-temps-legends > .other {
+  visibility: hidden;
+}
 .sys-temps-legend {
   display: flex;
   flex-wrap: wrap;
@@ -1497,8 +1507,16 @@
   height: 8px;
   border-radius: 2px;
 }
+/* room for "-10.5°", so the names don't wrap differently while pointing in the chart */
+.sys-temps-legend b {
+  min-width: 6ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .sys-temps-legend small {
   color: var(--text-3);
+  min-width: 7ch;
+  font-variant-numeric: tabular-nums;
 }
 .sys-temps-groups {
   margin-bottom: 8px;

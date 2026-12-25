@@ -1146,6 +1146,8 @@ const fr: Translation = {
   SYS_FLOW: 'Départ', 
   SYS_RETURN: 'Retour', 
   SYS_PLANT_VIEW: 'Vue de l’installation',
+  SYS_PLANT_HELP:
+    'Votre installation de chauffage en image, dessinée d’après les valeurs des appareils. Des points se déplacent dans un tuyau tant que l’eau circule. Cliquez sur un élément pour ouvrir sa page.',
   SYS_OUTSIDE: 'Extérieur',
   SYS_INSIDE: 'Intérieur',
   SYS_HP_AIR: 'Air',

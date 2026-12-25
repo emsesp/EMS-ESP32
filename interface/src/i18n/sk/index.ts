@@ -1130,6 +1130,8 @@ const sk: Translation = {
   SYS_FLOW: 'Prívod', 
   SYS_RETURN: 'Spiatočka', 
   SYS_PLANT_VIEW: 'Schéma systému',
+  SYS_PLANT_HELP:
+    'Vaša vykurovacia sústava ako obrázok, nakreslený z hodnôt zariadení. Bodky sa v potrubí pohybujú, keď prúdi voda. Kliknutím na časť otvoríte jej stránku.',
   SYS_OUTSIDE: 'Vonku',
   SYS_INSIDE: 'Vnútri',
   SYS_HP_AIR: 'Vzduch',

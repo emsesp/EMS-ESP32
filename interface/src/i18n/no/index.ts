@@ -1125,6 +1125,8 @@ const no: Translation = {
   SYS_FLOW: 'Fremløp', 
   SYS_RETURN: 'Retur', 
   SYS_PLANT_VIEW: 'Anleggsbilde',
+  SYS_PLANT_HELP:
+    'Varmeanlegget ditt som bilde, tegnet ut fra verdiene fra enhetene. Prikker beveger seg i et rør når vannet strømmer. Klikk på en del for å åpne siden dens.',
   SYS_OUTSIDE: 'Ute',
   SYS_INSIDE: 'Inne',
   SYS_HP_AIR: 'Luft',

@@ -1134,6 +1134,8 @@ const it: Translation = {
   SYS_FLOW: 'Mandata', 
   SYS_RETURN: 'Ritorno', 
   SYS_PLANT_VIEW: 'Schema impianto',
+  SYS_PLANT_HELP:
+    'Il tuo impianto di riscaldamento in un’immagine, disegnata dai valori dei dispositivi. I punti si muovono in un tubo quando l’acqua scorre. Fai clic su un elemento per aprire la sua pagina.',
   SYS_OUTSIDE: 'Esterno',
   SYS_INSIDE: 'Interno',
   SYS_HP_AIR: 'Aria',
