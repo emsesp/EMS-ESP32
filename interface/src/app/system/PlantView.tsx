@@ -47,14 +47,19 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
     const target = numVal(get('thermostat:hc/seltemp'));
     const pump = get('mixer:hc/pumpstatus');
     const valve = numVal(get('mixer:hc/valvestatus'));
-    const demand = numVal(get('thermostat:hc/targetflowtemp')) ?? 0;
+    const demand = numVal(get('thermostat:hc/targetflowtemp'));
     return {
       tag,
       room: numVal(get('thermostat:hc/currtemp')),
       target: target ? target : undefined,
       setback: target === 0,
-      // without a mixer module only the demand tells
-      on: pump ? isOn(pump) : demand > 0,
+      // without a mixer module only the demand tells; some thermostats (RC10, RC20, ...) send
+      // none, then the boiler has to tell
+      on: pump
+        ? isOn(pump)
+        : demand !== undefined
+          ? demand > 0
+          : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
       flow: numVal(get('mixer:hc/flowtemphc')),
       valve,
       hasPump: !!pump

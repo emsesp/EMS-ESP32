@@ -297,6 +297,16 @@ describe('hardware that reports differently', () => {
     expect(data.hpState.compressorOn).toBe(true);
     expect(data.speed).toBe(45);
   });
+
+  it('asks the boiler when the thermostat sends no flow demand', () => {
+    const rc25 = (active: string, set: number) => [
+      item('thermostat:hc/seltemp', set, 'hc1'),
+      item('boiler:heatingactive', active)
+    ];
+    expect(plantCircuits(rc25('on', 21))[0]).toMatchObject({ on: true });
+    expect(plantCircuits(rc25('off', 21))[0]).toMatchObject({ on: false });
+    expect(plantCircuits(rc25('on', 0))[0]).toMatchObject({ on: false });
+  });
 });
 
 describe('plant data', () => {
