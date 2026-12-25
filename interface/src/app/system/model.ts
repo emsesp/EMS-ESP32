@@ -84,6 +84,17 @@ export const isOn = (item: SysItem | undefined): boolean => {
 export const hasMixingValve = (activated: SysItem | undefined): boolean =>
   !activated || isOn(activated);
 
+/** Without a mixing valve a circuit has no mixer flow temperature, so its history line would be a false one. */
+export const fittedSeries = <T extends { name: string; tag?: string | undefined }>(
+  series: readonly T[],
+  items: readonly SysItem[]
+): T[] =>
+  series.filter(
+    (s) =>
+      s.name !== 'flowtemphc' ||
+      hasMixingValve(findItem(items, 'mixer:hc/activated', s.tag))
+  );
+
 // lower-case acronyms in the firmware's names, optionally numbered (hc1, dhw2)
 const ACRONYMS = /\b(dhw|hc|wwc|ahs|hs|hp|pv|cop|voc|mqtt|ems|sg)(\d*)\b/g;
 
