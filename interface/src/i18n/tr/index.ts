@@ -1113,6 +1113,9 @@ const tr: Translation = {
   SYS_FLOW: 'Gidiş', 
   SYS_RETURN: 'Dönüş', 
   SYS_PLANT_VIEW: 'Sistem görünümü',
+  SYS_PLANT_SENSORS: 'Sensörleri yerleştir',
+  SYS_PLANT_SENSOR_NONE: 'Gösterilmez',
+  SYS_PLANT_SENSOR_TOP: 'En üstte',
   SYS_PLANT_HELP:
     'Isıtma sisteminizin resmi, cihazların bildirdiği değerlerden çizilir. Su akarken borudaki noktalar hareket eder. Sayfasını açmak için bir parçaya tıklayın.',
   SYS_OUTSIDE: 'Dışarısı',

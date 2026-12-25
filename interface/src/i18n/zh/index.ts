@@ -1056,6 +1056,9 @@ const zh: Translation = {
   SYS_FLOW: '供水', 
   SYS_RETURN: '回水', 
   SYS_PLANT_VIEW: '系统示意图',
+  SYS_PLANT_SENSORS: '分配传感器',
+  SYS_PLANT_SENSOR_NONE: '不显示',
+  SYS_PLANT_SENSOR_TOP: '顶部',
   SYS_PLANT_HELP:
     '根据设备上报的数值绘制的供暖系统示意图。有水流动时，管道中的圆点会移动。点击某个部件可打开其页面。',
   SYS_OUTSIDE: '室外',

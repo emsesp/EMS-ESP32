@@ -1121,6 +1121,9 @@ const pl: Translation = {
   SYS_FLOW: 'Zasilanie', 
   SYS_RETURN: 'Powrót', 
   SYS_PLANT_VIEW: 'Schemat instalacji',
+  SYS_PLANT_SENSORS: 'Przypisz czujniki',
+  SYS_PLANT_SENSOR_NONE: 'Nie pokazuj',
+  SYS_PLANT_SENSOR_TOP: 'Na górze',
   SYS_PLANT_HELP:
     'Twoja instalacja grzewcza na rysunku, na podstawie wartości z urządzeń. Kropki poruszają się w rurze, gdy płynie woda. Kliknij element, aby otworzyć jego stronę.',
   SYS_OUTSIDE: 'Na zewnątrz',

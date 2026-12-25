@@ -17,7 +17,8 @@ import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
 import Home from './Home';
 import { TitleSlotContext } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
-import { PlantView, hasPlantView } from './PlantView';
+import { PlantPage } from './PlantSensors';
+import { hasPlantView } from './PlantView';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
 import { StartsCard, hasStarts } from './StartsCard';
@@ -395,7 +396,14 @@ const SystemMenu = memo(() => {
   } else if (data.items.length === 0) {
     body = emptyMsg;
   } else if (!searching && current === 'plant') {
-    body = <PlantView items={data.items} />;
+    body = (
+      <PlantPage
+        items={data.items}
+        sensors={sensors}
+        stored={lv.stored}
+        save={lv.save}
+      />
+    );
   } else {
     body = (
       <>

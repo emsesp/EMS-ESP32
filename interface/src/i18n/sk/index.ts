@@ -1112,6 +1112,9 @@ const sk: Translation = {
   SYS_FLOW: 'Prívod', 
   SYS_RETURN: 'Spiatočka', 
   SYS_PLANT_VIEW: 'Schéma systému',
+  SYS_PLANT_SENSORS: 'Priradiť snímače',
+  SYS_PLANT_SENSOR_NONE: 'Nezobrazovať',
+  SYS_PLANT_SENSOR_TOP: 'Hore',
   SYS_PLANT_HELP:
     'Vaša vykurovacia sústava ako obrázok, nakreslený z hodnôt zariadení. Bodky sa v potrubí pohybujú, keď prúdi voda. Kliknutím na časť otvoríte jej stránku.',
   SYS_OUTSIDE: 'Vonku',

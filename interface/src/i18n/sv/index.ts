@@ -1106,6 +1106,9 @@ const sv: Translation = {
   SYS_FLOW: 'Framledning', 
   SYS_RETURN: 'Retur', 
   SYS_PLANT_VIEW: 'Anläggningsbild',
+  SYS_PLANT_SENSORS: 'Placera givare',
+  SYS_PLANT_SENSOR_NONE: 'Visas inte',
+  SYS_PLANT_SENSOR_TOP: 'Överst',
   SYS_PLANT_HELP:
     'Din värmeanläggning som bild, ritad utifrån enheternas värden. Prickar rör sig i ett rör när vattnet flödar. Klicka på en del för att öppna dess sida.',
   SYS_OUTSIDE: 'Ute',

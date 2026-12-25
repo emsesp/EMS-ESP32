@@ -32,6 +32,10 @@ export interface LevelItems {
   canToggle: (item: SysItem) => boolean;
   // the user moved this value away from its built-in level
   changed: (item: SysItem) => boolean;
+  // everything stored, for the other choices kept here (places of the sensors in the system view)
+  stored: ViewLevels;
+  // undefined when nothing can be stored (not an administrator, firmware without the feature)
+  save: ((next: ViewLevels) => Promise<void>) | undefined;
 }
 
 // Which values are in Essential and which only in All Values. The Web UI has a built-in level for every well known
@@ -76,6 +80,17 @@ export const useViewLevels = (items: readonly SysItem[]): LevelItems => {
 
   const changed = (i: SysItem): boolean => levels[i.key] !== undefined;
 
+  const save = async (next: ViewLevels) => {
+    const previous = current.current;
+    setLevels(next);
+    try {
+      await writeViewLevels(next);
+    } catch (error) {
+      setLevels(previous);
+      throw error;
+    }
+  };
+
   const toggle = async (item: SysItem) => {
     const base = items.find((i) => i.uid === item.uid)?.level ?? item.level;
     const now = current.current;
@@ -83,17 +98,14 @@ export const useViewLevels = (items: readonly SysItem[]): LevelItems => {
     const next = { ...now };
     if (level === base) delete next[item.key];
     else next[item.key] = level;
-    const previous = now;
-    setLevels(next);
     try {
-      await writeViewLevels(next);
+      await save(next);
       // say where the value went, as in Essential it may just vanish; the click can be undone
       toast.info(level === 2 ? LL.SYS_LEVEL_NOW_ALL() : LL.SYS_LEVEL_NOW_NORMAL(), {
         label: LL.UNDO(),
         onClick: () => void toggle(item)
       });
     } catch (error) {
-      setLevels(previous);
       toast.error(error instanceof Error ? error.message : String(error));
     }
   };
@@ -102,6 +114,8 @@ export const useViewLevels = (items: readonly SysItem[]): LevelItems => {
     items: leveled,
     toggle: me.admin && supported ? (i) => void toggle(i) : undefined,
     canToggle,
-    changed
+    changed,
+    stored: levels,
+    save: me.admin && supported ? save : undefined
   };
 };

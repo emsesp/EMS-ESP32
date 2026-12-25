@@ -1117,6 +1117,9 @@ const nl: Translation = {
   SYS_FLOW: 'Aanvoer', 
   SYS_RETURN: 'Retour', 
   SYS_PLANT_VIEW: 'Installatiebeeld',
+  SYS_PLANT_SENSORS: 'Sensoren plaatsen',
+  SYS_PLANT_SENSOR_NONE: 'Niet tonen',
+  SYS_PLANT_SENSOR_TOP: 'Bovenaan',
   SYS_PLANT_HELP:
     'Je verwarmingsinstallatie als tekening, op basis van wat de apparaten melden. Stippen bewegen in een leiding zolang er water stroomt. Klik op een onderdeel om de pagina ervan te openen.',
   SYS_OUTSIDE: 'Buiten',

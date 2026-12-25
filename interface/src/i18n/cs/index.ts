@@ -1107,6 +1107,9 @@ const cs: Translation = {
   SYS_FLOW: 'Přívod', 
   SYS_RETURN: 'Zpátečka', 
   SYS_PLANT_VIEW: 'Schéma systému',
+  SYS_PLANT_SENSORS: 'Přiřadit čidla',
+  SYS_PLANT_SENSOR_NONE: 'Nezobrazovat',
+  SYS_PLANT_SENSOR_TOP: 'Nahoře',
   SYS_PLANT_HELP:
     'Vaše topná soustava jako obrázek, nakreslený z hodnot zařízení. Tečky se v potrubí pohybují, když proudí voda. Kliknutím na část otevřete její stránku.',
   SYS_OUTSIDE: 'Venku',

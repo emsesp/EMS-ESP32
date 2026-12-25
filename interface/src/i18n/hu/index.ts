@@ -1120,6 +1120,9 @@ const hu: Translation = {
   SYS_FLOW: 'Előremenő', 
   SYS_RETURN: 'Visszatérő', 
   SYS_PLANT_VIEW: 'Rendszerkép',
+  SYS_PLANT_SENSORS: 'Érzékelők elhelyezése',
+  SYS_PLANT_SENSOR_NONE: 'Nem látható',
+  SYS_PLANT_SENSOR_TOP: 'Felül',
   SYS_PLANT_HELP:
     'A fűtési rendszer képe, az eszközök értékei alapján rajzolva. A pontok mozognak a csőben, amíg víz áramlik. Kattintson egy részre az oldala megnyitásához.',
   SYS_OUTSIDE: 'Kint',

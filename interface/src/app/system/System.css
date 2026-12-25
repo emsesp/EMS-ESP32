@@ -970,6 +970,14 @@
 .sys-hp-svg.sys-plant-svg.wide {
   max-width: 1040px;
 }
+.sys-plant-sensors {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 420px;
+  margin: 10px 0;
+}
 .sys-plant-title {
   font-size: 11px;
   font-weight: 600;
