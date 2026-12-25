@@ -77,7 +77,10 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
     ...new Set(
       items
         .filter(
-          (i) => i.key === 'boiler:dhw/curtemp' || i.key === 'thermostat:dhw/mode'
+          (i) =>
+            i.key === 'boiler:dhw/curtemp' ||
+            i.key === 'water:dhw/temp' ||
+            i.key === 'thermostat:dhw/mode'
         )
         .map((i) => dhwNo(i.tag))
     )
@@ -85,13 +88,15 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
   return numbers.map((no) => {
     const get = (key: string) =>
       items.find((i) => i.key === key && dhwNo(i.tag) === no);
+    const temp = get('boiler:dhw/curtemp') ?? get('water:dhw/temp');
     return {
       no,
-      temp: numVal(get('boiler:dhw/curtemp')),
+      temp: numVal(temp),
       set:
         numVal(get('thermostat:dhw/settemp')) ?? numVal(get('boiler:dhw/seltemp')),
       charging:
         isOn(get('boiler:dhw/charging')) ||
+        isOn(get('water:dhw/pump')) ||
         (no === 1 && isOn(findItem(items, 'boiler:tapwateractive'))),
       circ: get('boiler:dhw/circ')
     };

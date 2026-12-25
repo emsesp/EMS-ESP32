@@ -317,6 +317,19 @@ describe('hardware that reports differently', () => {
     expect(plantCircuits(mm10)[0]).toMatchObject({ on: true, valve: undefined });
     expect(render(mm10)).toMatch(pipeMoves);
   });
+
+  it('takes a second tank from the hot water module', () => {
+    const items = [
+      ...water(1),
+      item('water:dhw/temp', 51, 'dhw2'),
+      item('water:dhw/pump', 'on', 'dhw2')
+    ];
+    expect(dhwCircuits(items)[1]).toMatchObject({
+      no: 2,
+      temp: 51,
+      charging: true
+    });
+  });
 });
 
 describe('plant data', () => {
