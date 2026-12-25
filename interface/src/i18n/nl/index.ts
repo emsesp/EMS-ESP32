@@ -1059,7 +1059,7 @@ const nl: Translation = {
   SYS_SCHEDULE_HINT:
     'Tik op een dag om de schakeltijden te bekijken of te wijzigen.', 
   SYS_SCHEDULE_HINT_VIEW: 'Tik op een dag om de schakeltijden te bekijken.',
-  SYS_SCHEDULE_CIRC: 'Circulation',
+  SYS_SCHEDULE_CIRC: 'Circulatie',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',
   SYS_SCHEDULE_ACTIVE: 'active',
@@ -1139,7 +1139,6 @@ const nl: Translation = {
   SYS_INSIDE: 'Binnen',
   SYS_HP_AIR: 'Lucht',
   SYS_HP_BRINE: 'Bodem',
-  SYS_CIRC: 'Circulatie',
   SYS_STAT_SETFLOW: 'Aanvoer gewenst',
   SYS_STAT_PUMP: 'Pomp',
   SYS_STAT_STARTS: 'Starts',

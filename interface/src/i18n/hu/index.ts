@@ -1062,7 +1062,7 @@ const hu: Translation = {
   SYS_SCHEDULE_HINT:
     'Érintsd meg a napot a kapcsolási idők megtekintéséhez vagy szerkesztéséhez.', 
   SYS_SCHEDULE_HINT_VIEW: 'Érintsd meg a napot a kapcsolási idők megtekintéséhez.',
-  SYS_SCHEDULE_CIRC: 'Circulation',
+  SYS_SCHEDULE_CIRC: 'Keringetés',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',
   SYS_SCHEDULE_ACTIVE: 'active',
@@ -1142,7 +1142,6 @@ const hu: Translation = {
   SYS_INSIDE: 'Bent',
   SYS_HP_AIR: 'Levegő',
   SYS_HP_BRINE: 'Talaj',
-  SYS_CIRC: 'Keringetés',
   SYS_STAT_SETFLOW: 'Előírt előremenő',
   SYS_STAT_PUMP: 'Szivattyú',
   SYS_STAT_STARTS: 'Indítások',

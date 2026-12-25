@@ -1121,7 +1121,6 @@ const en: BaseTranslation = {
   SYS_INSIDE: 'Inside',
   SYS_HP_AIR: 'Air',
   SYS_HP_BRINE: 'Ground',
-  SYS_CIRC: 'Circulation',
   SYS_STAT_SETFLOW: 'Set flow',
   SYS_STAT_PUMP: 'Pump',
   SYS_STAT_STARTS: 'Starts',

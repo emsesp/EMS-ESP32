@@ -1150,7 +1150,6 @@ const fr: Translation = {
   SYS_INSIDE: 'Intérieur',
   SYS_HP_AIR: 'Air',
   SYS_HP_BRINE: 'Sol',
-  SYS_CIRC: 'Circulation',
   SYS_STAT_SETFLOW: 'Consigne départ',
   SYS_STAT_PUMP: 'Pompe',
   SYS_STAT_STARTS: 'Démarrages',

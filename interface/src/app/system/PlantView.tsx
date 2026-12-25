@@ -800,7 +800,8 @@ const HotWater = ({
             />
             <Pump x={296} y={y + 101} on={isOn(circ)} />
             <text x="196" y={y + 104} className="sys-hp-lbl sys-hp-small">
-              {LL.SYS_CIRC()} {isOn(circ) ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
+              {LL.SYS_SCHEDULE_CIRC()}{' '}
+              {isOn(circ) ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
             </text>
           </>
         )}

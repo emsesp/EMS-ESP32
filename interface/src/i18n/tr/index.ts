@@ -1056,7 +1056,7 @@ const tr: Translation = {
   SYS_SCHEDULE_HINT:
     'Anahtarlama saatlerini görmek veya düzenlemek için bir güne dokunun.', 
   SYS_SCHEDULE_HINT_VIEW: 'Anahtarlama saatlerini görmek için bir güne dokunun.',
-  SYS_SCHEDULE_CIRC: 'Circulation',
+  SYS_SCHEDULE_CIRC: 'Sirkülasyon',
   SYS_SCHEDULE_PROGRAM: 'Program',
   SYS_SCHEDULE_PROGRAM_N: 'Program {name}',
   SYS_SCHEDULE_ACTIVE: 'active',
@@ -1135,7 +1135,6 @@ const tr: Translation = {
   SYS_INSIDE: 'İçerisi',
   SYS_HP_AIR: 'Hava',
   SYS_HP_BRINE: 'Toprak',
-  SYS_CIRC: 'Sirkülasyon',
   SYS_STAT_SETFLOW: 'Gidiş ayarı',
   SYS_STAT_PUMP: 'Pompa',
   SYS_STAT_STARTS: 'Başlatma',
