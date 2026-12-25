@@ -9,7 +9,6 @@ import type {
   CommandItem,
   Commands,
   CoreData,
-  DashboardData,
   DeviceData,
   DeviceEntity,
   Entities,
@@ -31,10 +30,6 @@ import type {
 } from '../app/main/types';
 
 const MSGPACK_CONFIG = { responseType: 'arraybuffer' as const };
-
-// Dashboard
-export const readDashboard = () =>
-  alovaInstance.Get<DashboardData>('/rest/dashboardData', MSGPACK_CONFIG);
 
 // Devices
 export const readCoreData = () => alovaInstance.Get<CoreData>('/rest/coreData');

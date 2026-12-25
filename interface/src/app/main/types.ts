@@ -145,20 +145,6 @@ export interface CoreData {
   readonly devices: readonly Device[];
 }
 
-export interface DashboardItem {
-  id: number; // unique index
-  t?: number; // type from DeviceType
-  n?: string; // name, optional
-  dv?: DeviceValue; // device value, optional
-  nodes?: DashboardItem[]; // children nodes, optional
-  parentNode: DashboardItem; // to stop lint errors
-}
-
-export interface DashboardData {
-  readonly connected: boolean; // true if connected to EMS bus
-  readonly nodes: readonly DashboardItem[];
-}
-
 export interface DeviceValue {
   id: string; // index, contains mask+name
   v?: unknown; // value, Number, String or Boolean - can be undefined

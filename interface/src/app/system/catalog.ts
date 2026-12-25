@@ -255,14 +255,3 @@ export const CATALOG: ReadonlyMap<string, CatalogEntry> = new Map(
     return [key as string, entry];
   })
 );
-
-export const SECTION_ORDER: readonly SectionId[] = [
-  'mode',
-  'temps',
-  'status',
-  'service',
-  'energy',
-  'advanced',
-  'measure',
-  'other'
-];
