@@ -4,12 +4,11 @@ import { useNavigate } from 'react-router';
 
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { DeviceValueUOM } from '../main/types';
-import { hasHpSchematic } from './HpSchematic';
+import { hasHpSchematic, hpStatus } from './HpSchematic';
 import { Tile, heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
-import { cap1, findItem, isOn } from './model';
+import { cap1, compSpdItem, findItem, isOn } from './model';
 import type { SysItem } from './model';
 
 // Picture of the whole plant: heat source, heating circuits with pumps and mixing valves, hot
@@ -1028,17 +1027,6 @@ export const plantData = (items: readonly SysItem[]) => {
   const burner = burnGas ?? get('boiler:curburnpow');
   const power = numVal(get('boiler:curburnpow')) ?? 0;
   const hasHeatPump = hasHpSchematic(items);
-  const speed = numVal(hp('hpcompspd'));
-  const hpOn = isOn(hp('hpcompon')) || (speed ?? 0) > 0;
-
-  // heat output / electrical power, the boiler sends the output in kW, the module in W
-  const watts = (item: SysItem | undefined): number | undefined => {
-    const v = numVal(item);
-    return v !== undefined && item?.dv.u === DeviceValueUOM.KW ? v * 1000 : v;
-  };
-  const heatOut = watts(hp('hppower'));
-  const elecIn = watts(hp('hpcurrpower'));
-  const booster = hp('auxheaterstatus');
   const collector = get('solar:collectortemp');
   const solarPump = get('solar:solarpump');
   const vent = (name: string) => get(`ventilation:${name}`);
@@ -1058,12 +1046,8 @@ export const plantData = (items: readonly SysItem[]) => {
     burning: burnGas ? isOn(burnGas) : power > 0,
     hasHeatPump,
     hp,
-    speed,
-    hpOn,
-    cop: hpOn && heatOut && elecIn && elecIn > 50 ? heatOut / elecIn : 0,
-    boosterOn:
-      !!booster &&
-      (typeof booster.dv.n === 'number' ? booster.dv.n > 0 : isOn(booster)),
+    speed: numVal(compSpdItem(items)),
+    hpState: hpStatus(items),
     hpPage: get('heatpump:hpcompon') ?? get('heatpump:hpactivity'),
     circuits: plantCircuits(items),
     waters: dhwCircuits(items),
@@ -1100,9 +1084,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
     hasHeatPump,
     hp,
     speed,
-    hpOn,
-    cop,
-    boosterOn,
+    hpState,
     hpPage,
     circuits,
     waters,
@@ -1112,13 +1094,16 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
     hasVent,
     efficiency
   } = plantData(items);
+  const { compressorOn: hpOn, boosterOn, cop } = hpState;
 
   const input = hp('hpcurrpower');
   // two short lines, the box of the hybrid is narrow
   const hpDetails = [
     [
       hpOn && input ? format(input.dv.v, input.dv.u) : '',
-      cop >= 0.5 && cop <= 10 ? `${LL.SYS_ENERGY_COP()} ${cop.toFixed(1)}` : ''
+      cop
+        ? `${hpState.kind === 'cooling' ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP()} ${cop}`
+        : ''
     ]
       .filter(Boolean)
       .join(' · '),
@@ -1477,7 +1462,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
                   value={
                     !hpOn
                       ? LL.SYS_HP_OFF()
-                      : speed === undefined
+                      : !speed
                         ? LL.SYS_HP_ACTIVE()
                         : `${speed} %`
                   }

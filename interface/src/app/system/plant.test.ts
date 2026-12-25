@@ -11,6 +11,7 @@ import {
   dhwCircuits,
   hasPlantView,
   plantCircuits,
+  plantData,
   trunk
 } from './PlantView';
 import type { SysItem } from './model';
@@ -280,6 +281,21 @@ describe('hardware that reports differently', () => {
     const html = render([...heatPump, item('boiler:curburnpow', 0)]);
     expect(html).not.toContain('BOILER');
     expect(boxes(html).found).toHaveLength(1);
+  });
+
+  it('shows a hybrid module running, whose speed is in hpcompspder1', () => {
+    const data = plantData([
+      ...boiler,
+      item('boiler:hpcompspd', 0),
+      item('heatpump:hpcompspder1', 45),
+      // an enum as the firmware sends it, with its list of options
+      {
+        ...item('heatpump:hpactivity', 'heating'),
+        dv: { id: 'hpactivity', v: 'heating', u: 0, l: ['off', 'heating'] }
+      }
+    ]);
+    expect(data.hpState.compressorOn).toBe(true);
+    expect(data.speed).toBe(45);
   });
 });
 
