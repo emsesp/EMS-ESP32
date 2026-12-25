@@ -228,9 +228,12 @@ const SystemMenu = memo(() => {
   // what else the search finds: the pages of the menu and the entries of the modules
   const needle = q.trim().toLowerCase();
   const pageHits = searching
-    ? ['system', ...menus.map((m) => m.id), 'sensors'].filter((id) =>
-        menuName(id).toLowerCase().includes(needle)
-      )
+    ? [
+        'system',
+        ...(hasPlantView(data.items) ? ['plant'] : []),
+        ...menus.map((m) => m.id),
+        'sensors'
+      ].filter((id) => menuName(id).toLowerCase().includes(needle))
     : [];
   const moduleName = (page: ModulePage): string =>
     page === 'sensors'
