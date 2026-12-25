@@ -7,6 +7,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { DeviceValueUOM } from '../main/types';
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
+import { tempOf } from './heatcurve';
 import {
   cap1,
   capLabel,
@@ -577,9 +578,9 @@ export const HpSchematic = ({
     (i) => i.key === 'thermostat:hc/currtemp' && num(i) !== '–'
   );
 
-  // tank fill: 10 °C is empty, the DHW setpoint (or 60 °C) is full
-  const dhwCur = numVal(dhwTemp);
-  const dhwSet = Math.max(30, numVal(findItem(items, 'boiler:dhw/seltemp')) ?? 60);
+  // tank fill: 10 °C is empty, the DHW setpoint (or 60 °C) is full, whatever unit is shown
+  const dhwCur = tempOf(dhwTemp);
+  const dhwSet = Math.max(30, tempOf(findItem(items, 'boiler:dhw/seltemp')) ?? 60);
   const dhwFill = dhwCur === undefined ? 0 : clamp01((dhwCur - 10) / (dhwSet - 10));
 
   const signal = inputSignals(items);

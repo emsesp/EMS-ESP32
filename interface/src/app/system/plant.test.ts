@@ -6,6 +6,7 @@ import TypesafeI18n from 'i18n/i18n-react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { DeviceValueUOM } from '../main/types';
+import { HpSchematic } from './HpSchematic';
 import {
   PlantView,
   dhwCircuits,
@@ -339,6 +340,35 @@ describe('hardware that reports differently', () => {
       ]);
     expect(tank(86)).toContain('fill="var(--hp-cold)" fill-opacity');
     expect(tank(130)).toContain('fill="var(--hp-warm)" fill-opacity');
+  });
+});
+
+describe('tank of the heat pump schematic', () => {
+  // the height of the water in the tank
+  const fill = (unit: DeviceValueUOM, temp: number, set: number) => {
+    const html = renderToStaticMarkup(
+      createElement(TypesafeI18n, {
+        locale: 'en',
+        children: createElement(
+          MemoryRouter,
+          null,
+          createElement(HpSchematic, {
+            items: [
+              ...heatPump,
+              item('boiler:dhw/curtemp', temp, 'dhw', unit),
+              item('boiler:dhw/seltemp', set, 'dhw', unit)
+            ]
+          })
+        )
+      })
+    );
+    const height = /width="22" height="([\d.]+)"/.exec(html)![1]!;
+    return Math.round(Number(height) * 10) / 10;
+  };
+
+  it('is filled the same in Fahrenheit as in Celsius', () => {
+    const half = fill(DeviceValueUOM.DEGREES, 30, 50);
+    expect(fill(DeviceValueUOM.FAHRENHEIT, 86, 122)).toBe(half);
   });
 });
 
