@@ -79,6 +79,11 @@ export const isOn = (item: SysItem | undefined): boolean => {
   return ON_WORDS.has(str(v).trim().toLowerCase());
 };
 
+// a mixer module says with "activated" whether a mixing valve is fitted: without one it only drives
+// the pump, and its valve position and flow temperature stay at 0
+export const hasMixingValve = (activated: SysItem | undefined): boolean =>
+  !activated || isOn(activated);
+
 // lower-case acronyms in the firmware's names, optionally numbered (hc1, dhw2)
 const ACRONYMS = /\b(dhw|hc|wwc|ahs|hs|hp|pv|cop|voc|mqtt|ems|sg)(\d*)\b/g;
 

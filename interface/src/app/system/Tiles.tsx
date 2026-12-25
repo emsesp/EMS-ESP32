@@ -31,6 +31,7 @@ import {
   capValue,
   compSpdItem,
   findItem,
+  hasMixingValve,
   isOn,
   rangeOf,
   str
@@ -414,7 +415,11 @@ export const HcTile = ({
     schedule?.day === today ? nextPoint(schedule, nowMinutes) : undefined;
   const canStop = me.admin && !!autoTemp?.dv.c;
   // a mixer on this circuit
-  const mixer = ['flowtemphc', 'valvestatus', 'pumpstatus']
+  const mixer = (
+    hasMixingValve(f('mixer:hc/activated'))
+      ? ['flowtemphc', 'valvestatus', 'pumpstatus']
+      : ['pumpstatus']
+  )
     .map((k) => f(`mixer:hc/${k}`))
     .filter((i): i is SysItem => !!i);
 

@@ -9,7 +9,7 @@ import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
 import { tempOf } from './heatcurve';
-import { cap1, compSpdItem, findItem, isOn } from './model';
+import { cap1, compSpdItem, findItem, hasMixingValve, isOn } from './model';
 import type { SysItem } from './model';
 
 // Picture of the whole plant: heat source, heating circuits with pumps and mixing valves, hot
@@ -50,10 +50,7 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
     const target = numVal(get('thermostat:hc/seltemp'));
     const pump = get('mixer:hc/pumpstatus');
     const position = get('mixer:hc/valvestatus');
-    // "activated" says whether a mixing valve is fitted: without one the module only drives the
-    // pump, and its valve position and flow temperature stay at 0
-    const activated = get('mixer:hc/activated');
-    const mixed = !activated || isOn(activated);
+    const mixed = hasMixingValve(get('mixer:hc/activated'));
     // the MM10 reports -100..100, that is not how far the valve is open
     const valve = !mixed || position?.prod === MM10 ? undefined : numVal(position);
     const demand = numVal(get('thermostat:hc/targetflowtemp'));
