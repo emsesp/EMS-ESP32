@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import { hasHpSchematic, hpStatus } from './HpSchematic';
-import { Tile, heatingCircuits } from './Tiles';
+import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
 import { tempOf } from './heatcurve';
@@ -1305,7 +1305,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
   const returnChip = narrow || !main ? 338 : main.x + main.w - 24;
 
   return (
-    <Tile icon="local_fire_department" title={LL.SYS_PLANT_VIEW()}>
+    <section className="sys-tile">
       <div ref={ref}>
         <svg
           className={`sys-hp-svg sys-plant-svg${narrow ? '' : ' wide'}`}
@@ -1567,6 +1567,6 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
           )}
         </svg>
       </div>
-    </Tile>
+    </section>
   );
 };

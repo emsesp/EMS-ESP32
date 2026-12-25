@@ -1131,6 +1131,8 @@ const tr: Translation = {
   SYS_FLOW: 'Gidiş', 
   SYS_RETURN: 'Dönüş', 
   SYS_PLANT_VIEW: 'Sistem görünümü',
+  SYS_PLANT_HELP:
+    'Isıtma sisteminizin resmi, cihazların bildirdiği değerlerden çizilir. Su akarken borudaki noktalar hareket eder. Sayfasını açmak için bir parçaya tıklayın.',
   SYS_OUTSIDE: 'Dışarısı',
   SYS_INSIDE: 'İçerisi',
   SYS_HP_AIR: 'Hava',

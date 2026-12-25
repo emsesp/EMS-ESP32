@@ -7,6 +7,10 @@ test('the system view shows the plant and opens the pages of its parts', async (
   const picture = page.locator('svg.sys-plant-svg');
   await expect(picture).toBeVisible();
   await expect(picture).toHaveClass(/wide/);
+  // the name of the page is only in its header, with a line of help below it
+  await expect(page.getByRole('heading', { name: 'System view' })).toBeVisible();
+  await expect(page.locator('.sys-tile-head')).toHaveCount(0);
+  await expect(page.locator('.sys-sub')).toContainText('Click on a part');
   await picture.getByRole('link', { name: 'Heating Circuit 1' }).click();
   await expect(page).toHaveURL(/\/dashboard\/hc1$/);
 });
