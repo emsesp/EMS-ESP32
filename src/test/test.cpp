@@ -1397,9 +1397,6 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
             // request.url("/rest/deviceEntities");
             // EMSESP::webCustomizationService.device_entities(&request);
 
-            // request.url("/rest/dashboardData");
-            // EMSESP::webDataService.dashboard_data(&request);
-
             // COMMANDS
             // shell.invoke_command("call system fetch");
             // request.url("/api/system/fetch");

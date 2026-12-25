@@ -719,8 +719,8 @@ uint8_t WebCustomEntityService::count_entities() {
     return count;
 }
 
-// send to dashboard, msgpack don't like serialized, use number
-void WebCustomEntityService::generate_value_web(JsonObject output, const bool is_dashboard) {
+// values for the Devices page, msgpack don't like serialized, use number
+void WebCustomEntityService::generate_value_web(JsonObject output) {
     Lock      lock(*this);
     JsonArray nodes = output["nodes"].to<JsonArray>();
     uint8_t   index = 0;
@@ -730,16 +730,8 @@ void WebCustomEntityService::generate_value_web(JsonObject output, const bool is
             continue;
         }
 
-        bool       include  = false;
-        JsonObject root_obj = nodes.add<JsonObject>(); // create the object, we know there is a value
-
-        JsonObject obj;
-        if (is_dashboard) {
-            root_obj["id"] = (EMSdevice::DeviceTypeUniqueID::CUSTOM_UID * 100) + index; // make unique
-            obj            = root_obj["dv"].to<JsonObject>();
-        } else {
-            obj = root_obj;
-        }
+        bool       include = false;
+        JsonObject obj     = nodes.add<JsonObject>(); // create the object, we know there is a value
 
         obj["id"] = std::string("00") + entity.name;
         if (entity.value_type != DeviceValueType::BOOL) {

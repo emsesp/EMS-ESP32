@@ -308,7 +308,7 @@ class EMSdevice {
 
     enum OUTPUT_TARGET : uint8_t { API_VERBOSE, API_SHORTNAMES, MQTT, CONSOLE };
     bool generate_values(JsonObject output, const int8_t tag_filter, const bool nested, const uint8_t output_target);
-    void generate_values_web(JsonObject output, const bool is_dashboard = false);
+    void generate_values_web(JsonObject output);
     void generate_values_web_customization(JsonArray output);
     bool generate_values_backup(JsonObject output);
 
@@ -577,7 +577,6 @@ class EMSdevice {
     static constexpr uint8_t EMS_DEVICE_FLAG_RC300V11         = 20;
 
     uint16_t count_entities();
-    uint16_t count_entities_fav();
 
     // Pre-allocate vector capacity to avoid realloc storms during device
     // construction. Realloc here is especially expensive because each entry
