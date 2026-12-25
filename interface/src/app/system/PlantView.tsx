@@ -1019,6 +1019,64 @@ const Main = ({
   </>
 );
 
+/** What the picture shows, read from the values. Where things go is up to PlantView. */
+export const plantData = (items: readonly SysItem[]) => {
+  const get = (key: string) => findItem(items, key);
+  // heat pump values come from the boiler, or from a separate heat pump module (hybrid)
+  const hp = (name: string) => get(`boiler:${name}`) ?? get(`heatpump:${name}`);
+  const burner = get('boiler:burngas') ?? get('boiler:curburnpow');
+  const power = numVal(get('boiler:curburnpow')) ?? 0;
+  const hasHeatPump = hasHpSchematic(items);
+  const speed = numVal(hp('hpcompspd'));
+  const hpOn = isOn(hp('hpcompon')) || (speed ?? 0) > 0;
+
+  // heat output / electrical power, the boiler sends the output in kW, the module in W
+  const watts = (item: SysItem | undefined): number | undefined => {
+    const v = numVal(item);
+    return v !== undefined && item?.dv.u === DeviceValueUOM.KW ? v * 1000 : v;
+  };
+  const heatOut = watts(hp('hppower'));
+  const elecIn = watts(hp('hpcurrpower'));
+  const booster = hp('auxheaterstatus');
+  const collector = get('solar:collectortemp');
+  const solarPump = get('solar:solarpump');
+  const vent = (name: string) => get(`ventilation:${name}`);
+
+  return {
+    flowTemp: numVal(get('boiler:curflowtemp')),
+    retTemp: numVal(get('boiler:rettemp')),
+    pressure: numVal(get('boiler:syspress')),
+    outdoor: numVal(get('boiler:outdoortemp')),
+    // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module
+    hasBoiler:
+      items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burner),
+    burner,
+    power,
+    // not every burner reports the flame itself, its output then has to do
+    burning: get('boiler:burngas') ? isOn(get('boiler:burngas')) : power > 0,
+    hasHeatPump,
+    hp,
+    speed,
+    hpOn,
+    cop: hpOn && heatOut && elecIn && elecIn > 50 ? heatOut / elecIn : 0,
+    boosterOn:
+      !!booster &&
+      (typeof booster.dv.n === 'number' ? booster.dv.n > 0 : isOn(booster)),
+    hpPage: get('heatpump:hpcompon') ?? get('heatpump:hpactivity'),
+    circuits: plantCircuits(items),
+    waters: dhwCircuits(items),
+    hasSolar: !!collector || !!solarPump,
+    collector: numVal(collector),
+    solarPump,
+    hasVent: !!vent('outfresh') && !!vent('infresh'),
+    efficiency: ventEfficiency(
+      numVal(vent('outfresh')),
+      numVal(vent('infresh')),
+      numVal(vent('inexhaust'))
+    )
+  };
+};
+
 export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
   const { LL } = useI18nContext();
   const format = useFormat();
@@ -1028,35 +1086,32 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
   const get = (key: string) => findItem(items, key);
   const typeName = (devType: string): string =>
     items.find((i) => i.devType === devType)?.typeName ?? '';
+  const {
+    flowTemp,
+    retTemp,
+    pressure,
+    outdoor,
+    hasBoiler,
+    burner,
+    power,
+    burning,
+    hasHeatPump,
+    hp,
+    speed,
+    hpOn,
+    cop,
+    boosterOn,
+    hpPage,
+    circuits,
+    waters,
+    hasSolar,
+    collector,
+    solarPump,
+    hasVent,
+    efficiency
+  } = plantData(items);
 
-  const flowTemp = numVal(get('boiler:curflowtemp'));
-  const retTemp = numVal(get('boiler:rettemp'));
-  const pressure = numVal(get('boiler:syspress'));
-  const outdoor = numVal(get('boiler:outdoortemp'));
-  // heat pump values come from the boiler, or from a separate heat pump module (hybrid)
-  const hp = (name: string) => get(`boiler:${name}`) ?? get(`heatpump:${name}`);
-  const burner = get('boiler:burngas') ?? get('boiler:curburnpow');
-  const power = numVal(get('boiler:curburnpow')) ?? 0;
-  // not every burner reports the flame itself, its output then has to do
-  const burning = get('boiler:burngas') ? isOn(get('boiler:burngas')) : power > 0;
-  const hasHeatPump = hasHpSchematic(items);
-  const speed = numVal(hp('hpcompspd'));
-  const hpOn = isOn(hp('hpcompon')) || (speed ?? 0) > 0;
-  const hpPage = get('heatpump:hpcompon') ?? get('heatpump:hpactivity');
-
-  // heat output / electrical power, the boiler sends the output in kW, the module in W
-  const watts = (item: SysItem | undefined): number | undefined => {
-    const v = numVal(item);
-    return v !== undefined && item?.dv.u === DeviceValueUOM.KW ? v * 1000 : v;
-  };
-  const heatOut = watts(hp('hppower'));
-  const elecIn = watts(hp('hpcurrpower'));
-  const cop = hpOn && heatOut && elecIn && elecIn > 50 ? heatOut / elecIn : 0;
   const input = hp('hpcurrpower');
-  const booster = hp('auxheaterstatus');
-  const boosterOn =
-    !!booster &&
-    (typeof booster.dv.n === 'number' ? booster.dv.n > 0 : isOn(booster));
   // two short lines, the box of the hybrid is narrow
   const hpDetails = [
     [
@@ -1068,7 +1123,6 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
     boosterOn ? LL.SYS_ENERGY_BOOSTER() : ''
   ].filter(Boolean);
 
-  const circuits = plantCircuits(items);
   const setFlow = numVal(get('boiler:selflowtemp'));
   const pumpMod = numVal(get('boiler:heatingpumpmod'));
   const starts = numVal(get('boiler:burnstarts'));
@@ -1088,9 +1142,6 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
       ).filter(([, value]) => value !== '');
   // with its inside drawn, the heat pump's box grows
   const hasCycle = hasHeatPump && CYCLE_VALUES.some((name) => !!hp(name));
-  // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module
-  const hasBoiler =
-    items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burner);
   const boilerH = 100 + Math.ceil(boilerStats.length / 4) * 28;
   const hpH = hasCycle ? 100 + CYCLE_H : 100;
   const gauge =
@@ -1101,10 +1152,6 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
           color:
             pressure >= 1 && pressure <= 2.5 ? 'var(--success)' : 'var(--warning)'
         };
-  const waters = dhwCircuits(items);
-  const collector = numVal(get('solar:collectortemp'));
-  const solarPump = get('solar:solarpump');
-  const hasSolar = !!get('solar:collectortemp') || !!solarPump;
   const solarStat = (
     label: string,
     name: string,
@@ -1128,13 +1175,6 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
   // how much room the collector takes above the circuits
   const solarSpace = hasSolar ? solarHeight(solarStats) + 16 : 0;
   const vent = (name: string) => get(`ventilation:${name}`);
-  const hasVent = !!vent('outfresh') && !!vent('infresh');
-  const efficiency = ventEfficiency(
-    numVal(vent('outfresh')),
-    numVal(vent('infresh')),
-    numVal(vent('inexhaust'))
-  );
-
   // the heat sources, the first one feeds the circuits when none of them is busy
   const sources = [
     ...(hasHeatPump ? [{ id: 'hp' as const, on: hpOn, h: hpH }] : []),
