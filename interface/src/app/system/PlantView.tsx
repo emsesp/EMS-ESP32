@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router';
 
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { DeviceValueUOM } from '../main/types';
 import { hasHpSchematic, hpStatus } from './HpSchematic';
 import { Tile, heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
+import { tempOf } from './heatcurve';
 import { cap1, compSpdItem, findItem, isOn } from './model';
 import type { SysItem } from './model';
 
@@ -93,7 +93,7 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
     return {
       no,
       temp: numVal(temp),
-      fahrenheit: temp?.dv.u === DeviceValueUOM.FAHRENHEIT,
+      celsius: tempOf(temp), // fill and colour, whatever unit is shown
       set:
         numVal(get('thermostat:dhw/settemp')) ?? numVal(get('boiler:dhw/seltemp')),
       charging:
@@ -757,9 +757,7 @@ const HotWater = ({
   onOpen: () => void;
 }) => {
   const { LL } = useI18nContext();
-  const { no, temp, fahrenheit, set, charging, circ } = water;
-  // fill level and colour in Celsius, whatever unit is shown
-  const celsius = temp === undefined || !fahrenheit ? temp : ((temp - 32) * 5) / 9;
+  const { no, temp, celsius, set, charging, circ } = water;
   const clip = `sys-plant-tank-${no}`;
   return (
     <Part label={name} onOpen={onOpen}>
