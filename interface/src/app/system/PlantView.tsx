@@ -269,23 +269,69 @@ const Chip = ({
   </g>
 );
 
-/** A small fan that turns while its speed is not 0. */
-const Fan = ({ x, y, speed }: { x: number; y: number; speed: number }) => (
-  <g transform={`translate(${x},${y})`}>
-    <circle r="11" fill="var(--paper)" stroke="var(--text-3)" />
-    <g className={speed > 0 ? 'sys-hp-spin' : undefined}>
-      <circle r="9" fill="none" />
+/** A fan of radius r that turns while it runs. */
+const Fan = ({
+  x,
+  y,
+  r,
+  turning,
+  ring = 'var(--text-3)',
+  blades = 'var(--text-2)'
+}: {
+  x: number;
+  y: number;
+  r: number;
+  turning: boolean;
+  ring?: string;
+  blades?: string;
+}) => (
+  <g transform={`translate(${x},${y}) scale(${r / 17})`}>
+    <circle
+      r="17"
+      fill="var(--paper)"
+      stroke={ring}
+      vectorEffect="non-scaling-stroke"
+    />
+    <g className={turning ? 'sys-hp-spin' : undefined}>
+      <circle r="15" fill="none" />
       {[0, 120, 240].map((a) => (
         <path
           key={a}
-          d="M0 0 C1 -5 6 -7 7 -5 C6 -2 3 0 0 0 Z"
+          d="M0 0 C1 -8 9 -13 12 -8 C10 -3 5 0 0 0 Z"
           transform={`rotate(${a})`}
-          fill="var(--text-2)"
+          fill={blades}
         />
       ))}
     </g>
   </g>
 );
+
+/** Label and value pairs, four to a row. */
+const StatGrid = ({
+  stats,
+  left,
+  column,
+  top
+}: {
+  stats: [string, string][];
+  left: number;
+  column: number;
+  top: number;
+}) =>
+  stats.map(([label, stat], i) => {
+    const at = left + (i % 4) * column + column / 2;
+    const y = top + Math.floor(i / 4) * 28;
+    return (
+      <g key={label} textAnchor="middle">
+        <text x={at} y={y} className="sys-hp-lbl sys-hp-small">
+          {label}
+        </text>
+        <text x={at} y={y + 13} className="sys-hp-lbl sys-hp-val">
+          {stat}
+        </text>
+      </g>
+    );
+  });
 
 /**
  * Heat recovery unit: inside on the left, outside on the right, the two air streams cross in the
@@ -377,8 +423,12 @@ const Ventilation = ({
         width={5}
       />
       <Pipe d={`M138 ${lower} H86`} color="var(--vent-supply)" active width={5} />
-      {inSpeed !== undefined && <Fan x={112} y={lower} speed={inSpeed} />}
-      {outSpeed !== undefined && <Fan x={248} y={lower} speed={outSpeed} />}
+      {inSpeed !== undefined && (
+        <Fan x={112} y={lower} r={11} turning={inSpeed > 0} />
+      )}
+      {outSpeed !== undefined && (
+        <Fan x={248} y={lower} r={11} turning={outSpeed > 0} />
+      )}
       {inSpeed !== undefined && (
         <text x="112" y={lower + 24} textAnchor="middle" className="sys-hp-lbl">
           {inSpeed} %
@@ -491,20 +541,7 @@ const HeatPumpCycle = ({
       </text>
       {air ? (
         <>
-          <g transform={`translate(78,${mid - 6})`}>
-            <circle r="18" fill="var(--paper)" stroke="var(--text-3)" />
-            <g className={on ? 'sys-hp-spin' : undefined}>
-              <circle r="15" fill="none" />
-              {[0, 120, 240].map((a) => (
-                <path
-                  key={a}
-                  d="M0 0 C1 -8 9 -13 12 -8 C10 -3 5 0 0 0 Z"
-                  transform={`rotate(${a})`}
-                  fill="var(--text-2)"
-                />
-              ))}
-            </g>
-          </g>
+          <Fan x={78} y={mid - 6} r={18} turning={on} />
           {temp('hptl2', 48, mid + 28, 'start')}
           {fan && (
             <text x="48" y={mid + 40} className="sys-hp-lbl sys-hp-small">
@@ -636,21 +673,14 @@ const Source = ({
           )}
         </>
       )}
-      {stats?.map(([label, stat], i) => {
-        const column = (width - 20) / 4;
-        const at = x + 10 + (i % 4) * column + column / 2;
-        const top = y + 104 + Math.floor(i / 4) * 28;
-        return (
-          <g key={label} textAnchor="middle">
-            <text x={at} y={top} className="sys-hp-lbl sys-hp-small">
-              {label}
-            </text>
-            <text x={at} y={top + 13} className="sys-hp-lbl sys-hp-val">
-              {stat}
-            </text>
-          </g>
-        );
-      })}
+      {stats && (
+        <StatGrid
+          stats={stats}
+          left={x + 10}
+          column={(width - 20) / 4}
+          top={y + 104}
+        />
+      )}
       {details?.map((line, i) => (
         <text
           key={line}
@@ -707,21 +737,8 @@ const OutdoorUnit = ({ on, ground }: { on: boolean; ground: boolean }) => {
         stroke={color}
       />
       <path d="M-18 20 v5 M18 20 v5" stroke={color} strokeWidth="3" />
-      <g transform="translate(0,-2)">
-        <circle r="17" fill="var(--paper)" stroke={color} />
-        <g className={on ? 'sys-hp-spin' : undefined}>
-          <circle r="15" fill="none" />
-          {[0, 120, 240].map((a) => (
-            <path
-              key={a}
-              d="M0 0 C1 -8 9 -13 12 -8 C10 -3 5 0 0 0 Z"
-              transform={`rotate(${a})`}
-              fill={color}
-            />
-          ))}
-        </g>
-        <circle r="2.5" fill="var(--text)" />
-      </g>
+      <Fan x={0} y={-2} r={17} turning={on} ring={color} blades={color} />
+      <circle cy="-2" r="2.5" fill="var(--text)" />
     </g>
   );
 };
@@ -947,20 +964,7 @@ const Solar = ({
         {deg(collector)}
       </text>
       {pump && <Pump x={322} y={46} on={on} />}
-      {stats.map(([label, stat], i) => {
-        const at = 18 + (i % 4) * 81 + 40;
-        const top = 88 + Math.floor(i / 4) * 28;
-        return (
-          <g key={label} textAnchor="middle">
-            <text x={at} y={top} className="sys-hp-lbl sys-hp-small">
-              {label}
-            </text>
-            <text x={at} y={top + 13} className="sys-hp-lbl sys-hp-val">
-              {stat}
-            </text>
-          </g>
-        );
-      })}
+      <StatGrid stats={stats} left={18} column={81} top={88} />
     </Part>
   </g>
 );
