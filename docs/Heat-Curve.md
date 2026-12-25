@@ -6,7 +6,7 @@ The thermostat doesn't send its curve over the EMS bus, so EMS-ESP rebuilds it f
 
 ## Where to find it
 
-- On the **Dashboard**, one card per heating circuit (`Heat Curve`, with the circuit name below). Like the other cards it can be moved or hidden in Edit layout.
+- On the **Dashboard**, one card per heating circuit (`Heat Curve`, with the circuit name below). Like the other cards it can be moved or hidden in Edit Layout.
 - In the **Dashboard menu**, on the heating circuit's own page, below the time program.
 
 The card only appears when the thermostat sends everything the curve needs (see [Supported thermostats](#supported-thermostats)).
