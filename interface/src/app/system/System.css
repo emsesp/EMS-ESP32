@@ -1525,5 +1525,13 @@
 .sys-temps-groups .segmented > .toggle-group {
   display: flex;
   flex-wrap: wrap;
-  overflow: visible;
+  gap: 1px;
+}
+/* lines in the gap, right and below: the group clips the ones on its outer edge */
+.sys-temps-groups .segmented > .toggle-group button {
+  flex: 1 1 auto;
+  border-right: 0;
+  box-shadow:
+    1px 0 var(--divider),
+    0 1px var(--divider);
 }
