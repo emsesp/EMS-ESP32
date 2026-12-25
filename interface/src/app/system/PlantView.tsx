@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import { useI18nContext } from 'i18n/i18n-react';
 
+import { DeviceValueUOM } from '../main/types';
 import { hasHpSchematic, hpStatus } from './HpSchematic';
 import { Tile, heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
@@ -92,6 +93,7 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
     return {
       no,
       temp: numVal(temp),
+      fahrenheit: temp?.dv.u === DeviceValueUOM.FAHRENHEIT,
       set:
         numVal(get('thermostat:dhw/settemp')) ?? numVal(get('boiler:dhw/seltemp')),
       charging:
@@ -738,7 +740,9 @@ const HotWater = ({
   onOpen: () => void;
 }) => {
   const { LL } = useI18nContext();
-  const { no, temp, set, charging, circ } = water;
+  const { no, temp, fahrenheit, set, charging, circ } = water;
+  // fill level and colour in Celsius, whatever unit is shown
+  const celsius = temp === undefined || !fahrenheit ? temp : ((temp - 32) * 5) / 9;
   const clip = `sys-plant-tank-${no}`;
   return (
     <Part label={name} onOpen={onOpen}>
@@ -755,14 +759,14 @@ const HotWater = ({
           rx="20"
           fill="var(--paper)"
         />
-        {temp !== undefined && (
+        {celsius !== undefined && (
           <rect
             clipPath={`url(#${clip})`}
             x="134"
-            y={y + 110 - 94 * Math.max(0.1, Math.min(1, temp / 60))}
+            y={y + 110 - 94 * Math.max(0.1, Math.min(1, celsius / 60))}
             width="48"
             height="94"
-            fill={temp >= 45 ? WARM : COLD}
+            fill={celsius >= 45 ? WARM : COLD}
             fillOpacity="0.55"
           />
         )}

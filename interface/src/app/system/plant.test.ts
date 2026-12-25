@@ -330,6 +330,16 @@ describe('hardware that reports differently', () => {
       charging: true
     });
   });
+
+  it('fills the tank by Celsius when Fahrenheit is shown', () => {
+    const tank = (v: number) =>
+      render([
+        item('boiler:curflowtemp', 90),
+        item('boiler:dhw/curtemp', v, 'dhw', DeviceValueUOM.FAHRENHEIT)
+      ]);
+    expect(tank(86)).toContain('fill="var(--hp-cold)" fill-opacity');
+    expect(tank(130)).toContain('fill="var(--hp-warm)" fill-opacity');
+  });
 });
 
 describe('plant data', () => {
