@@ -326,6 +326,25 @@ describe('hardware that reports differently', () => {
     }
   });
 
+  it('keeps a cooling circuit cold while the compressor does something else', () => {
+    const coolingOn = item('thermostat:hc/coolingon', 'on', 'hc1');
+    const mainPipe = /class="sys-hp-flow" stroke="var\(--hp-(warm|cold)\)"/;
+    const paused = [...heatPump.slice(1), activity(0, 'off'), coolingOn];
+    const hotWater = [...heatPump, activity(3, 'hot water'), coolingOn, ...water(1)];
+    for (const [items, shared] of [
+      [paused, 'cold'],
+      [hotWater, 'warm'] // the tank gets its heat through the same pipe
+    ] as const) {
+      const html = render([...items, ...circuit(1)]);
+      expect(html).not.toContain('sys-plant-wisp');
+      expect(html).toContain('--hp-warm:var(--hp-cold)');
+      expect(mainPipe.exec(html)![1]).toBe(shared);
+    }
+    // the other circuit does not cool
+    const [first, second] = plantCircuits([coolingOn, ...circuit(1), ...circuit(2)]);
+    expect([first!.cooling, second!.cooling]).toEqual([true, false]);
+  });
+
   it('shows a heat pump off while the utility blocks it', () => {
     const blocked = (state: string) =>
       plantData([

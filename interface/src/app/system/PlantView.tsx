@@ -41,6 +41,7 @@ export interface PlantCircuit {
   flow: number | undefined;
   valve: number | undefined; // mixing valve in percent, undefined without one
   hasPump: boolean;
+  cooling: boolean;
 }
 
 export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
@@ -66,7 +67,11 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
           : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
       flow: numVal(get('mixer:hc/flowtemphc')),
       valve,
-      hasPump: !!pump
+      hasPump: !!pump,
+      // the circuit may still cool while the compressor pauses or makes hot water; not every
+      // thermostat sends coolingon, then the heat pump has to tell
+      cooling:
+        isOn(get('thermostat:hc/coolingon')) || hpStatus(items).kind === 'cooling'
     };
   });
 
@@ -833,14 +838,12 @@ const Circuit = ({
   y,
   width,
   returnX,
-  cooling,
   onOpen
 }: {
   c: PlantCircuit;
   y: number;
   width: number;
   returnX: number;
-  cooling: boolean;
   onOpen: () => void;
 }) => {
   const { LL } = useI18nContext();
@@ -890,7 +893,7 @@ const Circuit = ({
         />
       ))}
       {heat &&
-        !cooling &&
+        !c.cooling &&
         [0, 1, 2].map((n) => (
           <path
             key={n}
@@ -1120,10 +1123,12 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
     efficiency
   } = plantData(items);
   const { compressorOn: hpOn, boosterOn, cop } = hpState;
-  const cooling = hpOn && hpState.kind === 'cooling';
-  const supply = cooling ? COLD : WARM;
-  // the boiler of a hybrid only ever heats
-  const sourceColor = (id: 'hp' | 'boiler') => (id === 'hp' ? supply : WARM);
+  const cooling = hpState.kind === 'cooling';
+  // the pipe the circuits share with the hot water: warm while a tank is charging
+  const supply =
+    (cooling || circuits.some((c) => c.cooling)) && !waters.some((w) => w.charging)
+      ? COLD
+      : WARM;
 
   const input = hp('hpcurrpower');
   // two short lines, the box of the hybrid is narrow
@@ -1324,7 +1329,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
                 <g key={p.id}>
                   <Pipe
                     d={`M${p.x} ${p.y + 50} H20`}
-                    color={sourceColor(p.id)}
+                    color={supply}
                     active={fed(p)}
                   />
                   <Pipe
@@ -1362,7 +1367,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
                   <g key={p.c.tag}>
                     <Pipe
                       d={`M${p.x + 20} ${below?.y ?? supplyY} V${p.y}`}
-                      color={supply}
+                      color={p.c.cooling ? COLD : WARM}
                       active={active}
                     />
                     <Pipe
@@ -1377,7 +1382,7 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
                 <g key={p.id}>
                   <Pipe
                     d={`M${p.x + 24} ${p.y} V${supplyY}`}
-                    color={sourceColor(p.id)}
+                    color={supply}
                     active={fed(p)}
                   />
                   <Pipe
@@ -1441,14 +1446,15 @@ export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
               key={p.c.tag}
               transform={`translate(${p.x},0)`}
               // everything warm in a circuit is cold while cooling
-              style={cooling ? ({ '--hp-warm': COLD } as CSSProperties) : undefined}
+              style={
+                p.c.cooling ? ({ '--hp-warm': COLD } as CSSProperties) : undefined
+              }
             >
               <Circuit
                 c={p.c}
                 y={p.y}
                 width={narrow ? 198 : 138}
                 returnX={narrow ? 340 : 272}
-                cooling={cooling}
                 onOpen={open(p.c.tag)}
               />
             </g>
