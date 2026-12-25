@@ -44,3 +44,43 @@ test('a sensor of the gateway can be placed in the picture and taken out', async
   await place.selectOption('');
   await expect(chip).toHaveCount(0);
 });
+
+test('sensor places saved in one browser survive a save in another', async ({
+  page,
+  context
+}) => {
+  // tests run side by side on one mock server, so this one uses a sensor and places no other test does
+  await open(page, '/dashboard/plant');
+  const other = await context.newPage();
+  const token = await page.evaluate(() => localStorage.getItem('access_token'));
+  await other.addInitScript((accessToken) => {
+    localStorage.setItem('lang', 'en');
+    localStorage.setItem('access_token', accessToken!);
+  }, token);
+  // both pages read the stored choices before either of them saves
+  await open(other, '/dashboard/plant');
+
+  const chip = (p: typeof page, sensor: string) =>
+    p.locator('svg.sys-plant-svg title', { hasText: sensor });
+  const assign = async (p: typeof page, sensor: string, place: string) => {
+    await p.getByRole('button', { name: 'Assign Sensors' }).click();
+    // the picture shows the choice at once, so wait until the gateway has it
+    const stored = p.waitForResponse(
+      (r) => r.url().includes('/rest/viewLevels') && r.request().method() === 'POST'
+    );
+    await p.getByLabel(`${sensor} (`).selectOption(place);
+    await stored;
+    await expect(chip(p, sensor)).toHaveCount(1);
+  };
+  await assign(page, 'Dallas_2_outside', 'dhw');
+  await assign(other, 'Zolder', 'top');
+  await page.reload();
+  await expect(chip(page, 'Dallas_2_outside')).toHaveCount(1);
+  await expect(chip(page, 'Zolder')).toHaveCount(1);
+
+  // leave the mock as it was
+  await page.getByRole('button', { name: 'Assign Sensors' }).click();
+  await page.getByLabel('Dallas_2_outside (').selectOption('');
+  await page.getByLabel('Zolder (').selectOption('');
+  await expect(chip(page, 'Zolder')).toHaveCount(0);
+});

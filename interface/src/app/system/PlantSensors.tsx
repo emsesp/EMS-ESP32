@@ -7,6 +7,7 @@ import type { ViewLevels } from '../../api/app';
 import { PlantView, TOP, dhwCircuits, plantData } from './PlantView';
 import type { Sensors } from './SensorsOverview';
 import type { SysItem } from './model';
+import type { LevelItems } from './viewLevels';
 
 // The gateway's own sensors in the system view. Nobody knows where a sensor is fitted, so nothing is
 // shown until it has been given a place. A place at a pipe or part takes one temperature sensor, the
@@ -57,7 +58,7 @@ interface Props {
   sensors: Sensors;
   stored: ViewLevels;
   // undefined when the places can't be changed (not an administrator, older firmware)
-  save: ((next: ViewLevels) => Promise<void>) | undefined;
+  save: LevelItems['save'];
 }
 
 export const PlantPage = ({ items, sensors, stored, save }: Props) => {
@@ -108,7 +109,7 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
 
   const choose = async (sensor: string, slot: string) => {
     try {
-      await save!(withPlace(stored, sensor, slot));
+      await save!((levels) => withPlace(levels, sensor, slot));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
     }
