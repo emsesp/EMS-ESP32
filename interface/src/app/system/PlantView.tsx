@@ -1,0 +1,1549 @@
+import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { useNavigate } from 'react-router';
+
+import { useI18nContext } from 'i18n/i18n-react';
+
+import { hasHpSchematic, hpStatus } from './HpSchematic';
+import { Tile, heatingCircuits } from './Tiles';
+import { useFormat } from './ValueRow';
+import { ventEfficiency } from './VentCard';
+import { tempOf } from './heatcurve';
+import { cap1, compSpdItem, findItem, isOn } from './model';
+import type { SysItem } from './model';
+
+// Picture of the whole plant: heat source, heating circuits with pumps and mixing valves, hot
+// water, solar and ventilation, each only if the devices report it. Own artwork.
+
+const MARGIN = 12;
+const COLUMN = 264; // width of a heating circuit in the wide picture
+const CYCLE_H = 122; // added to the box of a heat pump that reports its inside
+const ROW_H = 96;
+const WARM = 'var(--hp-warm)';
+const COLD = 'var(--hp-cold)';
+const SUN = 'var(--hp-pv)';
+const MM10 = 69; // product id
+
+const numVal = (item: SysItem | undefined): number | undefined => {
+  const v = item?.dv.v;
+  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+};
+
+const deg = (v: number | undefined): string =>
+  v === undefined ? '–' : `${Math.round(v * 10) / 10}°`;
+
+export interface PlantCircuit {
+  tag: string;
+  room: number | undefined;
+  target: number | undefined; // undefined while set back, the thermostat reports 0 then
+  setback: boolean;
+  on: boolean; // water is circulating
+  flow: number | undefined;
+  valve: number | undefined; // mixing valve in percent, undefined without one
+  hasPump: boolean;
+}
+
+export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
+  heatingCircuits(items).map((tag) => {
+    const get = (key: string) => findItem(items, key, tag);
+    const target = numVal(get('thermostat:hc/seltemp'));
+    const pump = get('mixer:hc/pumpstatus');
+    const position = get('mixer:hc/valvestatus');
+    // the MM10 reports -100..100, that is not how far the valve is open
+    const valve = position?.prod === MM10 ? undefined : numVal(position);
+    const demand = numVal(get('thermostat:hc/targetflowtemp'));
+    return {
+      tag,
+      room: numVal(get('thermostat:hc/currtemp')),
+      target: target ? target : undefined,
+      setback: target === 0,
+      // without a mixer module only the demand tells; some thermostats (RC10, RC20, ...) send
+      // none, then the boiler has to tell
+      on: pump
+        ? isOn(pump)
+        : demand !== undefined
+          ? demand > 0
+          : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
+      flow: numVal(get('mixer:hc/flowtemphc')),
+      valve,
+      hasPump: !!pump
+    };
+  });
+
+/** dhw, dhw1, dhw2, ... are the hot water circuits, "dhw" is the first one. */
+const dhwNo = (tag: string): number => Number(tag.slice(3)) || 1;
+
+export const dhwCircuits = (items: readonly SysItem[]) => {
+  const numbers = [
+    ...new Set(
+      items
+        .filter(
+          (i) =>
+            i.key === 'boiler:dhw/curtemp' ||
+            i.key === 'water:dhw/temp' ||
+            i.key === 'thermostat:dhw/mode'
+        )
+        .map((i) => dhwNo(i.tag))
+    )
+  ].sort((a, b) => a - b);
+  return numbers.map((no) => {
+    const get = (key: string) =>
+      items.find((i) => i.key === key && dhwNo(i.tag) === no);
+    const temp = get('boiler:dhw/curtemp') ?? get('water:dhw/temp');
+    return {
+      no,
+      temp: numVal(temp),
+      celsius: tempOf(temp), // fill and colour, whatever unit is shown
+      set:
+        numVal(get('thermostat:dhw/settemp')) ?? numVal(get('boiler:dhw/seltemp')),
+      charging:
+        isOn(get('boiler:dhw/charging')) ||
+        isOn(get('water:dhw/pump')) ||
+        (no === 1 && isOn(findItem(items, 'boiler:tapwateractive'))),
+      circ: get('boiler:dhw/circ')
+    };
+  });
+};
+
+export const hasPlantView = (items: readonly SysItem[]): boolean =>
+  !!findItem(items, 'boiler:curflowtemp') || heatingCircuits(items).length > 0;
+
+/** A pipe: thin and grey when idle, with dots moving from the first to the last point. */
+const Pipe = ({
+  d,
+  color,
+  active,
+  width = 4
+}: {
+  d: string;
+  color: string;
+  active: boolean;
+  width?: number;
+}) => (
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path
+      d={d}
+      stroke={active ? color : 'var(--border)'}
+      strokeWidth={width}
+      strokeOpacity={active ? 0.45 : 1}
+    />
+    {active && (
+      <path
+        d={d}
+        className="sys-hp-flow"
+        stroke={color}
+        strokeWidth={Math.max(2.5, width - 1.5)}
+      />
+    )}
+  </g>
+);
+
+const Pump = ({ x, y, on }: { x: number; y: number; on: boolean }) => {
+  const color = on ? 'var(--success)' : 'var(--text-3)';
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <circle r="10" fill="var(--paper)" stroke={color} strokeWidth="1.5" />
+      <g className={on ? 'sys-hp-spin' : undefined}>
+        <circle r="7" fill="none" />
+        <path d="M-3 -5.5 L6.5 0 L-3 5.5 Z" fill={color} />
+      </g>
+    </g>
+  );
+};
+
+/** Three-way valve: supply from the left, return from below, the blend leaves to the right. */
+const Mixer = ({
+  x,
+  y,
+  share,
+  on
+}: {
+  x: number;
+  y: number;
+  share: number;
+  on: boolean;
+}) => {
+  const way = (points: string, color: string, open: number) => (
+    <>
+      <polygon points={points} fill="var(--paper)" />
+      <polygon points={points} fill={color} fillOpacity={on ? open : open * 0.3} />
+      <polygon
+        points={points}
+        fill="none"
+        stroke={on ? 'var(--text-2)' : 'var(--text-3)'}
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+    </>
+  );
+  return (
+    <g transform={`translate(${x},${y})`}>
+      {way('0,0 -10,-8 -10,8', WARM, share)}
+      {way('0,0 -8,11 8,11', COLD, 1 - share)}
+      {way('0,0 10,-8 10,8', WARM, 1)}
+      <text x="-13" y="23" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+        {Math.round(share * 100)} %
+      </text>
+    </g>
+  );
+};
+
+/** A part of the picture that opens its page. */
+const Part = ({
+  label,
+  onOpen,
+  children
+}: {
+  label: string;
+  onOpen: () => void;
+  children: ReactNode;
+}) => (
+  <g
+    className="sys-plant-part"
+    role="link"
+    tabIndex={0}
+    aria-label={label}
+    onClick={onOpen}
+    onKeyDown={(e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onOpen();
+      }
+    }}
+  >
+    <title>{label}</title>
+    {children}
+  </g>
+);
+
+const Box = ({
+  x,
+  y,
+  w,
+  h,
+  active
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  active: boolean;
+}) => (
+  <rect
+    className="sys-plant-box"
+    x={x}
+    y={y}
+    width={w}
+    height={h}
+    rx="10"
+    fill="var(--paper-2)"
+    stroke={active ? WARM : 'var(--border)'}
+    strokeWidth={active ? 1.5 : 1}
+  />
+);
+
+const Chip = ({
+  x,
+  y,
+  value,
+  color
+}: {
+  x: number;
+  y: number;
+  value: string;
+  color: string;
+}) => (
+  <g>
+    <rect
+      x={x - 19}
+      y={y - 9}
+      width="38"
+      height="18"
+      rx="9"
+      fill="var(--paper)"
+      stroke={color}
+    />
+    <text x={x} y={y + 3.5} textAnchor="middle" className="sys-hp-lbl sys-hp-val">
+      {value}
+    </text>
+  </g>
+);
+
+/** A fan of radius r that turns while it runs. */
+const Fan = ({
+  x,
+  y,
+  r,
+  turning,
+  ring = 'var(--text-3)',
+  blades = 'var(--text-2)'
+}: {
+  x: number;
+  y: number;
+  r: number;
+  turning: boolean;
+  ring?: string;
+  blades?: string;
+}) => (
+  <g transform={`translate(${x},${y}) scale(${r / 17})`}>
+    <circle
+      r="17"
+      fill="var(--paper)"
+      stroke={ring}
+      vectorEffect="non-scaling-stroke"
+    />
+    <g className={turning ? 'sys-hp-spin' : undefined}>
+      <circle r="15" fill="none" />
+      {[0, 120, 240].map((a) => (
+        <path
+          key={a}
+          d="M0 0 C1 -8 9 -13 12 -8 C10 -3 5 0 0 0 Z"
+          transform={`rotate(${a})`}
+          fill={blades}
+        />
+      ))}
+    </g>
+  </g>
+);
+
+/** Label and value pairs, four to a row. */
+const StatGrid = ({
+  stats,
+  left,
+  column,
+  top
+}: {
+  stats: [string, string][];
+  left: number;
+  column: number;
+  top: number;
+}) =>
+  stats.map(([label, stat], i) => {
+    const at = left + (i % 4) * column + column / 2;
+    const y = top + Math.floor(i / 4) * 28;
+    return (
+      <g key={label} textAnchor="middle">
+        <text x={at} y={y} className="sys-hp-lbl sys-hp-small">
+          {label}
+        </text>
+        <text x={at} y={y + 13} className="sys-hp-lbl sys-hp-val">
+          {stat}
+        </text>
+      </g>
+    );
+  });
+
+/**
+ * Heat recovery unit: inside on the left, outside on the right, the two air streams cross in the
+ * heat exchanger.
+ */
+const Ventilation = ({
+  y,
+  title,
+  get,
+  efficiency
+}: {
+  y: number;
+  title: string;
+  get: (name: string) => SysItem | undefined;
+  efficiency: number | undefined;
+}) => {
+  const { LL } = useI18nContext();
+  const format = useFormat();
+  const mode = get('ventmode');
+  const mid = y + 100;
+  const upper = mid - 34;
+  const lower = mid + 34;
+  const inSpeed = numVal(get('ventinspeed'));
+  const outSpeed = numVal(get('ventoutspeed'));
+  const value = (
+    name: string,
+    x: number,
+    at: number,
+    color: string,
+    right = false
+  ) => {
+    const item = get(name);
+    const humidity = numVal(get(`${name}humidity`));
+    const anchor = right ? 'end' : 'start';
+    return (
+      item && (
+        <g textAnchor={anchor}>
+          <text x={x} y={at - 2} className="sys-plant-air" style={{ fill: color }}>
+            {deg(numVal(item))}
+          </text>
+          <text x={x} y={at + 11} className="sys-hp-lbl sys-hp-small">
+            {item.label}
+          </text>
+          {humidity !== undefined && (
+            <text x={x} y={at + 21} className="sys-hp-lbl sys-hp-small">
+              {humidity} %
+            </text>
+          )}
+        </g>
+      )
+    );
+  };
+  return (
+    <>
+      <Box x={8} y={y} w={344} h={168} active={false} />
+      <text x="22" y={y + 18} className="sys-plant-title">
+        {title}
+      </text>
+      {mode && (
+        <text x="338" y={y + 18} textAnchor="end" className="sys-hp-lbl">
+          {cap1(format(mode.dv.v, mode.dv.u))}
+        </text>
+      )}
+      <text x="22" y={y + 32} className="sys-hp-lbl sys-hp-small">
+        {LL.SYS_INSIDE()}
+      </text>
+      <text x="338" y={y + 32} textAnchor="end" className="sys-hp-lbl sys-hp-small">
+        {LL.SYS_OUTSIDE()}
+      </text>
+      <path
+        d={`M180 ${mid - 50} L222 ${mid - 26} V${mid + 26} L180 ${mid + 50} L138 ${mid + 26} V${mid - 26} Z`}
+        fill="var(--fill)"
+        stroke="var(--border)"
+        strokeWidth="1.5"
+      />
+      {/* used air from inside, out at the bottom right */}
+      <Pipe
+        d={`M86 ${upper} H138 L222 ${lower}`}
+        color="var(--vent-extract)"
+        active
+        width={5}
+      />
+      <Pipe d={`M222 ${lower} H274`} color="var(--vent-exhaust)" active width={5} />
+      {/* fresh air from outside, in at the bottom left */}
+      <Pipe
+        d={`M274 ${upper} H222 L138 ${lower}`}
+        color="var(--vent-outdoor)"
+        active
+        width={5}
+      />
+      <Pipe d={`M138 ${lower} H86`} color="var(--vent-supply)" active width={5} />
+      {inSpeed !== undefined && (
+        <Fan x={112} y={lower} r={11} turning={inSpeed > 0} />
+      )}
+      {outSpeed !== undefined && (
+        <Fan x={248} y={lower} r={11} turning={outSpeed > 0} />
+      )}
+      {inSpeed !== undefined && (
+        <text x="112" y={lower + 24} textAnchor="middle" className="sys-hp-lbl">
+          {inSpeed} %
+        </text>
+      )}
+      {outSpeed !== undefined && (
+        <text x="248" y={lower + 24} textAnchor="middle" className="sys-hp-lbl">
+          {outSpeed} %
+        </text>
+      )}
+      {value('inexhaust', 22, upper, 'var(--vent-extract)')}
+      {value('infresh', 22, lower, 'var(--vent-supply)')}
+      {value('outfresh', 338, upper, 'var(--vent-outdoor)', true)}
+      {value('outexhaust', 338, lower, 'var(--vent-exhaust)', true)}
+      {efficiency !== undefined && (
+        <g>
+          <title>{LL.SYS_VENT_EFFICIENCY()}</title>
+          <rect
+            x="154"
+            y={mid - 13}
+            width="52"
+            height="26"
+            rx="13"
+            fill="var(--paper)"
+            stroke="var(--border)"
+          />
+          <text x="180" y={mid + 5} textAnchor="middle" className="sys-vent-eff">
+            {Math.round(efficiency * 100)} %
+          </text>
+        </g>
+      )}
+    </>
+  );
+};
+
+const CYCLE_VALUES = ['hptl2', 'hpbrinein', 'hptr5', 'hptr6', 'hptc0', 'hptc1'];
+
+/**
+ * Inside of a heat pump: the heat comes from the air or the ground (left), the compressor lifts it
+ * (middle) and the heating water takes it away (right). Only what the unit reports is written.
+ */
+const HeatPumpCycle = ({
+  y,
+  on,
+  get
+}: {
+  y: number;
+  on: boolean;
+  get: (name: string) => SysItem | undefined;
+}) => {
+  const { LL } = useI18nContext();
+  const format = useFormat();
+  const air = !!get('hptl2') || !get('hpbrinein');
+  const fan = get('fanspd');
+  const pump = get('hpcircspd');
+  const flow = get('pc0flow') ?? get('pc0lpm') ?? get('hppumpflow');
+  const brinePump = numVal(get('hpbrinepumpspd'));
+  const mid = y + 70;
+  const temp = (
+    name: string,
+    x: number,
+    at: number,
+    anchor: 'start' | 'middle' | 'end'
+  ) => {
+    const item = get(name);
+    return (
+      item && (
+        <text x={x} y={at} textAnchor={anchor} className="sys-hp-lbl sys-hp-small">
+          <title>{item.label}</title>
+          {name.replace(/^hp(brine)?/, '').toUpperCase()}{' '}
+          <tspan className="sys-hp-val">{deg(numVal(item))}</tspan>
+        </text>
+      )
+    );
+  };
+  return (
+    <>
+      <path d={`M42 ${y} H318`} stroke="var(--border)" />
+      {/* refrigerant circle: hot gas on top, cold liquid back below */}
+      <Pipe d={`M118 ${mid - 30} H242`} color={WARM} active={on} />
+      <Pipe d={`M242 ${mid + 30} H118`} color={COLD} active={on} />
+      <Pipe d={`M118 ${mid + 30} V${mid - 30}`} color={COLD} active={on} />
+      <Pipe d={`M242 ${mid - 30} V${mid + 30}`} color={WARM} active={on} />
+      <g transform={`translate(180,${mid - 30})`}>
+        <circle
+          r="13"
+          fill="var(--paper)"
+          stroke="var(--text-2)"
+          strokeWidth="1.5"
+        />
+        <path d="M-9 -8 L11 -3 M-9 8 L11 3" stroke="var(--text-2)" fill="none" />
+        <title>{get('hpcompspd')?.label ?? ''}</title>
+      </g>
+      {/* expansion valve */}
+      <path
+        d={`M172 ${mid + 24} L188 ${mid + 36} V${mid + 24} L172 ${mid + 36} Z`}
+        fill="var(--paper)"
+        stroke="var(--text-2)"
+      />
+      {temp('hptr6', 214, mid - 36, 'middle')}
+      {temp('hptr5', 146, mid - 36, 'middle')}
+      {temp('hptr3', 214, mid + 44, 'middle')}
+      {temp('hptr4', 146, mid + 44, 'middle')}
+      {temp('hptr1', 180, mid - 2, 'middle')}
+      {temp('hptr7', 214, mid + 10, 'middle')}
+
+      {/* left: where the heat comes from */}
+      <text x="48" y={y + 16} className="sys-plant-title">
+        {air ? LL.SYS_HP_AIR() : LL.SYS_HP_BRINE()}
+      </text>
+      {air ? (
+        <>
+          <Fan x={78} y={mid - 6} r={18} turning={on} />
+          {temp('hptl2', 48, mid + 28, 'start')}
+          {fan && (
+            <text x="48" y={mid + 40} className="sys-hp-lbl sys-hp-small">
+              {format(fan.dv.v, fan.dv.u)}
+            </text>
+          )}
+        </>
+      ) : (
+        <>
+          {/* probe in the ground */}
+          <path
+            d={`M60 ${mid - 22} V${mid + 6} a10 10 0 0 0 20 0 V${mid - 22}`}
+            fill="none"
+            stroke="var(--success)"
+            strokeWidth="3"
+          />
+          {temp('hpbrinein', 48, mid + 28, 'start')}
+          {temp('hpbrineout', 48, mid + 39, 'start')}
+          {brinePump !== undefined && (
+            <Pump x={100} y={mid - 8} on={brinePump > 0} />
+          )}
+        </>
+      )}
+
+      {/* right: the heating water that takes the heat away */}
+      <text x="312" y={y + 16} textAnchor="end" className="sys-plant-title">
+        {LL.SYS_GROUP_HEATING()}
+      </text>
+      {temp('hptc1', 312, mid - 24, 'end')}
+      {temp('hptc3', 312, mid - 12, 'end')}
+      {pump && <Pump x={282} y={mid + 4} on={(numVal(pump) ?? 0) > 0} />}
+      {pump && (
+        <text
+          x="312"
+          y={mid + 8}
+          textAnchor="end"
+          className="sys-hp-lbl sys-hp-small"
+        >
+          {format(pump.dv.v, pump.dv.u)}
+        </text>
+      )}
+      {temp('hptc0', 312, mid + 28, 'end')}
+      {flow && (
+        <text
+          x="312"
+          y={mid + 40}
+          textAnchor="end"
+          className="sys-hp-lbl sys-hp-small"
+        >
+          {format(flow.dv.v, flow.dv.u)}
+        </text>
+      )}
+    </>
+  );
+};
+
+/** The box of a heat source with its picture, what it does right now and a bar or details. */
+const Source = ({
+  x,
+  width,
+  title,
+  active,
+  value,
+  level,
+  details,
+  y,
+  height = 100,
+  stats,
+  gauge,
+  children
+}: {
+  x: number;
+  width: number;
+  title: string;
+  active: boolean;
+  value: string;
+  level?: number;
+  details?: string[];
+  y: number;
+  height?: number;
+  stats?: [string, string][];
+  gauge?: { value: number; color: string } | undefined;
+  children?: ReactNode;
+}) => {
+  const left = x + (children ? 76 : 14);
+  const bar = Math.min(130, width - 76 - (gauge ? 90 : 16));
+  return (
+    <>
+      <Box x={x} y={y} w={width} h={height} active={active} />
+      {children && (
+        <>
+          <rect
+            x={x + 10}
+            y={y + 12}
+            width="56"
+            height="76"
+            rx="6"
+            fill="var(--paper)"
+            stroke="var(--border)"
+          />
+          <g transform={`translate(${x + 38},${y + 50})`}>{children}</g>
+        </>
+      )}
+      <text x={left} y={y + 26} className="sys-plant-title">
+        {title}
+      </text>
+      <text x={left} y={y + 60} className="sys-plant-big">
+        {value}
+      </text>
+      {level !== undefined && (
+        <>
+          <rect
+            x={left}
+            y={y + 72}
+            width={bar}
+            height="6"
+            rx="3"
+            fill="var(--border)"
+          />
+          {level > 0 && (
+            <rect
+              x={left}
+              y={y + 72}
+              width={(bar * Math.min(100, level)) / 100}
+              height="6"
+              rx="3"
+              fill="#ff8a65"
+            />
+          )}
+        </>
+      )}
+      {stats && (
+        <StatGrid
+          stats={stats}
+          left={x + 10}
+          column={(width - 20) / 4}
+          top={y + 104}
+        />
+      )}
+      {details?.map((line, i) => (
+        <text
+          key={line}
+          x={left}
+          y={y + 76 + i * 11}
+          className="sys-hp-lbl sys-hp-small"
+        >
+          {line}
+        </text>
+      ))}
+      {gauge && (
+        <g transform={`translate(${x + width - 46},${y + 50})`}>
+          <circle r="28" fill="var(--paper)" stroke={gauge.color} strokeWidth="3" />
+          <text y="3" textAnchor="middle" className="sys-hp-room">
+            {gauge.value}
+          </text>
+          <text y="15" textAnchor="middle" className="sys-hp-lbl">
+            bar
+          </text>
+        </g>
+      )}
+    </>
+  );
+};
+
+const Flame = ({ burning }: { burning: boolean }) => (
+  <path
+    d="M0 -26 C3 -16 15 -12 15 2 C15 12 8 18 0 18 C-8 18 -15 12 -15 2 C-15 -6 -10 -9 -8 -14 C-6 -9 -3 -9 -3 -12 C-2 -17 -3 -20 0 -26 Z"
+    className={burning ? 'sys-plant-flame' : undefined}
+    fill={burning ? '#ff8a65' : 'var(--border)'}
+  />
+);
+
+/** The outdoor unit of a heat pump with its fan, or the probe of a ground source unit. */
+const OutdoorUnit = ({ on, ground }: { on: boolean; ground: boolean }) => {
+  const color = on ? 'var(--text-2)' : 'var(--text-3)';
+  if (ground) {
+    return (
+      <g fill="none" stroke={on ? 'var(--success)' : color} strokeWidth="3">
+        <path d="M-22 -8 h44" stroke={color} />
+        <path d="M-9 -24 V14 a9 9 0 0 0 18 0 V-24" />
+      </g>
+    );
+  }
+  return (
+    <g>
+      <rect
+        x="-24"
+        y="-24"
+        width="48"
+        height="44"
+        rx="4"
+        fill="var(--fill)"
+        stroke={color}
+      />
+      <path d="M-18 20 v5 M18 20 v5" stroke={color} strokeWidth="3" />
+      <Fan x={0} y={-2} r={17} turning={on} ring={color} blades={color} />
+      <circle cy="-2" r="2.5" fill="var(--text)" />
+    </g>
+  );
+};
+
+const HotWater = ({
+  x,
+  y,
+  water,
+  name,
+  onOpen
+}: {
+  x: number;
+  y: number;
+  water: ReturnType<typeof dhwCircuits>[number];
+  name: string;
+  onOpen: () => void;
+}) => {
+  const { LL } = useI18nContext();
+  const { no, temp, celsius, set, charging, circ } = water;
+  const clip = `sys-plant-tank-${no}`;
+  return (
+    <Part label={name} onOpen={onOpen}>
+      <g transform={`translate(${x - 122},-6)`}>
+        <Box x={122} y={y + 6} w={198} h={114} active={charging} />
+        <clipPath id={clip}>
+          <rect x="134" y={y + 16} width="48" height="94" rx="20" />
+        </clipPath>
+        <rect
+          x="134"
+          y={y + 16}
+          width="48"
+          height="94"
+          rx="20"
+          fill="var(--paper)"
+        />
+        {celsius !== undefined && (
+          <rect
+            clipPath={`url(#${clip})`}
+            x="134"
+            y={y + 110 - 94 * Math.max(0.1, Math.min(1, celsius / 60))}
+            width="48"
+            height="94"
+            fill={celsius >= 45 ? WARM : COLD}
+            fillOpacity="0.55"
+          />
+        )}
+        <rect
+          x="134"
+          y={y + 16}
+          width="48"
+          height="94"
+          rx="20"
+          fill="none"
+          stroke="var(--text-3)"
+          strokeWidth="1.5"
+        />
+        <text x="196" y={y + 28} className="sys-plant-title">
+          {name}
+        </text>
+        <text x="196" y={y + 62} className="sys-plant-big">
+          {deg(temp)}
+        </text>
+        <text x="196" y={y + 78} className="sys-hp-lbl">
+          {charging ? LL.SYS_CHARGING() : set !== undefined ? `→ ${deg(set)}` : ''}
+        </text>
+        {circ && (
+          // the loop that keeps warm water at the taps, with its pump
+          <>
+            <Pipe
+              d={`M182 ${y + 90} H296 V${y + 112} H182`}
+              color={WARM}
+              active={isOn(circ)}
+              width={3}
+            />
+            <Pump x={296} y={y + 101} on={isOn(circ)} />
+            <text x="196" y={y + 104} className="sys-hp-lbl sys-hp-small">
+              {LL.SYS_SCHEDULE_CIRC()}{' '}
+              {isOn(circ) ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
+            </text>
+          </>
+        )}
+      </g>
+    </Part>
+  );
+};
+
+const takesHeat = (c: PlantCircuit) => c.on && c.valve !== 0;
+
+/** A heating circuit with its pipes from the two risers, at x = 20 and returnX. */
+const Circuit = ({
+  c,
+  y,
+  width,
+  returnX,
+  onOpen
+}: {
+  c: PlantCircuit;
+  y: number;
+  width: number;
+  returnX: number;
+  onOpen: () => void;
+}) => {
+  const { LL } = useI18nContext();
+  const share = c.valve === undefined ? 1 : Math.max(0, Math.min(1, c.valve / 100));
+  const heat = takesHeat(c);
+  const color = `color-mix(in srgb, ${WARM} ${Math.round(share * 100)}%, ${COLD})`;
+  const name = LL.SYS_HC(c.tag.slice(2));
+  return (
+    <Part label={name} onOpen={onOpen}>
+      {c.valve === undefined ? (
+        <Pipe d={`M20 ${y} H126`} color={WARM} active={c.on} />
+      ) : (
+        <>
+          {/* the thicker a way into the valve, the more water takes it */}
+          <Pipe
+            d={`M20 ${y} H80`}
+            color={WARM}
+            active={heat}
+            width={2 + 5 * share}
+          />
+          <Pipe
+            d={`M126 ${y + 28} H90 V${y + 10}`}
+            color={COLD}
+            active={c.on && share < 1}
+            width={2 + 5 * (1 - share)}
+          />
+          <Pipe d={`M100 ${y} H126`} color={color} active={c.on} width={6} />
+        </>
+      )}
+      <Pipe d={`M${118 + width} ${y} H${returnX}`} color={COLD} active={c.on} />
+      {c.hasPump && <Pump x={c.valve === undefined ? 74 : 52} y={y} on={c.on} />}
+      {c.valve !== undefined && <Mixer x={90} y={y} share={share} on={c.on} />}
+      {c.flow !== undefined && (
+        <Chip x={84} y={y - 24} value={deg(c.flow)} color={color} />
+      )}
+      <Box x={122} y={y - 38} w={width} h={76} active={heat} />
+      {/* radiator, with warmth rising while it heats */}
+      {[0, 7, 14, 21, 28].map((x) => (
+        <rect
+          key={x}
+          x={134 + x}
+          y={y - 2}
+          width="5"
+          height="30"
+          rx="2.5"
+          fill={heat ? WARM : 'var(--border)'}
+        />
+      ))}
+      {heat &&
+        [0, 1, 2].map((n) => (
+          <path
+            key={n}
+            className="sys-plant-wisp"
+            style={{ animationDelay: `${n * 0.6}s` }}
+            d={`M${139 + n * 11} ${y - 6} c-4 -4 4 -7 0 -12`}
+            fill="none"
+            stroke={WARM}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        ))}
+      <text x="134" y={y - 22} className="sys-plant-title">
+        {name}
+      </text>
+      <text x="180" y={y + 12} className="sys-plant-big">
+        {deg(c.room)}
+      </text>
+      <text x="180" y={y + 28} className="sys-hp-lbl">
+        {c.setback
+          ? LL.SYS_SETBACK()
+          : c.target !== undefined
+            ? `→ ${deg(c.target)}`
+            : ''}
+      </text>
+    </Part>
+  );
+};
+
+const solarHeight = (stats: [string, string][]) =>
+  76 + Math.ceil(stats.length / 4) * 28;
+
+const Solar = ({
+  x,
+  y,
+  title,
+  collector,
+  pump,
+  on,
+  stats,
+  onOpen
+}: {
+  x: number;
+  y: number;
+  title: string;
+  collector: number | undefined;
+  pump: boolean;
+  on: boolean;
+  stats: [string, string][];
+  onOpen: () => void;
+}) => (
+  <g transform={`translate(${x - 8},${y - 8})`}>
+    <Part label={title} onOpen={onOpen}>
+      <Box x={8} y={8} w={344} h={solarHeight(stats)} active={on} />
+      <circle cx="38" cy={34} r="10" fill="var(--hp-pv)" />
+      <path
+        d={`M64 ${22} h64 l-12 48 h-64 z`}
+        fill="var(--secondary-soft, var(--fill))"
+        stroke={COLD}
+        strokeWidth="1.5"
+      />
+      <path
+        d={`M84 ${22} l-12 48 M104 ${22} l-12 48 M58 ${46} h64`}
+        stroke={COLD}
+        fill="none"
+        strokeWidth="0.8"
+      />
+      <text x="142" y={28} className="sys-plant-title">
+        {title}
+      </text>
+      <text x="142" y={62} className="sys-plant-big">
+        {deg(collector)}
+      </text>
+      {pump && <Pump x={322} y={46} on={on} />}
+      <StatGrid stats={stats} left={18} column={81} top={88} />
+    </Part>
+  </g>
+);
+
+/** Narrow screens get the parts one below the other. */
+const useNarrow = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(() => window.innerWidth < 700);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setNarrow(entry.contentRect.width < 620);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, narrow] as const;
+};
+
+export interface Tap {
+  at: number; // position along the main pipe
+  source: boolean;
+  active: boolean;
+}
+
+/**
+ * The stretches of a supply pipe between its connections, with the direction the water takes:
+ * 1 towards larger positions, -1 towards smaller ones, 0 standing.
+ */
+export const trunk = (taps: Tap[]) => {
+  const sorted = [...taps].sort((a, b) => a.at - b.at);
+  return sorted.slice(1).map((next, i) => {
+    const has = (part: Tap[], source: boolean) =>
+      part.some((t) => t.source === source && t.active);
+    const before = sorted.slice(0, i + 1);
+    const after = sorted.slice(i + 1);
+    const direction =
+      has(before, true) && has(after, false)
+        ? 1
+        : has(after, true) && has(before, false)
+          ? -1
+          : 0;
+    return { from: sorted[i]!.at, to: next.at, direction };
+  });
+};
+
+/** One of the two main pipes, horizontal ('H') or vertical ('V'). */
+const Main = ({
+  taps,
+  way,
+  at,
+  back
+}: {
+  taps: Tap[];
+  way: 'H' | 'V';
+  at: number;
+  back?: boolean; // the return pipe: the water goes the other way
+}) => (
+  <>
+    {trunk(taps).map(({ from, to, direction }, i) => {
+      const forward = back ? direction === -1 : direction >= 0;
+      const [a, b] = forward ? [from, to] : [to, from];
+      return (
+        <Pipe
+          key={i}
+          d={way === 'H' ? `M${a} ${at} H${b}` : `M${at} ${a} V${b}`}
+          color={back ? COLD : WARM}
+          active={direction !== 0}
+        />
+      );
+    })}
+  </>
+);
+
+/** What the picture shows, read from the values. Where things go is up to PlantView. */
+export const plantData = (items: readonly SysItem[]) => {
+  const get = (key: string) => findItem(items, key);
+  // heat pump values come from the boiler, or from a separate heat pump module (hybrid)
+  const hp = (name: string) => get(`boiler:${name}`) ?? get(`heatpump:${name}`);
+  const burnGas = get('boiler:burngas');
+  const burner = burnGas ?? get('boiler:curburnpow');
+  const power = numVal(get('boiler:curburnpow')) ?? 0;
+  const hasHeatPump = hasHpSchematic(items);
+  const collector = get('solar:collectortemp');
+  const solarPump = get('solar:solarpump');
+  const vent = (name: string) => get(`ventilation:${name}`);
+
+  return {
+    flowTemp: numVal(get('boiler:curflowtemp')),
+    retTemp: numVal(get('boiler:rettemp')),
+    pressure: numVal(get('boiler:syspress')),
+    outdoor: numVal(get('boiler:outdoortemp')),
+    // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module.
+    // Heat pumps report a burner power too, only a real burner (hybrid) sends burngas.
+    hasBoiler:
+      items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burnGas),
+    burner,
+    power,
+    // not every burner reports the flame itself, its output then has to do
+    burning: burnGas ? isOn(burnGas) : power > 0,
+    hasHeatPump,
+    hp,
+    speed: numVal(compSpdItem(items)),
+    hpState: hpStatus(items),
+    hpPage: get('heatpump:hpcompon') ?? get('heatpump:hpactivity'),
+    circuits: plantCircuits(items),
+    waters: dhwCircuits(items),
+    hasSolar: !!collector || !!solarPump,
+    collector: numVal(collector),
+    solarPump,
+    hasVent: !!vent('outfresh') && !!vent('infresh'),
+    efficiency: ventEfficiency(
+      numVal(vent('outfresh')),
+      numVal(vent('infresh')),
+      numVal(vent('inexhaust'))
+    )
+  };
+};
+
+export const PlantView = ({ items }: { items: readonly SysItem[] }) => {
+  const { LL } = useI18nContext();
+  const format = useFormat();
+  const navigate = useNavigate();
+  const [ref, narrow] = useNarrow();
+  const open = (page: string) => () => void navigate(`/dashboard/${page}`);
+  const get = (key: string) => findItem(items, key);
+  const typeName = (devType: string): string =>
+    items.find((i) => i.devType === devType)?.typeName ?? '';
+  const {
+    flowTemp,
+    retTemp,
+    pressure,
+    outdoor,
+    hasBoiler,
+    burner,
+    power,
+    burning,
+    hasHeatPump,
+    hp,
+    speed,
+    hpState,
+    hpPage,
+    circuits,
+    waters,
+    hasSolar,
+    collector,
+    solarPump,
+    hasVent,
+    efficiency
+  } = plantData(items);
+  const { compressorOn: hpOn, boosterOn, cop } = hpState;
+
+  const input = hp('hpcurrpower');
+  // two short lines, the box of the hybrid is narrow
+  const hpDetails = [
+    [
+      hpOn && input ? format(input.dv.v, input.dv.u) : '',
+      cop
+        ? `${hpState.kind === 'cooling' ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP()} ${cop}`
+        : ''
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    boosterOn ? LL.SYS_ENERGY_BOOSTER() : ''
+  ].filter(Boolean);
+
+  const setFlow = numVal(get('boiler:selflowtemp'));
+  const pumpMod = numVal(get('boiler:heatingpumpmod'));
+  const starts = numVal(get('boiler:burnstarts'));
+  const runtime = numVal(get('boiler:burnworkmin'));
+  const boilerStats: [string, string][] = !burner
+    ? []
+    : (
+        [
+          [LL.SYS_STAT_SETFLOW(), setFlow === undefined ? '' : deg(setFlow)],
+          [LL.SYS_STAT_PUMP(), pumpMod === undefined ? '' : `${pumpMod} %`],
+          [LL.SYS_STAT_STARTS(), starts === undefined ? '' : String(starts)],
+          [
+            LL.SYS_STAT_RUNTIME(),
+            runtime === undefined ? '' : `${Math.round(runtime / 60)} h`
+          ]
+        ] as [string, string][]
+      ).filter(([, value]) => value !== '');
+  // with its inside drawn, the heat pump's box grows
+  const hasCycle = hasHeatPump && CYCLE_VALUES.some((name) => !!hp(name));
+  const boilerH = 100 + Math.ceil(boilerStats.length / 4) * 28;
+  const hpH = hasCycle ? 100 + CYCLE_H : 100;
+  const gauge =
+    pressure === undefined
+      ? undefined
+      : {
+          value: pressure,
+          color:
+            pressure >= 1 && pressure <= 2.5 ? 'var(--success)' : 'var(--warning)'
+        };
+  const solarStat = (
+    label: string,
+    name: string,
+    text = (item: SysItem) => format(item.dv.v, item.dv.u)
+  ): [string, string][] => {
+    const item = get(`solar:${name}`);
+    return item && numVal(item) !== undefined ? [[label, text(item)]] : [];
+  };
+  const solarStats = [
+    ...solarStat(LL.SYS_STAT_PUMP(), 'solarpumpmod'),
+    ...solarStat(LL.SYS_STAT_CYLBOTTOM(), 'cylbottomtemp', (i) => deg(numVal(i))),
+    ...solarStat(LL.SYS_POWER(), 'solarpower'),
+    ...solarStat(LL.SYS_ENERGY_HISTORY_TODAY(), 'energytoday'),
+    ...solarStat(LL.SYS_ENERGY_TAB_TOTAL(), 'energytotal'),
+    ...solarStat(
+      LL.SYS_STAT_RUNTIME(),
+      'pumpworktime',
+      (i) => `${Math.round(numVal(i)! / 60)} h`
+    )
+  ];
+  // how much room the collector takes above the circuits
+  const solarSpace = hasSolar ? solarHeight(solarStats) + 16 : 0;
+  const vent = (name: string) => get(`ventilation:${name}`);
+  // the heat sources, the first one feeds the circuits when none of them is busy
+  const sources = [
+    ...(hasHeatPump ? [{ id: 'hp' as const, on: hpOn, h: hpH }] : []),
+    ...(hasBoiler ? [{ id: 'boiler' as const, on: burning, h: boilerH }] : [])
+  ];
+  if (narrow) sources.reverse();
+  const needed = circuits.some(takesHeat) || waters.some((w) => w.charging);
+  const idle = needed && !sources.some((x) => x.on);
+  const fed = (x: (typeof sources)[number]) =>
+    x.on || (idle && x.id === (hasBoiler ? 'boiler' : 'hp'));
+
+  // ---- where everything goes: a house cut open, or one part below the other
+  const columns = Math.max(1, Math.min(3, circuits.length));
+  const rows = narrow ? circuits.length : Math.ceil(circuits.length / columns);
+  const sourceW = (id: 'hp' | 'boiler') => (narrow ? 288 : id === 'hp' ? 300 : 250);
+  const cellar = [...sources.map((x) => sourceW(x.id)), ...waters.map(() => 198)];
+  const cellarW = cellar.reduce((sum, w) => sum + w + 16, -16);
+  const circuitsW = columns * COLUMN + 16;
+  const width = narrow
+    ? 360
+    : Math.max(760, cellarW + 2 * MARGIN, circuitsW + 2 * MARGIN);
+
+  const ventY = 36;
+  const solarY = narrow ? ventY + (hasVent ? 176 : 0) : 36;
+  const atticEnd = narrow
+    ? solarY + solarSpace
+    : Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
+
+  const circuitsLeft = narrow ? 0 : (width - circuitsW) / 2;
+  const circuitPos = circuits.map((c, i) => {
+    const column = narrow ? 0 : i % columns;
+    const row = narrow ? i : Math.floor(i / columns);
+    return {
+      c,
+      column,
+      x: circuitsLeft + column * COLUMN,
+      y: atticEnd + 16 + row * ROW_H + 40
+    };
+  });
+  const circuitsEnd = atticEnd + 16 + rows * ROW_H;
+
+  // wide: the two main pipes cross the house, with the cellar below them
+  const supplyY = circuitsEnd + 8;
+  const returnY = supplyY + 14;
+
+  // narrow: they run down both sides, hot water and the sources follow the circuits
+  const waterTop = narrow ? circuitsEnd : returnY + 40;
+  const sourcesTop = narrow ? circuitsEnd + waters.length * 128 + 34 : returnY + 40;
+
+  let left = narrow ? 36 : (width - cellarW) / 2;
+  let top = sourcesTop;
+  const sourcePos = sources.map((x) => {
+    const w = sourceW(x.id);
+    const pos = { ...x, x: left, y: top, w };
+    if (narrow) top += x.h + 12;
+    else left += w + 16;
+    return pos;
+  });
+  const waterPos = waters.map((water, i) => ({
+    water,
+    x: narrow ? 81 : left + i * 214,
+    y: narrow ? waterTop + i * 128 : waterTop
+  }));
+
+  const cellarH = Math.max(114, ...sources.map((x) => x.h));
+  const lastWater = waterPos[waterPos.length - 1];
+  // the pipe from the collector passes below everything
+  const solarEnd = narrow ? (lastWater?.y ?? 0) + 122 : sourcesTop + cellarH + 8;
+  const height = narrow ? top : sourcesTop + cellarH + 14;
+
+  // connections of the two main pipes, the same list for supply and return
+  const taps = (back: boolean): Tap[] =>
+    narrow
+      ? [
+          ...circuitPos.map((p) => ({
+            at: p.y,
+            source: false,
+            active: takesHeat(p.c)
+          })),
+          ...waterPos.map((p) => ({
+            at: p.y + 48,
+            source: false,
+            active: p.water.charging
+          })),
+          ...sourcePos.map((p) => ({ at: p.y + 50, source: true, active: fed(p) }))
+        ]
+      : [
+          ...[...new Set(circuitPos.map((p) => p.column))].map((column) => ({
+            at: circuitsLeft + column * COLUMN + (back ? 272 : 20),
+            source: false,
+            active: circuitPos.some((p) => p.column === column && takesHeat(p.c))
+          })),
+          ...waterPos.map((p) => ({
+            at: p.x + (back ? 174 : 24),
+            source: false,
+            active: p.water.charging
+          })),
+          ...sourcePos.map((p) => ({
+            at: p.x + (back ? p.w - 24 : 24),
+            source: true,
+            active: fed(p)
+          }))
+        ];
+
+  // the chips with the temperatures sit at the first source
+  const main = sourcePos.find((p) => p.id === 'boiler') ?? sourcePos[0];
+  const chipY = narrow ? sourcesTop - 16 : returnY + 20;
+  const supplyChip = narrow || !main ? 22 : main.x + 24;
+  const returnChip = narrow || !main ? 338 : main.x + main.w - 24;
+
+  return (
+    <Tile icon="local_fire_department" title={LL.SYS_PLANT_VIEW()}>
+      <div ref={ref}>
+        <svg
+          className={`sys-hp-svg sys-plant-svg${narrow ? '' : ' wide'}`}
+          viewBox={`0 0 ${width} ${height}`}
+        >
+          {outdoor !== undefined && (
+            <>
+              <rect x="4" y="6" width="112" height="22" rx="11" fill="var(--fill)" />
+              <text x="60" y="21" textAnchor="middle" className="sys-hp-lbl">
+                {LL.SYS_OUTSIDE()}{' '}
+                <tspan className="sys-hp-val">{deg(outdoor)}</tspan>
+              </text>
+            </>
+          )}
+
+          {narrow ? (
+            <>
+              <Main taps={taps(false)} way="V" at={20} />
+              <Main taps={taps(true)} way="V" at={340} back />
+              {sourcePos.map((p) => (
+                <g key={p.id}>
+                  <Pipe d={`M${p.x} ${p.y + 50} H20`} color={WARM} active={fed(p)} />
+                  <Pipe
+                    d={`M340 ${p.y + 50} H${p.x + p.w}`}
+                    color={COLD}
+                    active={fed(p)}
+                  />
+                </g>
+              ))}
+              {waterPos.map((p) => (
+                <g key={p.water.no}>
+                  <Pipe
+                    d={`M20 ${p.y + 48} H${p.x + 4}`}
+                    color={WARM}
+                    active={p.water.charging}
+                  />
+                  <Pipe
+                    d={`M${p.x + 194} ${p.y + 48} H340`}
+                    color={COLD}
+                    active={p.water.charging}
+                  />
+                </g>
+              ))}
+            </>
+          ) : (
+            <>
+              <Main taps={taps(false)} way="H" at={supplyY} />
+              <Main taps={taps(true)} way="H" at={returnY} back />
+              {/* risers up to the circuits, segment by segment */}
+              {circuitPos.map((p) => {
+                const column = circuitPos.filter((q) => q.column === p.column);
+                const below = column.find((q) => q.y === p.y + ROW_H);
+                const active = column.some((q) => q.y <= p.y && takesHeat(q.c));
+                return (
+                  <g key={p.c.tag}>
+                    <Pipe
+                      d={`M${p.x + 20} ${below?.y ?? supplyY} V${p.y}`}
+                      color={WARM}
+                      active={active}
+                    />
+                    <Pipe
+                      d={`M${p.x + 272} ${p.y} V${below?.y ?? returnY}`}
+                      color={COLD}
+                      active={active}
+                    />
+                  </g>
+                );
+              })}
+              {sourcePos.map((p) => (
+                <g key={p.id}>
+                  <Pipe
+                    d={`M${p.x + 24} ${p.y} V${supplyY}`}
+                    color={WARM}
+                    active={fed(p)}
+                  />
+                  <Pipe
+                    d={`M${p.x + p.w - 24} ${returnY} V${p.y}`}
+                    color={COLD}
+                    active={fed(p)}
+                  />
+                </g>
+              ))}
+              {waterPos.map((p) => (
+                <g key={p.water.no}>
+                  <Pipe
+                    d={`M${p.x + 24} ${supplyY} V${p.y}`}
+                    color={WARM}
+                    active={p.water.charging}
+                  />
+                  <Pipe
+                    d={`M${p.x + 174} ${p.y} V${returnY}`}
+                    color={COLD}
+                    active={p.water.charging}
+                  />
+                </g>
+              ))}
+            </>
+          )}
+
+          {hasSolar && lastWater && (
+            // from the collector down into the lower part of the cylinder
+            <Pipe
+              d={`M16 ${solarY + 38} H5 V${solarEnd} H${lastWater.x + 36} V${lastWater.y + 98}`}
+              color={SUN}
+              active={isOn(solarPump)}
+              width={3}
+            />
+          )}
+
+          {flowTemp !== undefined && (
+            <>
+              <Chip x={supplyChip} y={chipY} value={deg(flowTemp)} color={WARM} />
+              <text x={supplyChip + 26} y={chipY + 3} className="sys-hp-lbl">
+                {LL.SYS_FLOW()}
+              </text>
+            </>
+          )}
+          {retTemp !== undefined && (
+            <>
+              <Chip x={returnChip} y={chipY} value={deg(retTemp)} color={COLD} />
+              <text
+                x={returnChip - 26}
+                y={chipY + 3}
+                textAnchor="end"
+                className="sys-hp-lbl"
+              >
+                {LL.SYS_RETURN()}
+              </text>
+            </>
+          )}
+
+          {circuitPos.map((p) => (
+            <g key={p.c.tag} transform={`translate(${p.x},0)`}>
+              <Circuit
+                c={p.c}
+                y={p.y}
+                width={narrow ? 198 : 138}
+                returnX={narrow ? 340 : 272}
+                onOpen={open(p.c.tag)}
+              />
+            </g>
+          ))}
+
+          {sourcePos.map((p) =>
+            p.id === 'boiler' ? (
+              <Part
+                key={p.id}
+                label={typeName('boiler') || LL.SYS_PLANT_VIEW()}
+                onOpen={open('boiler')}
+              >
+                <Source
+                  x={p.x}
+                  y={p.y}
+                  width={p.w}
+                  height={boilerH}
+                  title={typeName('boiler')}
+                  active={burning}
+                  stats={boilerStats}
+                  gauge={p === main ? gauge : undefined}
+                  value={
+                    !burning
+                      ? LL.SYS_HP_OFF()
+                      : power
+                        ? `${power} %`
+                        : LL.SYS_HP_ACTIVE()
+                  }
+                  level={burning ? power : 0}
+                >
+                  <Flame burning={burning} />
+                </Source>
+              </Part>
+            ) : (
+              <Part
+                key={p.id}
+                label={LL.SYS_HP_OVERVIEW()}
+                onOpen={open(hpPage ? 'heatpump' : 'boiler')}
+              >
+                <Source
+                  x={p.x}
+                  y={p.y}
+                  width={p.w}
+                  height={hpH}
+                  title={LL.SYS_HP_OVERVIEW()}
+                  active={hpOn}
+                  gauge={p === main ? gauge : undefined}
+                  value={
+                    !hpOn
+                      ? LL.SYS_HP_OFF()
+                      : !speed
+                        ? LL.SYS_HP_ACTIVE()
+                        : `${speed} %`
+                  }
+                  details={hpDetails}
+                >
+                  {hasCycle ? null : (
+                    <OutdoorUnit
+                      on={hpOn}
+                      ground={!hp('hptl2') && !!hp('hpbrinein')}
+                    />
+                  )}
+                </Source>
+                {hasCycle && (
+                  <g transform={`translate(${p.x + p.w / 2 - 180},0)`}>
+                    <HeatPumpCycle y={p.y + 90} on={hpOn} get={hp} />
+                  </g>
+                )}
+              </Part>
+            )
+          )}
+
+          {waterPos.map((p) => (
+            <HotWater
+              key={p.water.no}
+              x={p.x}
+              y={p.y}
+              water={p.water}
+              name={
+                waters.length > 1 ? `${LL.SYS_DHW()} ${p.water.no}` : LL.SYS_DHW()
+              }
+              onOpen={open('dhw')}
+            />
+          ))}
+
+          {hasSolar && (
+            <Solar
+              x={16}
+              y={solarY}
+              title={typeName('solar')}
+              collector={collector}
+              pump={!!solarPump}
+              on={isOn(solarPump)}
+              stats={solarStats}
+              onOpen={open('solar')}
+            />
+          )}
+
+          {hasVent && (
+            <g transform={`translate(${narrow ? 0 : width - 368},0)`}>
+              <Part label={typeName('ventilation')} onOpen={open('ventilation')}>
+                <Ventilation
+                  y={ventY}
+                  title={typeName('ventilation')}
+                  get={vent}
+                  efficiency={efficiency}
+                />
+              </Part>
+            </g>
+          )}
+        </svg>
+      </div>
+    </Tile>
+  );
+};

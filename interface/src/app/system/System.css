@@ -963,6 +963,67 @@
     transform: rotate(360deg);
   }
 }
+/* ----- Picture of the plant ----- */
+.sys-hp-svg.sys-plant-svg {
+  max-width: 520px;
+}
+.sys-hp-svg.sys-plant-svg.wide {
+  max-width: 1040px;
+}
+.sys-plant-title {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.sys-plant-big {
+  font-size: 24px;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-plant-air {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sys-plant-part {
+  cursor: pointer;
+}
+.sys-plant-part:hover .sys-plant-box,
+.sys-plant-part:focus-visible .sys-plant-box {
+  stroke: var(--primary);
+}
+.sys-plant-part:focus {
+  outline: none;
+}
+.sys-plant-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sys-plant-flame 0.7s ease-in-out infinite alternate;
+}
+@keyframes sys-plant-flame {
+  to {
+    transform: scale(0.94, 1.07);
+  }
+}
+.sys-plant-wisp {
+  animation: sys-plant-wisp 1.8s linear infinite;
+}
+@keyframes sys-plant-wisp {
+  from {
+    transform: translateY(2px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sys-plant-flame,
+  .sys-plant-wisp {
+    animation: none;
+  }
+}
 /* dots moving along a pipe while water flows */
 .sys-hp-flow {
   stroke-dasharray: 2 8;
@@ -1327,6 +1388,7 @@
 }
 
 /* ----- Ventilation schematic ----- */
+.sys-plant-svg,
 .sys-vent-tags,
 .sys-vent-fans,
 .sys-vent {

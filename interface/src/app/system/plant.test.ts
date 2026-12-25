@@ -1,0 +1,423 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+
+import TypesafeI18n from 'i18n/i18n-react';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { DeviceValueUOM } from '../main/types';
+import { HpSchematic } from './HpSchematic';
+import {
+  PlantView,
+  dhwCircuits,
+  hasPlantView,
+  plantCircuits,
+  plantData,
+  trunk
+} from './PlantView';
+import type { SysItem } from './model';
+
+const item = (
+  key: string,
+  v: number | string,
+  tag = '',
+  u = DeviceValueUOM.NONE
+): SysItem => {
+  const devType = key.split(':')[0]!;
+  return {
+    uid: `${key}/${tag}`,
+    key,
+    tag,
+    devType,
+    typeName: devType.toUpperCase(),
+    label: key,
+    dv: { id: key, v, u }
+  } as unknown as SysItem;
+};
+
+// ---- building blocks of a plant
+const boiler = [
+  item('boiler:curflowtemp', 53.4),
+  item('boiler:rettemp', 42),
+  item('boiler:syspress', 1.3),
+  item('boiler:outdoortemp', -12.5),
+  item('boiler:burngas', 'on'),
+  item('boiler:curburnpow', 45),
+  item('boiler:selflowtemp', 55),
+  item('boiler:heatingpumpmod', 60),
+  item('boiler:burnstarts', 326323),
+  item('boiler:burnworkmin', 553440)
+];
+const heatPump = [
+  item('boiler:hpcompspd', 45),
+  item('boiler:hptl2', 2),
+  item('boiler:hptc0', 30),
+  item('boiler:hptc1', 35),
+  item('boiler:hptr6', 54),
+  item('boiler:curflowtemp', 35)
+];
+const circuit = (n: number, mixed = false) => [
+  item('thermostat:hc/currtemp', 21.5, `hc${n}`),
+  item('thermostat:hc/seltemp', 21, `hc${n}`),
+  item('thermostat:hc/targetflowtemp', 40, `hc${n}`),
+  ...(mixed
+    ? [
+        item('mixer:hc/pumpstatus', 'on', `hc${n}`),
+        item('mixer:hc/valvestatus', 40, `hc${n}`),
+        item('mixer:hc/flowtemphc', 31, `hc${n}`)
+      ]
+    : [])
+];
+const water = (n: number) => [
+  item('boiler:dhw/curtemp', 47.3, n === 1 ? 'dhw' : `dhw${n}`),
+  item('boiler:dhw/circ', 'on', n === 1 ? 'dhw' : `dhw${n}`),
+  item('boiler:dhw/charging', 'on', n === 1 ? 'dhw' : `dhw${n}`)
+];
+const solar = [
+  item('solar:collectortemp', 43.9),
+  item('solar:solarpump', 'on'),
+  item('solar:solarpumpmod', 60, '', DeviceValueUOM.PERCENT),
+  item('solar:cylbottomtemp', 38),
+  item('solar:solarpower', 1200, '', DeviceValueUOM.W),
+  item('solar:energytoday', 4300, '', DeviceValueUOM.WH),
+  item('solar:energytotal', 1234.5, '', DeviceValueUOM.KWH),
+  item('solar:pumpworktime', 12000, '', DeviceValueUOM.MINUTES)
+];
+const ventilation = [
+  item('ventilation:outfresh', 6),
+  item('ventilation:infresh', 20),
+  item('ventilation:inexhaust', 22),
+  item('ventilation:outexhaust', 8),
+  item('ventilation:ventinspeed', 57),
+  item('ventilation:ventoutspeed', 57)
+];
+
+// ---- rendering without a browser
+let screen = 1200;
+beforeAll(() => {
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: {
+      get innerWidth() {
+        return screen;
+      }
+    }
+  });
+});
+afterAll(() => {
+  delete (globalThis as { window?: unknown }).window;
+});
+
+const render = (items: SysItem[], width = 1200): string => {
+  screen = width;
+  return renderToStaticMarkup(
+    createElement(TypesafeI18n, {
+      locale: 'en',
+      children: createElement(
+        MemoryRouter,
+        null,
+        createElement(PlantView, { items })
+      )
+    })
+  );
+};
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** The boxes of the parts in the coordinates of the picture. */
+const boxes = (html: string) => {
+  const svg = html.slice(html.indexOf('class="sys-hp-svg sys-plant-svg'));
+  const [, , width, height] = /viewBox="([^"]+)"/
+    .exec(svg)![1]!
+    .split(' ')
+    .map(Number) as [number, number, number, number];
+  const stack: [number, number][] = [[0, 0]];
+  const found: Rect[] = [];
+  for (const [tag, name] of svg.matchAll(/<\/?(g|rect)\b[^>]*>/g)) {
+    const [dx, dy] = stack[stack.length - 1]!;
+    if (name === 'g') {
+      if (tag.startsWith('</')) stack.pop();
+      else if (!tag.endsWith('/>')) {
+        const t = /transform="translate\(([-\d.]+),\s*([-\d.]+)\)/.exec(tag);
+        stack.push([dx + Number(t?.[1] ?? 0), dy + Number(t?.[2] ?? 0)]);
+      }
+    } else if (tag.includes('sys-plant-box')) {
+      const at = (a: string) =>
+        Number(new RegExp(` ${a}="([-\\d.]+)"`).exec(tag)![1]);
+      found.push({
+        x: at('x') + dx,
+        y: at('y') + dy,
+        w: at('width'),
+        h: at('height')
+      });
+    }
+  }
+  return { width, height, found };
+};
+
+const overlap = (a: Rect, b: Rect) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+const check = (html: string, what: string) => {
+  expect(html, what).not.toMatch(/NaN|undefined|Infinity|\[object/);
+  const { width, height, found } = boxes(html);
+  found.forEach((a, i) => {
+    expect(
+      a.x >= 0 && a.y >= 0 && a.x + a.w <= width && a.y + a.h <= height,
+      `${what}: box ${JSON.stringify(a)} outside ${width}x${height}`
+    ).toBe(true);
+    found.slice(i + 1).forEach((b) => {
+      expect(
+        overlap(a, b),
+        `${what}: ${JSON.stringify(a)} covers ${JSON.stringify(b)}`
+      ).toBe(false);
+    });
+  });
+  return found.length;
+};
+
+describe('every combination of parts', () => {
+  const sources = {
+    none: [],
+    boiler,
+    heatpump: heatPump,
+    hybrid: [...boiler, ...heatPump.filter((i) => i.key !== 'boiler:curflowtemp')]
+  };
+  for (const [name, source] of Object.entries(sources)) {
+    it(`draws without overlaps, wide and narrow: ${name}`, () => {
+      for (const circuits of [0, 1, 2, 3, 4, 5, 8]) {
+        for (const tanks of [0, 1, 2, 3]) {
+          for (const extra of [[], solar, ventilation, [...solar, ...ventilation]]) {
+            if (!source.length && !circuits) continue;
+            const items = [
+              ...source,
+              ...Array.from({ length: circuits }, (_, i) =>
+                circuit(i + 1, i % 2 === 1)
+              ).flat(),
+              ...Array.from({ length: tanks }, (_, i) => water(i + 1)).flat(),
+              ...extra
+            ];
+            const parts =
+              // hot water values come from the boiler, so tanks bring its box along
+              (name === 'hybrid' ? 2 : name === 'none' ? (tanks ? 1 : 0) : 1) +
+              circuits +
+              tanks +
+              (extra.includes(solar[0]!) ? 1 : 0) +
+              (extra.includes(ventilation[0]!) ? 1 : 0);
+            for (const width of [1200, 400]) {
+              const what = `${name} hc${circuits} dhw${tanks} +${extra.length} @${width}`;
+              expect(check(render(items, width), what), what).toBe(parts);
+            }
+          }
+        }
+      }
+    });
+  }
+});
+
+describe('what is shown', () => {
+  it('draws no boiler for a plant without one', () => {
+    const html = render(circuit(1, true));
+    expect(html).not.toContain('BOILER');
+    expect(boxes(html).found).toHaveLength(1);
+  });
+
+  it('leaves out temperatures nobody reports', () => {
+    const html = render(circuit(1));
+    expect(html).not.toContain('>Flow<');
+    expect(html).not.toContain('>Outside');
+  });
+
+  it('takes the output of a burner that reports no flame', () => {
+    const html = render([
+      item('boiler:curflowtemp', 50),
+      item('boiler:curburnpow', 30)
+    ]);
+    expect(html).toContain('30 %');
+  });
+
+  it('shows the solar values that are reported', () => {
+    const html = render([...boiler, ...solar, ...water(1)]);
+    for (const text of [
+      'Cylinder bottom',
+      '38°',
+      '4,300 Wh',
+      '1,234.5 kWh',
+      '200 h'
+    ]) {
+      expect(html).toContain(text);
+    }
+  });
+
+  it('lets water move in the solar pipe only while its pump runs', () => {
+    const solarFlow = /class="sys-hp-flow" stroke="var\(--hp-pv\)"/;
+    const off = solar.map((i) =>
+      i.key === 'solar:solarpump' ? item('solar:solarpump', 'off') : i
+    );
+    expect(render([...boiler, ...water(1), ...solar])).toMatch(solarFlow);
+    expect(render([...boiler, ...water(1), ...off])).not.toMatch(solarFlow);
+  });
+
+  it('keeps every pipe still when nothing runs', () => {
+    const idle = [
+      item('boiler:curflowtemp', 20),
+      item('boiler:burngas', 'off'),
+      item('thermostat:hc/seltemp', 0, 'hc1'),
+      item('thermostat:hc/targetflowtemp', 0, 'hc1'),
+      item('boiler:dhw/curtemp', 40, 'dhw')
+    ];
+    expect(render(idle)).not.toContain('sys-hp-flow');
+    expect(render(idle, 400)).not.toContain('sys-hp-flow');
+  });
+});
+
+// every case here is one kind of hardware that reports differently from the test plant
+describe('hardware that reports differently', () => {
+  const pipeMoves = /class="sys-hp-flow"/;
+
+  it('draws no boiler box for a heat pump that reports a burner power', () => {
+    const html = render([...heatPump, item('boiler:curburnpow', 0)]);
+    expect(html).not.toContain('BOILER');
+    expect(boxes(html).found).toHaveLength(1);
+  });
+
+  it('shows a hybrid module running, whose speed is in hpcompspder1', () => {
+    const data = plantData([
+      ...boiler,
+      item('boiler:hpcompspd', 0),
+      item('heatpump:hpcompspder1', 45),
+      // an enum as the firmware sends it, with its list of options
+      {
+        ...item('heatpump:hpactivity', 'heating'),
+        dv: { id: 'hpactivity', v: 'heating', u: 0, l: ['off', 'heating'] }
+      }
+    ]);
+    expect(data.hpState.compressorOn).toBe(true);
+    expect(data.speed).toBe(45);
+  });
+
+  it('asks the boiler when the thermostat sends no flow demand', () => {
+    const rc25 = (active: string, set: number) => [
+      item('thermostat:hc/seltemp', set, 'hc1'),
+      item('boiler:heatingactive', active)
+    ];
+    expect(plantCircuits(rc25('on', 21))[0]).toMatchObject({ on: true });
+    expect(plantCircuits(rc25('off', 21))[0]).toMatchObject({ on: false });
+    expect(plantCircuits(rc25('on', 0))[0]).toMatchObject({ on: false });
+  });
+
+  it('ignores the valve value of an MM10 and lets the pump decide', () => {
+    const mm10 = circuit(1, true).map((i) =>
+      i.key === 'mixer:hc/valvestatus' ? { ...item(i.key, 0, 'hc1'), prod: 69 } : i
+    );
+    expect(plantCircuits(mm10)[0]).toMatchObject({ on: true, valve: undefined });
+    expect(render(mm10)).toMatch(pipeMoves);
+  });
+
+  it('takes a second tank from the hot water module', () => {
+    const items = [
+      ...water(1),
+      item('water:dhw/temp', 51, 'dhw2'),
+      item('water:dhw/pump', 'on', 'dhw2')
+    ];
+    expect(dhwCircuits(items)[1]).toMatchObject({
+      no: 2,
+      temp: 51,
+      charging: true
+    });
+  });
+
+  it('fills the tank by Celsius when Fahrenheit is shown', () => {
+    const tank = (v: number) =>
+      render([
+        item('boiler:curflowtemp', 90),
+        item('boiler:dhw/curtemp', v, 'dhw', DeviceValueUOM.FAHRENHEIT)
+      ]);
+    expect(tank(86)).toContain('fill="var(--hp-cold)" fill-opacity');
+    expect(tank(130)).toContain('fill="var(--hp-warm)" fill-opacity');
+  });
+});
+
+describe('tank of the heat pump schematic', () => {
+  // the height of the water in the tank
+  const fill = (unit: DeviceValueUOM, temp: number, set: number) => {
+    const html = renderToStaticMarkup(
+      createElement(TypesafeI18n, {
+        locale: 'en',
+        children: createElement(
+          MemoryRouter,
+          null,
+          createElement(HpSchematic, {
+            items: [
+              ...heatPump,
+              item('boiler:dhw/curtemp', temp, 'dhw', unit),
+              item('boiler:dhw/seltemp', set, 'dhw', unit)
+            ]
+          })
+        )
+      })
+    );
+    const height = /width="22" height="([\d.]+)"/.exec(html)![1]!;
+    return Math.round(Number(height) * 10) / 10;
+  };
+
+  it('is filled the same in Fahrenheit as in Celsius', () => {
+    const half = fill(DeviceValueUOM.DEGREES, 30, 50);
+    expect(fill(DeviceValueUOM.FAHRENHEIT, 86, 122)).toBe(half);
+  });
+});
+
+describe('plant data', () => {
+  it('needs a boiler flow temperature or a heating circuit', () => {
+    expect(hasPlantView([])).toBe(false);
+    expect(hasPlantView(ventilation)).toBe(false);
+    expect(hasPlantView(circuit(1))).toBe(true);
+    expect(hasPlantView([item('boiler:curflowtemp', 30)])).toBe(true);
+  });
+
+  it('asks the mixer pump first, then the demand', () => {
+    const [direct] = plantCircuits(circuit(1));
+    expect(direct).toMatchObject({ on: true, hasPump: false, valve: undefined });
+    const stopped = circuit(1, true).map((i) =>
+      i.key === 'mixer:hc/pumpstatus' ? item(i.key, 'off', 'hc1') : i
+    );
+    expect(plantCircuits(stopped)[0]).toMatchObject({ on: false, hasPump: true });
+  });
+
+  it('calls a set temperature of 0 set back', () => {
+    const [c] = plantCircuits([item('thermostat:hc/seltemp', 0, 'hc1')]);
+    expect(c).toMatchObject({ setback: true, target: undefined });
+  });
+
+  it('counts dhw as the first hot water circuit and sorts by number', () => {
+    const items = [10, 2, 1].flatMap(water);
+    expect(dhwCircuits(items).map((w) => w.no)).toEqual([1, 2, 10]);
+  });
+});
+
+describe('direction on the main pipes', () => {
+  const tap = (at: number, source: boolean, active = true) => ({
+    at,
+    source,
+    active
+  });
+  const directions = (...taps: ReturnType<typeof tap>[]) =>
+    trunk(taps).map((s) => s.direction);
+
+  it('runs from the source to the consumers on either side', () => {
+    expect(directions(tap(0, true), tap(10, false))).toEqual([1]);
+    expect(directions(tap(0, false), tap(10, true))).toEqual([-1]);
+    expect(directions(tap(0, false), tap(5, true), tap(10, false))).toEqual([-1, 1]);
+  });
+
+  it('stands behind the last consumer that takes heat', () => {
+    expect(directions(tap(0, true), tap(5, false), tap(10, false, false))).toEqual([
+      1, 0
+    ]);
+  });
+});
