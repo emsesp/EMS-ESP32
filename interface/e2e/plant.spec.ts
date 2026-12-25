@@ -25,3 +25,22 @@ test('the Schematic page stacks its parts on a phone', async ({ page }) => {
   const box = (await picture.boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(375);
 });
+
+test('a sensor of the gateway can be placed in the picture and taken out', async ({
+  page
+}) => {
+  await open(page, '/dashboard/plant');
+  const picture = page.locator('svg.sys-plant-svg');
+  const chip = picture.locator('title', { hasText: 'Dallas_1' });
+  await page.getByRole('button', { name: 'Assign Sensors' }).click();
+  const place = page.getByLabel('Dallas_1 (');
+  await place.selectOption('hc1.return');
+  await expect(chip).toHaveCount(1);
+  // kept on the gateway
+  await page.reload();
+  await expect(chip).toHaveCount(1);
+  await page.getByRole('button', { name: 'Assign Sensors' }).click();
+  await expect(place).toHaveValue('hc1.return');
+  await place.selectOption('');
+  await expect(chip).toHaveCount(0);
+});
