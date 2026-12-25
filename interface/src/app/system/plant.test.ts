@@ -281,7 +281,6 @@ describe('what is shown', () => {
   });
 });
 
-// every case here is one kind of hardware that reports differently from the test plant
 describe('sensors of the gateway', () => {
   const sensor = (slot: string, n: number): PlacedSensor => ({
     slot,
@@ -314,6 +313,7 @@ describe('sensors of the gateway', () => {
   });
 });
 
+// every case here is one kind of hardware that reports differently from the test plant
 describe('hardware that reports differently', () => {
   const pipeMoves = /class="sys-hp-flow"/;
 
