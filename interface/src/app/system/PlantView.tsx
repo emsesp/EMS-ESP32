@@ -50,8 +50,12 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
     const target = numVal(get('thermostat:hc/seltemp'));
     const pump = get('mixer:hc/pumpstatus');
     const position = get('mixer:hc/valvestatus');
+    // "activated" says whether a mixing valve is fitted: without one the module only drives the
+    // pump, and its valve position and flow temperature stay at 0
+    const activated = get('mixer:hc/activated');
+    const mixed = !activated || isOn(activated);
     // the MM10 reports -100..100, that is not how far the valve is open
-    const valve = position?.prod === MM10 ? undefined : numVal(position);
+    const valve = !mixed || position?.prod === MM10 ? undefined : numVal(position);
     const demand = numVal(get('thermostat:hc/targetflowtemp'));
     return {
       tag,
@@ -65,7 +69,7 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
         : demand !== undefined
           ? demand > 0
           : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
-      flow: numVal(get('mixer:hc/flowtemphc')),
+      flow: mixed ? numVal(get('mixer:hc/flowtemphc')) : undefined,
       valve,
       hasPump: !!pump,
       // the circuit may still cool while the compressor pauses or makes hot water; not every

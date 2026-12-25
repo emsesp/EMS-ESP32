@@ -375,6 +375,23 @@ describe('hardware that reports differently', () => {
     expect(render(mm10)).toMatch(pipeMoves);
   });
 
+  it('draws no mixing valve where the module says none is fitted', () => {
+    const module = (activated: string) => [
+      ...circuit(1, true).map((i) =>
+        i.key === 'mixer:hc/valvestatus' ? item(i.key, 0, 'hc1') : i
+      ),
+      item('mixer:hc/activated', activated, 'hc1')
+    ];
+    // only the pump is driven: the valve position stays 0 and must not read as closed
+    expect(plantCircuits(module('off'))[0]).toMatchObject({
+      valve: undefined,
+      flow: undefined,
+      hasPump: true,
+      on: true
+    });
+    expect(plantCircuits(module('on'))[0]).toMatchObject({ valve: 0, flow: 31 });
+  });
+
   it('takes a second tank from the hot water module', () => {
     const items = [
       ...water(1),
