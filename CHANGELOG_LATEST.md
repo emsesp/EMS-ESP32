@@ -107,6 +107,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- Schematic: a heating circuit whose mixer module has no mixing valve fitted (`activated` off) was drawn with a closed valve and cold water while it was heating. The mixer value `activated` is now labelled "mixing valve fitted", its name in API and MQTT is unchanged
 - UI800/RC300 hot water switch program (0x02FF): Comfort and Eco+ were swapped when read and written. Hot water uses 2 = comfort, 3 = eco+ like `dhw/modetype`; the heating program is unchanged. Points written as `comfort` or `eco+` with an earlier 3.10.0 dev build should be set again [#3622](https://github.com/emsesp/EMS-ESP32/issues/3622)
 - Switch programs load faster after a restart: a repeated read asks only for the days still missing, and a program the thermostat answers empty (no program B on a BC400) is no longer asked for every 30 seconds. `dhw/switchprogram` without a hot water circuit says `no hot water program` [#3623](https://github.com/emsesp/EMS-ESP32/issues/3623)
 - heat pump `hphystpool` stayed unknown when the heat pump left out the first byte of the value in its reply [#3624](https://github.com/emsesp/EMS-ESP32/issues/3624)
