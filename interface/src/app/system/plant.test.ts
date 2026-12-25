@@ -274,6 +274,15 @@ describe('what is shown', () => {
   });
 });
 
+// every case here is one kind of hardware that reports differently from the test plant
+describe('hardware that reports differently', () => {
+  it('draws no boiler box for a heat pump that reports a burner power', () => {
+    const html = render([...heatPump, item('boiler:curburnpow', 0)]);
+    expect(html).not.toContain('BOILER');
+    expect(boxes(html).found).toHaveLength(1);
+  });
+});
+
 describe('plant data', () => {
   it('needs a boiler flow temperature or a heating circuit', () => {
     expect(hasPlantView([])).toBe(false);

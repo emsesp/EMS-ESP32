@@ -1024,7 +1024,8 @@ export const plantData = (items: readonly SysItem[]) => {
   const get = (key: string) => findItem(items, key);
   // heat pump values come from the boiler, or from a separate heat pump module (hybrid)
   const hp = (name: string) => get(`boiler:${name}`) ?? get(`heatpump:${name}`);
-  const burner = get('boiler:burngas') ?? get('boiler:curburnpow');
+  const burnGas = get('boiler:burngas');
+  const burner = burnGas ?? get('boiler:curburnpow');
   const power = numVal(get('boiler:curburnpow')) ?? 0;
   const hasHeatPump = hasHpSchematic(items);
   const speed = numVal(hp('hpcompspd'));
@@ -1047,13 +1048,14 @@ export const plantData = (items: readonly SysItem[]) => {
     retTemp: numVal(get('boiler:rettemp')),
     pressure: numVal(get('boiler:syspress')),
     outdoor: numVal(get('boiler:outdoortemp')),
-    // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module
+    // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module.
+    // Heat pumps report a burner power too, only a real burner (hybrid) sends burngas.
     hasBoiler:
-      items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burner),
+      items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burnGas),
     burner,
     power,
     // not every burner reports the flame itself, its output then has to do
-    burning: get('boiler:burngas') ? isOn(get('boiler:burngas')) : power > 0,
+    burning: burnGas ? isOn(burnGas) : power > 0,
     hasHeatPump,
     hp,
     speed,
