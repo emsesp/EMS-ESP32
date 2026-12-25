@@ -97,13 +97,10 @@ class Solar : public EMSdevice {
     uint8_t doubleMatchFlow_;      // double Match Flow, 00=off
 
     // telegram 0x035D
-    uint8_t collector2MaxTemp_;     // maximum allowed collectorTemp array 1
-    uint8_t collector2MinTemp_;     // minimum allowed collectorTemp array 1
     uint8_t solarPump2MinMod_;      // minimum modulation setting
     uint8_t solarPump2TurnoffDiff_; // solar pump turnoff collector/cyl diff
     uint8_t solarPump2TurnonDiff_;  // solar pump turnon collector/cyl diff
     uint8_t solarPump2Kick_;        // pump kick for vacuum collector, 00=off
-    uint8_t solarPump2Mode_;        // 00=off, 01=PWM, 02=10V
 
     // telegram 0x35C Heat assistance
     int8_t heatAssistOn_;  // is *10

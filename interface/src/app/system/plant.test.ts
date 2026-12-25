@@ -244,7 +244,7 @@ describe('what is shown', () => {
   it('shows the solar values that are reported', () => {
     const html = render([...boiler, ...solar, ...water(1)]);
     for (const text of [
-      'Cylinder bottom',
+      'Cylinder Bottom',
       '38°',
       '4,300 Wh',
       '1,234.5 kWh',

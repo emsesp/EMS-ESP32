@@ -39,7 +39,11 @@ const Dialog: FC<DialogProps> = ({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // the browser focuses the first button, sometimes with a focus ring; fields keep the focus
+      if (document.activeElement instanceof HTMLButtonElement) dialog.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
@@ -54,6 +58,7 @@ const Dialog: FC<DialogProps> = ({
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       className={cx('dialog', size)}
       aria-labelledby={titleId}
       onCancel={(e) => {
