@@ -21,6 +21,7 @@ const ROW_H = 96;
 const WARM = 'var(--hp-warm)';
 const COLD = 'var(--hp-cold)';
 const SUN = 'var(--hp-pv)';
+const MM10 = 69; // product id
 
 const numVal = (item: SysItem | undefined): number | undefined => {
   const v = item?.dv.v;
@@ -46,7 +47,9 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
     const get = (key: string) => findItem(items, key, tag);
     const target = numVal(get('thermostat:hc/seltemp'));
     const pump = get('mixer:hc/pumpstatus');
-    const valve = numVal(get('mixer:hc/valvestatus'));
+    const position = get('mixer:hc/valvestatus');
+    // the MM10 reports -100..100, that is not how far the valve is open
+    const valve = position?.prod === MM10 ? undefined : numVal(position);
     const demand = numVal(get('thermostat:hc/targetflowtemp'));
     return {
       tag,

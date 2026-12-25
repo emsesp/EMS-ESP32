@@ -277,6 +277,8 @@ describe('what is shown', () => {
 
 // every case here is one kind of hardware that reports differently from the test plant
 describe('hardware that reports differently', () => {
+  const pipeMoves = /class="sys-hp-flow"/;
+
   it('draws no boiler box for a heat pump that reports a burner power', () => {
     const html = render([...heatPump, item('boiler:curburnpow', 0)]);
     expect(html).not.toContain('BOILER');
@@ -306,6 +308,14 @@ describe('hardware that reports differently', () => {
     expect(plantCircuits(rc25('on', 21))[0]).toMatchObject({ on: true });
     expect(plantCircuits(rc25('off', 21))[0]).toMatchObject({ on: false });
     expect(plantCircuits(rc25('on', 0))[0]).toMatchObject({ on: false });
+  });
+
+  it('ignores the valve value of an MM10 and lets the pump decide', () => {
+    const mm10 = circuit(1, true).map((i) =>
+      i.key === 'mixer:hc/valvestatus' ? { ...item(i.key, 0, 'hc1'), prod: 69 } : i
+    );
+    expect(plantCircuits(mm10)[0]).toMatchObject({ on: true, valve: undefined });
+    expect(render(mm10)).toMatch(pipeMoves);
   });
 });
 
