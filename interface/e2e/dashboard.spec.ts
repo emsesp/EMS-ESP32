@@ -59,3 +59,21 @@ test('cards stay in their column when another card is folded', async ({ page }) 
   await expect(page.locator('.sys-tile-collapsed')).toHaveCount(1);
   expect(await columns()).toEqual(before);
 });
+
+// the day bars can't take focus, so the browser drew a focus ring on Cancel
+test('the hide day dialog opens without a focus ring', async ({ page }) => {
+  await page.goto('/dashboard');
+  await page
+    .locator('.sys-card', { hasText: 'Energy Use' })
+    .locator('svg g[style*="pointer"]')
+    .first()
+    .click();
+  const cancel = page.getByRole('dialog').getByRole('button', { name: 'Cancel' });
+  await expect(cancel).toBeVisible();
+  await expect(page.locator('dialog.dialog:focus')).toHaveCount(1);
+  await expect(page.locator('.btn:focus-visible')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(cancel).toHaveCount(0);
+});
