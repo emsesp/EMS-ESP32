@@ -24,6 +24,7 @@
 // browser. It is a small object {"boiler:dhw/mode": 1, ...} with the key of a value and its level (1 = Essential,
 // 2 = only in All Values). The gateway only stores it and sends it back; it is not part of the customizations.
 // The places of the sensors in the system view are kept here too, as keys "plant|<place>|<sensor>".
+// The file is part of the system backup, see System::exportSystemBackup.
 
 #define EMSESP_VIEWLEVELS_SERVICE_PATH "/rest/viewLevels" // GET: all levels, POST: replace them (admin only)
 

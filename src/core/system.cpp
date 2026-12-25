@@ -1817,6 +1817,15 @@ bool System::check_restore() {
                         saveSettings(EMSESP_MODULES_FILE, section);
                     }
 
+                    if (section_type == "viewlevels") {
+                        // replaced, not merged: merged places could put two sensors at one pipe
+                        if (section["ViewLevels"].is<JsonObject>() && JsonFile::write(LittleFS, EMSESP_VIEWLEVELS_FILE, section["ViewLevels"])) {
+                            LOG_INFO("View levels restored");
+                        } else {
+                            LOG_ERROR("Failed to restore the view levels");
+                        }
+                    }
+
                     if (section_type == "customSupport") {
                         // it's a custom support, extract json and write to /config/customSupport.json file
                         if (JsonFile::write(LittleFS, EMSESP_CUSTOMSUPPORT_FILE, section["data"])) {
@@ -2237,6 +2246,7 @@ static const std::pair<const char *, const char *> SECTION_MAP[] = {
     {EMSESP_CUSTOMIZATION_FILE, "Customizations"},
     {EMSESP_CUSTOMENTITY_FILE, "Entities"},
     {EMSESP_MODULES_FILE, "Modules"},
+    {EMSESP_VIEWLEVELS_FILE, "ViewLevels"},
 };
 #endif
 
@@ -2336,6 +2346,12 @@ void System::exportSystemBackup(JsonObject output, const bool include_secrets) {
     exportSettings("modules", EMSESP_MODULES_FILE, node, include_secrets);
 
 #ifndef EMSESP_STANDALONE
+    // most gateways have none: only what the user chose in the Dashboard is stored
+    if (LittleFS.exists(EMSESP_VIEWLEVELS_FILE)) {
+        node = nodes.add<JsonObject>();
+        exportSettings("viewlevels", EMSESP_VIEWLEVELS_FILE, node, include_secrets);
+    }
+
     // special case for custom support
     File file = LittleFS.open(EMSESP_CUSTOMSUPPORT_FILE, "r");
     if (file) {
