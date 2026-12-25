@@ -103,7 +103,9 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0x4AE, "HPEnergy", true, MAKE_PF_CB(process_HpEnergy), 32);
         register_telegram_type(0x4AF, "HPMeters", true, MAKE_PF_CB(process_HpMeters), 56);
         register_telegram_type(0x4A5, "HPFan", true, MAKE_PF_CB(process_HpFan), 15);
-        register_telegram_type(0x4AA, "HPPower2", true, MAKE_PF_CB(process_HpPower2), 2);
+        // CS6800 sends only 10 bytes, without the requested power (#1957, #2770)
+        register_telegram_type(0x4AA, "HPPower2", true, MAKE_PF_CB(process_HpPower2), model() == EMSdevice::EMS_DEVICE_FLAG_CS6800 ? 2 : 12);
+        register_telegram_type(0x4AC, "HPEmState", true, MAKE_PF_CB(process_HpEmState), 1);
         register_telegram_type(0x4CA, "HPState", false, MAKE_PF_CB(process_HpState)); // broadcast every minute, #2965
         register_telegram_type(0x4A7, "HPPowerLimit", true, MAKE_PF_CB(process_HpPowerLimit), 2);
         register_telegram_type(0x4D8, "EebusPowerLimit", false, MAKE_PF_CB(process_EebusPowerLimit), 2);
@@ -1007,6 +1009,10 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
                               DeviceValueUOM::NONE,
                               MAKE_CF_CB(set_shutdown));
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpCurrPower_, DeviceValueType::UINT16, FL_(hpCurrPower), DeviceValueUOM::W);
+        if (model() != EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+            register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpReqPower_, DeviceValueType::UINT16, FL_(hpReqPower), DeviceValueUOM::W);
+        }
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &emState_, DeviceValueType::UINT8, FL_(emState), DeviceValueUOM::NONE);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &hpPowerLimit_,
                               DeviceValueType::UINT16,
@@ -1025,6 +1031,11 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &auxHeater_, DeviceValueType::BOOL, FL_(auxHeater), DeviceValueUOM::NONE, MAKE_CF_CB(set_auxHeater));
 
         // heatpump DHW settings
+        if (model() != EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+            // read only, the range isn't known: start temps of 51 and 52°C were seen, the CS6800 allows 32..48°C
+            register_device_value(DeviceValueTAG::TAG_DHW1, &emStartTemp_, DeviceValueType::UINT8, FL_(emStartTemp), DeviceValueUOM::DEGREES);
+            register_device_value(DeviceValueTAG::TAG_DHW1, &emT7StopTemp_, DeviceValueType::UINT8, FL_(emT7StopTemp), DeviceValueUOM::DEGREES);
+        }
         register_device_value(DeviceValueTAG::TAG_DHW1,
                               &wwAlternatingOper_,
                               DeviceValueType::BOOL,
@@ -2694,10 +2705,10 @@ void Boiler::process_HpDhwSettings(const std::shared_ptr<const Telegram> & teleg
     has_update(telegram, wwComfStopTemp_, 8);
     has_update(telegram, wwEcoStopTemp_, 9);
     has_update(telegram, wwEcoPlusStopTemp_, 10);
+    has_update(telegram, emT7StopTemp_, 6); // CS6800: 48..63°C or 0
+    has_update(telegram, emStartTemp_, 7);  // CS6800: 32..48°C
     if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
-        has_update(telegram, emT7StopTemp_, 6); // 48..63°C, 0 when the energy manager is not configured
-        has_update(telegram, emStartTemp_, 7);  // 32..48°C
-        has_update(telegram, emStopTemp_, 11);  // 48..63°C
+        has_update(telegram, emStopTemp_, 11); // 48..63°C
     }
 }
 
@@ -2757,6 +2768,14 @@ void Boiler::process_HpFan(const std::shared_ptr<const Telegram> & telegram) {
 // 0x4AA
 void Boiler::process_HpPower2(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, hpCurrPower_, 0);
+    has_update(telegram, hpReqPower_, 10); // also set while the compressor is off
+}
+
+// 0x4AC, how the heat pump sees the energy manager. Raw code, meaning inferred from Compress 7000i AW logs:
+// 0 none (0x4A7 expired), 1 present, 0x4A7 is 0, 2 power released, 3 extra hot water charge planned or running
+// a WLW186i sent 1 while power was released in 0x4A7 offset 4 (#1957)
+void Boiler::process_HpEmState(const std::shared_ptr<const Telegram> & telegram) {
+    has_update(telegram, emState_, 0);
 }
 
 // 0x4CA, broadcast by the heat pump every minute, see discussion #2965
@@ -2814,7 +2833,7 @@ void Boiler::process_HpUnitName(const std::shared_ptr<const Telegram> & telegram
     }
 }
 
-// 0x4A7
+// 0x4A7, power released by an energy manager. About 4 minutes after the last write it goes to 65535 (no value)
 void Boiler::process_HpPowerLimit(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, hpPowerLimit_, 0);
 }

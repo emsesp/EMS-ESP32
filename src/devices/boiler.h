@@ -352,8 +352,10 @@ class Boiler : public EMSdevice {
     uint8_t  elHeatStep3_;
     uint16_t hpPowerLimit_;
     uint16_t hpCurrPower_;
+    uint16_t hpReqPower_;      // 0x4AA/10
     uint32_t eebusPowerLimit_; // uint16 on the bus, 65535 (no limit) is above the uint16 notset
     uint8_t  eebusLimitActive_;
+    uint8_t  emState_; // 0x4AC/0 energy manager as seen by the heat pump
     uint16_t pc0lpm_;
     uint16_t pc0Flow_;
     uint8_t  pc0FlowInvalidCount_ = 0; // consecutive 0xFFFF at 0xE4:36 before clearing (#3224 / #3385)
@@ -448,6 +450,7 @@ class Boiler : public EMSdevice {
     void process_WeatherComp(const std::shared_ptr<const Telegram> & telegram);
     void process_HpFan(const std::shared_ptr<const Telegram> & telegram);
     void process_HpPower2(const std::shared_ptr<const Telegram> & telegram);
+    void process_HpEmState(const std::shared_ptr<const Telegram> & telegram);
     void process_HpState(const std::shared_ptr<const Telegram> & telegram);
     void process_HpSwVersion(const std::shared_ptr<const Telegram> & telegram);
     void process_HpUnitName(const std::shared_ptr<const Telegram> & telegram);
