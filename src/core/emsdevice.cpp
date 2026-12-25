@@ -35,16 +35,6 @@ uint16_t EMSdevice::count_entities() {
     return count;
 }
 
-// count favorites, used in Dashboard
-uint16_t EMSdevice::count_entities_fav() {
-    uint16_t count = 0;
-    for (const auto & dv : devicevalues_) {
-        count += dv.has_state(DeviceValueState::DV_FAVORITE) && dv.hasValue();
-    }
-
-    return count;
-}
-
 // return translated tag name based on tag id
 const char * EMSdevice::tag_to_string(int8_t tag, const bool translate) {
     int8_t tag_n = (tag < 0 || tag >= DeviceValue::NUM_TAGS) ? 0 : tag;
@@ -1176,9 +1166,8 @@ bool EMSdevice::export_values(uint8_t device_type, JsonObject output, const int8
 // except additional data is stored in the JSON document needed for the Web UI like the UOM and command
 // v=value, u=uom, n=name, c=cmd, h=help string, s=step, m=min, x=max
 // see types.ts::DeviceValue for the structure
-void EMSdevice::generate_values_web(JsonObject output, const bool is_dashboard) {
+void EMSdevice::generate_values_web(JsonObject output) {
     JsonArray nodes = output["nodes"].to<JsonArray>();
-    uint8_t   count = 0;
 
     for (auto & dv : devicevalues_) {
         auto fullname = dv.get_fullname();
@@ -1186,19 +1175,8 @@ void EMSdevice::generate_values_web(JsonObject output, const bool is_dashboard) 
         // check conditions:
         //  1. fullname cannot be empty
         //  2. it must have a valid value, unless its a command like 'reset'
-        //  3. if is_dashboard then only show favs
-        bool matching_states = (is_dashboard) ? dv.has_state(DeviceValueState::DV_FAVORITE) : !dv.has_state(DeviceValueState::DV_WEB_EXCLUDE);
-
-        if (matching_states && !fullname.empty() && (dv.hasValue() || (dv.type == DeviceValueType::CMD))) {
-            JsonObject root_obj = nodes.add<JsonObject>(); // create the object, we know there is a value
-
-            JsonObject obj;
-            if (is_dashboard) {
-                root_obj["id"] = (unique_id() * 100) + count++; // make unique
-                obj            = root_obj["dv"].to<JsonObject>();
-            } else {
-                obj = root_obj;
-            }
+        if (!dv.has_state(DeviceValueState::DV_WEB_EXCLUDE) && !fullname.empty() && (dv.hasValue() || (dv.type == DeviceValueType::CMD))) {
+            JsonObject obj = nodes.add<JsonObject>(); // create the object, we know there is a value
 
             uint8_t fahrenheit = 0;
 
