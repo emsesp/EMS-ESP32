@@ -190,6 +190,7 @@ This file has been auto-generated. Do not modify.
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
 | shutdown | shutdown | cmd |   | true | DEVICE_DATA | 255 | 1 | 1 |
 | hpcurrpower | compressor current power | uint16 | W | false | DEVICE_DATA | 256 | 1 | 1 |
+| emstate | energy manager state | uint8 |   | false | DEVICE_DATA | 393 | 1 | 1 |
 | hppowerlimit | power limit | uint16 | W | true | DEVICE_DATA | 257 | 1 | 1 |
 | eebuspowerlimit | EEBUS power limit | uint24 (&gt;=0&lt;=65535) | W | true | DEVICE_DATA | 291 | 2 | 1 |
 | eebuslimitactive | EEBUS power limit active | boolean |   | false | DEVICE_DATA | 293 | 1 | 1 |
@@ -2998,10 +2999,14 @@ This file has been auto-generated. Do not modify.
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
 | shutdown | shutdown | cmd |   | true | DEVICE_DATA | 255 | 1 | 1 |
 | hpcurrpower | compressor current power | uint16 | W | false | DEVICE_DATA | 256 | 1 | 1 |
+| hpreqpower | requested power | uint16 | W | false | DEVICE_DATA | 394 | 1 | 1 |
+| emstate | energy manager state | uint8 |   | false | DEVICE_DATA | 393 | 1 | 1 |
 | hppowerlimit | power limit | uint16 | W | true | DEVICE_DATA | 257 | 1 | 1 |
 | eebuspowerlimit | EEBUS power limit | uint24 (&gt;=0&lt;=65535) | W | true | DEVICE_DATA | 291 | 2 | 1 |
 | eebuslimitactive | EEBUS power limit active | boolean |   | false | DEVICE_DATA | 293 | 1 | 1 |
 | auxheater | aux heater | boolean |   | true | DEVICE_DATA | 258 | 1 | 1 |
+| dhw.emstarttemp | EM start temp | uint8 | C | false | DHW | 80 | 1 | 1 |
+| dhw.emt7stoptemp | EM T7 stop temp | uint8 | C | false | DHW | 81 | 1 | 1 |
 | dhw.alternatingop | alternating operation | boolean |   | true | DHW | 17 | 1 | 1 |
 | dhw.altopprioheat | prioritise heating during dhw | uint8 (&gt;=20&lt;=120) | minutes | true | DHW | 18 | 1 | 1 |
 | dhw.altopprio | prioritise dhw during heating | uint8 (&gt;=30&lt;=120) | minutes | true | DHW | 19 | 1 | 1 |
@@ -3239,10 +3244,14 @@ This file has been auto-generated. Do not modify.
 | fanspd | fan speed | uint8 | % | false | DEVICE_DATA | 254 | 1 | 1 |
 | shutdown | shutdown | cmd |   | true | DEVICE_DATA | 255 | 1 | 1 |
 | hpcurrpower | compressor current power | uint16 | W | false | DEVICE_DATA | 256 | 1 | 1 |
+| hpreqpower | requested power | uint16 | W | false | DEVICE_DATA | 394 | 1 | 1 |
+| emstate | energy manager state | uint8 |   | false | DEVICE_DATA | 393 | 1 | 1 |
 | hppowerlimit | power limit | uint16 | W | true | DEVICE_DATA | 257 | 1 | 1 |
 | eebuspowerlimit | EEBUS power limit | uint24 (&gt;=0&lt;=65535) | W | true | DEVICE_DATA | 291 | 2 | 1 |
 | eebuslimitactive | EEBUS power limit active | boolean |   | false | DEVICE_DATA | 293 | 1 | 1 |
 | auxheater | aux heater | boolean |   | true | DEVICE_DATA | 258 | 1 | 1 |
+| dhw.emstarttemp | EM start temp | uint8 | C | false | DHW | 80 | 1 | 1 |
+| dhw.emt7stoptemp | EM T7 stop temp | uint8 | C | false | DHW | 81 | 1 | 1 |
 | dhw.alternatingop | alternating operation | boolean |   | true | DHW | 17 | 1 | 1 |
 | dhw.altopprioheat | prioritise heating during dhw | uint8 (&gt;=20&lt;=120) | minutes | true | DHW | 18 | 1 | 1 |
 | dhw.altopprio | prioritise dhw during heating | uint8 (&gt;=30&lt;=120) | minutes | true | DHW | 19 | 1 | 1 |

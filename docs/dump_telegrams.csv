@@ -212,6 +212,7 @@ telegram_type_id,name,is_fetched
 0x04A5,HPFan,fetched
 0x04A7,HPPowerLimit,fetched
 0x04AA,HPPower2,fetched
+0x04AC,HPEmState,fetched
 0x04AE,HPEnergy,fetched
 0x04AF,HPMeters,fetched
 0x04CA,HPState, 
