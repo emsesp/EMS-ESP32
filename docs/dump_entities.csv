@@ -176,6 +176,7 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,fanspd,fan speed,uint8,%,false,sensor.boiler_fan_speed,sensor.boiler_fanspd,6,0,1,254,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,shutdown,shutdown,cmd [off\|on] (>=0<=0), ,true,sensor.boiler_shutdown,sensor.boiler_shutdown,6,0,1,255,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpcurrpower,compressor current power,uint16,W,false,sensor.boiler_compressor_current_power,sensor.boiler_hpcurrpower,6,0,1,256,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,emstate,energy manager state,uint8, ,false,sensor.boiler_energy_manager_state,sensor.boiler_emstate,6,0,1,393,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hppowerlimit,power limit,uint16 (>=0<=0),W,true,number.boiler_power_limit,number.boiler_hppowerlimit,6,0,1,257,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,eebuspowerlimit,EEBUS power limit,uint24 (>=0<=65535),W,true,number.boiler_EEBUS_power_limit,number.boiler_eebuspowerlimit,6,0,1,291,2
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,eebuslimitactive,EEBUS power limit active,boolean, ,false,binary_sensor.boiler_EEBUS_power_limit_active,binary_sensor.boiler_eebuslimitactive,6,0,1,293,1
@@ -2879,10 +2880,14 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,fanspd,fan speed,uint8,%,false,sensor.boiler_fan_speed,sensor.boiler_fanspd,6,0,1,254,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,shutdown,shutdown,cmd [off\|on] (>=0<=0), ,true,sensor.boiler_shutdown,sensor.boiler_shutdown,6,0,1,255,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpcurrpower,compressor current power,uint16,W,false,sensor.boiler_compressor_current_power,sensor.boiler_hpcurrpower,6,0,1,256,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpreqpower,requested power,uint16,W,false,sensor.boiler_requested_power,sensor.boiler_hpreqpower,6,0,1,394,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,emstate,energy manager state,uint8, ,false,sensor.boiler_energy_manager_state,sensor.boiler_emstate,6,0,1,393,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hppowerlimit,power limit,uint16 (>=0<=0),W,true,number.boiler_power_limit,number.boiler_hppowerlimit,6,0,1,257,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,eebuspowerlimit,EEBUS power limit,uint24 (>=0<=65535),W,true,number.boiler_EEBUS_power_limit,number.boiler_eebuspowerlimit,6,0,1,291,2
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,eebuslimitactive,EEBUS power limit active,boolean, ,false,binary_sensor.boiler_EEBUS_power_limit_active,binary_sensor.boiler_eebuslimitactive,6,0,1,293,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,auxheater,aux heater,boolean (>=0<=0), ,true,switch.boiler_aux_heater,switch.boiler_auxheater,6,0,1,258,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,dhw.emstarttemp,EM start temp,uint8,C,false,sensor.boiler_dhw_EM_start_temp,sensor.boiler_dhw_emstarttemp,6,9,1,80,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,dhw.emt7stoptemp,EM T7 stop temp,uint8,C,false,sensor.boiler_dhw_EM_T7_stop_temp,sensor.boiler_dhw_emt7stoptemp,6,9,1,81,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,dhw.alternatingop,alternating operation,boolean (>=0<=0), ,true,switch.boiler_dhw_alternating_operation,switch.boiler_dhw_alternatingop,6,9,1,17,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,dhw.altopprioheat,prioritise heating during dhw,uint8 (>=20<=120),minutes,true,number.boiler_dhw_prioritise_heating_during_dhw,number.boiler_dhw_altopprioheat,6,9,1,18,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,dhw.altopprio,prioritise dhw during heating,uint8 (>=30<=120),minutes,true,number.boiler_dhw_prioritise_dhw_during_heating,number.boiler_dhw_altopprio,6,9,1,19,1
@@ -3115,10 +3120,14 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "Geo 5xx",boiler,173,fanspd,fan speed,uint8,%,false,sensor.boiler_fan_speed,sensor.boiler_fanspd,6,0,1,254,1
 "Geo 5xx",boiler,173,shutdown,shutdown,cmd [off\|on] (>=0<=0), ,true,sensor.boiler_shutdown,sensor.boiler_shutdown,6,0,1,255,1
 "Geo 5xx",boiler,173,hpcurrpower,compressor current power,uint16,W,false,sensor.boiler_compressor_current_power,sensor.boiler_hpcurrpower,6,0,1,256,1
+"Geo 5xx",boiler,173,hpreqpower,requested power,uint16,W,false,sensor.boiler_requested_power,sensor.boiler_hpreqpower,6,0,1,394,1
+"Geo 5xx",boiler,173,emstate,energy manager state,uint8, ,false,sensor.boiler_energy_manager_state,sensor.boiler_emstate,6,0,1,393,1
 "Geo 5xx",boiler,173,hppowerlimit,power limit,uint16 (>=0<=0),W,true,number.boiler_power_limit,number.boiler_hppowerlimit,6,0,1,257,1
 "Geo 5xx",boiler,173,eebuspowerlimit,EEBUS power limit,uint24 (>=0<=65535),W,true,number.boiler_EEBUS_power_limit,number.boiler_eebuspowerlimit,6,0,1,291,2
 "Geo 5xx",boiler,173,eebuslimitactive,EEBUS power limit active,boolean, ,false,binary_sensor.boiler_EEBUS_power_limit_active,binary_sensor.boiler_eebuslimitactive,6,0,1,293,1
 "Geo 5xx",boiler,173,auxheater,aux heater,boolean (>=0<=0), ,true,switch.boiler_aux_heater,switch.boiler_auxheater,6,0,1,258,1
+"Geo 5xx",boiler,173,dhw.emstarttemp,EM start temp,uint8,C,false,sensor.boiler_dhw_EM_start_temp,sensor.boiler_dhw_emstarttemp,6,9,1,80,1
+"Geo 5xx",boiler,173,dhw.emt7stoptemp,EM T7 stop temp,uint8,C,false,sensor.boiler_dhw_EM_T7_stop_temp,sensor.boiler_dhw_emt7stoptemp,6,9,1,81,1
 "Geo 5xx",boiler,173,dhw.alternatingop,alternating operation,boolean (>=0<=0), ,true,switch.boiler_dhw_alternating_operation,switch.boiler_dhw_alternatingop,6,9,1,17,1
 "Geo 5xx",boiler,173,dhw.altopprioheat,prioritise heating during dhw,uint8 (>=20<=120),minutes,true,number.boiler_dhw_prioritise_heating_during_dhw,number.boiler_dhw_altopprioheat,6,9,1,18,1
 "Geo 5xx",boiler,173,dhw.altopprio,prioritise dhw during heating,uint8 (>=30<=120),minutes,true,number.boiler_dhw_prioritise_dhw_during_heating,number.boiler_dhw_altopprio,6,9,1,19,1
