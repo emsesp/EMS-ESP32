@@ -179,8 +179,9 @@ const numVal = (item: SysItem | undefined): number | undefined => {
 };
 
 /**
- * What the heat pump does, the one set of rules for the schematic and the system view. The COP is
- * empty while it cannot be trusted: compressor off, defrosting or blocked by the utility.
+ * What the heat pump does, the one set of rules for the schematic and the system view. While the
+ * utility blocks it the compressor is off, whatever the unit reports. The COP is empty while it
+ * cannot be trusted: compressor off or defrosting.
  */
 export const hpStatus = (items: readonly SysItem[]) => {
   const activity = hpItem(items, 'hpactivity');
@@ -196,9 +197,10 @@ export const hpStatus = (items: readonly SysItem[]) => {
     kind === 'defrost';
   // without on/off and activity only the speed tells
   const compressorOn =
-    isOn(compressor) ||
-    running ||
-    (!compressor && !activity && (numVal(compSpdItem(items)) ?? 0) > 0);
+    !inputSignals(items).evuOn &&
+    (isOn(compressor) ||
+      running ||
+      (!compressor && !activity && (numVal(compSpdItem(items)) ?? 0) > 0));
   // auxheaterstatus is an hpactivity enum: option 0 is "none", the rest name what it heats
   const boosterIdx = enumIndex(booster);
   const boosterOn = boosterIdx >= 0 ? boosterIdx > 0 : isOn(booster);
@@ -215,7 +217,7 @@ export const hpStatus = (items: readonly SysItem[]) => {
   const heatOut = watts(hpItem(items, 'hppower'));
   const elecIn = watts(hpItem(items, 'hpcurrpower'));
   const ratio = heatOut && elecIn && elecIn > 50 ? heatOut / elecIn : 0;
-  const trusted = compressorOn && kind !== 'defrost' && !inputSignals(items).evuOn;
+  const trusted = compressorOn && kind !== 'defrost';
   const cop = trusted && ratio >= 0.5 && ratio <= 10 ? ratio.toFixed(1) : '';
 
   return { kind, compressorOn, boosterOn, boosterIdx, cop };
@@ -617,14 +619,14 @@ export const HpSchematic = ({
       drag={drag}
     >
       <HouseSvg
-        compressorOn={compressorOn && !evuOn}
+        compressorOn={compressorOn}
         boosterOn={boosterOn}
         defrost={defrosting}
         dhw={dhw}
         heating={heatingOn && !dhw && !defrosting}
         pvOn={pvOn}
         blocked={evuOn}
-        flowing={isOn(pump) || (compressorOn && !evuOn)}
+        flowing={isOn(pump) || compressorOn}
         supply={deg(supply)}
         ret={deg(ret)}
         flow={volumeFlow ? format(volumeFlow.dv.v, volumeFlow.dv.u) : ''}
@@ -636,7 +638,7 @@ export const HpSchematic = ({
         fanLabel={fanSpd?.label ?? ''}
         compSpeed={compSpd ? format(compSpd.dv.v, compSpd.dv.u) : ''}
         compLabel={compSpd?.label ?? ''}
-        compFrac={compressorOn && !evuOn ? clamp01((numVal(compSpd) ?? 0) / 100) : 0}
+        compFrac={compressorOn ? clamp01((numVal(compSpd) ?? 0) / 100) : 0}
         cop={cop}
         copName={cooling ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP()}
         copLabel={`${hpItem(items, 'hppower')?.label ?? ''} / ${hpItem(items, 'hpcurrpower')?.label ?? ''}`}
@@ -644,11 +646,11 @@ export const HpSchematic = ({
       <div className="sys-hp-stats">
         <TileStat
           label={LL.SYS_ENERGY_COMPRESSOR()}
-          state={stateOf(compressorOn && !evuOn)}
+          state={stateOf(compressorOn)}
           value={
             !compressor && !activity
               ? '–'
-              : compressorOn && !evuOn
+              : compressorOn
                 ? LL.SYS_HP_ACTIVE()
                 : LL.SYS_HP_OFF()
           }

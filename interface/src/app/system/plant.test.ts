@@ -301,6 +301,43 @@ describe('hardware that reports differently', () => {
     expect(data.speed).toBe(45);
   });
 
+  // an enum as the firmware sends it, with the index of the option
+  const activity = (n: number, v: string) => ({
+    ...item('boiler:hpactivity', v),
+    dv: { id: 'hpactivity', v, u: 0, n }
+  });
+
+  it('draws the circuits cold while the heat pump cools', () => {
+    const heating = render([...heatPump, activity(1, 'heating'), ...circuit(1)]);
+    expect(heating).toContain('sys-plant-wisp');
+    expect(heating).not.toContain('--hp-warm:');
+    for (const width of [1200, 400]) {
+      const cooling = render(
+        [...heatPump, activity(2, 'cooling'), ...circuit(1)],
+        width
+      );
+      expect(cooling).not.toContain('sys-plant-wisp');
+      expect(cooling).toContain('--hp-warm:var(--hp-cold)');
+      // left: two for the hot gas in the heat pump, one in the circuit that is overridden above
+      const pipes = [
+        ...cooling.matchAll(/<path d="[^"]*" class="sys-hp-flow" stroke="([^"]+)"/g)
+      ].map((m) => m[1]);
+      expect(pipes.filter((color) => color === 'var(--hp-warm)')).toHaveLength(3);
+    }
+  });
+
+  it('shows a heat pump off while the utility blocks it', () => {
+    const blocked = (state: string) =>
+      plantData([
+        ...heatPump,
+        activity(1, 'heating'),
+        item('boiler:hpin1', state),
+        item('boiler:hpin1opt', '0100000000')
+      ]).hpState.compressorOn;
+    expect(blocked('on')).toBe(false);
+    expect(blocked('off')).toBe(true);
+  });
+
   it('asks the boiler when the thermostat sends no flow demand', () => {
     const rc25 = (active: string, set: number) => [
       item('thermostat:hc/seltemp', set, 'hc1'),
@@ -323,12 +360,14 @@ describe('hardware that reports differently', () => {
     const items = [
       ...water(1),
       item('water:dhw/temp', 51, 'dhw2'),
-      item('water:dhw/pump', 'on', 'dhw2')
+      item('water:dhw/pump', 'on', 'dhw2'),
+      item('water:dhw/circ', 'on', 'dhw2')
     ];
     expect(dhwCircuits(items)[1]).toMatchObject({
       no: 2,
       temp: 51,
-      charging: true
+      charging: true,
+      circ: { key: 'water:dhw/circ' }
     });
   });
 
