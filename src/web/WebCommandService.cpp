@@ -27,6 +27,7 @@ namespace emsesp {
 #ifndef EMSESP_STANDALONE
 QueueHandle_t WebCommandService::commandQueue_ = nullptr;
 #endif
+thread_local uint8_t WebCommandService::depth_ = 0;
 
 WebCommandService::WebCommandService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
     : _httpEndpoint(WebCommands::read, WebCommands::update, this, server, EMSESP_COMMANDS_SERVICE_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
@@ -71,6 +72,7 @@ bool WebCommandService::queueCommand(const char * name, const char * value) {
         job->access             = static_cast<uint8_t>(Command::caller_access());
         job->access_reason      = Command::caller_access_reason();
         job->password_confirmed = Command::caller_password_confirmed();
+        job->depth              = depth_;
         if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping '%s'", job->name.c_str());
             delete job;
@@ -95,6 +97,7 @@ bool WebCommandService::queueProfile(const char * name) {
         job->access             = static_cast<uint8_t>(Command::caller_access());
         job->access_reason      = Command::caller_access_reason();
         job->password_confirmed = Command::caller_password_confirmed();
+        job->depth              = depth_;
         if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping profile '%s'", job->name.c_str());
             delete job;
@@ -256,6 +259,7 @@ void WebCommandService::command_task(void * pvParameters) {
         if (xQueueReceive(commandQueue_, &job, portMAX_DELAY) == pdPASS && job != nullptr) {
             Command::CallerAccess access(static_cast<Command::Access>(job->access), job->access_reason);
             Command::CallerRights rights(true, job->password_confirmed);
+            depth_ = job->depth;
             if (job->kind == CommandJob::Kind::Profile) {
                 EMSESP::webProfileService.executeProfile(job->name.c_str());
 #ifndef NO_EMSESP_FEATURE_MAIL
@@ -387,6 +391,20 @@ bool WebCommandService::executeCommand(const char * name, const char * value) {
 // handles both HTTP URLs (JSON format) and internal API commands
 // kind is the log label ("command" or "profile")
 bool WebCommandService::executeCommand(const char * name, const std::string & command, const std::string & data, const char * kind) {
+    // one that calls itself, directly or through another, would never end
+    if (depth_ >= MAX_COMMAND_DEPTH) {
+        EMSESP::logger().warning("'%s' not run: Commands or Profiles call each other more than %d levels deep", name, MAX_COMMAND_DEPTH);
+        return false;
+    }
+    struct Level {
+        Level() {
+            depth_++;
+        }
+        ~Level() {
+            depth_--;
+        }
+    } level;
+
     // the command was saved by an admin, but the caller's limits still apply: what MQTT may run, and a Web UI
     // session that must enter its password again before a factory reset
     Command::CallerRights admin(true, Command::caller_password_confirmed());

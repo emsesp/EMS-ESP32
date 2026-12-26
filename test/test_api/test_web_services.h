@@ -29,6 +29,42 @@ void profile_empty_call_test() {
     TEST_ASSERT_EQUAL_STRING("2", steps["api_data"]);
 }
 
+// a Profile or Command that calls itself, directly or through another, is stopped. Calls that end still work
+void command_calls_itself_test() {
+    JsonDocument profiles;
+    JsonArray    list       = profiles["profiles"].to<JsonArray>();
+    const char * steps[][2] = {{"self", "profiles/self"},
+                               {"ping", "profiles/pong"},
+                               {"pong", "profiles/ping"},
+                               {"outer", "profiles/inner"},
+                               {"inner", "commands/set"}};
+    for (const auto & step : steps) {
+        JsonObject item           = list.add<JsonObject>();
+        item["name"]              = step[0];
+        item["steps"][0]["cmd"]   = step[1];
+        item["steps"][0]["value"] = "";
+    }
+    EMSESP::webProfileService.update([&](WebProfiles & p) { return WebProfiles::update(profiles.as<JsonObject>(), p); });
+
+    JsonDocument commands;
+    commands["commands"][0]["name"]  = "self";
+    commands["commands"][0]["cmd"]   = "commands/self";
+    commands["commands"][0]["value"] = "";
+    commands["commands"][1]["name"]  = "set";
+    commands["commands"][1]["cmd"]   = "custom/test_ram";
+    commands["commands"][1]["value"] = "15";
+    EMSESP::webCommandService.update([&](WebCommands & c) { return WebCommands::update(commands.as<JsonObject>(), c); });
+
+    TEST_ASSERT_FALSE(EMSESP::webProfileService.dispatchProfile("self"));
+    TEST_ASSERT_FALSE(EMSESP::webProfileService.dispatchProfile("ping"));
+    TEST_ASSERT_FALSE(EMSESP::webCommandService.dispatchCommand("self"));
+    TEST_ASSERT_TRUE(EMSESP::webProfileService.dispatchProfile("outer")); // three levels
+
+    EMSESP::webCustomEntityService.command_setvalue("14", -1, "test_ram");
+    EMSESP::webProfileService.load_test_data();
+    EMSESP::webCommandService.load_test_data();
+}
+
 // reading a profile's value doesn't run it, and a lookup with a string in flash doesn't write into it
 void profile_value_read_test() {
     JsonDocument doc;
@@ -121,7 +157,7 @@ void schedule_save_keeps_state_test() {
 // switching a schedule off and on forgets that its condition has run, so it runs again if it is true
 void schedule_toggle_resets_state_test() {
     ScheduleItem & item = EMSESP::webSchedulerService.scheduleItems_->front();
-    item.retry_cnt      = 1; // has run
+    item.retry_cnt      = 1;                                                             // has run
     TEST_ASSERT_TRUE(EMSESP::webSchedulerService.command_setvalue("on", -1, item.name)); // already on
     TEST_ASSERT_EQUAL(1, item.retry_cnt);
     TEST_ASSERT_TRUE(EMSESP::webSchedulerService.command_setvalue("off", -1, item.name));
@@ -635,6 +671,7 @@ void run_web_services_tests() {
     RUN_TEST(settings_rejected_gpio_test);
     RUN_TEST(lock_order_check_test);
     RUN_TEST(profile_empty_call_test);
+    RUN_TEST(command_calls_itself_test);
     RUN_TEST(profile_value_read_test);
     RUN_TEST(mqtt_pieces_test);
     RUN_TEST(settings_first_load_gpio_test);
