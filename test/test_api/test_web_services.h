@@ -165,6 +165,70 @@ void schedule_toggle_resets_state_test() {
     TEST_ASSERT_EQUAL(0xFF, item.retry_cnt);
 }
 
+// a division by zero has no result, and a date or a version isn't a number
+void calculator_not_a_number_test() {
+    for (const char * expr : {"5/0", "0/0 > 3", "5/0 > 3", "0/0 == 0/0", "log(0) < 3", "sqrt(-1)"}) {
+        TEST_ASSERT_EQUAL_STRING_MESSAGE("", compute(expr).c_str(), expr);
+    }
+    TEST_ASSERT_EQUAL_STRING("1", compute("6/2 == 3.0").c_str());
+    TEST_ASSERT_EQUAL_STRING("nan", compute("\"nan\"").c_str()); // text stays text
+    TEST_ASSERT_EQUAL_STRING("0", compute("\"01.07.2026\" == \"01.07.2025\"").c_str());
+    TEST_ASSERT_EQUAL_STRING("0", compute("\"3.10.0\" == \"3.10.1\"").c_str());
+    TEST_ASSERT_EQUAL_STRING("1", compute("\"3.10.0\" == \"3.10.0\"").c_str());
+}
+
+#ifndef NO_EMSESP_FEATURE_PRICE
+// a scenario that stops matching applies its profile again the next time it matches, but not while it keeps matching
+void price_scenario_matches_again_test() {
+    auto & price  = EMSESP::webPriceService;
+    auto   enable = [&](bool on) {
+        price.update([on](WebPriceSettings & s) {
+            s.enabled = on;
+            s.shadow  = false;
+            strlcpy(s.region, "NL", sizeof(s.region));
+            return StateUpdateResult::CHANGED;
+        });
+        price.loop();
+    };
+    auto set = [](const char * name, const char * value) { EMSESP::webCustomEntityService.command_setvalue(value, -1, name); };
+    auto ram = []() { return compute("custom/test_ram"); };
+
+    JsonDocument profiles;
+    profiles["profiles"][0]["name"]              = "boost";
+    profiles["profiles"][0]["steps"][0]["cmd"]   = "custom/test_ram";
+    profiles["profiles"][0]["steps"][0]["value"] = "99";
+    EMSESP::webProfileService.update([&](WebProfiles & p) { return WebProfiles::update(profiles.as<JsonObject>(), p); });
+    JsonDocument scenarios;
+    JsonObject   item               = scenarios["scenarios"].to<JsonArray>().add<JsonObject>();
+    item["name"]                    = "cheap";
+    item["profile"]                 = "boost";
+    item["conditions"][0]["entity"] = "custom/test_seltemp";
+    item["conditions"][0]["op"]     = ">";
+    item["conditions"][0]["value"]  = "10";
+
+    enable(true);
+    price.test_scenarios(scenarios.as<JsonObject>());
+    set("test_seltemp", "14");
+    price.evaluate_now(false);
+    TEST_ASSERT_EQUAL_STRING("99", ram().c_str());
+    set("test_ram", "0");
+    price.evaluate_now(false); // still the same scenario
+    TEST_ASSERT_EQUAL_STRING("0", ram().c_str());
+    set("test_seltemp", "5");
+    price.evaluate_now(false); // nothing matches
+    set("test_seltemp", "14");
+    price.evaluate_now(false);
+    TEST_ASSERT_EQUAL_STRING("99", ram().c_str());
+
+    JsonDocument none;
+    none["scenarios"].to<JsonArray>();
+    price.test_scenarios(none.as<JsonObject>());
+    enable(false);
+    set("test_ram", "14");
+    EMSESP::webProfileService.load_test_data();
+}
+#endif
+
 // Home Assistant's thermostat mode, with the mode published as text or as a number
 void ha_climate_mode_template_test() {
     const auto old_format = EMSESP::system_.enum_format();
@@ -661,8 +725,10 @@ void run_web_services_tests() {
 #ifndef NO_EMSESP_FEATURE_PRICE
     RUN_TEST(price_fold_clock_change_test);
     RUN_TEST(price_preview_condition_test);
+    RUN_TEST(price_scenario_matches_again_test);
 #endif
     RUN_TEST(no_value_condition_test);
+    RUN_TEST(calculator_not_a_number_test);
     RUN_TEST(url_command_test);
     RUN_TEST(schedule_save_keeps_state_test);
     RUN_TEST(schedule_toggle_resets_state_test);

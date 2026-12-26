@@ -339,9 +339,9 @@ std::deque<Token> shuntingYard(const std::deque<Token> & tokens) {
     return queue;
 }
 
-// check if string is a number. Must contain at least one digit
+// check if string is a number. Must contain at least one digit, and two dots is a date or a version
 bool isnum(const std::string & s) {
-    if (s.empty() || s.find_first_of("0123456789") == std::string::npos) {
+    if (s.empty() || s.find_first_of("0123456789") == std::string::npos || s.find('.') != s.rfind('.')) {
         return false;
     }
 
@@ -745,6 +745,14 @@ std::string calculate(const std::string & expr) {
         default:
             return "";
             break;
+        }
+
+        // not a number, e.g. a division by zero. Compared as text it would be greater than any number
+        if (token.type == Token::Type::Unary || token.type == Token::Type::Operator) {
+            const auto & s = stack.back();
+            if (s == "inf" || s == "-inf" || s == "nan" || s == "-nan") {
+                return "";
+            }
         }
     }
 

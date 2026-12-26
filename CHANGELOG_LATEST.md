@@ -389,6 +389,8 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Saving the schedules no longer runs unchanged conditions again that are still true
 - A condition schedule that is switched off and on from the dashboard, API or MQTT runs again if its condition is true, like when it is switched on the Scheduler page
 - A Profile or Command that calls itself, directly or through another one, no longer crashes the gateway. It stops after 3 levels with a warning in the log
+- Schedule conditions and Command values: a division by zero has no result, `0/0 > 3` was true. Dates and versions such as `01.07.2026` or `3.10.0` are compared as text, only the part before the second dot was used
+- Spot Price: a scenario applies its Profile again when it matches after an hour in which no scenario matched, without a catch-all scenario it was applied only once
 - Alerts: a refused webhook is also logged on boards without PSRAM
 - Firmware install from a URL: the Web UI no longer sends an extra restart, which could boot the old version while the download was still running
 - Solar module: the minimum modulation and on/off differences of the second pump (`pump2minmod`, `turnondiff2`, `turnoffdiff2`) are read-only. The first one was accepted but never sent, the other two were written to a different telegram than the one that is read

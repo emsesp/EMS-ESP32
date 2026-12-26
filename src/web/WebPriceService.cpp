@@ -872,7 +872,10 @@ bool WebPriceService::evaluate_now(bool force_apply) {
     const ScenarioList   scenarios = scenarios_copy_();
     const ScenarioItem * winner    = pick_winner_(scenarios, hour, price, avg, rank, tm_now.tm_wday);
     if (!winner) {
-        // nothing matched: the check itself succeeded, there is nothing to apply
+        // nothing matched: the check itself succeeded, there is nothing to apply. The next match applies its profile again
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        last_scenario_[0] = '\0';
+        last_profile_[0]  = '\0';
         return true;
     }
 
