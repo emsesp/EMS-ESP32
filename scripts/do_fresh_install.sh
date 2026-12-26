@@ -72,7 +72,7 @@ fi
 # Build LittleFS from data folder
 step 33 "Building LittleFS from data folder"
 note "packs data/pre_load.json -> $LITTLEFS_BIN"
-$PYTHON build_littlefs.py data $LITTLEFS_BIN
+$PYTHON build_littlefs.py ../data $LITTLEFS_BIN
 
 # Check if all files are present
 step 33 "Checking images..."

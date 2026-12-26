@@ -11,13 +11,15 @@ on:
 permissions:
   contents: write
 
-# Single-job release for the patch branch. Toolchain matches dev_release /
+# Release for the patch branch: build, sign, release. Only the sign job has the signing key. Toolchain matches dev_release /
 # stable_release (Node 26, pnpm from interface/package.json, pioarduino 6.2.0).
 
 jobs:
-  patch-release:
+  build:
     name: 'Build Patch Release'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.build_info.outputs.VERSION }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -94,13 +96,93 @@ jobs:
         with:
           commit_message: "chore: update generated files for v${{steps.build_info.outputs.VERSION}}"
 
+      - name: Upload firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: build/firmware
+          if-no-files-found: error
+          retention-days: 1
+
+  # The only job with the signing key: the 'release' environment is limited to dev, main, patch and v* tags and needs an
+  # owner's approval. Keep it to GitHub's own actions and sign_firmware.py, nothing else may run with the key.
+  sign:
+    name: Sign firmware
+    needs: build
+    environment: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install cryptography
+        run: python3 -m pip install cryptography==46.0.7
+
+      - name: Restore firmware binaries
+        uses: actions/download-artifact@v8
+        with:
+          name: firmware
+          path: build/firmware
+
+      - name: Sign the firmware
+        if: github.repository == 'emsesp/EMS-ESP32'
+        env:
+          EMSESP_SIGNING_KEY: ${{ secrets.EMSESP_SIGNING_KEY }}
+        run: python3 scripts/sign_firmware.py sign build/firmware/*.bin
+
+      # the release job checks them again with lib/FirmwareSignature, only this job's script may run near the key
+      - name: Check the firmware signatures
+        if: github.repository == 'emsesp/EMS-ESP32'
+        run: python3 scripts/sign_firmware.py verify build/firmware/*.bin
+
+      - name: Upload signed firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: signed-firmware
+          path: build/firmware
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    name: Create GitHub Release
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Restore signed firmware
+        uses: actions/download-artifact@v8
+        with:
+          name: signed-firmware
+          path: build/firmware
+
+      - name: List firmware files
+        run: ls -la build/firmware
+
+      # with the code the devices run, so a difference with sign_firmware.py is found before the release
+      - name: Check the signatures with the firmware's own code
+        if: github.repository == 'emsesp/EMS-ESP32'
+        run: |
+          cc -c lib/FirmwareSignature/uecc_p256.c -o "$RUNNER_TEMP/uecc.o"
+          c++ -std=c++20 -DEMSESP_STANDALONE -Ilib/FirmwareSignature scripts/verify_firmware.cpp \
+            lib/FirmwareSignature/FirmwareSignature.cpp "$RUNNER_TEMP/uecc.o" -o "$RUNNER_TEMP/verify_firmware"
+          "$RUNNER_TEMP/verify_firmware" build/firmware/*.bin
+
       # own tag so the dev 'latest' pre-release is left alone, and not 'patch' which would clash with the branch name
       - name: Create GitHub Release
         id: 'automatic_releases'
         uses: emsesp/action-automatic-releases@v1.0.1
         with:
           repo_token: '${{ secrets.GITHUB_TOKEN }}'
-          title: Patch Build v${{steps.build_info.outputs.VERSION}}
+          title: Patch Build v${{ needs.build.outputs.version }}
           automatic_release_tag: 'patch-latest'
           prerelease: true
           files: |
