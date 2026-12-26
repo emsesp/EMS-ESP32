@@ -1714,6 +1714,78 @@ void chargeduration_test() {
     check(0x13, 7, "04", "60");
 }
 
+// each mode and switch reads back as what was written, and never lands on another setting. Clears all devices, so it runs last
+void mode_write_test() {
+    using DT   = EMSdevice::DeviceType;
+    using TAG  = DeviceValueTAG;
+    auto write = [](uint8_t type, const char * cmd, const char * value, int8_t tag) {
+        JsonDocument doc;
+        return Command::call(type, cmd, value, true, tag, doc.to<JsonObject>());
+    };
+    auto check_mode = [](const char * expected, int8_t tag) {
+        JsonDocument doc;
+        for (const auto & dev : EMSESP::emsdevices) {
+            if (dev && dev->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
+                dev->get_value_info(doc.to<JsonObject>(), "mode", tag);
+            }
+        }
+        TEST_ASSERT_EQUAL_STRING(expected, doc["value"] | "");
+    };
+    const auto old_format = EMSESP::system_.enum_format();
+    EMSESP::system_.enum_format(ENUM_FORMAT_VALUE);
+
+    EMSESP::clear_all_devices();
+    add_device(0x10, 192); // FW120
+    uart_telegram("90 00 FF 00 00 6F 03 02 00 CD 00 E4");
+    uart_telegram("90 00 FF 0E 00 65 03"); // heat
+    EMSESP::rxservice_.loop();
+    check_mode("heat", TAG::TAG_HC1);
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "mode", "eco", TAG::TAG_HC1));
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "seltemp", "17", TAG::TAG_HC1));
+    TEST_ASSERT_TRUE(write_queued(0x165, 16, 34));  // the eco temperature
+    TEST_ASSERT_FALSE(write_queued(0x165, 17, 34)); // that is the heat temperature
+    const bool old_ha = Mqtt::ha_enabled();
+    Mqtt::ha_enabled(true); // Home Assistant sends off
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "mode", "off", TAG::TAG_HC1));
+    Mqtt::ha_enabled(old_ha);
+    TEST_ASSERT_TRUE(write_queued(0x165, 14, 1));
+    TEST_ASSERT_FALSE(write_queued(0x165, 14, 0)); // not a mode
+    check_mode("nofrost", TAG::TAG_HC1);
+
+    EMSESP::clear_all_devices();
+    uart_telegram({0x18, 0x49, EMSdevice::EMS_TYPE_VERSION, 0, 157, 22, 2}); // CR120
+    uart_telegram("18 00 FF 00 01 A5 00 D7 00 2A 00 00 00 00");
+    uart_telegram("18 00 FF 00 01 F5 01 00 04");
+    EMSESP::rxservice_.loop();
+    check_mode("auto", TAG::TAG_DHW1);
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "mode", "off", TAG::TAG_DHW1));
+    TEST_ASSERT_TRUE(write_queued(0x2F5, 2, 0));
+    uart_telegram("18 00 FF 00 01 F5 01 00 00");
+    EMSESP::rxservice_.loop();
+    check_mode("off", TAG::TAG_DHW1);
+
+    EMSESP::clear_all_devices();
+    add_device(0x10, 158); // RC310
+    uart_telegram("10 00 FF 00 01 A5 00 D7 00 2A 00 00 00 00");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_NOT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "dhwprio", "on", TAG::TAG_HC1));
+    TEST_ASSERT_FALSE(write_queued(0x421, 3, 0xFF)); // that is pumpopt
+
+    EMSESP::clear_all_devices();
+    add_device(0x08, 123);
+    uart_telegram("08 00 33 00 08 FF 30 FB FF 28 FF 07 46 00 00"); // UBAParameterWW, no UBAParameterWWPlus
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_NOT_EQUAL(CommandRet::OK, write(DT::BOILER, "hystoff", "2", TAG::TAG_DHW1));
+    TEST_ASSERT_FALSE(write_queued(0x33, 4, 2)); // that is the charge optimization
+    uart_telegram("08 00 EA 00 00 00 00 00 00 00 FB 00 00 00 00");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::BOILER, "hystoff", "2", TAG::TAG_DHW1));
+    TEST_ASSERT_TRUE(write_queued(0xEA, 8, 2));
+
+    EMSESP::clear_all_devices();
+    EMSESP::system_.enum_format(old_format);
+}
+
 // SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
 void collectorarea_test() {
     add_device(0x30, 163); // SM100
@@ -1829,6 +1901,7 @@ int main() {
     RUN_TEST(collectorarea_test);
     RUN_TEST(hphystpool_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
+    RUN_TEST(mode_write_test); // clears all devices
 
     return UNITY_END();
 }

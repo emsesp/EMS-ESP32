@@ -201,7 +201,6 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
 
         const size_t set2_size = set2_typeids.size();
         for (uint8_t i = 0; i < set2_size; i++) {
-            // register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_RC300Set2));
             register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_PID), 4);
             register_telegram_type(hp_typeids[i], "HPSet", false, MAKE_PF_CB(process_HPSet), 6);
             register_telegram_type(hpmode_typeids[i], "HPMode", false, MAKE_PF_CB(process_HPMode), 6);
@@ -667,12 +666,14 @@ uint8_t Thermostat::HeatingCircuit::get_mode() const {
             return HeatingCircuit::Mode::AUTO;
         }
     } else if (model == EMSdevice::EMS_DEVICE_FLAG_JUNKERS) {
-        if (mode == 1) {
-            return HeatingCircuit::Mode::MANUAL;
+        if (mode == 0) {
+            return HeatingCircuit::Mode::NOFROST;
+        } else if (mode == 1) {
+            return HeatingCircuit::Mode::ECO;
         } else if (mode == 2) {
-            return HeatingCircuit::Mode::AUTO;
+            return HeatingCircuit::Mode::HEAT;
         } else if (mode == 3) {
-            return HeatingCircuit::Mode::HOLIDAY;
+            return HeatingCircuit::Mode::AUTO;
         }
     } else { // default for all other thermostats
         if (mode == 0) {
@@ -2106,7 +2107,7 @@ void Thermostat::process_RC300WWmode(const std::shared_ptr<const Telegram> & tel
         // https://github.com/emsesp/EMS-ESP32/pull/1722#discussion_r1582823521
         has_enumupdate(telegram, dhw->wwMode_, 2, {1, 2, 5}); // normal, comfort, eco+
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_CR120) {
-        has_enumupdate(telegram, dhw->wwMode_, 2, {1, 2, 4}); // normal, comfort, auto
+        has_enumupdate(telegram, dhw->wwMode_, 2, {0, 2, 4}); // off, comfort, auto, the display shows off for 0, see discussion #1779
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC100) {
         has_enumupdate(telegram, dhw->wwMode_, 2, {0, 2, 3}); // normal, on, auto
     } else {
@@ -2159,20 +2160,6 @@ void Thermostat::process_RC300Settings(const std::shared_ptr<const Telegram> & t
     has_enumupdate(telegram, ibaBuildingType_, 9, 1); // 1=light, 2=medium, 3=heavy
     has_update(telegram, ibaMinExtTemperature_, 10);
     has_update(telegram, hasSolar_, 13);
-}
-
-// 0x2CC - e.g. wwprio for  RC310 hcx parameter
-void Thermostat::process_RC300Set2(const std::shared_ptr<const Telegram> & telegram) {
-    // typeids are not in a row.  hc:0x2CC, hc2: 0x2CE  for RC310
-    // telegram is either offset 3 with data length of 1 and values 0/1 (radiators) - 10 0B FF 03 01 CC 01 F6
-    // or offset 0 with data length of 6 bytes - offset 3 values are 0x00 or 0xFF - 10 0B FF 00 01 CE FF 13 0A FF 1E 00 20
-
-    auto hc = heating_circuit(telegram);
-    if (hc == nullptr) {
-        return;
-    }
-
-    has_update(telegram, hc->wwprio, 3);
 }
 
 // 0x267 RC300 floordrying
@@ -3479,7 +3466,7 @@ bool Thermostat::set_wwmode(const char * value, const int8_t id) {
 
         write_command(0x02F5 + dhw->offset(), 2, set, 0x02F5 + dhw->offset());
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_CR120) {
-        if (!Helpers::value2enum(value, set, FL_(enum_wwMode6), {0, 2, 4})) { // normal, comfort, auto
+        if (!Helpers::value2enum(value, set, FL_(enum_wwMode6), {0, 2, 4})) { // off, comfort, auto
             return false;
         }
 
@@ -3619,12 +3606,7 @@ bool Thermostat::set_wwprio(const char * value, const int8_t id) {
         return false;
     }
 
-    if (isRC300()) {
-        write_command(set2_typeids[hc->hc()], 3, b ? 0xFF : 0x00, set2_typeids[hc->hc()]);
-    } else {
-        write_command(set_typeids[hc->hc()], 21, b ? 0xFF : 0x00, set_typeids[hc->hc()]);
-    }
-
+    write_command(set_typeids[hc->hc()], 21, b ? 0xFF : 0x00, set_typeids[hc->hc()]);
     return true;
 }
 
@@ -4434,7 +4416,7 @@ bool Thermostat::set_mode_n(const uint8_t mode, const int8_t id) {
         }
 
         // validate_typeid = monitor_typeids[hc_p];
-        if (mode == HeatingCircuit::Mode::NOFROST) {
+        if (mode == HeatingCircuit::Mode::NOFROST || mode == HeatingCircuit::Mode::OFF) { // off comes from the HA climate
             set_mode_value = 0x01;
         } else if (mode == HeatingCircuit::Mode::ECO || (mode == HeatingCircuit::Mode::NIGHT)) {
             set_mode_value = 0x02;
@@ -6601,7 +6583,6 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
         register_device_value(tag, &hc->reducemode, DeviceValueType::ENUM, FL_(enum_reducemode1), FL_(reducemode), DeviceValueUOM::NONE, MAKE_CF_CB(set_reducemode));
         register_device_value(tag, &hc->noreducetemp, DeviceValueType::INT8, FL_(noreducetemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_noreducetemp));
         register_device_value(tag, &hc->reducetemp, DeviceValueType::INT8, FL_(reducetemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_reducetemp));
-        register_device_value(tag, &hc->wwprio, DeviceValueType::BOOL, FL_(wwprio), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwprio));
         register_device_value(tag, &hc->cooling, DeviceValueType::BOOL, FL_(hpcooling), DeviceValueUOM::NONE, MAKE_CF_CB(set_cooling));
         register_device_value(tag, &hc->coolingon, DeviceValueType::BOOL, FL_(coolingOn), DeviceValueUOM::NONE);
 

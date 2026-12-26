@@ -234,7 +234,7 @@ void ha_climate_mode_template_test() {
     const auto old_format = EMSESP::system_.enum_format();
     EMSESP::system_.enum_format(ENUM_FORMAT_VALUE);
     TEST_ASSERT_EQUAL_STRING("{%if c%}None{%elif m=='manual'%}heat{%elif m=='day'%}heat{%elif m=='heat'%}heat{%elif m=='night'%}off{%elif m=='eco'%}off"
-                             "{%elif m=='off'%}off{%else%}auto{%endif%}",
+                             "{%elif m=='nofrost'%}off{%elif m=='off'%}off{%else%}auto{%endif%}",
                              Mqtt::ha_climate_mode_template("m", "c", FL_(enum_mode2)).c_str());
     EMSESP::system_.enum_format(ENUM_FORMAT_INDEX);
     TEST_ASSERT_EQUAL_STRING("{%if c%}None{%elif m==1%}heat{%elif m==0%}off{%else%}auto{%endif%}",

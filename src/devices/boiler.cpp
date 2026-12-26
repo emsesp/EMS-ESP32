@@ -3255,12 +3255,12 @@ bool Boiler::set_ww_hyst_off(const char * value, const int8_t id) {
         return false;
     }
 
-    if (is_received(EMS_TYPE_UBAParameterWWPlus)) {
-        write_command(EMS_TYPE_UBAParameterWWPlus, 8, v, EMS_TYPE_UBAParameterWWPlus);
-    } else {
-        write_command(EMS_TYPE_UBAParameterWW, 4, v, EMS_TYPE_UBAParameterWW);
+    // UBAParameterWW has no off hysteresis, offset 4 is the charge optimization there #2543
+    if (!is_received(EMS_TYPE_UBAParameterWWPlus)) {
+        return false;
     }
 
+    write_command(EMS_TYPE_UBAParameterWWPlus, 8, v, EMS_TYPE_UBAParameterWWPlus);
     return true;
 }
 

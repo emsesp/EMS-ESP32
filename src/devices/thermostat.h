@@ -531,7 +531,6 @@ class Thermostat : public EMSdevice {
     void process_RC300Set(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Timer(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300wwTimer(const std::shared_ptr<const Telegram> & telegram);
-    void process_RC300Set2(const std::shared_ptr<const Telegram> & telegram);
 
     void process_RC300Summer(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Summer2(const std::shared_ptr<const Telegram> & telegram);

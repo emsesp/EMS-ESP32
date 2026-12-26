@@ -1502,7 +1502,7 @@ std::string Mqtt::ha_climate_mode_template(const char * mode, const char * undef
     const struct {
         const char * const * ems;
         const char *         ha;
-    } modes[] = {{FL_(manual), "heat"}, {FL_(day), "heat"}, {FL_(heat), "heat"}, {FL_(night), "off"}, {FL_(eco), "off"}, {FL_(off), "off"}};
+    } modes[] = {{FL_(manual), "heat"}, {FL_(day), "heat"}, {FL_(heat), "heat"}, {FL_(night), "off"}, {FL_(eco), "off"}, {FL_(nofrost), "off"}, {FL_(off), "off"}};
 
     std::string tpl = std::string("{%if ") + undefined_cond + "%}None";
     for (const auto & m : modes) {

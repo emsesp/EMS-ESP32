@@ -4401,7 +4401,6 @@ This file has been auto-generated. Do not modify.
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
 | hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
 | hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
-| hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
@@ -4861,7 +4860,6 @@ This file has been auto-generated. Do not modify.
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
 | hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
 | hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
-| hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
@@ -4968,7 +4966,6 @@ This file has been auto-generated. Do not modify.
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
 | hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
 | hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
-| hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
@@ -5093,7 +5090,6 @@ This file has been auto-generated. Do not modify.
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
 | hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
 | hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
-| hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |
@@ -5254,7 +5250,6 @@ This file has been auto-generated. Do not modify.
 | hc1.reducemode | reduce mode | enum |   | true | HC | 34 | 1 | 1 |
 | hc1.noreducetemp | no reduce below temperature | int8 | C | true | HC | 35 | 1 | 1 |
 | hc1.reducetemp | off/reduce switch temperature | int8 | C | true | HC | 36 | 1 | 1 |
-| hc1.dhwprio | dhw priority | boolean |   | true | HC | 37 | 1 | 1 |
 | hc1.hpcooling | hp cooling | boolean |   | true | HC | 38 | 1 | 1 |
 | hc1.coolingon | cooling on | boolean |   | false | HC | 39 | 1 | 1 |
 | hc1.hpmode | HP Mode | enum |   | true | HC | 40 | 1 | 1 |

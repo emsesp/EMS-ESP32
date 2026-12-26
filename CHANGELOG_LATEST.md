@@ -366,6 +366,11 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Opening the Web UI no longer checks for a new version online every time, at most once an hour, as it holds up the gateway
 - Console: analog sensors show their real type, and counters above 65535 their real value
 - Junkers thermostats (FW120, FW100): setting `heatingtype` changed `controlmode` instead
+- Junkers thermostats (FW120, FW100): setting `seltemp` in `eco` mode changed the heat temperature instead of the eco temperature
+- Junkers thermostats: `off` in Home Assistant sets `nofrost`, it sent a mode that doesn't exist. `nofrost` is shown as `off` there, no longer as `auto`
+- CR120: the hot water `mode` had no value after it was set to `off`
+- Boilers without a separate setting for the hot water off hysteresis refuse `hystoff`, it changed `chargeoptimization` instead
+- RC300, RC310, RC100, UI800 and similar thermostats: `dhwprio` is removed, it never had a value and setting it changed `pumpopt`
 - With Fahrenheit, these settings were sent in °F as if they were °C: mixer `flowsettemp`, boiler hot water `maxtemp`, AM200 `setflowtemp`, heat pump `switchovertemp`, ventilation bypass temperatures, and the hot water hysteresis and flow offset of an IPM
 - With Fahrenheit, the solar pump on/off differences of SM50, SM100 and SM200 were shown 32 too high, and saving one sent a wrong value
 - With Fahrenheit, setting the thermostat's `offsettemp` sent a wrong value (3.6 °F sent -16 instead of 2), also when restoring a heating backup
