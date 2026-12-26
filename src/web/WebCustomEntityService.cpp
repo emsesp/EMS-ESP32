@@ -779,7 +779,7 @@ void WebCustomEntityService::generate_value_web(JsonObject output) {
             include  = true;
             if (entity.value_type != DeviceValueType::BOOL && entity.value_type != DeviceValueType::STRING) {
                 char s[20];
-                obj["s"] = Helpers::render_value(s, entity.factor, 1);
+                obj["s"] = Helpers::render_value(s, entity.factor, 2);
             }
 
             double min, max;

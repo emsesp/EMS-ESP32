@@ -491,6 +491,25 @@ void settings_two_saves_test() {
     WebSettings::reset_flags();
 }
 
+// Home Assistant gets the unit only when MQTT restarts. Saving without a change restarts nothing
+void settings_fahrenheit_restarts_mqtt_test() {
+    JsonDocument original;
+    EMSESP::webSettingsService.read(original.to<JsonObject>(), WebSettings::read);
+    TEST_ASSERT_TRUE(Mqtt::ha_enabled());
+    WebSettings::reset_flags();
+    EMSESP::webSettingsService.updateWithoutPropagation(original.as<JsonObject>(), WebSettings::update);
+    TEST_ASSERT_EQUAL(WebSettings::ChangeFlags::NONE, WebSettings::take_flags());
+
+    JsonDocument changed;
+    changed.set(original);
+    changed["fahrenheit"] = true;
+    EMSESP::webSettingsService.updateWithoutPropagation(changed.as<JsonObject>(), WebSettings::update);
+    TEST_ASSERT_EQUAL(WebSettings::ChangeFlags::MQTT, WebSettings::take_flags());
+
+    EMSESP::webSettingsService.updateWithoutPropagation(original.as<JsonObject>(), WebSettings::update);
+    WebSettings::reset_flags();
+}
+
 static double analog_value(uint8_t gpio) {
     for (const auto & sensor : EMSESP::analogsensor_.sensors()) {
         if (sensor.gpio() == gpio) {
@@ -742,6 +761,7 @@ void run_web_services_tests() {
     RUN_TEST(mqtt_pieces_test);
     RUN_TEST(settings_first_load_gpio_test);
     RUN_TEST(settings_two_saves_test);
+    RUN_TEST(settings_fahrenheit_restarts_mqtt_test);
     RUN_TEST(analog_edit_keeps_values_test);
     RUN_TEST(analog_type_change_test);
     RUN_TEST(alerts_keep_webhook_token_test);

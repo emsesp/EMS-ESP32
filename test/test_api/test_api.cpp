@@ -1325,8 +1325,35 @@ void custom_entity_write_test() {
     TEST_ASSERT_TRUE(EMSESP::webCustomEntityService.command_setvalue("1 2,ff", 0, "test_raw"));
     TEST_ASSERT_EQUAL_STRING("01 02 FF", write_of(0xF7).c_str());
 
+    // the web page shows the step and saves a value with two decimals, like the API
+    add("test_dec", 0x7F5, DeviceValueType::UINT16, 0.01);
+    Command::add(
+        EMSdevice::DeviceType::CUSTOM,
+        "test_dec",
+        [](const char * value, const int8_t id, JsonObject) { return EMSESP::webCustomEntityService.command_setvalue(value, id, "test_dec"); },
+        FL_(entity_cmd),
+        CommandFlag::ADMIN_ONLY);
+    AsyncWebServerRequest request;
+    JsonDocument          post;
+    post["id"] = (uint8_t)EMSdevice::DeviceTypeUniqueID::CUSTOM_UID;
+    post["c"]  = "test_dec";
+    post["v"]  = 1.25;
+    EMSESP::webDataService.write_device_value(&request, post.as<JsonVariant>());
+    TEST_ASSERT_EQUAL_STRING("00 7D", write_of(0x7F5).c_str());
+
+    JsonDocument doc;
+    std::string  web;
     EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
-        webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0xF6 || e.type_id == 0xF7; });
+        webCustomEntity.customEntityItems.back().value = 125;
+        return StateUpdateResult::CHANGED;
+    });
+    EMSESP::webCustomEntityService.generate_value_web(doc.to<JsonObject>());
+    serializeJson(doc, web);
+    TEST_ASSERT_TRUE(web.find("\"s\":\"0.01\"") != std::string::npos);
+    Command::erase_command(EMSdevice::DeviceType::CUSTOM, "test_dec", CommandFlag::ADMIN_ONLY);
+
+    EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
+        webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0x7F5 || e.type_id == 0xF6 || e.type_id == 0xF7; });
         return StateUpdateResult::CHANGED;
     });
 }

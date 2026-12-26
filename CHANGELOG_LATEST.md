@@ -404,6 +404,8 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Dashboard: the Energy and Starts cards refresh every 5 minutes
 - Console: `set tx_mode` only accepts 0 to 5
 - MQTT: a failed subscribe is no longer counted as a failed publish
+- Home Assistant: switching to or from Fahrenheit updates the units and limits right away, not only after a restart or MQTT reconnect
+- Web UI: a value with two decimals is saved as typed, it was rounded to one decimal. The dialog also shows both decimals of a custom entity with a factor like 0.01
 
 ## Changed
 
