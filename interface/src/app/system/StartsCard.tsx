@@ -6,7 +6,7 @@ import { useRequest } from 'alova/client';
 import { Segmented } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
-import { usePersistState } from 'utils';
+import { useInterval, usePersistState } from 'utils';
 
 import { MAX_ROOMY_COLS } from './EnergyCard';
 import { Tile, type TileDrag } from './Tiles';
@@ -101,6 +101,7 @@ export const StartsCard = ({
     (p: Period = 'day') => readEnergyHistory(p, p === 'day' ? 14 : HISTORY_MONTHS),
     { immediate: true, force: true }
   );
+  useInterval(() => void load(period), 300000);
 
   // live counters, plus anything the history has recorded (e.g. a module that went offline)
   const sources = useMemo(() => {

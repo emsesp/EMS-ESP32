@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -223,7 +223,7 @@ void WebCustomizationService::device_entities(AsyncWebServerRequest * request) {
 
 #if defined(EMSESP_DEBUG)
                 size_t length = response->setLength();
-                EMSESP::logger().debug("Customizations buffer used: %d", length);
+                EMSESP::logger().debug("Customizations buffer used: %d", static_cast<int>(length));
 #else
                 response->setLength();
 #endif

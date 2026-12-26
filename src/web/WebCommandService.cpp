@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,6 +27,7 @@ namespace emsesp {
 #ifndef EMSESP_STANDALONE
 QueueHandle_t WebCommandService::commandQueue_ = nullptr;
 #endif
+thread_local uint8_t WebCommandService::depth_ = 0;
 
 WebCommandService::WebCommandService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
     : _httpEndpoint(WebCommands::read, WebCommands::update, this, server, EMSESP_COMMANDS_SERVICE_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
@@ -71,6 +72,7 @@ bool WebCommandService::queueCommand(const char * name, const char * value) {
         job->access             = static_cast<uint8_t>(Command::caller_access());
         job->access_reason      = Command::caller_access_reason();
         job->password_confirmed = Command::caller_password_confirmed();
+        job->depth              = depth_;
         if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping '%s'", job->name.c_str());
             delete job;
@@ -95,6 +97,7 @@ bool WebCommandService::queueProfile(const char * name) {
         job->access             = static_cast<uint8_t>(Command::caller_access());
         job->access_reason      = Command::caller_access_reason();
         job->password_confirmed = Command::caller_password_confirmed();
+        job->depth              = depth_;
         if (!send(job)) {
             EMSESP::logger().warning("Command queue full, dropping profile '%s'", job->name.c_str());
             delete job;
@@ -256,6 +259,7 @@ void WebCommandService::command_task(void * pvParameters) {
         if (xQueueReceive(commandQueue_, &job, portMAX_DELAY) == pdPASS && job != nullptr) {
             Command::CallerAccess access(static_cast<Command::Access>(job->access), job->access_reason);
             Command::CallerRights rights(true, job->password_confirmed);
+            depth_ = job->depth;
             if (job->kind == CommandJob::Kind::Profile) {
                 EMSESP::webProfileService.executeProfile(job->name.c_str());
 #ifndef NO_EMSESP_FEATURE_MAIL
@@ -269,7 +273,7 @@ void WebCommandService::command_task(void * pvParameters) {
                     deserializeJson(headers, job->headers);
                 }
                 int code = HttpClient::request(job->name, "POST", job->value, headers.as<JsonObjectConst>(), result);
-                if (code < 200 || code >= 300) {
+                if (!HttpClient::is_success(code)) {
                     EMSESP::logger().warning("Alert webhook failed with http code %d", code);
                 }
 #ifndef NO_EMSESP_FEATURE_PRICE
@@ -387,6 +391,20 @@ bool WebCommandService::executeCommand(const char * name, const char * value) {
 // handles both HTTP URLs (JSON format) and internal API commands
 // kind is the log label ("command" or "profile")
 bool WebCommandService::executeCommand(const char * name, const std::string & command, const std::string & data, const char * kind) {
+    // one that calls itself, directly or through another, would never end
+    if (depth_ >= MAX_COMMAND_DEPTH) {
+        EMSESP::logger().warning("'%s' not run: Commands or Profiles call each other more than %d levels deep", name, MAX_COMMAND_DEPTH);
+        return false;
+    }
+    struct Level {
+        Level() {
+            depth_++;
+        }
+        ~Level() {
+            depth_--;
+        }
+    } level;
+
     // the command was saved by an admin, but the caller's limits still apply: what MQTT may run, and a Web UI
     // session that must enter its password again before a factory reset
     Command::CallerRights admin(true, Command::caller_password_confirmed());
@@ -408,7 +426,11 @@ bool WebCommandService::executeCommand(const char * name, const std::string & co
     if (!data.empty() && !computesOwnValue(cmd)) {
         computed_data = compute(data);
         if (computed_data.empty()) {
-            EMSESP::logger().warning("Command '%s': cannot compute value '%s'. Literal text must be quoted", name, data.c_str());
+            if (valueContainsUrl(data)) {
+                EMSESP::logger().warning("Command '%s': cannot compute its value", name); // it may hold keys or tokens
+            } else {
+                EMSESP::logger().warning("Command '%s': cannot compute value '%s'. Literal text must be quoted", name, data.c_str());
+            }
             return false;
         }
     }
@@ -426,14 +448,14 @@ bool WebCommandService::executeCommand(const char * name, const std::string & co
         }
 
         // the cmd's embedded value only gets entity substitution (commands), the passed value is fully computed
-        std::string value  = doc["value"] | computed_data;
+        std::string value  = doc["value"].isNull() ? computed_data : doc["value"].as<std::string>(); // a number or object as JSON
         std::string method = doc["method"] | "GET";
         commands(value, false);
         auto lower_url = Helpers::toLower(url.c_str());
         if (lower_url.starts_with("http://") || lower_url.starts_with("https://")) {
             std::string result;
             int         httpResult = HttpClient::request(url, method, value, doc["header"].as<JsonObjectConst>(), result);
-            if (httpResult != 200) {
+            if (!HttpClient::is_success(httpResult)) {
                 EMSESP::logger().warning("Command '%s': URL command failed with http code %d", name, httpResult);
                 return false;
             }

@@ -32,14 +32,20 @@ bool OtaUpdater::isCompatibleFirmware(const uint8_t * data, size_t len) {
     return len <= 12 || (data[0] == ESP_IMAGE_HEADER_MAGIC && data[12] == chip_id);
 }
 
-bool OtaUpdater::isRecoveryFirmware(const uint8_t * data, size_t len) {
+bool OtaUpdater::readAppDesc(const uint8_t * data, size_t len, esp_app_desc_t & desc) {
     constexpr size_t offset = sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t);
     if (len < offset + offsetof(esp_app_desc_t, time)) {
         return false;
     }
-    esp_app_desc_t desc;
     memcpy(&desc, data + offset, offsetof(esp_app_desc_t, time));
-    return desc.magic_word == ESP_APP_DESC_MAGIC_WORD && strncmp(desc.project_name, RECOVERY_PROJECT_NAME, sizeof(desc.project_name)) == 0;
+    desc.version[sizeof(desc.version) - 1]           = '\0';
+    desc.project_name[sizeof(desc.project_name) - 1] = '\0';
+    return desc.magic_word == ESP_APP_DESC_MAGIC_WORD;
+}
+
+bool OtaUpdater::isRecoveryFirmware(const uint8_t * data, size_t len) {
+    esp_app_desc_t desc;
+    return readAppDesc(data, len, desc) && strncmp(desc.project_name, RECOVERY_PROJECT_NAME, sizeof(desc.project_name)) == 0;
 }
 
 bool OtaUpdater::isRecoveryPartition(const esp_partition_t * partition, esp_app_desc_t * desc) {
@@ -63,7 +69,11 @@ bool OtaUpdater::confirmRunningApp() {
 }
 
 bool OtaUpdater::setMd5(const uint8_t * data, size_t len) {
-    return ota_file::parse_md5(data, len, _md5);
+    if (!ota_file::parse_md5(data, len, _md5)) {
+        clearMd5(); // it may be partly overwritten
+        return false;
+    }
+    return true;
 }
 
 void OtaUpdater::clearMd5() {
@@ -117,12 +127,13 @@ bool OtaUpdater::isOfficialFirmware(const esp_partition_t * partition) {
     return signature->verify();
 }
 
-bool OtaUpdater::beginFirmware(size_t filesize, const esp_partition_t * target, bool set_boot) {
+bool OtaUpdater::beginFirmware(size_t filesize, const esp_partition_t * target) {
+    abort(); // an update that was never finished
     _md5_applied  = false;
     _not_official = false;
     _official     = false;
     _filesystem   = false;
-    _error       = "";
+    _error        = "";
 
     confirmRunningApp();
 
@@ -143,10 +154,9 @@ bool OtaUpdater::beginFirmware(size_t filesize, const esp_partition_t * target, 
             _error = "No internal RAM for OTA buffer";
             return false;
         }
-        _target   = target;
-        _written  = 0;
-        _erased   = 0;
-        _set_boot = set_boot;
+        _target  = target;
+        _written = 0;
+        _erased  = 0;
         return true;
 #else
         _error = "Writing to a specific partition is not supported";
@@ -160,10 +170,12 @@ bool OtaUpdater::beginFirmware(size_t filesize, const esp_partition_t * target, 
         return false;
     }
     // the content length isn't the image size, end() takes what was written
-    return Update.begin(UPDATE_SIZE_UNKNOWN);
+    _updating = Update.begin(UPDATE_SIZE_UNKNOWN);
+    return _updating;
 }
 
-bool OtaUpdater::beginFilesystem() {
+bool OtaUpdater::beginFilesystem(size_t filesize) {
+    abort();    // an update that was never finished
     clearMd5(); // a digest is only for firmware
     _not_official = false;
     _official     = false;
@@ -174,9 +186,14 @@ bool OtaUpdater::beginFilesystem() {
         _error        = NOT_OFFICIAL_ERROR;
         return false;
     }
-    // the HTTP content length is the multipart body size, not the file size, so it can exceed
-    // the partition by a few hundred bytes. Let the Update library size against the whole partition.
-    return Update.begin(UPDATE_SIZE_UNKNOWN, U_SPIFFS);
+    // check before anything is overwritten, the partition holds the settings
+    const esp_partition_t * partition = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_SPIFFS, nullptr);
+    if (partition != nullptr && filesize > partition->size + 4096) { // allow for the multipart overhead
+        _error = "Filesystem image does not fit in the partition";
+        return false;
+    }
+    _updating = Update.begin(UPDATE_SIZE_UNKNOWN, U_SPIFFS);
+    return _updating;
 }
 
 bool OtaUpdater::write(const uint8_t * data, size_t len) {
@@ -203,7 +220,7 @@ bool OtaUpdater::writeImage(const uint8_t * data, size_t len) {
 
             const size_t need = _written + n;
             if (need > _erased) {
-                size_t erase_to = (need + FLASH_SECTOR - 1) / FLASH_SECTOR * FLASH_SECTOR;
+                size_t erase_to = (need + ERASE_BLOCK - 1) / ERASE_BLOCK * ERASE_BLOCK;
                 if (erase_to > _target->size) {
                     erase_to = _target->size;
                 }
@@ -230,7 +247,9 @@ bool OtaUpdater::writeImage(const uint8_t * data, size_t len) {
         return true;
     }
 #endif
-    return Update.write(const_cast<uint8_t *>(data), len) == len;
+    const bool ok = Update.write(const_cast<uint8_t *>(data), len) == len;
+    _updating     = Update.isRunning(); // most write errors end the update
+    return ok;
 }
 
 bool OtaUpdater::end() {
@@ -238,6 +257,7 @@ bool OtaUpdater::end() {
         _md5Builder.calculate();
         if (strcmp(_md5Builder.toString().c_str(), _md5.data()) != 0) {
             _error = "MD5 check failed";
+            clearMd5(); // or it also fails the next file
             abort();
             return false;
         }
@@ -267,7 +287,8 @@ bool OtaUpdater::end() {
     } else
 #endif
     {
-        ok = Update.end(true);
+        ok        = Update.end(true);
+        _updating = false;
     }
 
     return ok;
@@ -289,12 +310,9 @@ bool OtaUpdater::commitTarget() {
     esp_image_metadata_t meta     = {};
     esp_partition_pos_t  part_pos = {.offset = _target->address, .size = _target->size};
     err                           = esp_image_verify(ESP_IMAGE_VERIFY_SILENT, &part_pos, &meta);
-    if (err == ESP_OK && _set_boot) {
-        err = esp_ota_set_boot_partition(_target);
-    }
     if (err != ESP_OK) {
         setError(err);
-        esp_partition_erase_range(_target, 0, FLASH_SECTOR); // so it can't be booted
+        esp_partition_erase_range(_target, 0, ERASE_BLOCK); // so it can't be booted
         return false;
     }
     return true;
@@ -308,7 +326,8 @@ void OtaUpdater::abort() {
         return;
     }
 #endif
-    if (Update.isRunning()) {
+    if (_updating) { // never stop an update started by another OtaUpdater
+        _updating = false;
         Update.abort();
     }
 }

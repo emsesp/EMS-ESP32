@@ -14,7 +14,7 @@ The first reading is stored right away as the end of the day before, so Today ke
 | --- | --- | --- |
 | `compr_total` | boiler `nrgconscomptotal` | heat pump module: `elheat` + `dhw/eldhw` |
 | `boost_total` | boiler `auxelecheatnrgconstotal` | |
-| `supp_total` | boiler `nrgsupptotal` | heat pump module: `nrgtotal` |
+| `supp_total` | boiler `nrgsupptotal` | heat pump module: `nrgtotal`. If it is less than `supp_heat` or `supp_dhw` (some heat pumps only count the booster), the bars show `supp_heat` + `supp_dhw` + `supp_cool` |
 | `compr_heat` | boiler `nrgconscompheating` | heat pump module: `elheat` |
 | `boost_heat` | boiler `auxelecheatnrgconsheating` | |
 | `supp_heat` | boiler `nrgsuppheating` | heat pump module: `nrgheat` |
@@ -55,6 +55,22 @@ Not on boards with 4 MB flash. The gateway reads the outdoor temperature every 1
 
 Heating degree days say how cold it was: a day with a mean of 5 °C has 10.5 degree days (base 15.5 °C), a day of 16 °C or warmer has none. The Energy Use card divides the heating energy (gas for heating, or heat pump electricity for heating) by the degree days of the last 7 days, or of the months shown, to give kWh per degree day. That number stays about the same in mild and cold weeks, so it shows whether the house or the heating got better or worse, for example after new insulation or a change of the heating curve. It isn't shown in the Hot Water tab, or below 1 degree day.
 
+## Heat loss of the house
+
+The Heat Loss of the House card on the Dashboard's Energy page (and on Home once there is a result) puts the average heating power of each stored day against its outdoor mean and draws the line through them:
+
+- **Heat loss** (W/K) is the slope: how much more power the house needs for each degree it is colder outside.
+- **Heating power** is the line at the thermostat's minimal external temperature (`minexttemp`), or at the coldest day so far when there is none.
+- **Heating needed below** is the outdoor temperature where the line reaches zero. The thermostat's own summer temperature is shown below it to compare.
+
+It needs at least 21 heating days, 8 K between the coldest and the mildest of them, and days that follow one line (R² of 0.7 or more). Days with a mean of 14 °C or more, with less than 0.5 kWh, with cooling, after a gap or hidden by an admin are left out. The room temperature isn't stored, so it is assumed to be steady. The heat is `supp_heat` of a heat pump plus the first of `gas_heat`, `nrg_heat` and `meter_heat` that has data. `gas_heat` is the gas used, so the result is a little too high.
+
+The value `heat` returns these days (the limits of 14 °C and 0.5 kWh are applied in the Web UI):
+
+```json
+{ "period": "heat", "sources": ["supp_heat"], "heat": [52.1, 47.8], "t_mean": [2.4, 4.1] }
+```
+
 ## Reading the history
 
 With an API key (Read is enough):
@@ -65,7 +81,7 @@ curl -X POST -H "Authorization: Bearer emsesp_..." -H "Content-Type: application
   -d '{"value":"month"}' http://ems-esp.local/api/system/history
 ```
 
-The value is `day` (the default), `month` or `year`. `year` returns the month bars; the Web UI adds them up per year. On the console use `call system history month`.
+The value is `day` (the default), `month`, `year` or `heat` (see above). `year` returns the month bars; the Web UI adds them up per year. On the console use `call system history month`.
 
 The Web UI reads the same data from `GET /rest/energyHistory?period=day|month|year&n=14`, where `n` (1 to 366) limits the number of bars. This needs a Web UI sign-in; API keys only work on `/api`.
 

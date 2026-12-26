@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -201,7 +201,6 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
 
         const size_t set2_size = set2_typeids.size();
         for (uint8_t i = 0; i < set2_size; i++) {
-            // register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_RC300Set2));
             register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_PID), 4);
             register_telegram_type(hp_typeids[i], "HPSet", false, MAKE_PF_CB(process_HPSet), 6);
             register_telegram_type(hpmode_typeids[i], "HPMode", false, MAKE_PF_CB(process_HPMode), 6);
@@ -579,6 +578,13 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
         EMSESP::send_read_request(hpmode_typeids[hc_num - 1], device_id());
     }
 
+    // settings are fetched slowly, don't wait 10 minutes for the first read. Curve first, designtemp needs its heatingtype #3626
+    for (const auto * typeids : {&curve_typeids, &summer2_typeids, &summer_typeids, &set2_typeids}) {
+        if (hc_num <= typeids->size()) {
+            EMSESP::send_read_request((*typeids)[hc_num - 1], device_id());
+        }
+    }
+
     // a remote restored after a restart shows its value until the next remotetemp arrives
     if (hc_num <= 4 && Roomctrl::is_remote(hc_num - 1)) {
         new_hc->remotetemp = Roomctrl::remotetemp(hc_num - 1);
@@ -660,12 +666,14 @@ uint8_t Thermostat::HeatingCircuit::get_mode() const {
             return HeatingCircuit::Mode::AUTO;
         }
     } else if (model == EMSdevice::EMS_DEVICE_FLAG_JUNKERS) {
-        if (mode == 1) {
-            return HeatingCircuit::Mode::MANUAL;
+        if (mode == 0) {
+            return HeatingCircuit::Mode::NOFROST;
+        } else if (mode == 1) {
+            return HeatingCircuit::Mode::ECO;
         } else if (mode == 2) {
-            return HeatingCircuit::Mode::AUTO;
+            return HeatingCircuit::Mode::HEAT;
         } else if (mode == 3) {
-            return HeatingCircuit::Mode::HOLIDAY;
+            return HeatingCircuit::Mode::AUTO;
         }
     } else { // default for all other thermostats
         if (mode == 0) {
@@ -776,19 +784,6 @@ void Thermostat::process_RC10Set(const std::shared_ptr<const Telegram> & telegra
     has_update(telegram, hc->daytemp, 4);
     has_update(telegram, hc->reducehours, 5);
     has_update(telegram, heatingpid_, 6);
-}
-
-// type 0xB2, mode setting Data: 04 00
-// not used, we read mode from monitor 0xB1
-void Thermostat::process_RC10Set_2(const std::shared_ptr<const Telegram> & telegram) {
-    auto hc = heating_circuit(telegram);
-    if (hc == nullptr) {
-        return;
-    }
-
-    // uint8_t mode = 1 << hc->mode;
-    // telegram->read_value(mode, 0);           // 1: nofrost, 2: night, 4: day
-    // has_update(hc->mode, mode >> 1);          // store as enum 0, 1, 2
 }
 
 // 0xA8 - for reading the mode from the RC20 thermostat (0x17)
@@ -2112,7 +2107,7 @@ void Thermostat::process_RC300WWmode(const std::shared_ptr<const Telegram> & tel
         // https://github.com/emsesp/EMS-ESP32/pull/1722#discussion_r1582823521
         has_enumupdate(telegram, dhw->wwMode_, 2, {1, 2, 5}); // normal, comfort, eco+
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_CR120) {
-        has_enumupdate(telegram, dhw->wwMode_, 2, {1, 2, 4}); // normal, comfort, auto
+        has_enumupdate(telegram, dhw->wwMode_, 2, {0, 2, 4}); // off, comfort, auto, the display shows off for 0, see discussion #1779
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC100) {
         has_enumupdate(telegram, dhw->wwMode_, 2, {0, 2, 3}); // normal, on, auto
     } else {
@@ -2165,20 +2160,6 @@ void Thermostat::process_RC300Settings(const std::shared_ptr<const Telegram> & t
     has_enumupdate(telegram, ibaBuildingType_, 9, 1); // 1=light, 2=medium, 3=heavy
     has_update(telegram, ibaMinExtTemperature_, 10);
     has_update(telegram, hasSolar_, 13);
-}
-
-// 0x2CC - e.g. wwprio for  RC310 hcx parameter
-void Thermostat::process_RC300Set2(const std::shared_ptr<const Telegram> & telegram) {
-    // typeids are not in a row.  hc:0x2CC, hc2: 0x2CE  for RC310
-    // telegram is either offset 3 with data length of 1 and values 0/1 (radiators) - 10 0B FF 03 01 CC 01 F6
-    // or offset 0 with data length of 6 bytes - offset 3 values are 0x00 or 0xFF - 10 0B FF 00 01 CE FF 13 0A FF 1E 00 20
-
-    auto hc = heating_circuit(telegram);
-    if (hc == nullptr) {
-        return;
-    }
-
-    has_update(telegram, hc->wwprio, 3);
 }
 
 // 0x267 RC300 floordrying
@@ -2506,7 +2487,7 @@ void Thermostat::process_RC35Timer(const std::shared_ptr<const Telegram> & teleg
     }
 }
 
-// type 0x9A (HC1)
+// type 0xA9
 void Thermostat::process_RC30Vacation(const std::shared_ptr<const Telegram> & telegram) {
     if ((telegram->offset + telegram->message_length) > 57) {
         return;
@@ -2756,7 +2737,7 @@ void Thermostat::process_RCErrorMessage2(const std::shared_ptr<const Telegram> &
 
     if (year == 2000) { // no clock
         uint32_t min2 = 65536UL * telegram->message_data[11] + 256UL * telegram->message_data[12] + telegram->message_data[13];
-        snprintf(buf, sizeof(buf), "%s(%d) %d min", code, codeNo, min2);
+        snprintf(buf, sizeof(buf), "%s(%d) %u min", code, codeNo, static_cast<unsigned int>(min2));
         date = min2;
     } else if (year1 == 2000) {
         // no end date - error still persists (BC400 0xC0 does not set 0x80 on year bytes) - #3475
@@ -3028,7 +3009,7 @@ bool Thermostat::set_calinttemp(const char * value, const int8_t id) {
         return false;
     }
 
-    auto t = (int8_t)(ct * 10);
+    auto t = (int8_t)lround(ct * 10);
     LOG_DEBUG("Calibrating internal temperature to %d.%d C", t / 10, t < 0 ? -t % 10 : t % 10);
 
     if (device_id() >= 0x38 && device_id() <= 0x3F) { // remote thermostats RC100H, CR10, ...
@@ -3121,7 +3102,7 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
         hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
         bus_temp       = EMS_VALUE_INT16_NOTSET;
     } else {
-        hc->remotetemp = (int16_t)(f * 10);
+        hc->remotetemp = (int16_t)lround(f * 10);
         bus_temp       = hc->remotetemp;
     }
 
@@ -3408,18 +3389,7 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
             if (hc->remotetemp >= 0 && ctrl > 0) {
-                if (ctrl == 2) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), hc->remotetemp);
-                } else if (ctrl == 3) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), hc->remotetemp);
-                } else if (ctrl == 5) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC120RF, hc->hc(), hc->remotetemp); // RC120
-                } else if (ctrl == 6) {
-                    Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), hc->remotetemp);
-                } else {
-                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
-                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
-                }
+                apply_remote(hc);
             }
 
             return true;
@@ -3429,12 +3399,7 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
             if (hc->remotetemp >= 0 && ctrl > 0) {
-                if (ctrl == 6) {
-                    Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), hc->remotetemp);
-                } else {
-                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
-                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
-                }
+                apply_remote(hc);
             }
 
             return true;
@@ -3447,18 +3412,7 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
             if (hc->remotetemp >= 0 && ctrl > 0) {
-                if (ctrl == 1) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC200, hc->hc(), hc->remotetemp);
-                } else if (ctrl == 2) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), hc->remotetemp);
-                } else if (ctrl == 3) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), hc->remotetemp);
-                } else {
-                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
-                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
-                }
-
-                // Roomctrl::set_remotetemp(ctrl == 1 ? Roomctrl::RC200 : ctrl == 3 ? Roomctrl::RC100H : Roomctrl::RC100, hc->hc(), hc->remotetemp);
+                apply_remote(hc);
             }
 
             return true;
@@ -3512,7 +3466,7 @@ bool Thermostat::set_wwmode(const char * value, const int8_t id) {
 
         write_command(0x02F5 + dhw->offset(), 2, set, 0x02F5 + dhw->offset());
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_CR120) {
-        if (!Helpers::value2enum(value, set, FL_(enum_wwMode6), {0, 2, 4})) { // normal, comfort, auto
+        if (!Helpers::value2enum(value, set, FL_(enum_wwMode6), {0, 2, 4})) { // off, comfort, auto
             return false;
         }
 
@@ -3652,12 +3606,7 @@ bool Thermostat::set_wwprio(const char * value, const int8_t id) {
         return false;
     }
 
-    if (isRC300()) {
-        write_command(set2_typeids[hc->hc()], 3, b ? 0xFF : 0x00, set2_typeids[hc->hc()]);
-    } else {
-        write_command(set_typeids[hc->hc()], 21, b ? 0xFF : 0x00, set_typeids[hc->hc()]);
-    }
-
+    write_command(set_typeids[hc->hc()], 21, b ? 0xFF : 0x00, set_typeids[hc->hc()]);
     return true;
 }
 
@@ -4041,7 +3990,7 @@ bool Thermostat::set_RC30Vacation(const char * value, const int8_t id) {
     }
 
     // RC30
-    write_command(0xA9, 1 + 7 * (id - 1), data, 6, 0x9A);
+    write_command(0xA9, 1 + 7 * (id - 1), data, 6, 0xA9);
     return true;
 }
 
@@ -4126,7 +4075,7 @@ bool Thermostat::set_redthreshold(const char * value, const int8_t id) {
 
     float t;
     if (Helpers::value2temperature(value, t)) {
-        write_command(set_typeids[hc->hc()], 20, (int8_t)(t * 2), set_typeids[hc->hc()]);
+        write_command(set_typeids[hc->hc()], 20, (int8_t)lround(t * 2), set_typeids[hc->hc()]);
         return true;
     }
 
@@ -4140,8 +4089,8 @@ bool Thermostat::set_solarinfl(const char * value, const int8_t id) {
     }
 
     float t;
-    if (Helpers::value2temperature(value, t)) {
-        write_command(summer_typeids[hc->hc()], 3, (int8_t)t, summer_typeids[hc->hc()]);
+    if (Helpers::value2temperature(value, t, true)) {
+        write_command(summer_typeids[hc->hc()], 3, (int8_t)lround(t), summer_typeids[hc->hc()]);
         return true;
     }
 
@@ -4415,7 +4364,7 @@ bool Thermostat::set_mode_n(const uint8_t mode, const int8_t id) {
                 return true;
             }
 
-            set_mode_value = 50; // set selTemp to 5 degrees
+            set_mode_value = 10; // set selTemp to 5 degrees, is * 2
         }
 
         break;
@@ -4467,7 +4416,7 @@ bool Thermostat::set_mode_n(const uint8_t mode, const int8_t id) {
         }
 
         // validate_typeid = monitor_typeids[hc_p];
-        if (mode == HeatingCircuit::Mode::NOFROST) {
+        if (mode == HeatingCircuit::Mode::NOFROST || mode == HeatingCircuit::Mode::OFF) { // off comes from the HA climate
             set_mode_value = 0x01;
         } else if (mode == HeatingCircuit::Mode::ECO || (mode == HeatingCircuit::Mode::NIGHT)) {
             set_mode_value = 0x02;
@@ -4818,7 +4767,7 @@ bool Thermostat::set_heatingtype(const char * value, const int8_t id) {
     uint8_t set;
     if (model() == EMSdevice::EMS_DEVICE_FLAG_JUNKERS) {
         if (!has_flags(EMSdevice::EMS_DEVICE_FLAG_JUNKERS_OLD) && Helpers::value2enum(value, set, FL_(enum_heatingtype1))) {
-            write_command(set_typeids[hc->hc()], 0, set, set_typeids[hc->hc()]);
+            write_command(set_typeids[hc->hc()], 2, set, set_typeids[hc->hc()]);
             return true;
         }
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC35 || model() == EMSdevice::EMS_DEVICE_FLAG_RC30_N) {
@@ -5540,7 +5489,7 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
         switch (mode) {
         case HeatingCircuit::Mode::SUMMER:
             if (has_summer3()) {
-                write_command(0x470, 1, temperature, 0x470);
+                write_command(0x470, 1, (uint8_t)lround(temperature), 0x470);
                 return true;
             }
 
@@ -5557,7 +5506,7 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
             break;
         case HeatingCircuit::Mode::COOLSTART:
             if (has_summer3()) {
-                write_command(0x470, 5, temperature, 0x470);
+                write_command(0x470, 5, (uint8_t)lround(temperature), 0x470);
                 return true;
             }
 
@@ -5575,9 +5524,9 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
 
             break;
         case HeatingCircuit::Mode::TEMPAUTO:
-            offset = 0x08; // auto offset
-            if (temperature == -1) {
-                factor = 1; // to write 0xFF
+            offset = 0x08;                   // auto offset
+            if (lround(temperature) == -1) { // not exact when converted from °F
+                factor = 1;                  // to write 0xFF
             }
 
             break;
@@ -5658,7 +5607,7 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
             } else {
                 offset = 8; // auto offset
                 // special case to reactivate auto temperature, see #737, #746
-                if (temperature == -1) {
+                if (lround(temperature) == -1) { // not exact when converted from °F
                     factor = 1;
                 }
             }
@@ -5894,15 +5843,16 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
     // if we know what to send and to where, go and do it
     if (offset != -1) {
         // add the write command to the Tx queue. value is *2
+        // rounded, a value converted from °F is rarely exact. And signed first, the C3 and C6 cast a negative float to 0
         // post validate is the corresponding monitor or set type IDs as they can differ per model
-        write_command(set_typeid, offset, (uint8_t)(temperature * (float)factor), validate_typeid);
+        write_command(set_typeid, offset, (uint8_t)lround(temperature * factor), validate_typeid);
 
         // update selTemp now, readback from monitor telegram takes a while
         if (mode == HeatingCircuit::Mode::AUTO) {
             if (model == EMSdevice::EMS_DEVICE_FLAG_JUNKERS) {
-                has_update(hc->selTemp, (int16_t)(temperature * 10));
+                has_update(hc->selTemp, (int16_t)lround(temperature * 10));
             } else {
-                has_update(hc->selTemp, (int16_t)(temperature * factor));
+                has_update(hc->selTemp, (int16_t)lround(temperature * factor));
             }
             // read_command(0x08, 0x18); // UBAMonitorFast
         }
@@ -6633,7 +6583,6 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
         register_device_value(tag, &hc->reducemode, DeviceValueType::ENUM, FL_(enum_reducemode1), FL_(reducemode), DeviceValueUOM::NONE, MAKE_CF_CB(set_reducemode));
         register_device_value(tag, &hc->noreducetemp, DeviceValueType::INT8, FL_(noreducetemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_noreducetemp));
         register_device_value(tag, &hc->reducetemp, DeviceValueType::INT8, FL_(reducetemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_reducetemp));
-        register_device_value(tag, &hc->wwprio, DeviceValueType::BOOL, FL_(wwprio), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwprio));
         register_device_value(tag, &hc->cooling, DeviceValueType::BOOL, FL_(hpcooling), DeviceValueUOM::NONE, MAKE_CF_CB(set_cooling));
         register_device_value(tag, &hc->coolingon, DeviceValueType::BOOL, FL_(coolingOn), DeviceValueUOM::NONE);
 
@@ -6698,8 +6647,8 @@ void Thermostat::register_device_values_hc(std::shared_ptr<Thermostat::HeatingCi
                               MAKE_CF_CB(set_redthreshold),
                               12,
                               22);
-        register_device_value(tag, &hc->solarInfl, DeviceValueType::INT8, FL_(solarinfl), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_solarinfl), -5, 0);
-        register_device_value(tag, &hc->currSolarInfl, DeviceValueType::INT8, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(currsolarinfl), DeviceValueUOM::DEGREES);
+        register_device_value(tag, &hc->solarInfl, DeviceValueType::INT8, FL_(solarinfl), DeviceValueUOM::DEGREES_R, MAKE_CF_CB(set_solarinfl), -5, 0);
+        register_device_value(tag, &hc->currSolarInfl, DeviceValueType::INT8, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(currsolarinfl), DeviceValueUOM::DEGREES_R);
         register_device_value(tag, &hc->heatingpid, DeviceValueType::ENUM, FL_(enum_PID), FL_(heatingPID), DeviceValueUOM::NONE, MAKE_CF_CB(set_heatingpid));
         register_device_value(tag, &hc->pumpopt, DeviceValueType::BOOL, FL_(pumpopt), DeviceValueUOM::NONE, MAKE_CF_CB(set_pumpopt));
         register_device_value(tag,

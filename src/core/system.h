@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -66,7 +66,7 @@ enum SYSTEM_STATUS : uint8_t {
     SYSTEM_STATUS_PENDING_RESTART    = 4,
     SYSTEM_STATUS_RESTART_REQUESTED  = 5,
     SYSTEM_STATUS_INVALID_GPIO       = 6,
-    SYSTEM_STATUS_ERROR_NOT_OFFICIAL = 7 // upload from a URL stopped, a custom build the user hasn't agreed to
+    SYSTEM_STATUS_ERROR_NOT_OFFICIAL = 7 // upload from a URL stopped, a custom build or another version than asked for, that the user hasn't agreed to
 };
 
 enum FUSE_VALUE : uint8_t { ALL = 0, MFG = 1, MODEL = 2, BOARD = 3, REV = 4, BATCH = 5, FUSE = 6 };

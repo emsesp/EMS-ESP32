@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -273,7 +273,7 @@ bool Heatsource::set_mixRuntime(const char * value, const int8_t id) {
 // pos 07: Set flow temp AHS (°C) (Buffer)
 bool Heatsource::set_setFlowTemp(const char * value, const int8_t id) {
     int v;
-    if (!Helpers::value2number(value, v)) {
+    if (!Helpers::value2temperature(value, v)) {
         return false;
     }
 
@@ -358,25 +358,5 @@ bool Heatsource::set_releaseWait(const char * value, const int8_t id) {
     write_command(0x54C, 15, v, 0x54C);
     return true;
 }
-
-/*
-bool Heatsource::set_valveBuffer(const char * value, const int8_t id) {
-    uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_am200valve))) {
-        return false;
-    }
-    write_command(0x54F, 3, v, 0x54F);
-    return true;
-}
-
-bool Heatsource::set_valveReturn(const char * value, const int8_t id) {
-    uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_am200valve))) {
-        return false;
-    }
-    write_command(0x54F, 2, v, 0x54F);
-    return true;
-}
-*/
 
 } // namespace emsesp

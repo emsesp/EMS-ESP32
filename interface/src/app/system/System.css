@@ -777,6 +777,10 @@
   stroke: var(--paper);
   stroke-width: 1.5;
 }
+.sys-loss-day {
+  fill: var(--text-3);
+  opacity: 0.6;
+}
 /* the x-axis title, at its end; the y-axis title is at the top of the chart */
 .sys-curve-axis {
   display: flex;
@@ -969,6 +973,43 @@
 }
 .sys-hp-svg.sys-plant-svg.wide {
   max-width: 1040px;
+}
+/* over the menus and the app bar, below dialogs and toasts */
+.sys-kiosk {
+  position: fixed;
+  inset: 0;
+  z-index: 1210;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+/* base.css reserves room for a scrollbar, which would leave an empty strip on the right */
+html:has(.sys-kiosk) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+/* full screen and kiosk: only the picture, as large as fits */
+.sys-plant:fullscreen,
+.sys-kiosk .sys-plant {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.sys-plant:fullscreen .sys-tile,
+.sys-kiosk .sys-tile {
+  border: 0;
+  border-radius: 0;
+}
+.sys-plant:fullscreen .sys-tile > div,
+.sys-kiosk .sys-tile > div {
+  flex: 1;
+  min-height: 0;
+}
+.sys-plant:fullscreen .sys-plant-svg,
+.sys-kiosk .sys-plant-svg {
+  max-width: none;
+  height: 100%;
+  margin: 0;
 }
 .sys-plant-sensors {
   display: flex;
@@ -1477,16 +1518,6 @@
 .sys-temps-lbl {
   font-size: 10px;
   fill: var(--text-3);
-}
-.sys-temps-legends {
-  display: grid;
-}
-.sys-temps-legends > div {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-.sys-temps-legends > .other {
-  visibility: hidden;
 }
 .sys-temps-legend {
   display: flex;

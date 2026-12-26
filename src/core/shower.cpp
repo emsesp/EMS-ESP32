@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -56,6 +56,7 @@ void Shower::start() {
 void Shower::loop() {
     if (!shower_timer_) {
         shower_alert_stop(); // a cold shot running when the timer was turned off must still restore hot water
+        force_coldshot = false;
         if (timer_start_) {
             // a shower running when the timer was turned off must not stay active, or be timed from then when turned on again
             timer_start_ = timer_pause_ = 0;
@@ -120,7 +121,7 @@ void Shower::loop() {
 
                         // duration in seconds
                         doc["duration"] = duration_; // seconds
-                        LOG_INFO("Shower finished (duration %lus)", duration_);
+                        LOG_INFO("Shower finished (duration %lus)", static_cast<unsigned long>(duration_));
                         Mqtt::queue_publish("shower_data", doc.as<JsonObject>());
                     }
                 }
@@ -130,6 +131,7 @@ void Shower::loop() {
                 timer_pause_       = 0;
                 doing_cold_shot_   = false;
                 alert_timer_start_ = 0;
+                force_coldshot     = false; // asked for during the last pause, not for the next hot water use
 
                 set_shower_state(false);
             }

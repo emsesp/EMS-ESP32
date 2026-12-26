@@ -30,24 +30,7 @@
 
 #include <esp32-psram.h>
 #include <uuid/log.h>
-
-#ifndef UUID_LOG_THREAD_SAFE
-#define UUID_LOG_THREAD_SAFE 0
-#endif
-
-#ifndef UUID_COMMON_STD_MUTEX_AVAILABLE
-#define UUID_COMMON_STD_MUTEX_AVAILABLE 0
-#endif
-
-#if UUID_COMMON_STD_MUTEX_AVAILABLE
-#define UUID_SYSLOG_THREAD_SAFE 1
-#else
-#define UUID_SYSLOG_THREAD_SAFE 0
-#endif
-
-#if UUID_LOG_THREAD_SAFE
 #include <mutex>
-#endif
 
 namespace uuid {
 
@@ -58,17 +41,6 @@ namespace uuid {
  * - <a href="https://mcu-uuid-syslog.readthedocs.io/">Documentation</a>
  */
 namespace syslog {
-
-/**
- * Thread-safe status of the library.
- *
- * @since 2.2.0
- */
-#if UUID_COMMON_THREAD_SAFE && UUID_LOG_THREAD_SAFE && UUID_SYSLOG_THREAD_SAFE
-static constexpr bool thread_safe = true;
-#else
-static constexpr bool thread_safe = false;
-#endif
 
 /**
  * Log handler for sending messages to a syslog server.
@@ -87,13 +59,6 @@ class SyslogService : public uuid::log::Handler {
 	 */
     SyslogService()  = default;
     ~SyslogService() = default;
-
-    /**
-	 * Register the log handler with the logging framework.
-	 *
-	 * @since 1.0.0
-	 */
-    void start();
 
     /**
 	 * Get the current log level.
@@ -119,13 +84,6 @@ class SyslogService : public uuid::log::Handler {
     void log_level(uuid::log::Level level);
 
     /**
-	 * Get the maximum number of queued log messages.
-	 *
-	 * @return The maximum number of queued log messages.
-	 * @since 2.0.0
-	 */
-    size_t maximum_log_messages() const;
-    /**
 	 * Set the maximum number of queued log messages.
 	 *
 	 * Defaults to SyslogService::MAX_LOG_MESSAGES.
@@ -135,43 +93,17 @@ class SyslogService : public uuid::log::Handler {
     void maximum_log_messages(size_t count);
 
     /**
-	 * Get the current number of queued log messages.
-	 *
-	 * @return The current number of queued log messages.
-	 * @since 2.1.0
-	 */
-    size_t current_log_messages() const;
-
-    /**
-	 * Get the server to send messages to.
-	 *
-	 * @since 2.0.0
-	 * @return IP address and UDP port of the syslog server.
-	 */
-    std::pair<IPAddress, uint16_t> destination() const;
-    /**
 	 * Set the server to send messages to.
 	 *
-	 * To disable sending messages, set the host to `0.0.0.0` and the
-	 * log level to uuid::log::Level::OFF (otherwise they will be
-	 * queued but not sent).
+	 * An empty host stops sending and drops the queued messages that are
+	 * above the log level. Set the log level to uuid::log::Level::OFF
+	 * first to drop them all and queue no new ones.
 	 *
-	 * @param[in] host IP address of the syslog server.
+	 * @param[in] host IPv4 address, IPv6 address or name of the syslog server.
 	 * @param[in] port UDP port to send messages to.
-	 * @since 2.0.0
 	 */
-    void destination(IPAddress host, uint16_t port = DEFAULT_PORT);
-
-    // added for EMS-ESP
     void destination(const char * host, uint16_t port = DEFAULT_PORT);
 
-    /**
-	 * Get local hostname.
-	 *
-	 * @since 2.0.0
-	 * @return Hostname of this device.
-	 */
-    std::string hostname() const;
     /**
 	 * Set local hostname.
 	 *
@@ -180,13 +112,6 @@ class SyslogService : public uuid::log::Handler {
 	 */
     void hostname(std::string hostname);
 
-    /**
-	 * Get mark interval.
-	 *
-	 * @since 2.0.0
-	 * @return Mark interval in seconds (0 = disable).
-	 */
-    unsigned long mark_interval() const;
     /**
 	 * Set mark interval.
 	 *
@@ -199,7 +124,7 @@ class SyslogService : public uuid::log::Handler {
     void mark_interval(unsigned long interval);
 
     /**
-	 * Dispatch queued log messages.
+	 * Dispatch the oldest queued log message.
 	 *
 	 * @since 1.0.0
 	 */
@@ -210,7 +135,7 @@ class SyslogService : public uuid::log::Handler {
 	 *
 	 * This will be put in a queue for output at the next loop()
 	 * process. The queue has a maximum size of
-	 * get_maximum_log_messages() and will discard the oldest message
+	 * maximum_log_messages() and will discard the oldest message
 	 * first.
 	 *
 	 * @param[in] message New log message, shared by all handlers.
@@ -222,9 +147,7 @@ class SyslogService : public uuid::log::Handler {
 	* added for EMS-ESP
 	* query status variables
     */
-    size_t queued() {
-        return log_messages_.size();
-    }
+    size_t queued() const;
     bool started() {
         return started_;
     }
@@ -274,7 +197,7 @@ class SyslogService : public uuid::log::Handler {
 	 *
 	 * This will be put in a queue for output at the next loop()
 	 * process. The queue has a maximum size of
-	 * get_maximum_log_messages() and will discard the oldest message
+	 * maximum_log_messages() and will discard the oldest message
 	 * first.
 	 *
 	 * @param[in] message New log message, shared by all handlers.
@@ -309,26 +232,23 @@ class SyslogService : public uuid::log::Handler {
 	 */
     bool transmit(const QueuedLogMessage & message);
 
-    static uuid::log::Logger logger_; /*!< uuid::log::Logger instance for syslog services. @since 1.0.0 */
-
-    bool        started_   = false;            /*!< Flag to indicate that messages have started being transmitted. @since 1.0.0 */
-    bool        level_set_ = false;            /*!< Flag to indicate that the log level has been set at least once. @since 2.2.0 */
-    WiFiUDP     udp_;                          /*!< UDP client. @since 1.0.0 */
-    uint16_t    port_          = DEFAULT_PORT; /*!< Port to send messages to. @since 1.0.0 */
-    uint64_t    last_transmit_ = 0;            /*!< Last transmit time. @since 1.0.0 */
-    std::string hostname_{'-'};                /*!< Local hostname. @since 1.0.0 */
-#if UUID_SYSLOG_THREAD_SAFE
-    mutable std::mutex mutex_; /*!< Mutex for queued log messages. @since 2.2.0 */
-#endif
-    size_t                      maximum_log_messages_ = MAX_LOG_MESSAGES; /*!< Maximum number of log messages to buffer before they are output. @since 1.0.0 */
-    unsigned long               log_message_id_       = 0;                /*!< The next identifier to use for queued log messages. @since 1.0.0 */
-    std::list<QueuedLogMessage, AllocatorPSRAM<QueuedLogMessage>> log_messages_;                            /*!< Queued log messages, in the order they were received. @since 1.0.0 */
-    uint64_t                    mark_interval_ = 0;                       /*!< Mark interval in milliseconds. @since 2.0.0 */
-    uint64_t                    last_message_  = 0;                       /*!< Last message/mark time. @since 2.0.0 */
+    bool               started_   = false;                       /*!< Flag to indicate that messages have started being transmitted. @since 1.0.0 */
+    WiFiUDP            udp_;                                     /*!< UDP client. @since 1.0.0 */
+    uint16_t           port_          = DEFAULT_PORT;            /*!< Port to send messages to. @since 1.0.0 */
+    uint64_t           last_transmit_ = 0;                       /*!< Last transmit time. @since 1.0.0 */
+    std::string        hostname_{'-'};                           /*!< Local hostname. @since 1.0.0 */
+    mutable std::mutex mutex_;                                   /*!< Mutex for queued log messages. @since 2.2.0 */
+    size_t             maximum_log_messages_ = MAX_LOG_MESSAGES; /*!< Maximum number of log messages to buffer before they are output. @since 1.0.0 */
+    unsigned long      log_message_id_       = 0;                /*!< The next identifier to use for queued log messages. @since 1.0.0 */
+    std::list<QueuedLogMessage, AllocatorPSRAM<QueuedLogMessage>> log_messages_;      /*!< Queued log messages, in the order they were received. @since 1.0.0 */
+    uint64_t                                                      mark_interval_ = 0; /*!< Mark interval in milliseconds. @since 2.0.0 */
+    uint64_t                                                      last_message_  = 0; /*!< Last message/mark time. @since 2.0.0 */
 
     // added by MichaelDvP for EMS-ESP
     IPAddress     ip_;   /*!< Host to send messages to. @since 1.0.0 */
-    std::string   host_; /*!< Host-IP to send messages to */
+    std::string   host_; /*!< Host name to look up, empty if ip_ was set directly */
+    uint64_t      last_lookup_       = 0;   /*!< Last time host_ was looked up, 0 = never */
+    uint64_t      message_delay_     = 0;   /*!< Time to wait after the last transmit, in milliseconds */
     unsigned long log_message_fails_ = 0;
 };
 

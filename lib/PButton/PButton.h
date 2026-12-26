@@ -36,11 +36,14 @@ class PButton {
     void onVLongPress(uint16_t, buttonEventHandler handler);
     bool init(uint8_t pin, bool pullMode);
     bool check(void);
+    bool update(bool level, uint32_t millisRes);
     bool button_busy() {
         return buttonBusy_;
     }
 
   private:
+    void setup_pin();
+
     uint16_t Debounce_;        // Debounce period to prevent flickering when pressing or releasing the button (in ms)
     uint16_t DblClickDelay_;   // Max period between clicks for a double click event (in ms)
     uint16_t LongPressDelay_;  // Hold period for a long press event (in ms)
@@ -50,17 +53,18 @@ class PButton {
     bool    pullMode_;
     bool    enabled_;
 
-    bool state_;            // Value read from button
+    bool state_;            // Debounced value of the button
     bool lastState_;        // Last value of button state
+    bool lastReading_;      // Last raw reading of the pin, before debouncing
     bool dblClickWaiting_;  // whether we're waiting for a double click (down)
     bool dblClickOnNextUp_; // whether to register a double click on next release, or whether to wait and click
     bool singleClickOK_;    // whether it's OK to do a single click
 
-    uint32_t downTime_; // time the button was pressed down
-    uint32_t upTime_;   // time the button was released
+    uint32_t downTime_;   // time the button was pressed down
+    uint32_t upTime_;     // time the button was released
+    uint32_t changeTime_; // time the raw reading last changed
 
     bool ignoreUP_;           // whether to ignore the button release because the click+hold was triggered
-    bool waitForUP_;          // when held, whether to wait for the up event
     bool longPressHappened_;  // whether or not the hold event happened already
     bool vLongPressHappened_; // whether or not the long hold event happened already
 

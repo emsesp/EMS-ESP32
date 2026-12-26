@@ -4,13 +4,13 @@ import { useNavigate } from 'react-router';
 
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { hasHpSchematic, hpStatus } from './HpSchematic';
+import { clamp01, hasHpSchematic, hpStatus } from './HpSchematic';
 import type { PlacedSensor } from './PlantSensors';
 import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
 import { tempOf } from './heatcurve';
-import { cap1, compSpdItem, findItem, hasMixingValve, isOn } from './model';
+import { cap1, compSpdItem, findItem, hasMixingValve, isOn, str } from './model';
 import type { SysItem } from './model';
 
 // Picture of the whole plant: heat source, heating circuits with pumps and mixing valves, hot
@@ -52,28 +52,39 @@ export interface PlantCircuit {
 export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
   heatingCircuits(items).map((tag) => {
     const get = (key: string) => findItem(items, key, tag);
-    const target = numVal(get('thermostat:hc/seltemp'));
+    const seltemp = get('thermostat:hc/seltemp');
+    const setback = tempOf(seltemp) === 0; // in °C, 0 is shown as 32 °F
     const pump = get('mixer:hc/pumpstatus');
     const position = get('mixer:hc/valvestatus');
     const mixed = hasMixingValve(get('mixer:hc/activated'));
     // the MM10 reports -100..100, that is not how far the valve is open
     const valve = !mixed || position?.prod === MM10 ? undefined : numVal(position);
-    const demand = numVal(get('thermostat:hc/targetflowtemp'));
+    const demand = tempOf(get('thermostat:hc/targetflowtemp'));
+    // indoor units of a heat pump report PC1, the pump of the first circuit; heatingpump is PC0 there
+    const pc1 =
+      tag === 'hc1' && !pump
+        ? ['boiler:pc1on', 'boiler:pc1rate']
+            .map((key) => findItem(items, key))
+            .find((i) => i && str(i.dv.v) !== '')
+        : undefined;
+    const pc1Rate = numVal(pc1);
     return {
       tag,
       room: numVal(get('thermostat:hc/currtemp')),
-      target: target ? target : undefined,
-      setback: target === 0,
+      target: setback ? undefined : numVal(seltemp),
+      setback,
       // without a mixer module only the demand tells; some thermostats (RC10, RC20, ...) send
       // none, then the boiler has to tell
       on: pump
         ? isOn(pump)
-        : demand !== undefined
-          ? demand > 0
-          : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
+        : pc1
+          ? isOn(pc1) || (pc1Rate ?? 0) > 0
+          : demand !== undefined
+            ? demand > 0
+            : !setback && isOn(findItem(items, 'boiler:heatingactive')),
       flow: mixed ? numVal(get('mixer:hc/flowtemphc')) : undefined,
       valve,
-      hasPump: !!pump,
+      hasPump: !!(pump ?? pc1),
       // the circuit may still cool while the compressor pauses or makes hot water; not every
       // thermostat sends coolingon, then the heat pump has to tell
       cooling:
@@ -788,6 +799,8 @@ const HotWater = ({
   const { LL } = useI18nContext();
   const { no, temp, celsius, set, charging, circ } = water;
   const clip = `sys-plant-tank-${no}`;
+  // warm water collects at the top: none at 10 °C, all of it at 60 °C
+  const warm = celsius === undefined ? undefined : 94 * clamp01((celsius - 10) / 50);
   return (
     <Part label={name} onOpen={onOpen}>
       <g transform={`translate(${x - 122},-6)`}>
@@ -803,16 +816,17 @@ const HotWater = ({
           rx="20"
           fill="var(--paper)"
         />
-        {celsius !== undefined && (
-          <rect
-            clipPath={`url(#${clip})`}
-            x="134"
-            y={y + 110 - 94 * Math.max(0.1, Math.min(1, celsius / 60))}
-            width="48"
-            height="94"
-            fill={celsius >= 45 ? WARM : COLD}
-            fillOpacity="0.55"
-          />
+        {warm !== undefined && (
+          <g clipPath={`url(#${clip})`} fillOpacity="0.55">
+            <rect x="134" y={y + 16} width="48" height={warm} fill={WARM} />
+            <rect
+              x="134"
+              y={y + 16 + warm}
+              width="48"
+              height={94 - warm}
+              fill={COLD}
+            />
+          </g>
         )}
         <rect
           x="134"
@@ -866,6 +880,8 @@ const Circuit = ({
   width,
   returnX,
   onOpen,
+  cutOff,
+  systemFlow,
   flowSensor,
   returnSensor
 }: {
@@ -874,41 +890,47 @@ const Circuit = ({
   width: number;
   returnX: number;
   onOpen: () => void;
+  cutOff: boolean; // no water from the source, its pump may still run
+  systemFlow: number | undefined;
   flowSensor?: PlacedSensor | undefined;
   returnSensor?: PlacedSensor | undefined;
 }) => {
   const { LL } = useI18nContext();
   const share = c.valve === undefined ? 1 : Math.max(0, Math.min(1, c.valve / 100));
   const heat = takesHeat(c);
+  const flows = c.on && !cutOff;
   const color = `color-mix(in srgb, ${WARM} ${Math.round(share * 100)}%, ${COLD})`;
   const name = LL.SYS_HC(c.tag.slice(2));
+  // a sensor the user placed here wins over the system's flow
+  const flow =
+    c.flow ?? (c.valve === undefined && !flowSensor ? systemFlow : undefined);
   return (
     <Part label={name} onOpen={onOpen}>
       {c.valve === undefined ? (
-        <Pipe d={`M20 ${y} H126`} color={WARM} active={c.on} />
+        <Pipe d={`M20 ${y} H126`} color={WARM} active={flows} />
       ) : (
         <>
           {/* the thicker a way into the valve, the more water takes it */}
           <Pipe
             d={`M20 ${y} H80`}
             color={WARM}
-            active={heat}
+            active={heat && !cutOff}
             width={2 + 5 * share}
           />
           <Pipe
             d={`M126 ${y + 28} H90 V${y + 10}`}
             color={COLD}
-            active={c.on && share < 1}
+            active={flows && share < 1}
             width={2 + 5 * (1 - share)}
           />
-          <Pipe d={`M100 ${y} H126`} color={color} active={c.on} width={6} />
+          <Pipe d={`M100 ${y} H126`} color={color} active={flows} width={6} />
         </>
       )}
-      <Pipe d={`M${118 + width} ${y} H${returnX}`} color={COLD} active={c.on} />
+      <Pipe d={`M${118 + width} ${y} H${returnX}`} color={COLD} active={flows} />
       {c.hasPump && <Pump x={c.valve === undefined ? 74 : 52} y={y} on={c.on} />}
       {c.valve !== undefined && <Mixer x={90} y={y} share={share} on={c.on} />}
-      {c.flow !== undefined && (
-        <Chip x={84} y={y - 24} value={deg(c.flow)} color={color} />
+      {flow !== undefined && (
+        <Chip x={84} y={y - 24} value={deg(flow)} color={color} />
       )}
       {c.flow === undefined && flowSensor && (
         <SensorChip x={84} y={y - 24} sensor={flowSensor} color={WARM} />
@@ -1011,20 +1033,27 @@ const Solar = ({
   </g>
 );
 
-/** Narrow screens get the parts one below the other. */
-const useNarrow = () => {
+/** The room for the picture; the height only counts where the picture has to fit the screen. */
+const useRoom = () => {
   const ref = useRef<HTMLDivElement>(null);
-  const [narrow, setNarrow] = useState(() => window.innerWidth < 700);
+  const [roomW, setRoomW] = useState(() => window.innerWidth - 80);
+  const [roomH, setRoomH] = useState<number>();
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setNarrow(entry.contentRect.width < 620);
+      if (!entry) return;
+      setRoomW(entry.contentRect.width);
+      setRoomH(
+        el.closest('.sys-plant:fullscreen, .sys-kiosk')
+          ? entry.contentRect.height
+          : undefined
+      );
     });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  return [ref, narrow] as const;
+  return [ref, roomW, roomH] as const;
 };
 
 export interface Tap {
@@ -1093,19 +1122,28 @@ export const plantData = (items: readonly SysItem[]) => {
   const burner = burnGas ?? get('boiler:curburnpow');
   const power = numVal(get('boiler:curburnpow')) ?? 0;
   const hasHeatPump = hasHpSchematic(items);
+  // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module.
+  // Heat pumps report a burner power too, only a real burner (hybrid) sends burngas.
+  const hasBoiler =
+    items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burnGas);
+  // a heat pump's curflowtemp can be behind the buffer, TC1 is what leaves the heat pump
+  const tc1 = hasBoiler ? undefined : numVal(hp('hptc1'));
+  const curFlow = numVal(get('boiler:curflowtemp'));
+  const hpState = hpStatus(items);
   const collector = get('solar:collectortemp');
   const solarPump = get('solar:solarpump');
   const vent = (name: string) => get(`ventilation:${name}`);
 
   return {
-    flowTemp: numVal(get('boiler:curflowtemp')),
+    flowTemp: tc1 ?? curFlow,
+    // what the circuits without a mixing valve get, when the main pipe shows TC1
+    systemFlow: tc1 === undefined ? undefined : curFlow,
+    // the valve of a heat pump sends its water to the tank only; a boiler may still heat
+    circuitsCutOff: !hasBoiler && hpState.kind === 'hot_water',
     retTemp: numVal(get('boiler:rettemp')),
     pressure: numVal(get('boiler:syspress')),
     outdoor: numVal(get('boiler:outdoortemp')),
-    // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module.
-    // Heat pumps report a burner power too, only a real burner (hybrid) sends burngas.
-    hasBoiler:
-      items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burnGas),
+    hasBoiler,
     burner,
     power,
     // not every burner reports the flame itself, its output then has to do
@@ -1113,7 +1151,7 @@ export const plantData = (items: readonly SysItem[]) => {
     hasHeatPump,
     hp,
     speed: numVal(compSpdItem(items)),
-    hpState: hpStatus(items),
+    hpState,
     hpPage: get('heatpump:hpcompon') ?? get('heatpump:hpactivity'),
     circuits: plantCircuits(items),
     waters: dhwCircuits(items),
@@ -1144,7 +1182,7 @@ export const PlantView = ({
   const { LL } = useI18nContext();
   const format = useFormat();
   const navigate = useNavigate();
-  const [ref, narrow] = useNarrow();
+  const [ref, roomW, roomH] = useRoom();
   const open = (page: string) => () => void navigate(`/dashboard/${page}`);
   const at = (slot: string) => sensors.find((s) => s.slot === slot);
   const get = (key: string) => findItem(items, key);
@@ -1152,6 +1190,8 @@ export const PlantView = ({
     items.find((i) => i.devType === devType)?.typeName ?? '';
   const {
     flowTemp,
+    systemFlow,
+    circuitsCutOff,
     retTemp,
     pressure,
     outdoor,
@@ -1253,85 +1293,127 @@ export const PlantView = ({
     ...(hasHeatPump ? [{ id: 'hp' as const, on: hpOn, h: hpH }] : []),
     ...(hasBoiler ? [{ id: 'boiler' as const, on: burning, h: boilerH }] : [])
   ];
-  if (narrow) sources.reverse();
-  const needed = circuits.some(takesHeat) || waters.some((w) => w.charging);
+  const drawsHeat = (c: PlantCircuit) => !circuitsCutOff && takesHeat(c);
+  const needed = circuits.some(drawsHeat) || waters.some((w) => w.charging);
   const idle = needed && !sources.some((x) => x.on);
   const fed = (x: (typeof sources)[number]) =>
     x.on || (idle && x.id === (hasBoiler ? 'boiler' : 'hp'));
 
   // ---- where everything goes: a house cut open, or one part below the other
-  const columns = Math.max(1, Math.min(3, circuits.length));
-  const rows = narrow ? circuits.length : Math.ceil(circuits.length / columns);
-  const sourceW = (id: 'hp' | 'boiler') => (narrow ? 288 : id === 'hp' ? 300 : 250);
-  const cellar = [...sources.map((x) => sourceW(x.id)), ...waters.map(() => 198)];
-  const cellarW = cellar.reduce((sum, w) => sum + w + 16, -16);
-  const circuitsW = columns * COLUMN + 16;
-  const width = narrow
-    ? 360
-    : Math.max(760, cellarW + 2 * MARGIN, circuitsW + 2 * MARGIN);
+  const layout = (narrow: boolean) => {
+    const columns = Math.max(1, Math.min(3, circuits.length));
+    const rows = narrow ? circuits.length : Math.ceil(circuits.length / columns);
+    const sourceW = (id: 'hp' | 'boiler') =>
+      narrow ? 288 : id === 'hp' ? 300 : 250;
+    const cellar = [...sources.map((x) => sourceW(x.id)), ...waters.map(() => 198)];
+    const cellarW = cellar.reduce((sum, w) => sum + w + 16, -16);
+    const circuitsW = columns * COLUMN + 16;
+    const width = narrow
+      ? 360
+      : Math.max(760, cellarW + 2 * MARGIN, circuitsW + 2 * MARGIN);
 
-  // the line at the top: the outdoor temperature, then the sensors, on as many lines as needed
-  const top0 = sensors.filter((s) => s.slot === TOP);
-  const first = outdoor === undefined ? 4 : 124;
-  const fit = (left: number) => Math.max(0, Math.floor((width - left) / TOP_W));
-  const topPos = top0.map((s, i) => {
-    const n = i - fit(first);
-    const perRow = fit(4);
+    // the line at the top: the outdoor temperature, then the sensors, on as many lines as needed
+    const top0 = sensors.filter((s) => s.slot === TOP);
+    const first = outdoor === undefined ? 4 : 124;
+    const fit = (left: number) => Math.max(0, Math.floor((width - left) / TOP_W));
+    const topPos = top0.map((s, i) => {
+      const n = i - fit(first);
+      const perRow = fit(4);
+      return {
+        s,
+        x: n < 0 ? first + i * TOP_W : 4 + (n % perRow) * TOP_W,
+        y: n < 0 ? 6 : 32 + Math.floor(n / perRow) * 26
+      };
+    });
+    const extra = topPos.length ? topPos[topPos.length - 1]!.y - 6 : 0;
+
+    const ventY = 36 + extra;
+    const solarY = narrow ? ventY + (hasVent ? 176 : 0) : 36 + extra;
+    const atticEnd = narrow
+      ? solarY + solarSpace
+      : extra + Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
+
+    const circuitsLeft = narrow ? 0 : (width - circuitsW) / 2;
+    const circuitPos = circuits.map((c, i) => {
+      const column = narrow ? 0 : i % columns;
+      const row = narrow ? i : Math.floor(i / columns);
+      return {
+        c,
+        column,
+        x: circuitsLeft + column * COLUMN,
+        y: atticEnd + 16 + row * ROW_H + 40
+      };
+    });
+    const circuitsEnd = atticEnd + 16 + rows * ROW_H;
+
+    // wide: the two main pipes cross the house, with the cellar below them
+    const supplyY = circuitsEnd + 8;
+    const returnY = supplyY + 14;
+
+    // narrow: they run down both sides, hot water and the sources follow the circuits
+    const waterTop = narrow ? circuitsEnd : returnY + 40;
+    const sourcesTop = narrow
+      ? circuitsEnd + waters.length * 128 + 34
+      : returnY + 40;
+
+    let left = narrow ? 36 : (width - cellarW) / 2;
+    let top = sourcesTop;
+    const sourcePos = (narrow ? [...sources].reverse() : sources).map((x) => {
+      const w = sourceW(x.id);
+      const pos = { ...x, x: left, y: top, w };
+      if (narrow) top += x.h + 12;
+      else left += w + 16;
+      return pos;
+    });
+    const waterPos = waters.map((water, i) => ({
+      water,
+      x: narrow ? 81 : left + i * 214,
+      y: narrow ? waterTop + i * 128 : waterTop
+    }));
+
+    const cellarH = Math.max(114, ...sources.map((x) => x.h));
+    const lastWater = waterPos[waterPos.length - 1];
+    // the pipe from the collector passes below everything
+    const solarEnd = narrow ? (lastWater?.y ?? 0) + 122 : sourcesTop + cellarH + 8;
+    const height = narrow ? top : sourcesTop + cellarH + 14;
     return {
-      s,
-      x: n < 0 ? first + i * TOP_W : 4 + (n % perRow) * TOP_W,
-      y: n < 0 ? 6 : 32 + Math.floor(n / perRow) * 26
+      width,
+      height,
+      topPos,
+      ventY,
+      solarY,
+      circuitsLeft,
+      circuitPos,
+      supplyY,
+      returnY,
+      sourcesTop,
+      sourcePos,
+      waterPos,
+      lastWater,
+      solarEnd
     };
-  });
-  const extra = topPos.length ? topPos[topPos.length - 1]!.y - 6 : 0;
-
-  const ventY = 36 + extra;
-  const solarY = narrow ? ventY + (hasVent ? 176 : 0) : 36 + extra;
-  const atticEnd = narrow
-    ? solarY + solarSpace
-    : extra + Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
-
-  const circuitsLeft = narrow ? 0 : (width - circuitsW) / 2;
-  const circuitPos = circuits.map((c, i) => {
-    const column = narrow ? 0 : i % columns;
-    const row = narrow ? i : Math.floor(i / columns);
-    return {
-      c,
-      column,
-      x: circuitsLeft + column * COLUMN,
-      y: atticEnd + 16 + row * ROW_H + 40
-    };
-  });
-  const circuitsEnd = atticEnd + 16 + rows * ROW_H;
-
-  // wide: the two main pipes cross the house, with the cellar below them
-  const supplyY = circuitsEnd + 8;
-  const returnY = supplyY + 14;
-
-  // narrow: they run down both sides, hot water and the sources follow the circuits
-  const waterTop = narrow ? circuitsEnd : returnY + 40;
-  const sourcesTop = narrow ? circuitsEnd + waters.length * 128 + 34 : returnY + 40;
-
-  let left = narrow ? 36 : (width - cellarW) / 2;
-  let top = sourcesTop;
-  const sourcePos = sources.map((x) => {
-    const w = sourceW(x.id);
-    const pos = { ...x, x: left, y: top, w };
-    if (narrow) top += x.h + 12;
-    else left += w + 16;
-    return pos;
-  });
-  const waterPos = waters.map((water, i) => ({
-    water,
-    x: narrow ? 81 : left + i * 214,
-    y: narrow ? waterTop + i * 128 : waterTop
-  }));
-
-  const cellarH = Math.max(114, ...sources.map((x) => x.h));
-  const lastWater = waterPos[waterPos.length - 1];
-  // the pipe from the collector passes below everything
-  const solarEnd = narrow ? (lastWater?.y ?? 0) + 122 : sourcesTop + cellarH + 8;
-  const height = narrow ? top : sourcesTop + cellarH + 14;
+  };
+  // on a screen to fill, the arrangement that is drawn larger; otherwise one below the other when narrow
+  const scale = ({ width, height }: { width: number; height: number }) =>
+    Math.min(roomW / width, roomH! / height);
+  const narrow =
+    roomH === undefined ? roomW < 620 : scale(layout(true)) > scale(layout(false));
+  const {
+    width,
+    height,
+    topPos,
+    ventY,
+    solarY,
+    circuitsLeft,
+    circuitPos,
+    supplyY,
+    returnY,
+    sourcesTop,
+    sourcePos,
+    waterPos,
+    lastWater,
+    solarEnd
+  } = layout(narrow);
 
   // connections of the two main pipes, the same list for supply and return
   const taps = (back: boolean): Tap[] =>
@@ -1340,7 +1422,7 @@ export const PlantView = ({
           ...circuitPos.map((p) => ({
             at: p.y,
             source: false,
-            active: takesHeat(p.c)
+            active: drawsHeat(p.c)
           })),
           ...waterPos.map((p) => ({
             at: p.y + 48,
@@ -1353,7 +1435,7 @@ export const PlantView = ({
           ...[...new Set(circuitPos.map((p) => p.column))].map((column) => ({
             at: circuitsLeft + column * COLUMN + (back ? 272 : 20),
             source: false,
-            active: circuitPos.some((p) => p.column === column && takesHeat(p.c))
+            active: circuitPos.some((p) => p.column === column && drawsHeat(p.c))
           })),
           ...waterPos.map((p) => ({
             at: p.x + (back ? 174 : 24),
@@ -1453,7 +1535,7 @@ export const PlantView = ({
               {circuitPos.map((p) => {
                 const column = circuitPos.filter((q) => q.column === p.column);
                 const below = column.find((q) => q.y === p.y + ROW_H);
-                const active = column.some((q) => q.y <= p.y && takesHeat(q.c));
+                const active = column.some((q) => q.y <= p.y && drawsHeat(q.c));
                 return (
                   <g key={p.c.tag}>
                     <Pipe
@@ -1547,6 +1629,8 @@ export const PlantView = ({
                 width={narrow ? 198 : 138}
                 returnX={narrow ? 340 : 272}
                 onOpen={open(p.c.tag)}
+                cutOff={circuitsCutOff}
+                systemFlow={systemFlow}
                 flowSensor={at(`${p.c.tag}.flow`)}
                 returnSensor={at(`${p.c.tag}.return`)}
               />

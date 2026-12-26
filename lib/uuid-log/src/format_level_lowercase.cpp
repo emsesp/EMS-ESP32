@@ -28,8 +28,8 @@ namespace log {
 
 static constexpr const char * pstr_level_lowercase_off     = "off";
 static constexpr const char * pstr_level_lowercase_emerg   = "emerg";
-static constexpr const char * pstr_level_lowercase_crit    = "crit";
 static constexpr const char * pstr_level_lowercase_alert   = "alert";
+static constexpr const char * pstr_level_lowercase_crit    = "crit";
 static constexpr const char * pstr_level_lowercase_err     = "err";
 static constexpr const char * pstr_level_lowercase_warning = "warning";
 static constexpr const char * pstr_level_lowercase_notice  = "notice";
@@ -40,8 +40,8 @@ static constexpr const char * pstr_level_lowercase_all     = "all";
 
 static const char * log_level_lowercase[(int)Level::ALL - (int)Level::OFF + 1] = {pstr_level_lowercase_off,
                                                                                   pstr_level_lowercase_emerg,
-                                                                                  pstr_level_lowercase_crit,
                                                                                   pstr_level_lowercase_alert,
+                                                                                  pstr_level_lowercase_crit,
                                                                                   pstr_level_lowercase_err,
                                                                                   pstr_level_lowercase_warning,
                                                                                   pstr_level_lowercase_notice,

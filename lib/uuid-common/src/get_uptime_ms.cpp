@@ -32,7 +32,7 @@ uint32_t get_uptime_sec() {
 }
 
 uint64_t get_uptime_ms() {
-    return now_millis;
+    return esp_timer_get_time() / 1000;
 }
 
 void set_uptime() {

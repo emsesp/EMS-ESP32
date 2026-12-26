@@ -223,7 +223,7 @@ export const hpStatus = (items: readonly SysItem[]) => {
   return { kind, compressorOn, boosterOn, boosterIdx, cop };
 };
 
-const clamp01 = (f: number): number => Math.max(0, Math.min(1, f));
+export const clamp01 = (f: number): number => Math.max(0, Math.min(1, f));
 
 /** A water pipe: grey when idle, coloured with moving dots while water flows through it. */
 const Pipe = ({
@@ -283,7 +283,7 @@ const HouseSvg = ({
   outdoor: string;
   room: string;
   dhwTemp: string;
-  dhwFill: number;
+  dhwFill: number | undefined;
   fanSpeed: string;
   fanLabel: string;
   compSpeed: string;
@@ -294,7 +294,7 @@ const HouseSvg = ({
   copLabel: string;
 }) => {
   const tankH = 64;
-  const fillH = tankH * dhwFill;
+  const warmH = dhwFill === undefined ? undefined : (tankH - 4) * dhwFill;
   const fanColor = blocked
     ? 'var(--warning)'
     : defrost
@@ -454,13 +454,14 @@ const HouseSvg = ({
           </text>
         )}
       </g>
-      {/* supply (warm) and return (cold) between outdoor and indoor unit */}
+      {/* warm and cold pipe between outdoor and indoor unit */}
       <Pipe d="M66 128 H104 V146 H112" color="var(--hp-warm)" active={flowing} />
       <Pipe d="M112 158 H66" color="var(--hp-cold)" active={flowing} />
-      <text x="82" y="123" textAnchor="middle" className="sys-hp-lbl warm">
+      {/* heating water temperatures, in the house: on a split unit the pipes outside carry refrigerant */}
+      <text x="162" y="149" className="sys-hp-lbl warm">
         {supply}
       </text>
-      <text x="82" y="170" textAnchor="middle" className="sys-hp-lbl cold">
+      <text x="230" y="149" textAnchor="end" className="sys-hp-lbl cold">
         {ret}
       </text>
       {/* indoor unit / booster, volume flow inside */}
@@ -481,7 +482,7 @@ const HouseSvg = ({
       <Pipe d="M124 140 V124" color="var(--hp-warm)" active={flowing && heating} />
       <Pipe d="M150 152 H158" color="var(--hp-warm)" active={flowing && heating} />
       <Pipe d="M144 140 V136 H236" color="var(--primary)" active={flowing && dhw} />
-      {/* DHW cylinder, filled up to its temperature */}
+      {/* DHW cylinder, warm water on top of the cold */}
       <g transform={`translate(236,${168 - tankH})`}>
         <rect
           width="26"
@@ -491,15 +492,22 @@ const HouseSvg = ({
           stroke={dhw ? 'var(--primary)' : 'var(--border)'}
           strokeWidth={dhw ? 2 : 1}
         />
-        {fillH > 0 && (
-          <rect
-            x="2"
-            y={tankH - 2 - (tankH - 4) * dhwFill}
-            width="22"
-            height={(tankH - 4) * dhwFill}
-            rx={Math.min(8, ((tankH - 4) * dhwFill) / 2)}
-            fill="var(--primary-soft)"
-          />
+        {warmH !== undefined && (
+          <>
+            <clipPath id="sys-hp-tank">
+              <rect x="2" y="2" width="22" height={tankH - 4} rx="8" />
+            </clipPath>
+            <g clipPath="url(#sys-hp-tank)" fillOpacity="0.55">
+              <rect x="2" y="2" width="22" height={warmH} fill="var(--hp-warm)" />
+              <rect
+                x="2"
+                y={2 + warmH}
+                width="22"
+                height={tankH - 4 - warmH}
+                fill="var(--hp-cold)"
+              />
+            </g>
+          </>
         )}
         {/* tank temperature above the cylinder, clear of the pipe going in */}
         <text x="13" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
@@ -580,10 +588,11 @@ export const HpSchematic = ({
     (i) => i.key === 'thermostat:hc/currtemp' && num(i) !== '–'
   );
 
-  // tank fill: 10 °C is empty, the DHW setpoint (or 60 °C) is full, whatever unit is shown
+  // warm part of the tank: none at 10 °C, all of it at the DHW setpoint (or 60 °C), whatever unit is shown
   const dhwCur = tempOf(dhwTemp);
   const dhwSet = Math.max(30, tempOf(findItem(items, 'boiler:dhw/seltemp')) ?? 60);
-  const dhwFill = dhwCur === undefined ? 0 : clamp01((dhwCur - 10) / (dhwSet - 10));
+  const dhwFill =
+    dhwCur === undefined ? undefined : clamp01((dhwCur - 10) / (dhwSet - 10));
 
   const signal = inputSignals(items);
   const pvOn = signal.pvOn;

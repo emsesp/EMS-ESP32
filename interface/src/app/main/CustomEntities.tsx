@@ -29,6 +29,7 @@ import { formatNumber, usePendingList } from 'utils';
 import './CustomEntities.css';
 import EntityDialog from './EntityDialog';
 import ListPage, { PendingTag, newId, pendingClass } from './ListPage';
+import { entityPayload } from './entityPayload';
 import { DeviceValueType, DeviceValueTypeNames, DeviceValueUOM_s } from './types';
 import type { EntityItem } from './types';
 import { entityItemValidation } from './validators';
@@ -103,32 +104,20 @@ const CustomEntities = () => {
 
   const list = usePendingList<EntityItem>({
     read: readCustomEntities,
-    write: (items) =>
-      writeCustomEntities({
-        entities: items.map((ei) => ({
-          id: ei.id,
-          ram: ei.ram,
-          name: ei.name,
-          device_id: ei.device_id,
-          type_id: ei.type_id,
-          offset: ei.offset,
-          factor: ei.factor,
-          uom: ei.uom,
-          writeable: ei.writeable,
-          hide: ei.hide,
-          value_type: ei.value_type,
-          value: ei.value
-        }))
-      }),
+    write: (items, loaded) =>
+      writeCustomEntities({ entities: entityPayload(items, loaded) }),
     // live values; no reload while a dialog is open
     ...(!editing && { pollMs: 3000 }),
     savedText: LL.ENTITIES_UPDATED()
   });
 
+  // not the id of a deleted row, that one's value would be kept
+  const nextId = () => newId(list.rows.map((r) => r.item));
+
   const add = () =>
     setEditing({
       item: toForm({
-        id: newId(list.items),
+        id: nextId(),
         name: '',
         ram: 0,
         device_id: 0,
@@ -145,7 +134,7 @@ const CustomEntities = () => {
 
   const duplicate = (v: EntityItem) =>
     setEditing({
-      item: { ...v, id: newId(list.items), name: `${v.name}_` }
+      item: { ...v, id: nextId(), name: `${v.name}_` }
     });
 
   const save = (v: EntityItem) => {

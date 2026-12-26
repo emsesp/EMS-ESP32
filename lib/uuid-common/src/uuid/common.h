@@ -16,8 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-// compare_flash_string added by Proddy for EMS-ESP
-
 #ifndef UUID_COMMON_H_
 #define UUID_COMMON_H_
 
@@ -26,20 +24,6 @@
 #include <string>
 #include <vector>
 
-#ifndef UUID_COMMON_STD_MUTEX_AVAILABLE
-#if __has_include(<mutex>) && (!defined(_GLIBCXX_MUTEX) || defined(_GLIBCXX_HAS_GTHREADS))
-#define UUID_COMMON_STD_MUTEX_AVAILABLE 1
-#else
-#define UUID_COMMON_STD_MUTEX_AVAILABLE 0
-#endif
-#endif
-
-#if defined(ARDUINO_ARCH_ESP32) || UUID_COMMON_STD_MUTEX_AVAILABLE
-#define UUID_COMMON_THREAD_SAFE 1
-#else
-#define UUID_COMMON_THREAD_SAFE 0
-#endif
-
 /**
  * Common utilities.
  *
@@ -47,17 +31,6 @@
  * - <a href="https://mcu-uuid-common.readthedocs.io/">Documentation</a>
  */
 namespace uuid {
-
-/**
- * Thread-safe status of the library.
- *
- * @since 1.1.2
- */
-#if UUID_COMMON_THREAD_SAFE
-static constexpr bool thread_safe = true;
-#else
-static constexpr bool thread_safe = false;
-#endif
 
 /**
  * Append to a std::string by printing a Printable object.
@@ -87,21 +60,23 @@ std::string printable_to_string(const Printable & printable);
 using string_vector = std::vector<const char *>;
 
 /**
- * Loop function that must be called regularly to detect a 32-bit
- * uptime overflow.
+ * Loop function that must be called regularly to update get_uptime()
+ * and get_uptime_sec().
  *
  * @since 1.0.0
  */
 void loop();
 
 /**
- * Get the current uptime as a 64-bit milliseconds value.
+ * Get the current uptime as a 64-bit milliseconds value. Read live, so it
+ * also moves while the main loop is blocked.
  *
  * @return The current uptime in milliseconds.
  * @since 1.0.0
  */
 uint64_t get_uptime_ms();
 
+// both as of the last loop(), so a time saved by another task is never ahead of them
 uint32_t get_uptime();
 uint32_t get_uptime_sec();
 

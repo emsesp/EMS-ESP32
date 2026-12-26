@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -525,14 +525,12 @@ class Thermostat : public EMSdevice {
     void process_RC20Set_2(const std::shared_ptr<const Telegram> & telegram);
     void process_RC10Monitor(const std::shared_ptr<const Telegram> & telegram);
     void process_RC10Set(const std::shared_ptr<const Telegram> & telegram);
-    void process_RC10Set_2(const std::shared_ptr<const Telegram> & telegram);
     void process_CRFMonitor(const std::shared_ptr<const Telegram> & telegram);
     void process_CR11Monitor(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Monitor(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Set(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Timer(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300wwTimer(const std::shared_ptr<const Telegram> & telegram);
-    void process_RC300Set2(const std::shared_ptr<const Telegram> & telegram);
 
     void process_RC300Summer(const std::shared_ptr<const Telegram> & telegram);
     void process_RC300Summer2(const std::shared_ptr<const Telegram> & telegram);
@@ -680,7 +678,7 @@ class Thermostat : public EMSdevice {
     }
 
     inline bool set_offsettemp(const char * value, const int8_t id) {
-        return set_temperature_value(value, id, HeatingCircuit::Mode::OFFSET);
+        return set_temperature_value(value, id, HeatingCircuit::Mode::OFFSET, true);
     }
 
     inline bool set_holidaytemp(const char * value, const int8_t id) {

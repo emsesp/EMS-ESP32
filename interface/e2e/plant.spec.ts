@@ -1,4 +1,4 @@
-import { expect, open, test } from './fixtures';
+import { expect, open, signInToken, test } from './fixtures';
 
 test('the Schematic page shows the plant and opens the pages of its parts', async ({
   page
@@ -13,6 +13,111 @@ test('the Schematic page shows the plant and opens the pages of its parts', asyn
   await expect(page.locator('.sys-sub')).toContainText('Click on a part');
   await picture.getByRole('link', { name: 'Heating Circuit 1' }).click();
   await expect(page).toHaveURL(/\/dashboard\/hc1$/);
+});
+
+test('Full Screen shows only the picture', async ({ page }) => {
+  await open(page, '/dashboard/plant');
+  const full = page.locator('.sys-plant:fullscreen');
+  await page.getByRole('button', { name: 'Full Screen' }).click();
+  await expect(full).toBeVisible();
+  // the whole picture fits, without scrolling
+  await expect(full.locator('svg.sys-plant-svg')).toBeInViewport({ ratio: 1 });
+  // Escape is handled by the browser itself, keys sent by a test don't reach it
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(full).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Schematic' })).toBeVisible();
+});
+
+for (const [name, width, height, wide] of [
+  ['portrait', 800, 1280, false],
+  ['landscape', 1280, 800, true]
+] as const) {
+  test(`the kiosk address fills a tablet in ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/dashboard/plant?kiosk');
+    const picture = page.locator('svg.sys-plant-svg');
+    await expect(picture).toHaveClass(wide ? /wide/ : /^((?!wide).)*$/);
+    await expect(picture).toBeInViewport({ ratio: 1 });
+    const kiosk = await page.locator('.sys-kiosk').boundingBox();
+    expect(kiosk).toEqual({ x: 0, y: 0, width, height });
+    await expect(page.getByRole('button', { name: 'Full Screen' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Assign Sensors' })).toHaveCount(
+      0
+    );
+    // the menus are covered, a tap on a part reaches it and shows its normal page
+    await picture.getByRole('link', { name: 'Heating Circuit 1' }).click();
+    await expect(page).toHaveURL(/\/dashboard\/hc1$/);
+    await expect(page.locator('.sys-kiosk')).toHaveCount(0);
+  });
+}
+
+test.describe('signed out', () => {
+  test.use({ signedIn: false });
+
+  // opens a page as this user, with a clock the test can move
+  const openAs = async (
+    page: import('@playwright/test').Page,
+    baseURL: string | undefined,
+    username: string,
+    path: string
+  ) => {
+    const token = await signInToken(baseURL!, username);
+    await page.addInitScript(
+      (accessToken) => localStorage.setItem('access_token', accessToken),
+      token
+    );
+    await page.clock.install();
+    await open(page, path);
+    await expect(page.locator('.sys-kiosk, .sys-title').first()).toBeVisible();
+  };
+  const token = (page: import('@playwright/test').Page) =>
+    page.evaluate(() => localStorage.getItem('access_token'));
+  const IDLE = '01:01:00'; // the default is an hour
+
+  test('an idle guest stays on the kiosk and returns to it from a part', async ({
+    page,
+    baseURL
+  }) => {
+    await openAs(page, baseURL, 'guest', '/dashboard/plant?kiosk');
+    await page.clock.fastForward(IDLE);
+    expect(await token(page)).toBeTruthy();
+    const circuit = page.getByRole('link', { name: 'Heating Circuit 1' });
+    for (let i = 0; i < 2; i++) {
+      await circuit.click();
+      await expect(page).toHaveURL(/\/dashboard\/hc1$/);
+      // leaving starts a full idle period
+      await page.clock.fastForward('30:00');
+      await expect(page).toHaveURL(/\/dashboard\/hc1$/);
+      await page.clock.fastForward(IDLE);
+      await expect(page).toHaveURL(/\/dashboard\/plant\?kiosk$/);
+      await expect(page.locator('.sys-kiosk')).toBeVisible();
+      expect(await token(page)).toBeTruthy();
+    }
+  });
+
+  for (const [username, path] of [
+    ['admin', '/dashboard/plant?kiosk'],
+    ['guest', '/dashboard/hc1?kiosk']
+  ] as const) {
+    test(`an idle ${username} is signed out on ${path}`, async ({
+      page,
+      baseURL
+    }) => {
+      await openAs(page, baseURL, username, path);
+      await page.clock.fastForward(IDLE);
+      await expect(page.getByLabel('Username')).toBeVisible();
+      expect(await token(page)).toBeNull();
+    });
+  }
+
+  test('the kiosk address is kept when signing in', async ({ page }) => {
+    await page.goto('/dashboard/plant?kiosk');
+    await page.getByLabel('Username').fill('admin');
+    await page.getByLabel('Password', { exact: true }).fill('admin');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.locator('.sys-kiosk svg.sys-plant-svg')).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard\/plant\?kiosk/);
+  });
 });
 
 test('the Schematic page stacks its parts on a phone', async ({ page }) => {

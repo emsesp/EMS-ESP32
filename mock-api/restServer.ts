@@ -6945,6 +6945,26 @@ router
     const url = new URL(request.url, 'http://localhost');
     let period = url.searchParams.get('period') || 'day';
     if (period === 'year') period = 'month';
+    // the Heat Loss card: a house losing 180 W/K, heated below 16 °C, over the last 200 days
+    if (period === 'heat') {
+      const heat: number[] = [];
+      const t_mean: number[] = [];
+      const none = energyHistoryCleared || mock_data.heating === 'gas-simple';
+      for (let i = 0; i < (none ? 0 : 200); i++) {
+        const t =
+          Math.round((5 + 9 * Math.sin(i / 32) + 3 * Math.sin(i * 2.3)) * 10) / 10;
+        const kwh = 0.024 * 180 * (16 - t) + 9 * Math.sin(i * 1.7);
+        t_mean.push(t);
+        heat.push(Math.round(Math.max(0, kwh) * 10) / 10);
+      }
+      const source =
+        mock_data.heating === 'heatpump'
+          ? 'supp_heat'
+          : mock_data.heating === 'gas'
+            ? 'gas_heat'
+            : 'nrg_heat';
+      return { period, sources: none ? [] : [source], heat, t_mean };
+    }
     const nParam = Number(url.searchParams.get('n') || '0');
     const counters = [
       'compr_total',
@@ -7493,6 +7513,12 @@ router
   // Custom Entities
   .post(EMSESP_CUSTOMENTITIES_ENDPOINT, async (request: any) => {
     const content = await request.json();
+    // like the gateway: an entity sent without a value keeps the one it has
+    for (const ei of content.entities) {
+      ei.value ??= emsesp_customentities.entities.find(
+        (e: any) => e.name === ei.name
+      )?.value;
+    }
     emsesp_customentities = content;
     console.log('custom entities saved', emsesp_customentities);
     return status(200);

@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -156,7 +156,6 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     void                 fill_price_json_(JsonObject out) const;
     bool                 match_scenario_(const ScenarioItem & sc, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank) const;
     bool                 conditions_ok_(const ScenarioItem & sc) const;
-    std::string          resolve_entity_(const char * entity) const;
     bool                 day_ok_(ScenarioDays days, int wday) const;
     bool                 hour_ok_(const ScenarioItem & sc, uint8_t hour) const;
     const ScenarioItem * pick_winner_(const ScenarioList & scenarios, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const;

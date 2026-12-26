@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -307,10 +307,6 @@ uint8_t EMSdevice::device_name_2_device_type(const char * topic) {
 
     if (!strcmp(lowtopic, F_(analogsensor))) {
         return DeviceType::ANALOGSENSOR;
-    }
-
-    if (!strcmp(lowtopic, F_(scheduler))) {
-        return DeviceType::SCHEDULER;
     }
 
     if (!strcmp(lowtopic, F_(commands))) {
@@ -2118,8 +2114,8 @@ void EMSdevice::get_value_json(JsonObject json, DeviceValue & dv) {
 
 // generate Prometheus metrics format from device values
 std::string EMSdevice::get_metrics_prometheus(const int8_t tag) {
-    std::string                 result;
-    std::map<std::string, bool> seen_metrics;
+    std::string                                                     result;
+    std::set<stringPSRAM, std::less<>, AllocatorPSRAM<stringPSRAM>> seen_metrics; // many small strings, keep them out of internal RAM
 
     // Helper function to check if a device value type is supported for Prometheus metrics
     auto is_supported_type = [](uint8_t type) -> bool {
@@ -2305,10 +2301,9 @@ std::string EMSdevice::get_metrics_prometheus(const int8_t tag) {
             }
         }
 
-        if (seen_metrics.find(full_metric_name) == seen_metrics.end()) {
+        if (seen_metrics.insert(full_metric_name.c_str()).second) {
             result += "# HELP " + full_metric_name + " " + escaped_help + "\n";
             result += "# TYPE " + full_metric_name + " gauge\n";
-            seen_metrics[full_metric_name] = true;
         }
 
         result += full_metric_name;
@@ -2914,6 +2909,11 @@ int EMSdevice::modbus_value_to_json(uint8_t tag, const std::string & shortname, 
 
     else {
         return -6;
+    }
+
+    // Modbus is always in °C, but the command expects °F when that is set
+    if (EMSESP::system_.fahrenheit() && jsonValue["value"].is<float>() && (dv.uom == DeviceValueUOM::DEGREES || dv.uom == DeviceValueUOM::DEGREES_R)) {
+        jsonValue["value"] = jsonValue["value"].as<float>() * 1.8f + (dv.uom == DeviceValueUOM::DEGREES ? 32 : 0);
     }
 
     return 0;

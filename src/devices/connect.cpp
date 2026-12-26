@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -338,9 +338,9 @@ bool Connect::set_seltemp(const char * value, const int8_t id) {
         // depends on mode, auto (2 for enum_mode2, 0 for enum_mode8) set in offset 1
         update_room_mode(rc);
         if (rc->coolmode_ == 1) {
-            write_command(0xBB5 + rc->room(), rc->mode_ == 2 ? 5 : 6, v == -1 ? 0xFF : uint8_t(v * 2));
+            write_command(0xBB5 + rc->room(), rc->mode_ == 2 ? 5 : 6, lround(v) == -1 ? 0xFF : (uint8_t)lround(v * 2));
         } else {
-            write_command(0xBB5 + rc->room(), rc->mode_ == 2 ? 1 : 3, v == -1 ? 0xFF : uint8_t(v * 2));
+            write_command(0xBB5 + rc->room(), rc->mode_ == 2 ? 1 : 3, lround(v) == -1 ? 0xFF : (uint8_t)lround(v * 2));
         }
 
         return true;

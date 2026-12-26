@@ -25,7 +25,8 @@ class OtaUpdater {
     // checks the ESP image magic byte and that the chip id matches the chip we're running on
     static bool isCompatibleFirmware(const uint8_t * data, size_t len);
 
-    // checks the app description at the start of an image, needs the first 112 bytes
+    // project name and version from the app description at the start of an image, needs the first 112 bytes
+    static bool readAppDesc(const uint8_t * data, size_t len, esp_app_desc_t & desc);
     static bool isRecoveryFirmware(const uint8_t * data, size_t len);
     // fills in desc if the partition holds the recovery firmware
     static bool isRecoveryPartition(const esp_partition_t * partition, esp_app_desc_t * desc = nullptr);
@@ -54,12 +55,13 @@ class OtaUpdater {
     }
 
     // filesize is the HTTP content length, which is slightly bigger than the image.
-    // Without a target the image goes to the next OTA partition after the running one. Writing to a
-    // specific partition needs OTA_UPDATER_ANY_PARTITION, which adds ~1.7KB.
-    bool beginFirmware(size_t filesize, const esp_partition_t * target = nullptr, bool set_boot = true);
-    bool beginFilesystem();
+    // Without a target the image goes to the next OTA partition after the running one, which becomes the boot
+    // partition. Writing to a specific partition never changes the boot partition. It needs
+    // OTA_UPDATER_ANY_PARTITION, which adds ~1.7KB.
+    bool beginFirmware(size_t filesize, const esp_partition_t * target = nullptr);
+    bool beginFilesystem(size_t filesize); // check the data with ota_file::is_littlefs() first
     bool write(const uint8_t * data, size_t len);
-    bool end(); // on success the new firmware becomes the boot partition, unless set_boot was false
+    bool end();
     void abort();
 
     size_t       progress() const;
@@ -84,6 +86,7 @@ class OtaUpdater {
     bool                 _allow_custom = false;
     bool                 _not_official = false;
     bool                 _official     = false;
+    bool                 _updating     = false; // we started the Update, which is shared with other OtaUpdaters
     const char *         _error        = "";
 
     bool writeImage(const uint8_t * data, size_t len);
@@ -91,16 +94,15 @@ class OtaUpdater {
 #ifdef OTA_UPDATER_ANY_PARTITION
     // explicit target (factory/boot or an OTA slot) is written with the partition API;
     // esp_ota_begin() returns ESP_ERR_INVALID_STATE (0x102) on the factory partition
-    const esp_partition_t * _target   = nullptr;
-    size_t                  _written  = 0;
-    size_t                  _erased   = 0;
-    bool                    _set_boot = true;
+    const esp_partition_t * _target  = nullptr;
+    size_t                  _written = 0;
+    size_t                  _erased  = 0;
     // the start of the image is written last, so an image that fails a check is never bootable
-    uint8_t                 _header[16]{};
+    uint8_t _header[16]{};
     // AsyncTCP may hand us PSRAM pointers; ESP32 flash DMA needs internal RAM
-    uint8_t *               _dram      = nullptr;
-    static constexpr size_t DRAM_CHUNK   = 1024;
-    static constexpr size_t FLASH_SECTOR = 4096;
+    uint8_t *               _dram       = nullptr;
+    static constexpr size_t DRAM_CHUNK  = 1024;
+    static constexpr size_t ERASE_BLOCK = 64 * 1024; // much faster than erasing per 4KB sector
     char                    _error_buf[48]{};
 
     void setError(esp_err_t err);

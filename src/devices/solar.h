@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -167,10 +167,6 @@ class Solar : public EMSdevice {
     bool set_TurnonDiff(const char * value, const int8_t id);
     bool set_TurnoffDiff(const char * value, const int8_t id);
 
-    bool set_Pump2MinMod(const char * value, const int8_t id);
-    bool set_TurnonDiff2(const char * value, const int8_t id);
-    bool set_TurnoffDiff2(const char * value, const int8_t id);
-
     bool set_SM10MaxFlow(const char * value, const int8_t id);
     // SM100
     bool set_heatTransferSystem(const char * value, const int8_t id);
@@ -189,8 +185,6 @@ class Solar : public EMSdevice {
     bool set_collector2Area(const char * value, const int8_t id);
     bool set_collector2Type(const char * value, const int8_t id);
     bool set_cylPriority(const char * value, const int8_t id);
-    bool set_heatAssist(const char * value, const int8_t id);
-    bool set_diffControl(const char * value, const int8_t id);
     bool set_solarHeatAssistOn(const char * value, const int8_t id);
     bool set_solarHeatAssistOff(const char * value, const int8_t id);
 };

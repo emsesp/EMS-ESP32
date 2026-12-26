@@ -45,6 +45,7 @@ import error from './error.svg?raw';
 import extension from './extension.svg?raw';
 import favorite from './favorite.svg?raw';
 import forum from './forum.svg?raw';
+import fullscreen from './fullscreen.svg?raw';
 import group from './group.svg?raw';
 import heat_pump from './heat_pump.svg?raw';
 import hourglass_top from './hourglass_top.svg?raw';
@@ -170,6 +171,7 @@ export const icons = {
   extension,
   favorite,
   forum,
+  fullscreen,
   group,
   heat_pump,
   hourglass_top,

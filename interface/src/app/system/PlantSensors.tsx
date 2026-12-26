@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button, Select, toast } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import type { ViewLevels } from '../../api/app';
+import { TitleActions } from './HomeHeader';
 import { PlantView, TOP, dhwCircuits, plantData } from './PlantView';
 import type { Sensors } from './SensorsOverview';
 import type { SysItem } from './model';
@@ -64,6 +65,7 @@ interface Props {
 export const PlantPage = ({ items, sensors, stored, save }: Props) => {
   const { LL } = useI18nContext();
   const [open, setOpen] = useState(false);
+  const picture = useRef<HTMLDivElement>(null);
   const all = [...sensors.temps, ...sensors.analogs];
   const places = storedPlaces(stored);
   const { circuits, hasBoiler } = plantData(items);
@@ -117,7 +119,22 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
 
   return (
     <>
-      <PlantView items={items} sensors={placed} />
+      {/* iPhones can't show a part of a page in full screen */}
+      {document.fullscreenEnabled && (
+        <TitleActions>
+          <Button
+            size="sm"
+            color="neutral"
+            icon="fullscreen"
+            onClick={() => void picture.current?.requestFullscreen()}
+          >
+            {LL.SYS_PLANT_FULLSCREEN()}
+          </Button>
+        </TitleActions>
+      )}
+      <div ref={picture} className="sys-plant">
+        <PlantView items={items} sensors={placed} />
+      </div>
       {save && all.length > 0 && (
         <div className="sys-plant-sensors">
           <Button

@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -194,7 +194,7 @@ void WebDataService::device_data(AsyncWebServerRequest * request) {
 
 #if defined(EMSESP_DEBUG)
                 size_t length = response->setLength();
-                EMSESP::logger().debug("Dashboard buffer used: %d", length);
+                EMSESP::logger().debug("Dashboard buffer used: %d", static_cast<int>(length));
 #else
                 response->setLength();
 #endif
@@ -303,7 +303,7 @@ void WebDataService::write_device_value(AsyncWebServerRequest * request, JsonVar
             return_code = Command::call(device_type, cmd, Helpers::render_value(s, data.as<int32_t>(), 0), true, id, output);
         } else if (data.is<float>()) {
             char s[32];
-            return_code = Command::call(device_type, cmd, Helpers::render_value(s, data.as<float>(), 1), true, id, output);
+            return_code = Command::call(device_type, cmd, Helpers::render_value(s, data.as<double>(), 2), true, id, output);
         } else if (data.is<bool>()) {
             return_code = Command::call(device_type, cmd, data.as<bool>() ? "true" : "false", true, id, output);
         }
@@ -341,9 +341,9 @@ void WebDataService::write_temperature_sensor(AsyncWebServerRequest * request, J
 
         // calculate offset. We'll convert it to an int and * 10
         float   offset   = sensor["offset"];
-        int16_t offset10 = offset * 10;
+        int16_t offset10 = lround(offset * 10);
         if (EMSESP::system_.fahrenheit()) {
-            offset10 = offset / 0.18;
+            offset10 = lround(offset / 0.18);
         }
 
         bool is_system = sensor["is_system"] | false;

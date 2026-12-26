@@ -779,7 +779,7 @@ static void handleUpload(AsyncWebServerRequest * request, const String & filenam
         }
         ota.allowCustom(request->hasParam("custom")); // the user agreed to install a custom build
         // don't switch the boot partition: the user starts the new firmware from the UI when ready
-        if (!ota.beginFirmware(filesize, target, false)) {
+        if (!ota.beginFirmware(filesize, target)) {
             LOG("Cannot write to %s: %s", target->label, ota.errorString());
             uploadFail(request, 507, "cannot start the update");
             return;

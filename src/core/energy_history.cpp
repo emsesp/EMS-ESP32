@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -935,7 +935,7 @@ void EnergyHistory::append_day(const Sample & end_of_day) {
     Sample stored = end_of_day;
     stored.ymd    = completed;
     maybe_rollup_month(completed, stored);
-    eh_log().info("Energy history day %u stored (%u days kept)", completed, header_.day_count);
+    eh_log().info("Energy history day %u stored (%u days kept)", static_cast<unsigned int>(completed), header_.day_count);
 }
 
 // a clock stepped back over midnight (a fast clock corrected, a new time zone) would store a day again.
@@ -947,7 +947,9 @@ bool EnergyHistory::day_already_stored(uint32_t yesterday) {
     }
     // a clock far behind (a thermostat that lost its time) must not wipe the history: nothing is stored until it is right
     if (header_.last_ymd && ymd_day_diff(yesterday, header_.last_ymd) > 62) {
-        eh_log().warning("Energy history: day %u not stored, days up to %u are already stored. Check the clock", yesterday, header_.last_ymd);
+        eh_log().warning("Energy history: day %u not stored, days up to %u are already stored. Check the clock",
+                         static_cast<unsigned int>(yesterday),
+                         static_cast<unsigned int>(header_.last_ymd));
         return true;
     }
     const uint16_t had = header_.day_count;
@@ -958,7 +960,7 @@ bool EnergyHistory::day_already_stored(uint32_t yesterday) {
     }
     if (header_.day_count != had) {
         header_.last_ymd = header_.day_count && read_day((header_.day_head + N_DAYS - 1) % N_DAYS, d) ? ymd_of(d.ymd) : 0;
-        eh_log().warning("Energy history: %u days dated after %u dropped, the clock was ahead", had - header_.day_count, yesterday);
+        eh_log().warning("Energy history: %u days dated after %u dropped, the clock was ahead", had - header_.day_count, static_cast<unsigned int>(yesterday));
         save_header();
     }
     return header_.last_ymd == yesterday;
@@ -1119,6 +1121,18 @@ void EnergyHistory::emit_values(JsonObject pt, const Sample & older, const Sampl
     JsonArray vals = pt["v"].to<JsonArray>();
     uint32_t  cons = 0;
     uint32_t  supp = 0;
+
+    auto diff = [&](uint8_t i) -> uint32_t {
+        if (newer.c[i] == MISSING || older.c[i] == MISSING) {
+            return 0;
+        }
+        const uint32_t d = delta_centi(newer.c[i], older.c[i]);
+        return minus ? (d > minus[i] ? d - minus[i] : 0) : d;
+    };
+    // some heat pumps (Nefit EnviLine) report only the booster's heat as the total, then it is less than one of its parts
+    auto       part      = [&](uint8_t i) { return newer.c[i] == MISSING ? 0 : newer.c[i]; };
+    const bool sum_parts = newer.c[SUPP_TOTAL] < std::max(part(SUPP_HEAT), part(SUPP_DHW));
+
     for (uint8_t i = 0; i < N_COUNTERS; i++) {
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
         if (i >= T_MEAN) {
@@ -1137,9 +1151,9 @@ void EnergyHistory::emit_values(JsonObject pt, const Sample & older, const Sampl
             vals.add(nullptr);
             continue;
         }
-        uint32_t d = delta_centi(newer.c[i], older.c[i]);
-        if (minus) {
-            d = d > minus[i] ? d - minus[i] : 0;
+        uint32_t d = diff(i);
+        if (i == SUPP_TOTAL && sum_parts) {
+            d = diff(SUPP_HEAT) + diff(SUPP_DHW) + diff(SUPP_COOL);
         }
         // nrgheat / nrg are calculated and can be set by the user: a jump above nominal power
         // running for the whole period is a reset, not energy
@@ -1316,6 +1330,89 @@ bool EnergyHistory::command(const char * value, const int8_t, JsonObject output)
     return toJson(output, value && *value ? value : "day");
 }
 
+// Heat for heating and outdoor mean of each stored day that says something about the house, for the Heat Loss card.
+// Two plain lists, because a year of full points doesn't fit in the heap of a board without PSRAM.
+void EnergyHistory::heat_days(JsonObject output) {
+    output["period"] = "heat";
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    JsonArray sources = output["sources"].to<JsonArray>();
+    JsonArray heat    = output["heat"].to<JsonArray>();
+    JsonArray temp    = output["t_mean"].to<JsonArray>();
+    if (!header_.has_baseline || header_.day_count < 3) {
+        return;
+    }
+    auto used = [](uint8_t i) { return baseline_.c[i] != MISSING && baseline_.c[i] > 0; };
+
+    // the heat pump and the burner of a hybrid add up
+    uint8_t slots[2];
+    uint8_t n_slots = 0;
+    if (used(SUPP_HEAT)) {
+        slots[n_slots++] = SUPP_HEAT;
+    }
+    for (const uint8_t i : {GAS_HEAT, NRG_HEAT, METER_HEAT}) {
+        if (used(i)) {
+            slots[n_slots++] = i;
+            break;
+        }
+    }
+    if (!n_slots) {
+        return;
+    }
+    for (uint8_t i = 0; i < n_slots; i++) {
+        sources.add(SLOT_ID[slots[i]]);
+    }
+
+#ifndef EMSESP_STANDALONE
+    File f = LittleFS.open(FILE_PATH, "r");
+    if (!f) {
+        return;
+    }
+    auto read = [&](uint16_t index, Sample & s) {
+        f.seek(DAY_OFF + index * SAMPLE_SIZE);
+        return f.read((uint8_t *)&s, SAMPLE_SIZE) == SAMPLE_SIZE;
+    };
+#else
+    auto read = [](uint16_t index, Sample & s) { return read_day(index, s); };
+#endif
+    Sample   prev{}, cur{};
+    bool     have_prev = false;
+    uint16_t index     = (header_.day_head + N_DAYS - header_.day_count) % N_DAYS;
+    // the first bar can cover only a part of its day
+    for (uint16_t n = 1; n < header_.day_count; n++) {
+        index = (index + 1) % N_DAYS;
+        if (!read(index, cur)) {
+            have_prev = false;
+            continue;
+        }
+        bool     ok    = have_prev && !(cur.ymd & EXCLUDED) && cur.c[T_MEAN] != MISSING && ymd_day_diff(ymd_of(prev.ymd), cur.ymd) == 1;
+        uint32_t centi = 0;
+        for (uint8_t i = 0; ok && i < n_slots; i++) {
+            const uint8_t s  = slots[i];
+            ok               = prev.c[s] != MISSING && cur.c[s] != MISSING;
+            const uint32_t d = ok ? delta_centi(cur.c[s], prev.c[s]) : 0;
+            if (s == NRG_HEAT && nrg_day_cap_ && d > nrg_day_cap_) {
+                ok = false; // set by the user, see emit_values()
+            }
+            centi += d;
+        }
+        for (const uint8_t s : {COMP_COOL, SUPP_COOL}) {
+            if (prev.c[s] != MISSING && cur.c[s] != MISSING && cur.c[s] != prev.c[s]) {
+                ok = false; // cooled that day
+            }
+        }
+        if (ok) {
+            heat.add(centi_to_kwh(centi));
+            temp.add(((int32_t)cur.c[T_MEAN] - (int32_t)TEMP_ZERO) / 10.0);
+        }
+        prev      = cur;
+        have_prev = true;
+    }
+#ifndef EMSESP_STANDALONE
+    f.close();
+#endif
+#endif
+}
+
 bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_points) {
     if (!loaded_ && !load()) {
         output["days"]   = 0;
@@ -1325,6 +1422,19 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
     }
 
     const char * p = period && *period ? period : "day";
+    nrg_day_cap_   = 0;
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        uint32_t nom_centi_kw = 0;
+        if (emsdevice && emsdevice->device_type() == EMSdevice::DeviceType::BOILER
+            && emsdevice->get_value_centi_kwh("nompower", DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, nom_centi_kw)) {
+            nrg_day_cap_ = nom_centi_kw * 24; // kW × 24 h, in centi-kWh
+            break;
+        }
+    }
+    if (!strcmp(p, "heat")) {
+        heat_days(output);
+        return true;
+    }
     if (!strcmp(p, "year")) {
         p = "month"; // year view uses the month ring (up to 60 months)
     }
@@ -1338,15 +1448,6 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
     for (uint8_t i = 0; header_.has_baseline && i < N_COUNTERS; i++) {
         if (baseline_.c[i] != MISSING && baseline_.c[i] > 0) {
             present.add(SLOT_ID[i]);
-        }
-    }
-    nrg_day_cap_ = 0;
-    for (const auto & emsdevice : EMSESP::emsdevices) {
-        uint32_t nom_centi_kw = 0;
-        if (emsdevice && emsdevice->device_type() == EMSdevice::DeviceType::BOILER
-            && emsdevice->get_value_centi_kwh("nompower", DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, nom_centi_kw)) {
-            nrg_day_cap_ = nom_centi_kw * 24; // kW × 24 h, in centi-kWh
-            break;
         }
     }
     output["period"] = p;

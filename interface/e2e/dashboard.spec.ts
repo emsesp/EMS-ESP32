@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 
-// the other cards stay where they are while the Temperature History card is used
+// the other cards stay in their column while the Temperature History card is used, and it is only as tall as
+// the tab it shows #3648
 for (const width of [700, 1050, 1400, 2100]) {
   test(`cards don't move when switching the temperatures at ${width}px`, async ({
     page
@@ -35,7 +36,20 @@ for (const width of [700, 1050, 1400, 2100]) {
     for (const tab of ['Hot Water', 'Heat Pump', 'Heating']) {
       await tabs.getByText(tab, { exact: true }).click();
       await page.waitForTimeout(200);
-      expect(await places(), tab).toEqual(before);
+      expect(
+        (await places()).map(([x]) => x),
+        tab
+      ).toEqual(before.map(([x]) => x));
+      const gap = await card.evaluate(
+        (c) =>
+          c.getBoundingClientRect().bottom -
+          Math.max(
+            ...Array.from(c.querySelectorAll('.sys-temps-legend button, p'))
+              .filter((el) => getComputedStyle(el).visibility === 'visible')
+              .map((el) => el.getBoundingClientRect().bottom)
+          )
+      );
+      expect(gap, `empty space below ${tab}`).toBeLessThan(40);
     }
   });
 }
@@ -58,6 +72,22 @@ test('cards stay in their column when another card is folded', async ({ page }) 
   await page.waitForTimeout(300);
   await expect(page.locator('.sys-tile-collapsed')).toHaveCount(1);
   expect(await columns()).toEqual(before);
+});
+
+test('the heat loss is on Home and can be hidden and shown again', async ({
+  page
+}) => {
+  await page.goto('/dashboard');
+  const card = page.locator('.sys-card', { hasText: 'Heat Loss of the House' });
+  await expect(card).toContainText('W/K');
+  // a hidden card doesn't load its days, it still has to be there in Edit layout
+  const key = 'state:dashboard-hidden:admin';
+  await page.evaluate((k) => localStorage.setItem(k, '["loss"]'), key);
+  await page.reload();
+  await expect(page.locator('.sys-card', { hasText: 'Energy Use' })).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await page.getByRole('button', { name: 'Edit layout' }).click();
+  await expect(card).toBeVisible();
 });
 
 // the day bars can't take focus, so the browser drew a focus ring on Cancel

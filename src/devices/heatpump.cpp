@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -465,7 +465,7 @@ bool Heatpump::set_energyPricePV(const char * value, const int8_t id) {
 
 bool Heatpump::set_switchOverTemp(const char * value, const int8_t id) {
     int v;
-    if (!Helpers::value2number(value, v)) {
+    if (!Helpers::value2temperature(value, v)) {
         return false;
     }
 

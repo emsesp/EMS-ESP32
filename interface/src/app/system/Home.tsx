@@ -15,6 +15,7 @@ import { AwayCard, hasAway } from './AwayCard';
 import { EebusCard, hasEebus } from './EebusCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
+import { HeatLossCard, useHeatLoss } from './HeatLossCard';
 import { HomeHeader, TitleActions } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { PriceCard, hasPrice, usePrice } from './PriceCard';
@@ -158,6 +159,11 @@ const Home = ({
     `dashboard-circuit:${me.username}`
   );
   const [editing, setEditing] = useState(false);
+  // only with a result; until then the Energy page says what is missing. Hidden cards show in Edit layout
+  const loss = useHeatLoss(
+    (editing || !hidden.includes('loss')) && hasEnergyBreakdown(items)
+  );
+  const showLoss = !!loss?.fit;
   const masonry = useMasonry();
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -221,6 +227,7 @@ const Home = ({
     if (hasEnergyBreakdown(items)) ids.push('energy');
     if (hasTemps(items) && !tempsOff) ids.push('temps');
     if (hasStarts(items)) ids.push('starts');
+    if (showLoss) ids.push('loss');
     if (showPrice) ids.push('price');
     if (hasEebus(items)) ids.push('eebus');
     // a tall card: before the short ones, which then fill up the shorter columns
@@ -234,7 +241,7 @@ const Home = ({
     if (sensors.analogs.length > 0) ids.push('sensors-analogs');
     if (items.some((i) => i.devType === 'custom')) ids.push('custom');
     return ids;
-  }, [items, sensors, hcs, schedTags, curveTags, showPrice, tempsOff]);
+  }, [items, sensors, hcs, schedTags, curveTags, showLoss, showPrice, tempsOff]);
 
   const orderedIds = mergeOrder(order, visibleIds);
   // hidden cards stay in Edit layout, dimmed, so they can be shown again
@@ -356,6 +363,15 @@ const Home = ({
         return <TempHistoryCard items={items} drag={drag} onOff={onTempsOff} />;
       case 'starts':
         return <StartsCard items={items} to="/dashboard/boiler" drag={drag} />;
+      case 'loss':
+        return (
+          <HeatLossCard
+            items={items}
+            result={loss}
+            to="/dashboard/energy"
+            drag={drag}
+          />
+        );
       case 'price':
         return price ? <PriceCard price={price} to="/energy" drag={drag} /> : null;
       case 'eebus':

@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -93,10 +93,6 @@ class Command {
 
         inline bool has_flags(uint8_t flags) const {
             return (flags_ & flags) == flags;
-        }
-
-        inline void remove_flags(uint8_t flags) {
-            flags_ &= ~flags;
         }
 
         inline uint8_t flags() const {

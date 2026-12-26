@@ -22,9 +22,7 @@
 
 #include <algorithm>
 #include <memory>
-#if UUID_CONSOLE_THREAD_SAFE
 #include <mutex>
-#endif
 #include <string>
 
 #include <uuid/log.h>
@@ -47,9 +45,7 @@ Shell::QueuedLogMessage::QueuedLogMessage(unsigned long id, std::shared_ptr<uuid
 }
 
 void Shell::operator<<(std::shared_ptr<uuid::log::Message> message) {
-#if UUID_CONSOLE_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
     if (log_messages_.size() >= maximum_log_messages_) {
         log_messages_.pop_front();
     }
@@ -66,17 +62,13 @@ void Shell::log_level(uuid::log::Level level) {
 }
 
 size_t Shell::maximum_log_messages() const {
-#if UUID_CONSOLE_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     return maximum_log_messages_;
 }
 
 void Shell::maximum_log_messages(size_t count) {
-#if UUID_CONSOLE_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     maximum_log_messages_ = std::max((size_t)1, count);
     while (log_messages_.size() > maximum_log_messages_) {
@@ -85,9 +77,7 @@ void Shell::maximum_log_messages(size_t count) {
 }
 
 void Shell::output_logs() {
-#if UUID_CONSOLE_THREAD_SAFE
     std::unique_lock<std::mutex> lock{mutex_};
-#endif
 
     if (log_messages_.empty())
         return;
@@ -96,9 +86,7 @@ void Shell::output_logs() {
     auto   message = log_messages_.front();
 
     log_messages_.pop_front();
-#if UUID_CONSOLE_THREAD_SAFE
     lock.unlock();
-#endif
 
     if (mode_ != Mode::DELAY) {
         erase_current_line();
@@ -141,21 +129,15 @@ void Shell::output_logs() {
             break;
         }
 
-#if UUID_CONSOLE_THREAD_SAFE
         lock.lock();
-#endif
         if (log_messages_.empty()) {
-#if UUID_CONSOLE_THREAD_SAFE
             lock.unlock();
-#endif
             break;
         }
 
         message = log_messages_.front();
         log_messages_.pop_front();
-#if UUID_CONSOLE_THREAD_SAFE
         lock.unlock();
-#endif
     }
 
     display_prompt();

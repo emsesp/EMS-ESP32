@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -462,11 +462,179 @@ void console_test3() {
     TEST_ASSERT_EQUAL_STRING(expected_response, run_console_command("call thermostat mode bad"));
 }
 
+// feeds keys to a shell, one at a time as from telnet or serial
+class KeyStream : public Stream {
+  public:
+    explicit KeyStream(const std::string & keys)
+        : keys_(keys) {
+    }
+    int available() override {
+        return keys_.length() - pos_;
+    }
+    int read() override {
+        return pos_ < keys_.length() ? (unsigned char)keys_[pos_++] : -1;
+    }
+    int peek() override {
+        return pos_ < keys_.length() ? (unsigned char)keys_[pos_] : -1;
+    }
+    size_t write(uint8_t data) override {
+        return write(&data, 1);
+    }
+    size_t write(const uint8_t * buffer, size_t size) override {
+        output_.append(reinterpret_cast<const char *>(buffer), size);
+        return size;
+    }
+    void flush() override {
+    }
+
+    std::string output_;
+
+  private:
+    std::string keys_;
+    size_t      pos_ = 0;
+};
+
+// returns the arguments of every "run" command the keys executed, each ending with a |
+std::string run_keys(const std::string & keys) {
+    using namespace uuid::console;
+    std::string result;
+    auto        commands = std::make_shared<Commands>();
+    commands->add_command(0, 0, {"run"}, {"[text]"}, [&](Shell &, const std::vector<std::string> & arguments) {
+        result += (arguments.empty() ? "" : arguments[0]) + "|";
+    });
+    // two devices with the same command
+    commands->add_command(
+        0,
+        0,
+        {"pick"},
+        {"<name>"},
+        [&](Shell &, const std::vector<std::string> & arguments) { result += arguments[0] + "|"; },
+        [](Shell &, const std::vector<std::string> &, const std::string &) -> const std::vector<std::string> {
+            return {"a_name_that_is_not_stored_inline", "a_name_that_is_not_stored_inline"};
+        });
+    commands->add_command(0, 0, {"help"}, [&](Shell &, const std::vector<std::string> &) { result += "F1|"; });
+    commands->add_command(0, 0, {"stop"}, [](Shell & shell, const std::vector<std::string> &) { shell.stop(); });
+    commands->add_command(0, 0, {"ask"}, [&](Shell & shell, const std::vector<std::string> &) {
+        shell.enter_password("?",
+                             [&](Shell &, bool completed, const std::string & password) { result += "password " + (completed ? password : "refused") + "|"; });
+    });
+    commands->add_command(0, 0, string_vector{"call", "system", "settings"}, [&](Shell &, const std::vector<std::string> &) { result += "F10|"; });
+
+    KeyStream key_stream(keys);
+    auto      key_shell = std::make_shared<Shell>(key_stream, commands);
+    key_shell->start();
+    while (key_stream.available() && key_shell->running()) {
+        key_shell->loop_one();
+    }
+    key_shell->stop();
+    Shell::loop_all(); // unregisters it
+    return result;
+}
+
+void console_keys_test() {
+    // the cursor must stay inside the line, these crashed
+    TEST_ASSERT_EQUAL_STRING("1|2|", run_keys("run 1;\033[D\rrun 2\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("|", run_keys(" run b\x17\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("|", run_keys(" a b\x17\x15run\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("", run_keys(" a b\x17x\r").c_str());
+
+    // a full telegram fits, 31 bytes
+    std::string telegram = "0B";
+    for (uint8_t i = 1; i < 31; i++) {
+        telegram += " 0B";
+    }
+    TEST_ASSERT_EQUAL_STRING((telegram + "|").c_str(), run_keys("run               \"" + telegram + "\"\r").c_str());
+
+    // more commands on a line, a ; in quotes is text
+    TEST_ASSERT_EQUAL_STRING("a;b|c|", run_keys("run \"a;b\"; run c\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("it's;|c|", run_keys("run \"it's;\";run c\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("a\"|c|", run_keys("run a\\\";run c\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("a|", run_keys("run a;stop;run b\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password pw|c|", run_keys("ask;run b\rpw\rrun c\r").c_str());
+
+    // Shift+Tab isn't F10, Ctrl+Left moves the cursor
+    TEST_ASSERT_EQUAL_STRING("", run_keys("\033[Z").c_str());
+    TEST_ASSERT_EQUAL_STRING("F10|", run_keys("\033[21~").c_str());
+    TEST_ASSERT_EQUAL_STRING("ba|", run_keys("run a\033[1;5Db\r").c_str());
+
+    // the Esc key alone is ignored
+    TEST_ASSERT_EQUAL_STRING("P|", run_keys("run \033P\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("A|", run_keys("\033\rrun A\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("F1|", run_keys("\033OP").c_str());
+
+    // completion with the same suggestion twice
+    TEST_ASSERT_EQUAL_STRING("a_name_that_is_not_stored_inline|", run_keys("pick a_\t\r").c_str());
+
+    // history: up to the oldest, then one down
+    TEST_ASSERT_EQUAL_STRING("1|2|3|4|5|1|", run_keys("run 1\rrun 2\rrun 3\rrun 4\rrun 5\r\033[A\033[A\033[A\033[A\033[A\033[A\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("1|2|3|4|5|2|", run_keys("run 1\rrun 2\rrun 3\rrun 4\rrun 5\r\033[A\033[A\033[A\033[A\033[A\033[B\r").c_str());
+}
+
+void console_utf8_test() {
+    TEST_ASSERT_EQUAL_STRING("M\u00fcller|", run_keys("run M\u00fcller\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password p\u00e4ss|", run_keys("ask\rp\u00e4ss\r").c_str());
+
+    // backspace, delete and the arrow keys take a whole character, of 2, 3 or 4 bytes
+    TEST_ASSERT_EQUAL_STRING("ab|", run_keys("run a\u00fc\bb\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password ab|", run_keys("ask\ra\u20ac\bb\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("ax\U0001F600|", run_keys("run a\U0001F600\033[Dx\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("a\u20acxb|", run_keys("run a\u20acb\033[D\033[D\033[Cx\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("ab|", run_keys("run a\u00fcb\033[D\033[D\033[3~\r").c_str());
+
+    // Latin-1 or a character that is cut off is refused, not stored
+    TEST_ASSERT_EQUAL_STRING("ok|", run_keys("run M\xfcller\rrun ok\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password refused|", run_keys("ask\rp\xe4ss\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password refused|", run_keys("ask\rp\xc3\r").c_str());
+}
+
+void console_log_test() {
+    using namespace uuid::console;
+
+    // the screen cursor goes back to its place after a log message
+    KeyStream key_stream("run a\u00fcb\033[D\033[D");
+    auto      key_shell = std::make_shared<Shell>(key_stream, std::make_shared<Commands>());
+    key_shell->start();
+    while (key_stream.available()) {
+        key_shell->loop_one();
+    }
+    key_stream.output_.clear();
+    Shell::logger().info("hello");
+    key_shell->loop_one();
+    TEST_ASSERT_NOT_NULL(strstr(key_stream.output_.c_str(), "hello"));
+    TEST_ASSERT_NOT_NULL(strstr(key_stream.output_.c_str(), "$ run a\u00fcb\033[2D"));
+    key_shell->stop();
+
+    // nothing is logged before the login, also when another task logs while the banner is shown
+    class LoginShell : public Shell {
+      public:
+        using Shell::Shell;
+
+      protected:
+        void display_banner() override {
+            Shell::logger().info("secret");
+            enter_password("Password: ", [](Shell &, bool, const std::string &) {});
+            Shell::logger().info("secret");
+        }
+    };
+    KeyStream login_stream("");
+    auto      login_shell = std::make_shared<LoginShell>(login_stream, std::make_shared<Commands>());
+    login_shell->start();
+    Shell::logger().info("secret");
+    login_shell->loop_one();
+    TEST_ASSERT_NOT_NULL(strstr(login_stream.output_.c_str(), "Password: "));
+    TEST_ASSERT_NULL(strstr(login_stream.output_.c_str(), "secret"));
+    login_shell->stop();
+    Shell::loop_all(); // unregisters both
+}
+
 // simulate console commands
 void run_console_tests() {
     RUN_TEST(console_test1);
     RUN_TEST(console_test2);
     RUN_TEST(console_test3);
+    RUN_TEST(console_keys_test);
+    RUN_TEST(console_utf8_test);
+    RUN_TEST(console_log_test);
 }
 
 // auto-generate the tests
@@ -717,6 +885,19 @@ void designtemp_order_test() {
     add_device(0x11, 253);                          // UI800
     uart_telegram("11 00 FF 00 01 A5 00 00 00 2A"); // hc1 monitor
     EMSESP::rxservice_.loop();
+    // the settings of a new circuit are read at once, not at the first slow fetch after 10 minutes. With hc2, the test build makes hc1 up front
+    uart_telegram("11 00 FF 00 01 A6 00 00 00 2A"); // hc2 monitor
+    EMSESP::rxservice_.loop();
+    const auto first_reads = EMSESP::txservice_.queue();
+    for (const uint16_t type_id : {0x29C, 0x472, 0x2B0, 0x422}) {
+        TEST_ASSERT_TRUE_MESSAGE(std::any_of(first_reads.begin(),
+                                             first_reads.end(),
+                                             [type_id](const auto & item) {
+                                                 return item.telegram_->type_id == type_id && item.telegram_->dest == 0x11
+                                                        && item.telegram_->operation == Telegram::Operation::TX_READ;
+                                             }),
+                                 Helpers::hextoa(type_id).c_str());
+    }
     EMSdevice * ui800 = nullptr; // not over /api: the FW120 at 0x10 has designtemp too and is found first
     for (const auto & emsdevice : EMSESP::emsdevices) {
         if (emsdevice && emsdevice->device_id() == 0x11) {
@@ -1075,6 +1256,36 @@ void tx_write_order_test() {
     }
 }
 
+// saving the list without a value keeps the stored one, which a command may have changed since the page was loaded
+void custom_entity_keep_value_test() {
+    const auto save = [](const char * json) {
+        JsonDocument doc;
+        deserializeJson(doc, json);
+        EMSESP::webCustomEntityService.updateWithoutPropagation([&](WebCustomEntity & e) { return WebCustomEntity::update(doc.as<JsonObject>(), e); });
+    };
+    const auto value = [](size_t i) -> std::string {
+        JsonDocument doc;
+        EMSESP::webCustomEntityService.read([&](WebCustomEntity & e) { WebCustomEntity::read(e, doc.to<JsonObject>()); });
+        return doc["entities"][i]["value"] | "(none)";
+    };
+    JsonDocument before;
+    EMSESP::webCustomEntityService.read([&](WebCustomEntity & e) { WebCustomEntity::read(e, before.to<JsonObject>()); });
+
+    save(R"({"entities":[{"ram":2,"name":"nvs_cnt","value":5},{"ram":1,"name":"ram_cnt","value":5}]})");
+    TEST_ASSERT_TRUE(EMSESP::webCustomEntityService.command_setvalue("9", 0, "nvs_cnt"));
+    TEST_ASSERT_TRUE(EMSESP::webCustomEntityService.command_setvalue("8", 0, "ram_cnt"));
+    save(R"({"entities":[{"ram":2,"name":"nvs_cnt"},{"ram":1,"name":"ram_cnt"},{"ram":1,"name":"no_value"}]})");
+    TEST_ASSERT_EQUAL_STRING("9", value(0).c_str());
+    TEST_ASSERT_EQUAL_STRING("8", value(1).c_str());
+    TEST_ASSERT_EQUAL_STRING("(none)", value(2).c_str()); // not the text "null"
+    save(R"({"entities":[{"ram":2,"name":"nvs_cnt","value":0}]})");
+    TEST_ASSERT_EQUAL_STRING("0", value(0).c_str());
+
+    std::string json;
+    serializeJson(before, json);
+    save(json.c_str());
+}
+
 // a custom entity write sends the bytes it is read from: 4 for UINT32, and a raw string's hex bytes, all or none and never more than its length
 void custom_entity_write_test() {
     const auto add = [](const char * name, uint16_t type_id, int8_t value_type, double factor) {
@@ -1114,8 +1325,35 @@ void custom_entity_write_test() {
     TEST_ASSERT_TRUE(EMSESP::webCustomEntityService.command_setvalue("1 2,ff", 0, "test_raw"));
     TEST_ASSERT_EQUAL_STRING("01 02 FF", write_of(0xF7).c_str());
 
+    // the web page shows the step and saves a value with two decimals, like the API
+    add("test_dec", 0x7F5, DeviceValueType::UINT16, 0.01);
+    Command::add(
+        EMSdevice::DeviceType::CUSTOM,
+        "test_dec",
+        [](const char * value, const int8_t id, JsonObject) { return EMSESP::webCustomEntityService.command_setvalue(value, id, "test_dec"); },
+        FL_(entity_cmd),
+        CommandFlag::ADMIN_ONLY);
+    AsyncWebServerRequest request;
+    JsonDocument          post;
+    post["id"] = (uint8_t)EMSdevice::DeviceTypeUniqueID::CUSTOM_UID;
+    post["c"]  = "test_dec";
+    post["v"]  = 1.25;
+    EMSESP::webDataService.write_device_value(&request, post.as<JsonVariant>());
+    TEST_ASSERT_EQUAL_STRING("00 7D", write_of(0x7F5).c_str());
+
+    JsonDocument doc;
+    std::string  web;
     EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
-        webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0xF6 || e.type_id == 0xF7; });
+        webCustomEntity.customEntityItems.back().value = 125;
+        return StateUpdateResult::CHANGED;
+    });
+    EMSESP::webCustomEntityService.generate_value_web(doc.to<JsonObject>());
+    serializeJson(doc, web);
+    TEST_ASSERT_TRUE(web.find("\"s\":\"0.01\"") != std::string::npos);
+    Command::erase_command(EMSdevice::DeviceType::CUSTOM, "test_dec", CommandFlag::ADMIN_ONLY);
+
+    EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
+        webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0x7F5 || e.type_id == 0xF6 || e.type_id == 0xF7; });
         return StateUpdateResult::CHANGED;
     });
 }
@@ -1154,6 +1392,90 @@ void connect_schedule_offset_test() {
     uart_telegram("50 00 FF 7C 0A 65 01 02 03 04 05 06 07 08"); // offset 124, only 2 bytes fit
     EMSESP::rxservice_.loop();
     TEST_ASSERT_TRUE(true);
+}
+
+// a sensor or custom entity without a value is left out, it used to crash or show a made-up number
+void unset_values_test() {
+    auto &     sensor         = const_cast<TemperatureSensor::Sensor &>(EMSESP::temperaturesensor_.sensors().front());
+    const auto temp           = sensor.temperature_c;
+    sensor.temperature_c      = EMS_VALUE_INT16_NOTSET;
+    const std::string sensors = call_url("/api/temperaturesensor/metrics");
+    sensor.temperature_c      = temp;
+    TEST_ASSERT_TRUE(sensors.find("emsesp_test_tempsensor1") == std::string::npos);
+    TEST_ASSERT_TRUE(sensors.find("emsesp_test_tempsensor2 45.6") != std::string::npos);
+
+    const auto add = [](const char * name, int8_t value_type, uint32_t value, const char * data = "", uint8_t ram = 0) {
+        EMSESP::webCustomEntityService.updateWithoutPropagation([&](WebCustomEntity & webCustomEntity) {
+            auto item       = CustomEntityItem();
+            item.type_id    = 0xF8;
+            item.factor     = 1;
+            item.value_type = value_type;
+            item.value      = value;
+            item.data       = data;
+            item.ram        = ram;
+            strcpy(item.name, name);
+            webCustomEntity.customEntityItems.push_back(item);
+            return StateUpdateResult::CHANGED;
+        });
+    };
+    add("no_bool", DeviceValueType::BOOL, EMS_VALUE_DEFAULT_BOOL);
+    add("no_int16", DeviceValueType::INT16, EMS_VALUE_DEFAULT_INT16);
+    add("no_text", DeviceValueType::STRING, 0, "0A 12");
+    add("no_ram", DeviceValueType::STRING, 0, "hello", 1);
+    add("is_bool", DeviceValueType::BOOL, 0);
+    add("is_ram", DeviceValueType::STRING, 0, "21.5", 1);
+
+    const auto   metrics = EMSESP::webCustomEntityService.get_metrics_prometheus();
+    JsonDocument doc;
+    EMSESP::webCustomEntityService.generate_value_web(doc.to<JsonObject>());
+    std::string web;
+    serializeJson(doc, web);
+    EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
+        webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0xF8; });
+        return StateUpdateResult::CHANGED;
+    });
+
+    TEST_ASSERT_TRUE(metrics.find("emsesp_no_") == std::string::npos);
+    TEST_ASSERT_TRUE(metrics.find("emsesp_is_bool 0\n") != std::string::npos);
+    TEST_ASSERT_TRUE(metrics.find("emsesp_is_ram 21.5\n") != std::string::npos);
+    TEST_ASSERT_TRUE(web.find("no_bool") == std::string::npos);
+    TEST_ASSERT_TRUE(web.find("is_bool") != std::string::npos);
+}
+
+// a value split over two fetched blocks (25 bytes on EMS+) needs its own read
+void custom_entity_fetch_test() {
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice->is_device_id(0x08)) {
+            emsdevice->register_telegram_type(0x7F0, "test", true, [](EMSdevice *, const std::shared_ptr<const Telegram> &) {}, 53);
+        }
+    }
+
+    const auto reads_at = [](uint8_t offset) {
+        EMSESP::webCustomEntityService.updateWithoutPropagation([&](WebCustomEntity & webCustomEntity) {
+            auto item       = CustomEntityItem();
+            item.device_id  = 0x08;
+            item.type_id    = 0x7F0;
+            item.offset     = offset;
+            item.factor     = 1;
+            item.value_type = DeviceValueType::UINT16;
+            strcpy(item.name, "test_split");
+            webCustomEntity.customEntityItems.push_back(item);
+            return StateUpdateResult::CHANGED;
+        });
+        EMSESP::webCustomEntityService.fetch();
+        EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
+            webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0x7F0; });
+            return StateUpdateResult::CHANGED;
+        });
+        int n = 0;
+        for (const auto & item : EMSESP::txservice_.queue()) {
+            n += item.telegram_->type_id == 0x7F0 && item.telegram_->offset == offset;
+        }
+        return n;
+    };
+    TEST_ASSERT_EQUAL(0, reads_at(23)); // the last two bytes of the first block
+    TEST_ASSERT_EQUAL(1, reads_at(24));
+    TEST_ASSERT_EQUAL(0, reads_at(25));
 }
 
 // a console "call" without a value passes nullptr, a setter must refuse it rather than crash
@@ -1275,6 +1597,107 @@ void fanspd_test() {
     check_fanspd(172, EMSdevice::EMS_DEVICE_FLAG_HEATPUMP, "null"); // null = unset
 }
 
+// a write with this type, offset and first byte is queued
+static bool write_queued(uint16_t type_id, uint8_t offset, uint8_t value) {
+    const auto queue = EMSESP::txservice_.queue();
+    return std::any_of(queue.begin(), queue.end(), [&](const auto & item) {
+        const auto & t = *item.telegram_;
+        return t.operation == Telegram::Operation::TX_WRITE && t.type_id == type_id && t.offset == offset && t.message_data[0] == value;
+    });
+}
+
+// uses the UI800 of designtemp_order_test. A negative value keeps its sign, and a value converted from °F is rounded to the step it was read as
+void set_temperature_rounding_test() {
+    auto write = [](const char * cmd, const char * value) {
+        JsonDocument doc;
+        const auto   ret = Command::call(EMSdevice::DeviceType::THERMOSTAT, cmd, value, true, DeviceValueTAG::TAG_HC2, doc.to<JsonObject>());
+        TEST_ASSERT_EQUAL_MESSAGE(CommandRet::OK, ret, doc["message"] | cmd);
+    };
+    // a write goes to the device that has a value for it, here hc2 of the UI800
+    uart_telegram("11 00 FF 02 01 B0 00 FF"); // offsettemp, solarinfl -1
+    uart_telegram("11 00 FF 08 01 BA 2A"); // tempautotemp
+    EMSESP::rxservice_.loop();
+    write("offsettemp", "-2");
+    TEST_ASSERT_TRUE(write_queued(0x2B0, 2, 0xFE));
+    write("tempautotemp", "-1");
+    TEST_ASSERT_TRUE(write_queued(0x2BA, 8, 0xFF)); // back to the schedule
+
+    EMSESP::system_.fahrenheit(true);
+    write("tempautotemp", "66.2"); // 19 °C
+    write("tempautotemp", "30");   // the lowest value offered, -1 °C
+    write("offsettemp", "3.6");    // differences, +2 °C and -2 °C
+    write("solarinfl", "-3.6");
+    JsonDocument doc;
+    EMSESP::get_device_value_info(doc.to<JsonObject>(), "solarinfl", DeviceValueTAG::TAG_HC2, EMSdevice::DeviceType::THERMOSTAT);
+    std::string json;
+    serializeJson(doc, json);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(json.c_str(), "\"value\":-2,"), json.c_str());
+    JsonDocument modbus; // a Modbus write is in °C, passed on as a difference in °F
+    for (const auto & dev : EMSESP::emsdevices) {
+        dev->modbus_value_to_json(DeviceValueTAG::TAG_HC2, "offsettemp", {0, 2}, modbus.to<JsonObject>());
+        if (modbus["value"].is<float>()) {
+            break;
+        }
+    }
+    EMSESP::system_.fahrenheit(false);
+    TEST_ASSERT_EQUAL_FLOAT(3.6, modbus["value"].as<float>());
+    TEST_ASSERT_TRUE(write_queued(0x2B0, 2, 2));
+    TEST_ASSERT_TRUE(write_queued(0x2B0, 3, 0xFE));
+    TEST_ASSERT_TRUE(write_queued(0x2BA, 8, 38));
+    TEST_ASSERT_FALSE(write_queued(0x2BA, 8, 37));
+    TEST_ASSERT_FALSE(write_queued(0x2BA, 8, 0xFE));
+}
+
+// each write goes to the offset the value is read from, and a value in °F is sent in °C
+void device_write_test() {
+    using DT   = EMSdevice::DeviceType;
+    using TAG  = DeviceValueTAG;
+    auto write = [](uint8_t type, const char * cmd, const char * value, int8_t tag) {
+        JsonDocument doc;
+        const auto   ret = Command::call(type, cmd, value, true, tag, doc.to<JsonObject>());
+        TEST_ASSERT_EQUAL_MESSAGE(CommandRet::OK, ret, doc["message"] | cmd);
+    };
+    add_device(0x20, 160); // MM100
+    add_device(0x60, 228); // AM200
+    add_device(0x30, 163); // SM100
+    add_device(0x2A, 163); // SM100 as dhw3
+    EMSESP::rxservice_.loop();
+    // a write goes to the device that has a value for it
+    uart_telegram("10 00 FF 00 00 65 03 00 02 1E 32 4B 00 00 00 00 00 11 00 01 04"); // FW120 hc1
+    uart_telegram("20 00 FF 00 01 D7 00 00 00 00 00 1E 00 00 00 00");
+    uart_telegram("60 00 FF 00 04 4C 00 01 00 00 00 00 32 37 00 78 00 78 00 00 05 05 00 00 00 10 00 00");
+    uart_telegram("30 00 FF 00 02 5A 5A 00 00 5A 5A 00 00 28 50"); // difference 4 off, 8 on
+    uart_telegram("2A 00 FF 00 06 A5 00 00 00 03");                // 3x3min
+    uart_telegram("08 00 EA 14 46");
+    uart_telegram("11 00 FF 00 01 A8 00 00 00 2A"); // UI800 hc4, the only thermostat with it
+    uart_telegram("11 00 FF 03 01 94 02");          // remote CR10
+    EMSESP::rxservice_.loop();
+
+    write(DT::THERMOSTAT, "heatingtype", "floor", TAG::TAG_HC1);
+    TEST_ASSERT_TRUE(write_queued(0x165, 2, 4));
+    TEST_ASSERT_FALSE(write_queued(0x165, 0, 4)); // that is controlmode
+    write(DT::WATER, "circmode", "3x3min", TAG::TAG_DHW3);
+    TEST_ASSERT_TRUE(write_queued(0x7A5, 3, 3));
+
+    // a change of the remote keeps the emulated room temperature
+    write(DT::THERMOSTAT, "remotetemp", "21", TAG::TAG_HC4);
+    write(DT::THERMOSTAT, "control", "CR10H", TAG::TAG_HC4);
+    TEST_ASSERT_EQUAL(Roomctrl::RC100H, Roomctrl::type(3));
+    TEST_ASSERT_TRUE(Roomctrl::is_remote(3));
+    write(DT::THERMOSTAT, "remotetemp", "-1", TAG::TAG_HC4);
+
+    EMSESP::system_.fahrenheit(true);
+    write(DT::MIXER, "flowsettemp", "95", TAG::TAG_HC1);
+    write(DT::HEATSOURCE, "setflowtemp", "140", TAG::TAG_AHS1);
+    write(DT::BOILER, "maxtemp", "140", TAG::TAG_DHW1);
+    write(DT::SOLAR, "turnondiff", "14.4", TAG::TAG_DEVICE_DATA);
+    EMSESP::system_.fahrenheit(false);
+    TEST_ASSERT_TRUE(write_queued(0x2E1, 1, 35));
+    TEST_ASSERT_TRUE(write_queued(0x54C, 7, 60));
+    TEST_ASSERT_TRUE(write_queued(0xEA, 20, 60));
+    TEST_ASSERT_TRUE(write_queued(0x35A, 8, 80));
+}
+
 // heat pump 0x0484: the reply can start at the low byte of hphystpool (bytes 33 and 34)
 void hphystpool_test() {
     auto boiler =
@@ -1318,6 +1741,78 @@ void chargeduration_test() {
     check(0x13, 7, "04", "60");
 }
 
+// each mode and switch reads back as what was written, and never lands on another setting. Clears all devices, so it runs last
+void mode_write_test() {
+    using DT   = EMSdevice::DeviceType;
+    using TAG  = DeviceValueTAG;
+    auto write = [](uint8_t type, const char * cmd, const char * value, int8_t tag) {
+        JsonDocument doc;
+        return Command::call(type, cmd, value, true, tag, doc.to<JsonObject>());
+    };
+    auto check_mode = [](const char * expected, int8_t tag) {
+        JsonDocument doc;
+        for (const auto & dev : EMSESP::emsdevices) {
+            if (dev && dev->device_type() == EMSdevice::DeviceType::THERMOSTAT) {
+                dev->get_value_info(doc.to<JsonObject>(), "mode", tag);
+            }
+        }
+        TEST_ASSERT_EQUAL_STRING(expected, doc["value"] | "");
+    };
+    const auto old_format = EMSESP::system_.enum_format();
+    EMSESP::system_.enum_format(ENUM_FORMAT_VALUE);
+
+    EMSESP::clear_all_devices();
+    add_device(0x10, 192); // FW120
+    uart_telegram("90 00 FF 00 00 6F 03 02 00 CD 00 E4");
+    uart_telegram("90 00 FF 0E 00 65 03"); // heat
+    EMSESP::rxservice_.loop();
+    check_mode("heat", TAG::TAG_HC1);
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "mode", "eco", TAG::TAG_HC1));
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "seltemp", "17", TAG::TAG_HC1));
+    TEST_ASSERT_TRUE(write_queued(0x165, 16, 34));  // the eco temperature
+    TEST_ASSERT_FALSE(write_queued(0x165, 17, 34)); // that is the heat temperature
+    const bool old_ha = Mqtt::ha_enabled();
+    Mqtt::ha_enabled(true); // Home Assistant sends off
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "mode", "off", TAG::TAG_HC1));
+    Mqtt::ha_enabled(old_ha);
+    TEST_ASSERT_TRUE(write_queued(0x165, 14, 1));
+    TEST_ASSERT_FALSE(write_queued(0x165, 14, 0)); // not a mode
+    check_mode("nofrost", TAG::TAG_HC1);
+
+    EMSESP::clear_all_devices();
+    uart_telegram({0x18, 0x49, EMSdevice::EMS_TYPE_VERSION, 0, 157, 22, 2}); // CR120
+    uart_telegram("18 00 FF 00 01 A5 00 D7 00 2A 00 00 00 00");
+    uart_telegram("18 00 FF 00 01 F5 01 00 04");
+    EMSESP::rxservice_.loop();
+    check_mode("auto", TAG::TAG_DHW1);
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "mode", "off", TAG::TAG_DHW1));
+    TEST_ASSERT_TRUE(write_queued(0x2F5, 2, 0));
+    uart_telegram("18 00 FF 00 01 F5 01 00 00");
+    EMSESP::rxservice_.loop();
+    check_mode("off", TAG::TAG_DHW1);
+
+    EMSESP::clear_all_devices();
+    add_device(0x10, 158); // RC310
+    uart_telegram("10 00 FF 00 01 A5 00 D7 00 2A 00 00 00 00");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_NOT_EQUAL(CommandRet::OK, write(DT::THERMOSTAT, "dhwprio", "on", TAG::TAG_HC1));
+    TEST_ASSERT_FALSE(write_queued(0x421, 3, 0xFF)); // that is pumpopt
+
+    EMSESP::clear_all_devices();
+    add_device(0x08, 123);
+    uart_telegram("08 00 33 00 08 FF 30 FB FF 28 FF 07 46 00 00"); // UBAParameterWW, no UBAParameterWWPlus
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_NOT_EQUAL(CommandRet::OK, write(DT::BOILER, "hystoff", "2", TAG::TAG_DHW1));
+    TEST_ASSERT_FALSE(write_queued(0x33, 4, 2)); // that is the charge optimization
+    uart_telegram("08 00 EA 00 00 00 00 00 00 00 FB 00 00 00 00");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL(CommandRet::OK, write(DT::BOILER, "hystoff", "2", TAG::TAG_DHW1));
+    TEST_ASSERT_TRUE(write_queued(0xEA, 8, 2));
+
+    EMSESP::clear_all_devices();
+    EMSESP::system_.enum_format(old_format);
+}
+
 // SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
 void collectorarea_test() {
     add_device(0x30, 163); // SM100
@@ -1341,10 +1836,15 @@ void collectorarea_test() {
 #include "test_security.h"
 #include "test_firmware_signature.h"
 #include "test_upload_target.h"
+#include "test_ota_updater.h"
 #include "test_energy_history.h"
 #include "test_echo_split.h"
 #include "test_temp_history.h"
+#include "test_syslog.h"
 #include "test_web_services.h"
+#include "test_button.h"
+#include "test_telnet.h"
+#include "test_modbus_server.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -1392,32 +1892,43 @@ int main() {
     run_shuntingYard_tests(); // execute the shuntingYard tests
     run_firmware_signature_tests();
     run_upload_target_tests();
+    run_ota_updater_tests();
     run_energy_history_tests();
     run_temp_history_tests();
+    run_syslog_tests();
     run_web_services_tests();
+    run_button_tests();
+    run_telnet_tests();
+    run_modbus_server_tests();
     RUN_TEST(ventilation_test);
     RUN_TEST(eebus_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     RUN_TEST(cr50_switchprog_test);
     RUN_TEST(designtemp_order_test);
+    RUN_TEST(set_temperature_rounding_test);
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);
     RUN_TEST(rx_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
     RUN_TEST(custom_entity_write_test);
+    RUN_TEST(custom_entity_keep_value_test);
     RUN_TEST(holiday_parse_test);
     RUN_TEST(null_value_test);
+    RUN_TEST(unset_values_test);
+    RUN_TEST(custom_entity_fetch_test);
     RUN_TEST(tz_rule_test);
     RUN_TEST(ems_datetime_test);
     RUN_TEST(connect_schedule_offset_test);
     RUN_TEST(command_keeps_caller_limits_test);
     RUN_TEST(empty_version_test);
     run_echo_split_tests();
+    RUN_TEST(device_write_test);
     RUN_TEST(chargeduration_test);
     RUN_TEST(collectorarea_test);
     RUN_TEST(hphystpool_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
+    RUN_TEST(mode_write_test); // clears all devices
 
     return UNITY_END();
 }

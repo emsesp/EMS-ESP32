@@ -271,6 +271,7 @@ const Version = () => {
         // 412, see OtaUpdater
         setCustomFile(file);
       } else {
+        setMd5(undefined); // the device drops it too
         toast.warning(LL.FW_UPLOAD_FAILED());
       }
     });
@@ -307,7 +308,7 @@ const Version = () => {
       });
     if (started) {
       setInstall(undefined);
-      await doRestart();
+      setRestarting(true); // the gateway restarts itself when the download is done
     }
   };
 

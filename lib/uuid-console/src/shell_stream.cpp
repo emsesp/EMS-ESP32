@@ -24,93 +24,17 @@ namespace uuid {
 
 namespace console {
 
+// The shell reads its own input. These are pure virtual in Arduino's Stream class
 int Shell::available() {
-    if (mode_ == Mode::BLOCKING) {
-        auto * blocking_data = reinterpret_cast<Shell::BlockingData *>(mode_data_.get());
-
-        if (!stream_.available()) {
-            return 0;
-        }
-
-        if (blocking_data->consume_line_feed_) {
-            const int input = stream_.peek();
-
-            if (input >= 0) {
-                const unsigned char c = input;
-
-                blocking_data->consume_line_feed_ = false;
-
-                if (previous_ == '\x0D' && c == '\x0A') {
-                    // Consume the first LF following a CR
-                    stream_.read();
-                    previous_ = c;
-                    return available();
-                }
-            } else {
-                // The underlying stream has not implemented peek,
-                // so the next read() could return -1 if LF is
-                // filtered out.
-            }
-        }
-
-        return 1;
-    } else {
-        return 0;
-    }
+    return 0;
 }
 
 int Shell::read() {
-    if (mode_ == Mode::BLOCKING) {
-        auto *    blocking_data = reinterpret_cast<Shell::BlockingData *>(mode_data_.get());
-        const int input         = stream_.read();
-
-        if (input >= 0) {
-            const unsigned char c = input;
-
-            if (blocking_data->consume_line_feed_) {
-                blocking_data->consume_line_feed_ = false;
-
-                if (previous_ == '\x0D' && c == '\x0A') {
-                    // Consume the first LF following a CR
-                    previous_ = c;
-                    return read();
-                }
-            }
-
-            // Track read characters so that a final CR means we ignore the next LF
-            previous_ = c;
-        }
-
-        return input;
-    } else {
-        return -1;
-    }
+    return -1;
 }
 
 int Shell::peek() {
-    if (mode_ == Mode::BLOCKING) {
-        auto *    blocking_data = reinterpret_cast<Shell::BlockingData *>(mode_data_.get());
-        const int input         = stream_.peek();
-
-        if (blocking_data->consume_line_feed_) {
-            if (input >= 0) {
-                const unsigned char c = input;
-
-                blocking_data->consume_line_feed_ = false;
-
-                if (previous_ == '\x0D' && c == '\x0A') {
-                    // Consume the first LF following a CR
-                    stream_.read();
-                    previous_ = c;
-                    return peek();
-                }
-            }
-        }
-
-        return input;
-    } else {
-        return -1;
-    }
+    return -1;
 }
 
 size_t Shell::write(uint8_t data) {
@@ -120,7 +44,6 @@ size_t Shell::write(uint8_t data) {
 size_t Shell::write(const uint8_t * buffer, size_t size) {
     return stream_.write(buffer, size);
 }
-
 
 void Shell::flush() {
     // This is a pure virtual function in Arduino's Stream class, which

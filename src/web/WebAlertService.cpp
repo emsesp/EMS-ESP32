@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -276,20 +276,20 @@ StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
     return StateUpdateResult::CHANGED;
 }
 
-std::string WebAlertService::resolve_entity_(const char * entity) const {
+std::string WebAlertService::resolve_entity(const char * entity) {
     if (!entity || !entity[0]) {
         return {};
     }
 
     std::string computed = compute(entity);
     if (!computed.empty()) {
-        return computed;
+        return computed == NO_VALUE_TEXT ? "" : computed;
     }
 
     // plain substitution for values compute() can't evaluate
     std::string expr = entity;
     commands(expr, false);
-    if (Helpers::toLower(expr) == Helpers::toLower(entity)) {
+    if (Helpers::toLower(expr) == Helpers::toLower(entity) || expr.find(NO_VALUE_TEXT) != std::string::npos) {
         return {};
     }
 
@@ -456,7 +456,10 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
     // offload blocking HTTP to the command worker when available
     if (!EMSESP::webCommandService.queueWebhook(url, payload.c_str(), headers.as<JsonObjectConst>())) {
         std::string result;
-        HttpClient::request(url, "POST", payload, headers.as<JsonObjectConst>(), result);
+        const int   code = HttpClient::request(url, "POST", payload, headers.as<JsonObjectConst>(), result);
+        if (!HttpClient::is_success(code)) {
+            EMSESP::logger().warning("Alert webhook failed with http code %d", code);
+        }
     }
 }
 
@@ -494,8 +497,8 @@ void WebAlertService::evaluate_(AlertItem & alert, std::vector<AlertNotice> & no
         return;
     }
 
-    std::string value_s = resolve_entity_(alert.entity.c_str());
-    if (value_s.empty()) {
+    std::string value_s = resolve_entity(alert.entity.c_str());
+    if (value_s.empty() && !force_test) {
         return;
     }
 
@@ -504,6 +507,16 @@ void WebAlertService::evaluate_(AlertItem & alert, std::vector<AlertNotice> & no
     std::string thresh_s = alert.threshold.c_str();
     if (!thresh_s.empty()) {
         std::string computed = compute(thresh_s);
+        if (computed.empty()) {
+            // keep literal text, but there is nothing to compare with when an entity in it has no value
+            std::string expr = thresh_s;
+            if (commands(expr, false).empty() || expr.find(NO_VALUE_TEXT) != std::string::npos) {
+                computed = NO_VALUE_TEXT;
+            }
+        }
+        if (computed == NO_VALUE_TEXT && !force_test) {
+            return;
+        }
         if (!computed.empty()) {
             thresh_s = computed;
         }

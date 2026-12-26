@@ -1,5 +1,7 @@
 # ESP32-PSRAM Library
 
+> EMS-ESP keeps only `AllocatorPSRAM` and `stringPSRAM` from this library. The other classes described below were removed.
+
 [![Arduino Library](https://img.shields.io/badge/Arduino-Library-blue.svg)](https://www.arduino.cc/reference/en/libraries/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

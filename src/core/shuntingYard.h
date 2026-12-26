@@ -59,6 +59,9 @@ class Token {
     const bool        rightAssociative;
 };
 
+// commands() puts this in place of an entity that has no value
+inline constexpr char NO_VALUE_TEXT[] = "{}";
+
 // find tokens
 std::deque<Token> exprToTokens(const std::string & expr);
 

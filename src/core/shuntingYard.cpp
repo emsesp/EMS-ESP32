@@ -339,9 +339,9 @@ std::deque<Token> shuntingYard(const std::deque<Token> & tokens) {
     return queue;
 }
 
-// check if string is a number. Must contain at least one digit
+// check if string is a number. Must contain at least one digit, and two dots is a date or a version
 bool isnum(const std::string & s) {
-    if (s.empty() || s.find_first_of("0123456789") == std::string::npos) {
+    if (s.empty() || s.find_first_of("0123456789") == std::string::npos || s.find('.') != s.rfind('.')) {
         return false;
     }
 
@@ -477,7 +477,7 @@ std::string to_string(double d) {
 // number to hex string
 std::string to_hex(uint32_t i) {
     char c[10];
-    snprintf(c, 10, "%02X", i);
+    snprintf(c, 10, "%02X", static_cast<unsigned int>(i));
     std::string s = c;
     return s;
 }
@@ -599,6 +599,10 @@ std::string calculate(const std::string & expr) {
             stack.pop_back();
             const auto lhs = stack.back();
             stack.pop_back();
+            // an entity without a value can't be compared, as text it would be greater than any number
+            if (lhs == NO_VALUE_TEXT || rhs == NO_VALUE_TEXT) {
+                return "";
+            }
             switch (token.str[0]) {
             default:
                 return "";
@@ -692,6 +696,10 @@ std::string calculate(const std::string & expr) {
             const auto lhs = stack.back();
             stack.pop_back();
             if (token.str[0] == '+' && (!isnum(rhs) || !isnum(lhs))) {
+                // a number plus an entity without a value isn't a text
+                if ((lhs == NO_VALUE_TEXT && (isnum(rhs) || rhs == NO_VALUE_TEXT)) || (rhs == NO_VALUE_TEXT && isnum(lhs))) {
+                    return "";
+                }
                 stack.push_back(lhs + rhs);
                 break;
             }
@@ -737,6 +745,14 @@ std::string calculate(const std::string & expr) {
         default:
             return "";
             break;
+        }
+
+        // not a number, e.g. a division by zero. Compared as text it would be greater than any number
+        if (token.type == Token::Type::Unary || token.type == Token::Type::Operator) {
+            const auto & s = stack.back();
+            if (s == "inf" || s == "-inf" || s == "nan" || s == "-nan") {
+                return "";
+            }
         }
     }
 
@@ -829,12 +845,12 @@ std::string compute(const std::string & expr) {
             return false;
         }
 
-        std::string value  = block[value_s] | "";
+        std::string value  = block[value_s].isNull() ? "" : block[value_s].as<std::string>(); // a number or object as JSON
         std::string method = block[method_s] | "GET";
         std::string result;
 
         int httpResult = HttpClient::request(url, method, value, block[header_s].as<JsonObjectConst>(), result);
-        if (httpResult == 200) {
+        if (HttpClient::is_success(httpResult)) {
             std::string  key = block[key_s] | "";
             JsonDocument keys_doc; // holds "keys", the block goes away with the HTTP body parsed below
             if (block[keys_s].is<JsonArray>()) {
@@ -865,9 +881,10 @@ std::string compute(const std::string & expr) {
             }
 
             replacement = result;
-        } else if (httpResult != 0) {
-            // httpResult of 0 means no url
+        } else if (!url.empty()) {
+            // stop here, the block left in the text would show its keys and headers
             EMSESP::logger().warning("URL command failed with https code: %d, response: %s", httpResult, result.c_str());
+            return false;
         }
         return true;
     });

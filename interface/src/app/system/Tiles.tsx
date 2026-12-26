@@ -38,6 +38,7 @@ import {
 } from './model';
 import type { SysItem } from './model';
 import {
+  canStopAutoTemp,
   findSwitchItem,
   isHcManual,
   nextPoint,
@@ -403,14 +404,14 @@ export const HcTile = ({
   // RC300: tempautotemp min is −1 (cancel). RC20/RC30/RC35 have min 0, and writing 0 there is
   // unverified, so only this circuit's own minimum decides (a mixed system has both).
   const autoRange = autoTemp ? rangeOf(autoTemp) : null;
-  const rc300 = (autoRange?.min ?? 0) < 0;
+  const rc300 = canStopAutoTemp(autoTemp);
   const autoVal =
     typeof autoTemp?.dv.v === 'number' ? autoTemp.dv.v : Number(str(autoTemp?.dv.v));
   const overrideOn =
     rc300 &&
     !!autoTemp &&
     Number.isFinite(autoVal) &&
-    autoVal > (autoRange?.min ?? -1);
+    Math.round(autoVal) > (autoRange?.min ?? -1); // off is 30.2 with min 30 in °F
   const until =
     schedule?.day === today ? nextPoint(schedule, nowMinutes) : undefined;
   const canStop = me.admin && !!autoTemp?.dv.c;
@@ -442,7 +443,7 @@ export const HcTile = ({
   };
 
   const overrideTemp =
-    format(autoVal, autoTemp?.dv.u).replace(/\s*°C?$/, '') || String(autoVal);
+    format(autoVal, autoTemp?.dv.u).replace(/\s*°[CF]?$/, '') || String(autoVal);
   const room = f('thermostat:hc/currtemp');
   // some thermostats have no room sensor, then the folded card shows the wish temperature
   const headTemp = [room, sel]

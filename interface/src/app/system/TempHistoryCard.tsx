@@ -226,9 +226,9 @@ export const TempHistoryCard = ({
   );
   const group: Group = groups.includes(picked) ? picked : (groups[0] ?? 'heating');
   // the outdoor temperature is worth seeing next to anything but hot water
-  const linesOf = (g: Group) =>
-    measured.filter((s) => (isOutdoor(s) ? g !== 'dhw' : groupOf(s) === g));
-  const lines = linesOf(group);
+  const lines = measured.filter((s) =>
+    isOutdoor(s) ? group !== 'dhw' : groupOf(s) === group
+  );
   // flow and return are what the boiler and heat pump pages are about, so there they
   // start shown, and what the user switches there is kept apart
   const showsFlow = page === 'boiler' || page === 'heatpump';
@@ -238,11 +238,11 @@ export const TempHistoryCard = ({
       !(showsFlow && (s.name === 'curflowtemp' || s.name === 'rettemp'))) !==
     switched.includes(switchId(s));
   const shown = lines.filter((s) => !isHidden(s));
-  const colorOf = (s: Serie, among = lines): string => {
+  const colorOf = (s: Serie): string => {
     if (isOutdoor(s)) return OUTDOOR_COLOR;
     if (isBoilerDhw(s)) return DHW_COLOR;
     // rooms first, so they get the warm colours
-    const others = among
+    const others = lines
       .filter((o) => !isOutdoor(o) && !isBoilerDhw(o))
       .sort((a, b) => Number(b.name === 'currtemp') - Number(a.name === 'currtemp'));
     return PALETTE[others.indexOf(s) % PALETTE.length] ?? DHW_COLOR;
@@ -490,46 +490,35 @@ export const TempHistoryCard = ({
             )}
           </svg>
           {error && <p className="sys-energy-hist-summary">{error.message}</p>}
-          {/* the names of every tab on top of each other, only this tab's visible: the card is as tall as
-              the tallest one, so the cards below don't move when switching */}
-          <div className="sys-temps-legends">
-            {(groups.length ? groups : [group]).map((g) => {
-              const names = linesOf(g);
+          <div className="sys-temps-legend">
+            {lines.map((s) => {
+              const off = isHidden(s);
+              const id = switchId(s);
+              const set = setOf(s);
               return (
-                <div key={g} className={g === group ? undefined : 'other'}>
-                  <div className="sys-temps-legend">
-                    {names.map((s) => {
-                      const off = isHidden(s);
-                      const id = switchId(s);
-                      const set = setOf(s);
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          aria-pressed={!off}
-                          className={off ? 'off' : undefined}
-                          onClick={() =>
-                            setSwitched(
-                              switched.includes(id)
-                                ? switched.filter((h) => h !== id)
-                                : [...switched, id]
-                            )
-                          }
-                        >
-                          <i style={{ background: colorOf(s, names) }} />
-                          {name(s)} <b>{fmt(valueOf(s))}</b>
-                          {set && <small> / {fmt(valueOf(set))}</small>}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {names.some((s) => setOf(s)) && (
-                    <p className="sys-energy-hist-summary">{LL.SYS_TEMPS_SET()}</p>
-                  )}
-                </div>
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={!off}
+                  className={off ? 'off' : undefined}
+                  onClick={() =>
+                    setSwitched(
+                      switched.includes(id)
+                        ? switched.filter((h) => h !== id)
+                        : [...switched, id]
+                    )
+                  }
+                >
+                  <i style={{ background: colorOf(s) }} />
+                  {name(s)} <b>{fmt(valueOf(s))}</b>
+                  {set && <small> / {fmt(valueOf(set))}</small>}
+                </button>
               );
             })}
           </div>
+          {lines.some((s) => setOf(s)) && (
+            <p className="sys-energy-hist-summary">{LL.SYS_TEMPS_SET()}</p>
+          )}
         </>
       )}
     </Tile>

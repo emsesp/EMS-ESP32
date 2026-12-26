@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -36,6 +36,7 @@
 #endif
 
 #include <map>
+#include <set>
 
 #include "firmwareVersion.h"
 #include "settings_secrets.h"
@@ -285,6 +286,9 @@ bool System::sendmail(const char * value, bool alert) {
         std::string computed_body = compute(body.c_str());
         if (!computed_body.empty()) {
             body = computed_body.c_str();
+        } else if (WebCommandService::valueContainsUrl(body.c_str())) {
+            LOG_WARNING("send email: the URL in the message could not be read");
+            return false; // the original body would show the keys and headers of the URL
         }
     }
 
@@ -715,7 +719,7 @@ void System::set_partition_install_date() {
     time_t d = EMSESP::nvs_.getULong(c, 0);
     if (d < 1500000000L) {
         LOG_DEBUG("Setting the NTP install date in partition %s", current_partition);
-        auto t = time(nullptr) - uuid::get_uptime_sec();
+        time_t t = uuid::get_wall_offset_ms() / 1000;
         EMSESP::nvs_.putULong(c, t);
     }
 #endif
@@ -808,7 +812,7 @@ void System::syslog_init() {
     if (syslog_enabled_) {
         // start & configure syslog
         // 10 is smaller than one DEBUG/ALL bus burst (about 30 telegrams, two lines each).
-        // The queue is PSRAM-backed and drains at one UDP packet per 10 ms, so 100 holds
+        // The queue is PSRAM-backed and drains at one UDP packet per 10 ms at most, so 100 holds
         // the burst until the next quiet period.
         syslog_.maximum_log_messages(100);
         syslog_.log_level((uuid::log::Level)syslog_level_);
@@ -816,12 +820,15 @@ void System::syslog_init() {
         syslog_.destination(syslog_host_.c_str(), syslog_port_);
         syslog_.hostname(hostname());
         EMSESP::logger().info("Starting Syslog service");
-    } else if (syslog_.started()) {
-        // in case service is still running, this flushes the queue
-        // https://github.com/emsesp/EMS-ESP/issues/496
-        EMSESP::logger().info("Stopping Syslog");
-        syslog_.loop();
-        syslog_.log_level(uuid::log::Level::OFF); // stop server
+    } else {
+        if (syslog_.started()) {
+            // https://github.com/emsesp/EMS-ESP/issues/496
+            EMSESP::logger().info("Stopping Syslog");
+            syslog_.loop(); // sends this message, if nothing else is queued
+        }
+        // also when nothing was ever sent, or it keeps collecting messages
+        syslog_.log_level(uuid::log::Level::OFF);
+        syslog_.destination(""); // drops the queue
         syslog_.mark_interval(0);
     }
 
@@ -1012,7 +1019,7 @@ void System::start() {
 
 #ifndef EMSESP_STANDALONE
     if (crash_count_) {
-        LOG_WARNING("Restarted after a crash (%u in a row)", crash_count_);
+        LOG_WARNING("Restarted after a crash (%u in a row)", static_cast<unsigned int>(crash_count_));
     }
 
     const esp_partition_t * invalid = esp_ota_get_last_invalid_partition();
@@ -1022,7 +1029,7 @@ void System::start() {
 
     esp_ota_img_states_t ota_state;
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &ota_state) == ESP_OK && ota_state == ESP_OTA_IMG_PENDING_VERIFY) {
-        LOG_INFO("New firmware, it will be confirmed after running for %u seconds", FIRMWARE_HEALTHY_UPTIME);
+        LOG_INFO("New firmware, it will be confirmed after running for %u seconds", static_cast<unsigned int>(FIRMWARE_HEALTHY_UPTIME));
     }
 
     read_coredump();
@@ -1216,7 +1223,7 @@ void System::send_info_mqtt() {
     // https://github.com/emsesp/EMS-ESP32/issues/751
     if (time(nullptr) > 1500000000L) {
         char   time_string[25];
-        time_t now = time(nullptr) - uuid::get_uptime_sec();
+        time_t now = uuid::get_wall_offset_ms() / 1000;
         tm     tm_buf;
         strftime(time_string, 25, "%FT%T%z", localtime_r(&now, &tm_buf));
         doc["bootTime"] = time_string;
@@ -2704,8 +2711,8 @@ void System::get_value_json(JsonObject output, const std::string & circuit, cons
 
 // generate Prometheus metrics format from system values
 std::string System::get_metrics_prometheus() {
-    std::string                 result;
-    std::map<std::string, bool> seen_metrics;
+    std::string                                                     result;
+    std::set<stringPSRAM, std::less<>, AllocatorPSRAM<stringPSRAM>> seen_metrics; // many small strings, keep them out of internal RAM
 
     result.reserve(16000);
 
@@ -2819,10 +2826,9 @@ std::string System::get_metrics_prometheus() {
                         // create productID metric
                         if (device["productID"].is<int>()) {
                             std::string metric = "emsesp_device_productid";
-                            if (seen_metrics.find(metric) == seen_metrics.end()) {
+                            if (seen_metrics.insert(metric.c_str()).second) {
                                 result += "# HELP emsesp_device_productid productID\n";
                                 result += "# TYPE emsesp_device_productid gauge\n";
-                                seen_metrics[metric] = true;
                             }
 
                             result += metric;
@@ -2847,10 +2853,9 @@ std::string System::get_metrics_prometheus() {
                         // create entities metric
                         if (device["entities"].is<int>()) {
                             std::string metric = "emsesp_device_entities";
-                            if (seen_metrics.find(metric) == seen_metrics.end()) {
+                            if (seen_metrics.insert(metric.c_str()).second) {
                                 result += "# HELP emsesp_device_entities entities\n";
                                 result += "# TYPE emsesp_device_entities gauge\n";
-                                seen_metrics[metric] = true;
                             }
 
                             result += metric;
@@ -2882,10 +2887,9 @@ std::string System::get_metrics_prometheus() {
                 if (is_number || is_bool) {
                     // add metric
                     std::string full_metric_name = "emsesp_" + sanitize_name(metric_name);
-                    if (seen_metrics.find(full_metric_name) == seen_metrics.end()) {
+                    if (seen_metrics.insert(full_metric_name.c_str()).second) {
                         result += "# HELP emsesp_" + sanitize_name(metric_name) + " " + key + "\n";
                         result += "# TYPE emsesp_" + sanitize_name(metric_name) + " gauge\n";
-                        seen_metrics[full_metric_name] = true;
                     }
 
                     result += full_metric_name + " ";
@@ -2925,10 +2929,9 @@ std::string System::get_metrics_prometheus() {
         // create _info metric for this object level if we have labels and this is a leaf node (no nested objects)
         if (!local_info_labels.empty() && !prefix.empty() && !has_nested_objects) {
             std::string info_metric = "emsesp_" + sanitize_name(prefix) + "_info";
-            if (seen_metrics.find(info_metric) == seen_metrics.end()) {
+            if (seen_metrics.insert(info_metric.c_str()).second) {
                 result += "# HELP " + info_metric + " info\n";
                 result += "# TYPE " + info_metric + " gauge\n";
-                seen_metrics[info_metric] = true;
             }
 
             result += info_metric;
@@ -3846,7 +3849,7 @@ bool System::uploadFirmwareURL(const char * url, bool allow_custom) {
     Stream * stream        = nullptr;
     int      firmware_size = 0;
 
-    ssl_client.setInsecure(); // no CA validation, matches the rest of the project. The firmware signature is checked instead
+    ssl_client.setInsecure(); // no CA validation, matches the rest of the project. The firmware signature and version are checked instead
     // a small (e.g. 1 KB) RX buffer makes the body unreadable: the headers still fit one small
     // record, hence Content-Length looks fine, but the first body record cannot be decoded
     ssl_client.setBufferSizes(HttpClient::TLS_RX_BUFFER_SIZE, HttpClient::TLS_TX_BUFFER_SIZE);
@@ -4010,7 +4013,7 @@ bool System::uploadFirmwareURL(const char * url, bool allow_custom) {
     }
 #endif
 
-    if (!ota->beginFirmware(firmware_size, target, !is_recovery)) {
+    if (!ota->beginFirmware(firmware_size, target)) {
         LOG_ERROR("%s upload failed - %s", is_recovery ? "Recovery firmware" : "Firmware", ota->errorString());
         return false; // error
     }
@@ -4105,6 +4108,17 @@ bool System::uploadFirmwareURL(const char * url, bool allow_custom) {
                 ota->abort();
 
                 EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_ERROR_UPLOAD);
+                return false;
+            }
+
+            // the signature proves who built it, not which version it is. Without this an older official build could
+            // be sent instead, as the server isn't verified. Builds up to 3.10.0-dev.36 have no version in the image
+            esp_app_desc_t desc;
+            if (!saved_allow_custom && !(OtaUpdater::readAppDesc(buf, n, desc) && FirmwareURL::names_image(saved_url.c_str(), desc.project_name, desc.version))) {
+                LOG_ERROR("Firmware upload failed - the version in the file doesn't match its name");
+                ota->abort();
+
+                EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_ERROR_NOT_OFFICIAL); // the user can still agree to install it
                 return false;
             }
 

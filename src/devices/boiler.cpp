@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -3255,12 +3255,12 @@ bool Boiler::set_ww_hyst_off(const char * value, const int8_t id) {
         return false;
     }
 
-    if (is_received(EMS_TYPE_UBAParameterWWPlus)) {
-        write_command(EMS_TYPE_UBAParameterWWPlus, 8, v, EMS_TYPE_UBAParameterWWPlus);
-    } else {
-        write_command(EMS_TYPE_UBAParameterWW, 4, v, EMS_TYPE_UBAParameterWW);
+    // UBAParameterWW has no off hysteresis, offset 4 is the charge optimization there #2543
+    if (!is_received(EMS_TYPE_UBAParameterWWPlus)) {
+        return false;
     }
 
+    write_command(EMS_TYPE_UBAParameterWWPlus, 8, v, EMS_TYPE_UBAParameterWWPlus);
     return true;
 }
 
@@ -3295,7 +3295,7 @@ bool Boiler::set_ww_maxpower(const char * value, const int8_t id) {
 // set dhw maximum temperature
 bool Boiler::set_ww_maxtemp(const char * value, const int8_t id) {
     int v;
-    if (!Helpers::value2number(value, v)) {
+    if (!Helpers::value2temperature(value, v)) {
         return false;
     }
 

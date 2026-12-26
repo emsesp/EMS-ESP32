@@ -238,6 +238,18 @@ describe('what is shown', () => {
     expect(html).not.toContain('>Outside');
   });
 
+  it('takes the flow temperature where it leaves the heat source', () => {
+    const buffered = [
+      ...heatPump.filter((i) => i.key !== 'boiler:curflowtemp'),
+      item('boiler:curflowtemp', 20.9)
+    ];
+    expect(plantData(buffered).flowTemp).toBe(35);
+    const noTc1 = buffered.filter((i) => i.key !== 'boiler:hptc1');
+    expect(plantData(noTc1).flowTemp).toBe(20.9);
+    // hybrid: curflowtemp is the gas boiler's
+    expect(plantData([...boiler, ...heatPump]).flowTemp).toBe(53.4);
+  });
+
   it('takes the output of a burner that reports no flame', () => {
     const html = render([
       item('boiler:curflowtemp', 50),
@@ -382,6 +394,49 @@ describe('hardware that reports differently', () => {
     expect([first!.cooling, second!.cooling]).toEqual([true, false]);
   });
 
+  it('sends no water to the circuits while the heat pump makes hot water', () => {
+    const moving = (html: string) => html.split('class="sys-hp-flow"').length - 1;
+    for (const width of [1200, 400]) {
+      for (const mixed of [false, true]) {
+        const hotWater = [...heatPump, activity(3, 'hot water'), ...water(1)];
+        const stopped = circuit(1, mixed).map((i) =>
+          i.key === 'mixer:hc/pumpstatus'
+            ? item(i.key, 'off', 'hc1')
+            : i.key === 'thermostat:hc/targetflowtemp'
+              ? item(i.key, 0, 'hc1')
+              : i
+        );
+        const running = render([...hotWater, ...circuit(1, mixed)], width);
+        // the pipes move as if the circuit were off, its radiator stays warm
+        expect(moving(running)).toBe(
+          moving(render([...hotWater, ...stopped], width))
+        );
+        expect(running).toContain('sys-plant-wisp');
+      }
+    }
+    // the boiler of a hybrid may heat the circuits meanwhile
+    const hybrid = [...boiler, ...heatPump, activity(3, 'hot water')];
+    expect(plantData(hybrid).circuitsCutOff).toBe(false);
+  });
+
+  it('shows the system flow at a circuit without a mixing valve', () => {
+    const buffered = [
+      ...heatPump.filter((i) => i.key !== 'boiler:curflowtemp'),
+      item('boiler:curflowtemp', 20.9)
+    ];
+    expect(render([...buffered, ...circuit(1)])).toContain('20.9°');
+    // a mixed circuit has its own, a sensor placed there wins, and without TC1 or on a
+    // hybrid the main pipe already shows it
+    expect(render([...buffered, ...circuit(1, true)])).not.toContain('20.9°');
+    const placed = { slot: 'hc1.flow', key: 't1', name: 'mine', value: '22.5°' };
+    const own = render([...buffered, ...circuit(1)], 1200, [placed]);
+    expect(own).toContain('22.5°');
+    expect(own).not.toContain('20.9°');
+    const noTc1 = buffered.filter((i) => i.key !== 'boiler:hptc1');
+    expect(plantData(noTc1).systemFlow).toBeUndefined();
+    expect(plantData([...boiler, ...heatPump]).systemFlow).toBeUndefined();
+  });
+
   it('shows a heat pump off while the utility blocks it', () => {
     const blocked = (state: string) =>
       plantData([
@@ -444,19 +499,33 @@ describe('hardware that reports differently', () => {
     });
   });
 
-  it('fills the tank by Celsius when Fahrenheit is shown', () => {
-    const tank = (v: number) =>
-      render([
-        item('boiler:curflowtemp', 90),
-        item('boiler:dhw/curtemp', v, 'dhw', DeviceValueUOM.FAHRENHEIT)
+  it('draws warm water above the cold, by Celsius when Fahrenheit is shown', () => {
+    // [y, height] of the warm and the cold part
+    const tank = (v: number, unit: DeviceValueUOM) => {
+      const html = render([
+        item('boiler:curflowtemp', 40, '', unit),
+        item('boiler:dhw/curtemp', v, 'dhw', unit)
       ]);
-    expect(tank(86)).toContain('fill="var(--hp-cold)" fill-opacity');
-    expect(tank(130)).toContain('fill="var(--hp-warm)" fill-opacity');
+      return ['warm', 'cold'].map((part) =>
+        new RegExp(
+          `y="([\\d.]+)" width="48" height="([\\d.]+)" fill="var\\(--hp-${part}\\)"`
+        )
+          .exec(html)!
+          .slice(1)
+          .map(Number)
+      );
+    };
+    const [warm, cold] = tank(35, DeviceValueUOM.DEGREES);
+    expect([warm![1], cold![1]]).toEqual([47, 47]);
+    expect(cold![0]).toBe(warm![0]! + 47);
+    expect(tank(95, DeviceValueUOM.FAHRENHEIT)).toEqual([warm, cold]);
+    expect(tank(5, DeviceValueUOM.DEGREES)[0]![1]).toBe(0);
+    expect(tank(70, DeviceValueUOM.DEGREES)[1]![1]).toBe(0);
   });
 });
 
 describe('tank of the heat pump schematic', () => {
-  // the height of the water in the tank
+  // the height of the warm water in the tank
   const fill = (unit: DeviceValueUOM, temp: number, set: number) => {
     const html = renderToStaticMarkup(
       createElement(TypesafeI18n, {
@@ -474,12 +543,15 @@ describe('tank of the heat pump schematic', () => {
         )
       })
     );
-    const height = /width="22" height="([\d.]+)"/.exec(html)![1]!;
+    const height = /width="22" height="([\d.]+)" fill="var\(--hp-warm\)"/.exec(
+      html
+    )![1]!;
     return Math.round(Number(height) * 10) / 10;
   };
 
   it('is filled the same in Fahrenheit as in Celsius', () => {
     const half = fill(DeviceValueUOM.DEGREES, 30, 50);
+    expect(half).toBe(30);
     expect(fill(DeviceValueUOM.FAHRENHEIT, 86, 122)).toBe(half);
   });
 });
@@ -501,9 +573,41 @@ describe('plant data', () => {
     expect(plantCircuits(stopped)[0]).toMatchObject({ on: false, hasPump: true });
   });
 
+  it('asks PC1 for the first circuit of a heat pump without a mixer module', () => {
+    const plant = (...pumps: SysItem[]) =>
+      plantCircuits([...pumps, ...circuit(1), ...circuit(2)]);
+    const [first, second] = plant(item('boiler:pc1on', 'off'));
+    expect(first).toMatchObject({ on: false, hasPump: true });
+    expect(second).toMatchObject({ on: true, hasPump: false });
+    expect(plant(item('boiler:pc1rate', 40))[0]!.on).toBe(true);
+    expect(plant(item('boiler:pc1rate', 0))[0]!.on).toBe(false);
+    // no reading: the speed, else the demand
+    const none = item('boiler:pc1on', '');
+    expect(plant(none, item('boiler:pc1rate', 0))[0]!.on).toBe(false);
+    expect(plant(none)[0]).toMatchObject({ on: true, hasPump: false });
+    // its own mixer module wins
+    expect(
+      plantCircuits([item('boiler:pc1on', 'off'), ...circuit(1, true)])[0]!.on
+    ).toBe(true);
+  });
+
   it('calls a set temperature of 0 set back', () => {
     const [c] = plantCircuits([item('thermostat:hc/seltemp', 0, 'hc1')]);
     expect(c).toMatchObject({ setback: true, target: undefined });
+    const f = (key: string, v: number) =>
+      item(key, v, 'hc1', DeviceValueUOM.FAHRENHEIT);
+    expect(
+      plantCircuits([
+        f('thermostat:hc/seltemp', 32),
+        f('thermostat:hc/targetflowtemp', 32)
+      ])[0]
+    ).toMatchObject({ setback: true, target: undefined, on: false });
+    expect(
+      plantCircuits([
+        f('thermostat:hc/seltemp', 70),
+        f('thermostat:hc/targetflowtemp', 95)
+      ])[0]
+    ).toMatchObject({ setback: false, target: 70, on: true });
   });
 
   it('counts dhw as the first hot water circuit and sorts by number', () => {

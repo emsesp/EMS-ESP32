@@ -291,7 +291,7 @@ jobs:
           EMSESP_SIGNING_KEY: ${{ secrets.EMSESP_SIGNING_KEY }}
         run: python3 scripts/sign_firmware.py sign build/firmware/*.bin
 
-      # every published .bin must pass the check in lib/FirmwareSignature
+      # the release job checks them again with lib/FirmwareSignature, only this job's script may run near the key
       - name: Check the firmware signatures
         if: github.repository == 'emsesp/EMS-ESP32'
         run: python3 scripts/sign_firmware.py verify build/firmware/*.bin
@@ -332,6 +332,15 @@ jobs:
 
       - name: List firmware files
         run: ls -la build/firmware
+
+      # with the code the devices run, so a difference with sign_firmware.py is found before the release
+      - name: Check the signatures with the firmware's own code
+        if: github.repository == 'emsesp/EMS-ESP32'
+        run: |
+          cc -c lib/FirmwareSignature/uecc_p256.c -o "$RUNNER_TEMP/uecc.o"
+          c++ -std=c++20 -DEMSESP_STANDALONE -Ilib/FirmwareSignature scripts/verify_firmware.cpp \
+            lib/FirmwareSignature/FirmwareSignature.cpp "$RUNNER_TEMP/uecc.o" -o "$RUNNER_TEMP/verify_firmware"
+          "$RUNNER_TEMP/verify_firmware" build/firmware/*.bin
 
       - name: Create GitHub Release
         uses: emsesp/action-automatic-releases@v1.0.1

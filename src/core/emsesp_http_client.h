@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,6 +31,11 @@ class HttpClient {
     // as user-entered URLs (webhooks, values) can point at any server, also with a self-signed certificate
     static int
     request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result, const char * ca_cert = nullptr);
+
+    // any 2xx answer, e.g. 204 from a server that has nothing to say
+    static bool is_success(const int code) {
+        return code >= 200 && code < 300;
+    }
 
     // ESP_SSLClient (BearSSL) settings, shared by every TLS client in the project.
     // The RX buffer must hold one full TLS record: servers such as GitHub's CDN send up-to-16 KB

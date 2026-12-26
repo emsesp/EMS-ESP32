@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -81,7 +81,7 @@ tL4ndQavEi51mI38AjEAi/V3bNTIZargCyzuFJ0nN6T5U6VR5CmD1/iQMVtCnwr1
 /q4AaOeMSQ+2b1tbFfLn
 -----END CERTIFICATE-----)";
 #endif
-static constexpr uint32_t PRICE_FETCH_INTERVAL = 3600000; // 1 h
+static constexpr uint32_t PRICE_RETRY_INTERVAL = 900000; // 15 min, after a failed fetch
 static constexpr uint32_t PRICE_BOOT_DELAY_MS  = 60000;
 static constexpr uint32_t PRICE_QUEUE_RETRY_MS = 10000;
 
@@ -607,25 +607,9 @@ bool WebPriceService::hour_ok_(const ScenarioItem & sc, uint8_t hour) const {
     return hour < PRICE_HOURS && sc.hours[hour];
 }
 
-std::string WebPriceService::resolve_entity_(const char * entity) const {
-    if (!entity || !entity[0]) {
-        return {};
-    }
-    std::string expr = entity;
-    commands(expr, false);
-    if (Helpers::toLower(expr) == Helpers::toLower(entity)) {
-        std::string computed = compute(entity);
-        if (!computed.empty()) {
-            return computed;
-        }
-        return {};
-    }
-    return expr;
-}
-
 bool WebPriceService::conditions_ok_(const ScenarioItem & sc) const {
     for (const ScenarioCondition & c : sc.conditions) {
-        std::string val = resolve_entity_(c.entity.c_str());
+        std::string val = WebAlertService::resolve_entity(c.entity.c_str());
         if (val.empty()) {
             return false;
         }
@@ -851,7 +835,7 @@ void WebPriceService::start_fetch_(uint32_t now) {
 
 void WebPriceService::finish_fetch_(bool ok, const PriceDay & day, uint32_t now) {
     fetching_           = false;
-    next_auto_fetch_ms_ = now + (ok ? PRICE_FETCH_INTERVAL : PRICE_FETCH_INTERVAL / 4);
+    next_auto_fetch_ms_ = ok ? 0 : now + PRICE_RETRY_INTERVAL; // the prices of a day don't change, loop() sees the next day
     if (!ok) {
         last_status_ = PriceStatus::Error;
         return;
@@ -888,7 +872,10 @@ bool WebPriceService::evaluate_now(bool force_apply) {
     const ScenarioList   scenarios = scenarios_copy_();
     const ScenarioItem * winner    = pick_winner_(scenarios, hour, price, avg, rank, tm_now.tm_wday);
     if (!winner) {
-        // nothing matched: the check itself succeeded, there is nothing to apply
+        // nothing matched: the check itself succeeded, there is nothing to apply. The next match applies its profile again
+        std::lock_guard<std::mutex> lock(state_mutex_);
+        last_scenario_[0] = '\0';
+        last_profile_[0]  = '\0';
         return true;
     }
 
@@ -1018,10 +1005,8 @@ void WebPriceService::loop() {
         seen_enabled_ = settings_->enabled;
         strlcpy(seen_region_, settings_->region, sizeof(seen_region_));
         if (status() == PriceStatus::Ok) {
-            last_eval_hour_ = -1;                                 // evaluate the scenarios now
-            if ((int32_t)(now - next_auto_fetch_ms_) >= 0) {      // survives the uptime wrap
-                next_auto_fetch_ms_ = now + PRICE_FETCH_INTERVAL; // became due while turned off
-            }
+            last_eval_hour_     = -1; // evaluate the scenarios now
+            next_auto_fetch_ms_ = 0;
         } else {
             fetch_pending_ = settings_->enabled;
         }
@@ -1043,7 +1028,7 @@ void WebPriceService::loop() {
         finish_fetch_(ok, day, now);
     }
 
-    // a new day: get its prices now rather than when the hourly fetch is next due
+    // a new day: get its prices now as nothing else fetches after a successful download
     struct tm tm_now;
     char      today[12];
     today_local_(today, sizeof(today), &tm_now);

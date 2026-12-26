@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -141,23 +141,14 @@ MAKE_WORD_CUSTOM(text, "text")
 MAKE_WORD_CUSTOM(EMSESP, "EMS-ESP")
 MAKE_WORD_CUSTOM(host_fmt, "Host: %s")
 MAKE_WORD_CUSTOM(port_fmt, "Port: %d")
-MAKE_WORD_CUSTOM(hostname_fmt, "Hostname: %s")
 MAKE_WORD_CUSTOM(mark_interval_fmt, "Mark interval: %lus")
-MAKE_WORD_CUSTOM(wifi_ssid_fmt, "WiFi SSID: %s")
-MAKE_WORD_CUSTOM(wifi_password_fmt, "WiFi Password: %S")
 MAKE_WORD_CUSTOM(tx_mode_fmt, "Tx mode: %d")
 MAKE_WORD_CUSTOM(bus_id_fmt, "Bus ID: %02X")
 MAKE_WORD_CUSTOM(log_level_fmt, "Log level: %s")
 MAKE_WORD_CUSTOM(cmd_optional, "[cmd]")
-MAKE_WORD_CUSTOM(ha_optional, "[ha]")
-MAKE_WORD_CUSTOM(deep_optional, "[deep]")
 MAKE_WORD_CUSTOM(watchid_optional, "[ID]")
 MAKE_WORD_CUSTOM(watch_format_optional, "[off | on | raw | unknown]")
-MAKE_WORD_CUSTOM(invalid_watch, "Invalid watch type")
-MAKE_WORD_CUSTOM(data_mandatory, "\"XX XX ...\"")
-MAKE_WORD_CUSTOM(asterisks, "********")
 MAKE_WORD_CUSTOM(n_mandatory, "<n>")
-MAKE_WORD_CUSTOM(sensorid_optional, "[sensor ID]")
 MAKE_WORD_CUSTOM(id_optional, "[id|hc]")
 MAKE_WORD_CUSTOM(partitionname_optional, "[partitionname]")
 MAKE_WORD_CUSTOM(data_optional, "[data]")
@@ -175,8 +166,6 @@ MAKE_WORD_CUSTOM(new_password_prompt1, "Enter new password: ")
 MAKE_WORD_CUSTOM(new_password_prompt2, "Retype new password: ")
 MAKE_WORD_CUSTOM(password_prompt, "Password: ")
 MAKE_WORD_CUSTOM(unset, "<unset>")
-MAKE_WORD_CUSTOM(enable_mandatory, "<enable | disable>")
-MAKE_WORD_CUSTOM(service_mandatory, "<ap | mqtt | ntp>")
 
 // more common names that don't need translations
 MAKE_NOTRANSLATION(1x3min, "1x3min")
@@ -214,7 +203,6 @@ MAKE_NOTRANSLATION(BLANK, "")
 MAKE_NOTRANSLATION(pwm, "pwm")
 MAKE_NOTRANSLATION(pwm_invers, "pwm inverse")
 MAKE_NOTRANSLATION(mpc, "mpc")
-MAKE_NOTRANSLATION(tempauto, "temp auto")
 MAKE_NOTRANSLATION(bypass, "bypass")
 MAKE_NOTRANSLATION(mixer, "mixer")
 MAKE_NOTRANSLATION(monovalent, "monovalent")
@@ -229,7 +217,6 @@ MAKE_NOTRANSLATION(progc, "prog c")
 MAKE_NOTRANSLATION(progd, "prog d")
 MAKE_NOTRANSLATION(proge, "prog e")
 MAKE_NOTRANSLATION(progf, "prog f")
-MAKE_NOTRANSLATION(rc35, "RC35")
 MAKE_NOTRANSLATION(0kW, "0 kW")
 MAKE_NOTRANSLATION(2kW, "2 kW")
 MAKE_NOTRANSLATION(3kW, "3 kW")
@@ -260,8 +247,6 @@ MAKE_NOTRANSLATION(test_cmd, "run a test")
 // TAG mapping - maps to DeviceValueTAG_s in emsdevicevalue.cpp
 // use empty string if want to suppress showing tags
 // mqtt tags must not have spaces
-MAKE_NOTRANSLATION(tag_none, "")
-MAKE_NOTRANSLATION(tag_heartbeat, "")
 MAKE_NOTRANSLATION(tag_device_data, "")
 
 // Unit Of Measurement mapping - maps to DeviceValueUOM_s in emsdevice.cpp
@@ -287,8 +272,6 @@ MAKE_WORD_CUSTOM(uom_l, "l")
 MAKE_WORD_CUSTOM(uom_kmin, "K*min")
 MAKE_WORD_CUSTOM(uom_k, "K")
 MAKE_WORD_CUSTOM(uom_volts, "V")
-MAKE_WORD_CUSTOM(uom_connectivity, "connectivity")
-MAKE_WORD_CUSTOM(uom_timestamp, "timestamp")
 MAKE_WORD_CUSTOM(uom_mbar, "mbar")
 MAKE_WORD_CUSTOM(uom_lh, "l/h")
 MAKE_WORD_CUSTOM(uom_ctkwh, "ct/kWh")
@@ -324,7 +307,6 @@ MAKE_ENUM(enum_freq, FL_(off), FL_(1x3min), FL_(2x3min), FL_(3x3min), FL_(4x3min
 MAKE_ENUM(enum_off_time_date_manual, FL_(off), FL_(time), FL_(date), FL_(manual))
 MAKE_ENUM(enum_comfort, FL_(hot), FL_(eco), FL_(intelligent))
 MAKE_ENUM(enum_comfort1, FL_(high_comfort), FL_(eco))
-MAKE_ENUM(enum_comfort2, FL_(eco), FL_(high_comfort))
 MAKE_ENUM(enum_flow, FL_(off), FL_(flow), FL_(bufferedflow), FL_(buffer), FL_(layeredbuffer))
 MAKE_ENUM(enum_reset, FL_(dash), FL_(maintenance), FL_(error), FL_(history), FL_(message), FL_(hp_error), FL_(burn_starts), FL_(factory))
 MAKE_ENUM(enum_eebusStatus, FL_(not_paired), FL_(eebus_connected), FL_(eebus_disconnected), FL_(eebus_no_trust))

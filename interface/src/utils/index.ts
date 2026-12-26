@@ -5,6 +5,7 @@ export * from './useRest';
 export * from './useInterval';
 export * from './idleLogout';
 export * from './useIdleLogout';
+export * from './kiosk';
 export * from './props';
 export * from './file';
 export * from './upload';

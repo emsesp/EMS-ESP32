@@ -85,7 +85,7 @@ void Shell::print_all_available_commands() {
         CommandLine command_line{available_command.name(), available_command.arguments()};
 
         command_line.escape_initial_parameters(available_command.name().size());
-        println(command_line.to_string(maximum_command_line_length()));
+        println(command_line.to_string());
     }
 }
 

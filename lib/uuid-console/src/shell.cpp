@@ -30,26 +30,48 @@
 #include <uuid/common.h>
 #include <uuid/log.h>
 
-#ifndef __cpp_lib_make_unique
-namespace std {
-
-template <typename _Tp, typename... _Args>
-inline unique_ptr<_Tp> make_unique(_Args &&... __args) {
-    return unique_ptr<_Tp>(new _Tp(std::forward<_Args>(__args)...));
-}
-
-} // namespace std
-#endif
-
 namespace uuid {
 
 namespace console {
 
+// a character can have more than one byte, the ones after the first are 10xxxxxx
+static bool is_continuation(const char c) {
+    return (c & 0xC0) == 0x80;
+}
+
+static constexpr char INVALID_TEXT[] = "Invalid characters, set the terminal to UTF-8";
+
+size_t Shell::count_characters(const std::string & text) {
+    return std::count_if(text.cbegin(), text.cend(), [](const char c) { return !is_continuation(c); });
+}
+
+// a terminal that isn't set to UTF-8, noise on the serial line, or a character cut off at the maximum length
+static bool valid_utf8(const std::string & text) {
+    size_t expected = 0;
+    for (const unsigned char c : text) {
+        if (is_continuation(c) != (expected > 0)) {
+            return false;
+        }
+        if (expected) {
+            expected--;
+        } else if (c >= 0xC2 && c <= 0xDF) {
+            expected = 1;
+        } else if (c >= 0xE0 && c <= 0xEF) {
+            expected = 2;
+        } else if (c >= 0xF0 && c <= 0xF4) {
+            expected = 3;
+        } else if (c >= 0x80) {
+            return false;
+        }
+    }
+    return expected == 0;
+}
+
 Shell::Shell(Stream & stream, std::shared_ptr<Commands> commands, unsigned int context, unsigned int flags)
     : stream_(stream)
     , commands_(std::move(commands))
+    , context_(context)
     , flags_(flags) {
-    enter_context(context);
 }
 
 void Shell::started() {
@@ -60,19 +82,22 @@ bool Shell::running() const {
 }
 
 void Shell::start() {
-    // added for EMS-ESP
-#if defined(EMSESP_DEBUG)
-    uuid::log::Logger::register_handler(this, uuid::log::Level::DEBUG); // added for EMS-ESP
-#else
-    uuid::log::Logger::register_handler(this, uuid::log::Level::INFO);
-#endif
-
-    line_buffer_.reserve(maximum_command_line_length_);
+    line_buffer_.reserve(MAX_COMMAND_LINE_LENGTH);
     for (uint8_t i = 0; i < MAX_LINES; i++) {
-        line_old_[i].reserve(maximum_command_line_length_);
+        line_old_[i].reserve(MAX_COMMAND_LINE_LENGTH);
         line_old_[i].clear();
     }
     display_banner();
+
+    // added for EMS-ESP. No log while the banner asks for a login
+    if (!waiting()) {
+#if defined(EMSESP_DEBUG)
+        uuid::log::Logger::register_handler(this, uuid::log::Level::DEBUG);
+#else
+        uuid::log::Logger::register_handler(this, uuid::log::Level::INFO);
+#endif
+    }
+
     display_prompt();
     registered_shells().insert(shared_from_this());
     idle_time_ = uuid::get_uptime_ms();
@@ -80,28 +105,13 @@ void Shell::start() {
 };
 
 void Shell::stop() {
-    if (mode_ == Mode::BLOCKING) {
-        auto * blocking_data = reinterpret_cast<Shell::BlockingData *>(mode_data_.get());
-
-        blocking_data->stop_ = true;
-    } else {
-        if (running()) {
-            stopped_ = true;
-            stopped();
-        }
+    if (running()) {
+        stopped_ = true;
+        stopped();
     }
 }
 
 void Shell::stopped() {
-}
-
-bool Shell::exit_context() {
-    if (context_.size() > 1) {
-        context_.pop_back();
-        return true;
-    } else {
-        return false;
-    }
 }
 
 Commands::AvailableCommands Shell::available_commands() const {
@@ -112,7 +122,6 @@ void Shell::loop_one() {
     if (!running()) {
         return;
     }
-
 
     switch (mode_) {
     case Mode::NORMAL:
@@ -129,18 +138,19 @@ void Shell::loop_one() {
         output_logs();
         loop_delay();
         break;
-
-    case Mode::BLOCKING:
-        loop_blocking();
-        break;
     }
+}
+
+void Shell::redraw_line() {
+    erase_current_line();
+    prompt_displayed_ = false;
+    display_prompt();
 }
 
 void Shell::set_command_str(const char * str) {
     line_buffer_ = (str);
-    erase_current_line();
-    prompt_displayed_ = false;
-    display_prompt();
+    cursor_      = 0;
+    redraw_line();
     process_command();
 }
 
@@ -153,6 +163,10 @@ void Shell::loop_normal() {
     }
 
     const unsigned char c = input;
+
+    if (previous_ == '\033' && c != '[' && c != 'O') {
+        esc_ = 0; // only the Esc key, not the start of a sequence
+    }
 
     switch (c) {
     case '\x03':
@@ -177,27 +191,35 @@ void Shell::loop_normal() {
     case '\x7F':
         // Del/Backspace (^?)
         if (line_buffer_.length() > cursor_) {
-            line_buffer_.erase(line_buffer_.length() - cursor_ - 1, 1);
+            delete_character();
             line_no_ = 0;
         }
         break;
 
     case '\x09':
         // Tab (^I)
+        cursor_ = 0;
         process_completion();
-        cursor_  = 0;
         line_no_ = 0;
         break;
 
     case '\x0A':
         // Line feed (^J)
         if (previous_ != '\x0D') {
+#ifndef EMSESP_STANDALONE
+            cursor_ = 0;
+            redraw_line(); // pasted text isn't shown yet
+#endif
             process_command();
         }
         break;
 
     case '\x0D':
         // Carriage return (^M)
+#ifndef EMSESP_STANDALONE
+        cursor_ = 0;
+        redraw_line(); // pasted text isn't shown yet
+#endif
         process_command();
         break;
 
@@ -224,9 +246,8 @@ void Shell::loop_normal() {
     default:
         if (esc_) {
             if (c == 'A') { // cursor up
-                line_buffer_ = line_old_[line_no_];
-                if (line_no_ < MAX_LINES - 1) {
-                    line_no_++;
+                if (line_no_ < MAX_LINES) {
+                    line_buffer_ = line_old_[line_no_++];
                 }
                 cursor_ = 0;
             } else if (c == 'B') { // cursor down
@@ -240,25 +261,21 @@ void Shell::loop_normal() {
                 }
                 cursor_ = 0;
             } else if (c == 'C') { // cursor  right
-                if (cursor_) {
-                    cursor_--;
-                }
+                cursor_right();
             } else if (c == 'D') { // cursor left
-                if (cursor_ < line_buffer_.length()) {
-                    cursor_++;
-                }
+                cursor_left();
             } else if (c == 'H') { // Home
                 cursor_ = line_buffer_.length();
             } else if (c == 'F') { // End
                 cursor_ = 0;
-            } else if (c >= 'P' && c <= 'Z') { // F1 - F11, Linux, VT100
+            } else if (c >= 'P' && c <= 'Y') { // F1 - F9, Linux, VT100. 'Z' is Shift+Tab
                 // set esc-number like ESCn~
                 esc_ = 11 + c - 'P';
             }
-            if (c == '~' || (c >= 'P' && c <= 'Z')) { // function keys with number ESCn~
+            if (c == '~' || (c >= 'P' && c <= 'Y')) { // function keys with number ESCn~
                 if ((esc_ == 3) && cursor_) {         // del
-                    cursor_--;
-                    line_buffer_.erase(line_buffer_.length() - cursor_ - 1, 1);
+                    cursor_right();
+                    delete_character();
                     line_no_ = 0;
                 } else if (esc_ == 4) { // end
                     cursor_ = 0;
@@ -293,12 +310,12 @@ void Shell::loop_normal() {
                 esc_ = 0;
             } else if (c >= '0' && (c <= '9')) { // numbers
                 esc_ = (esc_ & 0x7F) * 10 + c - '0';
-            } else if ((c != '[') && (c != 'O')) { // all other chars except start of sequence
+            } else if ((c != '[') && (c != 'O') && (c != ';')) { // all other chars except start of sequence and modifiers, e.g. Ctrl+Left
                 esc_ = 0;
             }
-            // process normal ascii text
-        } else if (c >= '\x20' && c <= '\x7E') {
-            if (line_buffer_.length() < maximum_command_line_length_) {
+            // process normal text
+        } else if (c >= '\x20') {
+            if (line_buffer_.length() < MAX_COMMAND_LINE_LENGTH) {
                 line_buffer_.insert(line_buffer_.length() - cursor_, 1, c);
                 line_no_ = 0;
             }
@@ -307,12 +324,9 @@ void Shell::loop_normal() {
     }
 
 #ifndef EMSESP_STANDALONE
-    // added for EMS-ESP. Display the complete line
-    erase_current_line();
-    prompt_displayed_ = false;
-    display_prompt();
-    if (cursor_) {
-        printf("\033[%dD", cursor_);
+    // added for EMS-ESP. Display the complete line, once all pending input (e.g. a paste) is read
+    if (!stream_.available()) {
+        redraw_line();
     }
 #endif
 
@@ -353,7 +367,7 @@ void Shell::loop_password() {
         // Backspace (^H)
         // Delete (^?)
         if (!line_buffer_.empty()) {
-            line_buffer_.pop_back();
+            delete_character();
             if (echo) {
                 erase_characters(1);
             }
@@ -382,7 +396,7 @@ void Shell::loop_password() {
     case '\x15':
         // Delete line (^U)
         if (echo) {
-            erase_characters(line_buffer_.length());
+            erase_characters(count_characters(line_buffer_));
         }
         line_buffer_.clear();
         break;
@@ -390,7 +404,7 @@ void Shell::loop_password() {
     case '\x17':
         // Delete word (^W)
         if (echo) {
-            erase_characters(line_buffer_.length());
+            erase_characters(count_characters(line_buffer_));
         }
         delete_buffer_word(false);
         if (echo) {
@@ -399,9 +413,9 @@ void Shell::loop_password() {
         break;
 
     default:
-        if (c >= '\x20' && c <= '\x7E') {
-            // ASCII text
-            if (line_buffer_.length() < maximum_command_line_length_) {
+        if (c >= '\x20') {
+            // text
+            if (line_buffer_.length() < MAX_COMMAND_LINE_LENGTH) {
                 line_buffer_.push_back(c);
                 if (echo) {
                     print(static_cast<char>(c));
@@ -444,36 +458,6 @@ void Shell::loop_delay() {
     }
 }
 
-Shell::BlockingData::BlockingData(blocking_function && blocking_function)
-    : blocking_function_(std::move(blocking_function)) {
-}
-
-void Shell::loop_blocking() {
-    auto * blocking_data = reinterpret_cast<Shell::BlockingData *>(mode_data_.get());
-
-    /* It is not possible to change mode while executing this function,
-	 * because that would require copying either the std::shared_ptr or
-	 * the std::function on every loop execution (to ensure that the
-	 * function captures aren't destroyed while executing).
-	 */
-    if (blocking_data->blocking_function_(*this, blocking_data->stop_)) {
-        bool stop_pending = blocking_data->stop_;
-
-        mode_ = Mode::NORMAL;
-        mode_data_.reset();
-
-        if (stop_pending) {
-            stop();
-        }
-
-        if (running()) {
-            display_prompt();
-        }
-
-        idle_time_ = uuid::get_uptime_ms();
-    }
-}
-
 void Shell::enter_password(const char * prompt, password_function function) {
     if (mode_ == Mode::NORMAL) {
         mode_      = Mode::PASSWORD;
@@ -488,21 +472,10 @@ void Shell::enter_text(const char * prompt, password_function function) {
     }
 }
 
-void Shell::delay_for(unsigned long ms, delay_function function) {
-    delay_until(uuid::get_uptime_ms() + ms, std::move(function));
-}
-
 void Shell::delay_until(uint64_t ms, delay_function function) {
     if (mode_ == Mode::NORMAL) {
         mode_      = Mode::DELAY;
         mode_data_ = std::make_unique<Shell::DelayData>(ms, std::move(function));
-    }
-}
-
-void Shell::block_with(blocking_function function) {
-    if (mode_ == Mode::NORMAL) {
-        mode_      = Mode::BLOCKING;
-        mode_data_ = std::make_unique<Shell::BlockingData>(std::move(function));
     }
 }
 
@@ -524,7 +497,7 @@ void Shell::delete_buffer_word(bool display) {
             if (line_buffer_.find(' ') == 0) {
                 line_buffer_.erase(0, 1);
             }
-            cursor_ = line_buffer_.length() - pos;
+            cursor_ = line_buffer_.length() - std::min(pos, line_buffer_.length());
         } else {
             line_buffer_.resize(pos);
             cursor_ = 0;
@@ -532,13 +505,27 @@ void Shell::delete_buffer_word(bool display) {
     }
 }
 
-size_t Shell::maximum_command_line_length() const {
-    return maximum_command_line_length_;
+void Shell::cursor_left() {
+    const size_t length = line_buffer_.length();
+    while (cursor_ < length && is_continuation(line_buffer_[length - ++cursor_])) {
+    }
 }
 
-void Shell::maximum_command_line_length(size_t length) {
-    maximum_command_line_length_ = std::max((size_t)1, length);
-    line_buffer_.reserve(maximum_command_line_length_);
+void Shell::cursor_right() {
+    const size_t length = line_buffer_.length();
+    if (cursor_) {
+        while (--cursor_ && is_continuation(line_buffer_[length - cursor_])) {
+        }
+    }
+}
+
+// delete the character before the cursor
+void Shell::delete_character() {
+    const size_t end   = line_buffer_.length() - cursor_;
+    size_t       start = end;
+    while (start && is_continuation(line_buffer_[--start])) {
+    }
+    line_buffer_.erase(start, end - start);
 }
 
 void Shell::process_command() {
@@ -552,26 +539,32 @@ void Shell::process_command() {
         return;
     }
 
+    if (!valid_utf8(line_buffer_)) {
+        line_buffer_.clear();
+        cursor_ = 0;
+        println();
+        println(INVALID_TEXT);
+        display_prompt();
+        return;
+    }
+
     uint8_t no = line_no_ ? line_no_ : MAX_LINES;
     while (--no) {
         line_old_[no] = line_old_[no - 1];
     }
 
     line_no_     = 0;
+    cursor_      = 0;
     line_old_[0] = line_buffer_;
-    while (!line_buffer_.empty()) {
-        size_t      pos = line_buffer_.find(';');
-        std::string line1;
-        if (pos < line_buffer_.length()) {
-            line1 = line_buffer_.substr(0, pos);
-            line_buffer_.erase(0, pos + 1);
-        } else {
-            line1 = line_buffer_;
-            line_buffer_.clear();
-            cursor_ = 0;
-        }
 
-        CommandLine command_line{line1};
+    const std::string line = line_buffer_;
+    line_buffer_.clear();
+
+    // drop the rest of the line after an exit, or when a command asks for more input
+    for (size_t start = 0; start < line.length() && running() && !waiting();) {
+        const size_t end = CommandLine::find_separator(line, start);
+        CommandLine  command_line{line.substr(start, end - start)};
+        start = end + 1;
 
 #ifndef EMSESP_STANDALONE
         println();
@@ -610,7 +603,7 @@ void Shell::process_completion() {
             redisplay = true;
 
             for (auto & help : completion.help) {
-                std::string help_line = help.to_string(maximum_command_line_length_);
+                std::string help_line = help.to_string(MAX_COMMAND_LINE_LENGTH);
                 println(help_line);
             }
         }
@@ -622,7 +615,7 @@ void Shell::process_completion() {
                 redisplay         = true;
             }
 
-            line_buffer_ = completion.replacement.to_string(maximum_command_line_length_);
+            line_buffer_ = completion.replacement.to_string(MAX_COMMAND_LINE_LENGTH);
         }
 
         if (redisplay) {
@@ -635,6 +628,11 @@ void Shell::process_completion() {
 
 void Shell::process_password(bool completed) {
     println();
+
+    if (completed && !valid_utf8(line_buffer_)) {
+        println(INVALID_TEXT);
+        completed = false;
+    }
 
     auto * password_data = reinterpret_cast<Shell::PasswordData *>(mode_data_.get());
     auto   function_copy = password_data->password_function_;

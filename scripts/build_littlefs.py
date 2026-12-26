@@ -67,6 +67,8 @@ def main():
     parser.add_argument("--block", default=0x1000, type=auto_int, help="block size, default 0x1000")
     parser.add_argument("--version", default="2.0", help="littlefs disk version, default 2.0")
     args = parser.parse_args()
+    if not args.source.is_dir():
+        parser.error(f"folder {args.source} not found")
 
     major, _, minor = args.version.partition(".")
     disk_version = (int(major) << 16) | int(minor or 0)

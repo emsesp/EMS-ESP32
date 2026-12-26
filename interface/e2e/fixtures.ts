@@ -8,11 +8,11 @@ export const ROUTES = [
   ...readFileSync('src/app/routes.tsx', 'utf8').matchAll(/path: '([^']+)'/g)
 ].map(([, path]) => path!);
 
-export const signInToken = async (baseURL: string) => {
+export const signInToken = async (baseURL: string, username = 'admin') => {
   const response = await fetch(`${baseURL}/rest/signIn`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'admin', password: 'admin' })
+    body: JSON.stringify({ username, password: username })
   });
   expect(response.ok, 'sign in to the mock API').toBe(true);
   return ((await response.json()) as { access_token: string }).access_token;

@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -43,6 +43,8 @@
 #define EMSESP_COMMAND_QUEUE_SIZE 10
 #endif
 
+#define MAX_COMMAND_DEPTH 3 // Commands and Profiles calling each other, each level takes stack
+
 namespace emsesp {
 
 class CommandItem {
@@ -68,6 +70,7 @@ class CommandJob {
     uint8_t      access             = 0;
     const char * access_reason      = nullptr; // a string literal
     bool         password_confirmed = true;
+    uint8_t      depth              = 0; // see WebCommandService::depth_
 };
 
 class WebCommands {
@@ -120,6 +123,8 @@ class WebCommandService : public StatefulService<WebCommands> {
 #endif
 
   private:
+    static thread_local uint8_t depth_; // Commands and Profiles running inside each other, also counted through the queue
+
     const CommandItem * find(const char * name); // caller must hold the lock
     bool                copy_(const char * name, std::string * item_name, std::string * item_cmd, std::string * item_value, bool * guest = nullptr);
 

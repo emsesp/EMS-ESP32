@@ -1,6 +1,7 @@
 // Parser for thermostat switch-program strings (RC300/UI800 and RC35).
 // RC300 shows one day: "mo 06:00 comfort, 08:00 eco" or compact "mo 06:00c 08:00e".
 // RC35 shows one point: "00 mo 05:50 on". Write back with "mo 1 18:00 eco" / "mo 1 not_set".
+import { DeviceValueUOM } from '../main/types';
 import { type SysItem, findItem, str } from './model';
 
 export const DAY_CODES = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'] as const;
@@ -298,6 +299,15 @@ export const isRc300Switchtime = (raw: unknown): boolean => {
 const RC300_NAME =
   /rc300|rc310|rc311|ui800|bc400|cw400|cw800|cr400|cr120|hmc310|r3000|regoplunge|nexus|sense\s*ii|hpc410/i;
 
+/**
+ * tempautotemp of an RC300: its minimum -1 °C stops the override. In °F the firmware sends that as 30.
+ * RC20/RC30/RC35 have min 0 (32 in °F).
+ */
+export const canStopAutoTemp = (item: SysItem | undefined): boolean => {
+  const min = Number(item?.dv.m);
+  return min < 0 || (min === 30 && item?.dv.u === DeviceValueUOM.FAHRENHEIT);
+};
+
 export const isRc300Thermostat = (items: readonly SysItem[]): boolean => {
   // any circuit already exposing an RC300-shaped switchtime string (per-value, not global)
   if (
@@ -308,13 +318,10 @@ export const isRc300Thermostat = (items: readonly SysItem[]): boolean => {
   ) {
     return true;
   }
-  // RC300 tempautotemp allows −1 (cancel); RC20/RC30/RC35 min is 0
   if (
-    items.some((i) => {
-      if (!i.key.startsWith('thermostat:hc/tempautotemp')) return false;
-      const m = typeof i.dv.m === 'number' ? i.dv.m : Number(i.dv.m);
-      return Number.isFinite(m) && m < 0;
-    })
+    items.some(
+      (i) => i.key.startsWith('thermostat:hc/tempautotemp') && canStopAutoTemp(i)
+    )
   ) {
     return true;
   }

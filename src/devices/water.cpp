@@ -1,7 +1,7 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2023  Paul Derbyshire
- *
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
+ * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -46,7 +46,7 @@ Water::Water(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
         register_device_value(tag, &wwHystOff_, DeviceValueType::INT8, FL_(wwHystOff), DeviceValueUOM::DEGREES_R, MAKE_CF_CB(set_wwHystOff));
         register_device_value(tag, &wwDisinfectionTemp_, DeviceValueType::UINT8, FL_(wwDisinfectionTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwDisinfectionTemp));
         register_device_value(tag, &wwCirc_, DeviceValueType::BOOL, FL_(wwCirc), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCirc));
-        register_device_value(tag, &wwCircMode_, DeviceValueType::ENUM, FL_(enum_wwCircMode), FL_(wwCircMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCircMode));
+        register_device_value(tag, &wwCircMode_, DeviceValueType::ENUM, FL_(enum_freq), FL_(wwCircMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCircMode));
     } else if (tag == DeviceValueTAG::TAG_DHW1 || tag == DeviceValueTAG::TAG_DHW2) { // MM100 or SM100
         register_telegram_type(0x331 + dhw_, "MMPLUSStatusMessage_WWC", false, MAKE_PF_CB(process_MMPLUSStatusMessage_WWC));
         register_telegram_type(0x313 + dhw_, "MMPLUSConfigMessage_WWC", true, MAKE_PF_CB(process_MMPLUSConfigMessage_WWC), 11);
@@ -353,7 +353,7 @@ bool Water::set_wwCirc(const char * value, const int8_t id) {
 
 bool Water::set_wwCircMode(const char * value, const int8_t id) {
     uint8_t num;
-    if (!Helpers::value2enum(value, num, FL_(enum_wwCircMode))) {
+    if (!Helpers::value2enum(value, num, flags() == EMSdevice::EMS_DEVICE_FLAG_MMPLUS ? FL_(enum_wwCircMode) : FL_(enum_freq))) {
         return false;
     }
 
@@ -415,7 +415,7 @@ bool Water::set_wwRequiredTemp(const char * value, const int8_t id) {
     }
 
     if (flags() == EMSdevice::EMS_DEVICE_FLAG_MMPLUS) {
-        write_command(0x313 + dhw_, 4, (uint8_t)v, 0x313 + dhw_);
+        write_command(0x313 + dhw_, 4, (uint8_t)lround(v), 0x313 + dhw_);
         return true;
     }
 
@@ -424,7 +424,7 @@ bool Water::set_wwRequiredTemp(const char * value, const int8_t id) {
 
 bool Water::set_wwFlowTempOffset(const char * value, const int8_t id) {
     int n;
-    if (!Helpers::value2number(value, n)) {
+    if (!Helpers::value2temperature(value, n, true)) {
         return false;
     }
 
@@ -434,7 +434,7 @@ bool Water::set_wwFlowTempOffset(const char * value, const int8_t id) {
 
 bool Water::set_wwHystOn(const char * value, const int8_t id) {
     int n;
-    if (!Helpers::value2number(value, n)) {
+    if (!Helpers::value2temperature(value, n, true)) {
         return false;
     }
 
@@ -444,7 +444,7 @@ bool Water::set_wwHystOn(const char * value, const int8_t id) {
 
 bool Water::set_wwHystOff(const char * value, const int8_t id) {
     int n;
-    if (!Helpers::value2number(value, n)) {
+    if (!Helpers::value2temperature(value, n, true)) {
         return false;
     }
 

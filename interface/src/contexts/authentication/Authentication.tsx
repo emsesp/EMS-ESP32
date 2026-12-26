@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { callAction } from 'api/app';
 import { ACCESS_TOKEN, clearTokenCache } from 'api/endpoints';
@@ -12,13 +12,14 @@ import { toast } from 'components/toast';
 import { Loader } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 import type { Me, VersionsResponse } from 'types';
-import { type RequiredChildrenProps, useIdleLogout } from 'utils';
+import { type RequiredChildrenProps, isKiosk, useIdleLogout } from 'utils';
 
 import { AuthenticationContext } from './context';
 
 const Authentication: FC<RequiredChildrenProps> = ({ children }) => {
   const { LL } = useI18nContext();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
 
   const [initialized, setInitialized] = useState<boolean>(false);
   const [me, setMe] = useState<Me>();
@@ -74,12 +75,25 @@ const Authentication: FC<RequiredChildrenProps> = ({ children }) => {
     [navigate]
   );
 
+  // Guests stay signed in on the kiosk page, and go back to it when they left it and are idle.
+  // Admins are signed out as usual: anyone at the tablet could leave the page and change settings.
+  const guestKiosk = !!me && !me.admin && isKiosk(pathname, search);
+  const fromKiosk = useRef(false);
+  useEffect(() => {
+    if (!me) fromKiosk.current = false;
+    else if (guestKiosk) fromKiosk.current = true;
+  }, [me, guestKiosk]);
+
   const onIdleLogout = useCallback(() => {
+    if (fromKiosk.current) {
+      void navigate('/dashboard/plant?kiosk', { replace: true });
+      return;
+    }
     toast.info(LL.IDLE_LOGOUT());
     signOut(true);
-  }, [LL, signOut]);
+  }, [LL, navigate, signOut]);
 
-  useIdleLogout(!!me, onIdleLogout);
+  useIdleLogout(!!me && !guestKiosk, onIdleLogout);
 
   const refresh = useCallback(async () => {
     const accessToken = AuthenticationApi.getStorage().getItem(ACCESS_TOKEN);

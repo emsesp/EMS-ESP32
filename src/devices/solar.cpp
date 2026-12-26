@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -174,14 +174,14 @@ Solar::Solar(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
                               DeviceValueType::UINT8,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(solarPumpTurnonDiff),
-                              DeviceValueUOM::DEGREES,
+                              DeviceValueUOM::DEGREES_R,
                               MAKE_CF_CB(set_TurnonDiff));
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &solarPumpTurnoffDiff_,
                               DeviceValueType::UINT8,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(solarPumpTurnoffDiff),
-                              DeviceValueUOM::DEGREES,
+                              DeviceValueUOM::DEGREES_R,
                               MAKE_CF_CB(set_TurnoffDiff));
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &collector2Temp_,
@@ -328,26 +328,20 @@ Solar::Solar(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
             DeviceValueUOM::NONE,
             MAKE_CF_CB(set_doubleMatchFlow));
 
-        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
-                              &solarPump2MinMod_,
-                              DeviceValueType::UINT8,
-                              FL_(pump2MinMod),
-                              DeviceValueUOM::PERCENT,
-                              MAKE_CF_CB(set_Pump2MinMod));
+        // pump 2 is read-only, the telegram to write these to is not known
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &solarPump2MinMod_, DeviceValueType::UINT8, FL_(pump2MinMod), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &solarPump2TurnonDiff_,
                               DeviceValueType::UINT8,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(solarPump2TurnonDiff),
-                              DeviceValueUOM::DEGREES,
-                              MAKE_CF_CB(set_TurnonDiff2));
+                              DeviceValueUOM::DEGREES_R);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &solarPump2TurnoffDiff_,
                               DeviceValueType::UINT8,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(solarPump2TurnoffDiff),
-                              DeviceValueUOM::DEGREES,
-                              MAKE_CF_CB(set_TurnoffDiff2));
+                              DeviceValueUOM::DEGREES_R);
         register_device_value( // pump kick for vacuum collector, 00=off
             DeviceValueTAG::TAG_DEVICE_DATA,
             &solarPump2Kick_,
@@ -863,17 +857,6 @@ bool Solar::set_PumpMinMod(const char * value, const int8_t id) {
     return true;
 }
 
-// solar pump 2 minimum modulation
-bool Solar::set_Pump2MinMod(const char * value, const int8_t id) {
-    int modulation;
-    if (!Helpers::value2number(value, modulation)) {
-        return false;
-    }
-
-    // write_command(0x35D, x, (uint8_t)(modulation), 0x35D);
-    return true;
-}
-
 // warm water minimum temperature
 bool Solar::set_wwMinTemp(const char * value, const int8_t id) {
     int temperature;
@@ -893,9 +876,9 @@ bool Solar::set_TurnoffDiff(const char * value, const int8_t id) {
     }
 
     if (flags() == EMSdevice::EMS_DEVICE_FLAG_SM10) {
-        write_command(0x96, 8, (uint8_t)temperature, 0x96);
+        write_command(0x96, 8, (uint8_t)lround(temperature), 0x96);
     } else {
-        write_command(0x35A, 7, (uint8_t)(temperature * 10), 0x35A);
+        write_command(0x35A, 7, (uint8_t)lround(temperature * 10), 0x35A);
     }
 
     return true;
@@ -909,33 +892,11 @@ bool Solar::set_TurnonDiff(const char * value, const int8_t id) {
     }
 
     if (flags() == EMSdevice::EMS_DEVICE_FLAG_SM10) {
-        write_command(0x96, 7, (uint8_t)temperature, 0x96);
+        write_command(0x96, 7, (uint8_t)lround(temperature), 0x96);
     } else {
-        write_command(0x35A, 8, (uint8_t)(temperature * 10), 0x35A);
+        write_command(0x35A, 8, (uint8_t)lround(temperature * 10), 0x35A);
     }
 
-    return true;
-}
-
-// turn on difference for solar pump 2
-bool Solar::set_TurnoffDiff2(const char * value, const int8_t id) {
-    float temperature;
-    if (!Helpers::value2temperature(value, temperature, true)) {
-        return false;
-    }
-
-    write_command(0x361, 3, (uint8_t)(temperature * 10), 0x361);
-    return true;
-}
-
-// turn off difference for solar pump 2
-bool Solar::set_TurnonDiff2(const char * value, const int8_t id) {
-    float temperature;
-    if (!Helpers::value2temperature(value, temperature, true)) {
-        return false;
-    }
-
-    write_command(0x361, 4, (uint8_t)(temperature * 10), 0x361);
     return true;
 }
 
@@ -1147,26 +1108,6 @@ bool Solar::set_cylPriority(const char * value, const int8_t id) {
     }
 
     write_command(0x35F, 3, num, 0x35F);
-    return true;
-}
-
-bool Solar::set_heatAssist(const char * value, const int8_t id) {
-    float temperature;
-    if (!Helpers::value2temperature(value, temperature)) {
-        return false;
-    }
-
-    write_command(0x35C, 0, (uint8_t)(temperature * 10), 0x35C);
-    return true;
-}
-
-bool Solar::set_diffControl(const char * value, const int8_t id) {
-    float temperature;
-    if (!Helpers::value2temperature(value, temperature)) {
-        return false;
-    }
-
-    write_command(0x361, 4, (uint8_t)(temperature * 10), 0x361);
     return true;
 }
 
