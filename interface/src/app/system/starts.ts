@@ -27,7 +27,7 @@ const MIN_STARTS_PER_DAY = 3;
 export interface Bar {
   key: string;
   label: string;
-  /** under the chart: Today, or the date */
+  /** under the chart: Today, the date, or from when to when */
   title: string;
   running: boolean;
   /** null: not recorded (e.g. before the firmware had the counter), not 0 */
@@ -68,14 +68,31 @@ const fmtLabel = (pt: EnergyHistoryPoint, period: Period, locale: string) => {
     .replace(/\.$/, '');
 };
 
-/** The date in full, e.g. 22 Dec or Dec 2026. */
-const fmtTitle = (pt: EnergyHistoryPoint, period: Period, locale: string) =>
-  ymdDate(pt.d)?.toLocaleDateString(
-    locale,
-    period === 'day'
-      ? { day: 'numeric', month: 'short' }
-      : { month: 'short', year: 'numeric' }
-  ) ?? fmtLabel(pt, period, locale);
+/** Today or the date in full, e.g. 22 Dec or Dec 2026. A bar that covers more than one day or month, or
+ * only a part of a month, shows from when to when, like on the Energy Use card. */
+const fmtTitle = (
+  pt: EnergyHistoryPoint,
+  period: Period,
+  locale: string,
+  todayLabel: string
+): string => {
+  const part = pt.s || pt.c;
+  const fmt = (d: Date) =>
+    d.toLocaleDateString(
+      locale,
+      period === 'day' || part
+        ? { day: 'numeric', month: 'short' }
+        : { month: 'short', year: 'numeric' }
+    );
+  const from = ymdDate(pt.c ?? pt.p);
+  const to = ymdDate(pt.d);
+  if (from && to && (pt.g || part)) {
+    from.setDate(from.getDate() + 1); // the day after the previous sample
+    if (from < to) return `${fmt(from)}–${fmt(to)}`;
+  }
+  if (pt.t === 'today') return todayLabel;
+  return to ? fmt(to) : fmtLabel(pt, period, locale);
+};
 
 /** Calendar days the starts and run time of a point cover: from the previous sample to its own date
  * (a gap of several days, a month so far, a month that starts mid-month). */
@@ -133,7 +150,7 @@ export const toBars = (
     return {
       key: pt.t ?? String(pt.d ?? i),
       label: fmtLabel(pt, period, locale),
-      title: pt.t === 'today' ? todayLabel : fmtTitle(pt, period, locale),
+      title: fmtTitle(pt, period, locale, todayLabel),
       running: !!pt.t,
       starts,
       min,

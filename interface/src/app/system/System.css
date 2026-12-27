@@ -632,9 +632,10 @@
 .sys-bar-readout b {
   font-weight: 600;
 }
+/* one column on a narrow phone, so the names aren't cut off */
 .sys-bar-parts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 2px 20px;
   margin-top: 2px;
   font-size: 12px;
