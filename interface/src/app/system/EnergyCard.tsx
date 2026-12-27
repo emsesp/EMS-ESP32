@@ -240,7 +240,7 @@ interface HistBar {
   cop?: number | undefined;
   /** bar spans more than one calendar day (power cut / reboot across midnight) */
   gap?: boolean;
-  /** full date range for the tooltip of a gap bar, or of a month recorded only in part */
+  /** full date range shown under the chart for a gap bar, or of a month recorded only in part */
   title?: string | undefined;
   /** stored day (not Today), so an admin can hide it */
   ymd?: number | undefined;
@@ -426,7 +426,7 @@ const pointToBar = (
         : String(pt.i ?? idx + 1);
   const shortBase =
     typeof pt.d === 'number' ? shortYmd(pt.d, period, locale, idx === 0) : base;
-  // multi-day bar: short "+" marker on the narrow axis, full range in the tooltip.
+  // multi-day bar: short "+" marker on the narrow axis, full range under the chart.
   // The bar starts the day after the previous sample (p) and ends on d.
   // A month recorded only in part (history started mid-month) shows its days.
   let title: string | undefined;
