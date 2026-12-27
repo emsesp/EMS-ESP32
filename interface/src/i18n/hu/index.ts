@@ -451,7 +451,7 @@ const hu: Translation = {
     'A kapcsolat titkosított, de a közvetítő hitelességét nem ellenőrzik, így a hálózaton lévő egy másik eszköz is eljátszhatja a szerepét.',
   TLS_CA_NEEDS_TIME:
     'A tanúsítvány dátumellenőrzéséhez helyes eszközidő szükséges - engedélyezze az NTP-t, vagy állítsa be az időt kézzel',
-  ON: 'A',
+  ON: 'Be',
   OFF: 'Ki',
   POLARITY: 'Polaritás',
   ACTIVEHIGH: 'Aktív magas',
