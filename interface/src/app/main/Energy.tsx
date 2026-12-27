@@ -14,6 +14,7 @@ import {
 } from 'api/app';
 
 import { useRequest } from 'alova/client';
+import { priceWarnings } from 'app/system/price';
 import BlockNavigation from 'components/routing/BlockNavigation';
 import {
   Button,
@@ -205,8 +206,12 @@ const Energy = () => {
   const { data: price, send: reloadPrice } = useRequest(readPrice, {
     force: true
   }).onSuccess(({ data }) => {
-    if (wasFetching.current && !data.fetching && data.status === 'error') {
-      toast.error(LL.PROBLEM_UPDATING());
+    if (
+      wasFetching.current &&
+      !data.fetching &&
+      (data.error || data.status === 'error')
+    ) {
+      toast.error(LL.PRICE_FETCH_FAILED());
     }
     wasFetching.current = !!data.fetching;
     if (!data.enabled || !data.hours) {
@@ -469,6 +474,16 @@ const Energy = () => {
             label={LL.PRICE_RANK()}
           />
         </div>
+        {price?.enabled &&
+          priceWarnings(price, LL).map((w) => (
+            <p
+              key={w}
+              className="cap"
+              style={{ margin: '8px 0 0', color: 'var(--warning)' }}
+            >
+              {w}
+            </p>
+          ))}
         {lastFetch && (
           <p className="cap" style={{ margin: '8px 0 0' }}>
             {LL.PRICE_LAST_FETCH()}: {lastFetch}

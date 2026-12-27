@@ -116,6 +116,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- Web UI: "On" of sensors and time programs was translated as the preposition in nine languages (German "Auf" instead of "An"), and the Slovak "Off" as "to switch off" [#3659](https://github.com/emsesp/EMS-ESP32/issues/3659)
 - Schematic: a heating circuit whose mixer module has no mixing valve fitted (`activated` off) was drawn with a closed valve and cold water while it was heating, and the Temperature History could show a flow temperature of 0° for it. In languages other than English the mixer value `activated` is now labelled as "mixing valve fitted" (German "Mischer vorhanden")
 - Dashboard: the Heat Pump card showed the heating water temperatures (TC1 and TC0) on the pipes between the outdoor and the indoor unit, which carry refrigerant on a split heat pump. They are now shown in the house, next to the heating [#3649](https://github.com/emsesp/EMS-ESP32/issues/3649)
 - UI800/RC300 hot water switch program (0x02FF): Comfort and Eco+ were swapped when read and written. Hot water uses 2 = comfort, 3 = eco+ like `dhw/modetype`; the heating program is unchanged. Points written as `comfort` or `eco+` with an earlier 3.10.0 dev build should be set again [#3622](https://github.com/emsesp/EMS-ESP32/issues/3622)
@@ -408,6 +409,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - MQTT: a failed subscribe is no longer counted as a failed publish
 - Home Assistant: switching to or from Fahrenheit updates the units and limits right away, not only after a restart or MQTT reconnect
 - Web UI: a value with two decimals is saved as typed, it was rounded to one decimal. The dialog also shows both decimals of a custom entity with a factor like 0.01
+- Spot Price: when the prices can't be fetched, the Spot Price page and the Dashboard card now show why, with the answer of the price server (for example `HTTP 503 Service Unavailable (api.energy-charts.info)`). The page also shows when the prices are out of date, before only the card did
 
 ## Changed
 

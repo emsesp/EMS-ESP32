@@ -486,6 +486,7 @@ export interface PriceStatusPayload {
   next?: number | string | null;
   hours?: (number | string)[];
   fetching?: boolean; // a price fetch is running or about to start
+  error?: string; // why the last fetch failed, like "HTTP 503 Service Unavailable (api.energy-charts.info)"
 }
 
 export type ScenarioDays = 'always' | 'weekdays' | 'weekend';

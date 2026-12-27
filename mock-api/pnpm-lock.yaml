@@ -263,8 +263,8 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  minimatch@11.0.26:
-    resolution: {integrity: sha512-WI2868MTC3bkfoY/6xWsokxhcQe6vELiVHGqdC2u2d1trdIbSk3+fX9gVBkY84RXBP1zVntpcqySanCH9LzhJA==}
+  minimatch@11.0.27:
+    resolution: {integrity: sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==}
     engines: {node: 20 || >=22}
 
   parse-imports-exports@0.2.4:
@@ -323,7 +323,7 @@ snapshots:
       '@babel/parser': 7.29.21
       '@babel/types': 7.29.20
       javascript-natural-sort: 0.7.1
-      minimatch: 11.0.26
+      minimatch: 11.0.27
       parse-imports-exports: 0.2.4
       prettier: 3.10.3
 
@@ -339,7 +339,7 @@ snapshots:
 
   jsesc@3.1.0: {}
 
-  minimatch@11.0.26:
+  minimatch@11.0.27:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6

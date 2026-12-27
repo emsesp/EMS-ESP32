@@ -1,5 +1,6 @@
 // web services: spot prices on the days the clocks change, and the secrets the Web UI never gets back
 
+#include "../../src/core/emsesp_http_client.h"
 #include "../../src/core/mqtt_pieces.h"
 #include "../../src/ESP32React/JsonFile.h"
 #include "ESP_SSLClient.h"
@@ -710,6 +711,16 @@ void nvs_key_test() {
     TEST_ASSERT_TRUE(night != Helpers::nvs_key('c', "heating_off_night_1"));
 }
 
+// the server's own words from the status line, never a part of the headers or the body
+void http_reason_phrase_test() {
+    TEST_ASSERT_EQUAL_STRING("Service Unavailable", HttpClient::reason_phrase("HTTP/1.1 503 Service Unavailable\r\nServer: x\r\n\r\nbody").c_str());
+    TEST_ASSERT_EQUAL_STRING("", HttpClient::reason_phrase("HTTP/1.1 503 \r\nServer: x\r\n\r\n").c_str());
+    TEST_ASSERT_EQUAL_STRING("", HttpClient::reason_phrase("HTTP/1.1 503\r\nServer: x\r\n\r\n").c_str());
+    TEST_ASSERT_EQUAL_STRING("", HttpClient::reason_phrase("HTTP/1.1 503\nServer: x\n\n").c_str());
+    TEST_ASSERT_EQUAL_STRING("", HttpClient::reason_phrase("HTTP/1.1 503").c_str());
+    TEST_ASSERT_EQUAL_STRING("Bad Gateway", HttpClient::reason_phrase("HTTP/1.1 502 Bad\x01\xC3 Gateway\r\n\r\n").c_str());
+}
+
 // the reply to a single write has the written value, that to a multiple write the number of registers
 void modbus_write_reply_test() {
     const uint16_t reg = Modbus::REGISTER_BLOCK_SIZE * DeviceValueTAG::TAG_HC1; // thermostat hc1/seltemp
@@ -746,6 +757,7 @@ void run_web_services_tests() {
     RUN_TEST(price_preview_condition_test);
     RUN_TEST(price_scenario_matches_again_test);
 #endif
+    RUN_TEST(http_reason_phrase_test);
     RUN_TEST(no_value_condition_test);
     RUN_TEST(calculator_not_a_number_test);
     RUN_TEST(url_command_test);
