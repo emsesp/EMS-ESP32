@@ -92,9 +92,18 @@ export const fmtPrice = (n: number, locale: string): string =>
 
 /** What is wrong with the prices: out of date, and why the last fetch failed as the server answered it. */
 export const priceWarnings = (
-  { status, error }: Pick<PriceStatusPayload, 'status' | 'error'>,
+  {
+    status,
+    error,
+    fetching,
+    fetched_at
+  }: Partial<
+    Pick<PriceStatusPayload, 'status' | 'error' | 'fetching' | 'fetched_at'>
+  >,
   LL: Pick<TranslationFunctions, 'PRICE_STALE' | 'PRICE_FETCH_FAILED'>
 ): string[] => {
+  // the first fetch for this region still runs: nothing is out of date or failed yet
+  if (fetching && !fetched_at && !error) return [];
   const warnings: string[] = [];
   if (status === 'stale') warnings.push(LL.PRICE_STALE());
   if (error) warnings.push(`${LL.PRICE_FETCH_FAILED()}: ${error}`);
