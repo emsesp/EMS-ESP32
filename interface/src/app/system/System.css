@@ -774,6 +774,7 @@
 .sys-curve svg {
   display: block;
   overflow: visible;
+  touch-action: pan-y; /* has no effect on the <g> with the cursor */
 }
 .sys-curve-grid {
   stroke: var(--divider);

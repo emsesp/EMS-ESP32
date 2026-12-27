@@ -296,8 +296,9 @@ export const TempHistoryCard = ({
 
   const timeOf = (age: number) =>
     new Date((end - age * step) * 1000).toLocaleString(locale, {
-      ...(shownHours === HOURS.week ? { weekday: 'short' } : {}),
-      ...(shownHours === HOURS.month ? { day: 'numeric', month: 'numeric' } : {}),
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
       hour: '2-digit',
       minute: '2-digit'
     });
@@ -328,12 +329,12 @@ export const TempHistoryCard = ({
     marks.push({
       age,
       label:
-        shownHours === HOURS.day
+        shownHours === HOURS.day && t.getHours() > 0
           ? `${t.getHours()}:00`
           : t.toLocaleDateString(
               locale,
               shownHours === HOURS.week
-                ? { weekday: 'short' }
+                ? { weekday: 'short', day: 'numeric' }
                 : { day: 'numeric', month: 'numeric' }
             )
     });
@@ -490,6 +491,7 @@ export const TempHistoryCard = ({
             )}
           </svg>
           {error && <p className="sys-energy-hist-summary">{error.message}</p>}
+          {end > 0 && <p className="sys-bar-readout">{timeOf(cursor ?? 0)}</p>}
           <div className="sys-temps-legend">
             {lines.map((s) => {
               const off = isHidden(s);
