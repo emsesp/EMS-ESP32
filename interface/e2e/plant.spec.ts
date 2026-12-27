@@ -40,6 +40,8 @@ for (const [name, width, height, wide] of [
     await expect(picture).toBeInViewport({ ratio: 1 });
     const kiosk = await page.locator('.sys-kiosk').boundingBox();
     expect(kiosk).toEqual({ x: 0, y: 0, width, height });
+    // the picture takes the whole width, apart from the margin of its tile
+    expect((await picture.boundingBox())!.width).toBeGreaterThan(width - 40);
     await expect(page.getByRole('button', { name: 'Full Screen' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Assign Sensors' })).toHaveCount(
       0
