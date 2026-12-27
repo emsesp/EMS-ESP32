@@ -35,7 +35,6 @@ describe('toBars', () => {
   it('draws the run time as share of the day', () => {
     const [b] = bars(history([{ d: 20261210, p: 20261209, v: [24, 720] }]));
     expect(b?.frac).toBe(0.5);
-    expect(b?.avg).toBe(30);
     expect(b?.short).toBe(false);
     expect(b?.noData).toBe(false);
   });
@@ -46,9 +45,32 @@ describe('toBars', () => {
     expect(b?.dim).toBe(true);
   });
 
+  it('names all the days of a bar', () => {
+    const title = (pt: Omit<EnergyHistoryPoint, 'v'>, period: 'day' | 'month') =>
+      bars(history([{ ...pt, v: [4, 1440] }], period), period)[0]?.title;
+    expect(title({ d: 20261212, p: 20261211 }, 'day')).toBe('Dec 12');
+    expect(title({ d: 20261212, p: 20261210, g: true }, 'day')).toBe(
+      'Dec 11–Dec 12'
+    );
+    expect(title({ d: 20270102, p: 20261230, g: true }, 'day')).toBe('Dec 31–Jan 2');
+    expect(title({ t: 'today', d: 20261212, p: 20261211 }, 'day')).toBe('Today');
+    expect(title({ t: 'today', d: 20261212, p: 20261210, g: true }, 'day')).toBe(
+      'Dec 11–Dec 12'
+    );
+    expect(title({ d: 20261130, p: 20261031 }, 'month')).toBe('Nov 2026');
+    expect(title({ d: 20261130, p: 20260930, g: true }, 'month')).toBe(
+      'Oct 2026–Nov 2026'
+    );
+    expect(title({ d: 20261130, p: 20261114, s: true }, 'month')).toBe(
+      'Nov 15–Nov 30'
+    );
+    expect(title({ d: 20261217, p: 20261130, c: 20261212 }, 'month')).toBe(
+      'Dec 13–Dec 17'
+    );
+  });
+
   it('marks many short runs as short cycling', () => {
     const [b] = bars(history([{ d: 20261213, p: 20261212, v: [30, 150] }]));
-    expect(b?.avg).toBe(5);
     expect(b?.short).toBe(true);
   });
 

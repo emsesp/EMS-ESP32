@@ -20,6 +20,7 @@ import { downloadEnergyHistory } from './energyExport';
 import { numOf } from './heatcurve';
 import { findItem } from './model';
 import type { SysItem } from './model';
+import { useBarCursor } from './useBarCursor';
 
 // Heat-pump energy breakdown (MyBuderus-style donut): compressor, booster, environment
 // and solar kWh, with COP in the centre (EER in the Cooling tab). Gas boilers (and hybrids) get a Gas tab with
@@ -199,9 +200,6 @@ export const MAX_ROOMY_COLS = 15;
 /** More bars than this get the short axis labels. */
 const MAX_LONG_LABELS = 6;
 
-/** More bars than this show the COP under every second bar only. */
-const MAX_COP_LABELS = 9;
-
 /** Fewer bars than this keep the width of this many, so a single bar doesn't fill the card. */
 const MIN_COLS = 7;
 
@@ -229,7 +227,7 @@ interface HistBar {
   label: string;
   /** label for a crowded chart */
   short: string;
-  /** label for a dense chart: the month without its year (that is in the tooltip) */
+  /** label for a dense chart: the month without its year (that is under the chart) */
   tiny?: string;
   /** the running day (Today) or month */
   running?: boolean;
@@ -242,7 +240,7 @@ interface HistBar {
   cop?: number | undefined;
   /** bar spans more than one calendar day (power cut / reboot across midnight) */
   gap?: boolean;
-  /** full date range for the tooltip of a gap bar, or of a month recorded only in part */
+  /** full date range shown under the chart for a gap bar, or of a month recorded only in part */
   title?: string | undefined;
   /** stored day (not Today), so an admin can hide it */
   ymd?: number | undefined;
@@ -428,7 +426,7 @@ const pointToBar = (
         : String(pt.i ?? idx + 1);
   const shortBase =
     typeof pt.d === 'number' ? shortYmd(pt.d, period, locale, idx === 0) : base;
-  // multi-day bar: short "+" marker on the narrow axis, full range in the tooltip.
+  // multi-day bar: short "+" marker on the narrow axis, full range under the chart.
   // The bar starts the day after the previous sample (p) and ends on d.
   // A month recorded only in part (history started mid-month) shows its days.
   let title: string | undefined;
@@ -525,10 +523,10 @@ const HistoryChart = ({
   weekCopLabel,
   perHddLabel,
   hddHint,
-  outdoorLabel,
   showTemps,
   metric,
-  envColor,
+  cooling,
+  partLabels,
   onBar
 }: {
   data: EnergyHistory | undefined;
@@ -541,16 +539,18 @@ const HistoryChart = ({
   weekCopLabel: (cop: string) => string;
   perHddLabel: (kwh: string) => string;
   hddHint: string;
-  outdoorLabel: string;
-  /** outdoor row and kWh per degree day (not for hot water) */
+  /** outdoor temperature and kWh per degree day (not for hot water) */
   showTemps: boolean;
   /** COP or EER */
   metric: string;
-  /** upper part of a bar: environment heat, or the cooling share */
-  envColor: string;
+  /** the upper part of a bar is the cooling share instead of environment heat */
+  cooling: boolean;
+  /** names of the parts of a bar, from the bottom up */
+  partLabels: readonly string[];
   /** tap on a stored day (admin, day view) */
   onBar?: ((b: HistBar) => void) | undefined;
 }) => {
+  const { cursor, on, isFirstTap } = useBarCursor();
   const points = data?.points ?? [];
   const counters = data?.counters;
   const temps: TempSlots = useMemo(
@@ -622,8 +622,6 @@ const HistoryChart = ({
   const barW = Math.max(4, Math.min(18, (280 - gap * (cols - 1)) / cols));
   const width = cols * barW + (cols - 1) * gap;
   const x0 = (cols - n) * (barW + gap);
-  const showCops = bars.some((b) => b.cop !== undefined);
-  const showTempRow = bars.some((b) => b.tmean !== undefined);
   // each label is as wide as its bar; the row's left padding is outside the width a % flex-basis refers to
   const colW = `${(barW / (width - x0)) * 100}%`;
   const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
@@ -631,7 +629,21 @@ const HistoryChart = ({
   // the month view: smaller labels that may reach into the gap next to them
   const dense = bars.length > MAX_ROOMY_COLS;
   const denseCls = dense ? ' dense' : '';
-  const thinCops = n > MAX_COP_LABELS;
+  const envColor = cooling ? COLORS.cooling : COLORS.environment;
+  // the values under the chart: of the chosen bar, else of the latest one
+  const chosen = Math.min(cursor ?? n - 1, n - 1);
+  const read = bars[chosen];
+  const parts = (
+    [
+      ['compr', gas ? COLORS.gasHeat : COLORS.compressor],
+      ['boost', gas ? COLORS.gasDhw : COLORS.booster],
+      // cooling: all of the cooling supplied, like below the donut
+      [cooling ? 'heat' : 'env', envColor],
+      ['solar', COLORS.solar]
+    ] as const
+  )
+    .map(([id, color], i) => ({ id, color, label: partLabels[i] }))
+    .filter(({ id }) => bars.some((b) => b[id] > 0));
 
   return (
     <div className="sys-energy-hist-chart" role="img" aria-hidden>
@@ -640,6 +652,7 @@ const HistoryChart = ({
         width="100%"
         height={h}
         preserveAspectRatio="none"
+        {...on(n, cols)}
       >
         {bars.map((b, i) => {
           const x = x0 + i * (barW + gap);
@@ -676,9 +689,9 @@ const HistoryChart = ({
           return (
             <g
               key={b.key}
-              opacity={b.gap || b.excluded ? 0.55 : 1}
+              opacity={i === chosen ? 1 : b.gap || b.excluded ? 0.35 : 0.6}
               style={tappable ? { cursor: 'pointer' } : undefined}
-              onClick={tappable ? () => onBar(b) : undefined}
+              onClick={tappable ? () => !isFirstTap() && onBar(b) : undefined}
             >
               {tappable && (
                 <rect x={x} y={0} width={barW} height={h} fill="transparent" />
@@ -714,52 +727,45 @@ const HistoryChart = ({
         })}
       </svg>
       <div className={`sys-energy-hist-axis${denseCls}`} style={rowPad}>
-        {bars.map((b) => (
+        {bars.map((b, i) => (
           <span
             key={b.key}
-            className={compact && b.running ? 'running' : undefined}
+            className={i === chosen ? 'chosen' : undefined}
             style={{ flex: `0 1 ${colW}` }}
-            title={
-              b.excluded
-                ? `${b.label}: ${hiddenLabel}`
-                : (b.title ?? (compact ? b.label : undefined))
-            }
           >
             {compact ? (dense && b.tiny ? b.tiny : b.short) : b.label}
           </span>
         ))}
       </div>
-      {showCops && (
-        <div className={`sys-energy-hist-cops${denseCls}`} style={rowPad}>
-          {bars.map((b, i) => (
-            <span
-              key={b.key}
-              style={{ flex: `0 1 ${colW}` }}
-              title={b.cop !== undefined ? `${metric} ${fmtCop(b.cop, locale)}` : ''}
-            >
-              {/* too narrow for "3.2" under every bar: every second one, counted from the latest */}
-              {b.cop !== undefined && (!thinCops || (n - 1 - i) % 2 === 0)
-                ? fmtCop(b.cop, locale)
-                : ''}
-            </span>
-          ))}
-        </div>
+      {read && (
+        <p className="sys-bar-readout">
+          <b>{read.title ?? read.label}</b>
+          {read.excluded ? (
+            <span>{hiddenLabel}</span>
+          ) : (
+            <>
+              {read.tmean !== undefined && (
+                <span>
+                  {read.tmean.toLocaleString(locale, { maximumFractionDigits: 1 })}{' '}
+                  °C
+                </span>
+              )}
+              {read.cop !== undefined && (
+                <span>
+                  {metric} {fmtCop(read.cop, locale)}
+                </span>
+              )}
+            </>
+          )}
+        </p>
       )}
-      {showTempRow && (
-        <div className={`sys-energy-hist-cops temps${denseCls}`} style={rowPad}>
-          {bars.map((b) => (
-            <span
-              key={b.key}
-              style={{ flex: `0 1 ${colW}` }}
-              title={
-                b.tmean !== undefined
-                  ? `${outdoorLabel} ${b.tmean.toLocaleString(locale, { maximumFractionDigits: 1 })} °C`
-                  : ''
-              }
-            >
-              {b.tmean !== undefined
-                ? `${Math.round(b.tmean)}${bars.length > 15 ? '' : '°'}`
-                : ''}
+      {read && (
+        <div className="sys-bar-parts">
+          {parts.map((p) => (
+            <span key={p.id}>
+              <i style={{ background: p.color }} />
+              <span className="grow">{p.label}</span>
+              {read.excluded ? '–' : fmtKwh(read[p.id], locale)}
             </span>
           ))}
         </div>
@@ -1087,6 +1093,7 @@ export const EnergyCard = ({
         </div>
         {hasHistory ? (
           <HistoryChart
+            key={histPeriod}
             data={history}
             slots={histSlots}
             gas={isGas}
@@ -1096,7 +1103,17 @@ export const EnergyCard = ({
             hiddenLabel={LL.SYS_ENERGY_DAY_HIDDEN()}
             onBar={me.admin && histPeriod === 'day' ? setDayBar : undefined}
             metric={metric}
-            envColor={isCooling ? COLORS.cooling : COLORS.environment}
+            cooling={isCooling}
+            partLabels={
+              isGas
+                ? [LL.SYS_ENERGY_TAB_HEATING(), LL.SYS_DHW()]
+                : [
+                    LL.SYS_ENERGY_COMPRESSOR(),
+                    LL.SYS_ENERGY_BOOSTER(),
+                    isCooling ? LL.SYS_ENERGY_SUPPLIED_COOL() : LL.SYS_ENERGY_ENV(),
+                    LL.SYS_ENERGY_SOLAR()
+                  ]
+            }
             weekCopLabel={(c) =>
               isCooling
                 ? histPeriod === 'day'
@@ -1108,7 +1125,6 @@ export const EnergyCard = ({
             }
             perHddLabel={(k) => LL.SYS_ENERGY_PER_HDD(k)}
             hddHint={LL.SYS_ENERGY_HDD_HINT()}
-            outdoorLabel={LL.SYS_OUTDOOR()}
             showTemps={active !== 'dhw' && !isCooling}
           />
         ) : (

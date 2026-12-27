@@ -589,8 +589,7 @@
 .sys-energy-hist-chart {
   width: 100%;
 }
-.sys-energy-hist-axis,
-.sys-energy-hist-cops {
+.sys-energy-hist-axis {
   display: flex;
   justify-content: space-between;
   gap: 3px;
@@ -599,8 +598,7 @@
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
-.sys-energy-hist-axis span,
-.sys-energy-hist-cops span {
+.sys-energy-hist-axis span {
   min-width: 0;
   text-align: center;
   overflow: hidden;
@@ -608,31 +606,61 @@
   white-space: nowrap;
 }
 /* dense chart (15 months): smaller text, centred on its bar and allowed into the gap */
-.sys-energy-hist-axis.dense span,
-.sys-energy-hist-cops.dense span {
+.sys-energy-hist-axis.dense span {
   display: flex;
   justify-content: center;
   overflow: visible;
   font-size: 9px;
   letter-spacing: -0.2px;
 }
-/* Today / running month in a crowded chart: its date, highlighted */
-.sys-energy-hist-axis span.running {
-  color: var(--primary);
+/* values of the bar pointed at or tapped, else of the latest one (useBarCursor) */
+.sys-bar-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-bar-readout b {
   font-weight: 600;
 }
-.sys-energy-hist-cops {
+/* one column on a narrow phone, so the names aren't cut off */
+.sys-bar-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 2px 20px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-bar-parts > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.sys-bar-parts .grow {
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-2);
-  font-weight: 500;
 }
-/* outdoor mean under the energy bars */
-.sys-energy-hist-cops.temps {
-  color: var(--text-3);
-  font-weight: 400;
+.sys-bar-parts i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
 }
-/* starts card: average run under the short-cycling threshold */
-.sys-energy-hist-cops span.short {
-  color: var(--warning);
+/* the chosen bar, else the latest: visible too when it is empty */
+.sys-energy-hist-axis span.chosen {
+  color: var(--primary);
+  font-weight: 600;
 }
 .sys-starts-legend {
   display: flex;
@@ -720,8 +748,10 @@
 .sys-price-bar.expensive i {
   background: var(--warning);
 }
-.sys-price-bar.now {
+.sys-price-bar.chosen {
   opacity: 1;
+}
+.sys-price-bar.now {
   box-shadow: 0 2px 0 var(--error);
 }
 .sys-price-scen {
