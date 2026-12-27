@@ -294,14 +294,18 @@ export const TempHistoryCard = ({
     return d;
   };
 
-  const timeOf = (age: number) =>
-    new Date((end - age * step) * 1000).toLocaleString(locale, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+  // without a cursor the values are the ones of right now
+  const timeOf = (age: number | null) =>
+    new Date(age === null ? Date.now() : (end - age * step) * 1000).toLocaleString(
+      locale,
+      {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      }
+    );
   const fmt = (v: number | null | undefined) =>
     v === null || v === undefined
       ? '–'
@@ -491,7 +495,7 @@ export const TempHistoryCard = ({
             )}
           </svg>
           {error && <p className="sys-energy-hist-summary">{error.message}</p>}
-          {end > 0 && <p className="sys-bar-readout">{timeOf(cursor ?? 0)}</p>}
+          {end > 0 && <p className="sys-bar-readout">{timeOf(cursor)}</p>}
           <div className="sys-temps-legend">
             {lines.map((s) => {
               const off = isHidden(s);

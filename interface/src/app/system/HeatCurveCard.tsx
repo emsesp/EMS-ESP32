@@ -71,11 +71,10 @@ export const HeatCurveCard = ({
   if (target) flows.push(target);
   const yMin = Math.min(20, Math.floor(Math.min(...flows) / 10) * 10);
   const yMax = Math.ceil((Math.max(...flows) + 2) / 10) * 10;
+  const inRange = (t: number) => Math.max(CURVE_FROM, Math.min(CURVE_TO, t));
   const x = (t: number) =>
     PAD_L +
-    ((Math.min(CURVE_TO, Math.max(CURVE_FROM, t)) - CURVE_FROM) /
-      (CURVE_TO - CURVE_FROM)) *
-      (W - PAD_L - PAD_R);
+    ((inRange(t) - CURVE_FROM) / (CURVE_TO - CURVE_FROM)) * (W - PAD_L - PAD_R);
   const y = (f: number) =>
     PAD_T + ((yMax - f) / (yMax - yMin)) * (H - PAD_T - PAD_B);
   const path = pts
@@ -90,14 +89,11 @@ export const HeatCurveCard = ({
   const diff = live && expected !== null ? target - (expected + roomInfl) : 0;
   const unit = fahrenheit ? '°F' : '°C';
   // under the chart: what the thermostat asks for now, also with the cursor on the dot, else the curve at the cursor
-  const pointed = cursor === null ? undefined : CURVE_FROM + cursor;
-  const atDot = live && (pointed ?? Math.round(outdoor)) === Math.round(outdoor);
-  const at = atDot ? outdoor : Math.min(pointed ?? 0, heatTo);
-  const flowAt = atDot
-    ? target
-    : pointed === undefined
-      ? null
-      : curveFlow(curve, at);
+  const atDot =
+    live &&
+    (cursor === null || CURVE_FROM + cursor === inRange(Math.round(outdoor)));
+  const at = atDot ? outdoor : Math.min(CURVE_FROM + (cursor ?? 0), heatTo);
+  const flowAt = atDot ? target : cursor === null ? null : curveFlow(curve, at);
   const diffText = `${diff > 0 ? '+' : '−'}${Math.abs(deg(diff, true))} ${fahrenheit ? '°F' : 'K'}`;
 
   return (
@@ -215,14 +211,14 @@ export const HeatCurveCard = ({
           </span>
         </div>
       </div>
-      {flowAt !== null && (
-        <p className="sys-bar-readout">
-          {LL.SYS_CURVE_NOW({
+      {/* also without a value, so the card keeps its height */}
+      <p className="sys-bar-readout">
+        {flowAt !== null &&
+          LL.SYS_CURVE_NOW({
             flow: `${deg(flowAt)}${unit}`,
             outdoor: `${deg(at)}${unit}`
           })}
-        </p>
-      )}
+      </p>
       <p className="sys-starts-note">
         {curve.linear ? LL.SYS_CURVE_LINE() : LL.SYS_CURVE_ESTIMATE()}
       </p>
