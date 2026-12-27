@@ -5,6 +5,7 @@ import { readHeatDays } from 'api/app';
 import { useRequest } from 'alova/client';
 import { DeviceValueUOM } from 'app/main/types';
 import { useI18nContext } from 'i18n/i18n-react';
+import { useInterval } from 'utils';
 
 import { Tile, type TileDrag } from './Tiles';
 import { fromC, tempOf } from './heatcurve';
@@ -28,9 +29,12 @@ export type HouseLoss = HeatLoss & { gas: boolean }; // gas: from the gas used
 /** Undefined while loading, without a heat counter and on boards that keep no outdoor temperatures. */
 export const useHeatLoss = (enabled = true): HouseLoss | undefined => {
   const { data, send } = useRequest(readHeatDays, { immediate: false, force: true });
-  useEffect(() => {
+  const load = () => {
     if (enabled) void send().catch(() => undefined); // no card then
-  }, [enabled, send]);
+  };
+  // not load: useRequest returns a new send on every render, so this would request in a loop
+  useEffect(load, [enabled]);
+  useInterval(load, 300000);
   return useMemo(
     () =>
       data?.sources?.length
