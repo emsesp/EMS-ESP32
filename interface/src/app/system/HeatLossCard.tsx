@@ -30,7 +30,8 @@ export const useHeatLoss = (enabled = true): HouseLoss | undefined => {
   const { data, send } = useRequest(readHeatDays, { immediate: false, force: true });
   useEffect(() => {
     if (enabled) void send().catch(() => undefined); // no card then
-  }, [enabled, send]);
+    // not send: useRequest returns a new one on every render, so this would request in a loop
+  }, [enabled]);
   return useMemo(
     () =>
       data?.sources?.length

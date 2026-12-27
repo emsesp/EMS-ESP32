@@ -107,3 +107,19 @@ test('the hide day dialog opens without a focus ring', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(cancel).toHaveCount(0);
 });
+
+// send of useRequest is a new function on every render: as an effect dependency it requests again after every answer
+test('the cards load their data once, not in a loop', async ({ page }) => {
+  const counts: Record<string, number> = {};
+  page.on('request', (request) => {
+    const { pathname, search } = new URL(request.url());
+    if (pathname.startsWith('/rest/'))
+      counts[pathname + search] = (counts[pathname + search] ?? 0) + 1;
+  });
+  await page.goto('/dashboard');
+  await expect(page.locator('.sys-card').first()).toBeVisible();
+  await page.waitForTimeout(3000);
+  expect(counts['/rest/price']).toBeGreaterThan(0);
+  expect(counts['/rest/energyHistory?period=heat']).toBeGreaterThan(0);
+  expect(Object.entries(counts).filter(([, n]) => n > 3)).toEqual([]);
+});

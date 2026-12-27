@@ -42,7 +42,8 @@ export const usePrice = (poll: boolean): PriceStatusPayload | undefined => {
 
   useEffect(() => {
     if (allowed) void send();
-  }, [allowed, send]);
+    // not send: useRequest returns a new one on every render, so this would request in a loop
+  }, [allowed]);
 
   useInterval(() => {
     if (allowed && poll && document.visibilityState === 'visible') void send();
@@ -52,7 +53,7 @@ export const usePrice = (poll: boolean): PriceStatusPayload | undefined => {
     if (!allowed || !poll || !price) return;
     const timer = setTimeout(() => void send(), msToNextHour());
     return () => clearTimeout(timer);
-  }, [allowed, poll, price, send]);
+  }, [allowed, poll, price]);
 
   return allowed ? price : undefined;
 };
