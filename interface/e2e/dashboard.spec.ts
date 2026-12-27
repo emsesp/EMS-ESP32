@@ -123,3 +123,20 @@ test('the cards load their data once, not in a loop', async ({ page }) => {
   expect(counts['/rest/energyHistory?period=heat']).toBeGreaterThan(0);
   expect(Object.entries(counts).filter(([, n]) => n > 3)).toEqual([]);
 });
+
+test.describe('when the gateway is busy', () => {
+  test.use({ expectedErrors: [/503/] });
+  test('the heat loss card comes back after a failed request', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/rest/energyHistory?period=heat', (route) =>
+      ++requests === 1 ? route.fulfill({ status: 503 }) : route.continue()
+    );
+    await page.clock.install();
+    await page.goto('/dashboard');
+    await expect.poll(() => requests).toBe(1);
+    const card = page.locator('.sys-card', { hasText: 'Heat Loss of the House' });
+    await expect(card).toHaveCount(0);
+    await page.clock.fastForward('05:01');
+    await expect(card).toBeVisible();
+  });
+});
