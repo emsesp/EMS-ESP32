@@ -448,7 +448,7 @@ const pl: Translation = {
     'Połączenie jest szyfrowane, ale broker nie jest weryfikowany, więc inne urządzenie w sieci mogłoby podszywać się pod niego',
   TLS_CA_NEEDS_TIME:
     'Sprawdzanie daty certyfikatu wymaga poprawnego czasu urządzenia - włącz NTP lub ustaw czas ręcznie',
-  ON: 'W',
+  ON: 'Włączone',
   OFF: 'Wyłączone',
   POLARITY: 'Polaryzacja',
   ACTIVEHIGH: 'Aktywny wysoki',

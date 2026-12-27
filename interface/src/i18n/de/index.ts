@@ -454,7 +454,7 @@ const de: Translation = {
     'Die Verbindung ist verschlüsselt, der Broker wird jedoch nicht überprüft, sodass sich ein anderes Gerät im Netzwerk als dieser ausgeben könnte',
   TLS_CA_NEEDS_TIME:
     'Zertifikatsdatum-Prüfungen benötigen eine korrekte Gerätezeit - NTP aktivieren oder die Zeit manuell einstellen',
-  ON: 'Auf',
+  ON: 'An',
   OFF: 'Aus',
   POLARITY: 'Polarität',
   ACTIVEHIGH: 'Aktiv hoch',
