@@ -1006,10 +1006,21 @@ html:has(.sys-kiosk) {
   min-height: 0;
 }
 .sys-plant:fullscreen .sys-plant-svg,
-.sys-kiosk .sys-plant-svg {
+.sys-kiosk .sys-hp-svg.sys-plant-svg {
   max-width: none;
   height: 100%;
   margin: 0;
+}
+/* the way out on a tablet, in the corner above the picture */
+.sys-plant-close {
+  display: none;
+}
+.sys-plant:fullscreen .sys-plant-close,
+.sys-kiosk .sys-plant-close {
+  display: inline-flex;
+  position: absolute;
+  top: 4px;
+  right: 4px;
 }
 .sys-plant-sensors {
   display: flex;
