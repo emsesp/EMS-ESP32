@@ -127,6 +127,18 @@ describe('priceWarnings', () => {
     ]);
   });
 
+  it('waits for the first fetch, but keeps the reason during a retry', () => {
+    const first = { fetching: true, fetched_at: 0 };
+    expect(priceWarnings({ ...first, status: 'stale' }, LL)).toEqual([]);
+    expect(priceWarnings({ ...first, status: 'error' }, LL)).toEqual([]);
+    expect(priceWarnings({ ...first, status: 'error', error }, LL)).toEqual([
+      `Fetch failed: ${error}`
+    ]);
+    expect(
+      priceWarnings({ status: 'stale', fetching: true, fetched_at: 1 }, LL)
+    ).toEqual(['Prices out of date']);
+  });
+
   it('works without a reason', () => {
     expect(priceWarnings({ status: 'stale' }, LL)).toEqual(['Prices out of date']);
     expect(priceWarnings({ status: 'error' }, LL)).toEqual(['Fetch failed']);

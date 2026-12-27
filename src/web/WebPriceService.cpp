@@ -753,6 +753,7 @@ bool WebPriceService::fold_hours(JsonArrayConst prices, JsonArrayConst times, fl
 bool WebPriceService::download_(const char * region, PriceDay & day) {
     char today[12];
     today_local_(today, sizeof(today), nullptr);
+    strlcpy(day.region, region, sizeof(day.region)); // also when it fails, finish_fetch_() needs it
 
 #ifdef EMSESP_STANDALONE
     // deterministic fixture for native builds
@@ -804,7 +805,6 @@ bool WebPriceService::download_(const char * region, PriceDay & day) {
     strlcpy(day.unit, doc["unit"] | "EUR/MWh", sizeof(day.unit));
 #endif
     strlcpy(day.date, today, sizeof(day.date));
-    strlcpy(day.region, region, sizeof(day.region));
     day.fetched_at = static_cast<uint32_t>(time(nullptr));
     day.valid      = true;
     return true;
@@ -845,7 +845,8 @@ void WebPriceService::finish_fetch_(bool ok, const PriceDay & day, uint32_t now)
     next_auto_fetch_ms_ = ok ? 0 : now + PRICE_RETRY_INTERVAL; // the prices of a day don't change, loop() sees the next day
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
-        strlcpy(last_error_, day.error, sizeof(last_error_));
+        // the region can have changed during the download, its error says nothing about the new one
+        strlcpy(last_error_, strcmp(day.region, settings_->region) ? "" : day.error, sizeof(last_error_));
         if (ok) {
             cache_ = day;
         }
