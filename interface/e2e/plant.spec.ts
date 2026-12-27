@@ -22,9 +22,10 @@ test('Full Screen shows only the picture', async ({ page }) => {
   await expect(full).toBeVisible();
   // the whole picture fits, without scrolling
   await expect(full.locator('svg.sys-plant-svg')).toBeInViewport({ ratio: 1 });
-  // Escape is handled by the browser itself, keys sent by a test don't reach it
-  await page.evaluate(() => document.exitFullscreen());
+  // a tablet has no Escape key
+  await full.getByRole('button', { name: 'Close' }).click();
   await expect(full).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Close' })).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Schematic' })).toBeVisible();
 });
 
@@ -52,6 +53,14 @@ for (const [name, width, height, wide] of [
     await expect(page.locator('.sys-kiosk')).toHaveCount(0);
   });
 }
+
+test('the close button leaves the kiosk', async ({ page }) => {
+  await page.goto('/dashboard/plant?kiosk');
+  await page.locator('.sys-kiosk').getByRole('button', { name: 'Close' }).click();
+  await expect(page).toHaveURL(/\/dashboard\/plant$/);
+  await expect(page.locator('.sys-kiosk')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Schematic' })).toBeVisible();
+});
 
 test.describe('signed out', () => {
   test.use({ signedIn: false });

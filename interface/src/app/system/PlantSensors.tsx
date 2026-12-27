@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 
-import { Button, Select, toast } from 'components/ui';
+import { Button, IconButton, Select, toast } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import type { ViewLevels } from '../../api/app';
@@ -66,6 +67,7 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
   const { LL } = useI18nContext();
   const [open, setOpen] = useState(false);
   const picture = useRef<HTMLDivElement>(null);
+  const [, setParams] = useSearchParams();
   const all = [...sensors.temps, ...sensors.analogs];
   const places = storedPlaces(stored);
   const { circuits, hasBoiler } = plantData(items);
@@ -134,6 +136,18 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
       )}
       <div ref={picture} className="sys-plant">
         <PlantView items={items} sensors={placed} />
+        {/* only shown in full screen and on the kiosk: a tablet has no Escape key */}
+        <IconButton
+          icon="close"
+          label={LL.CLOSE()}
+          plain
+          className="sys-plant-close"
+          onClick={() =>
+            document.fullscreenElement
+              ? void document.exitFullscreen()
+              : setParams({})
+          }
+        />
       </div>
       {save && all.length > 0 && (
         <div className="sys-plant-sensors">
