@@ -20,6 +20,7 @@ import {
   priceNum,
   trendOf
 } from './price';
+import { useBarCursor } from './useBarCursor';
 
 // Spot Price at a glance: the price now, the next hour, today's 24 hours and the scenario
 // in use. Read-only; setting up scenarios stays on the Spot Price page (helpers: ./price).
@@ -72,6 +73,7 @@ export const PriceCard = ({
   drag?: TileDrag | undefined;
 }) => {
   const { LL, locale } = useI18nContext();
+  const { cursor, on } = useBarCursor();
   const unit = `${price.currency || 'EUR'}/${(price.unit || 'per_kWh').replace(/^per_/, '')}`;
   const now = priceNum(price.current);
   const next = priceNum(price.next);
@@ -79,6 +81,12 @@ export const PriceCard = ({
   const trend = trendOf(now, next);
   const bars = priceBars(price.hours);
   const hour = currentHour();
+  const barText = (b: (typeof bars)[number]) =>
+    `${String(b.hour).padStart(2, '0')}:00 – ${
+      b.price === null ? '–' : `${fmtPrice(b.price, locale)} ${unit}`
+    }`;
+  // the price under the bars: of the chosen hour, else of the current one
+  const read = bars[cursor ?? hour];
   const nowText = now === null ? '–' : fmtPrice(now, locale);
   const levelText = {
     cheap: LL.PRICE_CHEAP(),
@@ -116,22 +124,22 @@ export const PriceCard = ({
       {bars.length > 0 && (
         <div className="sys-sched-bar tall sys-price-strip">
           <div className="sys-price-bars">
-            {bars.map((b) => {
-              const label = `${String(b.hour).padStart(2, '0')}:00 – ${
-                b.price === null ? '–' : `${fmtPrice(b.price, locale)} ${unit}`
-              }`;
-              return (
-                <div
-                  key={b.hour}
-                  className={cx('sys-price-bar', b.level, b.hour === hour && 'now')}
-                  title={label}
-                  aria-label={label}
-                  role="img"
-                >
-                  <i style={{ height: `${b.height * 100}%` }} />
-                </div>
-              );
-            })}
+            {bars.map((b, i) => (
+              <div
+                key={b.hour}
+                className={cx(
+                  'sys-price-bar',
+                  b.level,
+                  b.hour === hour && 'now',
+                  cursor === i && 'chosen'
+                )}
+                aria-label={barText(b)}
+                role="img"
+                {...on(i)}
+              >
+                <i style={{ height: `${b.height * 100}%` }} />
+              </div>
+            ))}
           </div>
           <div className="sys-sched-hours">
             <span>0</span>
@@ -140,6 +148,7 @@ export const PriceCard = ({
             <span>18</span>
             <span>24</span>
           </div>
+          {read && <p className="sys-bar-readout">{barText(read)}</p>}
         </div>
       )}
       <div className="sys-price-scen">

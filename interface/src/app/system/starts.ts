@@ -27,7 +27,7 @@ const MIN_STARTS_PER_DAY = 3;
 export interface Bar {
   key: string;
   label: string;
-  /** tooltip: Today, or the label */
+  /** under the chart: Today, or the date */
   title: string;
   running: boolean;
   /** null: not recorded (e.g. before the firmware had the counter), not 0 */
@@ -67,6 +67,15 @@ const fmtLabel = (pt: EnergyHistoryPoint, period: Period, locale: string) => {
     .toLocaleDateString(locale, { month: 'short' })
     .replace(/\.$/, '');
 };
+
+/** The date in full, e.g. 22 Dec or Dec 2026. */
+const fmtTitle = (pt: EnergyHistoryPoint, period: Period, locale: string) =>
+  ymdDate(pt.d)?.toLocaleDateString(
+    locale,
+    period === 'day'
+      ? { day: 'numeric', month: 'short' }
+      : { month: 'short', year: 'numeric' }
+  ) ?? fmtLabel(pt, period, locale);
 
 /** Calendar days the starts and run time of a point cover: from the previous sample to its own date
  * (a gap of several days, a month so far, a month that starts mid-month). */
@@ -124,7 +133,7 @@ export const toBars = (
     return {
       key: pt.t ?? String(pt.d ?? i),
       label: fmtLabel(pt, period, locale),
-      title: pt.t === 'today' ? todayLabel : fmtLabel(pt, period, locale),
+      title: pt.t === 'today' ? todayLabel : fmtTitle(pt, period, locale),
       running: !!pt.t,
       starts,
       min,

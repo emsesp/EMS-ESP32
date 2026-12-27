@@ -13,6 +13,7 @@ import { Tile, type TileDrag } from './Tiles';
 import { findItem } from './model';
 import type { SysItem } from './model';
 import { type Bar, type Period, SOURCES, type Source, toBars } from './starts';
+import { useBarCursor } from './useBarCursor';
 
 // Run time and starts per day/month for the burner or the compressor (bars: ./starts).
 // Many short runs (short cycling) wear the burner or compressor, so those bars get an
@@ -96,6 +97,7 @@ export const StartsCard = ({
   const [source, setSource] = useState<Source>();
   const [period, setPeriod] = useState<Period>('day');
   const [limits] = useShortLimits();
+  const { cursor, setCursor, on } = useBarCursor();
 
   const { data: history, send: load } = useRequest(
     (p: Period = 'day') => readEnergyHistory(p, p === 'day' ? 14 : HISTORY_MONTHS),
@@ -174,6 +176,9 @@ export const StartsCard = ({
         ? LL.SYS_STARTS_BAR(b.title, hours(b.min ?? 0), startsText(b)) + splitText(b)
         : `${b.title}: ${LL.SYS_STARTS_RANGE_COUNT(startsText(b))}`;
 
+  // the values under the chart: of the chosen bar, else of the latest one
+  const read = bars[cursor ?? n - 1] ?? bars[n - 1];
+
   const avgAll = sumStarts > 0 ? fmtMin(sumMin / sumStarts, locale) : '';
   const startsAll = sumStarts.toLocaleString(locale);
   const summaryText =
@@ -248,6 +253,7 @@ export const StartsCard = ({
           value={period}
           onChange={(v) => {
             setPeriod(v as Period);
+            setCursor(null);
             void load(v as Period);
           }}
         />
@@ -269,7 +275,14 @@ export const StartsCard = ({
               const heat = split ? total * b.heat : 0;
               const base = active === 'burner' ? COLORS.dhw : COLORS.compressor;
               return (
-                <g key={b.key} opacity={b.dim ? 0.55 : 1}>
+                <g key={b.key} opacity={b.dim ? 0.55 : 1} {...on(i)}>
+                  <rect
+                    x={x - gap / 2}
+                    y={0}
+                    width={barW + gap}
+                    height={h}
+                    fill={cursor === i ? 'var(--fill)' : 'transparent'}
+                  />
                   {total >= 0.5 && (
                     <rect
                       x={x}
@@ -334,6 +347,7 @@ export const StartsCard = ({
               ))}
             </div>
           )}
+          {read && <p className="sys-bar-readout">{barTitle(read)}</p>}
           {split && (
             <div className="sys-starts-legend">
               <span>

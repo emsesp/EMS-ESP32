@@ -616,6 +616,49 @@
   font-size: 9px;
   letter-spacing: -0.2px;
 }
+/* values of the bar pointed at or tapped, else of the latest one (useBarCursor) */
+.sys-bar-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  min-height: 1.5em;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-bar-readout b {
+  font-weight: 600;
+}
+.sys-bar-parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 20px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-bar-parts > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.sys-bar-parts .grow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+.sys-bar-parts i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
 /* Today / running month in a crowded chart: its date, highlighted */
 .sys-energy-hist-axis span.running {
   color: var(--primary);
@@ -719,6 +762,10 @@
 }
 .sys-price-bar.expensive i {
   background: var(--warning);
+}
+.sys-price-bar.chosen {
+  opacity: 1;
+  background: var(--fill);
 }
 .sys-price-bar.now {
   opacity: 1;

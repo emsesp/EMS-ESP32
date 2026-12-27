@@ -20,6 +20,7 @@ import { downloadEnergyHistory } from './energyExport';
 import { numOf } from './heatcurve';
 import { findItem } from './model';
 import type { SysItem } from './model';
+import { useBarCursor } from './useBarCursor';
 
 // Heat-pump energy breakdown (MyBuderus-style donut): compressor, booster, environment
 // and solar kWh, with COP in the centre (EER in the Cooling tab). Gas boilers (and hybrids) get a Gas tab with
@@ -529,6 +530,8 @@ const HistoryChart = ({
   showTemps,
   metric,
   envColor,
+  cooling,
+  partLabels,
   onBar
 }: {
   data: EnergyHistory | undefined;
@@ -548,9 +551,13 @@ const HistoryChart = ({
   metric: string;
   /** upper part of a bar: environment heat, or the cooling share */
   envColor: string;
+  cooling: boolean;
+  /** names of the parts of a bar, from the bottom up */
+  partLabels: readonly string[];
   /** tap on a stored day (admin, day view) */
   onBar?: ((b: HistBar) => void) | undefined;
 }) => {
+  const { cursor, on, isFirstTap } = useBarCursor();
   const points = data?.points ?? [];
   const counters = data?.counters;
   const temps: TempSlots = useMemo(
@@ -632,6 +639,19 @@ const HistoryChart = ({
   const dense = bars.length > MAX_ROOMY_COLS;
   const denseCls = dense ? ' dense' : '';
   const thinCops = n > MAX_COP_LABELS;
+  // the values under the chart: of the chosen bar, else of the latest one
+  const read = bars[cursor ?? n - 1] ?? bars[n - 1];
+  const parts = (
+    [
+      ['compr', gas ? COLORS.gasHeat : COLORS.compressor],
+      ['boost', gas ? COLORS.gasDhw : COLORS.booster],
+      // cooling: all of the cooling supplied, like below the donut
+      [cooling ? 'heat' : 'env', envColor],
+      ['solar', COLORS.solar]
+    ] as const
+  )
+    .map(([id, color], i) => ({ id, color, label: partLabels[i] }))
+    .filter(({ id }) => bars.some((b) => b[id] > 0));
 
   return (
     <div className="sys-energy-hist-chart" role="img" aria-hidden>
@@ -678,11 +698,16 @@ const HistoryChart = ({
               key={b.key}
               opacity={b.gap || b.excluded ? 0.55 : 1}
               style={tappable ? { cursor: 'pointer' } : undefined}
-              onClick={tappable ? () => onBar(b) : undefined}
+              onClick={tappable ? () => !isFirstTap() && onBar(b) : undefined}
+              {...on(i)}
             >
-              {tappable && (
-                <rect x={x} y={0} width={barW} height={h} fill="transparent" />
-              )}
+              <rect
+                x={x - gap / 2}
+                y={0}
+                width={barW + gap}
+                height={h}
+                fill={cursor === i ? 'var(--fill)' : 'transparent'}
+              />
               {b.excluded && (
                 <rect
                   x={x + 0.5}
@@ -760,6 +785,39 @@ const HistoryChart = ({
               {b.tmean !== undefined
                 ? `${Math.round(b.tmean)}${bars.length > 15 ? '' : '°'}`
                 : ''}
+            </span>
+          ))}
+        </div>
+      )}
+      {read && (
+        <p className="sys-bar-readout">
+          <b>{read.title ?? read.label}</b>
+          {read.excluded ? (
+            <span>{hiddenLabel}</span>
+          ) : (
+            <>
+              {read.tmean !== undefined && (
+                <span>
+                  {read.tmean.toLocaleString(locale, { maximumFractionDigits: 1 })}{' '}
+                  °C
+                </span>
+              )}
+              {read.cop !== undefined && (
+                <span>
+                  {metric} {fmtCop(read.cop, locale)}
+                </span>
+              )}
+            </>
+          )}
+        </p>
+      )}
+      {read && (
+        <div className="sys-bar-parts">
+          {parts.map((p) => (
+            <span key={p.id}>
+              <i style={{ background: p.color }} />
+              <span className="grow">{p.label}</span>
+              {read.excluded ? '–' : fmtKwh(read[p.id], locale)}
             </span>
           ))}
         </div>
@@ -1087,6 +1145,7 @@ export const EnergyCard = ({
         </div>
         {hasHistory ? (
           <HistoryChart
+            key={histPeriod}
             data={history}
             slots={histSlots}
             gas={isGas}
@@ -1097,6 +1156,17 @@ export const EnergyCard = ({
             onBar={me.admin && histPeriod === 'day' ? setDayBar : undefined}
             metric={metric}
             envColor={isCooling ? COLORS.cooling : COLORS.environment}
+            cooling={isCooling}
+            partLabels={
+              isGas
+                ? [LL.SYS_ENERGY_TAB_HEATING(), LL.SYS_DHW()]
+                : [
+                    LL.SYS_ENERGY_COMPRESSOR(),
+                    LL.SYS_ENERGY_BOOSTER(),
+                    isCooling ? LL.SYS_ENERGY_SUPPLIED_COOL() : LL.SYS_ENERGY_ENV(),
+                    LL.SYS_ENERGY_SOLAR()
+                  ]
+            }
             weekCopLabel={(c) =>
               isCooling
                 ? histPeriod === 'day'
