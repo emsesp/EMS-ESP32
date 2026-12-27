@@ -185,7 +185,7 @@ export const ScheduleCard = ({
   const [draft, setDraft] = useState<SwitchPoint[]>([]);
   const [saving, setSaving] = useState(false);
   const today = todayCode();
-  const { cursor, on } = useBarCursor();
+  const { cursor, setCursor, on } = useBarCursor();
   const [pointed, setPointed] = useState<DayCode>(today);
   const tagRef = useRef(tag);
   tagRef.current = tag;
@@ -306,6 +306,7 @@ export const ScheduleCard = ({
         .map((p) => ({ ...p }))
     );
     setEditDay(day);
+    setCursor(null); // a tap opens the day, it doesn't stay chosen
   };
 
   // the day as it goes to the thermostat, by slot

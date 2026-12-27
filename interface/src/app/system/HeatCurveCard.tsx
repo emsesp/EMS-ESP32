@@ -162,14 +162,7 @@ export const HeatCurveCard = ({
                 y={PAD_T}
                 width={Math.max(1, x(today.max) - x(today.min))}
                 height={H - PAD_T - PAD_B}
-              >
-                <title>
-                  {LL.SYS_OUTDOOR_TODAY({
-                    min: deg(today.min),
-                    max: deg(today.max)
-                  })}
-                </title>
-              </rect>
+              />
             )}
             {curve.summer !== undefined && curve.summer < CURVE_TO && (
               <line
@@ -185,14 +178,12 @@ export const HeatCurveCard = ({
               d={path}
             />
             {live && (
-              <circle className="sys-curve-dot" cx={x(outdoor)} cy={y(target)} r={4}>
-                <title>
-                  {LL.SYS_CURVE_NOW({
-                    flow: `${deg(target)}${unit}`,
-                    outdoor: `${deg(outdoor)}${unit}`
-                  })}
-                </title>
-              </circle>
+              <circle
+                className="sys-curve-dot"
+                cx={x(outdoor)}
+                cy={y(target)}
+                r={4}
+              />
             )}
             {cursor !== null && (
               <line

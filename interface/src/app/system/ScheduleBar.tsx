@@ -89,7 +89,6 @@ export const ScheduleBar = ({
                   ...modeStyle(s.mode),
                   opacity: muted ? 0.6 : 1
                 }}
-                title={at === undefined ? label : undefined}
               >
                 {showLabels && s.end - s.start >= 90 && <span>{label}</span>}
               </div>

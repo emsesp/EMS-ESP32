@@ -426,6 +426,7 @@ export const TempHistoryCard = ({
             onPointerDown={(e) =>
               point(e.clientX, e.currentTarget.getBoundingClientRect())
             }
+            onPointerCancel={() => setCursor(null)}
             onPointerLeave={(e) => {
               if (e.pointerType === 'mouse') setCursor(null);
             }}

@@ -19,6 +19,52 @@ const patchValues = (
 test.describe('touch', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
+  test('scrolling the page over a chart leaves nothing chosen', async ({ page }) => {
+    await page.clock.setFixedTime(new Date().setHours(12, 0, 0, 0)); // not in the part touched
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle'); // the cards don't move anymore
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y }]
+      });
+    for (const [title, plot] of [
+      ['Time Program', '.sys-sched-week'],
+      ['Energy Use', '.sys-energy-hist-chart svg'],
+      ['Temperature History', 'svg[style]']
+    ] as const) {
+      const card = cardOf(page, title);
+      const chart = card.locator(plot);
+      const line = card.locator('.sys-bar-readout');
+      await chart.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      const box = (await chart.boundingBox())!;
+      const now = await line.innerText();
+      const [x, y] = [box.x + 100, box.y + 40];
+      await touch('touchStart', x, y);
+      await expect(line, title).not.toHaveText(now, { useInnerText: true });
+      for (let i = 1; i <= 8; i++) await touch('touchMove', x, y - i * 10);
+      await touch('touchEnd');
+      await expect(line, title).toHaveText(now, { useInnerText: true });
+      expect((await chart.boundingBox())!.y, title).toBeLessThan(box.y); // it did scroll
+    }
+  });
+
+  test('a day that was opened does not stay chosen', async ({ page }) => {
+    await page.clock.setFixedTime(new Date().setHours(12, 0, 0, 0)); // not in the part touched
+    await page.goto('/dashboard');
+    await page.waitForLoadState('networkidle'); // the cards don't move anymore
+    const card = cardOf(page, 'Time Program');
+    const line = card.locator('.sys-bar-readout');
+    const now = await line.innerText();
+    await card
+      .locator('.sys-sched-track')
+      .first()
+      .tap({ position: { x: 5, y: 5 } });
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+    await expect(line).toHaveText(now, { useInnerText: true });
+  });
+
   test('sliding a finger moves the cursor of the line charts', async ({ page }) => {
     await page.goto('/dashboard');
     const cdp = await page.context().newCDPSession(page);
