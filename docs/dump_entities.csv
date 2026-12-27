@@ -126,6 +126,9 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpph1,high pressure side temperature (PH1),int16,C,false,sensor.boiler_high_pressure_side_temperature_(PH1),sensor.boiler_hpph1,6,0,1/10,177,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpta4,drain pan temp (TA4),int16,C,false,sensor.boiler_drain_pan_temp_(TA4),sensor.boiler_hpta4,6,0,1/10,178,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hptw1,reservoir temp (TW1),int16,C,false,sensor.boiler_reservoir_temp_(TW1),sensor.boiler_hptw1,6,0,1/10,179,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hptk1,passive cooling flow temperature (TK1),int16,C,false,sensor.boiler_passive_cooling_flow_temperature_(TK1),sensor.boiler_hptk1,6,0,1/10,395,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpvk1,passive cooling mixing valve (VK1),uint8,%,false,sensor.boiler_passive_cooling_mixing_valve_(VK1),sensor.boiler_hpvk1,6,0,1,396,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hpvk2,passive cooling 3-way valve (VK2),uint8,%,false,sensor.boiler_passive_cooling_3-way_valve_(VK2),sensor.boiler_hpvk2,6,0,1,397,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,poolon,pool on,boolean (>=0<=0), ,true,switch.boiler_pool_on,switch.boiler_poolon,6,0,1,180,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,poolsettemp,pool setpoint,uint8 (>=0<=0),C,true,number.boiler_pool_setpoint,number.boiler_poolsettemp,6,0,1/2,181,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,hp4way,4-way valve (VR4),boolean, ,false,binary_sensor.boiler_4-way_valve_(VR4),binary_sensor.boiler_hp4way,6,0,1,182,1
@@ -2830,6 +2833,9 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpph1,high pressure side temperature (PH1),int16,C,false,sensor.boiler_high_pressure_side_temperature_(PH1),sensor.boiler_hpph1,6,0,1/10,177,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpta4,drain pan temp (TA4),int16,C,false,sensor.boiler_drain_pan_temp_(TA4),sensor.boiler_hpta4,6,0,1/10,178,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hptw1,reservoir temp (TW1),int16,C,false,sensor.boiler_reservoir_temp_(TW1),sensor.boiler_hptw1,6,0,1/10,179,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hptk1,passive cooling flow temperature (TK1),int16,C,false,sensor.boiler_passive_cooling_flow_temperature_(TK1),sensor.boiler_hptk1,6,0,1/10,395,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpvk1,passive cooling mixing valve (VK1),uint8,%,false,sensor.boiler_passive_cooling_mixing_valve_(VK1),sensor.boiler_hpvk1,6,0,1,396,1
+"Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hpvk2,passive cooling 3-way valve (VK2),uint8,%,false,sensor.boiler_passive_cooling_3-way_valve_(VK2),sensor.boiler_hpvk2,6,0,1,397,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,poolon,pool on,boolean (>=0<=0), ,true,switch.boiler_pool_on,switch.boiler_poolon,6,0,1,180,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,poolsettemp,pool setpoint,uint8 (>=0<=0),C,true,number.boiler_pool_setpoint,number.boiler_poolsettemp,6,0,1/2,181,1
 "Enviline, Compress 6000AW, Hybrid 3000-7000iAW, SupraEco/Geo 5xx, WLW196i/WSW196i",boiler,172,hp4way,4-way valve (VR4),boolean, ,false,binary_sensor.boiler_4-way_valve_(VR4),binary_sensor.boiler_hp4way,6,0,1,182,1
@@ -3070,6 +3076,9 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "Geo 5xx",boiler,173,hpph1,high pressure side temperature (PH1),int16,C,false,sensor.boiler_high_pressure_side_temperature_(PH1),sensor.boiler_hpph1,6,0,1/10,177,1
 "Geo 5xx",boiler,173,hpta4,drain pan temp (TA4),int16,C,false,sensor.boiler_drain_pan_temp_(TA4),sensor.boiler_hpta4,6,0,1/10,178,1
 "Geo 5xx",boiler,173,hptw1,reservoir temp (TW1),int16,C,false,sensor.boiler_reservoir_temp_(TW1),sensor.boiler_hptw1,6,0,1/10,179,1
+"Geo 5xx",boiler,173,hptk1,passive cooling flow temperature (TK1),int16,C,false,sensor.boiler_passive_cooling_flow_temperature_(TK1),sensor.boiler_hptk1,6,0,1/10,395,1
+"Geo 5xx",boiler,173,hpvk1,passive cooling mixing valve (VK1),uint8,%,false,sensor.boiler_passive_cooling_mixing_valve_(VK1),sensor.boiler_hpvk1,6,0,1,396,1
+"Geo 5xx",boiler,173,hpvk2,passive cooling 3-way valve (VK2),uint8,%,false,sensor.boiler_passive_cooling_3-way_valve_(VK2),sensor.boiler_hpvk2,6,0,1,397,1
 "Geo 5xx",boiler,173,poolon,pool on,boolean (>=0<=0), ,true,switch.boiler_pool_on,switch.boiler_poolon,6,0,1,180,1
 "Geo 5xx",boiler,173,poolsettemp,pool setpoint,uint8 (>=0<=0),C,true,number.boiler_pool_setpoint,number.boiler_poolsettemp,6,0,1/2,181,1
 "Geo 5xx",boiler,173,hp4way,4-way valve (VR4),boolean, ,false,binary_sensor.boiler_4-way_valve_(VR4),binary_sensor.boiler_hp4way,6,0,1,182,1

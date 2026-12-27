@@ -1716,6 +1716,34 @@ void hphystpool_test() {
     check(41, {0x00, 0x00, 0x54, 0x20}, "1500"); // the next block doesn't touch it
 }
 
+// passive cooling station: telegrams from a WSW196i.2 with a PKS9. #3657
+void passive_cooling_test() {
+    auto boiler =
+        EMSFactory::add(EMSdevice::DeviceType::BOILER, 0x08, 172, "01.00", "heat pump", EMSdevice::EMS_DEVICE_FLAG_HEATPUMP, EMSdevice::Brand::NO_BRAND);
+    TEST_ASSERT_NOT_NULL(boiler.get());
+
+    auto send = [&](uint16_t type_id, std::initializer_list<uint8_t> data) {
+        boiler->handle_telegram(std::make_shared<const Telegram>(Telegram::Operation::RX, 0x08, 0x00, type_id, 0, data.begin(), data.size()));
+    };
+    auto check = [&](const char * name, const char * expected) {
+        JsonDocument doc;
+        TEST_ASSERT_TRUE(boiler->get_value_info(doc.to<JsonObject>(), name, -1));
+        TEST_ASSERT_EQUAL_STRING(expected, doc["value"].as<std::string>().c_str());
+    };
+
+    send(0x489, {0x00, 0xCD});
+    check("hptk1", "20.5");
+    send(0x489, {0x80, 0x00}); // no sensor
+    check("hptk1", "null");
+
+    send(0x488, {0xA0, 0, 0, 0, 0, 0, 0x02, 0, 0, 0, 0, 0x0F, 0, 0x64, 0, 0, 0x64, 0x23, 0x64, 0, 0, 0, 0}); // cooling
+    check("hpvk1", "35");
+    check("hpvk2", "100");
+    send(0x488, {0x80, 0, 0, 0, 0, 0, 0x01, 0, 0, 0, 0, 0x5A, 0, 0x64, 0, 0, 0x64, 0, 0, 0, 0, 0, 0}); // heating
+    check("hpvk1", "0");
+    check("hpvk2", "0");
+}
+
 // RC300 dhw/chargeduration: 11.05 sends minutes modulo 256, other 11.x versions steps of 15 minutes. #3318 #3635
 void chargeduration_test() {
     auto check = [](uint8_t device_id, uint8_t minor, const char * raw, const char * expected) {
@@ -1927,6 +1955,7 @@ int main() {
     RUN_TEST(chargeduration_test);
     RUN_TEST(collectorarea_test);
     RUN_TEST(hphystpool_test);
+    RUN_TEST(passive_cooling_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
     RUN_TEST(mode_write_test); // clears all devices
 

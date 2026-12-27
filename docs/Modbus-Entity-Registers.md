@@ -140,6 +140,9 @@ This file has been auto-generated. Do not modify.
 | hpph1 | high pressure side temperature (PH1) | int16 | C | false | DEVICE_DATA | 177 | 1 | 1/10 |
 | hpta4 | drain pan temp (TA4) | int16 | C | false | DEVICE_DATA | 178 | 1 | 1/10 |
 | hptw1 | reservoir temp (TW1) | int16 | C | false | DEVICE_DATA | 179 | 1 | 1/10 |
+| hptk1 | passive cooling flow temperature (TK1) | int16 | C | false | DEVICE_DATA | 395 | 1 | 1/10 |
+| hpvk1 | passive cooling mixing valve (VK1) | uint8 | % | false | DEVICE_DATA | 396 | 1 | 1 |
+| hpvk2 | passive cooling 3-way valve (VK2) | uint8 | % | false | DEVICE_DATA | 397 | 1 | 1 |
 | poolon | pool on | boolean |   | true | DEVICE_DATA | 180 | 1 | 1 |
 | poolsettemp | pool setpoint | uint8 | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
 | hp4way | 4-way valve (VR4) | boolean |   | false | DEVICE_DATA | 182 | 1 | 1 |
@@ -2949,6 +2952,9 @@ This file has been auto-generated. Do not modify.
 | hpph1 | high pressure side temperature (PH1) | int16 | C | false | DEVICE_DATA | 177 | 1 | 1/10 |
 | hpta4 | drain pan temp (TA4) | int16 | C | false | DEVICE_DATA | 178 | 1 | 1/10 |
 | hptw1 | reservoir temp (TW1) | int16 | C | false | DEVICE_DATA | 179 | 1 | 1/10 |
+| hptk1 | passive cooling flow temperature (TK1) | int16 | C | false | DEVICE_DATA | 395 | 1 | 1/10 |
+| hpvk1 | passive cooling mixing valve (VK1) | uint8 | % | false | DEVICE_DATA | 396 | 1 | 1 |
+| hpvk2 | passive cooling 3-way valve (VK2) | uint8 | % | false | DEVICE_DATA | 397 | 1 | 1 |
 | poolon | pool on | boolean |   | true | DEVICE_DATA | 180 | 1 | 1 |
 | poolsettemp | pool setpoint | uint8 | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
 | hp4way | 4-way valve (VR4) | boolean |   | false | DEVICE_DATA | 182 | 1 | 1 |
@@ -3194,6 +3200,9 @@ This file has been auto-generated. Do not modify.
 | hpph1 | high pressure side temperature (PH1) | int16 | C | false | DEVICE_DATA | 177 | 1 | 1/10 |
 | hpta4 | drain pan temp (TA4) | int16 | C | false | DEVICE_DATA | 178 | 1 | 1/10 |
 | hptw1 | reservoir temp (TW1) | int16 | C | false | DEVICE_DATA | 179 | 1 | 1/10 |
+| hptk1 | passive cooling flow temperature (TK1) | int16 | C | false | DEVICE_DATA | 395 | 1 | 1/10 |
+| hpvk1 | passive cooling mixing valve (VK1) | uint8 | % | false | DEVICE_DATA | 396 | 1 | 1 |
+| hpvk2 | passive cooling 3-way valve (VK2) | uint8 | % | false | DEVICE_DATA | 397 | 1 | 1 |
 | poolon | pool on | boolean |   | true | DEVICE_DATA | 180 | 1 | 1 |
 | poolsettemp | pool setpoint | uint8 | C | true | DEVICE_DATA | 181 | 1 | 1/2 |
 | hp4way | 4-way valve (VR4) | boolean |   | false | DEVICE_DATA | 182 | 1 | 1 |
