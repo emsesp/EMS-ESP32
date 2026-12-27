@@ -842,7 +842,6 @@ void WebPriceService::start_fetch_(uint32_t now) {
 }
 
 void WebPriceService::finish_fetch_(bool ok, const PriceDay & day, uint32_t now) {
-    fetching_           = false;
     next_auto_fetch_ms_ = ok ? 0 : now + PRICE_RETRY_INTERVAL; // the prices of a day don't change, loop() sees the next day
     {
         std::lock_guard<std::mutex> lock(state_mutex_);
@@ -851,6 +850,7 @@ void WebPriceService::finish_fetch_(bool ok, const PriceDay & day, uint32_t now)
             cache_ = day;
         }
     }
+    fetching_ = false; // after the result is stored, as the Web UI stops asking then
     if (!ok) {
         last_status_ = PriceStatus::Error;
         EMSESP::logger().warning("Spot Price fetch failed: %s", day.error);
