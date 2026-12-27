@@ -157,8 +157,6 @@ export const StartsCard = ({
   const colW = `${(barW / (width - x0)) * 100}%`;
   const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
   const denseCls = bars.length > MAX_ROOMY_COLS ? ' dense' : '';
-  // the starts row, and the note that explains it, when there is a run time bar
-  const showNums = hasMin;
 
   const hours = (min: number) => fmtMin(min / 60, locale);
   const startsText = (b: Bar) =>
@@ -177,7 +175,8 @@ export const StartsCard = ({
         : `${b.title}: ${LL.SYS_STARTS_RANGE_COUNT(startsText(b))}`;
 
   // the values under the chart: of the chosen bar, else of the latest one
-  const read = bars[cursor ?? n - 1] ?? bars[n - 1];
+  const chosen = Math.min(cursor ?? n - 1, n - 1);
+  const read = bars[chosen];
 
   const avgAll = sumStarts > 0 ? fmtMin(sumMin / sumStarts, locale) : '';
   const startsAll = sumStarts.toLocaleString(locale);
@@ -267,6 +266,7 @@ export const StartsCard = ({
             width="100%"
             height={h}
             preserveAspectRatio="none"
+            {...on(n, cols)}
           >
             {bars.map((b, i) => {
               const x = x0 + i * (barW + gap);
@@ -275,14 +275,7 @@ export const StartsCard = ({
               const heat = split ? total * b.heat : 0;
               const base = active === 'burner' ? COLORS.dhw : COLORS.compressor;
               return (
-                <g key={b.key} opacity={b.dim ? 0.55 : 1} {...on(i)}>
-                  <rect
-                    x={x - gap / 2}
-                    y={0}
-                    width={barW + gap}
-                    height={h}
-                    fill={cursor === i ? 'var(--fill)' : 'transparent'}
-                  />
+                <g key={b.key} opacity={i === chosen ? 1 : b.dim ? 0.35 : 0.6}>
                   {total >= 0.5 && (
                     <rect
                       x={x}
@@ -318,35 +311,16 @@ export const StartsCard = ({
             })}
           </svg>
           <div className={`sys-energy-hist-axis${denseCls}`} style={rowPad}>
-            {bars.map((b) => (
+            {bars.map((b, i) => (
               <span
                 key={b.key}
-                className={b.running ? 'running' : undefined}
+                className={i === chosen ? 'chosen' : undefined}
                 style={{ flex: `0 1 ${colW}` }}
-                title={barTitle(b)}
               >
                 {b.label}
               </span>
             ))}
           </div>
-          {showNums && (
-            <div className={`sys-energy-hist-cops${denseCls}`} style={rowPad}>
-              {bars.map((b) => (
-                <span
-                  key={b.key}
-                  className={b.short ? 'short' : undefined}
-                  style={{ flex: `0 1 ${colW}` }}
-                  title={
-                    b.avg !== undefined
-                      ? LL.SYS_STARTS_AVG(fmtMin(b.avg, locale))
-                      : ''
-                  }
-                >
-                  {startsText(b)}
-                </span>
-              ))}
-            </div>
-          )}
           {read && (
             // a burner has two lines, also on a day it didn't run, so the card keeps its height
             <p
@@ -369,7 +343,7 @@ export const StartsCard = ({
             </div>
           )}
           {summaryText && <p className="sys-energy-hist-summary">{summaryText}</p>}
-          {showNums && (
+          {hasMin && (
             <p className={anyShort ? 'sys-starts-note warn' : 'sys-starts-note'}>
               {LL.SYS_STARTS_SHORT(String(shortMin))}
             </p>

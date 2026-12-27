@@ -38,8 +38,6 @@ export interface Bar {
   frac: number;
   /** heating share of the bar (burner), 0..1; the rest is hot water */
   heat: number;
-  /** average run in minutes, when run time and starts are known */
-  avg?: number | undefined;
   short: boolean;
   dim: boolean;
   noData: boolean;
@@ -156,7 +154,6 @@ export const toBars = (
       min,
       frac,
       heat: Math.max(0, Math.min(1, heatPart)),
-      avg,
       short:
         avg !== undefined &&
         avg < shortMin &&

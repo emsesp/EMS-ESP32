@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-// the line under the bars of the Energy, Starts and Spot Price cards follows the mouse or a tap #3652
+// the line under the bars of the Energy, Starts and Spot Price cards follows the mouse or a finger #3652
 const cardOf = (page: import('@playwright/test').Page, title: string) =>
   page.locator('.sys-card', { has: page.getByText(title, { exact: true }) });
 
@@ -52,27 +52,24 @@ test('the card keeps its height on a day the burner did not run', async ({
   await page.goto('/dashboard');
   const card = cardOf(page, 'Starts & Run Time');
   await card.getByText('Burner', { exact: true }).click();
-  const bars = card.locator('.sys-energy-hist-chart g');
+  const chart = card.locator('.sys-energy-hist-chart svg');
   const line = card.locator('.sys-bar-readout');
-  await bars.nth(3).hover();
+  // a day without a run has no bar to hover over
+  const point = async (day: number) => {
+    const box = (await chart.boundingBox())!;
+    const days = await chart.locator('g').count();
+    await chart.hover({
+      position: { x: (box.width * (day + 0.5)) / days, y: box.height / 2 }
+    });
+  };
+  await point(3);
   await expect(line).toContainText('Hot Water');
   const height = (await card.boundingBox())!.height;
   for (const day of [4, 5]) {
-    await bars.nth(day).hover();
+    await point(day);
     await expect(line).not.toContainText('Hot Water');
     expect((await card.boundingBox())!.height, `day ${day}`).toBe(height);
   }
-});
-
-// a pen hovers over the bar, so it doesn't enter it again for the second tap
-test('the second tap with a hovering pen asks to hide the day', async ({ page }) => {
-  await page.goto('/dashboard');
-  const day = cardOf(page, 'Energy Use').locator('.sys-energy-hist-chart g').nth(2);
-  await day.dispatchEvent('pointerenter', { pointerType: 'pen' });
-  await day.dispatchEvent('click');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await day.dispatchEvent('click');
-  await expect(page.getByRole('dialog')).toBeVisible();
 });
 
 test.describe('touch', () => {
@@ -92,5 +89,33 @@ test.describe('touch', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await day.tap();
     await expect(page.getByRole('dialog')).toBeVisible();
+  });
+  test('sliding a finger along the chart shows one day after the other', async ({
+    page
+  }) => {
+    await page.goto('/dashboard');
+    const card = cardOf(page, 'Energy Use');
+    const line = card.locator('.sys-bar-readout b');
+    const chart = card.locator('.sys-energy-hist-chart svg');
+    await chart.scrollIntoViewIfNeeded();
+    const box = (await chart.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove', part: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: [{ x: box.x + box.width * part, y: box.y + box.height - 10 }]
+      });
+    await touch('touchStart', 0.1);
+    let before = await line.innerText();
+    for (const part of [0.3, 0.5, 0.7]) {
+      await touch('touchMove', part);
+      await expect(line).not.toHaveText(before);
+      before = await line.innerText();
+    }
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: []
+    });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 });

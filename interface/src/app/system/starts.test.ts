@@ -35,7 +35,6 @@ describe('toBars', () => {
   it('draws the run time as share of the day', () => {
     const [b] = bars(history([{ d: 20261210, p: 20261209, v: [24, 720] }]));
     expect(b?.frac).toBe(0.5);
-    expect(b?.avg).toBe(30);
     expect(b?.short).toBe(false);
     expect(b?.noData).toBe(false);
   });
@@ -72,7 +71,6 @@ describe('toBars', () => {
 
   it('marks many short runs as short cycling', () => {
     const [b] = bars(history([{ d: 20261213, p: 20261212, v: [30, 150] }]));
-    expect(b?.avg).toBe(5);
     expect(b?.short).toBe(true);
   });
 

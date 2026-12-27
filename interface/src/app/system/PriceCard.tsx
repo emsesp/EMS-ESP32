@@ -87,7 +87,8 @@ export const PriceCard = ({
       b.price === null ? '–' : `${fmtPrice(b.price, locale)} ${unit}`
     }`;
   // the price under the bars: of the chosen hour, else of the current one
-  const read = bars[cursor ?? hour];
+  const chosen = cursor ?? hour;
+  const read = bars[chosen];
   const nowText = now === null ? '–' : fmtPrice(now, locale);
   const levelText = {
     cheap: LL.PRICE_CHEAP(),
@@ -124,7 +125,7 @@ export const PriceCard = ({
       )}
       {bars.length > 0 && (
         <div className="sys-sched-bar tall sys-price-strip">
-          <div className="sys-price-bars">
+          <div className="sys-price-bars" {...on(bars.length)}>
             {bars.map((b, i) => (
               <div
                 key={b.hour}
@@ -132,11 +133,10 @@ export const PriceCard = ({
                   'sys-price-bar',
                   b.level,
                   b.hour === hour && 'now',
-                  cursor === i && 'chosen'
+                  i === chosen && 'chosen'
                 )}
                 aria-label={barText(b)}
                 role="img"
-                {...on(i)}
               >
                 <i style={{ height: `${b.height * 100}%` }} />
               </div>
