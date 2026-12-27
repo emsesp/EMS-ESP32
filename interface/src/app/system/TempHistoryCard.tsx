@@ -294,13 +294,18 @@ export const TempHistoryCard = ({
     return d;
   };
 
-  const timeOf = (age: number) =>
-    new Date((end - age * step) * 1000).toLocaleString(locale, {
-      ...(shownHours === HOURS.week ? { weekday: 'short' } : {}),
-      ...(shownHours === HOURS.month ? { day: 'numeric', month: 'numeric' } : {}),
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+  // without a cursor the values are the ones of right now
+  const timeOf = (age: number | null) =>
+    new Date(age === null ? Date.now() : (end - age * step) * 1000).toLocaleString(
+      locale,
+      {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit'
+      }
+    );
   const fmt = (v: number | null | undefined) =>
     v === null || v === undefined
       ? '–'
@@ -328,12 +333,12 @@ export const TempHistoryCard = ({
     marks.push({
       age,
       label:
-        shownHours === HOURS.day
+        shownHours === HOURS.day && t.getHours() > 0
           ? `${t.getHours()}:00`
           : t.toLocaleDateString(
               locale,
               shownHours === HOURS.week
-                ? { weekday: 'short' }
+                ? { weekday: 'short', day: 'numeric' }
                 : { day: 'numeric', month: 'numeric' }
             )
     });
@@ -366,7 +371,6 @@ export const TempHistoryCard = ({
           : { to: `/dashboard/${groupPage(group)}`, label: groupLabel(group) }
       }
       drag={drag}
-      summary={cursor !== null && end ? timeOf(cursor) : undefined}
     >
       <div className="sys-energy-hist-head">
         <strong>{fahrenheit ? '°F' : '°C'}</strong>
@@ -422,6 +426,7 @@ export const TempHistoryCard = ({
             onPointerDown={(e) =>
               point(e.clientX, e.currentTarget.getBoundingClientRect())
             }
+            onPointerCancel={() => setCursor(null)}
             onPointerLeave={(e) => {
               if (e.pointerType === 'mouse') setCursor(null);
             }}
@@ -490,6 +495,7 @@ export const TempHistoryCard = ({
             )}
           </svg>
           {error && <p className="sys-energy-hist-summary">{error.message}</p>}
+          {end > 0 && <p className="sys-bar-readout">{timeOf(cursor)}</p>}
           <div className="sys-temps-legend">
             {lines.map((s) => {
               const off = isHidden(s);

@@ -141,6 +141,14 @@ export const segmentsOf = (day: SwitchDay): SwitchSegment[] => {
   return segs;
 };
 
+export const isAt = (s: SwitchSegment, minute: number): boolean =>
+  minute >= s.start && minute < s.end;
+
+export const segmentAt = (
+  day: SwitchDay,
+  minute: number
+): SwitchSegment | undefined => segmentsOf(day).find((s) => isAt(s, minute));
+
 export const nextPoint = (
   day: SwitchDay,
   nowMinutes: number

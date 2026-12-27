@@ -13,6 +13,7 @@ import { MIN_DAYS, MIN_SPAN, heatLoss, powerAt } from './heatloss';
 import type { HeatLoss } from './heatloss';
 import { findItem } from './model';
 import type { SysItem } from './model';
+import { useBarCursor } from './useBarCursor';
 
 // How much heat the house loses, worked out from the stored days (see heatloss.ts): one dot per
 // heating day and the line through them.
@@ -56,6 +57,7 @@ export const HeatLossCard = ({
   drag?: TileDrag | undefined;
 }) => {
   const { LL, locale } = useI18nContext();
+  const { cursor, on } = useBarCursor();
   if (!result) return null;
 
   const { days, span, coldest, mildest, fit, scattered, gas } = result;
@@ -72,6 +74,8 @@ export const HeatLossCard = ({
 
   const tMin = Math.floor(Math.min(coldest, design) / 5) * 5;
   const tMax = Math.max(20, Math.ceil((fit?.limit ?? 0) / 5) * 5);
+  // under the chart: the heating power at the cursor, without a cursor at the design temperature
+  const at = cursor === null ? design : tMin + cursor;
   const top = Math.max(...days.map((d) => d.w), fit ? powerAt(fit, tMin) : 0);
   const step = [500, 1000, 2000, 5000, 10000].find((s) => top / s <= 5) ?? 20000;
   const yMax = Math.ceil(top / step) * step;
@@ -98,8 +102,6 @@ export const HeatLossCard = ({
         <div className="sys-kv">
           <span>{LL.SYS_LOSS_RATE()}</span>
           <span>{Math.round(fit.loss)} W/K</span>
-          <span>{LL.SYS_LOSS_POWER(`${deg(design)} ${unit}`)}</span>
-          <span>{kw(powerAt(fit, design))}</span>
           <span>{LL.SYS_LOSS_LIMIT()}</span>
           <span>
             {deg(fit.limit)} {unit}
@@ -150,28 +152,50 @@ export const HeatLossCard = ({
                 {deg(t)}
               </text>
             ))}
-            {days.map((d, i) => (
-              <circle
-                key={i}
-                className="sys-loss-day"
-                cx={x(d.t)}
-                cy={y(d.w)}
-                r={2}
+            {/* the plot area, so that the columns of the cursor are degrees */}
+            <g {...on(tMax - tMin + 1)}>
+              <rect
+                x={PAD_L}
+                y={PAD_T}
+                width={W - PAD_L - PAD_R}
+                height={H - PAD_T - PAD_B}
+                fill="transparent"
               />
-            ))}
-            {fit && (
-              <>
-                {/* dashed where no day was measured */}
-                <path className="sys-curve-line estimate" d={line(tMin, coldest)} />
-                <path className="sys-curve-line" d={line(coldest, mildest)} />
-                {fit.limit > mildest && (
+              {days.map((d, i) => (
+                <circle
+                  key={i}
+                  className="sys-loss-day"
+                  cx={x(d.t)}
+                  cy={y(d.w)}
+                  r={2}
+                />
+              ))}
+              {fit && (
+                <>
+                  {/* dashed where no day was measured */}
                   <path
                     className="sys-curve-line estimate"
-                    d={line(mildest, fit.limit)}
+                    d={line(tMin, coldest)}
                   />
-                )}
-              </>
-            )}
+                  <path className="sys-curve-line" d={line(coldest, mildest)} />
+                  {fit.limit > mildest && (
+                    <path
+                      className="sys-curve-line estimate"
+                      d={line(mildest, fit.limit)}
+                    />
+                  )}
+                </>
+              )}
+              {fit && cursor !== null && (
+                <line
+                  x1={x(at)}
+                  x2={x(at)}
+                  y1={PAD_T}
+                  y2={H - PAD_B}
+                  stroke="var(--text-3)"
+                />
+              )}
+            </g>
           </svg>
           <div className="sys-curve-axis">
             <span>
@@ -179,6 +203,11 @@ export const HeatLossCard = ({
             </span>
           </div>
         </div>
+      )}
+      {fit && (
+        <p className="sys-bar-readout">
+          {LL.SYS_LOSS_POWER(`${deg(at)} ${unit}`)}: {kw(powerAt(fit, at))}
+        </p>
       )}
       <p className="sys-starts-note">
         {fit

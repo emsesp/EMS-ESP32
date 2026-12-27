@@ -16,6 +16,7 @@ import {
   tempOf
 } from './heatcurve';
 import type { SysItem } from './model';
+import { useBarCursor } from './useBarCursor';
 
 export { hasHeatCurve } from './heatcurve';
 
@@ -51,6 +52,7 @@ export const HeatCurveCard = ({
   const curve = useMemo(() => readHeatCurve(items, tag), [items, tag]);
   const outdoor = curveOutdoor(items, curve);
   const today = useOutdoorToday(outdoor, !!curve);
+  const { cursor, on } = useBarCursor();
   if (!curve) return null;
 
   const fahrenheit = curve.fahrenheit;
@@ -69,11 +71,10 @@ export const HeatCurveCard = ({
   if (target) flows.push(target);
   const yMin = Math.min(20, Math.floor(Math.min(...flows) / 10) * 10);
   const yMax = Math.ceil((Math.max(...flows) + 2) / 10) * 10;
+  const inRange = (t: number) => Math.max(CURVE_FROM, Math.min(CURVE_TO, t));
   const x = (t: number) =>
     PAD_L +
-    ((Math.min(CURVE_TO, Math.max(CURVE_FROM, t)) - CURVE_FROM) /
-      (CURVE_TO - CURVE_FROM)) *
-      (W - PAD_L - PAD_R);
+    ((inRange(t) - CURVE_FROM) / (CURVE_TO - CURVE_FROM)) * (W - PAD_L - PAD_R);
   const y = (f: number) =>
     PAD_T + ((yMax - f) / (yMax - yMin)) * (H - PAD_T - PAD_B);
   const path = pts
@@ -87,6 +88,12 @@ export const HeatCurveCard = ({
   const expected = live ? curveFlow(curve, outdoor) : null;
   const diff = live && expected !== null ? target - (expected + roomInfl) : 0;
   const unit = fahrenheit ? '°F' : '°C';
+  // under the chart: what the thermostat asks for now, also with the cursor on the dot, else the curve at the cursor
+  const atDot =
+    live &&
+    (cursor === null || CURVE_FROM + cursor === inRange(Math.round(outdoor)));
+  const at = atDot ? outdoor : Math.min(CURVE_FROM + (cursor ?? 0), heatTo);
+  const flowAt = atDot ? target : cursor === null ? null : curveFlow(curve, at);
   const diffText = `${diff > 0 ? '+' : '−'}${Math.abs(deg(diff, true))} ${fahrenheit ? '°F' : 'K'}`;
 
   return (
@@ -109,19 +116,6 @@ export const HeatCurveCard = ({
           <text className="sys-curve-label" x={2} y={10} textAnchor="start">
             {LL.SYS_FLOW()} {unit}
           </text>
-          {today && (
-            <rect
-              className="sys-curve-today"
-              x={x(today.min)}
-              y={PAD_T}
-              width={Math.max(1, x(today.max) - x(today.min))}
-              height={H - PAD_T - PAD_B}
-            >
-              <title>
-                {LL.SYS_OUTDOOR_TODAY({ min: deg(today.min), max: deg(today.max) })}
-              </title>
-            </rect>
-          )}
           {yTicks.map((v) => (
             <g key={v}>
               <line
@@ -152,29 +146,55 @@ export const HeatCurveCard = ({
               {deg(t)}
             </text>
           ))}
-          {curve.summer !== undefined && curve.summer < CURVE_TO && (
-            <line
-              className="sys-curve-summer"
-              x1={x(curve.summer)}
-              x2={x(curve.summer)}
-              y1={PAD_T}
-              y2={H - PAD_B}
+          {/* the plot area, so that the columns of the cursor are degrees */}
+          <g {...on(CURVE_TO - CURVE_FROM + 1)}>
+            <rect
+              x={PAD_L}
+              y={PAD_T}
+              width={W - PAD_L - PAD_R}
+              height={H - PAD_T - PAD_B}
+              fill="transparent"
             />
-          )}
-          <path
-            className={curve.linear ? 'sys-curve-line' : 'sys-curve-line estimate'}
-            d={path}
-          />
-          {live && (
-            <circle className="sys-curve-dot" cx={x(outdoor)} cy={y(target)} r={4}>
-              <title>
-                {LL.SYS_CURVE_NOW({
-                  flow: `${deg(target)}${unit}`,
-                  outdoor: `${deg(outdoor)}${unit}`
-                })}
-              </title>
-            </circle>
-          )}
+            {today && (
+              <rect
+                className="sys-curve-today"
+                x={x(today.min)}
+                y={PAD_T}
+                width={Math.max(1, x(today.max) - x(today.min))}
+                height={H - PAD_T - PAD_B}
+              />
+            )}
+            {curve.summer !== undefined && curve.summer < CURVE_TO && (
+              <line
+                className="sys-curve-summer"
+                x1={x(curve.summer)}
+                x2={x(curve.summer)}
+                y1={PAD_T}
+                y2={H - PAD_B}
+              />
+            )}
+            <path
+              className={curve.linear ? 'sys-curve-line' : 'sys-curve-line estimate'}
+              d={path}
+            />
+            {live && (
+              <circle
+                className="sys-curve-dot"
+                cx={x(outdoor)}
+                cy={y(target)}
+                r={4}
+              />
+            )}
+            {cursor !== null && (
+              <line
+                x1={x(at)}
+                x2={x(at)}
+                y1={PAD_T}
+                y2={H - PAD_B}
+                stroke="var(--text-3)"
+              />
+            )}
+          </g>
         </svg>
         <div className="sys-curve-axis">
           <span>
@@ -182,14 +202,14 @@ export const HeatCurveCard = ({
           </span>
         </div>
       </div>
-      {live && (
-        <p className="sys-energy-hist-summary">
-          {LL.SYS_CURVE_NOW({
-            flow: `${deg(target)}${unit}`,
-            outdoor: `${deg(outdoor)}${unit}`
+      {/* also without a value, so the card keeps its height */}
+      <p className="sys-bar-readout">
+        {flowAt !== null &&
+          LL.SYS_CURVE_NOW({
+            flow: `${deg(flowAt)}${unit}`,
+            outdoor: `${deg(at)}${unit}`
           })}
-        </p>
-      )}
+      </p>
       <p className="sys-starts-note">
         {curve.linear ? LL.SYS_CURVE_LINE() : LL.SYS_CURVE_ESTIMATE()}
       </p>

@@ -774,6 +774,7 @@
 .sys-curve svg {
   display: block;
   overflow: visible;
+  touch-action: pan-y; /* has no effect on the <g> with the cursor */
 }
 .sys-curve-grid {
   stroke: var(--divider);
@@ -903,7 +904,6 @@
 .sys-sched-week {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 .sys-sched-row {
   display: grid;
@@ -911,13 +911,17 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 4px 0;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+/* the bars reach the next row, so that the cursor goes from day to day without a gap */
+.sys-sched-row .sys-sched-bar {
+  padding: 9px 0 10px;
 }
 .sys-sched-row:disabled {
   cursor: default;
@@ -942,7 +946,7 @@
 }
 /* under the bars of the week, which start after the day name */
 .sys-sched-week > .sys-sched-hours {
-  margin: -4px 0 0 60px;
+  margin: -1px 0 0 60px;
 }
 /* time | mode | delete: the mode fills the middle so the delete buttons line up */
 .sys-sched-point {
