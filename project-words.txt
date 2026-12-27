@@ -560,9 +560,11 @@ hpshutdown
 hpswitchvalve
 hpta
 hptc
+hptk
 hptl
 hptr
 hptw
+hpvk
 hristo
 httpc
 humi

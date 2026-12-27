@@ -92,7 +92,7 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0x486, "HpInConfig", true, MAKE_PF_CB(process_HpInConfig), 53);
 
         register_telegram_type(0x492, "HpHeaterConfig", true, MAKE_PF_CB(process_HpHeaterConfig), 5);
-        register_telegram_type(0x488, "HPValve", true, MAKE_PF_CB(process_HpValve), 14);
+        register_telegram_type(0x488, "HPValve", true, MAKE_PF_CB(process_HpValve), 19);
         register_telegram_type(0x489, "HPpassive", false, MAKE_PF_CB(process_passiveCooling), 14);
         register_telegram_type(0x484, "HPSilentMode", true, MAKE_PF_CB(process_HpSilentMode), 65);
         register_telegram_type(0x48B, "HPPumps", true, MAKE_PF_CB(process_HpPumps), 19);
@@ -729,6 +729,10 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpPh1_, DeviceValueType::INT16, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(hpPh1), DeviceValueUOM::DEGREES);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpTa4_, DeviceValueType::INT16, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(hpTa4), DeviceValueUOM::DEGREES);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpTw1_, DeviceValueType::INT16, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(hpTw1), DeviceValueUOM::DEGREES);
+        // passive cooling station PKS9 / HP-PCU
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpTk1_, DeviceValueType::INT16, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(hpTk1), DeviceValueUOM::DEGREES);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpVk1_, DeviceValueType::UINT8, FL_(hpVk1), DeviceValueUOM::PERCENT);
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &hpVk2_, DeviceValueType::UINT8, FL_(hpVk2), DeviceValueUOM::PERCENT);
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &poolOn_, DeviceValueType::BOOL, FL_(poolOn), DeviceValueUOM::NONE, MAKE_CF_CB(set_pool_on));
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &poolSetTemp_,
@@ -2651,12 +2655,14 @@ void Boiler::process_HpValve(const std::shared_ptr<const Telegram> & telegram) {
     has_bitupdate(telegram, hpPoolOn_, 0, 6);
     has_update(telegram, auxHeatMixValve_, 7);
     has_update(telegram, pc1Rate_, 13); // percent
+    has_update(telegram, hpVk1_, 17);   // passive cooling, https://github.com/emsesp/EMS-ESP32/discussions/3657
+    has_update(telegram, hpVk2_, 18);
 }
 
-// Boiler(0x08) -B-> All(0x00), ?(0x0489), data:  offset 0? TK1 passive cooling temperature
+// Boiler(0x08) -B-> All(0x00), ?(0x0489), data: offset 0 TK1 passive cooling flow temperature
 // from #3224: Rx: 08 00 FF 00 03 89 00 00 00 00 80 00 00 00 00 00 00 00 00 65 D9
 void Boiler::process_passiveCooling(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, tk1_, 0);     // guess 16 bit, https://github.com/emsesp/EMS-ESP32/discussions/1797
+    has_update(telegram, hpTk1_, 0);   // https://github.com/emsesp/EMS-ESP32/discussions/3657
     has_update(telegram, pc0lpm_, 12); // https://github.com/emsesp/EMS-ESP32/issues/3224
 }
 

@@ -249,6 +249,9 @@ class Boiler : public EMSdevice {
     int16_t  hpPh1_;
     int16_t  hpTa4_;
     int16_t  hpTw1_;
+    int16_t  hpTk1_;
+    uint8_t  hpVk1_;
+    uint8_t  hpVk2_;
     uint32_t nrgTotal_;
     uint32_t nrgWw_;
     uint32_t nrgHeat_;
@@ -378,8 +381,6 @@ class Boiler : public EMSdevice {
     double  nrgHeatF_; // double calculate for nrgHeat
     double  nrgWwF_;   // double calculate for nrgWw
     uint8_t nomPower_;
-
-    int16_t tk1_;
 
     /*
   // Hybrid heatpump with telegram 0xBB is readable and writeable in boiler and thermostat
