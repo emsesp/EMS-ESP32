@@ -17,6 +17,7 @@ export const useBarCursor = () => {
     style: { touchAction: 'pan-y' },
     onPointerMove: (e: PointerEvent) => point(e, n, cols),
     onPointerDown: (e: PointerEvent) => point(e, n, cols),
+    onPointerCancel: () => setCursor(null), // the finger scrolls the page
     onPointerLeave: (e: PointerEvent) => {
       if (e.pointerType === 'mouse') setCursor(null); // a tapped bar stays chosen
     }
