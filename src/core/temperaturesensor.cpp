@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,6 +27,12 @@ uuid::log::Logger TemperatureSensor::logger_{F_(temperaturesensor), uuid::log::F
 
 // start the 1-wire
 void TemperatureSensor::start(const bool factory_settings) {
+#ifndef EMSESP_STANDALONE
+    if (dallas_gpio_) {
+        bus_.depower(); // in parasite mode the old pin may still be driven high
+    }
+#endif
+
     set_internal_ = factory_settings && EMSESP::system_.board_profile() == "E32V2_2";
     reload();
 
@@ -59,7 +65,11 @@ void TemperatureSensor::reload() {
         dallas_gpio_ = settings.dallas_gpio;
         parasite_    = settings.dallas_parasite;
     });
-    if (dallas_gpio_ && !System::gpio_used_by(dallas_gpio_, "Dallas")) {
+    bool valid_gpio = System::gpio_used_by(dallas_gpio_, "Dallas");
+#ifndef EMSESP_STANDALONE
+    valid_gpio = valid_gpio && digitalPinCanOutput(dallas_gpio_); // 1-wire can't work on an input only pin, e.g. GPIO34-39 on the ESP32
+#endif
+    if (dallas_gpio_ && !valid_gpio) {
         LOG_ERROR("Temperature sensors not started, invalid GPIO %d", dallas_gpio_);
         dallas_gpio_ = 0;
     }
@@ -441,6 +451,10 @@ std::string TemperatureSensor::get_metrics_prometheus() {
     result.reserve(sensors_.size() * 120);
     char val[10];
     for (auto & sensor : sensors_) {
+        if (!Helpers::hasValue(sensor.temperature_c)) {
+            continue; // missing sensor, render_value() returns a nullptr
+        }
+
         result += (std::string) "# HELP emsesp_" + sensor.name() + " " + sensor.name() + ", "
                   + EMSdevice::uom_to_string(EMSESP::system_.fahrenheit() ? DeviceValueUOM::FAHRENHEIT : DeviceValueUOM::DEGREES) + ", readable, visible\n";
         result += (std::string) "# TYPE emsesp_" + sensor.name() + " gauge\n";

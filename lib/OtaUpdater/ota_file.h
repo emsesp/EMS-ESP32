@@ -44,6 +44,11 @@ inline FileType classify(const char * filename, size_t filesize, size_t min_firm
     return FileType::UNSUPPORTED;
 }
 
+// checks for the superblock at the start of a LittleFS image
+inline bool is_littlefs(const uint8_t * data, size_t len) {
+    return len >= 16 && memcmp(data + 8, "littlefs", 8) == 0;
+}
+
 // Accepts a raw 32-char hex digest, optionally with trailing newline or a GNU "hash  filename" suffix.
 inline bool parse_md5(const uint8_t * data, size_t len, std::array<char, 33> & out) {
     size_t i = 0;

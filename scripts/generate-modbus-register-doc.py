@@ -77,6 +77,11 @@ def group_entities_by_device_type(entities):
     return grouped
 
 
+def mdx(text):
+    """Escape characters that Docusaurus would parse as JSX."""
+    return text.replace("<", "&lt;").replace("{", "&#123;")
+
+
 def print_device_entities(device_name, device_entities):
     """Print device entities table using f-strings for better performance."""
     print(f"### {device_name}")
@@ -112,8 +117,8 @@ def print_device_entities(device_name, device_entities):
                 # fallback to original
                 pass
 
-        print(f"| {entity['shortname']} | {entity['fullname']} | {type_base}{type_rest_str} | "
-              f"{entity['uom']} | {entity['writeable']} | {tag_type} | {entity['modbus offset']} | "
+        print(f"| {entity['shortname']} | {mdx(entity['fullname'])} | {type_base}{type_rest_str} | "
+              f"{mdx(entity['uom'])} | {entity['writeable']} | {tag_type} | {entity['modbus offset']} | "
               f"{entity['modbus count']} | {entity['modbus scale factor']} |")
     print()
 

@@ -9,7 +9,6 @@ import type {
   CommandItem,
   Commands,
   CoreData,
-  DashboardData,
   DeviceData,
   DeviceEntity,
   Entities,
@@ -31,10 +30,6 @@ import type {
 } from '../app/main/types';
 
 const MSGPACK_CONFIG = { responseType: 'arraybuffer' as const };
-
-// Dashboard
-export const readDashboard = () =>
-  alovaInstance.Get<DashboardData>('/rest/dashboardData', MSGPACK_CONFIG);
 
 // Devices
 export const readCoreData = () => alovaInstance.Get<CoreData>('/rest/coreData');
@@ -248,6 +243,15 @@ export const readEnergyHistory = (period: EnergyHistoryPeriod = 'day', n?: numbe
   alovaInstance.Get<EnergyHistory>('/rest/energyHistory', {
     params: n !== undefined ? { period, n } : { period }
   });
+/** The stored days that say something about the house: heat for heating and outdoor mean of each. */
+export interface HeatDays {
+  /** counters the heat comes from, empty or missing without one or on boards without outdoor history */
+  sources?: string[];
+  heat: number[]; // kWh
+  t_mean: number[]; // °C
+}
+export const readHeatDays = () =>
+  alovaInstance.Get<HeatDays>('/rest/energyHistory', { params: { period: 'heat' } });
 export interface TempHistory {
   off?: boolean; // not recorded on this board
   hours?: number; // the range asked for

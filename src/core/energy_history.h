@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -95,7 +95,7 @@ class EnergyHistory {
     // force a snapshot now (admin / test). value "reset" wipes the file.
     static bool command(const char * value, const int8_t id, JsonObject output);
 
-    // fill output with period = "day" | "month" | "year" (default day).
+    // fill output with period = "day" | "month" | "year" (default day), or "heat" for the Heat Loss card.
     // max_points caps how many completed bars are returned (0 = all); UI typically asks for 14.
     static bool toJson(JsonObject output, const char * period, uint16_t max_points = 0);
 
@@ -198,6 +198,7 @@ class EnergyHistory {
     static uint32_t delta_centi(uint32_t newer, uint32_t older);
     static void     emit_delta_point(JsonObject pt, const Sample & prev, const Sample & cur, int index, bool daily, const uint32_t * minus = nullptr);
     static void     emit_values(JsonObject pt, const Sample & older, const Sample & newer, int span_days, const uint32_t * minus = nullptr);
+    static void     heat_days(JsonObject output);
     static void     scan_days(std::vector<Excluded> & excluded, FirstSeen (&seen)[N_SEEN]);
     static bool     toggle_exclude(uint32_t ymd, JsonObject output);
 };

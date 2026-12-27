@@ -31,16 +31,8 @@ Commands::AvailableCommands Commands::available_commands(const Shell & shell) co
 }
 
 Commands::AvailableCommand::AvailableCommand(const Command & command)
-    : command_(command) {
-    name_.reserve(command_.name_.size());
-    for (auto name : command_.name_) {
-        name_.push_back(name);
-    }
-
-    arguments_.reserve(command_.arguments_.size());
-    for (auto argument : command_.arguments_) {
-        arguments_.push_back(argument);
-    }
+    : name_(command.name_.cbegin(), command.name_.cend())
+    , arguments_(command.arguments_.cbegin(), command.arguments_.cend()) {
 }
 
 Commands::AvailableCommands::AvailableCommands(const Shell & shell, const command_iterator & begin, const command_iterator & end)
@@ -54,19 +46,15 @@ Commands::AvailableCommands::AvailableCommands(const Shell & shell, const comman
 }
 
 Commands::AvailableCommands::const_iterator Commands::AvailableCommands::cbegin() const {
-    return AvailableCommands::const_iterator(shell_, begin_, begin_, end_);
+    return AvailableCommands::const_iterator(shell_, begin_, end_);
 }
 
 Commands::AvailableCommands::const_iterator Commands::AvailableCommands::cend() const {
-    return AvailableCommands::const_iterator(shell_, begin_, end_, end_);
+    return AvailableCommands::const_iterator(shell_, end_, end_);
 }
 
-Commands::AvailableCommands::const_iterator::const_iterator(const Shell &            shell,
-                                                            const command_iterator & begin,
-                                                            const command_iterator & command,
-                                                            const command_iterator & end)
+Commands::AvailableCommands::const_iterator::const_iterator(const Shell & shell, const command_iterator & command, const command_iterator & end)
     : shell_(std::move(shell))
-    , begin_(begin)
     , command_(command)
     , end_(end) {
     update();
@@ -84,15 +72,6 @@ Commands::AvailableCommands::const_iterator & Commands::AvailableCommands::const
     do {
         ++command_;
     } while (command_ != end_ && !shell_.has_flags(command_->second.flags_, command_->second.not_flags_));
-
-    update();
-    return *this;
-}
-
-Commands::AvailableCommands::const_iterator & Commands::AvailableCommands::const_iterator::operator--() {
-    do {
-        --command_;
-    } while (command_ != begin_ && !shell_.has_flags(command_->second.flags_, command_->second.not_flags_));
 
     update();
     return *this;

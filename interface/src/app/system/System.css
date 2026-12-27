@@ -777,6 +777,10 @@
   stroke: var(--paper);
   stroke-width: 1.5;
 }
+.sys-loss-day {
+  fill: var(--text-3);
+  opacity: 0.6;
+}
 /* the x-axis title, at its end; the y-axis title is at the top of the chart */
 .sys-curve-axis {
   display: flex;
@@ -961,6 +965,123 @@
 @keyframes sys-hp-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+/* ----- Picture of the plant ----- */
+.sys-hp-svg.sys-plant-svg {
+  max-width: 520px;
+}
+.sys-hp-svg.sys-plant-svg.wide {
+  max-width: 1040px;
+}
+/* over the menus and the app bar, below dialogs and toasts */
+.sys-kiosk {
+  position: fixed;
+  inset: 0;
+  z-index: 1210;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+/* base.css reserves room for a scrollbar, which would leave an empty strip on the right */
+html:has(.sys-kiosk) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+/* full screen and kiosk: only the picture, as large as fits */
+.sys-plant:fullscreen,
+.sys-kiosk .sys-plant {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.sys-plant:fullscreen .sys-tile,
+.sys-kiosk .sys-tile {
+  border: 0;
+  border-radius: 0;
+}
+.sys-plant:fullscreen .sys-tile > div,
+.sys-kiosk .sys-tile > div {
+  flex: 1;
+  min-height: 0;
+}
+.sys-plant:fullscreen .sys-plant-svg,
+.sys-kiosk .sys-hp-svg.sys-plant-svg {
+  max-width: none;
+  height: 100%;
+  margin: 0;
+}
+/* the way out on a tablet, in the corner above the picture */
+.sys-plant-close {
+  display: none;
+}
+.sys-plant:fullscreen .sys-plant-close,
+.sys-kiosk .sys-plant-close {
+  display: inline-flex;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.sys-plant-sensors {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 420px;
+  margin: 10px 0;
+}
+.sys-plant-title {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.sys-plant-big {
+  font-size: 24px;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sys-plant-air {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sys-plant-part {
+  cursor: pointer;
+}
+.sys-plant-part:hover .sys-plant-box,
+.sys-plant-part:focus-visible .sys-plant-box {
+  stroke: var(--primary);
+}
+.sys-plant-part:focus {
+  outline: none;
+}
+.sys-plant-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sys-plant-flame 0.7s ease-in-out infinite alternate;
+}
+@keyframes sys-plant-flame {
+  to {
+    transform: scale(0.94, 1.07);
+  }
+}
+.sys-plant-wisp {
+  animation: sys-plant-wisp 1.8s linear infinite;
+}
+@keyframes sys-plant-wisp {
+  from {
+    transform: translateY(2px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sys-plant-flame,
+  .sys-plant-wisp {
+    animation: none;
   }
 }
 /* dots moving along a pipe while water flows */
@@ -1327,6 +1448,7 @@
 }
 
 /* ----- Ventilation schematic ----- */
+.sys-plant-svg,
 .sys-vent-tags,
 .sys-vent-fans,
 .sys-vent {
@@ -1435,8 +1557,16 @@
   height: 8px;
   border-radius: 2px;
 }
+/* room for "-10.5°", so the names don't wrap differently while pointing in the chart */
+.sys-temps-legend b {
+  min-width: 6ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .sys-temps-legend small {
   color: var(--text-3);
+  min-width: 7ch;
+  font-variant-numeric: tabular-nums;
 }
 .sys-temps-groups {
   margin-bottom: 8px;
@@ -1445,5 +1575,13 @@
 .sys-temps-groups .segmented > .toggle-group {
   display: flex;
   flex-wrap: wrap;
-  overflow: visible;
+  gap: 1px;
+}
+/* lines in the gap, right and below: the group clips the ones on its outer edge */
+.sys-temps-groups .segmented > .toggle-group button {
+  flex: 1 1 auto;
+  border-right: 0;
+  box-shadow:
+    1px 0 var(--divider),
+    0 1px var(--divider);
 }

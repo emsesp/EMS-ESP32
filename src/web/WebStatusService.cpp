@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -69,7 +69,7 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
     });
 }
 
-// /rest/energyHistory?period=day|month|year&n=14
+// /rest/energyHistory?period=day|month|year|heat&n=14
 void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     const AsyncWebParameter *     p      = request->getParam("period");
@@ -636,8 +636,12 @@ void WebStatusService::loop() {
         return;
     }
 
-    // a request from getVersions() always forces a fetch, bypassing the schedule and any backoff
-    if (!versions_fetch_requested_.exchange(false)) {
+    // a request from getVersions() bypasses the schedule and any backoff. But the WebUI asks on every page load
+    // and a fetch blocks this loop, so not again within the hour once there is a result to show
+    static uint32_t last_fetch = 0;
+    const bool      requested =
+        versions_fetch_requested_.exchange(false) && (!versions_cache_valid_ || uuid::get_uptime() - last_fetch > VERSIONS_REQUEST_INTERVAL_MS);
+    if (!requested) {
         // with auto_fw_check off we only reach out to emsesp.org when the WebUI asks for version
         // information, so an unattended system never contacts it at all
         if (!EMSESP::system_.auto_fw_check()) {
@@ -654,6 +658,8 @@ void WebStatusService::loop() {
             return;
         }
     }
+
+    last_fetch = uuid::get_uptime();
 
     uint32_t interval;
     if (refresh_versions_cache()) {

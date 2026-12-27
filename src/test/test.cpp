@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2023  Paul Derbyshire
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -1397,9 +1397,6 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
             // request.url("/rest/deviceEntities");
             // EMSESP::webCustomizationService.device_entities(&request);
 
-            // request.url("/rest/dashboardData");
-            // EMSESP::webDataService.dashboard_data(&request);
-
             // COMMANDS
             // shell.invoke_command("call system fetch");
             // request.url("/api/system/fetch");
@@ -2333,7 +2330,7 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
 
         doc.shrinkToFit();
         JsonObject jo = doc.as<JsonObject>();
-        shell.printfln("Length of JSON payload = %d", measureJson(jo));
+        shell.printfln("Length of JSON payload = %u", static_cast<unsigned int>(measureJson(jo)));
 
         Mqtt::queue_publish("test", jo);
         Mqtt::show_mqtt(shell); // show queue
@@ -2790,7 +2787,7 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
 #pragma GCC diagnostic ignored "-Wdiv-by-zero"
 #pragma GCC diagnostic ignored "-Wunused-variable"
         uint8_t a = 2 / 0;
-        shell.printfln("Testing %s", a);
+        shell.printfln("Testing %d", a);
 #pragma GCC diagnostic pop
         ok = true;
     }

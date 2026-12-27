@@ -26,9 +26,7 @@
 #include <list>
 #include <map>
 #include <memory>
-#if UUID_LOG_THREAD_SAFE
 #include <mutex>
-#endif
 #include <string>
 #include <utility>
 #include <vector>
@@ -38,9 +36,7 @@ namespace uuid {
 namespace log {
 
 std::atomic<Level> Logger::global_level_{Level::OFF};
-#if UUID_LOG_THREAD_SAFE
-std::mutex Logger::mutex_;
-#endif
+std::mutex         Logger::mutex_;
 
 //! @cond false
 static Level constrain_level(Level level) {
@@ -74,10 +70,8 @@ std::shared_ptr<std::map<Handler *, Level>> & Logger::registered_handlers() {
 }
 
 void Logger::register_handler(Handler * handler, Level level) {
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
-    auto & handlers = registered_handlers();
+    auto &                      handlers = registered_handlers();
 
     handler->handlers_   = handlers;
     (*handlers)[handler] = level;
@@ -88,9 +82,7 @@ void Logger::unregister_handler(Handler * handler) {
     auto handlers = handler->handlers_.lock();
 
     if (handlers) {
-#if UUID_LOG_THREAD_SAFE
         std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
         if (handlers->erase(handler)) {
             refresh_log_level();
@@ -99,10 +91,8 @@ void Logger::unregister_handler(Handler * handler) {
 };
 
 Level Logger::get_log_level(const Handler * handler) {
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
-    auto & handlers = registered_handlers();
+    auto &                      handlers = registered_handlers();
 
     const auto level = handlers->find(const_cast<Handler *>(handler));
 
@@ -112,36 +102,6 @@ Level Logger::get_log_level(const Handler * handler) {
 
     return Level::OFF;
 }
-
-void Logger::emerg(const char * format, ...) const {
-    if (enabled(Level::EMERG)) {
-        va_list ap;
-
-        va_start(ap, format);
-        vlog(Level::EMERG, format, ap);
-        va_end(ap);
-    }
-};
-
-void Logger::crit(const char * format, ...) const {
-    if (enabled(Level::CRIT)) {
-        va_list ap;
-
-        va_start(ap, format);
-        vlog(Level::CRIT, format, ap);
-        va_end(ap);
-    }
-};
-
-void Logger::alert(const char * format, ...) const {
-    if (enabled(Level::ALERT)) {
-        va_list ap;
-
-        va_start(ap, format);
-        vlog(Level::ALERT, format, ap);
-        va_end(ap);
-    }
-};
 
 void Logger::err(const char * format, ...) const {
     if (enabled(Level::ERR)) {
@@ -203,18 +163,6 @@ void Logger::trace(const char * format, ...) const {
     }
 };
 
-void Logger::log(Level level, const char * format, ...) const {
-    level = constrain_level(level);
-
-    if (enabled(level)) {
-        va_list ap;
-
-        va_start(ap, format);
-        vlog(level, format, ap);
-        va_end(ap);
-    }
-};
-
 void Logger::log(Level level, Facility facility, const char * format, ...) const {
     level = constrain_level(level);
 
@@ -234,8 +182,18 @@ void Logger::vlog(Level level, const char * format, va_list ap) const {
 void Logger::vlog(Level level, Facility facility, const char * format, va_list ap) const {
     std::vector<char, AllocatorPSRAM<char>> text(MAX_LOG_LENGTH + 1);
 
-    if (vsnprintf(text.data(), text.size(), format, ap) <= 0) {
+    const int len = vsnprintf(text.data(), text.size(), format, ap);
+    if (len <= 0) {
         return;
+    }
+
+    // cut off: drop a multi-byte UTF-8 character at the end, it may be incomplete
+    if (static_cast<size_t>(len) > MAX_LOG_LENGTH && (text[MAX_LOG_LENGTH - 1] & 0x80)) {
+        size_t end = MAX_LOG_LENGTH - 1;
+        while (end > 0 && (text[end] & 0xC0) == 0x80) {
+            --end;
+        }
+        text[end] = '\0';
     }
 
     dispatch(level, facility, text);
@@ -245,9 +203,7 @@ void Logger::dispatch(Level level, Facility facility, std::vector<char, Allocato
     std::shared_ptr<Message> message = std::allocate_shared<Message>(AllocatorPSRAM<Message>(), get_uptime_ms(), level, facility, name_, text.data());
     text.resize(0);
 
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     for (auto & handler : *registered_handlers()) {
         if (level <= handler.second) {

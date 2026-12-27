@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -185,7 +185,7 @@ void Mqtt::show_mqtt(uuid::console::Shell & shell) {
     shell.printfln("MQTT is %s", connected() ? F_(connected) : F_(disconnected));
     shell.printfln("MQTT Entity ID format is %d", entity_format_);
 
-    shell.printfln("MQTT publish errors: %lu", mqtt_publish_fails_);
+    shell.printfln("MQTT publish errors: %u", static_cast<unsigned int>(mqtt_publish_fails_));
     shell.printfln("MQTT queue: %d", queuecount_);
     shell.println();
 
@@ -259,7 +259,7 @@ void Mqtt::on_message(const char * topic, const uint8_t * payload, size_t len, c
 
 #if defined(EMSESP_DEBUG)
     if (len) {
-        LOG_DEBUG("Received topic %s => payload '%s' (length %d)", topic, message, len);
+        LOG_DEBUG("Received topic %s => payload '%s' (length %d)", topic, message, static_cast<int>(len));
     } else {
         LOG_DEBUG("Received topic %s", topic);
     }
@@ -780,7 +780,9 @@ bool Mqtt::queue_message(const uint8_t operation, const std::string & topic, con
 #ifndef EMSESP_STANDALONE
     if (packet_id == 0) {
         LOG_WARNING("%s failed: %s", operation == Operation::PUBLISH ? "Publish" : operation == Operation::SUBSCRIBE ? "Subscribe" : "Unsubscribe", fulltopic);
-        mqtt_publish_fails_++;
+        if (operation == Operation::PUBLISH) {
+            mqtt_publish_fails_++;
+        }
     } else {
         queuecount_++; // loop() reads the real size, until then a burst (retained HA configs) still meets the limit
     }
@@ -1494,6 +1496,34 @@ void Mqtt::add_ha_classes(JsonObject doc, const uint8_t device_type, const uint8
     }
 }
 
+// template that turns the EMS mode in the published data into a HA climate mode
+// the mode is published as text, or as its position in mode_options with the enum format Index
+std::string Mqtt::ha_climate_mode_template(const char * mode, const char * undefined_cond, const char * const ** mode_options) {
+    const struct {
+        const char * const * ems;
+        const char *         ha;
+    } modes[] = {{FL_(manual), "heat"}, {FL_(day), "heat"}, {FL_(heat), "heat"}, {FL_(night), "off"}, {FL_(eco), "off"}, {FL_(nofrost), "off"}, {FL_(off), "off"}};
+
+    std::string tpl = std::string("{%if ") + undefined_cond + "%}None";
+    for (const auto & m : modes) {
+        std::string literal;
+        if (EMSESP::system_.enum_format() == ENUM_FORMAT_INDEX) {
+            for (uint8_t i = 0; i < Helpers::count_items(mode_options); i++) {
+                if (!strcmp(mode_options[i][0], m.ems[0])) {
+                    literal = std::to_string(i);
+                }
+            }
+            if (literal.empty()) {
+                continue; // this thermostat doesn't have the mode
+            }
+        } else {
+            literal = std::string("'") + Helpers::translated_word(m.ems) + "'";
+        }
+        tpl += std::string("{%elif ") + mode + "==" + literal + "%}" + m.ha;
+    }
+    return tpl + "{%else%}auto{%endif%}";
+}
+
 // publish the HA climate config
 // https://www.home-assistant.io/integrations/climate.mqtt/
 bool Mqtt::publish_ha_climate_config(const DeviceValue &   dv,
@@ -1520,7 +1550,6 @@ bool Mqtt::publish_ha_climate_config(const DeviceValue &   dv,
     char seltemp_cond[100];
     char currtemp_cond[100];
     char currhum_cond[100];
-    char mode_str_tpl[400];
     char name_s[10];
     char uniq_id_s[60];
     char temp_cmd_s[30];
@@ -1571,24 +1600,6 @@ bool Mqtt::publish_ha_climate_config(const DeviceValue &   dv,
         snprintf(topic_t, sizeof(topic_t), "~/%s", Mqtt::tag_to_topic(device_type, tag).c_str());
     }
 
-    snprintf(mode_str_tpl,
-             sizeof(mode_str_tpl),
-             "{%%if %s%%}None{%%elif %s=='%s'%%}heat{%%elif %s=='%s'%%}heat{%%elif %s=='%s'%%}heat{%%elif %s=='%s'%%}off{%%elif %s=='%s'%%}off{%%elif "
-             "%s=='%s'%%}off{%%else%%}auto{%%endif%%}",
-             hc_mode_cond,
-             hc_mode_s,
-             Helpers::translated_word(FL_(manual)),
-             hc_mode_s,
-             Helpers::translated_word(FL_(day)),
-             hc_mode_s,
-             Helpers::translated_word(FL_(heat)),
-             hc_mode_s,
-             Helpers::translated_word(FL_(night)),
-             hc_mode_s,
-             Helpers::translated_word(FL_(eco)),
-             hc_mode_s,
-             Helpers::translated_word(FL_(off)));
-
     snprintf(name_s, sizeof(name_s), "%s%d", tagname, hc_num);
 
     if (Mqtt::entity_format() == entityFormat::MULTI_SHORT) {
@@ -1607,7 +1618,7 @@ bool Mqtt::publish_ha_climate_config(const DeviceValue &   dv,
     doc["def_ent_id"]    = (std::string) "climate." + uniq_id_s;
     doc["name"]          = name_s;
     doc["mode_stat_t"]   = topic_t;
-    doc["mode_stat_tpl"] = mode_str_tpl;
+    doc["mode_stat_tpl"] = ha_climate_mode_template(hc_mode_s, hc_mode_cond, mode_options);
     doc["temp_cmd_t"]    = temp_cmd_s;
     doc["temp_stat_t"]   = topic_t;
     doc["temp_stat_tpl"] = (std::string) "{{" + seltemp_s + " if " + seltemp_cond + " else 'None'}}";

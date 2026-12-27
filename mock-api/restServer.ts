@@ -1333,7 +1333,6 @@ const EMSESP_DEVICEDATA_ENDPOINT2 = REST_ENDPOINT_ROOT + 'deviceData/:id?';
 const EMSESP_DEVICEENTITIES_ENDPOINT1 = REST_ENDPOINT_ROOT + 'deviceEntities';
 const EMSESP_DEVICEENTITIES_ENDPOINT2 = REST_ENDPOINT_ROOT + 'deviceEntities/:id?';
 
-const EMSESP_DASHBOARD_DATA_ENDPOINT = REST_ENDPOINT_ROOT + 'dashboardData';
 const EMSESP_ENERGY_HISTORY_ENDPOINT = REST_ENDPOINT_ROOT + 'energyHistory';
 // `api/system/history exclude <ymd>` and `reset`, kept until the mock restarts
 const energyExcludedDays = new Set<number>();
@@ -6697,22 +6696,6 @@ function deviceEntities(id: number) {
   return new Response(encoder.encode(data) as BodyInit, { headers });
 }
 
-// prepare dashboard data
-function getDashboardEntityData(id: number) {
-  const device_data = DEVICE_DATA_MAP[id] || { nodes: [] };
-
-  // filter device_data on
-  //  - only add favorite (mask has bit 8 set) except for Custom Entities (type 99)
-  let new_data = (device_data as any).nodes
-    .filter((item: any) => id === 99 || parseInt(item.id.slice(0, 2), 16) & 0x08)
-    .map((item: any, index: number) => ({
-      id: id * 100 + index, // mandatory unique id for table
-      dv: item // devicevalue
-    }));
-
-  return new_data;
-}
-
 // Router routing starts here...
 router
   // EMS-ESP Settings
@@ -6804,195 +6787,6 @@ router
   .get(EMSESP_DEVICEENTITIES_ENDPOINT2, ({ params }) =>
     params.id ? deviceEntities(Number(params.id)) : status(404)
   )
-  .get(EMSESP_DASHBOARD_DATA_ENDPOINT, () => {
-    let dashboard_nodes: { id?: number; n?: string; t?: number; nodes?: any[] }[] =
-      [];
-    let dashboard_object: { id?: number; n?: string; t?: number; nodes?: any[] } =
-      {};
-
-    let fake = false;
-    // let fake = true; // toggle for testing, shows a subset of data
-
-    if (!fake) {
-      // pick EMS devices from coredata
-      for (const element of emsesp_coredata.devices) {
-        const id = element.id;
-        if (!deviceShown(id)) continue;
-
-        dashboard_object = {
-          id: id,
-          n: element.n,
-          t: element.t,
-          nodes: getDashboardEntityData(id)
-        };
-        // only add to dashboard if we have values
-        if ((dashboard_object.nodes ?? []).length > 0) {
-          dashboard_nodes.push(dashboard_object);
-        }
-      }
-
-      // add the custom entity data
-      dashboard_object = {
-        id: DeviceTypeUniqueID.CUSTOM_UID, // unique ID for custom entities
-        t: DeviceType.CUSTOM,
-        nodes: mock_data.heating === 'gas-simple' ? [] : getDashboardEntityData(99)
-      };
-      // only add to dashboard if we have values
-      if ((dashboard_object.nodes ?? []).length > 0) {
-        dashboard_nodes.push(dashboard_object);
-      }
-
-      // add temperature sensor data. no command c
-      // remove system sensors first
-      const enabledTemperatureSensors = emsesp_sensordata.ts.filter(
-        (item) => !item.s
-      );
-      if (enabledTemperatureSensors.length > 0) {
-        const sensor_data = enabledTemperatureSensors.map((item, index) => ({
-          id: DeviceTypeUniqueID.TEMPERATURESENSOR_UID * 100 + index,
-          dv: {
-            id: '00' + item.n,
-            v: item.t, // value is called t in ts (temperature)
-            u: item.u
-          }
-        }));
-        dashboard_object = {
-          id: DeviceTypeUniqueID.TEMPERATURESENSOR_UID,
-          t: DeviceType.TEMPERATURESENSOR,
-          nodes: sensor_data
-        };
-        dashboard_nodes.push(dashboard_object);
-      }
-
-      // add analog sensor data. no command c
-      // remove disabled and system sensors first (t = 0) and create data in one pass
-      const enabledAnalogSensors = emsesp_sensordata.as.filter(
-        (item) => item.t !== 0 && !item.s
-      );
-      if (enabledAnalogSensors.length > 0) {
-        const sensor_data = enabledAnalogSensors.map((item, index) => ({
-          id: DeviceTypeUniqueID.ANALOGSENSOR_UID * 100 + index,
-          dv: {
-            id: '00' + item.n,
-            v: item.v,
-            u: item.u
-          }
-        }));
-        dashboard_object = {
-          id: DeviceTypeUniqueID.ANALOGSENSOR_UID,
-          t: DeviceType.ANALOGSENSOR,
-          nodes: sensor_data
-        };
-        dashboard_nodes.push(dashboard_object);
-      }
-
-      // add the scheduler data
-      const namedSchedules = emsesp_schedule.schedule.filter(
-        (item: any) => item.name
-      );
-      if (namedSchedules.length > 0) {
-        const scheduler_data = namedSchedules.map((item: any, index: number) => ({
-          id: DeviceTypeUniqueID.SCHEDULER_UID * 100 + index,
-          dv: {
-            id: '00' + item.name,
-            c: item.name,
-            v: item.active ? 'on' : 'off',
-            l: ['off', 'on']
-          }
-        }));
-        dashboard_object = {
-          id: DeviceTypeUniqueID.SCHEDULER_UID,
-          t: DeviceType.SCHEDULER,
-          nodes: scheduler_data
-        };
-        dashboard_nodes.push(dashboard_object);
-      }
-
-      // add the command items (executable from dashboard)
-      const namedCommands = emsesp_commands.commands.filter(
-        (item: any) => item.name
-      );
-      if (namedCommands.length > 0) {
-        const command_data = namedCommands.map((item: any, index: number) => ({
-          id: DeviceTypeUniqueID.COMMAND_UID * 100 + index,
-          dv: {
-            id: '00' + item.name,
-            c: item.name
-          }
-        }));
-        dashboard_object = {
-          id: DeviceTypeUniqueID.COMMAND_UID,
-          t: DeviceType.COMMAND,
-          nodes: command_data
-        };
-        dashboard_nodes.push(dashboard_object);
-      }
-
-      // add profiles (executable from dashboard)
-      const namedProfiles = emsesp_profiles.profiles.filter(
-        (item: any) => item.name
-      );
-      if (namedProfiles.length > 0) {
-        const profile_data = namedProfiles.map((item: any, index: number) => ({
-          id: DeviceTypeUniqueID.PROFILE_UID * 100 + index,
-          dv: {
-            id: '00' + item.name,
-            c: item.name
-          }
-        }));
-        dashboard_object = {
-          id: DeviceTypeUniqueID.PROFILE_UID,
-          t: DeviceType.PROFILE,
-          nodes: profile_data
-        };
-        dashboard_nodes.push(dashboard_object);
-      }
-    } else {
-      // for testing only
-      // add the custom entity data
-      // dashboard_object = {
-      //   id: DeviceTypeUniqueID.CUSTOM_UID, // unique ID for custom entities
-      //   t: DeviceType.CUSTOM,
-      //   nodes: getDashboardEntityData(DeviceTypeUniqueID.CUSTOM_UID)
-      // };
-      // if ((dashboard_object.nodes ?? []).length > 0) {
-      //   dashboard_nodes.push(dashboard_object);
-      // }
-      // add the scheduler data
-      // let scheduler_data = emsesp_schedule.schedule.filter((item) => item.name);
-      // let scheduler_data2 = scheduler_data.map((item, index) => ({
-      //   id: DeviceTypeUniqueID.SCHEDULER_UID * 100 + index,
-      //   dv: {
-      //     id: '00' + item.name,
-      //     v: item.active ? 'on' : 'off',
-      //     c: item.name,
-      //     l: ['off', 'on']
-      //   }
-      // }));
-      // dashboard_object = {
-      //   id: DeviceTypeUniqueID.SCHEDULER_UID,
-      //   t: DeviceType.SCHEDULER,
-      //   nodes: scheduler_data2
-      // };
-      // if ((dashboard_object.nodes ?? []).length > 0) {
-      //   dashboard_data.push(dashboard_object);
-      // }
-    }
-
-    const dashboardData = {
-      // connect: false,
-      connected: true,
-      nodes: dashboard_nodes
-    };
-    // console.log('dashboardData: ', dashboardData);
-
-    // Clear references to help with garbage collection
-    dashboard_nodes = [];
-    dashboard_object = {};
-
-    // return dashboard_data; // if not using msgpack
-    return new Response(encoder.encode(dashboardData) as BodyInit, { headers }); // msgpack it
-  })
 
   // GET /rest/switchProgram?hc=1&program=1|2 or ?target=dhw|circ - all 7 RC300 switch days
   .get(EMSESP_SWITCH_PROGRAM_ENDPOINT, (request: any) => {
@@ -7151,6 +6945,26 @@ router
     const url = new URL(request.url, 'http://localhost');
     let period = url.searchParams.get('period') || 'day';
     if (period === 'year') period = 'month';
+    // the Heat Loss card: a house losing 180 W/K, heated below 16 °C, over the last 200 days
+    if (period === 'heat') {
+      const heat: number[] = [];
+      const t_mean: number[] = [];
+      const none = energyHistoryCleared || mock_data.heating === 'gas-simple';
+      for (let i = 0; i < (none ? 0 : 200); i++) {
+        const t =
+          Math.round((5 + 9 * Math.sin(i / 32) + 3 * Math.sin(i * 2.3)) * 10) / 10;
+        const kwh = 0.024 * 180 * (16 - t) + 9 * Math.sin(i * 1.7);
+        t_mean.push(t);
+        heat.push(Math.round(Math.max(0, kwh) * 10) / 10);
+      }
+      const source =
+        mock_data.heating === 'heatpump'
+          ? 'supp_heat'
+          : mock_data.heating === 'gas'
+            ? 'gas_heat'
+            : 'nrg_heat';
+      return { period, sources: none ? [] : [source], heat, t_mean };
+    }
     const nParam = Number(url.searchParams.get('n') || '0');
     const counters = [
       'compr_total',
@@ -7699,6 +7513,12 @@ router
   // Custom Entities
   .post(EMSESP_CUSTOMENTITIES_ENDPOINT, async (request: any) => {
     const content = await request.json();
+    // like the gateway: an entity sent without a value keeps the one it has
+    for (const ei of content.entities) {
+      ei.value ??= emsesp_customentities.entities.find(
+        (e: any) => e.name === ei.name
+      )?.value;
+    }
     emsesp_customentities = content;
     console.log('custom entities saved', emsesp_customentities);
     return status(200);

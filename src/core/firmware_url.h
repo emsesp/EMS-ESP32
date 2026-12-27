@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -65,6 +65,24 @@ inline bool redirect_allowed(const char * url) {
         }
     }
     return false;
+}
+
+// the file name in the URL is the one rename_fw.py gives an image with this project name and version:
+// <project>-<version with _ for .>-ESP32...
+inline bool names_image(const char * url, const char * project, const char * version) {
+    const char * slash = strrchr(url, '/');
+    const char * name  = slash ? slash + 1 : url;
+    const size_t len   = strlen(project);
+    if (len == 0 || *version == '\0' || strncmp(name, project, len) != 0 || name[len] != '-') {
+        return false;
+    }
+    name += len + 1;
+    for (; *version; version++, name++) {
+        if (*name != (*version == '.' ? '_' : *version)) {
+            return false;
+        }
+    }
+    return strncmp(name, "-ESP32", 6) == 0;
 }
 
 } // namespace FirmwareURL

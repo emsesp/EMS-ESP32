@@ -3,6 +3,7 @@
 #include "../../src/core/emsesp_http_client.h"
 #include "../../src/core/mqtt_pieces.h"
 #include "../../src/ESP32React/JsonFile.h"
+#include "ESP_SSLClient.h"
 #include <csignal>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -27,6 +28,42 @@ void profile_empty_call_test() {
     JsonDocument steps;
     TEST_ASSERT_EQUAL(CommandRet::OK, Command::process("/api/profiles/eco_high_price/steps", false, no_value, steps.to<JsonObject>(), true));
     TEST_ASSERT_EQUAL_STRING("2", steps["api_data"]);
+}
+
+// a Profile or Command that calls itself, directly or through another, is stopped. Calls that end still work
+void command_calls_itself_test() {
+    JsonDocument profiles;
+    JsonArray    list       = profiles["profiles"].to<JsonArray>();
+    const char * steps[][2] = {{"self", "profiles/self"},
+                               {"ping", "profiles/pong"},
+                               {"pong", "profiles/ping"},
+                               {"outer", "profiles/inner"},
+                               {"inner", "commands/set"}};
+    for (const auto & step : steps) {
+        JsonObject item           = list.add<JsonObject>();
+        item["name"]              = step[0];
+        item["steps"][0]["cmd"]   = step[1];
+        item["steps"][0]["value"] = "";
+    }
+    EMSESP::webProfileService.update([&](WebProfiles & p) { return WebProfiles::update(profiles.as<JsonObject>(), p); });
+
+    JsonDocument commands;
+    commands["commands"][0]["name"]  = "self";
+    commands["commands"][0]["cmd"]   = "commands/self";
+    commands["commands"][0]["value"] = "";
+    commands["commands"][1]["name"]  = "set";
+    commands["commands"][1]["cmd"]   = "custom/test_ram";
+    commands["commands"][1]["value"] = "15";
+    EMSESP::webCommandService.update([&](WebCommands & c) { return WebCommands::update(commands.as<JsonObject>(), c); });
+
+    TEST_ASSERT_FALSE(EMSESP::webProfileService.dispatchProfile("self"));
+    TEST_ASSERT_FALSE(EMSESP::webProfileService.dispatchProfile("ping"));
+    TEST_ASSERT_FALSE(EMSESP::webCommandService.dispatchCommand("self"));
+    TEST_ASSERT_TRUE(EMSESP::webProfileService.dispatchProfile("outer")); // three levels
+
+    EMSESP::webCustomEntityService.command_setvalue("14", -1, "test_ram");
+    EMSESP::webProfileService.load_test_data();
+    EMSESP::webCommandService.load_test_data();
 }
 
 // reading a profile's value doesn't run it, and a lookup with a string in flash doesn't write into it
@@ -54,6 +91,156 @@ void mqtt_pieces_test() {
     // a missing piece drops the payload
     TEST_ASSERT_TRUE(pieces.add("ab", 2, 0, 6) == MqttPieces::Result::MORE);
     TEST_ASSERT_TRUE(pieces.add("ef", 2, 4, 6) == MqttPieces::Result::MORE);
+}
+
+// an entity without a value never makes a condition true, but a text may still contain it
+void no_value_condition_test() {
+    for (const char * expr :
+         {"boiler/storagetemp2 > 60", "60 < boiler/storagetemp2", "boiler/storagetemp2 != 60", "boiler/storagetemp2 + 5 > 60", "boiler/nosuch > 60"}) {
+        TEST_ASSERT_EQUAL_STRING_MESSAGE("", compute(expr).c_str(), expr);
+    }
+    TEST_ASSERT_EQUAL_STRING("Temp: {}", compute("\"Temp: \" + boiler/storagetemp2").c_str());
+    TEST_ASSERT_EQUAL_STRING("", WebAlertService::resolve_entity("boiler/storagetemp2").c_str());
+    TEST_ASSERT_EQUAL_STRING("", WebAlertService::resolve_entity("boiler/storagetemp2 - boiler/storagetemp1").c_str());
+    // alerts and Spot Price conditions calculate
+    TEST_ASSERT_EQUAL_STRING("58.8", WebAlertService::resolve_entity("boiler/storagetemp1 + 5").c_str());
+}
+
+// any 2xx answer is a success, a value that isn't a text is sent as JSON, and a failed lookup leaves nothing behind
+void url_command_test() {
+    auto run = [](const char * reply, const char * cmd) {
+        ESP_SSLClient::test_reply = reply;
+        return EMSESP::webCommandService.executeCommand("t", std::string(cmd), std::string(), "command");
+    };
+    const char * ok = "HTTP/1.1 200 OK\r\n\r\n42";
+    TEST_ASSERT_TRUE(run("HTTP/1.1 204 No Content\r\n\r\n", "{\"url\":\"http://h/a\",\"value\":\"21\"}"));
+    TEST_ASSERT_FALSE(run("HTTP/1.1 404 Not Found\r\n\r\n", "{\"url\":\"http://h/a\",\"value\":\"21\"}"));
+    TEST_ASSERT_TRUE(run(ok, "{\"url\":\"http://h/a\",\"value\":21}"));
+    TEST_ASSERT_TRUE(ESP_SSLClient::test_request.starts_with("POST ") && ESP_SSLClient::test_request.ends_with("\r\n\r\n21"));
+    TEST_ASSERT_TRUE(run(ok, "{\"url\":\"http://h/a\",\"value\":{\"on\":true}}"));
+    TEST_ASSERT_TRUE(ESP_SSLClient::test_request.ends_with("\r\n\r\n{\"on\":true}"));
+
+    const std::string lookup  = "\"Price: \" + {\"url\":\"http://h/a?key=SECRET\",\"value\":7}";
+    ESP_SSLClient::test_reply = ok;
+    TEST_ASSERT_EQUAL_STRING("Price: 42", compute(lookup).c_str());
+    TEST_ASSERT_TRUE(ESP_SSLClient::test_request.ends_with("\r\n\r\n7"));
+    ESP_SSLClient::test_reply = "HTTP/1.1 500 Error\r\n\r\n";
+    TEST_ASSERT_EQUAL_STRING("", compute(lookup).c_str());
+    ESP_SSLClient::test_reply = "";
+    TEST_ASSERT_EQUAL_STRING("", compute(lookup).c_str());
+}
+
+// saving the schedules keeps the state of the unchanged ones, so a condition that is still true doesn't run again
+void schedule_save_keeps_state_test() {
+    JsonDocument doc;
+    JsonArray    list = doc["schedule"].to<JsonArray>();
+    for (const char * name : {"same", "edited"}) {
+        JsonObject item  = list.add<JsonObject>();
+        item["name"]     = name;
+        item["active"]   = true;
+        item["flags"]    = SCHEDULEFLAG_SCHEDULE_CONDITION;
+        item["time"]     = "1 == 1";
+        item["cmd_name"] = "x";
+    }
+    WebScheduler scheduler;
+    WebScheduler::update(doc.as<JsonObject>(), scheduler);
+    for (ScheduleItem & item : scheduler.scheduleItems) {
+        TEST_ASSERT_EQUAL(0xFF, item.retry_cnt);
+        item.retry_cnt = 1; // has run
+    }
+    list[1]["time"] = "2 == 2";
+    WebScheduler::update(doc.as<JsonObject>(), scheduler);
+    TEST_ASSERT_EQUAL(1, scheduler.scheduleItems.front().retry_cnt);
+    TEST_ASSERT_EQUAL(0xFF, scheduler.scheduleItems.back().retry_cnt);
+    EMSESP::webSchedulerService.load_test_data(); // update() replaced the registered commands
+}
+
+// switching a schedule off and on forgets that its condition has run, so it runs again if it is true
+void schedule_toggle_resets_state_test() {
+    ScheduleItem & item = EMSESP::webSchedulerService.scheduleItems_->front();
+    item.retry_cnt      = 1;                                                             // has run
+    TEST_ASSERT_TRUE(EMSESP::webSchedulerService.command_setvalue("on", -1, item.name)); // already on
+    TEST_ASSERT_EQUAL(1, item.retry_cnt);
+    TEST_ASSERT_TRUE(EMSESP::webSchedulerService.command_setvalue("off", -1, item.name));
+    TEST_ASSERT_TRUE(EMSESP::webSchedulerService.command_setvalue("on", -1, item.name));
+    TEST_ASSERT_EQUAL(0xFF, item.retry_cnt);
+}
+
+// a division by zero has no result, and a date or a version isn't a number
+void calculator_not_a_number_test() {
+    for (const char * expr : {"5/0", "0/0 > 3", "5/0 > 3", "0/0 == 0/0", "log(0) < 3", "sqrt(-1)"}) {
+        TEST_ASSERT_EQUAL_STRING_MESSAGE("", compute(expr).c_str(), expr);
+    }
+    TEST_ASSERT_EQUAL_STRING("1", compute("6/2 == 3.0").c_str());
+    TEST_ASSERT_EQUAL_STRING("nan", compute("\"nan\"").c_str()); // text stays text
+    TEST_ASSERT_EQUAL_STRING("0", compute("\"01.07.2026\" == \"01.07.2025\"").c_str());
+    TEST_ASSERT_EQUAL_STRING("0", compute("\"3.10.0\" == \"3.10.1\"").c_str());
+    TEST_ASSERT_EQUAL_STRING("1", compute("\"3.10.0\" == \"3.10.0\"").c_str());
+}
+
+#ifndef NO_EMSESP_FEATURE_PRICE
+// a scenario that stops matching applies its profile again the next time it matches, but not while it keeps matching
+void price_scenario_matches_again_test() {
+    auto & price  = EMSESP::webPriceService;
+    auto   enable = [&](bool on) {
+        price.update([on](WebPriceSettings & s) {
+            s.enabled = on;
+            s.shadow  = false;
+            strlcpy(s.region, "NL", sizeof(s.region));
+            return StateUpdateResult::CHANGED;
+        });
+        price.loop();
+    };
+    auto set = [](const char * name, const char * value) { EMSESP::webCustomEntityService.command_setvalue(value, -1, name); };
+    auto ram = []() { return compute("custom/test_ram"); };
+
+    JsonDocument profiles;
+    profiles["profiles"][0]["name"]              = "boost";
+    profiles["profiles"][0]["steps"][0]["cmd"]   = "custom/test_ram";
+    profiles["profiles"][0]["steps"][0]["value"] = "99";
+    EMSESP::webProfileService.update([&](WebProfiles & p) { return WebProfiles::update(profiles.as<JsonObject>(), p); });
+    JsonDocument scenarios;
+    JsonObject   item               = scenarios["scenarios"].to<JsonArray>().add<JsonObject>();
+    item["name"]                    = "cheap";
+    item["profile"]                 = "boost";
+    item["conditions"][0]["entity"] = "custom/test_seltemp";
+    item["conditions"][0]["op"]     = ">";
+    item["conditions"][0]["value"]  = "10";
+
+    enable(true);
+    price.test_scenarios(scenarios.as<JsonObject>());
+    set("test_seltemp", "14");
+    price.evaluate_now(false);
+    TEST_ASSERT_EQUAL_STRING("99", ram().c_str());
+    set("test_ram", "0");
+    price.evaluate_now(false); // still the same scenario
+    TEST_ASSERT_EQUAL_STRING("0", ram().c_str());
+    set("test_seltemp", "5");
+    price.evaluate_now(false); // nothing matches
+    set("test_seltemp", "14");
+    price.evaluate_now(false);
+    TEST_ASSERT_EQUAL_STRING("99", ram().c_str());
+
+    JsonDocument none;
+    none["scenarios"].to<JsonArray>();
+    price.test_scenarios(none.as<JsonObject>());
+    enable(false);
+    set("test_ram", "14");
+    EMSESP::webProfileService.load_test_data();
+}
+#endif
+
+// Home Assistant's thermostat mode, with the mode published as text or as a number
+void ha_climate_mode_template_test() {
+    const auto old_format = EMSESP::system_.enum_format();
+    EMSESP::system_.enum_format(ENUM_FORMAT_VALUE);
+    TEST_ASSERT_EQUAL_STRING("{%if c%}None{%elif m=='manual'%}heat{%elif m=='day'%}heat{%elif m=='heat'%}heat{%elif m=='night'%}off{%elif m=='eco'%}off"
+                             "{%elif m=='nofrost'%}off{%elif m=='off'%}off{%else%}auto{%endif%}",
+                             Mqtt::ha_climate_mode_template("m", "c", FL_(enum_mode2)).c_str());
+    EMSESP::system_.enum_format(ENUM_FORMAT_INDEX);
+    TEST_ASSERT_EQUAL_STRING("{%if c%}None{%elif m==1%}heat{%elif m==0%}off{%else%}auto{%endif%}",
+                             Mqtt::ha_climate_mode_template("m", "c", FL_(enum_mode2)).c_str());
+    EMSESP::system_.enum_format(old_format);
 }
 
 // the device lock taken inside a settings lock aborts, in a child process so the tests go on
@@ -305,6 +492,25 @@ void settings_two_saves_test() {
     WebSettings::reset_flags();
 }
 
+// Home Assistant gets the unit only when MQTT restarts. Saving without a change restarts nothing
+void settings_fahrenheit_restarts_mqtt_test() {
+    JsonDocument original;
+    EMSESP::webSettingsService.read(original.to<JsonObject>(), WebSettings::read);
+    TEST_ASSERT_TRUE(Mqtt::ha_enabled());
+    WebSettings::reset_flags();
+    EMSESP::webSettingsService.updateWithoutPropagation(original.as<JsonObject>(), WebSettings::update);
+    TEST_ASSERT_EQUAL(WebSettings::ChangeFlags::NONE, WebSettings::take_flags());
+
+    JsonDocument changed;
+    changed.set(original);
+    changed["fahrenheit"] = true;
+    EMSESP::webSettingsService.updateWithoutPropagation(changed.as<JsonObject>(), WebSettings::update);
+    TEST_ASSERT_EQUAL(WebSettings::ChangeFlags::MQTT, WebSettings::take_flags());
+
+    EMSESP::webSettingsService.updateWithoutPropagation(original.as<JsonObject>(), WebSettings::update);
+    WebSettings::reset_flags();
+}
+
 static double analog_value(uint8_t gpio) {
     for (const auto & sensor : EMSESP::analogsensor_.sensors()) {
         if (sensor.gpio() == gpio) {
@@ -524,22 +730,50 @@ void modbus_write_reply_test() {
     TEST_ASSERT_TRUE(single == std::vector<uint8_t>({id, 0x06, hi, lo, 0, 42}));
     const auto multiple = Modbus::handleWrite(ModbusMessage({id, 0x10, hi, lo, 0, 1, 2, 0, 42}))._data;
     TEST_ASSERT_TRUE(multiple == std::vector<uint8_t>({id, 0x10, hi, lo, 0, 1}));
+
+    // registers are in °C (here * 10), also when the unit is °F. The thermostat takes half degrees
+    const auto write = [&](uint16_t value) -> int {
+        const auto reply = Modbus::handleWrite(ModbusMessage({id, 0x06, hi, lo, (uint8_t)(value >> 8), (uint8_t)(value & 0xFF)}))._data;
+        int        sent  = -1;
+        for (const auto & tx : EMSESP::txservice_.queue()) {
+            if (reply[1] == 0x06 && tx.telegram_->operation == Telegram::Operation::TX_WRITE) {
+                sent = tx.telegram_->message_data[0]; // the last one
+            }
+        }
+        return sent;
+    };
+    TEST_ASSERT_EQUAL(42, write(210));
+    EMSESP::system_.fahrenheit(true);
+    const int normal = write(205), highest = write(300), too_high = write(500);
+    EMSESP::system_.fahrenheit(false);
+    TEST_ASSERT_EQUAL(41, normal);
+    TEST_ASSERT_EQUAL(60, highest);
+    TEST_ASSERT_EQUAL(-1, too_high);
 }
 
 void run_web_services_tests() {
 #ifndef NO_EMSESP_FEATURE_PRICE
     RUN_TEST(price_fold_clock_change_test);
     RUN_TEST(price_preview_condition_test);
+    RUN_TEST(price_scenario_matches_again_test);
 #endif
     RUN_TEST(http_reason_phrase_test);
+    RUN_TEST(no_value_condition_test);
+    RUN_TEST(calculator_not_a_number_test);
+    RUN_TEST(url_command_test);
+    RUN_TEST(schedule_save_keeps_state_test);
+    RUN_TEST(schedule_toggle_resets_state_test);
+    RUN_TEST(ha_climate_mode_template_test);
     RUN_TEST(settings_keep_email_pass_test);
     RUN_TEST(settings_rejected_gpio_test);
     RUN_TEST(lock_order_check_test);
     RUN_TEST(profile_empty_call_test);
+    RUN_TEST(command_calls_itself_test);
     RUN_TEST(profile_value_read_test);
     RUN_TEST(mqtt_pieces_test);
     RUN_TEST(settings_first_load_gpio_test);
     RUN_TEST(settings_two_saves_test);
+    RUN_TEST(settings_fahrenheit_restarts_mqtt_test);
     RUN_TEST(analog_edit_keeps_values_test);
     RUN_TEST(analog_type_change_test);
     RUN_TEST(alerts_keep_webhook_token_test);

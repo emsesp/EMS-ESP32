@@ -189,6 +189,7 @@ cpp_entry_template = Template(
 
 # read translations
 listNames = {}
+fl_names = set()
 transre = re.compile(r'^MAKE_TRANSLATION\(([^,\s]+)\s*,\s*\"([^\"]+)\"')
 try:
     with open('./src/core/locale_translations.h', 'r', encoding='utf-8', errors='replace') as transf:
@@ -196,6 +197,7 @@ try:
             m = transre.match(line)
             if m is not None:
                 listNames[m.group(2)] = m.group(1)
+                fl_names.add(m.group(1))
 except FileNotFoundError:
     # Handle case where file doesn't exist
     raise Exception('Error! locale_translations.h not found')
@@ -204,6 +206,9 @@ previous_version, previous_active, previous_retired, previous_names = read_heade
 if not previous_active and not args.allow_new_map:
     raise Exception('Error! Previous modbus map "' + args.previous + '" has no entries. All register offsets would be renumbered. '
                     'Use --allow-new-map if that is really intended.')
+
+# several translations can share a short name: an entity already in the map keeps the one it has there
+known_names = {(key[0], key[1], previous_names.get(key)): key[2] for key in previous_active if key[2] in fl_names}
 
 entities = []
 
@@ -241,7 +246,7 @@ for entity in entities:
     lookup_name = entity_shortname.split('.')[-1]
     if lookup_name not in listNames:
         raise KeyError(f"Error! Translation not found for '{lookup_name}' (entity: '{entity_shortname}'). Please add it to locale_translations.h")
-    fl_name = listNames[lookup_name]
+    fl_name = known_names.get((device_type_name, tag_type, lookup_name), listNames[lookup_name])
 
     group = groups.setdefault((device_type_name, tag_type), {})
     if fl_name in group:

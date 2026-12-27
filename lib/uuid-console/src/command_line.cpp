@@ -110,6 +110,31 @@ CommandLine::CommandLine(std::initializer_list<const std::vector<std::string>> a
     }
 }
 
+size_t CommandLine::find_separator(const std::string & line, size_t start) {
+    char quote  = 0;
+    bool escape = false;
+
+    for (size_t i = start; i < line.length(); i++) {
+        const char c = line[i];
+
+        if (c == ';' && !quote) {
+            return i;
+        } else if (escape) {
+            escape = false;
+        } else if (c == '\\') {
+            escape = true;
+        } else if (quote) {
+            if (c == quote) {
+                quote = 0;
+            }
+        } else if (c == '"' || c == '\'') {
+            quote = c;
+        }
+    }
+
+    return line.length();
+}
+
 std::string CommandLine::to_string(size_t reserve) const {
     std::string line;
     size_t      escape = escape_parameters_;

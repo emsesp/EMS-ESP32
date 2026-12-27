@@ -7,6 +7,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { DeviceValueUOM } from '../main/types';
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
+import { tempOf } from './heatcurve';
 import {
   cap1,
   capLabel,
@@ -177,7 +178,52 @@ const numVal = (item: SysItem | undefined): number | undefined => {
   return Number.isFinite(n) ? n : undefined;
 };
 
-const clamp01 = (f: number): number => Math.max(0, Math.min(1, f));
+/**
+ * What the heat pump does, the one set of rules for this card and PlantView. While the
+ * utility blocks it the compressor is off, whatever the unit reports. The COP is empty while it
+ * cannot be trusted: compressor off or defrosting.
+ */
+export const hpStatus = (items: readonly SysItem[]) => {
+  const activity = hpItem(items, 'hpactivity');
+  const kind = activityKind(activity);
+  const compressor = hpItem(items, 'hpcompon');
+  const booster = hpItem(items, 'auxheaterstatus');
+  const running =
+    kind === 'heating' ||
+    kind === 'cooling' ||
+    kind === 'hot_water' ||
+    kind === 'pool' ||
+    kind === 'pool_heating' ||
+    kind === 'defrost';
+  // without on/off and activity only the speed tells
+  const compressorOn =
+    !inputSignals(items).evuOn &&
+    (isOn(compressor) ||
+      running ||
+      (!compressor && !activity && (numVal(compSpdItem(items)) ?? 0) > 0));
+  // auxheaterstatus is an hpactivity enum: option 0 is "none", the rest name what it heats
+  const boosterIdx = enumIndex(booster);
+  const boosterOn = boosterIdx >= 0 ? boosterIdx > 0 : isOn(booster);
+
+  // live COP = heat output / electrical power; boiler sends hppower in kW, the HP module in W
+  const watts = (item: SysItem | undefined): number | undefined => {
+    const v = numVal(item);
+    return v === undefined
+      ? undefined
+      : item?.dv.u === DeviceValueUOM.KW
+        ? v * 1000
+        : v;
+  };
+  const heatOut = watts(hpItem(items, 'hppower'));
+  const elecIn = watts(hpItem(items, 'hpcurrpower'));
+  const ratio = heatOut && elecIn && elecIn > 50 ? heatOut / elecIn : 0;
+  const trusted = compressorOn && kind !== 'defrost';
+  const cop = trusted && ratio >= 0.5 && ratio <= 10 ? ratio.toFixed(1) : '';
+
+  return { kind, compressorOn, boosterOn, boosterIdx, cop };
+};
+
+export const clamp01 = (f: number): number => Math.max(0, Math.min(1, f));
 
 /** A water pipe: grey when idle, coloured with moving dots while water flows through it. */
 const Pipe = ({
@@ -237,7 +283,7 @@ const HouseSvg = ({
   outdoor: string;
   room: string;
   dhwTemp: string;
-  dhwFill: number;
+  dhwFill: number | undefined;
   fanSpeed: string;
   fanLabel: string;
   compSpeed: string;
@@ -248,7 +294,7 @@ const HouseSvg = ({
   copLabel: string;
 }) => {
   const tankH = 64;
-  const fillH = tankH * dhwFill;
+  const warmH = dhwFill === undefined ? undefined : (tankH - 4) * dhwFill;
   const fanColor = blocked
     ? 'var(--warning)'
     : defrost
@@ -408,13 +454,14 @@ const HouseSvg = ({
           </text>
         )}
       </g>
-      {/* supply (warm) and return (cold) between outdoor and indoor unit */}
+      {/* warm and cold pipe between outdoor and indoor unit */}
       <Pipe d="M66 128 H104 V146 H112" color="var(--hp-warm)" active={flowing} />
       <Pipe d="M112 158 H66" color="var(--hp-cold)" active={flowing} />
-      <text x="82" y="123" textAnchor="middle" className="sys-hp-lbl warm">
+      {/* heating water temperatures, in the house: on a split unit the pipes outside carry refrigerant */}
+      <text x="162" y="149" className="sys-hp-lbl warm">
         {supply}
       </text>
-      <text x="82" y="170" textAnchor="middle" className="sys-hp-lbl cold">
+      <text x="230" y="149" textAnchor="end" className="sys-hp-lbl cold">
         {ret}
       </text>
       {/* indoor unit / booster, volume flow inside */}
@@ -435,7 +482,7 @@ const HouseSvg = ({
       <Pipe d="M124 140 V124" color="var(--hp-warm)" active={flowing && heating} />
       <Pipe d="M150 152 H158" color="var(--hp-warm)" active={flowing && heating} />
       <Pipe d="M144 140 V136 H236" color="var(--primary)" active={flowing && dhw} />
-      {/* DHW cylinder, filled up to its temperature */}
+      {/* DHW cylinder, warm water on top of the cold */}
       <g transform={`translate(236,${168 - tankH})`}>
         <rect
           width="26"
@@ -445,15 +492,22 @@ const HouseSvg = ({
           stroke={dhw ? 'var(--primary)' : 'var(--border)'}
           strokeWidth={dhw ? 2 : 1}
         />
-        {fillH > 0 && (
-          <rect
-            x="2"
-            y={tankH - 2 - (tankH - 4) * dhwFill}
-            width="22"
-            height={(tankH - 4) * dhwFill}
-            rx={Math.min(8, ((tankH - 4) * dhwFill) / 2)}
-            fill="var(--primary-soft)"
-          />
+        {warmH !== undefined && (
+          <>
+            <clipPath id="sys-hp-tank">
+              <rect x="2" y="2" width="22" height={tankH - 4} rx="8" />
+            </clipPath>
+            <g clipPath="url(#sys-hp-tank)" fillOpacity="0.55">
+              <rect x="2" y="2" width="22" height={warmH} fill="var(--hp-warm)" />
+              <rect
+                x="2"
+                y={2 + warmH}
+                width="22"
+                height={tankH - 4 - warmH}
+                fill="var(--hp-cold)"
+              />
+            </g>
+          </>
         )}
         {/* tank temperature above the cylinder, clear of the pipe going in */}
         <text x="13" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
@@ -483,9 +537,9 @@ export const HpSchematic = ({
     LL.SYS_HP_OVERVIEW();
 
   const activity = hpItem(items, 'hpactivity');
-  const kind = activityKind(activity);
   const compressor = hpItem(items, 'hpcompon');
   const booster = hpItem(items, 'auxheaterstatus');
+  const { kind, compressorOn, boosterOn, boosterIdx, cop } = hpStatus(items);
   const pump =
     hpItem(items, 'heatingpump') ?? findItem(items, 'heatpump:heatingpumpmod');
   // hybrid (HM200 + gas boiler): boiler:curflowtemp/rettemp are the gas boiler's, so the HP module wins
@@ -506,17 +560,6 @@ export const HpSchematic = ({
     hpItem(items, 'hptw1')
   );
 
-  const running =
-    kind === 'heating' ||
-    kind === 'cooling' ||
-    kind === 'hot_water' ||
-    kind === 'pool' ||
-    kind === 'pool_heating' ||
-    kind === 'defrost';
-  const compressorOn = isOn(compressor) || running;
-  // auxheaterstatus is an hpactivity enum: option 0 is "none", the rest name what it heats
-  const boosterIdx = enumIndex(booster);
-  const boosterOn = boosterIdx >= 0 ? boosterIdx > 0 : isOn(booster);
   // prefer hpactivity for heating vs DHW; fall back to the switch valve
   const dhw =
     kind === 'hot_water' ||
@@ -545,24 +588,11 @@ export const HpSchematic = ({
     (i) => i.key === 'thermostat:hc/currtemp' && num(i) !== '–'
   );
 
-  // tank fill: 10 °C is empty, the DHW setpoint (or 60 °C) is full
-  const dhwCur = numVal(dhwTemp);
-  const dhwSet = Math.max(30, numVal(findItem(items, 'boiler:dhw/seltemp')) ?? 60);
-  const dhwFill = dhwCur === undefined ? 0 : clamp01((dhwCur - 10) / (dhwSet - 10));
-
-  // live COP = heat output / electrical power; boiler sends hppower in kW, the HP module in W
-  const watts = (item: SysItem | undefined): number | undefined => {
-    const v = numVal(item);
-    return v === undefined
-      ? undefined
-      : item?.dv.u === DeviceValueUOM.KW
-        ? v * 1000
-        : v;
-  };
-  const heatOut = watts(hpItem(items, 'hppower'));
-  const elecIn = watts(hpItem(items, 'hpcurrpower'));
-  const copVal = heatOut && elecIn && elecIn > 50 ? heatOut / elecIn : 0;
-  const cop = copVal >= 0.5 && copVal <= 10 ? copVal.toFixed(1) : '';
+  // warm part of the tank: none at 10 °C, all of it at the DHW setpoint (or 60 °C), whatever unit is shown
+  const dhwCur = tempOf(dhwTemp);
+  const dhwSet = Math.max(30, tempOf(findItem(items, 'boiler:dhw/seltemp')) ?? 60);
+  const dhwFill =
+    dhwCur === undefined ? undefined : clamp01((dhwCur - 10) / (dhwSet - 10));
 
   const signal = inputSignals(items);
   const pvOn = signal.pvOn;
@@ -598,14 +628,14 @@ export const HpSchematic = ({
       drag={drag}
     >
       <HouseSvg
-        compressorOn={compressorOn && !evuOn}
+        compressorOn={compressorOn}
         boosterOn={boosterOn}
         defrost={defrosting}
         dhw={dhw}
         heating={heatingOn && !dhw && !defrosting}
         pvOn={pvOn}
         blocked={evuOn}
-        flowing={isOn(pump) || (compressorOn && !evuOn)}
+        flowing={isOn(pump) || compressorOn}
         supply={deg(supply)}
         ret={deg(ret)}
         flow={volumeFlow ? format(volumeFlow.dv.v, volumeFlow.dv.u) : ''}
@@ -617,19 +647,19 @@ export const HpSchematic = ({
         fanLabel={fanSpd?.label ?? ''}
         compSpeed={compSpd ? format(compSpd.dv.v, compSpd.dv.u) : ''}
         compLabel={compSpd?.label ?? ''}
-        compFrac={compressorOn && !evuOn ? clamp01((numVal(compSpd) ?? 0) / 100) : 0}
-        cop={compressorOn && !evuOn && !defrosting ? cop : ''}
+        compFrac={compressorOn ? clamp01((numVal(compSpd) ?? 0) / 100) : 0}
+        cop={cop}
         copName={cooling ? LL.SYS_ENERGY_EER() : LL.SYS_ENERGY_COP()}
         copLabel={`${hpItem(items, 'hppower')?.label ?? ''} / ${hpItem(items, 'hpcurrpower')?.label ?? ''}`}
       />
       <div className="sys-hp-stats">
         <TileStat
           label={LL.SYS_ENERGY_COMPRESSOR()}
-          state={stateOf(compressorOn && !evuOn)}
+          state={stateOf(compressorOn)}
           value={
             !compressor && !activity
               ? '–'
-              : compressorOn && !evuOn
+              : compressorOn
                 ? LL.SYS_HP_ACTIVE()
                 : LL.SYS_HP_OFF()
           }

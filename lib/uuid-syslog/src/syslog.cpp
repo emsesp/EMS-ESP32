@@ -19,75 +19,23 @@
 #include "uuid/syslog.h"
 #include "../../src/core/emsesp.h"
 
-#ifndef UUID_SYSLOG_HAVE_GETTIMEOFDAY
-#if defined(ARDUINO_ARCH_ESP8266)
-// time() does not return UTC on the ESP8266: https://github.com/esp8266/Arduino/issues/4637
-#define UUID_SYSLOG_HAVE_GETTIMEOFDAY 1
-#endif
-#endif
-
-#ifndef UUID_SYSLOG_HAVE_GETTIMEOFDAY
-#define UUID_SYSLOG_HAVE_GETTIMEOFDAY 0
-#endif
-
-#ifndef UUID_SYSLOG_HAVE_IPADDRESS_TYPE
-#define UUID_SYSLOG_HAVE_IPADDRESS_TYPE 0
-#endif
-
-#ifndef UUID_SYSLOG_ARP_CHECK
-#if defined(LWIP_VERSION_MAJOR) && defined(LWIP_IPV4) && LWIP_VERSION_MAJOR >= 2 && LWIP_IPV4
-#define UUID_SYSLOG_ARP_CHECK 1
-#endif
-#endif
-
-#ifndef UUID_SYSLOG_ARP_CHECK
-#define UUID_SYSLOG_ARP_CHECK 0
-#endif
-
-#ifndef UUID_SYSLOG_NDP_CHECK
-#if defined(LWIP_VERSION_MAJOR) && defined(LWIP_IPV6) && LWIP_VERSION_MAJOR >= 2 && LWIP_IPV6
-#define UUID_SYSLOG_NDP_CHECK 1
-#endif
-#endif
-
-#ifndef UUID_SYSLOG_NDP_CHECK
-#define UUID_SYSLOG_NDP_CHECK 0
-#endif
-
-#if UUID_SYSLOG_ARP_CHECK or UUID_SYSLOG_NDP_CHECK
-#include <lwip/netif.h>
-#endif
-#if UUID_SYSLOG_ARP_CHECK
-#include <lwip/ip4_addr.h>
-#include <lwip/etharp.h>
-#endif
-#if UUID_SYSLOG_NDP_CHECK
-#include <lwip/ip6_addr.h>
-#include <lwip/nd6.h>
-#endif
+#include <sys/time.h>
 
 #include <algorithm>
 #include <list>
 #include <memory>
-#if UUID_SYSLOG_THREAD_SAFE
 #include <mutex>
-#endif
 #include <string>
 
 #include <uuid/common.h>
 #include <uuid/log.h>
+#include <uuid/utc_offset.h>
 
-#ifndef UUID_SYSLOG_UDP_BASE_MESSAGE_DELAY
-#define UUID_SYSLOG_UDP_BASE_MESSAGE_DELAY 100
-#endif
-
-#ifndef UUID_SYSLOG_UDP_IPV4_ARP_MESSAGE_DELAY
-#define UUID_SYSLOG_UDP_IPV4_ARP_MESSAGE_DELAY 10
-#endif
-
-#ifndef UUID_SYSLOG_UDP_IPV6_NDP_MESSAGE_DELAY
-#define UUID_SYSLOG_UDP_IPV6_NDP_MESSAGE_DELAY 10
-#endif
+static constexpr uint64_t MESSAGE_DELAY_MS      = 10;      // between two messages
+static constexpr uint64_t MESSAGE_DELAY_COLD_MS = 100;     // after a failure or a quiet period: lwIP holds few packets while it looks up the MAC address
+static constexpr uint64_t QUIET_PERIOD_MS       = 60000;   // no message sent for this long is a quiet period
+static constexpr uint64_t DNS_RETRY_MS          = 30000;   // a lookup blocks the main loop
+static constexpr uint64_t DNS_REFRESH_MS        = 3600000; // the server may get another address
 
 static const char __pstr__logger_name[] = "syslog";
 
@@ -95,22 +43,15 @@ namespace uuid {
 
 namespace syslog {
 
-uuid::log::Logger SyslogService::logger_{__pstr__logger_name, uuid::log::Facility::SYSLOG};
-bool              SyslogService::QueuedLogMessage::time_good_ = false;
-
-void SyslogService::start() {
-    uuid::log::Logger::register_handler(this, uuid::log::Level::ALL);
-}
+bool SyslogService::QueuedLogMessage::time_good_ = false;
 
 uuid::log::Level SyslogService::log_level() const {
     return uuid::log::Logger::get_log_level(this);
 }
 
 void SyslogService::remove_queued_messages(uuid::log::Level level) {
-#if UUID_SYSLOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
-    unsigned long offset = 0;
+    unsigned long               offset = 0;
 
     for (auto it = log_messages_.begin(); it != log_messages_.end();) {
         if (it->content_->level > level) {
@@ -130,32 +71,11 @@ void SyslogService::log_level(uuid::log::Level level) {
         remove_queued_messages(level);
     }
 
-    // commented out for EMS-ESP
-
-    /*
-    static bool level_set = false;
-    level_set             = true;
-    bool level_changed = !level_set || (level != log_level());
-    
-    if (level_changed) {
-         logger_.info("Log level set to %S", uuid::log::format_level_uppercase(level));
-    }
-    */
-
     uuid::log::Logger::register_handler(this, level);
 }
 
-size_t SyslogService::maximum_log_messages() const {
-#if UUID_SYSLOG_THREAD_SAFE
-    std::lock_guard<std::mutex> lock{mutex_};
-#endif
-    return maximum_log_messages_;
-}
-
 void SyslogService::maximum_log_messages(size_t count) {
-#if UUID_SYSLOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
     maximum_log_messages_ = std::max((size_t)1, count);
 
     while (log_messages_.size() > maximum_log_messages_) {
@@ -163,52 +83,30 @@ void SyslogService::maximum_log_messages(size_t count) {
     }
 }
 
-size_t SyslogService::current_log_messages() const {
-#if UUID_SYSLOG_THREAD_SAFE
+size_t SyslogService::queued() const {
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
-
     return log_messages_.size();
 }
 
-std::pair<IPAddress, uint16_t> SyslogService::destination() const {
-    return std::make_pair(ip_, port_);
-}
-
-void SyslogService::destination(IPAddress ip, uint16_t port) {
-    ip_   = ip;
-    port_ = port;
-
-    if ((uint32_t)ip_ == (uint32_t)0) {
-        started_ = false;
-        remove_queued_messages(log_level());
-        host_.clear();
-    }
-}
-
 void SyslogService::destination(const char * host, uint16_t port) {
-    if (host == nullptr || host[0] == '\0') {
+    udp_.stop(); // an open socket only sends to its own address type, IPv4 or IPv6
+    host_.clear();
+    port_        = port;
+    last_lookup_ = 0;
+
+    const bool has_host = host != nullptr && host[0] != '\0';
+    if (!has_host || !ip_.fromString(host)) {
+        ip_ = IPAddress();
+        if (has_host) {
+            host_ = host; // can_transmit() looks it up
+            return;
+        }
+    }
+
+    if (ip_ == IPAddress()) {
         started_ = false;
         remove_queued_messages(log_level());
-        ip_ = (IPAddress)(uint32_t)0;
-        host_.clear();
-        return;
     }
-    host_ = host;
-    port_ = port;
-    if (ip_.fromString(host)) {
-        host_.clear();
-        if ((uint32_t)ip_ == (uint32_t)0) {
-            started_ = false;
-            remove_queued_messages(log_level());
-        }
-    } else {
-        ip_ = (IPAddress)(uint32_t)0;
-    }
-}
-
-std::string SyslogService::hostname() const {
-    return hostname_;
 }
 
 void SyslogService::hostname(std::string hostname) {
@@ -217,10 +115,6 @@ void SyslogService::hostname(std::string hostname) {
     } else {
         hostname_ = std::move(hostname);
     }
-}
-
-unsigned long SyslogService::mark_interval() const {
-    return mark_interval_ / 1000;
 }
 
 void SyslogService::mark_interval(unsigned long interval) {
@@ -232,14 +126,9 @@ SyslogService::QueuedLogMessage::QueuedLogMessage(unsigned long id, std::shared_
     , content_(std::move(content)) {
     // Added for EMS-ESP
     if (time_good_ || emsesp::EMSESP::network_.network_connected()) {
-#if UUID_SYSLOG_HAVE_GETTIMEOFDAY
         if (gettimeofday(&time_, nullptr) != 0) {
             time_.tv_sec = (time_t)-1;
         }
-#else
-        time_.tv_sec  = time(nullptr);
-        time_.tv_usec = 0;
-#endif
         if (time_.tv_sec >= 0 && time_.tv_sec < 18140 * 86400) {
             time_.tv_sec = (time_t)-1;
         }
@@ -263,71 +152,47 @@ void SyslogService::add_message(std::shared_ptr<uuid::log::Message> & message) {
 }
 
 void SyslogService::operator<<(std::shared_ptr<uuid::log::Message> message) {
-#if UUID_SYSLOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     add_message(message);
 }
 
 void SyslogService::loop() {
-#if UUID_SYSLOG_THREAD_SAFE
     std::unique_lock<std::mutex> lock{mutex_};
-#endif
-    size_t count = std::max((size_t)1, MAX_LOG_MESSAGES);
 
-    while (!log_messages_.empty()) {
-#if UUID_SYSLOG_THREAD_SAFE
+    // one message per call, the main loop has other work to do
+    if (!log_messages_.empty()) {
         lock.unlock();
-#endif
 
-        if (!can_transmit())
+        if (!can_transmit()) {
             return;
+        }
 
-#if UUID_SYSLOG_THREAD_SAFE
         lock.lock();
 
-        if (log_messages_.empty())
-            break;
-#endif
+        if (log_messages_.empty()) {
+            return;
+        }
 
         auto message = log_messages_.front();
 
-        started_ = true;
-
-#if UUID_SYSLOG_THREAD_SAFE
         lock.unlock();
-#endif
 
-        auto ok = transmit(message);
+        started_      = true;
+        const bool ok = transmit(message);
+
+        ::yield();
+
+        lock.lock();
+
+        const bool quiet = last_message_ == 0 || last_transmit_ - last_message_ > QUIET_PERIOD_MS;
+        message_delay_   = (ok && !quiet) ? MESSAGE_DELAY_MS : MESSAGE_DELAY_COLD_MS;
+
         if (ok) {
-#if UUID_SYSLOG_THREAD_SAFE
-            lock.lock();
-#endif
-
             last_message_ = last_transmit_;
             if (!log_messages_.empty() && log_messages_.front().content_ == message.content_) {
                 log_messages_.pop_front();
             }
-
-#if UUID_SYSLOG_THREAD_SAFE
-            lock.unlock();
-#endif
-        }
-
-        ::yield();
-
-#if UUID_SYSLOG_THREAD_SAFE
-        lock.lock();
-#endif
-
-        if (!ok) {
-            break;
-        }
-
-        count--;
-        if (count == 0) {
-            break;
         }
     }
 
@@ -347,146 +212,33 @@ void SyslogService::loop() {
 }
 
 bool SyslogService::can_transmit() {
-    if (!host_.empty() && (uint32_t)ip_ == 0) {
-        WiFi.hostByName(host_.c_str(), ip_);
-    }
+    const uint64_t now = uuid::get_uptime_ms();
 
-#if UUID_SYSLOG_HAVE_IPADDRESS_TYPE
-    if (ip_.isV4() && (uint32_t)ip_ == (uint32_t)0) {
-        return false;
-    }
-#else
-    if ((uint32_t)ip_ == (uint32_t)0) {
-        return false;
-    }
-#endif
-
-    // if (!emsesp::EMSESP::system_.network_connected()) {
-    //     return false;
-    // }
-
-    const uint64_t now           = uuid::get_uptime_ms();
-    uint64_t       message_delay = UUID_SYSLOG_UDP_BASE_MESSAGE_DELAY;
-
-#if UUID_SYSLOG_ARP_CHECK
-#if UUID_SYSLOG_HAVE_IPADDRESS_TYPE
-    if (ip_.isV4())
-#endif
-    {
-        message_delay = UUID_SYSLOG_UDP_IPV4_ARP_MESSAGE_DELAY;
-    }
-#endif
-#if UUID_SYSLOG_NDP_CHECK && UUID_SYSLOG_HAVE_IPADDRESS_TYPE
-    if (ip_.isV6()) {
-        message_delay = UUID_SYSLOG_UDP_IPV6_NDP_MESSAGE_DELAY;
-    }
-#endif
-
-    if (started_ && (now < last_transmit_ || now - last_transmit_ < message_delay)) {
-        return false;
-    }
-
-#if UUID_SYSLOG_ARP_CHECK
-#if UUID_SYSLOG_HAVE_IPADDRESS_TYPE
-    if (ip_.isV4())
-#endif
-    {
-        ip4_addr_t ipaddr;
-
-        ip4_addr_set_u32(&ipaddr, (uint32_t)ip_);
-
-        if (!ip4_addr_isloopback(&ipaddr) && !ip4_addr_ismulticast(&ipaddr) && !ip4_addr_isbroadcast(&ipaddr, netif_default)) {
-            struct eth_addr *  eth_ret = nullptr;
-            const ip4_addr_t * ip_ret  = nullptr;
-
-            if (!ip4_addr_netcmp(&ipaddr, netif_ip4_addr(netif_default), netif_ip4_netmask(netif_default))) {
-                // Replace addresses outside the network with the gateway address
-                const ip4_addr_t * gw_addr = netif_ip4_gw(netif_default);
-
-                if (gw_addr != nullptr) {
-                    ipaddr = *gw_addr;
+    if (!host_.empty() && emsesp::EMSESP::network_.network_connected()) {
+        const uint64_t interval = ip_ == IPAddress() ? DNS_RETRY_MS : DNS_REFRESH_MS;
+        if (last_lookup_ == 0 || now - last_lookup_ >= interval) {
+            IPAddress ip; // a failed lookup keeps the last known address
+            if (WiFi.hostByName(host_.c_str(), ip) == 1 && ip != IPAddress()) {
+                if (ip.type() != ip_.type()) {
+                    udp_.stop();
                 }
+                ip_ = ip;
             }
-
-            if (etharp_find_addr(netif_default, &ipaddr, &eth_ret, &ip_ret) == -1) {
-                etharp_query(netif_default, &ipaddr, NULL);
-                // Avoid querying lwIP again for 1 second
-                last_transmit_ = uuid::get_uptime_ms() + (uint64_t)1000 - message_delay;
-
-                return false;
-            }
+            last_lookup_ = uuid::get_uptime_ms(); // after the lookup, it can take seconds
         }
     }
-#endif
 
-#if UUID_SYSLOG_NDP_CHECK && UUID_SYSLOG_HAVE_IPADDRESS_TYPE
-    if (ip_.isV6()) {
-        ip6_addr_t ip6addr;
-
-        IP6_ADDR(&ip6addr, ip_.raw6()[0], ip_.raw6()[1], ip_.raw6()[2], ip_.raw6()[3]);
-        ip6_addr_assign_zone(&ip6addr, IP6_UNICAST, netif_default);
-
-        if (!ip6_addr_isloopback(&ip6addr) && !ip6_addr_ismulticast(&ip6addr)) {
-            // Don't send to a scoped address until we have a valid address of the same type
-            bool         have_address = false;
-            const u8_t * hwaddr       = nullptr;
-
-            for (size_t i = 0; i < LWIP_IPV6_NUM_ADDRESSES; i++) {
-                if (ip6_addr_isvalid(netif_ip6_addr_state(netif_default, i))) {
-                    if (ip6_addr_islinklocal(&ip6addr)) {
-                        if (ip6_addr_islinklocal(netif_ip6_addr(netif_default, i))) {
-                            have_address = true;
-                            break;
-                        }
-                    } else if (ip6_addr_isglobal(&ip6addr) || ip6_addr_isuniquelocal(&ip6addr) || ip6_addr_issitelocal(&ip6addr)) {
-                        if (ip6_addr_isglobal(netif_ip6_addr(netif_default, i)) || ip6_addr_isuniquelocal(netif_ip6_addr(netif_default, i))
-                            || ip6_addr_issitelocal(netif_ip6_addr(netif_default, i))) {
-                            have_address = true;
-                            break;
-                        }
-                    } else {
-                        have_address = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!have_address) {
-                // Avoid checking lwIP again for 1 second
-                last_transmit_ = uuid::get_uptime_ms() + (uint64_t)1000 - message_delay;
-
-                return false;
-            } else if (nd6_get_next_hop_addr_or_queue(netif_default, NULL, &ip6addr, &hwaddr) != ERR_OK) {
-                // Avoid querying lwIP again for 1 second
-                last_transmit_ = uuid::get_uptime_ms() + (uint64_t)1000 - message_delay;
-
-                return false;
-            }
-        }
-    }
-#endif
-
-    return true;
+    return ip_ != IPAddress() && now - last_transmit_ >= message_delay_;
 }
 
 bool SyslogService::transmit(const QueuedLogMessage & message) {
     struct tm tm;
-
-    // Changes for EMS-ESP
-    int8_t tzh = 0;
-    int8_t tzm = 0;
+    int       offset = 0; // minutes from UTC
 
     tm.tm_year = 0;
     if (message.time_.tv_sec != (time_t)-1) {
-        struct tm utc;
-        gmtime_r(&message.time_.tv_sec, &utc);
         localtime_r(&message.time_.tv_sec, &tm);
-        int16_t diff = 60 * (tm.tm_hour - utc.tm_hour) + tm.tm_min - utc.tm_min;
-        diff         = diff > 720 ? diff - 1440 : diff < -720 ? diff + 1440 : diff;
-
-        // added for EMS-ESP
-        tzh = diff / 60;
-        tzm = diff < 0 ? (0 - diff) % 60 : diff % 60;
+        offset = uuid::syslog::utc_offset_minutes(message.time_.tv_sec);
     }
 
     if (udp_.beginPacket(ip_, port_) != 1) {
@@ -513,17 +265,7 @@ bool SyslogService::transmit(const QueuedLogMessage & message) {
     udp_.printf("<%u>1 ", (uint8_t)(message.content_->facility * 8U) + std::min(7U, (unsigned int)message.content_->level));
 
     if (tm.tm_year != 0) {
-        // udp_.printf_P("%04u-%02u-%02uT%02u:%02u:%02u.%06luZ",
-        //               tm.tm_year + 1900,
-        //               tm.tm_mon + 1,
-        //               tm.tm_mday,
-        //               tm.tm_hour,
-        //               tm.tm_min,
-        //               tm.tm_sec,
-        //               (unsigned long)message.time_.tv_usec);
-
-        // added for EMS-ESP
-        udp_.printf("%04u-%02u-%02uT%02u:%02u:%02u.%06lu%+03d:%02d",
+        udp_.printf("%04u-%02u-%02uT%02u:%02u:%02u.%06lu%c%02d:%02d",
                     tm.tm_year + 1900,
                     tm.tm_mon + 1,
                     tm.tm_mday,
@@ -531,8 +273,9 @@ bool SyslogService::transmit(const QueuedLogMessage & message) {
                     tm.tm_min,
                     tm.tm_sec,
                     (unsigned long)message.time_.tv_usec,
-                    tzh,
-                    tzm);
+                    offset < 0 ? '-' : '+',
+                    abs(offset) / 60,
+                    abs(offset) % 60);
     } else {
         udp_.print('-');
     }

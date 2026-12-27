@@ -1,6 +1,7 @@
 #include "CoreDump.h"
 
 #include <sdkconfig.h>
+#include <esp_core_dump.h>
 #include <ESPAsyncWebServer.h>
 
 #include <algorithm>
@@ -8,7 +9,6 @@
 #include <memory>
 
 #if CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH && CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF
-#include <esp_core_dump.h>
 #include <esp_flash.h>
 #define COREDUMP_SUPPORTED
 #endif
@@ -83,12 +83,9 @@ void send(AsyncWebServerRequest * request) {
 }
 
 bool erase() {
-#ifdef COREDUMP_SUPPORTED
+    // also when core dumps are disabled, an earlier build may have left one
     const esp_err_t err = esp_core_dump_image_erase();
     return err == ESP_OK || err == ESP_ERR_NOT_FOUND;
-#else
-    return true;
-#endif
 }
 
 } // namespace CoreDump

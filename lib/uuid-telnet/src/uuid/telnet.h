@@ -20,17 +20,12 @@
 #define UUID_TELNET_H_
 
 #include <Arduino.h>
-#ifdef ARDUINO_ARCH_ESP8266
-#include <ESP8266WiFi.h>
-#else
 #include <WiFi.h>
-#endif
-#include <WiFiUdp.h>
 
 #include <functional>
+#include <initializer_list>
 #include <list>
 #include <memory>
-#include <string>
 #include <vector>
 
 #include <esp32-psram.h>
@@ -57,11 +52,12 @@ class TelnetStream : public ::Stream {
     /**
 	 * Create a new telnet stream wrapper.
 	 *
-	 * @param[in] client Client connection.
+	 * @param[in] client Client connection, must outlive the stream.
+	 * @param[in] write_timeout Time to wait for a full socket buffer (in milliseconds).
 	 * @since 0.1.0
 	 */
-    explicit TelnetStream(WiFiClient & client);
-    virtual ~TelnetStream() = default;
+    TelnetStream(WiFiClient & client, unsigned long write_timeout);
+    virtual ~TelnetStream();
 
     /**
 	 * Perform initial negotiation.
@@ -127,12 +123,7 @@ class TelnetStream : public ::Stream {
 
   private:
     static constexpr const unsigned char NUL = 0;   /*!< No operation. @since 0.1.0 */
-    static constexpr const unsigned char BEL = 7;   /*!< Produces an audible or visible signal. @since 0.1.0 */
-    static constexpr const unsigned char BS  = 8;   /*!< Moves the print head one character position towards the left margin. @since 0.1.0 */
-    static constexpr const unsigned char HT  = 9;   /*!< Moves the printer to the next horizontal tab stop. @since 0.1.0 */
     static constexpr const unsigned char LF  = 10;  /*!< Line Feed. @since 0.1.0 */
-    static constexpr const unsigned char VT  = 11;  /*!< Moves the printer to the next vertical tab stop. @since 0.1.0 */
-    static constexpr const unsigned char FF  = 12;  /*!< Moves the printer to the top of the next page, keeping the same horizontal position. @since 0.1.0 */
     static constexpr const unsigned char CR  = 13;  /*!< Carriage Return. @since 0.1.0 */
     static constexpr const unsigned char SE  = 240; /*!< End of sub-negotiation parameters. @since 0.1.0 */
     static constexpr const unsigned char NOP = 241; /*!< No operation. @since 0.1.0 */
@@ -159,17 +150,11 @@ class TelnetStream : public ::Stream {
     static constexpr const unsigned char OPT_SGA    = 3; /*!< Suppress Go Ahead (RFC 858). @since 0.1.0 */
 
     static constexpr const size_t BUFFER_SIZE = 536; /*!< Output buffer size. @since 0.1.0 */
+    static constexpr const size_t MAX_READ    = 64;  /*!< Maximum number of raw bytes to process in one read. */
 
     TelnetStream(const TelnetStream &)             = delete;
     TelnetStream & operator=(const TelnetStream &) = delete;
 
-    /**
-	 * Directly check for available input.
-	 *
-	 * @return The number of bytes available to read.
-	 * @since 0.1.0
-	 */
-    int raw_available();
     /**
 	 * Read one byte directly from the available input.
 	 *
@@ -180,50 +165,41 @@ class TelnetStream : public ::Stream {
     /**
 	 * Flush output stream buffer.
 	 *
-	 * Disconnect the client if the socket buffer is full.
+	 * Disconnect the client if the socket buffer is still full after
+	 * the write timeout.
 	 *
+	 * @return False if the client was disconnected.
 	 * @since 0.1.0
 	 */
-    void buffer_flush();
+    bool buffer_flush();
     /**
 	 * Write one byte directly to the output stream.
 	 *
 	 * Disconnect the client if the socket buffer is full.
 	 *
 	 * @param[in] data Data to be output.
-	 * @return The number of bytes that were output.
+	 * @return False if the client was disconnected.
 	 * @since 0.1.0
 	 */
-    size_t raw_write(unsigned char data);
+    bool raw_write(unsigned char data);
     /**
-	 * Write a vector of bytes directly to the output stream.
+	 * Write a list of bytes directly to the output stream.
 	 *
 	 * Disconnect the client if the socket buffer is full.
 	 *
 	 * @param[in] data Data to be output.
-	 * @return The number of bytes that were output.
 	 * @since 0.1.0
 	 */
-    size_t raw_write(const std::vector<unsigned char, AllocatorPSRAM<unsigned char>> & data);
-    /**
-	 * Write an array of bytes directly to the output stream.
-	 *
-	 * Disconnect the client if the socket buffer is full.
-	 *
-	 * @param[in] buffer Buffer to be output.
-	 * @param[in] size Length of the buffer.
-	 * @return The number of bytes that were output.
-	 * @since 0.1.0
-	 */
-    size_t raw_write(const uint8_t * buffer, size_t size);
+    void raw_write(std::initializer_list<unsigned char> data);
 
-    WiFiClient &      client_;                  /*!< Client connection. @since 0.1.0 */
-    unsigned char     previous_raw_in_ = 0;     /*!< Previous raw character that was received. Used to detect commands. @since 0.1.0 */
-    bool              sub_negotiation_ = false; /*!< Sub-negotiation mode. @since 0.1.0 */
-    unsigned char     previous_in_     = 0;     /*!< Previous character that was received. Used to detect CR NUL. @since 0.1.0 */
-    unsigned char     previous_out_    = 0;     /*!< Previous character that was sent. Used to insert NUL after CR without LF. @since 0.1.0 */
-    int               peek_            = -1;    /*!< Previously read data cached by peek(). @since 0.1.0 */
-    std::vector<char, AllocatorPSRAM<char>> output_buffer_;           /*!< Buffer data to be output until a read function is called. @since 0.1.0 */
+    WiFiClient &  client_;                                        /*!< Client connection. @since 0.1.0 */
+    unsigned long write_timeout_;                                 /*!< Write timeout (in milliseconds). */
+    unsigned char previous_raw_in_ = 0;                           /*!< Previous raw character that was received. Used to detect commands. @since 0.1.0 */
+    bool          sub_negotiation_ = false;                       /*!< Sub-negotiation mode. @since 0.1.0 */
+    unsigned char previous_in_     = 0;                           /*!< Previous character that was received. Used to detect CR NUL. @since 0.1.0 */
+    unsigned char previous_out_    = 0;                           /*!< Previous character that was sent. Used to insert NUL after CR without LF. @since 0.1.0 */
+    int           peek_            = -1;                          /*!< Previously read data cached by peek(). @since 0.1.0 */
+    std::vector<uint8_t, AllocatorPSRAM<uint8_t>> output_buffer_; /*!< Buffer data to be output until a read function is called. @since 0.1.0 */
 };
 
 /**
@@ -233,10 +209,10 @@ class TelnetStream : public ::Stream {
  */
 class TelnetService {
   public:
-    static constexpr size_t        MAX_CONNECTIONS       = 3;   /*!< Maximum number of concurrent open connections. @since 0.1.0 */
-    static constexpr uint16_t      DEFAULT_PORT          = 23;  /*!< Default TCP port to listen on. @since 0.1.0 */
-    static constexpr unsigned long DEFAULT_IDLE_TIMEOUT  = 600; /*!< Default initial idle timeout (in seconds). @since 0.1.0 */
-    static constexpr unsigned long DEFAULT_WRITE_TIMEOUT = 0;   /*!< Default write timeout (in milliseconds). @ since 0.1.0 */
+    static constexpr size_t        MAX_CONNECTIONS       = 3;    /*!< Maximum number of concurrent open connections. @since 0.1.0 */
+    static constexpr uint16_t      DEFAULT_PORT          = 23;   /*!< Default TCP port to listen on. @since 0.1.0 */
+    static constexpr unsigned long DEFAULT_IDLE_TIMEOUT  = 600;  /*!< Default initial idle timeout (in seconds). @since 0.1.0 */
+    static constexpr unsigned long DEFAULT_WRITE_TIMEOUT = 1000; /*!< Default write timeout (in milliseconds). @since 0.1.0 */
 
     /**
 	 * Function to handle the creation of a shell.
@@ -251,40 +227,10 @@ class TelnetService {
     /**
 	 * Create a new telnet service listening on the default port.
 	 *
-	 * @param[in] commands Commands available for execution in shells.
-	 * @param[in] context Default context for shells.
-	 * @param[in] flags Initial flags for shells.
-	 * @since 0.1.0
-	 */
-    TelnetService(std::shared_ptr<uuid::console::Commands> commands, unsigned int context = 0, unsigned int flags = 0);
-
-    /**
-	 * Create a new telnet service listening on a specific port.
-	 *
-	 * @param[in] port TCP listening port.
-	 * @param[in] commands Commands available for execution in shells.
-	 * @param[in] context Default context for shells.
-	 * @param[in] flags Initial flags for shells.
-	 * @since 0.1.0
-	 */
-    TelnetService(uint16_t port, std::shared_ptr<uuid::console::Commands> commands, unsigned int context = 0, unsigned int flags = 0);
-
-    /**
-	 * Create a new telnet service listening on the default port.
-	 *
 	 * @param[in] shell_factory Function to create a shell for new connections.
 	 * @since 0.1.0
 	 */
     explicit TelnetService(shell_factory_function shell_factory);
-
-    /**
-	 * Create a new telnet service listening on a specific port.
-	 *
-	 * @param[in] port TCP listening port.
-	 * @param[in] shell_factory Function to create a shell for new connections.
-	 * @since 0.1.0
-	 */
-    TelnetService(uint16_t port, shell_factory_function shell_factory);
 
     ~TelnetService() = default;
 
@@ -294,32 +240,10 @@ class TelnetService {
 	 * @since 0.1.0
 	 */
     void start();
-    /**
-	 * Close all connections.
-	 *
-	 * The listening status is not affected.
-	 *
-	 * @since 0.1.0
-	 */
-    void close_all();
-    /**
-	 * Stop listening for connections.
-	 *
-	 * Existing connections are not affected.
-	 *
-	 * @since 0.1.0
-	 */
-    void stop();
 
     /**
-	 * Get the maximum number of concurrent open connections.
-	 *
-	 * @return The maximum number of concurrent open connections.
-	 * @since 0.1.0
-	 */
-    size_t maximum_connections() const;
-    /**
-	 * Set the maximum number of concurrent open connections.
+	 * Set the maximum number of concurrent open connections. Existing
+	 * connections are not affected.
 	 *
 	 * Defaults to TelnetService::MAX_CONNECTIONS.
 	 *
@@ -327,13 +251,6 @@ class TelnetService {
 	 */
     void maximum_connections(size_t count);
 
-    /**
-	 * Get the initial idle timeout for new connections.
-	 *
-	 * @return The initial idle timeout in seconds (or 0 for disabled).
-	 * @since 0.1.0
-	 */
-    unsigned long initial_idle_timeout() const;
     /**
 	 * Set the initial idle timeout for new connections.
 	 *
@@ -345,21 +262,12 @@ class TelnetService {
     void initial_idle_timeout(unsigned long timeout);
 
     /**
-	 * Get the default socket write timeout for new connections.
-	 *
-	 * @return The default socket write timeout in seconds (or 0 for
-	 *         platform default).
-	 * @since 0.1.0
-	 */
-    unsigned long default_write_timeout() const;
-    /**
 	 * Set the default socket write timeout for new connections.
 	 *
-	 * Defaults to TelnetService::DEFAULT_WRITE_TIMEOUT (platform
-	 * default).
+	 * Defaults to TelnetService::DEFAULT_WRITE_TIMEOUT.
 	 *
-	 * @param[in] timeout Socket write timeout in seconds (or 0 for
-	 *                    platform default).
+	 * @param[in] timeout Socket write timeout in milliseconds (or 0 to
+	 *                    disconnect as soon as the socket buffer is full).
 	 * @since 0.1.0
 	 */
     void default_write_timeout(unsigned long timeout);
@@ -387,7 +295,7 @@ class TelnetService {
 		 * @param[in] shell_factory Function to create a shell for new connections.
 		 * @param[in] client Client connection.
 		 * @param[in] idle_timeout Idle timeout in seconds.
-		 * @param[in] write_timeout Idle timeout in milliseconds.
+		 * @param[in] write_timeout Write timeout in milliseconds.
 		 * @since 0.1.0
 		 */
         Connection(shell_factory_function & shell_factory, WiFiClient && client, unsigned long idle_timeout, unsigned long write_timeout);
@@ -400,13 +308,6 @@ class TelnetService {
 		 * @since 0.1.0
 		 */
         bool loop();
-
-        /**
-		 * Stop the shell.
-		 *
-		 * @since 0.2.0
-		 */
-        bool stop();
 
       private:
         Connection(const Connection &)             = delete;
@@ -424,12 +325,12 @@ class TelnetService {
 
     static uuid::log::Logger logger_; /*!< uuid::log::Logger instance for telnet services. @since 0.1.0 */
 
-    WiFiServer             server_;                                       /*!< TCP server. @since 0.1.0 */
-    size_t                 maximum_connections_ = MAX_CONNECTIONS;        /*!< Maximum number of concurrent open connections. @since 0.1.0 */
-    std::list<Connection, AllocatorPSRAM<Connection>>  connections_;                                  /*!< Open connections. @since 0.1.0 */
-    shell_factory_function shell_factory_;                                /*!< Function to create a shell. @since 0.1.0 */
-    unsigned long          initial_idle_timeout_ = DEFAULT_IDLE_TIMEOUT;  /*!< Initial idle timeout (in seconds). @since 0.1.0 */
-    unsigned long          write_timeout_        = DEFAULT_WRITE_TIMEOUT; /*!< Write timeout (in milliseconds). @since 0.1.0 */
+    WiFiServer server_;                                               /*!< TCP server. @since 0.1.0 */
+    size_t     maximum_connections_ = MAX_CONNECTIONS;                /*!< Maximum number of concurrent open connections. @since 0.1.0 */
+    std::list<Connection, AllocatorPSRAM<Connection>> connections_;   /*!< Open connections. @since 0.1.0 */
+    shell_factory_function                            shell_factory_; /*!< Function to create a shell. @since 0.1.0 */
+    unsigned long                                     initial_idle_timeout_ = DEFAULT_IDLE_TIMEOUT;  /*!< Initial idle timeout (in seconds). @since 0.1.0 */
+    unsigned long                                     write_timeout_        = DEFAULT_WRITE_TIMEOUT; /*!< Write timeout (in milliseconds). @since 0.1.0 */
 };
 
 } // namespace telnet

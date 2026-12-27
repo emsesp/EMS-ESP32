@@ -480,7 +480,10 @@ int Modbus::getRegisterCount(const DeviceValue & dv) {
             else
                 LOG_ERROR("num_registers is too big to be encoded with modbus registers");
 
-            LOG_DEBUG("Value for CMD '%s' can take on %ld values and is encoded in %d registers", dv.short_name, num_values, num_registers);
+            LOG_DEBUG("Value for CMD '%s' can take on %lu values and is encoded in %d registers",
+                      dv.short_name,
+                      static_cast<unsigned long>(num_values),
+                      num_registers);
 
             return num_registers;
         }

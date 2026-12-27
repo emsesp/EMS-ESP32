@@ -328,7 +328,23 @@ void shower_coldshot_test() {
     shower_run(1);
     TEST_ASSERT_TRUE(boiler_tap_activated());
 
+    // a cold shot asked for while the water is paused must not wait for the next hot water use
     EMSESP::shower_.shower_alert(false);
+    EMSESP::shower_.shower_timer(true);
+    shower_run(1);
+    shower_run(420); // long enough to be a shower
+    EMSESP::tap_water_active(false);
+    shower_run(1);
+    JsonDocument doc;
+    Command::call(EMSdevice::DeviceType::BOILER, "coldshot", "", true, -1, doc.to<JsonObject>());
+    TEST_ASSERT_EQUAL_STRING("OK", doc["message"]);
+    shower_run(16); // the shower is over
+    EMSESP::tap_water_active(true);
+    shower_run(1);
+    shower_run(1);
+    TEST_ASSERT_TRUE(boiler_tap_activated());
+
+    EMSESP::shower_.shower_timer(false);
     EMSESP::tap_water_active(false);
 }
 

@@ -1,6 +1,6 @@
 ﻿/*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -697,6 +697,8 @@ MAKE_TRANSLATION(gasMeterHeat, "gasmeterheat", "gas meter heating", "Gaszähler 
 MAKE_TRANSLATION(gasMeterWw, "gasmeter", "gas meter", "Gaszähler", "gasmeter*", "Gasförbrukning varmvatten", "licznik gazu", "gassmåler*", "compteur de gaz*", "gaz sayacı*", "contatore del gas*", "počítadlo plynu", "počítadlo plynu", "gázmérő", "燃气表", "газов брояч") 
 MAKE_TRANSLATION(hpCurrPower, "hpcurrpower", "compressor current power", "akt. Kompressorleistung", "stroomverbruik van de compressor*", "Kompressoreffekt", "prąd sprężarki*", "kompressorens strømforbruk*", "puissance actuelle du compresseur*", "kompresör akımı gücü*", "corrente del compressore*", "aktuálny výkon kompresoru", "aktuální výkon kompresoru", "kompresszor aktuális teljesítmény", "压缩机当前功率", "текуща мощност на компресора") 
 MAKE_TRANSLATION(hpPowerLimit, "hppowerlimit", "power limit", "Leistungsgrenze", "vermogensbegrenzing*", "Begränsning kompressoreffekt", "ograniczenie mocy*", "effektbegrensning*", "limite de puissance*", "güç sınırı*", "limite di potenza*", "obmedzenie výkonu", "omezení výkonu", "teljesítmény limit", "功率限值", "ограничение на мощността") 
+MAKE_TRANSLATION(hpReqPower, "hpreqpower", "requested power", "Angeforderte Leistung", "gevraagd vermogen*", "begärd effekt*", "żądana moc*", "forespurt effekt*", "puissance demandée*", "istenen güç*", "potenza richiesta*", "požadovaný výkon*", "požadovaný výkon*", "kért teljesítmény*", "请求功率*", "заявена мощност*")
+MAKE_TRANSLATION(emState, "emstate", "energy manager state", "Status Energiemanager", "status energiemanager*", "status energihanterare*", "stan menedżera energii*", "status energistyring*", "état gestionnaire d'énergie*", "enerji yöneticisi durumu*", "stato gestore energia*", "stav energetického manažéra*", "stav energetického manažera*", "energiamenedzser állapot*", "能源管理器状态*", "състояние на енергийния мениджър*")
 MAKE_TRANSLATION(eebusPowerLimit, "eebuspowerlimit", "EEBUS power limit", "EEBUS Leistungsgrenze", "EEBUS vermogensbegrenzing*", "EEBUS effektbegränsning*", "EEBUS ograniczenie mocy*", "EEBUS effektbegrensning*", "EEBUS limite de puissance*", "EEBUS güç sınırı*", "EEBUS limite di potenza*", "EEBUS obmedzenie výkonu*", "EEBUS omezení výkonu*", "EEBUS teljesítmény limit*", "EEBUS 功率限制", "EEBUS ограничение на мощността")
 MAKE_TRANSLATION(eebusLimitActive, "eebuslimitactive", "EEBUS power limit active", "EEBUS Leistungsgrenze aktiv", "EEBUS vermogensbegrenzing actief*", "EEBUS effektbegränsning aktiv*", "EEBUS ograniczenie mocy aktywne*", "EEBUS effektbegrensning aktiv*", "EEBUS limite de puissance active*", "EEBUS güç sınırı aktif*", "EEBUS limite di potenza attivo*", "EEBUS obmedzenie výkonu aktívne*", "EEBUS omezení výkonu aktivní*", "EEBUS teljesítmény limit aktív*", "EEBUS 功率限制已生效", "активно EEBUS ограничение")
 MAKE_TRANSLATION(powerReduction, "powerreduction", "power reduction silent mode", "Leistungsreduzierung Silentmodus", "vermogenreductie stille modus", "effektreducering tyst drift", "ograniczenie mocy tryb cichy", "effektreduksjon stille modus", "réduction de puissance mode silencieux", "sessiz mod güç azaltma", "riduzione potenza modalità silenziosa", "zníženie výkonu tichý režim", "snížení výkonu tichý režim", "teljesítménycsökkentés csendes mód", "静音模式功率降低", "намаляване на мощността (тих режим)") 
@@ -1033,6 +1035,8 @@ MAKE_TRANSLATION(swapRetTemp, "swaprettemp", "swap return temperature (TS15)", "
 
 // * switch
 MAKE_TRANSLATION(activated, "activated", "activated", "Aktiviert", "Geactiveerd", "Aktiverad", "aktywowany", "aktivert", "activé", "başladı", "attivato", "aktivovaný", "aktivováno", "aktiválva", "已激活", "активиран")
+// English stays "activated": the long MQTT entity format builds the Home Assistant ID from it
+MAKE_TRANSLATION(mixerActivated, "activated", "activated", "Mischer vorhanden", "mengklep aanwezig", "blandningsventil monterad", "zawór mieszający zamontowany", "blandeventil montert", "vanne mélangeuse présente", "karışım vanası takılı", "valvola miscelatrice presente", "zmiešavací ventil osadený", "směšovací ventil osazen", "keverőszelep beépítve", "已安装混合阀", "монтиран смесителен вентил")
 MAKE_TRANSLATION(status, "status", "status", "Status", "Status", "Status", "status", "status", "statut", "durum", "Stato", "stav", "stav", "állapot", "状态", "статус")
 
 // * RF sensor

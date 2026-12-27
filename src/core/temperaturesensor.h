@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -122,11 +122,7 @@ class TemperatureSensor {
         return (!sensors_.empty());
     }
 
-    size_t count_entities(bool exclude_disabled_system = false) const {
-        if (exclude_disabled_system) {
-            return std::count_if(sensors_.begin(), sensors_.end(), [](const Sensor & sensor) { return !sensor.is_system(); });
-        }
-
+    size_t count_entities() const {
         return sensors_.size();
     }
 

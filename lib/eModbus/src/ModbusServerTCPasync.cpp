@@ -13,7 +13,6 @@ ModbusServerTCPasync::mb_client::mb_client(ModbusServerTCPasync* s, AsyncClient*
   client(c),
   lastActiveTime(millis()),
   message(nullptr),
-  error(SUCCESS),
   outbox() {
     client->onData([](void* i, AsyncClient* c, void* data, size_t len) { (static_cast<mb_client*>(i))->onData(static_cast<uint8_t*>(data), len); }, this);
     client->onPoll([](void* i, AsyncClient* c) { (static_cast<mb_client*>(i))->onPoll(); }, this);
@@ -24,8 +23,10 @@ ModbusServerTCPasync::mb_client::mb_client(ModbusServerTCPasync* s, AsyncClient*
 ModbusServerTCPasync::mb_client::~mb_client() {
   // clear outbox, if data is left
   while (!outbox.empty()) {
+    delete outbox.front();
     outbox.pop();
   }
+  delete message;  // a request that was not completely received
 
   delete client;  // will also close connection, if any
 }
@@ -47,16 +48,20 @@ void ModbusServerTCPasync::mb_client::onData(uint8_t* data, size_t len) {
     while (message->size() < 8 && i < len) {
       message->push_back(data[i++]);
     }
-    
+    if (message->size() < 8) {
+      continue;  // wait for the next TCP packet, the length isn't complete yet
+    }
+
     // 2. preliminary validation: protocol bytes and message length
     if ((*message)[2] != 0 || (*message)[3] != 0) {
       error = TCP_HEAD_MISMATCH;
       LOG_D("invalid protocol\n");
     }
     size_t messageLength = (((*message)[4] << 8) | (*message)[5]) + 6;
-    if (messageLength > 262) {  // 256 + MBAP(6) = 262
+    // 256 + MBAP(6) = 262. At least server ID and function code: shorter than the 8 bytes already read never completes
+    if (messageLength < 8 || messageLength > 262) {
       error = PACKET_LENGTH_ERROR;
-      LOG_D("max length error\n");
+      LOG_D("length error\n");
     }
     if (error != SUCCESS) {
       ModbusMessage response;

@@ -46,7 +46,8 @@ export const useSensors = (): Sensors => {
       system: s.s
     }));
     const analogs: SensorRow[] = (data?.as ?? []).map((s) => ({
-      key: `a${s.id}`,
+      // by GPIO: the id of an analog sensor is only its position in the list
+      key: `a${s.g}`,
       name: s.n,
       value: isOnOff(s)
         ? s.v

@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -349,6 +349,12 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
         add_flags(ChangeFlags::MQTT);
     }
 
+    settings.fahrenheit = root["fahrenheit"];
+    EMSESP::system_.fahrenheit(settings.fahrenheit);
+    if (Mqtt::ha_enabled()) {
+        check_flag(original_settings.fahrenheit, settings.fahrenheit, ChangeFlags::MQTT);
+    }
+
     //
     // without checks or necessary restarts...
     //
@@ -362,9 +368,6 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
     settings.remote_timeout         = root["remote_timeout"] | EMSESP_DEFAULT_REMOTE_TIMEOUT;
     settings.remote_timeout_enabled = root["remote_timeout_en"] | EMSESP_DEFAULT_REMOTE_TIMEOUT_EN;
     Roomctrl::set_timeout(settings.remote_timeout_enabled ? settings.remote_timeout : 0);
-
-    settings.fahrenheit = root["fahrenheit"];
-    EMSESP::system_.fahrenheit(settings.fahrenheit);
 
     settings.readonly_mode = root["readonly_mode"];
     EMSESP::system_.readonly_mode(settings.readonly_mode);

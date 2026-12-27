@@ -19,8 +19,8 @@ export interface PendingRow<T> {
 
 export interface PendingListOptions<T> {
   read: () => Method<AlovaGenerics>;
-  // gets the list as it will be after saving (deleted rows left out)
-  write: (items: T[]) => Method<AlovaGenerics>;
+  // gets the list as it will be after saving (deleted rows left out), and as it was loaded
+  write: (items: T[], loaded: T[]) => Method<AlovaGenerics>;
   // reload this often while nothing is pending
   pollMs?: number;
   // toast text after a successful save
@@ -53,7 +53,7 @@ export const usePendingList = <T>({
   const loaded = data as T[] | undefined;
 
   const { send: sendWrite, loading: saving } = useRequest(
-    (items: T[]) => write(items),
+    (items: T[]) => write(items, loaded ?? []),
     { immediate: false }
   );
 

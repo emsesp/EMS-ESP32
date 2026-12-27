@@ -6,7 +6,10 @@ import {
   ButtonLink,
   Checkbox,
   Chip,
+  ConfirmDialog,
   Dialog,
+  DropZone,
+  FileUpload,
   FormSection,
   Hero,
   Icon,
@@ -18,6 +21,7 @@ import {
   LinkList,
   Listbox,
   Loader,
+  Menu,
   Message,
   Meter,
   ProgressBar,
@@ -26,6 +30,7 @@ import {
   Section,
   Segmented,
   Select,
+  SortHeader,
   Stat,
   StatRow,
   Switch,
@@ -38,7 +43,10 @@ import {
   Tiles,
   ToggleButton,
   ToggleGroup,
-  toast
+  byNumber,
+  byText,
+  toast,
+  useTableSort
 } from 'components/ui';
 import { icons } from 'components/ui/icons';
 import { useI18nContext } from 'i18n/i18n-react';
@@ -68,10 +76,42 @@ const TOKENS = [
   'appbar',
   'row',
   'row-odd',
-  'row-hover'
+  'row-hover',
+  'divider-soft',
+  'outline',
+  'dialog',
+  'dialog-border',
+  'fill',
+  'fill-hover',
+  'hover',
+  'active',
+  'primary-soft',
+  'primary-tint',
+  'primary-tint-2',
+  'primary-line',
+  'secondary-tint',
+  'secondary-line',
+  'success-text',
+  'success-tint',
+  'success-line',
+  'warning-text',
+  'warning-soft',
+  'warning-tint',
+  'warning-line',
+  'error-text',
+  'error-soft',
+  'error-tint',
+  'error-line',
+  'flag-fav',
+  'flag-nomqtt'
 ];
 
 const MENU_GROUPS: MenuGroup[] = ['main', 'modules', 'system', 'account'];
+
+const MENU_SAMPLE = [
+  { label: 'Edit', icon: 'edit' as const, onSelect: () => toast.info('Edit') },
+  { label: 'Without icon', onSelect: () => toast.info('Without icon') }
+];
 
 const LISTBOX_SAMPLE: { value: string; label: string; icon: IconName; n: number }[] =
   [
@@ -110,6 +150,39 @@ const ListboxSample = () => {
   );
 };
 
+const TABLE_SAMPLE = [
+  { name: 'EMS Reads (Tx)', success: 9026 },
+  { name: 'EMS Writes (Tx)', success: 33 }
+];
+
+const SortTableSample = () => {
+  const { LL } = useI18nContext();
+  const sort = useTableSort(TABLE_SAMPLE, {
+    name: byText((r) => r.name),
+    success: byNumber((r) => r.success)
+  });
+  return (
+    <Table>
+      <thead>
+        <tr>
+          <SortHeader {...sort.header('name')}>{LL.NAME(0)}</SortHeader>
+          <SortHeader className="r" {...sort.header('success')}>
+            {LL.SUCCESS()}
+          </SortHeader>
+        </tr>
+      </thead>
+      <tbody>
+        {sort.rows.map((r) => (
+          <tr key={r.name}>
+            <td>{r.name}</td>
+            <td className="r num">{r.success.toLocaleString()}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+};
+
 const TRAIL_EXAMPLES = [
   '/dashboard',
   '/status/log',
@@ -129,6 +202,7 @@ const COLORS = ['primary', 'secondary', 'neutral', 'warning', 'error'] as const;
 const Gallery = () => {
   const { LL } = useI18nContext();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [text, setText] = useState('ems-esp');
   const [toggle, setToggle] = useState(true);
   const [seg, setSeg] = useState('lost');
@@ -193,7 +267,7 @@ const Gallery = () => {
         </div>
       </Sample>
 
-      <Sample title="Button, IconButton">
+      <Sample title="Button, IconButton, Menu">
         <div className="row wrap gal-demo">
           {COLORS.map((color) => (
             <Button key={color} color={color} icon="check">
@@ -211,6 +285,8 @@ const Gallery = () => {
           <IconButton icon="settings" label="Settings" />
           <IconButton icon="close" label="Close" plain />
           <IconButton icon="delete_forever" label="Delete" disabled />
+          <Menu label="Menu" icon="add" items={MENU_SAMPLE} />
+          <Menu label="More" icon="settings" iconOnly items={MENU_SAMPLE} />
         </div>
       </Sample>
 
@@ -395,10 +471,17 @@ const Gallery = () => {
         </div>
       </Sample>
 
-      <Sample title="Dialog, toast">
+      <Sample title="Dialog, ConfirmDialog, toast">
         <div className="row wrap">
           <Button icon="open_in_new" onClick={() => setDialogOpen(true)}>
             Open dialog
+          </Button>
+          <Button
+            icon="delete_forever"
+            color="error"
+            onClick={() => setConfirmOpen(true)}
+          >
+            Open confirm dialog
           </Button>
           <Button
             icon="check_circle"
@@ -453,6 +536,39 @@ const Gallery = () => {
             <TextField name="d" label="Field in a dialog" fullWidth />
           </div>
         </Dialog>
+        <ConfirmDialog
+          open={confirmOpen}
+          title="Delete this item?"
+          label="Delete"
+          icon="delete_forever"
+          color="error"
+          onConfirm={() => setConfirmOpen(false)}
+          onClose={() => setConfirmOpen(false)}
+        >
+          Asks before an action.
+        </ConfirmDialog>
+      </Sample>
+
+      <Sample title="DropZone, FileUpload">
+        <div className="grid">
+          <DropZone
+            text="DropZone: any .json file"
+            accept=".json"
+            onFile={(f) => f && toast.info(f.name)}
+          />
+          <FileUpload
+            text="FileUpload: .bin or .md5"
+            accept={['.bin', '.md5']}
+            onUpload={(f) => toast.info(f.name)}
+          />
+          <FileUpload
+            text=""
+            accept={['.bin']}
+            onUpload={() => undefined}
+            progress={42}
+            onCancel={() => toast.info('Cancel')}
+          />
+        </div>
       </Sample>
 
       <Sample title="SaveBar (inline here; in the app it docks to the bottom of the page)">
@@ -560,7 +676,7 @@ const Gallery = () => {
         </StatRow>
       </Sample>
 
-      <Sample title="ToggleGroup, SearchField, Table, Loader">
+      <Sample title="ToggleGroup, SearchField, Table, SortHeader, Loader">
         <div className="row wrap">
           <ToggleGroup>
             <ToggleButton
@@ -580,24 +696,7 @@ const Gallery = () => {
           </ToggleGroup>
           <SearchField label={LL.FILTER_LINES()} />
         </div>
-        <Table>
-          <thead>
-            <tr>
-              <th>{LL.NAME(0)}</th>
-              <th className="r">{LL.SUCCESS()}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>EMS Reads (Tx)</td>
-              <td className="r num">9,026</td>
-            </tr>
-            <tr>
-              <td>EMS Writes (Tx)</td>
-              <td className="r num">33</td>
-            </tr>
-          </tbody>
-        </Table>
+        <SortTableSample />
         <Loader />
         <Loader error="Problem loading" onRetry={() => toast.info(LL.RETRY())} />
       </Sample>

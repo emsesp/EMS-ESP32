@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -97,9 +97,6 @@ class Heatsource : public EMSdevice {
     bool set_blockTerm(const char * value, const int8_t id);     // pos 17: Config of block terminal: NO(00), NC(01)
     bool set_blockHyst(const char * value, const int8_t id);     // pos 14?: Hyst. for bolier block (K)
     bool set_releaseWait(const char * value, const int8_t id);   // pos 15: Boiler release wait time (min)
-
-    bool set_valveBuffer(const char * value, const int8_t id);
-    bool set_valveReturn(const char * value, const int8_t id);
 };
 
 } // namespace emsesp

@@ -23,7 +23,7 @@ void UploadFileService::handleUpload(AsyncWebServerRequest * request, const Stri
     // quit if not authorized
     Authentication authentication = _securityManager->authenticateRequest(request);
     if (!AuthenticationPredicates::IS_ADMIN(authentication)) {
-        if (index) {
+        if (request == _upload_request) {
             handleError(request, 403); // the login ended halfway, clean up its own upload
         } else {
             setError(request, 403); // touch nothing, another upload may be running
@@ -33,6 +33,22 @@ void UploadFileService::handleUpload(AsyncWebServerRequest * request, const Stri
 
     // at init
     if (!index) {
+        if (request != _upload_request) {
+            const auto status = emsesp::EMSESP::system_.systemStatus();
+            if (_upload_request != nullptr || status == emsesp::SYSTEM_STATUS::SYSTEM_STATUS_PENDING_UPLOAD
+                || status >= emsesp::SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING) {
+                emsesp::EMSESP::logger().warning("Upload rejected, another upload is running");
+                setError(request, 423);
+                return;
+            }
+            _upload_request = request;
+            request->onDisconnect([this, request] {
+                if (request == _upload_request) { // not completed, the client hung up
+                    handleDisconnect();
+                }
+            });
+        }
+
         // check details of the file, to see if its a valid bin or json file
         const std::size_t filesize = request->contentLength();
 
@@ -115,26 +131,28 @@ void UploadFileService::handleUpload(AsyncWebServerRequest * request, const Stri
             // tell main loop we're uploading so services as paused (e.g. MQTT)
             emsesp::EMSESP::system_.systemStatus(emsesp::SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING);
 
-            if (_ota.beginFirmware(filesize, target, !_is_recovery)) {
+            if (_ota.beginFirmware(filesize, target)) {
                 if (_ota.md5Applied()) {
                     emsesp::EMSESP::logger().info("Firmware MD5 check enabled (%s)", _ota.md5());
                 }
-
-                request->onDisconnect([this] { handleDisconnect(); }); // success, let's make sure we end the update if the client hangs up
             } else {
                 emsesp::EMSESP::logger().err("OTA begin failed: %s", _ota.errorString());
                 handleError(request, 507); // failed to begin, send an error response Insufficient Storage
                 return;
             }
         } else if (_is_filesystem) {
+            if (!ota_file::is_littlefs(data, len)) {
+                emsesp::EMSESP::logger().err("%s is not a LittleFS image", filename.c_str());
+                handleError(request, 406);
+                return;
+            }
+
             // LittleFS filesystem image - flash directly to the spiffs/littlefs partition
             emsesp::EMSESP::logger().info("Uploading filesystem file %s (size: %uKB). Please wait...", filename.c_str(), static_cast<unsigned>(filesize / 1024));
             emsesp::EMSuart::stop();
             LittleFS.end(); // unmount LittleFS before we overwrite the partition under it
 
-            if (_ota.beginFilesystem()) {
-                request->onDisconnect([this] { handleDisconnect(); });
-            } else {
+            if (!_ota.beginFilesystem(filesize)) {
                 emsesp::EMSESP::logger().err("Filesystem upload failed: %s", _ota.errorString());
                 handleError(request, _ota.notOfficial() ? 412 : 507);
                 return;
@@ -143,6 +161,10 @@ void UploadFileService::handleUpload(AsyncWebServerRequest * request, const Stri
             // its a normal file, open a new temp file to write the contents too
             request->_tempFile = LittleFS.open(TEMP_FILENAME_PATH, "w");
         }
+    }
+
+    if (request != _upload_request) {
+        return; // rejected
     }
 
     if (_is_firmware || _is_filesystem) {
@@ -156,6 +178,12 @@ void UploadFileService::handleUpload(AsyncWebServerRequest * request, const Stri
                 _ota.abort();
                 handleError(request, 500); // internal error, failed
                 return;
+            }
+
+            if (_is_firmware) {
+                // the percentage written, for the upload scripts. A VPN or proxy hides it from the sender
+                const size_t pct = (index + len) * 100 / request->contentLength();
+                emsesp::EMSESP::system_.systemStatus(emsesp::SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING + pct);
             }
 
             if (final) {
@@ -183,12 +211,19 @@ void UploadFileService::logOfficial() {
 }
 
 void UploadFileService::uploadComplete(AsyncWebServerRequest * request) {
+    // rejected, or a request without a file. The state below belongs to another upload
+    if (request != _upload_request) {
+        if (request->_tempObject) {
+            request->send(*static_cast<int *>(request->_tempObject));
+        } else {
+            request->send(AuthenticationPredicates::IS_ADMIN(_securityManager->authenticateRequest(request)) ? 400 : 403);
+        }
+        return;
+    }
+    _upload_request = nullptr;
+
     if (request->_tempObject) {
         const int code = *static_cast<int *>(request->_tempObject);
-        if (code == 403) {
-            request->send(code);
-            return; // the state below belongs to another upload. handleDisconnect() resets it for one that lost its login
-        }
         if (!_response_sent && code >= 400) {
             request->send(request->beginResponse(code));
             _response_sent = true;
@@ -201,13 +236,6 @@ void UploadFileService::uploadComplete(AsyncWebServerRequest * request) {
         return;
     }
 
-    // a request without a file part never reaches handleUpload's check
-    Authentication authentication = _securityManager->authenticateRequest(request);
-    if (!AuthenticationPredicates::IS_ADMIN(authentication)) {
-        request->send(403);
-        return;
-    }
-
     // did we just complete uploading a json file?
     if (request->_tempFile) {
         emsesp::EMSESP::logger().info("Settings upload successful");
@@ -217,6 +245,10 @@ void UploadFileService::uploadComplete(AsyncWebServerRequest * request) {
         emsesp::EMSESP::system_.systemStatus(
             emsesp::SYSTEM_STATUS::SYSTEM_STATUS_PENDING_RESTART); // will be handled by the main loop. We use pending for the Web's SystemMonitor
         return;
+    }
+
+    if (_is_firmware || _is_filesystem) {
+        emsesp::EMSESP::system_.uart_init(); // re-enable UART
     }
 
     // check if it was a firmware or filesystem image upgrade
@@ -267,8 +299,6 @@ void UploadFileService::uploadComplete(AsyncWebServerRequest * request) {
             AsyncWebServerResponse * response = request->beginResponse(200);
             request->send(response);
         }
-        // the upload is done: clear the flags so handleDisconnect() doesn't treat the client closing the
-        // connection as an aborted upload and cancel the pending restart
         _is_firmware   = false;
         _is_filesystem = false;
         emsesp::EMSESP::system_.systemStatus(
@@ -312,6 +342,9 @@ void UploadFileService::handleError(AsyncWebServerRequest * request, int code) {
 
     emsesp::EMSESP::system_.uart_init(); // re-enable UART
     _ota.abort();
+    if (code != 412 && code != SecurityManager::PASSWORD_REQUIRED) {
+        _ota.clearMd5(); // kept for a retry of the same file
+    }
 
     // uploadComplete() sends the error code. The web server only writes a response once the whole body has
     // arrived, so closing the connection here to fail fast would lose the response.
@@ -323,11 +356,15 @@ void UploadFileService::handleError(AsyncWebServerRequest * request, int code) {
 }
 
 void UploadFileService::handleDisconnect() {
-    emsesp::EMSESP::logger().info("Upload finished");
-    emsesp::EMSESP::system_.uart_init(); // re-enable UART
-
-    _ota.abort();
-    if (_is_recovery || _is_firmware || _is_filesystem) {
+    _upload_request = nullptr;
+    if (_is_firmware || _is_filesystem) {
+        emsesp::EMSESP::logger().info("Upload aborted, the client disconnected");
+        emsesp::EMSESP::system_.uart_init(); // re-enable UART
+        _ota.abort();
+        if (_is_filesystem) {
+            LittleFS.begin(); // unmounted for the upload, settings can't be saved without it
+            emsesp::EMSESP::logger().warning("The filesystem may be incomplete, upload the image again before restarting");
+        }
         emsesp::EMSESP::system_.systemStatus(emsesp::SYSTEM_STATUS::SYSTEM_STATUS_NORMAL);
     }
 

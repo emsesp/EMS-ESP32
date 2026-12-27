@@ -13,6 +13,7 @@ import { useRequest } from 'alova/client';
 import { ConfirmDialog, IconButton, Segmented, toast } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
+import { useInterval } from 'utils';
 
 import { Tile, type TileDrag } from './Tiles';
 import { downloadEnergyHistory } from './energyExport';
@@ -303,6 +304,18 @@ const hpValues = (items: readonly SysItem[], t: HpTab): HpValues | undefined => 
     booster: 0,
     supplied: numOf(ms)
   };
+};
+
+/**
+ * Like the firmware's history: some heat pumps (Nefit EnviLine) report only the booster's heat as
+ * the total. It is then less than one of its parts, and their sum is used.
+ */
+export const suppliedTotal = (items: readonly SysItem[]): number | undefined => {
+  const total = hpValues(items, 'total')?.supplied;
+  const heating = hpValues(items, 'heating')?.supplied ?? 0;
+  const dhw = hpValues(items, 'dhw')?.supplied ?? 0;
+  if (total === undefined || total >= Math.max(heating, dhw)) return total;
+  return heating + dhw + (hpValues(items, 'cooling')?.supplied ?? 0);
 };
 
 const positive = (item: SysItem | undefined): boolean => (numOf(item) ?? 0) > 0;
@@ -798,6 +811,7 @@ export const EnergyCard = ({
       force: true
     }
   );
+  useInterval(() => void loadHistory(histPeriod), 300000);
 
   const present = history?.present;
   const gasSrc = useMemo(
@@ -832,11 +846,9 @@ export const EnergyCard = ({
       solar: -1
     };
   }, [isGas, gasSrc, hpTab, counterIds]);
-  const { compressor, booster, supplied } = hpValues(items, hpTab) ?? {
-    compressor: 0,
-    booster: 0,
-    supplied: undefined
-  };
+  const { compressor = 0, booster = 0 } = hpValues(items, hpTab) ?? {};
+  const supplied =
+    hpTab === 'total' ? suppliedTotal(items) : hpValues(items, hpTab)?.supplied;
   // environment heat ≈ heat delivered minus electricity in; clamp if the counter already includes the booster
   const environment =
     supplied !== undefined ? Math.max(0, supplied - compressor - booster) : 0;

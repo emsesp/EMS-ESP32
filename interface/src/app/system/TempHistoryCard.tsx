@@ -10,7 +10,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { saveBlob, useInterval, usePersistState } from 'utils';
 
 import { Tile, type TileDrag } from './Tiles';
-import { type SysItem, findItem } from './model';
+import { type SysItem, findItem, fittedSeries } from './model';
 
 // Temperatures of the last day, week or month (/rest/tempHistory), one tab per kind of device. Tap a name to
 // hide or show its line, tap or point into the chart for the values at that time. The set room temperature is the
@@ -212,7 +212,7 @@ export const TempHistoryCard = ({
   // the range of the data shown: the old one stays until the new one is here
   const shownHours = data?.hours ?? hours;
 
-  const all = data?.series ?? [];
+  const all = fittedSeries(data?.series ?? [], items);
   const series = page
     ? all.filter((s) => onPage(s, page) || (page !== 'dhw' && isOutdoor(s)))
     : all;

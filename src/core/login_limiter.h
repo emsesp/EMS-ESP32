@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -72,7 +72,8 @@ class LoginLimiter {
             entry  = oldest();
             *entry = Entry{k, 0, now, now, true};
         }
-        if (now - entry->last >= FORGET_MS) {
+        // added, not subtracted: another task may have saved a slightly later time than now
+        if (now >= entry->last + FORGET_MS) {
             entry->failures = 0;
         }
         if (entry->failures < UINT8_MAX) {
@@ -85,7 +86,7 @@ class LoginLimiter {
             entry->locked_until     = now + (lockout < MAX_LOCKOUT_MS ? lockout : MAX_LOCKOUT_MS);
         }
 
-        if (global_count_ == 0 || now - global_start_ >= GLOBAL_WINDOW_MS) {
+        if (global_count_ == 0 || now >= global_start_ + GLOBAL_WINDOW_MS) {
             global_start_ = now;
             global_count_ = 0;
         }

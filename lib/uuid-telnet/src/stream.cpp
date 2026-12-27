@@ -20,17 +20,22 @@
 
 #include <Arduino.h>
 
-#include <algorithm>
-#include <string>
-#include <vector>
+#include <lwip/sockets.h>
+
+#include <initializer_list>
 
 namespace uuid {
 
 namespace telnet {
 
-TelnetStream::TelnetStream(WiFiClient & client)
-    : client_(client) {
+TelnetStream::TelnetStream(WiFiClient & client, unsigned long write_timeout)
+    : client_(client)
+    , write_timeout_(write_timeout) {
     output_buffer_.reserve(BUFFER_SIZE);
+}
+
+TelnetStream::~TelnetStream() {
+    buffer_flush(); // the last message before closing, nothing reads after it
 }
 
 void TelnetStream::start() {
@@ -54,7 +59,14 @@ int TelnetStream::read() {
 
     buffer_flush();
 
+    size_t count = 0;
+
 restart:
+    // commands aren't returned, so a client sending only those must not keep us here
+    if (count++ == MAX_READ) {
+        return -1;
+    }
+
     int data = raw_read();
 
     if (data == -1) {
@@ -72,6 +84,7 @@ restart:
                 goto restart;
 
             case IAC:
+            default:
                 previous_raw_in_ = 0;
                 goto restart;
             }
@@ -225,53 +238,28 @@ int TelnetStream::peek() {
 }
 
 size_t TelnetStream::write(uint8_t data) {
-    if (previous_out_ == CR && data != LF) {
-        previous_out_ = data;
+    const bool bare_cr = previous_out_ == CR && data != LF;
+    previous_out_      = data;
 
-        if (raw_write({NUL, data}) != 2) {
-            return 0;
-        }
-    } else {
-        previous_out_ = data;
+    if (bare_cr && !raw_write(NUL)) {
+        return 0;
     }
 
-    if (data == IAC) {
-        if (raw_write({IAC, IAC}) != 2) {
-            return 0;
-        }
-    } else {
-        if (raw_write(data) != 1) {
-            return 0;
-        }
+    if (data == IAC && !raw_write(IAC)) {
+        return 0;
     }
 
-    return 1;
+    return raw_write(data) ? 1 : 0;
 }
 
 size_t TelnetStream::write(const uint8_t * buffer, size_t size) {
-    std::vector<unsigned char, AllocatorPSRAM<unsigned char>> data;
-    data.reserve(size);
-
-    while (size-- > 0) {
-        unsigned char c = *buffer++;
-
-        if (previous_out_ == CR && c != LF) {
-            data.push_back((unsigned char)NUL);
+    for (size_t i = 0; i < size; i++) {
+        if (write(buffer[i]) != 1) {
+            return i;
         }
-
-        if (c == IAC) {
-            data.push_back((unsigned char)IAC);
-        }
-
-        previous_out_ = c;
-        data.push_back(c);
     }
 
-    size_t len = raw_write(data);
-    if (len < size) {
-        len = 0;
-    }
-    return len;
+    return size;
 }
 
 void TelnetStream::flush() {
@@ -281,69 +269,46 @@ void TelnetStream::flush() {
     // virtual function so this is here for backward compatibility.
 }
 
-int TelnetStream::raw_available() {
-    return client_.available();
-}
-
 int TelnetStream::raw_read() {
     return client_.read();
 }
 
-void TelnetStream::buffer_flush() {
-    if (!output_buffer_.empty()) {
-        size_t len = client_.write(reinterpret_cast<const unsigned char *>(output_buffer_.data()), output_buffer_.size());
-        if (len != output_buffer_.size()) {
-            client_.stop();
-        }
-        output_buffer_.clear();
-        output_buffer_.shrink_to_fit();
+bool TelnetStream::buffer_flush() {
+    if (output_buffer_.empty()) {
+        return true;
     }
+
+    // WiFiClient::write() has no usable timeout, it blocks for 10 seconds when the socket buffer is full.
+    // A socket that is ready has room for more than BUFFER_SIZE (TCP_SNDLOWAT), so the write won't block.
+    const int fd    = client_.fd();
+    bool      ready = false;
+    if (fd >= 0) {
+        fd_set set;
+        FD_ZERO(&set);
+        FD_SET(fd, &set);
+        struct timeval tv;
+        tv.tv_sec  = write_timeout_ / 1000;
+        tv.tv_usec = (write_timeout_ % 1000) * 1000;
+        ready      = select(fd + 1, nullptr, &set, nullptr, &tv) > 0;
+    }
+
+    const bool sent = ready && client_.write(output_buffer_.data(), output_buffer_.size()) == output_buffer_.size();
+    if (!sent) {
+        client_.stop();
+    }
+    output_buffer_.clear();
+    return sent;
 }
 
-size_t TelnetStream::raw_write(unsigned char data) {
+bool TelnetStream::raw_write(unsigned char data) {
     output_buffer_.push_back(data);
-
-    if (output_buffer_.size() >= BUFFER_SIZE) {
-        buffer_flush();
-    }
-
-    return 1;
+    return output_buffer_.size() < BUFFER_SIZE || buffer_flush();
 }
 
-size_t TelnetStream::raw_write(const std::vector<unsigned char, AllocatorPSRAM<unsigned char>> & data) {
-    return raw_write(reinterpret_cast<const unsigned char *>(data.data()), data.size());
-}
-
-size_t TelnetStream::raw_write(const uint8_t * buffer, size_t size) {
-    size_t offset    = 0;
-    size_t remaining = size;
-
-    if (!output_buffer_.empty()) {
-        // Fill the rest of the buffer
-        size_t block = std::min(remaining, BUFFER_SIZE - output_buffer_.size());
-
-        output_buffer_.insert(output_buffer_.end(), buffer, buffer + block);
-        offset += block;
-        remaining -= block;
-
-        if (output_buffer_.size() >= BUFFER_SIZE) {
-            buffer_flush();
-        }
+void TelnetStream::raw_write(std::initializer_list<unsigned char> data) {
+    for (unsigned char c : data) {
+        raw_write(c);
     }
-
-    if (remaining >= BUFFER_SIZE) {
-        // Output directly if it won't fit in the buffer
-        size_t len = client_.write(buffer + offset, remaining);
-        if (len != remaining) {
-            client_.stop();
-            return offset + len;
-        }
-    } else if (remaining > 0) {
-        // Put the rest in the buffer
-        output_buffer_.insert(output_buffer_.end(), buffer + offset, buffer + offset + remaining);
-    }
-
-    return size;
 }
 
 } // namespace telnet

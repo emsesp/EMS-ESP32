@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { DeviceValueUOM } from '../main/types';
+import type { SysItem } from './model';
 import {
   type SwitchPoint,
   addPeriod,
   canAddPeriod,
+  canStopAutoTemp,
   formatTime,
   removePeriod,
   slotsAscend,
@@ -53,5 +56,19 @@ describe('fixed heating/setback pattern (CR50)', () => {
         expect(now).toEqual(next);
       }
     }
+  });
+});
+
+describe('temporary temperature of an RC300', () => {
+  it('knows the minimum -1 °C, also in °F', () => {
+    const { DEGREES, FAHRENHEIT } = DeviceValueUOM;
+    const item = (m: number | undefined, u: number) =>
+      ({ dv: { m, u } }) as unknown as SysItem;
+    expect(canStopAutoTemp(item(-1, DEGREES))).toBe(true);
+    expect(canStopAutoTemp(item(30, FAHRENHEIT))).toBe(true);
+    expect(canStopAutoTemp(item(0, DEGREES))).toBe(false);
+    expect(canStopAutoTemp(item(32, FAHRENHEIT))).toBe(false);
+    expect(canStopAutoTemp(item(undefined, FAHRENHEIT))).toBe(false);
+    expect(canStopAutoTemp(undefined)).toBe(false);
   });
 });

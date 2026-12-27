@@ -535,6 +535,17 @@ void security_test_web_console_shell() {
     web_shell->run("set admin password; show users");
     TEST_ASSERT_NOT_NULL(strstr(output_buffer, "needs interactive input"));
     TEST_ASSERT_NULL(strstr(output_buffer, "admin"));
+
+    // a wrong Tx mode isn't saved
+    uint8_t before = 0, after = 0;
+    EMSESP::webSettingsService.read([&](WebSettings & settings) { before = settings.tx_mode; });
+    for (const char * command : {"set tx_mode abc", "set tx_mode 6", "set tx_mode -1"}) {
+        output_buffer[0] = '\0';
+        web_shell->run(command);
+        TEST_ASSERT_NOT_NULL_MESSAGE(strstr(output_buffer, "Invalid Tx mode"), command);
+    }
+    EMSESP::webSettingsService.read([&](WebSettings & settings) { after = settings.tx_mode; });
+    TEST_ASSERT_EQUAL(before, after);
 }
 
 // exported settings leave out passwords and keys
@@ -721,6 +732,33 @@ void security_test_login_limiter() {
         stale.failed("10.0.0.1", now);
     }
     TEST_ASSERT_EQUAL_UINT32(0, stale.retry_after("10.0.0.1", now + (1ULL << 31) + 1000));
+
+    // the web and the console each read the clock, a slightly older time must not reset the failures
+    LoginLimiter two_tasks;
+    for (uint8_t i = 0; i < LoginLimiter::FREE_ATTEMPTS; i++) {
+        two_tasks.failed("10.0.0.1", now - i);
+    }
+    TEST_ASSERT_GREATER_THAN_UINT32(0, two_tasks.retry_after("10.0.0.1", now));
+
+    LoginLimiter two_tasks_global;
+    char         source[16];
+    for (uint8_t i = 0; i < LoginLimiter::GLOBAL_FAILURES; i++) {
+        snprintf(source, sizeof(source), "10.0.1.%u", i);
+        two_tasks_global.failed(source, now - i);
+    }
+    TEST_ASSERT_GREATER_THAN_UINT32(0, two_tasks_global.retry_after("10.0.2.1", now));
+}
+
+// the 64-bit uptime keeps moving while the main loop is blocked, for log times and sign-in lockouts
+void uptime_live_test() {
+    uuid::loop();
+    const uint64_t before = uuid::get_uptime_ms();
+    const uint32_t cached = uuid::get_uptime();
+    delay(2000 * 1000UL); // standalone uptime is esp_timer_get_time() in us
+    TEST_ASSERT_EQUAL_UINT64(before + 2000, uuid::get_uptime_ms());
+    TEST_ASSERT_EQUAL_UINT32(cached, uuid::get_uptime()); // only moves with the loop
+    uuid::loop();
+    TEST_ASSERT_EQUAL_UINT32(cached + 2000, uuid::get_uptime());
 }
 
 // many failures from different sources lock out everyone for a while
@@ -853,6 +891,37 @@ void security_test_backup_url_headers() {
     TEST_ASSERT_NULL(strstr(other["schedule"][0]["time"] | "", "Bearer"));
 }
 
+// level names match the enum, and a cut off message doesn't end in half a UTF-8 character
+void security_test_log_library() {
+    using namespace uuid::log;
+    Level level = Level::OFF;
+    TEST_ASSERT_TRUE(parse_level_lowercase("crit", level));
+    TEST_ASSERT_EQUAL(Level::CRIT, level);
+    TEST_ASSERT_TRUE(parse_level_lowercase("alert", level));
+    TEST_ASSERT_EQUAL(Level::ALERT, level);
+    TEST_ASSERT_EQUAL_STRING("CRIT", format_level_uppercase(Level::CRIT));
+    TEST_ASSERT_EQUAL_STRING("ALERT", format_level_uppercase(Level::ALERT));
+
+    struct LastText : public Handler {
+        std::string text;
+        void        operator<<(std::shared_ptr<Message> message) override {
+            text = message->text.c_str();
+        }
+    } last;
+    Logger::register_handler(&last, Level::INFO);
+    const Logger logger("test");
+
+    const std::string fits(Logger::MAX_LOG_LENGTH - 2, 'a');
+    logger.info("%s", (fits + "\u00e9").c_str()); // exactly the maximum: kept
+    TEST_ASSERT_EQUAL_STRING((fits + "\u00e9").c_str(), last.text.c_str());
+    logger.info("%s", (fits + "a\u00e9").c_str()); // the cut is inside the character
+    TEST_ASSERT_EQUAL_STRING((fits + "a").c_str(), last.text.c_str());
+    logger.info("%s", (fits + "abc").c_str()); // plain text is cut at the maximum
+    TEST_ASSERT_EQUAL_STRING((fits + "ab").c_str(), last.text.c_str());
+
+    Logger::unregister_handler(&last);
+}
+
 // text isn't a number, and an option can be given by an index of 10 or more
 void security_test_value_parsing() {
     int v = 5;
@@ -964,6 +1033,22 @@ void security_test_firmware_url() {
     TEST_ASSERT_FALSE(FirmwareURL::redirect_allowed("https://release-assets.githubusercontent.com/../x"));
     TEST_ASSERT_FALSE(FirmwareURL::redirect_allowed("https://evil.com/x%2e.bin"));
     TEST_ASSERT_FALSE(FirmwareURL::redirect_allowed("https://github.com/someone/repo/releases/download/x.bin"));
+}
+
+// an official build of another version can't be sent instead of the one in the URL
+void security_test_firmware_url_version() {
+    const char * dev = "https://github.com/emsesp/EMS-ESP32/releases/download/latest/EMS-ESP-3_10_0-dev_38-ESP32S3-16MB+.bin";
+    TEST_ASSERT_TRUE(FirmwareURL::names_image(dev, "EMS-ESP", "3.10.0-dev.38"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP", "3.10.0-dev.37"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP", "3.10.0-dev.3"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP", "3.10.0"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP", "")); // builds from before the version was in the image
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "", "3.10.0-dev.38"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP-Recovery", "3.10.0-dev.38"));
+
+    const char * recovery = "https://github.com/emsesp/EMS-ESP32/releases/download/v3.10.0/EMS-ESP-Recovery-1_1_2-ESP32-16MB+.bin";
+    TEST_ASSERT_TRUE(FirmwareURL::names_image(recovery, "EMS-ESP-Recovery", "1.1.2"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(recovery, "EMS-ESP", "1.1.2"));
 }
 
 // a number outside the entity's min and max is refused, whichever way it's written
@@ -1225,6 +1310,7 @@ void run_security_tests() {
     RUN_TEST(security_test_jwt);
     RUN_TEST(security_test_login_limiter);
     RUN_TEST(security_test_login_limiter_global);
+    RUN_TEST(uptime_live_test);
     RUN_TEST(security_test_console_login);
     RUN_TEST(security_test_console_login_lockout);
     RUN_TEST(security_test_api_key);
@@ -1233,11 +1319,13 @@ void run_security_tests() {
     RUN_TEST(security_test_backup_profile_headers);
     RUN_TEST(security_test_backup_url_headers);
     RUN_TEST(security_test_value_parsing);
+    RUN_TEST(security_test_log_library);
     RUN_TEST(security_test_string2minutes);
     RUN_TEST(security_test_calc_dew);
     RUN_TEST(security_test_password_confirm);
     RUN_TEST(security_test_password_required_actions);
     RUN_TEST(security_test_firmware_url);
+    RUN_TEST(security_test_firmware_url_version);
     RUN_TEST(security_test_write_range);
     RUN_TEST(security_test_write_limiter_repeat);
     RUN_TEST(security_test_write_limiter_limit);

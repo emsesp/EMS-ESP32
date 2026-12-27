@@ -25,6 +25,8 @@ class UploadFileService {
     bool              _response_sent;
     OtaUpdater        _ota;
 
+    AsyncWebServerRequest * _upload_request = nullptr; // the upload in progress, only one at a time
+
     void handleUpload(AsyncWebServerRequest * request, const String & filename, size_t index, uint8_t * data, size_t len, bool final);
     void uploadComplete(AsyncWebServerRequest * request);
     void setError(AsyncWebServerRequest * request, int code);

@@ -1541,3 +1541,11 @@ serie
 popcountll
 brinein
 brineout
+SETFLOW
+CYLBOTTOM
+hpreqpower
+emstate
+reserv
+NZST
+NZDT
+heatloss

@@ -7,6 +7,7 @@
 #include "JsonUtils.h"
 
 #include <espMqttClient.h>
+#include <esp32-psram.h>
 #include <deque>
 #include <mutex>
 #include <string>
@@ -175,7 +176,7 @@ class MqttSettingsService : public StatefulService<MqttSettings> {
         EventKind                            kind;
         espMqttClientTypes::DisconnectReason reason;
         bool                                 retain;
-        std::string                          topic;
+        stringPSRAM                          topic; // up to 200 can wait, keep them out of internal RAM
         std::string                          payload;
     };
     static constexpr size_t MAX_QUEUED_MESSAGES = 50;

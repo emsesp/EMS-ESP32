@@ -2,6 +2,7 @@
 // Names follow the font ligatures used in the mockups: assessment is the insert_chart glyph,
 // sd_storage is sd_card, import_export is swap_vert.
 import account_circle from './account_circle.svg?raw';
+import account_tree from './account_tree.svg?raw';
 import add from './add.svg?raw';
 import admin_panel_settings from './admin_panel_settings.svg?raw';
 import arrow_back from './arrow_back.svg?raw';
@@ -44,6 +45,7 @@ import error from './error.svg?raw';
 import extension from './extension.svg?raw';
 import favorite from './favorite.svg?raw';
 import forum from './forum.svg?raw';
+import fullscreen from './fullscreen.svg?raw';
 import group from './group.svg?raw';
 import heat_pump from './heat_pump.svg?raw';
 import hourglass_top from './hourglass_top.svg?raw';
@@ -126,6 +128,7 @@ import wifi_tethering_off from './wifi_tethering_off.svg?raw';
 
 export const icons = {
   account_circle,
+  account_tree,
   add,
   admin_panel_settings,
   arrow_back,
@@ -168,6 +171,7 @@ export const icons = {
   extension,
   favorite,
   forum,
+  fullscreen,
   group,
   heat_pump,
   hourglass_top,

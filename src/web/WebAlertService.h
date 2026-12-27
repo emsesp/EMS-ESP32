@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -104,6 +104,7 @@ class WebAlertService : public StatefulService<WebAlerts> {
     bool testAlert(const char * name);      // force notify with current value
     bool testChannel(const char * channel); // "email" | "mqtt_message" | "webhook"
 
+    static std::string   resolve_entity(const char * entity); // value or calculation, empty when it has no value
     static AlertOp       parse_op(const char * s);
     static const char *  op_to_string(AlertOp op);
     static AlertNotifyOn parse_notify_on(const char * s);
@@ -115,7 +116,6 @@ class WebAlertService : public StatefulService<WebAlerts> {
     void        evaluate_(AlertItem & alert, std::vector<AlertNotice> & notices, bool force_test = false);
     bool        condition_met_(AlertOp op, float value, float threshold, float hysteresis, bool triggered) const;
     bool        condition_met_str_(AlertOp op, const std::string & value, const std::string & threshold) const;
-    std::string resolve_entity_(const char * entity) const;
     std::string build_message_(const AlertItem & alert, bool triggered, const std::string & value) const;
     void        notify_(AlertItem & alert, bool triggered, const std::string & value, std::vector<AlertNotice> & notices);
     void        send_(const AlertNotice & notice, std::string & mail);

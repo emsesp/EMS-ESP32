@@ -116,6 +116,7 @@ void SecuritySettingsService::saveSigningKey(const String & key) {
 }
 
 void SecuritySettingsService::onSettingsUpdated() {
+    Lock                       lock(*this); // the console changes the password on another task than the web server
     const PasswordHash::Digest credentials = adminCredentials();
     if (credentials != _adminCredentials) {
         _adminCredentials = credentials;
@@ -192,6 +193,7 @@ Authentication SecuritySettingsService::authenticateApiRequest(AsyncWebServerReq
 }
 
 Authentication SecuritySettingsService::authenticateApiKey(const char * key) {
+    Lock         lock(*this);
     const String id = ApiKey::id(key);
     for (const ApiKeyEntry & entry : _state.api_keys) {
         if (!id.isEmpty() && entry.id == id && ApiKey::matches(key, entry.hash.c_str())) {
@@ -210,6 +212,7 @@ Authentication SecuritySettingsService::authenticateBasic(AsyncWebServerRequest 
         return {};
     }
 
+    Lock           lock(*this);
     Authentication authentication;
     if (ApiKey::is_key(password.c_str())) {
         // tools that only support Basic get the key's rights. A browser keeps the login and sends it with
@@ -322,6 +325,7 @@ void SecuritySettingsService::apiKeyAction(AsyncWebServerRequest * request, Json
 }
 
 Authentication SecuritySettingsService::authenticateJWT(String & jwt) {
+    Lock         lock(*this);
     JsonDocument payloadDocument;
     _jwtHandler.parseJWT(jwt, payloadDocument);
     if (payloadDocument.is<JsonObject>()) {
@@ -338,6 +342,7 @@ Authentication SecuritySettingsService::authenticateJWT(String & jwt) {
 }
 
 Authentication SecuritySettingsService::authenticate(const String & username, const String & password) {
+    Lock lock(*this);
     for (const User & _user : _state.users) {
         if (_user.username == username && PasswordHash::verify(password, _user.password.c_str())) {
             return Authentication(_user);
@@ -364,6 +369,7 @@ boolean SecuritySettingsService::validatePayload(JsonObject parsedPayload, const
 }
 
 String SecuritySettingsService::generateJWT(const User * user) {
+    Lock         lock(*this);
     JsonDocument jsonDocument;
     JsonObject   payload = jsonDocument.to<JsonObject>();
     payload["username"]  = user->username;

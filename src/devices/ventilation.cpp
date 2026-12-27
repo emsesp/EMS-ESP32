@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -435,6 +435,16 @@ bool Ventilation::write_enum(const char * value, const char * const ** options, 
     }
 
     write_command(type_id, offset, v, type_id);
+    return true;
+}
+
+bool Ventilation::write_temperature(const char * value, const uint16_t type_id, const uint8_t offset) {
+    int v;
+    if (!Helpers::value2temperature(value, v)) {
+        return false;
+    }
+
+    write_command(type_id, offset, static_cast<uint8_t>(v), type_id);
     return true;
 }
 

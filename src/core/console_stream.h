@@ -1,6 +1,7 @@
 /*
  * mcu-app - Microcontroller application framework
  * Copyright 2022  Simon Arlott
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -9,9 +9,9 @@ Microcontroller logging framework
 Purpose
 -------
 
-Provides a framework for handling log messages. This library is for
-single threaded applications and cannot be used from an interrupt
-context.
+Provides a framework for handling log messages. It is safe
+to log from any task, but not from an interrupt. Handlers are called from
+the task that logs and must lock their own queue.
 
 Documentation
 -------------

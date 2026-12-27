@@ -53,7 +53,6 @@ void Shell::end_of_transmission() {
 void Shell::display_prompt() {
     switch (mode_) {
     case Mode::DELAY:
-    case Mode::BLOCKING:
         break;
 
     case Mode::PASSWORD:
@@ -81,6 +80,9 @@ void Shell::display_prompt() {
         print(prompt_suffix());
         print(' ');
         print(line_buffer_);
+        if (cursor_) {
+            printf("\033[%uD", static_cast<unsigned int>(count_characters(line_buffer_.substr(line_buffer_.length() - cursor_))));
+        }
         prompt_displayed_ = true;
         break;
     }

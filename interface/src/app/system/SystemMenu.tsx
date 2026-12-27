@@ -1,22 +1,25 @@
 import { memo, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useBlocker, useNavigate, useParams } from 'react-router';
+import { Link, useBlocker, useLocation, useNavigate, useParams } from 'react-router';
 
 import BlockNavigation from 'components/routing/BlockNavigation';
 import { Icon, Listbox, Loader, Message, cx } from 'components/ui';
 import type { IconName } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
-import { usePersistState } from 'utils';
+import { isKiosk, usePersistState } from 'utils';
 
 import { ChangesBar } from '../main/ChangesBar';
 import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { FaultPanel } from './Faults';
 import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
+import { HeatLossSection } from './HeatLossCard';
 import Home from './Home';
 import { TitleSlotContext } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
+import { PlantPage } from './PlantSensors';
+import { hasPlantView } from './PlantView';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
 import { StartsCard, hasStarts } from './StartsCard';
@@ -64,6 +67,8 @@ const menuIcon = (id: string): IconName => {
       return 'playlist_add';
     case 'home':
       return 'assessment';
+    case 'plant':
+      return 'account_tree';
     case 'system':
       return 'memory';
     case 'dhw':
@@ -140,11 +145,16 @@ const SystemMenu = memo(() => {
 
   const menus = useMemo(() => buildMenus(data.items), [data.items]);
   const current: string =
-    menu && (menu === 'fav' || menu === 'sensors' || menu === 'system')
+    menu &&
+    (menu === 'fav' || menu === 'sensors' || menu === 'system' || menu === 'plant')
       ? menu
       : (menus.find((m) => m.id === menu)?.id ??
         // while the devices load there are no menus yet; keep the page of the address
         (data.items.length === 0 && menu ? menu : 'home'));
+
+  // /dashboard/plant?kiosk, for a wall tablet: a page can't open the browser's full screen by itself
+  const { pathname, search } = useLocation();
+  const kiosk = isKiosk(pathname, search);
 
   // a page starts at the top, also when it was opened from a tile far down on Home
   useEffect(() => {
@@ -186,6 +196,8 @@ const SystemMenu = memo(() => {
         return LL.FAVORITES();
       case 'home':
         return LL.SYS_HOME();
+      case 'plant':
+        return LL.SYS_PLANT_VIEW();
       case 'system':
         return LL.SYSTEM(0);
       case 'sensors':
@@ -222,9 +234,12 @@ const SystemMenu = memo(() => {
   // what else the search finds: the pages of the menu and the entries of the modules
   const needle = q.trim().toLowerCase();
   const pageHits = searching
-    ? ['system', ...menus.map((m) => m.id), 'sensors'].filter((id) =>
-        menuName(id).toLowerCase().includes(needle)
-      )
+    ? [
+        'system',
+        ...(hasPlantView(data.items) ? ['plant'] : []),
+        ...menus.map((m) => m.id),
+        'sensors'
+      ].filter((id) => menuName(id).toLowerCase().includes(needle))
     : [];
   const moduleName = (page: ModulePage): string =>
     page === 'sensors'
@@ -312,7 +327,12 @@ const SystemMenu = memo(() => {
       </>
     );
   } else if (current === 'energy' && hasEnergyBreakdown(data.items)) {
-    tiles = <EnergyCard items={data.items} />;
+    tiles = (
+      <>
+        <EnergyCard items={data.items} />
+        <HeatLossSection items={data.items} />
+      </>
+    );
   } else if (current === 'thermostat' && hasAway(data.items)) {
     tiles = <AwayCard items={data.items} onReload={data.reload} />;
   } else if (current === 'custom') {
@@ -351,9 +371,7 @@ const SystemMenu = memo(() => {
   }
 
   // pages that are not lists of values: Home, System and the sensors
-  const own =
-    !searching &&
-    (current === 'home' || current === 'system' || current === 'sensors');
+  const own = !searching && ['home', 'system', 'sensors', 'plant'].includes(current);
   const sensorCount = sensors.temps.length + sensors.analogs.length;
   const emptyMsg = (
     <Message level={data.error ? 'error' : 'info'}>
@@ -387,6 +405,15 @@ const SystemMenu = memo(() => {
     }
   } else if (data.items.length === 0) {
     body = emptyMsg;
+  } else if (!searching && current === 'plant') {
+    body = (
+      <PlantPage
+        items={data.items}
+        sensors={sensors}
+        stored={lv.stored}
+        save={kiosk ? undefined : lv.save}
+      />
+    );
   } else {
     body = (
       <>
@@ -506,12 +533,15 @@ const SystemMenu = memo(() => {
     );
   }
 
+  if (kiosk) return <div className="sys-kiosk">{body}</div>;
+
   return (
     <>
       <SystemBar view={view} showLevel={searching || !(own || current === 'fav')} />
       <div className="sys-layout">
         <nav className="sys-nav">
           {navItem('home')}
+          {hasPlantView(data.items) && navItem('plant')}
           {navItem('system')}
           {navItem('fav', favs.length)}
           {(['heating', 'plant', 'overview'] as const).map((g) => {
@@ -536,6 +566,9 @@ const SystemMenu = memo(() => {
               value={current}
               options={[
                 { value: 'home', label: LL.SYS_HOME() },
+                ...(hasPlantView(data.items)
+                  ? [{ value: 'plant', label: menuName('plant') }]
+                  : []),
                 { value: 'system', label: menuName('system') },
                 { value: 'fav', label: LL.FAVORITES() },
                 ...menus.map((m) => ({ value: m.id, label: menuName(m.id) })),
@@ -562,7 +595,9 @@ const SystemMenu = memo(() => {
                       ? LL.SYS_SENSORS_HELP()
                       : current === 'system'
                         ? LL.SYS_SYSTEM_HELP()
-                        : LL.SYS_MENU_HELP({ name: menuName(current) })}
+                        : current === 'plant'
+                          ? LL.SYS_PLANT_HELP()
+                          : LL.SYS_MENU_HELP({ name: menuName(current) })}
             </p>
           )}
           <TitleSlotContext.Provider value={titleSlot}>

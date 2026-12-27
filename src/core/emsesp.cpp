@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,10 +27,6 @@
 #include "rom/rtc.h"
 #include "littlefs_compat.h"
 #endif
-
-static_assert(uuid::thread_safe, "uuid-common must be thread-safe");
-static_assert(uuid::log::thread_safe, "uuid-log must be thread-safe");
-static_assert(uuid::console::thread_safe, "uuid-console must be thread-safe");
 
 namespace emsesp {
 
@@ -373,13 +369,13 @@ void EMSESP::show_ems(uuid::console::Shell & shell) {
         shell.printfln("EMS Bus info:");
         EMSESP::webSettingsService.read([&](WebSettings const & settings) { shell.printfln("  Tx mode: %d", settings.tx_mode); });
         shell.printfln("  Bus protocol: %s", EMSbus::is_ht3() ? "HT3" : "Buderus");
-        shell.printfln("  #recognized EMS devices: %d", EMSESP::emsdevices.size());
-        shell.printfln("  #telegrams received: %d", rxservice_.telegram_count());
-        shell.printfln("  #read requests sent: %d", txservice_.telegram_read_count());
-        shell.printfln("  #write requests sent: %d", txservice_.telegram_write_count());
-        shell.printfln("  #incomplete telegrams: %d", rxservice_.telegram_error_count());
-        shell.printfln("  #read fails (after %d retries): %d", TxService::MAXIMUM_TX_RETRIES, txservice_.telegram_read_fail_count());
-        shell.printfln("  #write fails (after %d retries): %d", TxService::MAXIMUM_TX_RETRIES, txservice_.telegram_write_fail_count());
+        shell.printfln("  #recognized EMS devices: %u", static_cast<unsigned int>(EMSESP::emsdevices.size()));
+        shell.printfln("  #telegrams received: %u", static_cast<unsigned int>(rxservice_.telegram_count()));
+        shell.printfln("  #read requests sent: %u", static_cast<unsigned int>(txservice_.telegram_read_count()));
+        shell.printfln("  #write requests sent: %u", static_cast<unsigned int>(txservice_.telegram_write_count()));
+        shell.printfln("  #incomplete telegrams: %u", static_cast<unsigned int>(rxservice_.telegram_error_count()));
+        shell.printfln("  #read fails (after %d retries): %u", TxService::MAXIMUM_TX_RETRIES, static_cast<unsigned int>(txservice_.telegram_read_fail_count()));
+        shell.printfln("  #write fails (after %d retries): %u", TxService::MAXIMUM_TX_RETRIES, static_cast<unsigned int>(txservice_.telegram_write_fail_count()));
         shell.printfln("  Rx line quality: %d%%", rxservice_.quality());
         shell.printfln("  Tx line quality: %d%%", (txservice_.read_quality() + txservice_.write_quality()) / 2);
         shell.println();
@@ -390,7 +386,7 @@ void EMSESP::show_ems(uuid::console::Shell & shell) {
     if (rx_telegrams.empty()) {
         shell.printfln("Rx Queue is empty");
     } else {
-        shell.printfln("Rx Queue (%ld telegram%s):", rx_telegrams.size(), rx_telegrams.size() == 1 ? "" : "s");
+        shell.printfln("Rx Queue (%u telegram%s):", static_cast<unsigned int>(rx_telegrams.size()), rx_telegrams.size() == 1 ? "" : "s");
         for (const auto & it : rx_telegrams) {
             shell.printfln(" [%02d] %s", it.id_, pretty_telegram(it.telegram_).c_str());
         }
@@ -403,7 +399,7 @@ void EMSESP::show_ems(uuid::console::Shell & shell) {
     if (tx_telegrams.empty()) {
         shell.printfln("Tx Queue is empty");
     } else {
-        shell.printfln("Tx Queue (%ld telegram%s):", tx_telegrams.size(), tx_telegrams.size() == 1 ? "" : "s");
+        shell.printfln("Tx Queue (%u telegram%s):", static_cast<unsigned int>(tx_telegrams.size()), tx_telegrams.size() == 1 ? "" : "s");
 
         std::string op;
         for (const auto & it : tx_telegrams) {
@@ -618,7 +614,7 @@ void EMSESP::show_sensor_values(uuid::console::Shell & shell) {
         shell.printfln("Temperature sensors:");
         char    s[10];
         char    s2[10];
-        uint8_t fahrenheit = EMSESP::system_.fahrenheit() ? 2 : 0;
+        uint8_t fahrenheit = EMSESP::system_.fahrenheit() ? 2 : 0; // 2 is absolute, half of it (1) is for a difference like the offset
 
         for (const auto & sensor : temperaturesensor_.sensors()) {
             if (Helpers::hasValue(sensor.temperature_c)) {
@@ -628,13 +624,13 @@ void EMSESP::show_sensor_values(uuid::console::Shell & shell) {
                                Helpers::render_value(s, sensor.temperature_c, 10, fahrenheit),
                                (fahrenheit == 0) ? 'C' : 'F',
                                COLOR_RESET,
-                               Helpers::render_value(s2, sensor.offset(), 10, fahrenheit),
+                               Helpers::render_value(s2, sensor.offset(), 10, fahrenheit / 2),
                                sensor.id(),
                                sensor.is_system() ? "Yes" : "No");
             } else {
                 shell.printfln("  %s (Offset: %s, ID: %s, System: %s)",
                                sensor.name(),
-                               Helpers::render_value(s, sensor.offset(), 10, fahrenheit),
+                               Helpers::render_value(s, sensor.offset(), 10, fahrenheit / 2),
                                sensor.id(),
                                sensor.is_system() ? "Yes" : "No");
             }
@@ -662,14 +658,12 @@ void EMSESP::show_sensor_values(uuid::console::Shell & shell) {
                                sensor.is_system() ? "Yes" : "No");
                 break;
             default:
-                // case AnalogSensor::AnalogType::DIGITAL_IN:
-                // case AnalogSensor::AnalogType::COUNTER:
-                shell.printfln("  %s: %s%d%s (Type: %s)",
+                shell.printfln("  %s: %s%s%s (Type: %s)",
                                sensor.name(),
                                COLOR_BRIGHT_GREEN,
-                               (uint16_t)sensor.value(), // as int
+                               Helpers::render_value(s, sensor.value(), 2),
                                COLOR_RESET,
-                               sensor.type() == AnalogSensor::AnalogType::COUNTER ? "Counter" : "Digital In");
+                               FL_(list_sensortype)[sensor.type()]);
                 break;
             }
         }
@@ -1945,7 +1939,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
     static uint32_t brk_missed = 0;
     if (EMSuart::brk_missed() != brk_missed) {
         brk_missed = EMSuart::brk_missed();
-        LOG_TRACE("Tx <BRK> not echoed (missed: %u)", brk_missed);
+        LOG_TRACE("Tx <BRK> not echoed (missed: %u)", static_cast<unsigned int>(brk_missed));
     }
 
     if (split_own_echo(data, length) || resync_tail(data, length)) {
@@ -1958,8 +1952,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
         // if we ask ourself at roomcontrol for version e.g. 0B 98 02 00 20
         Roomctrl::check(data[1], data, length);
 #ifdef EMSESP_UART_DEBUG
-        // get_uptime is only updated once per loop, does not give the right time
-        LOG_TRACE("[UART_DEBUG] Echo after %d ms: %s", uuid::get_uptime_ms() - rx_time_, Helpers::data_to_hex(data, length).c_str());
+        LOG_TRACE("[UART_DEBUG] Echo after %d ms: %s", EMSbus::now_ms() - rx_time_, Helpers::data_to_hex(data, length).c_str());
 #endif
         // add to RxQueue for log/watch
         rxservice_.add(data, length);
@@ -2073,11 +2066,11 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 #ifdef EMSESP_UART_DEBUG
         char s[4];
         if (first_value & 0x80) {
-            LOG_TRACE("[UART_DEBUG] next Poll %s after %d ms", Helpers::hextoa(s, first_value), uuid::get_uptime_ms() - rx_time_);
-            // time measurement starts here, use millis because get_uptime is only updated once per loop
-            rx_time_ = uuid::get_uptime_ms();
+            LOG_TRACE("[UART_DEBUG] next Poll %s after %d ms", Helpers::hextoa(s, first_value), EMSbus::now_ms() - rx_time_);
+            // time measurement starts here, use the live clock because get_uptime is only updated once per loop
+            rx_time_ = EMSbus::now_ms();
         } else {
-            LOG_TRACE("[UART_DEBUG] Poll ack %s after %d ms", Helpers::hextoa(s, first_value), uuid::get_uptime_ms() - rx_time_);
+            LOG_TRACE("[UART_DEBUG] Poll ack %s after %d ms", Helpers::hextoa(s, first_value), EMSbus::now_ms() - rx_time_);
         }
 #endif
         // check for poll to us, if so send top message from Tx queue immediately and quit
@@ -2091,7 +2084,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
         return;
     } else {
 #ifdef EMSESP_UART_DEBUG
-        LOG_TRACE("[UART_DEBUG] Reply after %d ms: %s", uuid::get_uptime_ms() - rx_time_, Helpers::data_to_hex(data, length).c_str());
+        LOG_TRACE("[UART_DEBUG] Reply after %d ms: %s", EMSbus::now_ms() - rx_time_, Helpers::data_to_hex(data, length).c_str());
 #endif
         Roomctrl::check(data[1], data, length); // check if there is a message for the roomcontroller
         reply_own_request(data, length, tx_state);
@@ -2404,10 +2397,13 @@ void EMSESP::start() {
 #include "device_library.h"
     };
 
-    LOG_INFO("Library loaded: %d EMS devices, %d device entities, %s", device_library_.size(), EMSESP_TRANSLATION_COUNT, system_.languages_string().c_str());
+    LOG_INFO("Library loaded: %d EMS devices, %d device entities, %s",
+             static_cast<int>(device_library_.size()),
+             EMSESP_TRANSLATION_COUNT,
+             system_.languages_string().c_str());
 
     // start telnet service if it's enabled
-    // default idle is 10 minutes, default write timeout is 0 (automatic)
+    // a client that takes no output for the write timeout is disconnected
     // note, this must be started after the network/wifi for ESP32 otherwise it'll crash
     if (system_.telnet_enabled()) {
 #ifndef EMSESP_STANDALONE
@@ -2478,17 +2474,17 @@ void EMSESP::loop() {
     // run the main loop, unless we're in the middle of an OTA upload
     // if (EMSESP::system_.systemStatus() == SYSTEM_STATUS::SYSTEM_STATUS_NORMAL || EMSESP::system_.systemStatus() == SYSTEM_STATUS::SYSTEM_STATUS_INVALID_GPIO) {
     if (EMSESP::system_.systemStatus() != SYSTEM_STATUS::SYSTEM_STATUS_PENDING_UPLOAD
-        && EMSESP::system_.systemStatus() != SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING) {
-        esp32React.loop();          // MQTT and NTP
-        webSettingsService.loop();  // apply saved application settings
-        webStatusService.loop();    // periodic refresh of cached versions.json
-        rxservice_.loop();          // process any incoming Rx telegrams
-        shower_.loop();             // check for shower on/off
-        temperaturesensor_.loop();  // read sensor temperatures
-        analogsensor_.loop();       // read analog sensor values
-        publish_all_loop();         // with HA messages in parts to avoid flooding the MQTT queue
-        mqtt_.loop();               // sends out anything in the MQTT queue
-        webModulesService.loop();   // loop through the external library modules
+        && EMSESP::system_.systemStatus() < SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING) { // the upload percentage is added to it
+        esp32React.loop();                                                            // MQTT and NTP
+        webSettingsService.loop();                                                    // apply saved application settings
+        webStatusService.loop();                                                      // periodic refresh of cached versions.json
+        rxservice_.loop();                                                            // process any incoming Rx telegrams
+        shower_.loop();                                                               // check for shower on/off
+        temperaturesensor_.loop();                                                    // read sensor temperatures
+        analogsensor_.loop();                                                         // read analog sensor values
+        publish_all_loop();                                                           // with HA messages in parts to avoid flooding the MQTT queue
+        mqtt_.loop();                                                                 // sends out anything in the MQTT queue
+        webModulesService.loop();                                                     // loop through the external library modules
         webSchedulerService.loop(); // scheduler timing logic; command execution is offloaded to WebCommandService's worker task
         webAlertService.loop();     // threshold alerts (onChange queue + periodic sweep)
 #ifndef NO_EMSESP_FEATURE_PRICE

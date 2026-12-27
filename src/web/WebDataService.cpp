@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -49,10 +49,6 @@ WebDataService::WebDataService(AsyncWebServer * server, SecurityManager * securi
 
     securityManager->addEndpoint(server, EMSESP_SENSOR_DATA_SERVICE_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
         sensor_data(request);
-    });
-
-    securityManager->addEndpoint(server, EMSESP_DASHBOARD_DATA_SERVICE_PATH, AuthenticationPredicates::IS_AUTHENTICATED, [this](AsyncWebServerRequest * request) {
-        dashboard_data(request);
     });
 }
 
@@ -198,7 +194,7 @@ void WebDataService::device_data(AsyncWebServerRequest * request) {
 
 #if defined(EMSESP_DEBUG)
                 size_t length = response->setLength();
-                EMSESP::logger().debug("Dashboard buffer used: %d", length);
+                EMSESP::logger().debug("Dashboard buffer used: %d", static_cast<int>(length));
 #else
                 response->setLength();
 #endif
@@ -307,7 +303,7 @@ void WebDataService::write_device_value(AsyncWebServerRequest * request, JsonVar
             return_code = Command::call(device_type, cmd, Helpers::render_value(s, data.as<int32_t>(), 0), true, id, output);
         } else if (data.is<float>()) {
             char s[32];
-            return_code = Command::call(device_type, cmd, Helpers::render_value(s, data.as<float>(), 1), true, id, output);
+            return_code = Command::call(device_type, cmd, Helpers::render_value(s, data.as<double>(), 2), true, id, output);
         } else if (data.is<bool>()) {
             return_code = Command::call(device_type, cmd, data.as<bool>() ? "true" : "false", true, id, output);
         }
@@ -345,9 +341,9 @@ void WebDataService::write_temperature_sensor(AsyncWebServerRequest * request, J
 
         // calculate offset. We'll convert it to an int and * 10
         float   offset   = sensor["offset"];
-        int16_t offset10 = offset * 10;
+        int16_t offset10 = lround(offset * 10);
         if (EMSESP::system_.fahrenheit()) {
-            offset10 = offset / 0.18;
+            offset10 = lround(offset / 0.18);
         }
 
         bool is_system = sensor["is_system"] | false;
@@ -378,203 +374,6 @@ void WebDataService::write_analog_sensor(AsyncWebServerRequest * request, JsonVa
     }
 
     AsyncWebServerResponse * response = request->beginResponse(ok ? 200 : 400); // ok or bad request
-    request->send(response);
-}
-
-// this is used in the dashboard and contains all ems device information
-// /dashboardData endpoint
-void WebDataService::dashboard_data(AsyncWebServerRequest * request) {
-    std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
-    auto *                        response = new AsyncMessagePackResponse();
-
-#if defined(EMSESP_STANDALONE)
-    JsonDocument doc;
-    JsonObject   root = doc.to<JsonObject>();
-#else
-    JsonObject root = response->getRoot();
-#endif
-
-    // add state of EMS bus
-    root["connected"] = EMSESP::bus_status() != 2;
-
-    // add all the data
-    JsonArray nodes = root["nodes"].to<JsonArray>();
-
-    // first fetch all the recognized devices
-    for (const auto & emsdevice : EMSESP::emsdevices) {
-        if (emsdevice->count_entities_fav()) {
-            JsonObject obj = nodes.add<JsonObject>();
-            obj["id"]      = emsdevice->unique_id();   // it's unique id
-            obj["n"]       = emsdevice->name();        // custom name
-            obj["t"]       = emsdevice->device_type(); // device type number
-            emsdevice->generate_values_web(obj, true); // is_dashboard = true
-        }
-    }
-
-    // add custom entities, if we have any
-    if (EMSESP::webCustomEntityService.count_entities()) {
-        JsonObject obj = nodes.add<JsonObject>();
-        obj["id"]      = EMSdevice::DeviceTypeUniqueID::CUSTOM_UID; // it's unique id
-        obj["t"]       = EMSdevice::DeviceType::CUSTOM;             // device type number
-        EMSESP::webCustomEntityService.generate_value_web(obj, true);
-    }
-
-    // add temperature sensors, if we have any
-    if (EMSESP::temperaturesensor_.count_entities(true)) { // no system sensors
-        JsonObject obj  = nodes.add<JsonObject>();
-        obj["id"]       = EMSdevice::DeviceTypeUniqueID::TEMPERATURESENSOR_UID; // it's unique id
-        obj["t"]        = EMSdevice::DeviceType::TEMPERATURESENSOR;             // device type number
-        JsonArray nodes = obj["nodes"].to<JsonArray>();
-        uint8_t   count = 0;
-        for (const auto & sensor : EMSESP::temperaturesensor_.sensors()) {
-            // ignore system sensors
-            if (sensor.is_system()) {
-                continue;
-            }
-
-            JsonObject node = nodes.add<JsonObject>();
-            node["id"]      = (EMSdevice::DeviceTypeUniqueID::TEMPERATURESENSOR_UID * 100) + count++;
-
-            JsonObject dv = node["dv"].to<JsonObject>();
-            dv["id"]      = std::string("00") + sensor.name();
-            if (EMSESP::system_.fahrenheit()) {
-                if (Helpers::hasValue(sensor.temperature_c)) {
-                    dv["v"] = (float)sensor.temperature_c * 0.18 + 32;
-                }
-
-                dv["u"] = DeviceValueUOM::FAHRENHEIT;
-            } else {
-                if (Helpers::hasValue(sensor.temperature_c)) {
-                    dv["v"] = (float)sensor.temperature_c / 10;
-                }
-
-                dv["u"] = DeviceValueUOM::DEGREES;
-            }
-        }
-    }
-
-    // add analog sensors, count excludes disabled entries
-    if (EMSESP::analog_enabled() && EMSESP::analogsensor_.count_entities(true)) {
-        JsonObject obj  = nodes.add<JsonObject>();
-        obj["id"]       = EMSdevice::DeviceTypeUniqueID::ANALOGSENSOR_UID; // it's unique id
-        obj["t"]        = EMSdevice::DeviceType::ANALOGSENSOR;             // device type number
-        JsonArray nodes = obj["nodes"].to<JsonArray>();
-        uint8_t   count = 0;
-        for (const auto & sensor : EMSESP::analogsensor_.sensors()) {
-            // ignore system and disabled sensors
-            if (sensor.is_system()) {
-                continue;
-            }
-
-            JsonObject node = nodes.add<JsonObject>();
-            node["id"]      = (EMSdevice::DeviceTypeUniqueID::ANALOGSENSOR_UID * 100) + count++;
-
-            JsonObject dv = node["dv"].to<JsonObject>();
-            dv["id"]      = std::string("00") + sensor.name();
-#if CONFIG_IDF_TARGET_ESP32
-            if (sensor.type() == AnalogSensor::AnalogType::DIGITAL_OUT && (sensor.gpio() == 25 || sensor.gpio() == 26)) {
-                dv["v"] = Helpers::transformNumFloat(sensor.value());
-            } else
-#elif CONFIG_IDF_TARGET_ESP32S2
-            if (sensor.type() == AnalogSensor::AnalogType::DIGITAL_OUT && (sensor.gpio() == 17 || sensor.gpio() == 18)) {
-                dv["v"] = Helpers::transformNumFloat(sensor.value());
-            } else
-#endif
-                if (sensor.type() == AnalogSensor::AnalogType::DIGITAL_OUT || sensor.type() == AnalogSensor::AnalogType::DIGITAL_IN
-                    || sensor.type() == AnalogSensor::AnalogType::PULSE) {
-                char s[12];
-                dv["v"]     = Helpers::render_boolean(s, sensor.value() != 0, true);
-                JsonArray l = dv["l"].to<JsonArray>();
-                l.add(Helpers::render_boolean(s, false, true));
-                l.add(Helpers::render_boolean(s, true, true));
-            } else {
-                dv["v"] = Helpers::transformNumFloat(sensor.value());
-                dv["u"] = sensor.uom();
-            }
-
-            if (sensor.type() == AnalogSensor::AnalogType::COUNTER
-                || (sensor.type() >= AnalogSensor::AnalogType::DIGITAL_OUT && sensor.type() <= AnalogSensor::AnalogType::PWM_2)
-                || sensor.type() == AnalogSensor::AnalogType::RGB || sensor.type() == AnalogSensor::AnalogType::PULSE
-                || (sensor.type() >= AnalogSensor::AnalogType::CNT_0 && sensor.type() <= AnalogSensor::AnalogType::CNT_2)) {
-                dv["c"] = sensor.name();
-            }
-        }
-    }
-
-    // show scheduler items (active state toggles)
-    if (EMSESP::webSchedulerService.count_entities()) {
-        JsonObject obj  = nodes.add<JsonObject>();
-        obj["id"]       = EMSdevice::DeviceTypeUniqueID::SCHEDULER_UID;
-        obj["t"]        = EMSdevice::DeviceType::SCHEDULER;
-        JsonArray nodes = obj["nodes"].to<JsonArray>();
-        uint8_t   count = 0;
-
-        EMSESP::webSchedulerService.read([&](const WebScheduler & webScheduler) {
-            for (const ScheduleItem & scheduleItem : webScheduler.scheduleItems) {
-                JsonObject node = nodes.add<JsonObject>();
-                node["id"]      = (EMSdevice::DeviceTypeUniqueID::SCHEDULER_UID * 100) + count++;
-
-                JsonObject dv = node["dv"].to<JsonObject>();
-                dv["id"]      = std::string("00") + scheduleItem.name;
-                dv["c"]       = scheduleItem.name;
-
-                char s[12];
-                dv["v"]     = Helpers::render_boolean(s, scheduleItem.active, true);
-                JsonArray l = dv["l"].to<JsonArray>();
-                l.add(Helpers::render_boolean(s, false, true));
-                l.add(Helpers::render_boolean(s, true, true));
-            }
-        });
-    }
-
-    // show command items (executable from dashboard)
-    if (EMSESP::webCommandService.count_entities()) {
-        JsonObject obj  = nodes.add<JsonObject>();
-        obj["id"]       = EMSdevice::DeviceTypeUniqueID::COMMAND_UID;
-        obj["t"]        = EMSdevice::DeviceType::COMMAND;
-        JsonArray nodes = obj["nodes"].to<JsonArray>();
-        uint8_t   count = 0;
-
-        EMSESP::webCommandService.read([&](const WebCommands & webCommands) {
-            for (const CommandItem & ci : webCommands.commandItems) {
-                JsonObject node = nodes.add<JsonObject>();
-                node["id"]      = (EMSdevice::DeviceTypeUniqueID::COMMAND_UID * 100) + count++;
-
-                JsonObject dv = node["dv"].to<JsonObject>();
-                dv["id"]      = std::string("00") + ci.name;
-                dv["c"]       = ci.name;
-            }
-        });
-    }
-
-    // show profiles (executable from dashboard)
-    if (EMSESP::webProfileService.count_entities()) {
-        JsonObject obj  = nodes.add<JsonObject>();
-        obj["id"]       = EMSdevice::DeviceTypeUniqueID::PROFILE_UID;
-        obj["t"]        = EMSdevice::DeviceType::PROFILE;
-        JsonArray nodes = obj["nodes"].to<JsonArray>();
-        uint8_t   count = 0;
-
-        EMSESP::webProfileService.read([&](const WebProfiles & webProfiles) {
-            for (const ProfileItem & pi : webProfiles.profileItems) {
-                JsonObject node = nodes.add<JsonObject>();
-                node["id"]      = (EMSdevice::DeviceTypeUniqueID::PROFILE_UID * 100) + count++;
-
-                JsonObject dv = node["dv"].to<JsonObject>();
-                dv["id"]      = std::string("00") + pi.name;
-                dv["c"]       = pi.name;
-            }
-        });
-    }
-
-#if defined(EMSESP_TEST) && defined(EMSESP_STANDALONE)
-    Serial.println();
-    Serial.print("All dashboard_data: ");
-    serializeJson(root, Serial);
-    Serial.println();
-#endif
-
-    response->setLength();
     request->send(response);
 }
 

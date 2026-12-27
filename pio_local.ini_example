@@ -36,6 +36,7 @@ default_envs = s_16M_P ; BBQKees E32V2
 
 ; uncomment if you want to upload the firmware via OTA (must have upload_protocol = custom)
 extra_scripts =
+ post:scripts/set_app_desc.py ; writes the name and version into the firmware
  post:scripts/rename_fw.py ; renames the firmware .bin file
  scripts/upload.py ; optionally upload the firmware via OTA (must have upload_protocol = custom)
 

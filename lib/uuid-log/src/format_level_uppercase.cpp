@@ -28,8 +28,8 @@ namespace log {
 
 static constexpr const char * pstr_level_uppercase_off     = "OFF";
 static constexpr const char * pstr_level_uppercase_emerg   = "EMERG";
-static constexpr const char * pstr_level_uppercase_crit    = "CRIT";
 static constexpr const char * pstr_level_uppercase_alert   = "ALERT";
+static constexpr const char * pstr_level_uppercase_crit    = "CRIT";
 static constexpr const char * pstr_level_uppercase_err     = "ERR";
 static constexpr const char * pstr_level_uppercase_warning = "WARNING";
 static constexpr const char * pstr_level_uppercase_notice  = "NOTICE";
@@ -40,8 +40,8 @@ static constexpr const char * pstr_level_uppercase_all     = "ALL";
 
 static const char * log_level_uppercase[(int)Level::ALL - (int)Level::OFF + 1] = {pstr_level_uppercase_off,
                                                                                   pstr_level_uppercase_emerg,
-                                                                                  pstr_level_uppercase_crit,
                                                                                   pstr_level_uppercase_alert,
+                                                                                  pstr_level_uppercase_crit,
                                                                                   pstr_level_uppercase_err,
                                                                                   pstr_level_uppercase_warning,
                                                                                   pstr_level_uppercase_notice,

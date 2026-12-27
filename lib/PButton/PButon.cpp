@@ -34,15 +34,16 @@ PButton::PButton() {
     cb_onVLongPress = nullptr;
 
     // Initialization of variables
-    state_              = true;  // Value read from button
+    state_              = true;  // Debounced value of the button
     lastState_          = true;  // Last value of button state
+    lastReading_        = true;  // Last raw reading of the pin, before debouncing
+    changeTime_         = 0;     // time the raw reading last changed
     dblClickWaiting_    = false; // whether we're waiting for a double click (down)
     dblClickOnNextUp_   = false; // whether to register a double click on next release, or whether to wait and click
     singleClickOK_      = true;  // whether it's OK to do a single click (default is true)
     downTime_           = -1;    // time the button was pressed down
     upTime_             = -1;    // time the button was released
     ignoreUP_           = true;  // whether to ignore the button release because the click+hold was triggered, changed from false for ESP32
-    waitForUP_          = false; // when held, whether to wait for the up event
     longPressHappened_  = false; // whether or not the hold event happened already
     vLongPressHappened_ = false; // whether or not the long hold event happened already
     buttonBusy_         = false; // idle
@@ -52,23 +53,26 @@ PButton::PButton() {
 bool PButton::init(uint8_t pin, bool pullMode) {
     pin_      = pin;
     pullMode_ = pullMode; // 1=HIGH (pullup) 0=LOW (pulldown)
-
-#if defined(ESP32)
-#if CONFIG_IDF_TARGET_ESP32
-    if (pin_ == 34 || pin_ == 35 || pin_ == 36 || pin_ == 39) {
-        pinMode(pin_, INPUT);
-    } else {
-        pinMode(pin_, pullMode ? INPUT_PULLUP : INPUT_PULLDOWN);
-    }
-#else
-    pinMode(pin_, pullMode ? INPUT_PULLUP : INPUT_PULLDOWN);
-#endif
-#else // esp8266 and standalone
-    pinMode(pin_, pullMode ? INPUT_PULLUP : INPUT);
-#endif
+    setup_pin();
     enabled_ = (digitalRead(pin_) == pullMode); // see if a button is connected
 
     return enabled_;
+}
+
+// make the pin an input
+void PButton::setup_pin() {
+#if CONFIG_IDF_TARGET_ESP32
+    // GPIO34-39 have no internal pullup or pulldown
+    if (pin_ >= 34) {
+        pinMode(pin_, INPUT);
+        return;
+    }
+#endif
+#if defined(ESP32)
+    pinMode(pin_, pullMode_ ? INPUT_PULLUP : INPUT_PULLDOWN);
+#else // standalone
+    pinMode(pin_, pullMode_ ? INPUT_PULLUP : INPUT);
+#endif
 }
 
 void PButton::onClick(uint16_t t, buttonEventHandler handler) {
@@ -96,30 +100,28 @@ bool PButton::check(void) {
         return false;
     }
 
-    int  resultEvent = 0;
-    long millisRes   = millis();
+    setup_pin(); // make sure the pin is still input
+    return update(digitalRead(pin_), millis());
+}
 
-    // make sure the pin is still input
-#if defined(ESP32)
-#if CONFIG_IDF_TARGET_ESP32
-    if (pin_ == 34 || pin_ == 35 || pin_ == 36 || pin_ == 39) {
-        pinMode(pin_, INPUT);
-    } else {
-        pinMode(pin_, pullMode_ ? INPUT_PULLUP : INPUT_PULLDOWN);
+// process a pin level read at a given time (in ms), separate from check() so it can be tested
+bool PButton::update(bool level, uint32_t millisRes) {
+    int resultEvent = 0;
+
+    // debounce: a new state only counts once the pin has been steady for the debounce period
+    const bool reading = level == pullMode_;
+    if (reading != lastReading_) {
+        lastReading_ = reading;
+        changeTime_  = millisRes;
     }
-#else
-    pinMode(pin_, pullMode_ ? INPUT_PULLUP : INPUT_PULLDOWN);
-#endif
-#else // esp8266 and standalone
-    pinMode(pin_, pullMode_ ? INPUT_PULLUP : INPUT);
-#endif
-    state_ = digitalRead(pin_) == pullMode_;
+    if (reading != state_ && (millisRes - changeTime_) >= Debounce_) {
+        state_ = reading;
+    }
 
     // Button pressed down
-    if (state_ != pullMode_ && lastState_ == pullMode_ && (millisRes - upTime_) > Debounce_) {
+    if (state_ != pullMode_ && lastState_ == pullMode_) {
         downTime_           = millisRes;
         ignoreUP_           = false;
-        waitForUP_          = false;
         singleClickOK_      = true;
         longPressHappened_  = false;
         vLongPressHappened_ = false;
@@ -134,7 +136,7 @@ bool PButton::check(void) {
     }
 
     // Button released
-    else if (state_ == pullMode_ && lastState_ != pullMode_ && (millisRes - downTime_) > Debounce_) {
+    else if (state_ == pullMode_ && lastState_ != pullMode_) {
         if (ignoreUP_ == false) {
             upTime_ = millisRes;
             if (dblClickOnNextUp_ == false) {
@@ -163,7 +165,9 @@ bool PButton::check(void) {
 
     // added code: raise OnVLongPress event when the button is released, only for pin 0
     if (state_ == pullMode_ && vLongPressHappened_) {
-        resultEvent         = 4;
+        if (!pin_) {
+            resultEvent = 4;
+        }
         vLongPressHappened_ = false;
         longPressHappened_  = false;
     }
@@ -173,7 +177,6 @@ bool PButton::check(void) {
         // Trigger "normal" hold
         if (longPressHappened_ == false) {
             // resultEvent = 3;
-            waitForUP_        = true;
             ignoreUP_         = true;
             dblClickOnNextUp_ = false;
             dblClickWaiting_  = false;

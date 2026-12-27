@@ -1,7 +1,7 @@
 
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -329,7 +329,11 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
                           string_vector{F_(set), F_(tx_mode)},
                           {F_(n_mandatory)},
                           [](Shell & shell, const std::vector<std::string> & arguments) {
-                              uint8_t tx_mode = std::strtol(arguments[0].c_str(), nullptr, 10);
+                              int tx_mode;
+                              if (!Helpers::value2number(arguments[0].c_str(), tx_mode, EMS_TXMODE_OFF, EMS_TXMODE_AUTO)) {
+                                  shell.println("Invalid Tx mode, use 0 to 5");
+                                  return;
+                              }
                               // save the tx_mode
                               EMSESP::webSettingsService.update([&](WebSettings & settings) {
                                   settings.tx_mode = tx_mode;
@@ -345,24 +349,6 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
     //
 
     commands->add_command(ShellContext::MAIN, CommandFlags::ADMIN, {F_(scan)}, [](Shell &, const std::vector<std::string> &) { EMSESP::scan_devices(); });
-
-    /* removed scan deep
-    commands->add_command(ShellContext::MAIN, CommandFlags::ADMIN, {F_(scan)}, {F_(deep_optional)}, [](Shell & shell, const std::vector<std::string> & arguments) {
-        if (arguments.empty()) {
-            EMSESP::scan_devices();
-        } else {
-            shell.printfln("Performing a deep scan...");
-            EMSESP::clear_all_devices();
-            // device IDs taken from device_library.h
-            // send the read command with Version command
-            const std::vector<uint8_t> Device_Ids = {0x02, 0x08, 0x09, 0x10, 0x11, 0x12, 0x15, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x20, 0x21, 0x22, 0x23,
-                                                     0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x30, 0x38, 0x40, 0x41, 0x48, 0x50, 0x51, 0x60};
-            for (const uint8_t device_id : Device_Ids) {
-                EMSESP::send_read_request(EMSdevice::EMS_TYPE_VERSION, device_id);
-            }
-        }
-    });
-    */
 
     // read <deviceID> <type ID> [offset] [length]
     commands->add_command(ShellContext::MAIN,
@@ -631,9 +617,8 @@ void EMSESPShell::display_banner() {
     }
 }
 
-// nothing is shown or accepted until the login succeeds, not even the log
+// nothing is shown or accepted until the login succeeds, start() leaves the log off
 void EMSESPShell::start_login() {
-    uuid::log::Logger::unregister_handler(this);
     idle_timeout_after_login_ = idle_timeout();
     idle_timeout(LOGIN_TIMEOUT_S);
 
@@ -825,10 +810,7 @@ void EMSESPWebShell::stopped() {
 void EMSESPWebShell::run(const std::string & line) {
     size_t start = 0;
     while (start <= line.length() && running()) {
-        size_t end = line.find(';', start);
-        if (end == std::string::npos) {
-            end = line.length();
-        }
+        const size_t end = uuid::console::CommandLine::find_separator(line, start);
 
         uuid::console::CommandLine command_line{line.substr(start, end - start)};
         if (!command_line->empty()) {

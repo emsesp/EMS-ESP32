@@ -1,6 +1,6 @@
 /*
- * EMS-ESP - https://github.com/emsesp/EMS-ESP
- * Copyright 2020-2026  emsesp.org
+ * EMS-ESP - https://github.com/emsesp/EMS-ESP32
+ * Copyright (C) 2020-2026 The EMS-ESP authors and contributors
  * 
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -121,6 +121,7 @@ class Mqtt {
                                           const char *          status_topic = nullptr);
     static bool publish_ha_device_status_config(const uint8_t device_type, const uint8_t device_id, const char * name);
 
+    static std::string ha_climate_mode_template(const char * mode, const char * undefined_cond, const char * const ** mode_options);
     static std::string device_status_topic(const uint8_t device_type, const uint8_t device_id);
 
     static void show_mqtt(uuid::console::Shell & shell);
