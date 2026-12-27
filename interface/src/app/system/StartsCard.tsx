@@ -347,7 +347,15 @@ export const StartsCard = ({
               ))}
             </div>
           )}
-          {read && <p className="sys-bar-readout">{barTitle(read)}</p>}
+          {read && (
+            // a burner has two lines, also on a day it didn't run, so the card keeps its height
+            <p
+              className="sys-bar-readout"
+              style={split ? { minHeight: '3em' } : undefined}
+            >
+              {barTitle(read)}
+            </p>
+          )}
           {split && (
             <div className="sys-starts-legend">
               <span>

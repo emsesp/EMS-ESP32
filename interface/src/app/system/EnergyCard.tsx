@@ -529,7 +529,6 @@ const HistoryChart = ({
   outdoorLabel,
   showTemps,
   metric,
-  envColor,
   cooling,
   partLabels,
   onBar
@@ -549,8 +548,7 @@ const HistoryChart = ({
   showTemps: boolean;
   /** COP or EER */
   metric: string;
-  /** upper part of a bar: environment heat, or the cooling share */
-  envColor: string;
+  /** the upper part of a bar is the cooling share instead of environment heat */
   cooling: boolean;
   /** names of the parts of a bar, from the bottom up */
   partLabels: readonly string[];
@@ -639,6 +637,7 @@ const HistoryChart = ({
   const dense = bars.length > MAX_ROOMY_COLS;
   const denseCls = dense ? ' dense' : '';
   const thinCops = n > MAX_COP_LABELS;
+  const envColor = cooling ? COLORS.cooling : COLORS.environment;
   // the values under the chart: of the chosen bar, else of the latest one
   const read = bars[cursor ?? n - 1] ?? bars[n - 1];
   const parts = (
@@ -1155,7 +1154,6 @@ export const EnergyCard = ({
             hiddenLabel={LL.SYS_ENERGY_DAY_HIDDEN()}
             onBar={me.admin && histPeriod === 'day' ? setDayBar : undefined}
             metric={metric}
-            envColor={isCooling ? COLORS.cooling : COLORS.environment}
             cooling={isCooling}
             partLabels={
               isGas
