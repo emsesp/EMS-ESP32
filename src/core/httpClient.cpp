@@ -73,7 +73,24 @@ pLiaWN0bfVKfjllDiIGknibVb63dDcY3fe0Dkhvld1927jyNxF1WW6LZZm6zNTfl
 MrY=
 -----END CERTIFICATE-----)";
 
-int HttpClient::request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result, const char * ca_cert) {
+std::string HttpClient::reason_phrase(const std::string & response) {
+    std::string  reason;
+    const size_t end = std::min(response.find_first_of("\r\n"), response.length());
+    for (size_t i = response.find(' ') + 5; i < end; i++) { // after " 503 "
+        if (response[i] >= ' ' && response[i] <= '~') {
+            reason += response[i];
+        }
+    }
+    return reason;
+}
+
+int HttpClient::request(std::string         url,
+                        const std::string & method,
+                        const std::string & value,
+                        JsonObjectConst     headers,
+                        std::string &       result,
+                        const char *        ca_cert,
+                        std::string *       reason) {
     int        httpResult = 0;
     const bool is_post    = value.length() || Helpers::toLower(method) == "post";
     const auto lower_url  = Helpers::toLower(url.c_str());
@@ -235,6 +252,9 @@ int HttpClient::request(std::string url, const std::string & method, const std::
             index = result.find_first_of(' ');
             if (index != std::string::npos) {
                 httpResult = Helpers::atoint(result.c_str() + index + 1);
+                if (reason) {
+                    *reason = reason_phrase(result);
+                }
             }
         }
 

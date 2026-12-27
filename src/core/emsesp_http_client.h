@@ -29,8 +29,17 @@ class HttpClient {
   public:
     // ca_cert: PEM root certificates the HTTPS server must chain up to. Without them the certificate isn't checked,
     // as user-entered URLs (webhooks, values) can point at any server, also with a self-signed certificate
-    static int
-    request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result, const char * ca_cert = nullptr);
+    // reason: gets the reason_phrase() of the response
+    static int request(std::string         url,
+                       const std::string & method,
+                       const std::string & value,
+                       JsonObjectConst     headers,
+                       std::string &       result,
+                       const char *        ca_cert = nullptr,
+                       std::string *       reason  = nullptr);
+
+    // the text after the code in the status line "HTTP/1.x <code> <reason>", like "Service Unavailable", printable ASCII only
+    static std::string reason_phrase(const std::string & response);
 
     // any 2xx answer, e.g. 204 from a server that has nothing to say
     static bool is_success(const int code) {

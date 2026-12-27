@@ -6,6 +6,7 @@ import {
   msToNextHour,
   priceBars,
   priceNum,
+  priceWarnings,
   ranksOf,
   trendOf
 } from './price';
@@ -102,5 +103,32 @@ describe('hours', () => {
     const d = new Date(2026, 11, 18, 14, 59, 30);
     expect(currentHour(d)).toBe(14);
     expect(msToNextHour(d)).toBe(35000);
+  });
+});
+
+describe('priceWarnings', () => {
+  const LL = {
+    PRICE_STALE: () => 'Prices out of date',
+    PRICE_FETCH_FAILED: () => 'Fetch failed'
+  } as Parameters<typeof priceWarnings>[1];
+  const error = 'HTTP 503 Service Unavailable (api.energy-charts.info)';
+
+  it('is empty when the prices are fine', () => {
+    expect(priceWarnings({ status: 'ok' }, LL)).toEqual([]);
+  });
+
+  it("gives the server's answer, also next to out of date prices", () => {
+    expect(priceWarnings({ status: 'stale', error }, LL)).toEqual([
+      'Prices out of date',
+      `Fetch failed: ${error}`
+    ]);
+    expect(priceWarnings({ status: 'error', error }, LL)).toEqual([
+      `Fetch failed: ${error}`
+    ]);
+  });
+
+  it('works without a reason', () => {
+    expect(priceWarnings({ status: 'stale' }, LL)).toEqual(['Prices out of date']);
+    expect(priceWarnings({ status: 'error' }, LL)).toEqual(['Fetch failed']);
   });
 });

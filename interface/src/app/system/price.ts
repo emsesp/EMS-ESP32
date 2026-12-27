@@ -1,4 +1,6 @@
-// Pure helpers of the Spot Price card on the Dashboard Home (no React).
+// Pure helpers of the Spot Price card on the Dashboard Home and the Spot Price page (no React).
+import type { PriceStatusPayload } from 'app/main/types';
+import type { TranslationFunctions } from 'i18n/i18n-types';
 
 /** Rank of the hour among the 24 (1 = cheapest): up to CHEAP_RANK is cheap, from EXPENSIVE_RANK expensive. */
 export const CHEAP_RANK = 6;
@@ -87,3 +89,15 @@ export const msToNextHour = (d: Date = new Date()): number =>
 /** "0.4200" → "0.42", with up to 4 decimals and at least 2, in the user's locale. */
 export const fmtPrice = (n: number, locale: string): string =>
   n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+
+/** What is wrong with the prices: out of date, and why the last fetch failed as the server answered it. */
+export const priceWarnings = (
+  { status, error }: Pick<PriceStatusPayload, 'status' | 'error'>,
+  LL: Pick<TranslationFunctions, 'PRICE_STALE' | 'PRICE_FETCH_FAILED'>
+): string[] => {
+  const warnings: string[] = [];
+  if (status === 'stale') warnings.push(LL.PRICE_STALE());
+  if (error) warnings.push(`${LL.PRICE_FETCH_FAILED()}: ${error}`);
+  else if (status === 'error') warnings.push(LL.PRICE_FETCH_FAILED());
+  return warnings;
+};
