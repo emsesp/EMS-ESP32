@@ -448,7 +448,7 @@ const nl: Translation = {
     'De verbinding is versleuteld, maar de broker wordt niet gecontroleerd, dus een ander apparaat op het netwerk zou zich ervoor kunnen uitgeven',
   TLS_CA_NEEDS_TIME:
     'Certificaatdatumcontroles hebben een correcte apparaattijd nodig - schakel NTP in, of stel de tijd handmatig in',
-  ON: 'Aan',
+  ON: 'Op',
   OFF: 'Uit',
   POLARITY: 'Polariteit',
   ACTIVEHIGH: 'Actief hoog',

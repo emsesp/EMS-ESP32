@@ -444,7 +444,7 @@ const cs: Translation = {
     'Připojení je šifrované, ale zprostředkovatel není ověřován, takže se za něj může vydávat jiné zařízení v síti',
   TLS_CA_NEEDS_TIME:
     'Kontrola data certifikátu vyžaduje správný čas zařízení - zapněte NTP, nebo nastavte čas ručně',
-  ON: 'Zapnuto',
+  ON: 'Na',
   OFF: 'Vypnuto',
   POLARITY: 'Polarita',
   ACTIVEHIGH: 'Aktivní vysoká úroveň',

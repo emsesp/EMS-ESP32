@@ -449,7 +449,7 @@ const tr: Translation = {
     'Bağlantı şifrelenmiştir, ancak aracı kontrol edilmez; bu nedenle ağdaki başka bir cihaz, aracı gibi davranabilir.',
   TLS_CA_NEEDS_TIME:
     'Sertifika tarih denetimleri için doğru cihaz saati gerekir - NTP’yi etkinleştirin veya saati elle ayarlayın',
-  ON: 'Açık',
+  ON: 'On',
   OFF: 'Kapalı',
   POLARITY: 'Polarite',
   ACTIVEHIGH: 'Aktif yüksek',
