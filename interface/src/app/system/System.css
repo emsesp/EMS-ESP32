@@ -904,7 +904,6 @@
 .sys-sched-week {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 .sys-sched-row {
   display: grid;
@@ -912,13 +911,17 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 4px 0;
+  padding: 0;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+/* the bars reach the next row, so that the cursor goes from day to day without a gap */
+.sys-sched-row .sys-sched-bar {
+  padding: 9px 0 10px;
 }
 .sys-sched-row:disabled {
   cursor: default;
@@ -928,16 +931,6 @@
 }
 .sys-sched-row.today .day {
   font-weight: 600;
-}
-/* the switch times of today are below its bar: the day stays next to the bar, the other days are muted */
-.sys-sched-row:has(.sys-bar-readout) {
-  align-items: start;
-}
-.sys-sched-row:has(.sys-bar-readout) .day {
-  line-height: 14px;
-}
-.sys-sched-week:has(.sys-bar-readout) .sys-sched-row:not(.today) .sys-sched-track {
-  opacity: 0.6;
 }
 .sys-sched-row .day {
   font-size: 13px;
@@ -953,7 +946,7 @@
 }
 /* under the bars of the week, which start after the day name */
 .sys-sched-week > .sys-sched-hours {
-  margin: -4px 0 0 60px;
+  margin: -1px 0 0 60px;
 }
 /* time | mode | delete: the mode fills the middle so the delete buttons line up */
 .sys-sched-point {

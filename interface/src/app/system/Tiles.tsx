@@ -23,7 +23,7 @@ import {
   maintenanceReminder,
   useFaultCards
 } from './Faults';
-import { ScheduleBar } from './ScheduleBar';
+import { TodayBar } from './ScheduleBar';
 import { ValueControl, useFormat } from './ValueRow';
 import {
   cap1,
@@ -510,9 +510,7 @@ export const HcTile = ({
           name={`${LL.SYS_HC(tag.slice(2))} · ${LL.SYS_SEC_MODE()}`}
         />
         {schedule && schedule.day === today && schedule.points.length > 0 && (
-          <div className="sys-sched-today">
-            <ScheduleBar day={schedule} nowMinutes={nowMinutes} showLabels />
-          </div>
+          <TodayBar day={schedule} nowMinutes={nowMinutes} />
         )}
         {mixer.length > 0 && (
           <div className="sys-kv" style={{ marginTop: 10 }}>
@@ -672,13 +670,10 @@ export const DhwTile = ({
         {dhwSchedule &&
           dhwSchedule.day === todayCode() &&
           dhwSchedule.points.length > 0 && (
-            <div className="sys-sched-today">
-              <ScheduleBar
-                day={dhwSchedule}
-                nowMinutes={new Date().getHours() * 60 + new Date().getMinutes()}
-                showLabels
-              />
-            </div>
+            <TodayBar
+              day={dhwSchedule}
+              nowMinutes={new Date().getHours() * 60 + new Date().getMinutes()}
+            />
           )}
       </Tile>
       {dialog}

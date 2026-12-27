@@ -113,31 +113,53 @@ test('the time program shows the switch times of the part pointed at', async ({
   await page.clock.setFixedTime(new Date().setHours(12, 0, 0, 0));
   await page.goto('/dashboard/hc1');
   const weekend = [0, 6].includes(new Date().getDay());
-  // today on the card of the circuit, and in the week, where the other days have no line
-  for (const [bar, now, first] of [
-    [
-      '.sys-sched-today',
-      weekend ? '08:00–22:00 Comfort' : '08:00–17:00 Eco',
-      weekend ? '00:00–08:00 Eco' : '00:00–06:00 Eco'
-    ],
-    [
-      '.sys-sched-week',
-      weekend ? '08:00–23:00 Comfort' : '08:00–17:00 Eco',
-      weekend ? '00:00–08:00 Eco' : '00:00–06:00 Eco'
-    ]
-  ] as const) {
-    const line = page.locator(`${bar} .sys-bar-readout`);
-    await expect(line).toHaveText(now);
-    await page
-      .locator(`${bar} .sys-sched-bar`, { has: page.locator('.sys-bar-readout') })
-      .locator('.sys-sched-track')
-      .hover({ position: { x: 5, y: 5 } });
-    await expect(line).toHaveText(first);
+  const today = page.locator('.sys-sched-today');
+  const line = today.locator('.sys-bar-readout');
+  const now = weekend ? '08:00–22:00 Comfort' : '08:00–17:00 Eco';
+  await expect(line).toHaveText(now);
+  await today.locator('.sys-sched-track').hover({ position: { x: 5, y: 5 } });
+  await expect(line).toHaveText(weekend ? '00:00–08:00 Eco' : '00:00–06:00 Eco');
+  await page.mouse.move(0, 0);
+  await expect(line).toHaveText(now);
+});
+
+test('every day of the time program can be pointed at, in each program and circuit', async ({
+  page
+}) => {
+  await page.goto('/dashboard');
+  const card = cardOf(page, 'Time Program');
+  const line = card.locator('.sys-bar-readout');
+  const pointAtAll = async (what: string) => {
+    for (const [i, day] of [
+      [0, 'Mon'],
+      [2, 'Wed'],
+      [6, 'Sun']
+    ] as const) {
+      const row = card.locator('.sys-sched-row').nth(i);
+      await row.locator('.sys-sched-track').hover({ position: { x: 5, y: 5 } });
+      await expect(line, what).toHaveText(
+        new RegExp(`^${day}00:00–\\d\\d:\\d\\d (On|Off|Eco|Comfort|[\\d.]+ °C)$`)
+      );
+      await expect(row.locator('.sys-sched-seg').first(), what).toHaveCSS(
+        'opacity',
+        '1'
+      );
+      await expect(
+        card.locator('.sys-sched-seg[style*="opacity: 1"]'),
+        what
+      ).toHaveCount(1);
+    }
     await page.mouse.move(0, 0);
-    await expect(line).toHaveText(now);
+  };
+  await expect(line).not.toBeEmpty(); // the running part of today
+  const height = (await card.boundingBox())!.height;
+  await pointAtAll('program A');
+  expect((await card.boundingBox())!.height).toBe(height);
+  await card.getByText('Program B', { exact: true }).click();
+  await pointAtAll('program B');
+  await expect(line).toBeEmpty(); // it is not the one that is running
+  for (const circuit of ['HC 2', 'DHW', 'Circ.']) {
+    await card.getByText(circuit, { exact: true }).click();
+    await pointAtAll(circuit);
   }
-  // program B is not the one that is running
-  await page.getByText('Program B', { exact: true }).click();
-  await expect(page.locator('.sys-sched-week .sys-sched-seg').first()).toBeVisible();
-  await expect(page.locator('.sys-sched-week .sys-bar-readout')).toHaveCount(0);
 });

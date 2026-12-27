@@ -20,7 +20,7 @@ import {
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { ScheduleBar, ScheduleHours } from './ScheduleBar';
+import { ScheduleBar, ScheduleHours, SwitchTimes } from './ScheduleBar';
 import { CircuitSwitch, Tile, type TileDrag } from './Tiles';
 import { findItem, str } from './model';
 import type { SysItem } from './model';
@@ -44,6 +44,7 @@ import {
   writeOrder,
   writePointCmd
 } from './switchtime';
+import { useBarCursor } from './useBarCursor';
 import { useConfirmWrite } from './useConfirmWrite';
 
 const LEVEL_MODES = ['off', 'eco', 'eco+', 'comfort', 'on'] as const;
@@ -184,6 +185,8 @@ export const ScheduleCard = ({
   const [draft, setDraft] = useState<SwitchPoint[]>([]);
   const [saving, setSaving] = useState(false);
   const today = todayCode();
+  const { cursor, on } = useBarCursor();
+  const [pointed, setPointed] = useState<DayCode>(today);
   const tagRef = useRef(tag);
   tagRef.current = tag;
   const shownRef = useRef(shown);
@@ -417,6 +420,10 @@ export const ScheduleCard = ({
       ? now.getHours() * 60 + now.getMinutes()
       : undefined;
 
+  // the part pointed at on any day, else the running one
+  const atDay = cursor === null ? today : pointed;
+  const at = cursor ?? nowMinutes ?? null;
+
   const changes = editDay
     ? changedSlots(cache[editDay]?.points ?? [], slotsToWrite(draft)).length
     : 0;
@@ -495,6 +502,8 @@ export const ScheduleCard = ({
                     : `${dayName(code)}, ${tagLabel(tag)}`
                 }
                 className={`sys-sched-row${isToday ? ' today' : ''}`}
+                onPointerMove={() => setPointed(code)}
+                onPointerDown={() => setPointed(code)}
                 onClick={() => openDay(code)}
                 disabled={!d || meta.complete === false}
               >
@@ -503,6 +512,8 @@ export const ScheduleCard = ({
                   <ScheduleBar
                     day={d}
                     nowMinutes={isToday ? nowMinutes : undefined}
+                    at={code === atDay ? at : null}
+                    on={on(1440)}
                   />
                 ) : (
                   <span className="sys-sched-load">
@@ -514,6 +525,7 @@ export const ScheduleCard = ({
           })}
           <ScheduleHours />
         </div>
+        <SwitchTimes day={cache[atDay]} at={at} name={dayName(atDay)} />
         <p className="sys-energy-note">
           {editable ? LL.SYS_SCHEDULE_HINT() : LL.SYS_SCHEDULE_HINT_VIEW()}
         </p>
