@@ -449,7 +449,7 @@ const it: Translation = {
     'La connessione è crittografata, ma il broker non viene verificato, quindi un altro dispositivo sulla rete potrebbe fingersi il broker stesso',
   TLS_CA_NEEDS_TIME:
     'Il controllo delle date del certificato richiede un’ora corretta sul dispositivo - attiva NTP oppure imposta l’ora manualmente',
-  ON: 'Su',
+  ON: 'On',
   OFF: 'Off',
   POLARITY: 'Polarità',
   ACTIVEHIGH: 'Alto attivo',
