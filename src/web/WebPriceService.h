@@ -102,6 +102,7 @@ class PriceDay {
     uint32_t fetched_at             = 0;
     float    hours_mwh[PRICE_HOURS] = {};
     bool     valid                  = false;
+    char     error[96]              = {}; // why the download failed, for the Web UI
 };
 
 class WebPriceService : public StatefulService<WebPriceSettings> {
@@ -189,6 +190,7 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     PriceStatus          last_status_       = PriceStatus::Disabled;
     char                 last_scenario_[20] = {};
     char                 last_profile_[20]  = {};
+    char                 last_error_[96]    = {}; // why the last fetch failed, empty when it worked
     int8_t               last_eval_hour_    = -1;
     bool                 fetch_pending_     = false;
     std::atomic<uint8_t> run_pending_{0}; // "run now" from the web, 2 = force

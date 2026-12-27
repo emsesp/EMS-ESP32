@@ -447,8 +447,8 @@ const sk: Translation = {
     'Pripojenie je šifrované, ale sprostredkovateľ nie je overovaný, takže iné zariadenie v sieti by sa mohlo vydávať za neho',
   TLS_CA_NEEDS_TIME:
     'Kontrola dátumu certifikátu vyžaduje správny čas zariadenia - zapnite NTP, alebo nastavte čas ručne',
-  ON: 'Na',
-  OFF: 'Vypnúť',
+  ON: 'Zapnuté',
+  OFF: 'Vypnuté',
   POLARITY: 'Polarita',
   ACTIVEHIGH: 'Aktívna vysoká',
   ACTIVELOW: 'Aktívny nízky',

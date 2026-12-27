@@ -18,6 +18,7 @@ import {
   msToNextHour,
   priceBars,
   priceNum,
+  priceWarnings,
   trendOf
 } from './price';
 import { useBarCursor } from './useBarCursor';
@@ -43,8 +44,9 @@ export const usePrice = (poll: boolean): PriceStatusPayload | undefined => {
 
   useEffect(() => {
     if (allowed) void send();
+    // poll: a card shown again was not refreshed while hidden.
     // not send: useRequest returns a new one on every render, so this would request in a loop
-  }, [allowed]);
+  }, [allowed, poll]);
 
   useInterval(() => {
     if (allowed && poll && document.visibilityState === 'visible') void send();
@@ -95,12 +97,8 @@ export const PriceCard = ({
     normal: LL.PRICE_NORMAL(),
     expensive: LL.PRICE_EXPENSIVE()
   };
-  const warning =
-    price.status === 'stale'
-      ? LL.PRICE_STALE()
-      : price.status === 'error'
-        ? LL.PRICE_FETCH_FAILED()
-        : undefined;
+  // with today's prices there, a failed refresh changes nothing: only the Spot Price page tells
+  const warnings = price.status === 'ok' ? [] : priceWarnings(price, LL);
 
   return (
     <Tile
@@ -167,7 +165,11 @@ export const PriceCard = ({
           </span>
         )}
       </div>
-      {warning && <p className="sys-starts-note warn">{warning}</p>}
+      {warnings.map((w) => (
+        <p key={w} className="sys-starts-note warn">
+          {w}
+        </p>
+      ))}
       {price.fetching && <p className="sys-starts-note">{LL.PRICE_FETCHING()}</p>}
     </Tile>
   );

@@ -453,7 +453,7 @@ const fr: Translation = {
     'La connexion est cryptée, mais le serveur intermédiaire n’est pas vérifié ; un autre appareil du réseau pourrait donc se faire passer pour celui-ci',
   TLS_CA_NEEDS_TIME:
     'La vérification des dates du certificat nécessite une heure correcte sur l’appareil - activez NTP, ou réglez l’heure manuellement',
-  ON: 'Sur',
+  ON: 'Activé',
   OFF: 'Désactivé',
   POLARITY: 'Polarité',
   ACTIVEHIGH: 'Actif haut',
