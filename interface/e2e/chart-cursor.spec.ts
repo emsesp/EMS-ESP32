@@ -111,15 +111,33 @@ test('the time program shows the switch times of the part pointed at', async ({
   page
 }) => {
   await page.clock.setFixedTime(new Date().setHours(12, 0, 0, 0));
-  // the thermostat of the mock API has a program for Monday, the card shows only the one of today
-  const day = ['su', 'mo', 'tu', 'we', 'th', 'fr', 'sa'][new Date().getDay()];
-  await patchValues(page, '\xae00 mo 00:00 T1', `\xb0${day} 08:00c 22:00e`);
   await page.goto('/dashboard/hc1');
-  const today = page.locator('.sys-sched-today');
-  const line = today.locator('.sys-bar-readout');
-  await expect(line).toHaveText('08:00–22:00 Comfort');
-  await today.locator('.sys-sched-track').hover({ position: { x: 5, y: 5 } });
-  await expect(line).toHaveText('00:00–08:00 Eco');
-  await page.mouse.move(0, 0);
-  await expect(line).toHaveText('08:00–22:00 Comfort');
+  const weekend = [0, 6].includes(new Date().getDay());
+  // today on the card of the circuit, and in the week, where the other days have no line
+  for (const [bar, now, first] of [
+    [
+      '.sys-sched-today',
+      weekend ? '08:00–22:00 Comfort' : '08:00–17:00 Eco',
+      weekend ? '00:00–08:00 Eco' : '00:00–06:00 Eco'
+    ],
+    [
+      '.sys-sched-week',
+      weekend ? '08:00–23:00 Comfort' : '08:00–17:00 Eco',
+      weekend ? '00:00–08:00 Eco' : '00:00–06:00 Eco'
+    ]
+  ] as const) {
+    const line = page.locator(`${bar} .sys-bar-readout`);
+    await expect(line).toHaveText(now);
+    await page
+      .locator(`${bar} .sys-sched-bar`, { has: page.locator('.sys-bar-readout') })
+      .locator('.sys-sched-track')
+      .hover({ position: { x: 5, y: 5 } });
+    await expect(line).toHaveText(first);
+    await page.mouse.move(0, 0);
+    await expect(line).toHaveText(now);
+  }
+  // program B is not the one that is running
+  await page.getByText('Program B', { exact: true }).click();
+  await expect(page.locator('.sys-sched-week .sys-sched-seg').first()).toBeVisible();
+  await expect(page.locator('.sys-sched-week .sys-bar-readout')).toHaveCount(0);
 });

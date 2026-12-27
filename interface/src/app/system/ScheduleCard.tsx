@@ -410,6 +410,13 @@ export const ScheduleCard = ({
     });
   };
 
+  // only for the program that is running now
+  const now = new Date();
+  const nowMinutes =
+    shown === (meta.active ?? 1) && meta.own !== false && !isHcManual(items, tag)
+      ? now.getHours() * 60 + now.getMinutes()
+      : undefined;
+
   const changes = editDay
     ? changedSlots(cache[editDay]?.points ?? [], slotsToWrite(draft)).length
     : 0;
@@ -493,7 +500,10 @@ export const ScheduleCard = ({
               >
                 <span className="day">{dayName(code)}</span>
                 {d ? (
-                  <ScheduleBar day={d} />
+                  <ScheduleBar
+                    day={d}
+                    nowMinutes={isToday ? nowMinutes : undefined}
+                  />
                 ) : (
                   <span className="sys-sched-load">
                     {loading ? '…' : LL.SYS_SCHEDULE_LOAD()}

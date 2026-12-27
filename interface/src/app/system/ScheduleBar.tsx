@@ -72,12 +72,12 @@ export const ScheduleBar = ({
       </div>
       {tall && <ScheduleHours />}
       {chosen && (
-        <p className="sys-bar-readout">
+        <span className="sys-bar-readout">
           {formatTime(chosen.start)}–
           {chosen.end === 1440 ? '24:00' : formatTime(chosen.end)}{' '}
           {modeLabel(chosen.mode, LL)}
           {Number.isFinite(Number(chosen.mode)) && ' °C'}
-        </p>
+        </span>
       )}
     </div>
   );

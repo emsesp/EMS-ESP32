@@ -371,7 +371,6 @@ export const TempHistoryCard = ({
           : { to: `/dashboard/${groupPage(group)}`, label: groupLabel(group) }
       }
       drag={drag}
-      summary={cursor !== null && end ? timeOf(cursor) : undefined}
     >
       <div className="sys-energy-hist-head">
         <strong>{fahrenheit ? '°F' : '°C'}</strong>

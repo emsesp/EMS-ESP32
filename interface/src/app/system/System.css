@@ -929,6 +929,16 @@
 .sys-sched-row.today .day {
   font-weight: 600;
 }
+/* the switch times of today are below its bar: the day stays next to the bar, the other days are muted */
+.sys-sched-row:has(.sys-bar-readout) {
+  align-items: start;
+}
+.sys-sched-row:has(.sys-bar-readout) .day {
+  line-height: 14px;
+}
+.sys-sched-week:has(.sys-bar-readout) .sys-sched-row:not(.today) .sys-sched-track {
+  opacity: 0.6;
+}
 .sys-sched-row .day {
   font-size: 13px;
 }
