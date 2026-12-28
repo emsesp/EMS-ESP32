@@ -12,6 +12,9 @@ import { CUSTOM_BUILD_URL, useInterval } from 'utils';
 
 import './SystemMonitor.css';
 
+// failed requests are normal during a restart, more so on a slow network, so only warn after this long without an answer
+const NO_ANSWER_TIMEOUT = 60000; // 1 minute
+
 interface SystemMonitorProps {
   // when set the page isn't reloaded when done, e.g. when the firmware was installed without a restart
   onDone?: (success: boolean) => void;
@@ -25,6 +28,9 @@ const SystemMonitor = ({ onDone, onInstallCustom }: SystemMonitorProps) => {
   const hasInitialized = useRef(false);
   // the device reports an upload error once, then goes back to normal
   const uploadFailed = useRef(false);
+  // the page is being reloaded, which cancels a request still open
+  const reloading = useRef(false);
+  const lastAnswer = useRef(Date.now());
   const { LL } = useI18nContext();
 
   const { send: setSystemStatus } = useRequest(
@@ -44,9 +50,11 @@ const SystemMonitor = ({ onDone, onInstallCustom }: SystemMonitorProps) => {
     }
   })
     .onSuccess((event) => {
+      lastAnswer.current = Date.now();
       if (uploadFailed.current) {
         return;
       }
+      setErrorMessage(undefined);
       if (
         event.data.status === SystemStatusCodes.SYSTEM_STATUS_NORMAL ||
         event.data.status === undefined
@@ -54,6 +62,7 @@ const SystemMonitor = ({ onDone, onInstallCustom }: SystemMonitorProps) => {
         if (onDone) {
           onDone(true);
         } else {
+          reloading.current = true;
           document.location.href = '/';
         }
       } else if (
@@ -76,12 +85,20 @@ const SystemMonitor = ({ onDone, onInstallCustom }: SystemMonitorProps) => {
         document.location.href = '/';
         return;
       }
-      setErrorMessage(String(error.error?.message || LL.ERROR()));
+      if (
+        !reloading.current &&
+        !uploadFailed.current &&
+        Date.now() - lastAnswer.current > NO_ANSWER_TIMEOUT
+      ) {
+        setErrorMessage(String(error.error?.message || LL.ERROR()));
+      }
     });
 
   useInterval(
     () => {
-      void send();
+      if (!reloading.current) {
+        send().catch(() => undefined); // handled in onError
+      }
     },
     1000,
     false,
