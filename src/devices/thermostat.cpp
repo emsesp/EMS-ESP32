@@ -59,7 +59,8 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
 
     // common telegram handlers
     register_telegram_type(EMS_TYPE_RCOutdoorTemp, "RCOutdoorTemp", false, MAKE_PF_CB(process_RCOutdoorTemp));
-    register_telegram_type(EMS_TYPE_RCTime, "RCTime", false, MAKE_PF_CB(process_RCTime));
+    // RC300 family: polled only when the thermostat stops broadcasting its clock, e.g. UI800 #3495 or HMC310 with a K30RF #3665
+    register_telegram_type(EMS_TYPE_RCTime, "RCTime", isRC300(), MAKE_PF_CB(process_RCTime), isRC300() ? 10 : 0);
     register_telegram_type(0xA2, "RCError", false, MAKE_PF_CB(process_RCError));
     register_telegram_type(0x12, "RCErrorMessage", false, MAKE_PF_CB(process_RCErrorMessage));
     register_telegram_type(0x13, "RCErrorMessage2", false, MAKE_PF_CB(process_RCErrorMessage));
@@ -233,9 +234,6 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
         register_telegram_type(0xC0, "RCErrorMessage", false, MAKE_PF_CB(process_RCErrorMessage2));
         if (model == EMSdevice::EMS_DEVICE_FLAG_UI800) {
             register_telegram_type(0x470, "RC300Summer3", true, MAKE_PF_CB(process_RC300Summer3), 8);
-            // UI800 does not broadcast its clock. The gateway's 0x06 (byte 7 = 0x08) is not the
-            // thermostat RCTime, so poll it. A read is what updates datetime. #3495
-            toggle_fetch(EMS_TYPE_RCTime, true);
         }
         register_telegram_type(0x614, "RCauxHeaterMode", true, MAKE_PF_CB(process_auxHeaterMode));
         register_telegram_type(0x67B, "RC300Pool", true, MAKE_PF_CB(process_RC300Pool), 2);
