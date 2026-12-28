@@ -97,7 +97,7 @@ const en: BaseTranslation = {
   NUM_MINUTES: '{num} minute{{s}}',
   APPLICATION: '{{Application|Application}}',
   CUSTOMIZATIONS: 'Customizations',
-  APPLICATION_RESTARTING: 'EMS-ESP Is Restarting',
+  APPLICATION_RESTARTING: 'EMS-ESP is Restarting',
   BOARD_PROFILE: 'Board Profile',
   CUSTOM: 'Custom',
   GPIO_OF: '{0} GPIO',
