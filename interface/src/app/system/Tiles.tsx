@@ -30,6 +30,7 @@ import {
   capLabel,
   capValue,
   compSpdItem,
+  dhwTempItem,
   findItem,
   hasMixingValve,
   isOn,
@@ -551,7 +552,7 @@ export const DhwTile = ({
   const [busy, setBusy] = useState(false);
   const { ask, dialog } = useConfirmWrite();
   const f = (key: string) => findItem(items, key);
-  const dhwCur = f('boiler:dhw/curtemp');
+  const dhwCur = dhwTempItem(items);
   // the controller has no target temperature on some systems, then the boiler's counts
   const dhwSet = f('thermostat:dhw/settemp') ?? f('boiler:dhw/seltemp');
   const dhwMode = f('thermostat:dhw/mode');

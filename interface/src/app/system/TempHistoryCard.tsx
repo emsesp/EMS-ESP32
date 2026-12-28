@@ -35,8 +35,11 @@ const isOutdoor = (s: Serie): boolean =>
 
 const isBoilerDhw = (s: Serie): boolean => s.dev === 'boiler' && s.tag === 'dhw1';
 
+// the measured hot water temperature of a heat pump
+const isTw1 = (s: Serie): boolean => s.dev === 'boiler' && s.name === 'hptw1';
+
 const groupOf = (s: Serie): Group => {
-  if (s.tag?.startsWith('dhw')) return 'dhw';
+  if (s.tag?.startsWith('dhw') || isTw1(s)) return 'dhw';
   if (s.dev === 'solar') return 'solar';
   if (s.dev === 'ventilation') return 'vent';
   if (s.dev === 'heatpump' || s.name.startsWith('hp')) return 'hp';
@@ -44,7 +47,7 @@ const groupOf = (s: Serie): Group => {
 };
 
 // these swing a lot or are for service, so they start hidden
-const HIDDEN_DEFAULT = /^(curflowtemp|rettemp|headertemp|hptc3|hptr\d|hptw1)$/;
+const HIDDEN_DEFAULT = /^(curflowtemp|rettemp|headertemp|hptc3|hptr\d)$/;
 
 /** Pages of the Dashboard menu that show their part of the card, besides the heating circuits (hc1 …). */
 export const TEMP_PAGES = [
@@ -60,7 +63,7 @@ export const TEMP_PAGES = [
 const onPage = (s: Serie, page: string): boolean => {
   if (page.startsWith('hc')) return s.tag === page;
   if (page === 'dhw') return groupOf(s) === 'dhw';
-  if (page === 'boiler') return s.dev === 'boiler' && !s.tag;
+  if (page === 'boiler') return s.dev === 'boiler' && groupOf(s) !== 'dhw';
   return s.dev === page;
 };
 
@@ -121,6 +124,10 @@ const useSeriesName = (items: readonly SysItem[]) => {
     if (s.name === 'currtemp') return LL.SYS_TEMPS_ROOM(hc);
     if (s.dev === 'boiler' && s.name === 'curflowtemp') return LL.SYS_FLOW();
     if (s.dev === 'boiler' && s.name === 'rettemp') return LL.SYS_RETURN();
+    if (isTw1(s)) return LL.SYS_DHW();
+    // with TW1 there are two lines, then this one has the name the device gives it
+    if (isBoilerDhw(s) && findItem(items, 'boiler:hptw1'))
+      return findItem(items, 'boiler:dhw/curtemp')?.label ?? s.name;
     if (s.dev === 'boiler' && s.tag?.startsWith('dhw'))
       return nr ? `${LL.SYS_DHW()} ${nr}` : LL.SYS_DHW();
     // everything else has the (translated) name the device gives it

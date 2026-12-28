@@ -116,6 +116,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- Dashboard: on heat pumps with a TW1 sensor the Hot Water card, Schematic and heat pump picture show the measured hot water temperature (`hptw1`) instead of `dhw/curtemp`, which some heat pumps estimate and which then misses hot water being used. The Temperature History shows both [#3667](https://github.com/emsesp/EMS-ESP32/issues/3667)
 - Web UI: "On" of sensors and time programs was translated as the preposition in nine languages (German "Auf" instead of "An"), and the Slovak "Off" as "to switch off" [#3659](https://github.com/emsesp/EMS-ESP32/issues/3659)
 - Schematic: a heating circuit whose mixer module has no mixing valve fitted (`activated` off) was drawn with a closed valve and cold water while it was heating, and the Temperature History could show a flow temperature of 0° for it. In languages other than English the mixer value `activated` is now labelled as "mixing valve fitted" (German "Mischer vorhanden")
 - Dashboard: the Heat Pump card showed the heating water temperatures (TC1 and TC0) on the pipes between the outdoor and the indoor unit, which carry refrigerant on a split heat pump. They are now shown in the house, next to the heating [#3649](https://github.com/emsesp/EMS-ESP32/issues/3649)
