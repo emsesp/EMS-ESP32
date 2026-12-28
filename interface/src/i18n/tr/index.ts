@@ -963,10 +963,10 @@ const tr: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Günü göster', 
   SYS_ENERGY_SHOW_DAY_TEXT: '{0} geçmişte tekrar gösterilsin mi?', 
   SYS_ENERGY_DAY_HIDDEN: 'Gizli', 
-  SYS_ENERGY_DELETE: 'Enerji geçmişini sil', 
+  SYS_ENERGY_DELETE: 'Geçmişi sil', 
   SYS_ENERGY_DELETE_TEXT:
-    'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Değerleri kayıtlarınız için saklamak istiyorsanız önce CSV dosyası olarak indirin. Dosya geri yüklenemez.', 
-  SYS_ENERGY_DELETED: 'Enerji geçmişi silindi', 
+    'Bu işlem ağ geçidinden {0} gün ve {1} aylık enerji geçmişini siler ve geri alınamaz. Değerleri kayıtlarınız için saklamak istiyorsanız önce CSV dosyası olarak indirin. Dosya geri yüklenemez. Sıcaklık geçmişi de silinir.', 
+  SYS_ENERGY_DELETED: 'Geçmiş silindi', 
   SYS_ENERGY_COMPRESSOR: 'Kompresör', 
   SYS_ENERGY_BOOSTER: 'Destek ısıtıcı', 
   SYS_ENERGY_ENV: 'Çevre', 

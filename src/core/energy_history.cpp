@@ -17,6 +17,7 @@
  */
 
 #include "energy_history.h"
+#include "temp_history.h"
 
 #include "emsesp.h"
 
@@ -1314,6 +1315,7 @@ bool EnergyHistory::command(const char * value, const int8_t, JsonObject output)
         memset(&header_, 0, sizeof(header_));
         memset(&baseline_, 0, sizeof(baseline_));
         start();
+        TempHistory::reset();
         output["result"] = "reset";
         return true;
     }

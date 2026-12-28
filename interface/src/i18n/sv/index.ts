@@ -956,10 +956,10 @@ const sv: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Visa dag', 
   SYS_ENERGY_SHOW_DAY_TEXT: 'Visa {0} i historiken igen?', 
   SYS_ENERGY_DAY_HIDDEN: 'Dold', 
-  SYS_ENERGY_DELETE: 'Radera energihistorik', 
+  SYS_ENERGY_DELETE: 'Radera historik', 
   SYS_ENERGY_DELETE_TEXT:
-    'Detta raderar {0} dagar och {1} månader energihistorik från gatewayen och kan inte ångras. Ladda först ner värdena som en CSV-fil om du vill spara dem. Den kan inte laddas upp igen.', 
-  SYS_ENERGY_DELETED: 'Energihistorik raderad', 
+    'Detta raderar {0} dagar och {1} månader energihistorik från gatewayen och kan inte ångras. Ladda först ner värdena som en CSV-fil om du vill spara dem. Den kan inte laddas upp igen. Temperaturhistoriken raderas också.', 
+  SYS_ENERGY_DELETED: 'Historik raderad', 
   SYS_ENERGY_COMPRESSOR: 'Kompressor', 
   SYS_ENERGY_BOOSTER: 'Eltillskott', 
   SYS_ENERGY_ENV: 'Miljö', 

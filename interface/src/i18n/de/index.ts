@@ -977,10 +977,10 @@ const de: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Tag einblenden', 
   SYS_ENERGY_SHOW_DAY_TEXT: '{0} wieder im Verlauf anzeigen?', 
   SYS_ENERGY_DAY_HIDDEN: 'Ausgeblendet', 
-  SYS_ENERGY_DELETE: 'Energieverlauf löschen', 
+  SYS_ENERGY_DELETE: 'Verlauf löschen', 
   SYS_ENERGY_DELETE_TEXT:
-    'Damit werden {0} Tage und {1} Monate Energieverlauf vom Gateway gelöscht. Das kann nicht rückgängig gemacht werden. Um die Werte für deine Unterlagen zu behalten, lade sie vorher als CSV-Datei herunter. Sie kann nicht wieder hochgeladen werden.', 
-  SYS_ENERGY_DELETED: 'Energieverlauf gelöscht', 
+    'Damit werden {0} Tage und {1} Monate Energieverlauf vom Gateway gelöscht. Das kann nicht rückgängig gemacht werden. Um die Werte für deine Unterlagen zu behalten, lade sie vorher als CSV-Datei herunter. Sie kann nicht wieder hochgeladen werden. Der Temperaturverlauf wird ebenfalls gelöscht.', 
+  SYS_ENERGY_DELETED: 'Verlauf gelöscht', 
   SYS_ENERGY_COMPRESSOR: 'Kompressor', 
   SYS_ENERGY_BOOSTER: 'Zuheizer', 
   SYS_ENERGY_ENV: 'Umwelt', 

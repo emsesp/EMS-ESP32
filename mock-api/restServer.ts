@@ -6930,6 +6930,8 @@ router
         make('ventilation', 'inexhaust', (h) => 21.5 + 0.5 * wave(h, 10))
       ]
     };
+    // `system/history reset` deletes the temperature history too
+    if (energyHistoryCleared) synthetic.series = [];
     return Response.json(synthetic);
   })
 
@@ -7745,7 +7747,7 @@ router
       } else if (cmd === 'history') {
         const value = String(data.data ?? data.value ?? '');
         if (value === 'reset') {
-          console.log('energy history deleted');
+          console.log('energy and temperature history deleted');
           if (!DEMO) {
             energyHistoryCleared = true;
             energyExcludedDays.clear();

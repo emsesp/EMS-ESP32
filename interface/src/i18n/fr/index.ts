@@ -978,10 +978,10 @@ const fr: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Afficher le jour', 
   SYS_ENERGY_SHOW_DAY_TEXT: "Afficher à nouveau {0} dans l'historique ?", 
   SYS_ENERGY_DAY_HIDDEN: 'Masqué', 
-  SYS_ENERGY_DELETE: "Supprimer l'historique d'énergie", 
+  SYS_ENERGY_DELETE: "Supprimer l'historique", 
   SYS_ENERGY_DELETE_TEXT:
-    "Cela supprime {0} jours et {1} mois d'historique d'énergie de la passerelle, sans retour possible. Pour garder les valeurs pour vos archives, téléchargez-les d'abord en fichier CSV. Il ne peut pas être réimporté.", 
-  SYS_ENERGY_DELETED: "Historique d'énergie supprimé", 
+    "Cela supprime {0} jours et {1} mois d'historique d'énergie de la passerelle, sans retour possible. Pour garder les valeurs pour vos archives, téléchargez-les d'abord en fichier CSV. Il ne peut pas être réimporté. L'historique des températures est aussi supprimé.", 
+  SYS_ENERGY_DELETED: 'Historique supprimé', 
   SYS_ENERGY_COMPRESSOR: 'Compresseur', 
   SYS_ENERGY_BOOSTER: 'Appoint', 
   SYS_ENERGY_ENV: 'Environnement', 

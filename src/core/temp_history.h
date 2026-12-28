@@ -39,6 +39,8 @@ class TempHistory {
     static void toJson(JsonObject output, uint16_t) {
         output["off"] = true; // the Web UI leaves the card out
     }
+    static void reset() {
+    }
 };
 #else
 class TempHistory {
@@ -52,8 +54,8 @@ class TempHistory {
     static void toJson(JsonObject output, uint16_t hours, time_t now = 0, size_t max_values = 0);
     static void record(time_t now);
     static void store(uint32_t slot, uint64_t mask, const int16_t * values);
+    static void reset();
 #ifdef EMSESP_STANDALONE
-    static void   reset(); // for the tests
     static size_t series_count();
     static bool   has_day(uint32_t day);
 #endif

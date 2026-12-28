@@ -970,10 +970,10 @@ const pl: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Pokaż dzień', 
   SYS_ENERGY_SHOW_DAY_TEXT: 'Pokazać ponownie {0} w historii?', 
   SYS_ENERGY_DAY_HIDDEN: 'Ukryty', 
-  SYS_ENERGY_DELETE: 'Usuń historię energii', 
+  SYS_ENERGY_DELETE: 'Usuń historię', 
   SYS_ENERGY_DELETE_TEXT:
-    'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Aby zachować wartości do własnych zapisów, najpierw pobierz je jako plik CSV. Nie można go ponownie wczytać.', 
-  SYS_ENERGY_DELETED: 'Historia energii usunięta', 
+    'Spowoduje to usunięcie {0} dni i {1} miesięcy historii energii z bramki. Tej operacji nie można cofnąć. Aby zachować wartości do własnych zapisów, najpierw pobierz je jako plik CSV. Nie można go ponownie wczytać. Historia temperatur również zostanie usunięta.', 
+  SYS_ENERGY_DELETED: 'Historia usunięta', 
   SYS_ENERGY_COMPRESSOR: 'Sprężarka', 
   SYS_ENERGY_BOOSTER: 'Dogrzewacz', 
   SYS_ENERGY_ENV: 'Środowisko', 

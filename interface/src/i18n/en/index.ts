@@ -949,10 +949,10 @@ const en: BaseTranslation = {
   SYS_ENERGY_SHOW_DAY: 'Show Day', 
   SYS_ENERGY_SHOW_DAY_TEXT: 'Show {0} in the history again?', 
   SYS_ENERGY_DAY_HIDDEN: 'Hidden', 
-  SYS_ENERGY_DELETE: 'Delete Energy History', 
+  SYS_ENERGY_DELETE: 'Delete History', 
   SYS_ENERGY_DELETE_TEXT:
-    "This deletes {0} days and {1} months of energy history from the gateway and can't be undone. To keep the values for your records, download them first as a CSV file. It can't be uploaded back.", 
-  SYS_ENERGY_DELETED: 'Energy history deleted', 
+    "This deletes {0} days and {1} months of energy history from the gateway and can't be undone. To keep the values for your records, download them first as a CSV file. It can't be uploaded back. The temperature history is deleted too.", 
+  SYS_ENERGY_DELETED: 'History deleted', 
   SYS_ENERGY_COMPRESSOR: 'Compressor', 
   SYS_ENERGY_BOOSTER: 'Booster', 
   SYS_ENERGY_ENV: 'Environment', 

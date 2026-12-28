@@ -963,10 +963,10 @@ const sk: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Zobraziť deň', 
   SYS_ENERGY_SHOW_DAY_TEXT: 'Znova zobraziť {0} v histórii?', 
   SYS_ENERGY_DAY_HIDDEN: 'Skryté', 
-  SYS_ENERGY_DELETE: 'Vymazať históriu energie', 
+  SYS_ENERGY_DELETE: 'Vymazať históriu', 
   SYS_ENERGY_DELETE_TEXT:
-    'Týmto sa z brány vymaže {0} dní a {1} mesiacov histórie energie. Túto akciu nie je možné vrátiť. Ak si chcete hodnoty ponechať pre svoje záznamy, najprv si ich stiahnite ako súbor CSV. Nedá sa znova nahrať.', 
-  SYS_ENERGY_DELETED: 'História energie vymazaná', 
+    'Týmto sa z brány vymaže {0} dní a {1} mesiacov histórie energie. Túto akciu nie je možné vrátiť. Ak si chcete hodnoty ponechať pre svoje záznamy, najprv si ich stiahnite ako súbor CSV. Nedá sa znova nahrať. Vymaže sa aj história teplôt.', 
+  SYS_ENERGY_DELETED: 'História vymazaná', 
   SYS_ENERGY_COMPRESSOR: 'Kompresor', 
   SYS_ENERGY_BOOSTER: 'Prídavný ohrev', 
   SYS_ENERGY_ENV: 'Prostredie', 

@@ -957,10 +957,10 @@ const no: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Vis dag', 
   SYS_ENERGY_SHOW_DAY_TEXT: 'Vise {0} i historikken igjen?', 
   SYS_ENERGY_DAY_HIDDEN: 'Skjult', 
-  SYS_ENERGY_DELETE: 'Slett energihistorikk', 
+  SYS_ENERGY_DELETE: 'Slett historikk', 
   SYS_ENERGY_DELETE_TEXT:
-    'Dette sletter {0} dager og {1} måneder med energihistorikk fra gatewayen og kan ikke angres. Last først ned verdiene som en CSV-fil hvis du vil ta vare på dem. Den kan ikke lastes opp igjen.', 
-  SYS_ENERGY_DELETED: 'Energihistorikk slettet', 
+    'Dette sletter {0} dager og {1} måneder med energihistorikk fra gatewayen og kan ikke angres. Last først ned verdiene som en CSV-fil hvis du vil ta vare på dem. Den kan ikke lastes opp igjen. Temperaturhistorikken slettes også.', 
+  SYS_ENERGY_DELETED: 'Historikk slettet', 
   SYS_ENERGY_COMPRESSOR: 'Kompressor', 
   SYS_ENERGY_BOOSTER: 'Tilleggsvarme', 
   SYS_ENERGY_ENV: 'Miljø', 
