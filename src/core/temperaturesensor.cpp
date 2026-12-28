@@ -113,7 +113,7 @@ void TemperatureSensor::loop() {
                 }
             }
 
-            last_activity_ = time_now;
+            last_activity_ = uuid::get_uptime_ms(); // live, starting Ethernet earlier in this pass can take seconds
         }
     } else if (state_ == State::READING) {
         if (temperature_convert_complete(time_now - last_activity_)) {

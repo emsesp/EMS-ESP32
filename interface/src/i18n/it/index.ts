@@ -965,10 +965,10 @@ const it: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Mostra giorno', 
   SYS_ENERGY_SHOW_DAY_TEXT: 'Mostrare di nuovo {0} nello storico?', 
   SYS_ENERGY_DAY_HIDDEN: 'Nascosto', 
-  SYS_ENERGY_DELETE: 'Elimina storico energia', 
+  SYS_ENERGY_DELETE: 'Elimina storico', 
   SYS_ENERGY_DELETE_TEXT:
-    'Verranno eliminati {0} giorni e {1} mesi di storico energia dal gateway, senza possibilità di annullare. Per conservare i valori per i tuoi archivi, scaricali prima come file CSV. Non può essere ricaricato.', 
-  SYS_ENERGY_DELETED: 'Storico energia eliminato', 
+    'Verranno eliminati {0} giorni e {1} mesi di storico energia dal gateway, senza possibilità di annullare. Per conservare i valori per i tuoi archivi, scaricali prima come file CSV. Non può essere ricaricato. Viene eliminato anche lo storico delle temperature.', 
+  SYS_ENERGY_DELETED: 'Storico eliminato', 
   SYS_ENERGY_COMPRESSOR: 'Compressore', 
   SYS_ENERGY_BOOSTER: 'Integrazione', 
   SYS_ENERGY_ENV: 'Ambiente', 

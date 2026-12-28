@@ -966,10 +966,10 @@ const nl: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Dag tonen', 
   SYS_ENERGY_SHOW_DAY_TEXT: '{0} weer in de geschiedenis tonen?', 
   SYS_ENERGY_DAY_HIDDEN: 'Verborgen', 
-  SYS_ENERGY_DELETE: 'Energiegeschiedenis verwijderen', 
+  SYS_ENERGY_DELETE: 'Geschiedenis verwijderen', 
   SYS_ENERGY_DELETE_TEXT:
-    'Hiermee worden {0} dagen en {1} maanden energiegeschiedenis van de gateway verwijderd. Dit kan niet ongedaan worden gemaakt. Download de waarden eerst als CSV-bestand als je ze voor je administratie wilt bewaren. Het kan niet terug worden geüpload.', 
-  SYS_ENERGY_DELETED: 'Energiegeschiedenis verwijderd', 
+    'Hiermee worden {0} dagen en {1} maanden energiegeschiedenis van de gateway verwijderd. Dit kan niet ongedaan worden gemaakt. Download de waarden eerst als CSV-bestand als je ze voor je administratie wilt bewaren. Het kan niet terug worden geüpload. De temperatuurgeschiedenis wordt ook verwijderd.', 
+  SYS_ENERGY_DELETED: 'Geschiedenis verwijderd', 
   SYS_ENERGY_COMPRESSOR: 'Compressor', 
   SYS_ENERGY_BOOSTER: 'Bijverwarming', 
   SYS_ENERGY_ENV: 'Omgeving', 

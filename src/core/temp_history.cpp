@@ -218,13 +218,36 @@ void TempHistory::prune(uint32_t today) {
     }
 }
 
-#ifdef EMSESP_STANDALONE
+// deletes all days, with the energy history (system history reset)
 void TempHistory::reset() {
+    std::lock_guard<std::mutex> lock(mutex_);
+#ifndef EMSESP_STANDALONE
+    std::vector<uint32_t> days;
+    File                  root = LittleFS.open("/");
+    for (File f = root.openNextFile(); f; f = root.openNextFile()) {
+        unsigned long day  = 0;
+        const char *  name = f.name();
+        if (name[0] == '/') {
+            name++;
+        }
+        if (sscanf(name, "temp_hist_%lu.bin", &day) == 1) {
+            days.push_back(day);
+        }
+    }
+    root.close();
+    for (const auto day : days) {
+        char path[24];
+        day_path(day, path, sizeof(path));
+        LittleFS.remove(path);
+    }
+#else
     days_.clear();
+#endif
     last_slot_ = 0;
     last_day_  = 0;
 }
 
+#ifdef EMSESP_STANDALONE
 size_t TempHistory::series_count() {
     return count_series();
 }

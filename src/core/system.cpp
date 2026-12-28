@@ -96,7 +96,8 @@ static void loop_watch_check(void *) {
         loop_alive_ms_ = loop_watch_now_ms(); // a firmware download from a URL blocks the loop on purpose
         return;
     }
-    if (loop_watch_now_ms() - loop_alive_ms_ > LOOP_STALL_MS) {
+    const uint32_t alive_ms = loop_alive_ms_; // read before now: the loop on the other core can set it 1 ms past a later read of now
+    if (loop_watch_now_ms() - alive_ms > LOOP_STALL_MS) {
         loop_stall_magic_ = LOOP_STALL_MAGIC;
         abort();
     }

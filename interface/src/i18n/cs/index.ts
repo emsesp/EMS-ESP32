@@ -958,10 +958,10 @@ const cs: Translation = {
   SYS_ENERGY_SHOW_DAY: 'Zobrazit den', 
   SYS_ENERGY_SHOW_DAY_TEXT: 'Znovu zobrazit {0} v historii?', 
   SYS_ENERGY_DAY_HIDDEN: 'Skryto', 
-  SYS_ENERGY_DELETE: 'Smazat historii energie', 
+  SYS_ENERGY_DELETE: 'Smazat historii', 
   SYS_ENERGY_DELETE_TEXT:
-    'Tímto se z brány smaže {0} dní a {1} měsíců historie energie. Akci nelze vrátit. Chcete-li si hodnoty ponechat pro své záznamy, nejprve si je stáhněte jako soubor CSV. Nelze jej znovu nahrát.', 
-  SYS_ENERGY_DELETED: 'Historie energie smazána', 
+    'Tímto se z brány smaže {0} dní a {1} měsíců historie energie. Akci nelze vrátit. Chcete-li si hodnoty ponechat pro své záznamy, nejprve si je stáhněte jako soubor CSV. Nelze jej znovu nahrát. Smaže se také historie teplot.', 
+  SYS_ENERGY_DELETED: 'Historie smazána', 
   SYS_ENERGY_COMPRESSOR: 'Kompresor', 
   SYS_ENERGY_BOOSTER: 'Přídavný ohřev', 
   SYS_ENERGY_ENV: 'Prostředí', 

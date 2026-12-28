@@ -192,6 +192,7 @@ export const HeatCurveCard = ({
                 y1={PAD_T}
                 y2={H - PAD_B}
                 stroke="var(--text-3)"
+                pointer-events="none"
               />
             )}
           </g>
