@@ -113,6 +113,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Dashboard home: the Schedule card now shows both programs (A and B) of every heating circuit and the hot water and circulation programs, and all of them can be edited, also the one that is not active. The active program is marked, and a button switches a heating circuit to the other program. The hot water tile shows today's bar when hot water runs on its own program (RC300 mode "own program"), or heating circuit 1's bar and a note in mode "auto"; in the other modes it says that no time program is used. The other program and the hot water and circulation programs are read in the background about a minute after the bus is up, one request at a time and only while the transmit queue is empty. `/rest/switchProgram` accepts `program=1|2` and `target=dhw|circ`, and the `switchtime` command accepts `"program": 1|2` in its JSON form.
 - Boiler/heat pump command `faulthistory`: reads all 20 records of the fault history (telegrams 0xC6 and 0xC7, one record per request) and writes them to the log with running number, code, start and end [#3619](https://github.com/emsesp/EMS-ESP32/discussions/3619)
 - heat pump with a passive cooling station (Buderus PKS9, Bosch HP-PCU): `hptk1` cooling flow temperature (TK1), `hpvk1` mixing valve (VK1) and `hpvk2` 3-way valve (VK2), both in %. Read from telegrams 0x0489 and 0x0488 [#3657](https://github.com/emsesp/EMS-ESP32/discussions/3657)
+- Settings > Download/Upload: a button to remove the crash dump, so an old one no longer shows up in the log and on the Dashboard after every restart [#3668](https://github.com/emsesp/EMS-ESP32/issues/3668)
 
 ## Fixed
 
@@ -419,6 +420,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- a board with Ethernet but no cable plugged in, which then uses WiFi, logs this at boot as info instead of a warning [#3668](https://github.com/emsesp/EMS-ESP32/issues/3668)
 - `/rest/systemStatus` shows the percentage written during a firmware file upload, as it did for an install from a URL. `scripts/upload.py` and `scripts/upload_cli.py` use it for their progress bar, which was wrong over a VPN
 - Removed `/rest/dashboardData`: the web UI no longer reads it. Use `/rest/coreData` and `/rest/deviceData`
 - Application Settings: Tx mode "Off" can be picked without developer mode. It stops EMS-ESP sending anything on the EMS bus and, unlike `system/txpause`, stays off after a restart or firmware update. Some Buderus boilers show error EH258 ("--") when EMS-ESP sends on the bus [#2658](https://github.com/emsesp/EMS-ESP32/discussions/2658)

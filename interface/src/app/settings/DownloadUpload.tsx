@@ -40,6 +40,7 @@ const DownloadUpload = () => {
 
   const [confirmBackup, setConfirmBackup] = useState(false);
   const [includeSecrets, setIncludeSecrets] = useState(false);
+  const [confirmEraseCoreDump, setConfirmEraseCoreDump] = useState(false);
   const [heatingBackup, setHeatingBackup] = useState(false);
   const [restarting, setRestarting] = useState(false);
   // a device without a brand that kept a pack from being installed, with a link to set its brand
@@ -73,7 +74,7 @@ const DownloadUpload = () => {
     immediate: false
   });
 
-  const { data } = useRequest(SystemApi.readSystemStatus);
+  const { data, send: loadStatus } = useRequest(SystemApi.readSystemStatus);
 
   const {
     loading: uploading,
@@ -91,6 +92,16 @@ const DownloadUpload = () => {
       toast.error((error as Error).message);
       setRestarting(false);
     }
+  };
+
+  const eraseCoreDump = async () => {
+    try {
+      await sendAPI({ device: 'system', cmd: 'coredump', id: 0 });
+      await loadStatus();
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+    setConfirmEraseCoreDump(false);
   };
 
   // a fault code pack is stored on the gateway, without a restart
@@ -229,9 +240,18 @@ const DownloadUpload = () => {
             {LL.ALLVALUES()}
           </Button>
           {data?.coredump && (
-            <Button icon="download" onClick={() => void sendCoreDump()}>
-              {LL.COREDUMP()}
-            </Button>
+            <>
+              <Button icon="download" onClick={() => void sendCoreDump()}>
+                {LL.COREDUMP()}
+              </Button>
+              <Button
+                icon="delete"
+                color="error"
+                onClick={() => setConfirmEraseCoreDump(true)}
+              >
+                {LL.COREDUMP()}: {LL.REMOVE()}
+              </Button>
+            </>
           )}
         </div>
       </Section>
@@ -251,6 +271,18 @@ const DownloadUpload = () => {
           checked={includeSecrets}
           onChange={setIncludeSecrets}
         />
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirmEraseCoreDump}
+        title={LL.COREDUMP()}
+        label={LL.REMOVE()}
+        icon="delete"
+        color="error"
+        onClose={() => setConfirmEraseCoreDump(false)}
+        onConfirm={eraseCoreDump}
+      >
+        {LL.SYS_CONFIRM_IRREVERSIBLE()}
       </ConfirmDialog>
 
       <HeatingBackupDialog
