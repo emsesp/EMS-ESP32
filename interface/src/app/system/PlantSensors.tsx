@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { Button, IconButton, Select, toast } from 'components/ui';
+import { Button, IconButton, Listbox, toast } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import type { ViewLevels } from '../../api/app';
@@ -152,7 +152,9 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
       {save && all.length > 0 && (
         <div className="sys-plant-sensors">
           <Button
+            size="sm"
             color="neutral"
+            icon="sensors"
             aria-expanded={open}
             onClick={() => setOpen(!open)}
           >
@@ -160,12 +162,12 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
           </Button>
           {open &&
             all.map((s) => (
-              <Select
+              <Listbox
                 key={s.key}
                 fullWidth
                 label={`${s.name} (${s.value})`}
                 value={places.get(s.key) ?? ''}
-                onChange={(e) => void choose(s.key, e.target.value)}
+                onChange={(slot) => void choose(s.key, slot)}
                 options={[
                   { value: '', label: LL.SYS_PLANT_SENSOR_NONE() },
                   { value: TOP, label: LL.SYS_PLANT_SENSOR_TOP() },

@@ -544,7 +544,11 @@ export const ScheduleCard = ({
         size="md"
         actions={
           <>
-            <Button color="neutral" icon="cancel" onClick={() => setEditDay(null)}>
+            <Button
+              color="neutral"
+              icon={editable ? 'cancel' : 'close'}
+              onClick={() => setEditDay(null)}
+            >
               {editable ? LL.CANCEL() : LL.CLOSE()}
             </Button>
             {editable && (

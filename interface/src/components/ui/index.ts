@@ -62,10 +62,8 @@ export {
   useTableSort
 } from './SortHeader';
 export type { SortDir, SortHeaderProps } from './SortHeader';
-export { default as Select } from './Select';
-export type { SelectOption, SelectProps } from './Select';
 export { default as Segmented } from './Segmented';
-export type { SegmentedProps } from './Segmented';
+export type { SegmentedProps, SelectOption } from './Segmented';
 export { Stat, StatRow } from './StatRow';
 export type { StatProps } from './StatRow';
 export { default as StatusDot } from './StatusDot';

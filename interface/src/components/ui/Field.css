@@ -58,12 +58,8 @@
 .field.invalid .input {
   border-color: var(--error);
 }
-select.input option {
-  background: var(--paper);
-}
 @media (pointer: coarse) {
   input.input,
-  select.input,
   button.input {
     min-height: var(--touch);
   }
