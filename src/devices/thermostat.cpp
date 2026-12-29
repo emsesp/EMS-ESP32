@@ -2656,8 +2656,8 @@ void Thermostat::process_RCErrorMessage(const std::shared_ptr<const Telegram> & 
 // 0xBF - active fault: bytes 5-7 display code (ASCII), bytes 8-9 code number (BE); 0 = none
 // https://github.com/emsesp/EMS-ESP32/issues/3475
 void Thermostat::process_ErrorMessageBF(const std::shared_ptr<const Telegram> & telegram) {
+    uint16_t codeNo = EMS_VALUE_UINT16_NOTSET;
     if (telegram->offset == 0 && telegram->message_length >= 10) {
-        uint16_t codeNo = EMS_VALUE_UINT16_NOTSET;
         telegram->read_value(codeNo, 8);
         if (Helpers::hasValue(codeNo) && codeNo != 0) {
             char code[4] = {0};
@@ -2676,6 +2676,15 @@ void Thermostat::process_ErrorMessageBF(const std::shared_ptr<const Telegram> & 
             lastCodeNo_   = 0;
         }
     }
+
+    // the same fault again: its history was just read, so only refresh it every 10 minutes
+    const uint32_t now = uuid::get_uptime_sec();
+    if (Helpers::hasValue(codeNo) && codeNo == historyCodeNo_ && (now - historyReadSec_) < 600) {
+        return;
+    }
+
+    historyCodeNo_  = codeNo;
+    historyReadSec_ = now;
 
     // refresh first three error-history records
     EMSESP::send_read_request(0xC0, device_id(), 0, 20);

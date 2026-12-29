@@ -1891,6 +1891,50 @@ void flowtemp_write_test() {
     EMSESP::clear_all_devices();
 }
 
+// 0xBF: the fault history is read when the fault changes or after 10 minutes, not each time the fault is repeated
+void fault_history_reads_test() {
+    auto reads = [](uint8_t dest, uint16_t type_id) {
+        const auto queue = EMSESP::txservice_.queue();
+        return std::count_if(queue.begin(), queue.end(), [&](const auto & item) {
+            const auto & t = *item.telegram_;
+            return t.operation == Telegram::Operation::TX_READ && t.dest == dest && t.type_id == type_id;
+        });
+    };
+
+    EMSESP::clear_all_devices();
+    add_device(0x08, 172); // heat pump
+    add_device(0x10, 158); // RC300
+    EMSESP::rxservice_.loop();
+
+    for (const auto & [device, type_id] : {std::pair<uint8_t, uint16_t>{0x08, 0xC6}, {0x10, 0xC0}}) {
+        auto fault = [device = device](uint8_t high, uint8_t low) {
+            uart_telegram({device, 0x00, 0xBF, 0x00, device, 0x00, 0x00, 0x00, 0x00, 0x41, 0x31, 0x31, high, low});
+            EMSESP::rxservice_.loop();
+        };
+        const auto start = reads(device, type_id);
+        fault(0x0C, 0x95);
+        TEST_ASSERT_EQUAL(start + 3, reads(device, type_id));
+        fault(0x0C, 0x95); // repeated
+        TEST_ASSERT_EQUAL(start + 3, reads(device, type_id));
+        fault(0x0C, 0x96); // another fault
+        TEST_ASSERT_EQUAL(start + 6, reads(device, type_id));
+        fault(0, 0); // cleared
+        TEST_ASSERT_EQUAL(start + 9, reads(device, type_id));
+        delay(601 * 1000 * 1000UL); // standalone uptime is in us
+        uuid::set_uptime();
+        fault(0, 0);
+        TEST_ASSERT_EQUAL(start + 12, reads(device, type_id));
+    }
+
+    // several writes for one input are followed by one read of the whole telegram
+    const auto   before = reads(0x08, 0x486);
+    JsonDocument doc;
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::BOILER, "hpin1opt", "0100", true, -1, doc.to<JsonObject>()));
+    TEST_ASSERT_EQUAL(before + 1, reads(0x08, 0x486));
+
+    EMSESP::clear_all_devices();
+}
+
 // SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
 void collectorarea_test() {
     add_device(0x30, 163); // SM100
@@ -2009,6 +2053,7 @@ int main() {
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
     RUN_TEST(mode_write_test); // clears all devices
     RUN_TEST(flowtemp_write_test);
+    RUN_TEST(fault_history_reads_test);
 
     return UNITY_END();
 }
