@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
-import { Button, IconButton, Listbox, toast } from 'components/ui';
+import { Button, Dialog, IconButton, Listbox, toast } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 
 import type { ViewLevels } from '../../api/app';
@@ -68,7 +68,9 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
   const [open, setOpen] = useState(false);
   const picture = useRef<HTMLDivElement>(null);
   const [, setParams] = useSearchParams();
-  const all = [...sensors.temps, ...sensors.analogs];
+  // the gateway's own (its temperature, voltages and LED) say nothing about the plant
+  const all = [...sensors.temps, ...sensors.analogs].filter((s) => !s.system);
+  const canAssign = !!save && all.length > 0;
   const places = storedPlaces(stored);
   const { circuits, hasBoiler } = plantData(items);
   const waters = dhwCircuits(items);
@@ -121,9 +123,19 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
 
   return (
     <>
-      {/* iPhones can't show a part of a page in full screen */}
-      {document.fullscreenEnabled && (
-        <TitleActions>
+      <TitleActions>
+        {canAssign && (
+          <Button
+            size="sm"
+            color="neutral"
+            icon="sensors"
+            onClick={() => setOpen(true)}
+          >
+            {LL.SYS_PLANT_SENSORS()}
+          </Button>
+        )}
+        {/* iPhones can't show a part of a page in full screen */}
+        {document.fullscreenEnabled && (
           <Button
             size="sm"
             color="neutral"
@@ -132,8 +144,8 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
           >
             {LL.SYS_PLANT_FULLSCREEN()}
           </Button>
-        </TitleActions>
-      )}
+        )}
+      </TitleActions>
       <div ref={picture} className="sys-plant">
         <PlantView items={items} sensors={placed} />
         {/* only shown in full screen and on the kiosk: a tablet has no Escape key */}
@@ -149,22 +161,23 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
           }
         />
       </div>
-      {save && all.length > 0 && (
-        <div className="sys-plant-sensors">
-          <Button
-            size="sm"
-            color="neutral"
-            icon="sensors"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            {LL.SYS_PLANT_SENSORS()}
-          </Button>
-          {open &&
-            all.map((s) => (
+      {canAssign && (
+        <Dialog
+          open={open}
+          title={LL.SYS_PLANT_SENSORS()}
+          size="md"
+          onClose={() => setOpen(false)}
+          // a choice is saved at once, so there is only Close
+          actions={
+            <Button color="neutral" icon="close" onClick={() => setOpen(false)}>
+              {LL.CLOSE()}
+            </Button>
+          }
+        >
+          <div className="form">
+            {all.map((s) => (
               <Listbox
                 key={s.key}
-                fullWidth
                 label={`${s.name} (${s.value})`}
                 value={places.get(s.key) ?? ''}
                 onChange={(slot) => void choose(s.key, slot)}
@@ -176,7 +189,8 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
                 ]}
               />
             ))}
-        </div>
+          </div>
+        </Dialog>
       )}
     </>
   );

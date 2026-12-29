@@ -38,7 +38,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 ## Added
 
 - Schematic: the low loss header (hydraulic separator) of a boiler is drawn with its temperature when the boiler reports one (`headertemp`). It separates the boiler from the heating circuits and the hot water tank; a tank charged through a 3-way valve (`chargetype`) is drawn in front of it. Heating circuits without a mixing valve show that temperature as their flow [#3674](https://github.com/emsesp/EMS-ESP32/issues/3674)
-- The gateway's temperature and analog sensors can be placed in the Schematic; the places and view levels are part of the system backup
+- The gateway's temperature and analog sensors can be placed in the Schematic, except its own system sensors; the places and view levels are part of the system backup
 - Schematic: a Full Screen button shows only the picture, as large as the screen, for example on a wall tablet. Escape goes back
 - Schematic: `/dashboard/plant?kiosk` opens with only the picture, for a wall tablet. A tap on a part opens its page, a close button in the corner leaves the picture (also in Full Screen). Sign in as a non-admin user: that user is not signed out when idle there, and returns to the picture when idle on another page. An admin is still signed out after the chosen time. Every sign-in ends after 30 days
 - Schematic: on an upright tablet, Full Screen stacks the parts when that makes the picture larger

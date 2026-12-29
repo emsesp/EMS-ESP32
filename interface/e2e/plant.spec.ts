@@ -147,8 +147,17 @@ test('the Schematic page stacks its parts on a phone', async ({ page }) => {
 const placeOf = (page: Page, sensor: string) =>
   page.getByRole('button', { name: `${sensor} (` });
 const choosePlace = async (page: Page, sensor: string, place: string) => {
-  await placeOf(page, sensor).click();
+  const trigger = placeOf(page, sensor);
+  await expect(trigger).toBeVisible();
+  // left there by a run that was cut off: picking it again saves nothing
+  if ((await trigger.innerText()) === place) return;
+  // the picture shows the choice at once, so wait until the gateway has it
+  const stored = page.waitForResponse(
+    (r) => r.url().includes('/rest/viewLevels') && r.request().method() === 'POST'
+  );
+  await trigger.click();
   await page.getByRole('option', { name: place, exact: true }).click();
+  await stored;
 };
 
 test('a sensor of the gateway can be placed in the picture and taken out', async ({
@@ -158,7 +167,13 @@ test('a sensor of the gateway can be placed in the picture and taken out', async
   const picture = page.locator('svg.sys-plant-svg');
   const chip = picture.locator('title', { hasText: 'Dallas_1' });
   await page.getByRole('button', { name: 'Assign Sensors' }).click();
+  // the system sensors of the gateway are not offered
+  await expect(placeOf(page, 'Pressure')).toBeVisible();
+  await expect(placeOf(page, 'gateway_temperature')).toHaveCount(0);
+  await expect(placeOf(page, 'core_voltage')).toHaveCount(0);
   await choosePlace(page, 'Dallas_1', 'Heating Circuit 1: Return');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(chip).toHaveCount(1);
   // kept on the gateway
   await page.reload();
@@ -188,12 +203,7 @@ test('sensor places saved in one browser survive a save in another', async ({
     p.locator('svg.sys-plant-svg title', { hasText: sensor });
   const assign = async (p: typeof page, sensor: string, place: string) => {
     await p.getByRole('button', { name: 'Assign Sensors' }).click();
-    // the picture shows the choice at once, so wait until the gateway has it
-    const stored = p.waitForResponse(
-      (r) => r.url().includes('/rest/viewLevels') && r.request().method() === 'POST'
-    );
     await choosePlace(p, sensor, place);
-    await stored;
     await expect(chip(p, sensor)).toHaveCount(1);
   };
   await assign(page, 'Dallas_2_outside', 'Hot Water');
