@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import { expect, open, signInToken, test } from './fixtures';
 
 test('the Schematic page shows the plant and opens the pages of its parts', async ({
@@ -142,6 +144,22 @@ test('the Schematic page stacks its parts on a phone', async ({ page }) => {
   expect(box.x + box.width).toBeLessThanOrEqual(375);
 });
 
+const placeOf = (page: Page, sensor: string) =>
+  page.getByRole('button', { name: `${sensor} (` });
+const choosePlace = async (page: Page, sensor: string, place: string) => {
+  const trigger = placeOf(page, sensor);
+  await expect(trigger).toBeVisible();
+  // left there by a run that was cut off: picking it again saves nothing
+  if ((await trigger.innerText()) === place) return;
+  // the picture shows the choice at once, so wait until the gateway has it
+  const stored = page.waitForResponse(
+    (r) => r.url().includes('/rest/viewLevels') && r.request().method() === 'POST'
+  );
+  await trigger.click();
+  await page.getByRole('option', { name: place, exact: true }).click();
+  await stored;
+};
+
 test('a sensor of the gateway can be placed in the picture and taken out', async ({
   page
 }) => {
@@ -149,15 +167,20 @@ test('a sensor of the gateway can be placed in the picture and taken out', async
   const picture = page.locator('svg.sys-plant-svg');
   const chip = picture.locator('title', { hasText: 'Dallas_1' });
   await page.getByRole('button', { name: 'Assign Sensors' }).click();
-  const place = page.getByLabel('Dallas_1 (');
-  await place.selectOption('hc1.return');
+  // the system sensors of the gateway are not offered
+  await expect(placeOf(page, 'Pressure')).toBeVisible();
+  await expect(placeOf(page, 'gateway_temperature')).toHaveCount(0);
+  await expect(placeOf(page, 'core_voltage')).toHaveCount(0);
+  await choosePlace(page, 'Dallas_1', 'Heating Circuit 1: Return');
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(chip).toHaveCount(1);
   // kept on the gateway
   await page.reload();
   await expect(chip).toHaveCount(1);
   await page.getByRole('button', { name: 'Assign Sensors' }).click();
-  await expect(place).toHaveValue('hc1.return');
-  await place.selectOption('');
+  await expect(placeOf(page, 'Dallas_1')).toHaveText('Heating Circuit 1: Return');
+  await choosePlace(page, 'Dallas_1', 'Not Shown');
   await expect(chip).toHaveCount(0);
 });
 
@@ -180,23 +203,18 @@ test('sensor places saved in one browser survive a save in another', async ({
     p.locator('svg.sys-plant-svg title', { hasText: sensor });
   const assign = async (p: typeof page, sensor: string, place: string) => {
     await p.getByRole('button', { name: 'Assign Sensors' }).click();
-    // the picture shows the choice at once, so wait until the gateway has it
-    const stored = p.waitForResponse(
-      (r) => r.url().includes('/rest/viewLevels') && r.request().method() === 'POST'
-    );
-    await p.getByLabel(`${sensor} (`).selectOption(place);
-    await stored;
+    await choosePlace(p, sensor, place);
     await expect(chip(p, sensor)).toHaveCount(1);
   };
-  await assign(page, 'Dallas_2_outside', 'dhw');
-  await assign(other, 'Zolder', 'top');
+  await assign(page, 'Dallas_2_outside', 'Hot Water');
+  await assign(other, 'Zolder', 'At the Top');
   await page.reload();
   await expect(chip(page, 'Dallas_2_outside')).toHaveCount(1);
   await expect(chip(page, 'Zolder')).toHaveCount(1);
 
   // leave the mock as it was
   await page.getByRole('button', { name: 'Assign Sensors' }).click();
-  await page.getByLabel('Dallas_2_outside (').selectOption('');
-  await page.getByLabel('Zolder (').selectOption('');
+  await choosePlace(page, 'Dallas_2_outside', 'Not Shown');
+  await choosePlace(page, 'Zolder', 'Not Shown');
   await expect(chip(page, 'Zolder')).toHaveCount(0);
 });

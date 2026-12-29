@@ -2,9 +2,14 @@ import type { FC, ReactNode } from 'react';
 
 import './Field.css';
 import FieldFlags from './FieldFlags';
-import type { SelectOption } from './Select';
 import { ToggleButton, ToggleGroup } from './ToggleGroup';
 import { cx } from './cx';
+
+export interface SelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
 
 export interface SegmentedProps {
   label: string;

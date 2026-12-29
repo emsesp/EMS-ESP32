@@ -1935,6 +1935,8 @@ const emsesp_sensordata = {
       d: false,
       s: false
     },
+    // system sensors of an E32V2.2, see AnalogSensor::start in src/core/analogsensor.cpp
+    { id: 5, g: 2, n: 'led', v: 0, u: 0, o: 0, f: 1, t: 6, d: false, s: true },
     {
       id: 6,
       g: 39,

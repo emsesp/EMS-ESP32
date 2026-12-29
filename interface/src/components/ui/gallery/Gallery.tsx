@@ -29,7 +29,6 @@ import {
   SearchField,
   Section,
   Segmented,
-  Select,
   SortHeader,
   Stat,
   StatRow,
@@ -290,7 +289,7 @@ const Gallery = () => {
         </div>
       </Sample>
 
-      <Sample title="TextField, Select, LanguageSelect, Listbox">
+      <Sample title="TextField, LanguageSelect, Listbox">
         <div className="gal-grid">
           <TextField
             name="text"
@@ -312,13 +311,6 @@ const Gallery = () => {
             value="secret"
           />
           <TextField name="off" label="Disabled" value="read only" disabled />
-          <Select
-            label="Tx mode"
-            options={['EMS', 'EMS+', 'HT3', 'Hardware'].map((v) => ({
-              value: v,
-              label: v
-            }))}
-          />
           <LanguageSelect />
           <ListboxSample />
         </div>
