@@ -321,7 +321,9 @@ describe('low loss header', () => {
     const moving = (html: string) => html.split('class="sys-hp-flow"').length - 1;
     for (const width of [1200, 400]) {
       const alone = moving(render(boiler, width));
-      expect(moving(render([...boiler, header(39.4)], width))).toBeGreaterThan(alone);
+      expect(moving(render([...boiler, header(39.4)], width))).toBeGreaterThan(
+        alone
+      );
       const tank = [...boiler, ...water(1)];
       // the tap of the header may split a main pipe in two
       const still = render([...tank, header(39.4)], 400);
