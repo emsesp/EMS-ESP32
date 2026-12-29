@@ -553,6 +553,10 @@ export const DhwTile = ({
   const { ask, dialog } = useConfirmWrite();
   const f = (key: string) => findItem(items, key);
   const dhwCur = dhwTempItem(items);
+  // with TW1 as the main value, the device's own curtemp is shown below it (#3672)
+  const curtemp = f('boiler:dhw/curtemp');
+  const dhwIntern =
+    curtemp !== dhwCur && typeof curtemp?.dv.v === 'number' ? curtemp : undefined;
   // the controller has no target temperature on some systems, then the boiler's counts
   const dhwSet = f('thermostat:dhw/settemp') ?? f('boiler:dhw/seltemp');
   const dhwMode = f('thermostat:dhw/mode');
@@ -646,6 +650,11 @@ export const DhwTile = ({
       >
         <Big item={shown} />
         <div className="sys-cap">{LL.SYS_CURRENT()}</div>
+        {dhwIntern && (
+          <div className="sys-kv">
+            <Kv label={dhwIntern.label} item={dhwIntern} />
+          </div>
+        )}
         {dhwSet && (
           <Line label={LL.SYS_WISH()}>
             <Control

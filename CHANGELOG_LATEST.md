@@ -430,6 +430,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- Dashboard: on heat pumps with a TW1 sensor the Hot Water card also shows `dhw/curtemp` (current intern temperature), below the measured TW1 [#3672](https://github.com/emsesp/EMS-ESP32/issues/3672)
 - the log shows when the EMS UART starts, with its GPIOs and Tx mode
 - fewer reads on the EMS bus with a heat pump: the input logic, cooling type, pump temperature difference and auxiliary heater settings are read every 10 minutes instead of every minute. A change made with EMS-ESP or written over the bus by a controller shows at once, a change made on the heat pump itself within 10 minutes. Silent mode and the other settings in the same telegram are still read every minute [#3549](https://github.com/emsesp/EMS-ESP32/issues/3549)
 - the fault history is read when the active fault changes, no longer each time the boiler or thermostat repeats the same fault [#3475](https://github.com/emsesp/EMS-ESP32/issues/3475)

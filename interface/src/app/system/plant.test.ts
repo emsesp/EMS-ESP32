@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 
+import { AuthenticatedContext } from 'contexts/authentication';
 import TypesafeI18n from 'i18n/i18n-react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -16,6 +17,7 @@ import {
   plantData,
   trunk
 } from './PlantView';
+import { DhwTile } from './Tiles';
 import { type SysItem, dhwTempItem } from './model';
 
 const item = (
@@ -303,6 +305,34 @@ describe('hot water temperature', () => {
     expect(dhwTempItem([cur, item('boiler:hptw1', '')])).toBe(cur);
     expect(dhwCircuits([cur, tw1])[0]!.temp).toBe(14.4);
     expect(dhwCircuits([cur])[0]!.temp).toBe(43.2);
+  });
+
+  it('shows curtemp below TW1 on the card, and only once without TW1', () => {
+    const card = (items: SysItem[]) =>
+      renderToStaticMarkup(
+        createElement(TypesafeI18n, {
+          locale: 'en',
+          children: createElement(
+            AuthenticatedContext.Provider,
+            { value: { me: { admin: true, username: 'admin' } } as never },
+            createElement(
+              MemoryRouter,
+              null,
+              createElement(DhwTile, {
+                items,
+                edits: { pending: new Map() } as never
+              })
+            )
+          )
+        })
+      );
+    const both = card([cur, item('boiler:hptw1', 14.4)]);
+    expect(both).toMatch(/sys-big">14.4/);
+    expect(both).toMatch(/sys-kv">.*43.2/);
+    const one = card([cur, item('boiler:hptw1', '')]);
+    expect(one).toMatch(/sys-big">43.2/);
+    expect(one).not.toContain('sys-kv');
+    expect(card([item('boiler:hptw1', 14.4)])).not.toContain('sys-kv');
   });
 
   it('leaves the other hot water circuits alone', () => {
