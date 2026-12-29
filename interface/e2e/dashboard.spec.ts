@@ -124,6 +124,29 @@ test('the cards load their data once, not in a loop', async ({ page }) => {
   expect(Object.entries(counts).filter(([, n]) => n > 3)).toEqual([]);
 });
 
+test('a hidden tab stops polling and catches up when it is shown', async ({
+  page
+}) => {
+  let requests = 0;
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname === '/rest/activity') requests++;
+  });
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { value: h, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await page.clock.install();
+  await page.goto('/status/activity');
+  await expect.poll(() => requests).toBeGreaterThan(0);
+  await setHidden(true);
+  const before = requests;
+  await page.clock.runFor(30000);
+  expect(requests).toBe(before);
+  await setHidden(false);
+  await expect.poll(() => requests).toBe(before + 1);
+});
+
 test.describe('when the gateway is busy', () => {
   test.use({ expectedErrors: [/503/] });
   test('the heat loss card comes back after a failed request', async ({ page }) => {

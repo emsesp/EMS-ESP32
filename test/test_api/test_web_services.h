@@ -155,6 +155,28 @@ void schedule_save_keeps_state_test() {
     EMSESP::webSchedulerService.load_test_data(); // update() replaced the registered commands
 }
 
+// a condition whose command fails is given up after a few tries, until the condition has been false
+void schedule_condition_retries_test() {
+    ScheduleItem item;
+    item.active    = true;
+    item.flags     = SCHEDULEFLAG_SCHEDULE_CONDITION;
+    item.retry_cnt = 0xFF;
+    strcpy(item.name, "test_condition"); // it has no command, so running it fails
+    for (uint8_t i = 1; i <= MAX_CONDITION_TRIES; i++) {
+        EMSESP::webSchedulerService.runCondition(item, "1");
+        TEST_ASSERT_EQUAL(0xFF - i, item.retry_cnt);
+    }
+    EMSESP::webSchedulerService.runCondition(item, "1");
+    EMSESP::webSchedulerService.runCondition(item, ""); // no value, that isn't false
+    TEST_ASSERT_EQUAL(0xFF - MAX_CONDITION_TRIES, item.retry_cnt);
+    EMSESP::webSchedulerService.runCondition(item, "0");
+    TEST_ASSERT_EQUAL(0xFF, item.retry_cnt);
+
+    item.retry_cnt = 1; // has run
+    EMSESP::webSchedulerService.runCondition(item, "1");
+    TEST_ASSERT_EQUAL(1, item.retry_cnt);
+}
+
 // switching a schedule off and on forgets that its condition has run, so it runs again if it is true
 void schedule_toggle_resets_state_test() {
     ScheduleItem & item = EMSESP::webSchedulerService.scheduleItems_->front();
@@ -595,6 +617,25 @@ void alerts_keep_webhook_token_test() {
     EMSESP::webAlertService.updateWithoutPropagation(original.as<JsonObject>(), WebAlerts::update);
 }
 
+// the cooldown also holds back an alert that triggers again, not only the repeats
+void alerts_cooldown_test() {
+    AlertItem alert;
+    alert.last_notify_ms = 100000;                                      // triggered and restored were sent
+    TEST_ASSERT_TRUE(WebAlertService::may_notify(alert, true, 100001)); // no cooldown set
+    alert.cooldown_min = 1;
+    TEST_ASSERT_FALSE(WebAlertService::may_notify(alert, true, 159999));
+    TEST_ASSERT_FALSE(WebAlertService::may_notify(alert, false, 159999)); // its trigger wasn't sent
+    TEST_ASSERT_TRUE(WebAlertService::may_notify(alert, true, 160000));
+    alert.trigger_sent = true;
+    TEST_ASSERT_TRUE(WebAlertService::may_notify(alert, false, 100001)); // restored follows its trigger at once
+    alert.trigger_sent = false;
+    alert.notify_on    = AlertNotifyOn::Restored;
+    TEST_ASSERT_FALSE(WebAlertService::may_notify(alert, false, 159999));
+    TEST_ASSERT_TRUE(WebAlertService::may_notify(alert, false, 160000));
+    alert.last_notify_ms = 0; // nothing sent yet
+    TEST_ASSERT_TRUE(WebAlertService::may_notify(alert, false, 1));
+}
+
 // a save doesn't forget which alerts are triggered, unless the condition changed
 void alerts_keep_state_test() {
     JsonDocument original;
@@ -763,6 +804,7 @@ void run_web_services_tests() {
     RUN_TEST(url_command_test);
     RUN_TEST(schedule_save_keeps_state_test);
     RUN_TEST(schedule_toggle_resets_state_test);
+    RUN_TEST(schedule_condition_retries_test);
     RUN_TEST(ha_climate_mode_template_test);
     RUN_TEST(settings_keep_email_pass_test);
     RUN_TEST(settings_rejected_gpio_test);
@@ -778,6 +820,7 @@ void run_web_services_tests() {
     RUN_TEST(analog_type_change_test);
     RUN_TEST(alerts_keep_webhook_token_test);
     RUN_TEST(alerts_keep_state_test);
+    RUN_TEST(alerts_cooldown_test);
     RUN_TEST(json_file_test);
     RUN_TEST(nvs_key_test);
     RUN_TEST(modbus_write_reply_test);

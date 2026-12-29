@@ -206,7 +206,7 @@ void TemperatureSensor::loop() {
                 // check for missing sensors after some samples
                 if (++scancnt_ > SCAN_MAX) {
                     for (auto & sensor : sensors_) {
-                        if (!sensor.read) {
+                        if (!sensor.read && Helpers::hasValue(sensor.temperature_c)) {
                             sensor.temperature_c = EMS_VALUE_INT16_NOTSET;
                             changed_             = true;
                         }
@@ -559,7 +559,7 @@ void TemperatureSensor::publish_values(const bool force) {
             if (!has_value && sensor.ha_registered) {
                 remove_ha_topic(sensor.id());
                 sensor.ha_registered = false;
-            } else if (!sensor.ha_registered || force) {
+            } else if (has_value && (!sensor.ha_registered || force)) {
                 LOG_DEBUG("Recreating HA config for sensor ID %s", sensor.id());
 
                 JsonDocument config(PSRAM_DOC);

@@ -34,6 +34,7 @@
 #define SCHEDULEFLAG_SCHEDULE_CONDITION 0x82 // 7th+2nd bit for Condition
 
 #define MAX_STARTUP_RETRIES 3 // retry the start-up commands x times
+#define MAX_CONDITION_TRIES 6 // a failing condition command is run x times, every 10 seconds
 
 namespace emsesp {
 
@@ -48,7 +49,7 @@ class ScheduleItem {
     stringPSRAM cmd_name;           // references a named Command or Profile
     bool        is_profile = false; // true = Profile, false = Command
     char        name[20];
-    uint8_t     retry_cnt;
+    uint8_t     retry_cnt; // 0xFF = not run yet. Conditions count down from there on each failure, 1 = has run
 };
 
 class WebScheduler {
@@ -89,6 +90,7 @@ class WebSchedulerService : public StatefulService<WebScheduler> {
   private:
 #endif
     bool runScheduleCommand(const ScheduleItem & si);
+    void runCondition(ScheduleItem & si, const std::string & match);
 
     HttpEndpoint<WebScheduler>  _httpEndpoint;
     FSPersistence<WebScheduler> _fsPersistence;

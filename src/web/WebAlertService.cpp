@@ -265,6 +265,7 @@ StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
             if (ai.active && old.active && !strcmp(old.name, ai.name) && old.entity == ai.entity && old.op == ai.op && old.threshold == ai.threshold) {
                 ai.state          = old.state;
                 ai.last_notify_ms = old.last_notify_ms;
+                ai.trigger_sent   = old.trigger_sent;
                 ai.last_value     = old.last_value;
                 break;
             }
@@ -463,6 +464,17 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
     }
 }
 
+// a value moving around its threshold must not send a message each time
+bool WebAlertService::may_notify(const AlertItem & alert, bool triggered, uint32_t now) {
+    if (!alert.cooldown_min) {
+        return true;
+    }
+    if (!triggered && alert.notify_on == AlertNotifyOn::Both) {
+        return alert.trigger_sent; // restored is sent right away, but only if the triggered message was sent
+    }
+    return !alert.last_notify_ms || now - alert.last_notify_ms >= static_cast<uint32_t>(alert.cooldown_min) * 60000UL;
+}
+
 void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::string & value, std::vector<AlertNotice> & notices) {
     if (triggered && (alert.notify_on == AlertNotifyOn::Restored)) {
         return;
@@ -471,7 +483,13 @@ void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::stri
         return;
     }
 
-    alert.last_notify_ms = uuid::get_uptime();
+    const uint32_t now = uuid::get_uptime();
+    if (!may_notify(alert, triggered, now)) {
+        return;
+    }
+
+    alert.last_notify_ms = now;
+    alert.trigger_sent   = triggered;
     notices.push_back({alert, triggered, value});
 }
 
@@ -535,7 +553,9 @@ void WebAlertService::evaluate_(AlertItem & alert, std::vector<AlertNotice> & no
     bool now_triggered;
 
     if (force_test) {
-        notify_(alert, true, value_s, notices);
+        if (alert.notify_on != AlertNotifyOn::Restored) {
+            notices.push_back({alert, true, value_s}); // not notify_(), a test must not start the cooldown
+        }
         return;
     }
 
@@ -560,10 +580,7 @@ void WebAlertService::evaluate_(AlertItem & alert, std::vector<AlertNotice> & no
         }
         notify_(alert, false, value_s, notices);
     } else if (now_triggered && was_triggered && alert.cooldown_min > 0) {
-        uint32_t cooldown_ms = static_cast<uint32_t>(alert.cooldown_min) * 60000UL;
-        if (uuid::get_uptime() - alert.last_notify_ms >= cooldown_ms) {
-            notify_(alert, true, value_s, notices);
-        }
+        notify_(alert, true, value_s, notices); // still triggered: repeated after each cooldown
     }
 }
 

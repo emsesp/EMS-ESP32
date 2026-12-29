@@ -61,6 +61,7 @@ class AlertItem {
     // RAM-only runtime (not persisted)
     AlertState  state          = AlertState::Idle;
     uint32_t    last_notify_ms = 0;
+    bool        trigger_sent   = false; // the last message sent was a triggered one
     stringPSRAM last_value;
 };
 
@@ -104,7 +105,8 @@ class WebAlertService : public StatefulService<WebAlerts> {
     bool testAlert(const char * name);      // force notify with current value
     bool testChannel(const char * channel); // "email" | "mqtt_message" | "webhook"
 
-    static std::string   resolve_entity(const char * entity); // value or calculation, empty when it has no value
+    static std::string   resolve_entity(const char * entity);                               // value or calculation, empty when it has no value
+    static bool          may_notify(const AlertItem & alert, bool triggered, uint32_t now); // false during the cooldown
     static AlertOp       parse_op(const char * s);
     static const char *  op_to_string(AlertOp op);
     static AlertNotifyOn parse_notify_on(const char * s);

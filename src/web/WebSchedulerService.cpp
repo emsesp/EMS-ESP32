@@ -389,6 +389,24 @@ bool WebSchedulerService::runScheduleCommand(const ScheduleItem & si) {
     return EMSESP::webCommandService.dispatchCommand(si.cmd_name.c_str());
 }
 
+// run the command once when its condition becomes true. If it fails it's tried again, up to MAX_CONDITION_TRIES times,
+// and then not until the condition has been false
+void WebSchedulerService::runCondition(ScheduleItem & si, const std::string & match) {
+    if (match == "0") {
+        si.retry_cnt = 0xFF;
+    } else if (match == "1" && si.retry_cnt > 0xFF - MAX_CONDITION_TRIES) {
+        if (runScheduleCommand(si)) {
+            si.retry_cnt = 1;
+        } else if (--si.retry_cnt == 0xFF - MAX_CONDITION_TRIES) {
+            EMSESP::logger().warning("Schedule '%s': command failed %d times, not run again until the condition has been false", si.name, MAX_CONDITION_TRIES);
+        }
+    } else if (match.length() != 1) {
+#if defined(EMSESP_DEBUG)
+        EMSESP::logger().debug("condition result: %s", match.c_str());
+#endif
+    }
+}
+
 // queue schedules to be handled executed in WebSchedulerService::loop() called from emsesp.cpp
 bool WebSchedulerService::onChange(const char * cmd) {
     bool changeTriggered = false;
@@ -468,16 +486,7 @@ void WebSchedulerService::loop() {
     if (check_condition) {
         for (ScheduleItem & scheduleItem : items) {
             if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_CONDITION) {
-                auto match = compute(scheduleItem.time.c_str());
-                if (match.length() == 1 && match[0] == '1' && scheduleItem.retry_cnt == 0xFF) {
-                    scheduleItem.retry_cnt = runScheduleCommand(scheduleItem) ? 1 : 0xFF;
-                } else if (match.length() == 1 && match[0] == '0' && scheduleItem.retry_cnt == 1) {
-                    scheduleItem.retry_cnt = 0xFF;
-                } else if (match.length() != 1) {
-#if defined(EMSESP_DEBUG)
-                    EMSESP::logger().debug("condition result: %s", match.c_str());
-#endif
-                }
+                runCondition(scheduleItem, compute(scheduleItem.time.c_str()));
             }
         }
         last_uptime_sec = uptime_sec;
