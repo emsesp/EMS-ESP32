@@ -3885,7 +3885,7 @@ bool Boiler::set_HpInLogic(const char * value, const int8_t id) {
         }
 
         if (option[12] >= '0' && option[12] <= '9') {
-            write_command(0x486, 27, (uint8_t)atoi(&option[12]));
+            write_command(0x486, 27 + id - 1, (uint8_t)atoi(&option[12]));
         }
 
         read_command(0x486, 0, 53); // read back, the scheduled fetch is slow

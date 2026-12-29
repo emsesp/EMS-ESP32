@@ -1935,6 +1935,34 @@ void fault_history_reads_test() {
     EMSESP::clear_all_devices();
 }
 
+// the modulation of heat pump inputs 1-3 is at 0x486 offset 27-29, it was always written to input 1. Input 4 has its own at 48
+void hpinput_modulation_test() {
+    EMSESP::clear_all_devices();
+    add_device(0x08, 172); // heat pump
+    EMSESP::rxservice_.loop();
+
+    auto check = [](const char * cmd, const char * value, uint8_t offset, uint8_t modulation) {
+        JsonDocument doc;
+        TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::BOILER, cmd, value, true, -1, doc.to<JsonObject>()));
+        const auto queue = EMSESP::txservice_.queue();
+        TEST_ASSERT_TRUE_MESSAGE(std::any_of(queue.begin(),
+                                             queue.end(),
+                                             [&](const auto & item) {
+                                                 const auto & t = *item.telegram_;
+                                                 return t.operation == Telegram::Operation::TX_WRITE && t.dest == 0x08 && t.type_id == 0x486
+                                                        && t.offset == offset && t.message_length == 1 && t.message_data[0] == modulation;
+                                             }),
+                                 cmd);
+    };
+
+    check("hpin1opt", "0000000000004", 27, 4);
+    check("hpin2opt", "0000000000005", 28, 5);
+    check("hpin3opt", "0000000000006", 29, 6);
+    check("hpin4opt", "0000000007", 48, 7);
+
+    EMSESP::clear_all_devices();
+}
+
 // SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
 void collectorarea_test() {
     add_device(0x30, 163); // SM100
@@ -2054,6 +2082,7 @@ int main() {
     RUN_TEST(mode_write_test); // clears all devices
     RUN_TEST(flowtemp_write_test);
     RUN_TEST(fault_history_reads_test);
+    RUN_TEST(hpinput_modulation_test);
 
     return UNITY_END();
 }
