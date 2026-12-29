@@ -649,6 +649,54 @@ describe('hardware that reports differently', () => {
     });
   });
 
+  describe('with a fresh water station (#3675)', () => {
+    const station = (n: number, pump = 'on') => [
+      item('water:dhw/temp', 48.5, `dhw${n}`),
+      item('water:dhw/storagetemp1', 61, `dhw${n}`),
+      item('water:dhw/flow', pump === 'on' ? 9.8 : 0, `dhw${n}`),
+      item('water:dhw/pump', pump, `dhw${n}`),
+      item('water:dhw/circ', 'on', `dhw${n}`)
+    ];
+    const tank = [item('boiler:dhw/curtemp', 64.5, 'dhw')];
+
+    it('draws one buffer tank and the stations, wide and narrow', () => {
+      for (const width of [1200, 400]) {
+        for (const stations of [station(3), [...station(3), ...station(4)]]) {
+          const html = render([...boiler, ...solar, ...tank, ...stations], width);
+          const parts = 3 + stations.length / 5;
+          expect(check(html, `stations @${width}`)).toBe(parts);
+          expect(html).toContain('>Buffer Tank<');
+          expect(html).toContain('>Fresh Water Station');
+          expect(html).not.toContain('>Hot Water');
+        }
+      }
+    });
+
+    it('takes the solar heat to the tank, not to the station', () => {
+      const solarPipe = (items: SysItem[]) =>
+        /d="(M16 [^"]+)"/.exec(render(items, 400))![1];
+      const plant = [...boiler, ...solar, ...tank];
+      expect(solarPipe([...plant, ...station(3)])).toBe(solarPipe(plant));
+    });
+
+    it('takes no heat from the boiler while water is drawn', () => {
+      const still = [item('boiler:curflowtemp', 20), item('boiler:burngas', 'off')];
+      const flows = (pump: string) =>
+        render([...still, ...tank, ...station(3, pump).slice(0, 4)]).match(
+          /class="sys-hp-flow"/g
+        )?.length ?? 0;
+      expect(flows('on')).toBe(2); // to the station and back
+      expect(flows('off')).toBe(0);
+    });
+
+    it('takes the temperature of the tank from the station when it has none', () => {
+      const mode = item('thermostat:dhw/mode', 'auto', 'dhw');
+      expect(dhwCircuits([mode, ...station(3)]).map((w) => w.temp)).toEqual([
+        61, 48.5
+      ]);
+    });
+  });
+
   it('draws warm water above the cold, by Celsius when Fahrenheit is shown', () => {
     // [y, height] of the warm and the cold part
     const tank = (v: number, unit: DeviceValueUOM) => {

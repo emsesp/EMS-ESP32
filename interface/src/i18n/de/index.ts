@@ -1153,6 +1153,8 @@ const de: Translation = {
   SYS_STAT_CYLBOTTOM: 'Speicher unten',
   SYS_SETBACK: 'Abgesenkt',
   SYS_CHARGING: 'Lädt',
+  SYS_BUFFER_TANK: 'Pufferspeicher',
+  SYS_FRESH_WATER: 'Frischwasserstation',
   SYS_PRESSURE: 'Anlagendruck', 
   SYS_POWER: 'Leistung', 
   SYS_BURNER_ON: 'Brenner läuft', 

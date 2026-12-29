@@ -1153,6 +1153,8 @@ const fr: Translation = {
   SYS_STAT_CYLBOTTOM: 'Bas du ballon',
   SYS_SETBACK: 'Réduit',
   SYS_CHARGING: 'En charge',
+  SYS_BUFFER_TANK: 'Ballon tampon',
+  SYS_FRESH_WATER: 'Station eau fraîche',
   SYS_PRESSURE: 'Pression de l’installation', 
   SYS_POWER: 'Puissance', 
   SYS_BURNER_ON: 'Brûleur en marche', 

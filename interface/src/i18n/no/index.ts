@@ -1132,6 +1132,8 @@ const no: Translation = {
   SYS_STAT_CYLBOTTOM: 'Tank nede',
   SYS_SETBACK: 'Senket',
   SYS_CHARGING: 'Lader',
+  SYS_BUFFER_TANK: 'Buffertank',
+  SYS_FRESH_WATER: 'Ferskvannsstasjon',
   SYS_PRESSURE: 'Anleggstrykk', 
   SYS_POWER: 'Effekt', 
   SYS_BURNER_ON: 'Brenneren går', 

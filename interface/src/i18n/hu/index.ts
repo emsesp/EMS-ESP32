@@ -1145,6 +1145,8 @@ const hu: Translation = {
   SYS_STAT_CYLBOTTOM: 'Tároló alul',
   SYS_SETBACK: 'Csökkentett',
   SYS_CHARGING: 'Töltés',
+  SYS_BUFFER_TANK: 'Puffertároló',
+  SYS_FRESH_WATER: 'Frissvíz-állomás',
   SYS_PRESSURE: 'Rendszernyomás', 
   SYS_POWER: 'Teljesítmény', 
   SYS_BURNER_ON: 'Az égő működik', 

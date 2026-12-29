@@ -1146,6 +1146,8 @@ const pl: Translation = {
   SYS_STAT_CYLBOTTOM: 'Dół zasobnika',
   SYS_SETBACK: 'Obniżenie',
   SYS_CHARGING: 'Ładowanie',
+  SYS_BUFFER_TANK: 'Zasobnik buforowy',
+  SYS_FRESH_WATER: 'Stacja świeżej wody',
   SYS_PRESSURE: 'Ciśnienie w instalacji', 
   SYS_POWER: 'Moc', 
   SYS_BURNER_ON: 'Palnik pracuje', 

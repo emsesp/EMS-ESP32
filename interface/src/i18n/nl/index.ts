@@ -1142,6 +1142,8 @@ const nl: Translation = {
   SYS_STAT_CYLBOTTOM: 'Boiler onder',
   SYS_SETBACK: 'Verlaagd',
   SYS_CHARGING: 'Laden',
+  SYS_BUFFER_TANK: 'Buffervat',
+  SYS_FRESH_WATER: 'Verswaterstation',
   SYS_PRESSURE: 'Systeemdruk', 
   SYS_POWER: 'Vermogen', 
   SYS_BURNER_ON: 'Brander draait', 

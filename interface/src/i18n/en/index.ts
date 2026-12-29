@@ -1124,6 +1124,8 @@ const en: BaseTranslation = {
   SYS_STAT_CYLBOTTOM: 'Cylinder Bottom',
   SYS_SETBACK: 'Setback',
   SYS_CHARGING: 'Charging',
+  SYS_BUFFER_TANK: 'Buffer Tank',
+  SYS_FRESH_WATER: 'Fresh Water Station',
   SYS_PRESSURE: 'System Pressure', 
   SYS_POWER: 'Power', 
   SYS_BURNER_ON: 'Burner Running', 

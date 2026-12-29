@@ -1131,6 +1131,8 @@ const sv: Translation = {
   SYS_STAT_CYLBOTTOM: 'Tank nedre',
   SYS_SETBACK: 'Nattsänkning',
   SYS_CHARGING: 'Laddar',
+  SYS_BUFFER_TANK: 'Ackumulatortank',
+  SYS_FRESH_WATER: 'Färskvattenstation',
   SYS_PRESSURE: 'Systemtryck', 
   SYS_POWER: 'Effekt', 
   SYS_BURNER_ON: 'Brännaren går', 

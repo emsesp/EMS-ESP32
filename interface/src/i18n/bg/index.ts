@@ -1121,6 +1121,8 @@ const bg: Translation = {
   SYS_STAT_CYLBOTTOM: 'Бойлер долу',
   SYS_SETBACK: 'Намален режим',
   SYS_CHARGING: 'Зарежда',
+  SYS_BUFFER_TANK: 'Буферен съд',
+  SYS_FRESH_WATER: 'Станция за БГВ',
   SYS_PRESSURE: 'Налягане в системата',
   SYS_POWER: 'Мощност',
   SYS_BURNER_ON: 'Горелката е включена',

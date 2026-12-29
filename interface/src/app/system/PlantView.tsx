@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useI18nContext } from 'i18n/i18n-react';
+import type { TranslationFunctions } from 'i18n/i18n-types';
 
 import { clamp01, hasHpSchematic, hpStatus } from './HpSchematic';
 import type { PlacedSensor } from './PlantSensors';
@@ -101,7 +102,7 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
     };
   });
 
-/** dhw, dhw1, dhw2, ... are the hot water circuits, "dhw" is the first one. */
+/** dhw, dhw1, dhw2, ... are the hot water circuits, "dhw" is the first one, dhw3 and up are fresh water stations. */
 const dhwNo = (tag: string): number => Number(tag.slice(3)) || 1;
 
 export const dhwCircuits = (items: readonly SysItem[]) => {
@@ -117,27 +118,61 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
         .map((i) => dhwNo(i.tag))
     )
   ].sort((a, b) => a - b);
-  return numbers.map((no) => {
+  const circuits = numbers.map((no) => {
     const get = (key: string) =>
       items.find((i) => i.key === key && dhwNo(i.tag) === no);
+    const station = no >= 3 && !!get('water:dhw/temp');
+    const flow = station ? get('water:dhw/flow') : undefined;
     const cur = get('boiler:dhw/curtemp');
     const temp =
-      (cur && no === 1 ? dhwTempItem(items) : cur) ?? get('water:dhw/temp');
+      (cur && no === 1 ? dhwTempItem(items) : cur) ??
+      get('water:dhw/temp') ??
+      // a tank without a sensor of its own: the station measures the buffer it draws from
+      findItem(items, 'water:dhw/storagetemp1');
     const upper = cur && no === 1 ? dhwUpperItem(items) : undefined;
     return {
       no,
+      station, // heats the water as it is drawn, with heat from the buffer tank
+      flow,
       temp: numVal(temp),
       upper: numVal(upper), // the upper sensor, temp is then the lower one
       celsius: meanTemp(temp, upper), // fill and colour, whatever unit is shown
       set:
-        numVal(get('thermostat:dhw/settemp')) ?? numVal(get('boiler:dhw/seltemp')),
+        numVal(get('thermostat:dhw/settemp')) ??
+        numVal(get('boiler:dhw/seltemp')) ??
+        numVal(get('water:dhw/seltemp')),
       charging:
         isOn(get('boiler:dhw/charging')) ||
         isOn(get('water:dhw/pump')) ||
+        (numVal(flow) ?? 0) > 0 ||
         (no === 1 && isOn(findItem(items, 'boiler:tapwateractive'))),
       circ: get('boiler:dhw/circ') ?? get('water:dhw/circ')
     };
   });
+  // the stations next to the tank that feeds them
+  return [
+    ...circuits.filter((w) => !w.station),
+    ...circuits.filter((w) => w.station)
+  ];
+};
+
+type Water = ReturnType<typeof dhwCircuits>[number];
+
+/** The buffer tank the fresh water stations draw from, the tank next to them. */
+const bufferOf = (waters: readonly Water[]): Water | undefined =>
+  waters.some((w) => w.station) ? waters.filter((w) => !w.station).pop() : undefined;
+
+export const waterName = (
+  LL: TranslationFunctions,
+  waters: readonly Water[],
+  water: Water
+): string => {
+  if (water === bufferOf(waters)) return LL.SYS_BUFFER_TANK();
+  const alike = waters.filter(
+    (w) => w.station === water.station && w !== bufferOf(waters)
+  );
+  const name = water.station ? LL.SYS_FRESH_WATER() : LL.SYS_DHW();
+  return alike.length > 1 ? `${name} ${water.no}` : name;
 };
 
 export const hasPlantView = (items: readonly SysItem[]): boolean =>
@@ -804,29 +839,33 @@ const HotWater = ({
 }: {
   x: number;
   y: number;
-  water: ReturnType<typeof dhwCircuits>[number];
+  water: Water;
   name: string;
   onOpen: () => void;
   sensor?: PlacedSensor | undefined;
 }) => {
   const { LL } = useI18nContext();
-  const { no, temp, upper, celsius, set, charging, circ } = water;
+  const { no, station, flow, temp, upper, celsius, set, charging, circ } = water;
+  const format = useFormat();
+  const round = station ? 4 : 20;
+  const drawn = station && charging && flow;
   const clip = `sys-plant-tank-${no}`;
   // warm water collects at the top: none at 10 °C, all of it at 60 °C
-  const warm = celsius === undefined ? undefined : 94 * clamp01((celsius - 10) / 50);
+  const warm =
+    station || celsius === undefined ? undefined : 94 * clamp01((celsius - 10) / 50);
   return (
     <Part label={name} onOpen={onOpen}>
       <g transform={`translate(${x - 122},-6)`}>
         <Box x={122} y={y + 6} w={198} h={114} active={charging} />
         <clipPath id={clip}>
-          <rect x="134" y={y + 16} width="48" height="94" rx="20" />
+          <rect x="134" y={y + 16} width="48" height="94" rx={round} />
         </clipPath>
         <rect
           x="134"
           y={y + 16}
           width="48"
           height="94"
-          rx="20"
+          rx={round}
           fill="var(--paper)"
         />
         {warm !== undefined && (
@@ -846,7 +885,7 @@ const HotWater = ({
           y={y + 16}
           width="48"
           height="94"
-          rx="20"
+          rx={round}
           fill="none"
           stroke="var(--text-3)"
           strokeWidth="1.5"
@@ -861,6 +900,17 @@ const HotWater = ({
             </text>
           </g>
         )}
+        {station &&
+          // the plates of the heat exchanger, heating water and fresh water in turn
+          [142, 148.4, 154.8, 161.2, 167.6, 174].map((plate, i) => (
+            <path
+              key={plate}
+              d={`M${plate} ${y + 24} v78`}
+              stroke={i % 2 ? COLD : WARM}
+              strokeWidth="3"
+              strokeOpacity={charging ? 0.9 : 0.35}
+            />
+          ))}
         <text x="196" y={y + 28} className="sys-plant-title">
           {name}
         </text>
@@ -871,7 +921,13 @@ const HotWater = ({
           {deg(temp)}
         </text>
         <text x="196" y={y + 78} className="sys-hp-lbl">
-          {charging ? LL.SYS_CHARGING() : set !== undefined ? `→ ${deg(set)}` : ''}
+          {drawn
+            ? format(drawn.dv.v, drawn.dv.u)
+            : charging && !station
+              ? LL.SYS_CHARGING()
+              : set !== undefined
+                ? `→ ${deg(set)}`
+                : ''}
         </text>
         {circ && (
           // the loop that keeps warm water at the taps, with its pump
@@ -1156,7 +1212,14 @@ const Header = ({
   const { LL } = useI18nContext();
   return (
     <Part label={LL.SYS_HEADER()} onOpen={onOpen}>
-      <rect x={x - 8} y={y} width="16" height={HEADER_H} rx="8" fill="var(--paper)" />
+      <rect
+        x={x - 8}
+        y={y}
+        width="16"
+        height={HEADER_H}
+        rx="8"
+        fill="var(--paper)"
+      />
       <rect
         x={x - 8}
         y={y}
@@ -1282,9 +1345,13 @@ export const PlantView = ({
   } = plantData(items);
   const { compressorOn: hpOn, boosterOn, cop } = hpState;
   const cooling = hpState.kind === 'cooling';
+  const buffer = bufferOf(waters);
+  // a station draws from the buffer tank, not from the main pipes
+  const onMain = (w: Water) => !(buffer && w.station);
   // the pipe the circuits share with the hot water: warm while a tank is charging
   const supply =
-    (cooling || circuits.some((c) => c.cooling)) && !waters.some((w) => w.charging)
+    (cooling || circuits.some((c) => c.cooling)) &&
+    !waters.some((w) => onMain(w) && w.charging)
       ? COLD
       : WARM;
 
@@ -1362,7 +1429,8 @@ export const PlantView = ({
     ...(hasBoiler ? [{ id: 'boiler' as const, on: burning, h: boilerH }] : [])
   ];
   const drawsHeat = (c: PlantCircuit) => !circuitsCutOff && takesHeat(c);
-  const needed = circuits.some(drawsHeat) || waters.some((w) => w.charging);
+  const needed =
+    circuits.some(drawsHeat) || waters.some((w) => onMain(w) && w.charging);
   const idle = needed && !sources.some((x) => x.on);
   const fed = (x: (typeof sources)[number]) =>
     x.on || (idle && x.id === (hasBoiler ? 'boiler' : 'hp'));
@@ -1443,9 +1511,10 @@ export const PlantView = ({
     }));
 
     const cellarH = Math.max(114, ...sources.map((x) => x.h));
-    const lastWater = waterPos[waterPos.length - 1];
+    const solarTank =
+      waterPos.find((p) => p.water === buffer) ?? waterPos[waterPos.length - 1];
     // the pipe from the collector passes below everything
-    const solarEnd = narrow ? (lastWater?.y ?? 0) + 122 : sourcesTop + cellarH + 8;
+    const solarEnd = narrow ? (solarTank?.y ?? 0) + 122 : sourcesTop + cellarH + 8;
     const height = narrow ? top : sourcesTop + cellarH + 14;
     return {
       width,
@@ -1462,7 +1531,7 @@ export const PlantView = ({
       sourcesTop,
       sourcePos,
       waterPos,
-      lastWater,
+      solarTank,
       solarEnd
     };
   };
@@ -1486,7 +1555,7 @@ export const PlantView = ({
     sourcesTop,
     sourcePos,
     waterPos,
-    lastWater,
+    solarTank,
     solarEnd
   } = layout(narrow);
 
@@ -1494,6 +1563,9 @@ export const PlantView = ({
   const headerOn = needed ? circuits.some(drawsHeat) : burning;
   const headerTap = (at: number): Tap[] =>
     header === undefined ? [] : [{ at, source: false, active: headerOn }];
+
+  const mainWater = waterPos.filter((p) => onMain(p.water));
+  const stations = waterPos.filter((p) => !onMain(p.water));
 
   // connections of the two main pipes, the same list for supply and return
   const taps = (back: boolean): Tap[] =>
@@ -1505,7 +1577,7 @@ export const PlantView = ({
             source: false,
             active: drawsHeat(p.c)
           })),
-          ...waterPos.map((p) => ({
+          ...mainWater.map((p) => ({
             at: p.y + 48,
             source: false,
             active: p.water.charging
@@ -1519,7 +1591,7 @@ export const PlantView = ({
             source: false,
             active: circuitPos.some((p) => p.column === column && drawsHeat(p.c))
           })),
-          ...waterPos.map((p) => ({
+          ...mainWater.map((p) => ({
             at: p.x + (back ? 174 : 24),
             source: false,
             active: p.water.charging
@@ -1608,7 +1680,7 @@ export const PlantView = ({
                   />
                 </g>
               ))}
-              {waterPos.map((p) => (
+              {mainWater.map((p) => (
                 <g key={p.water.no}>
                   <Pipe
                     d={`M20 ${p.y + 48} H${p.x + 4}`}
@@ -1661,7 +1733,7 @@ export const PlantView = ({
                   />
                 </g>
               ))}
-              {waterPos.map((p) => (
+              {mainWater.map((p) => (
                 <g key={p.water.no}>
                   <Pipe
                     d={`M${p.x + 24} ${supplyY} V${p.y}`}
@@ -1682,10 +1754,37 @@ export const PlantView = ({
             <Header x={headerX} y={headerY} temp={header} onOpen={open('boiler')} />
           )}
 
-          {hasSolar && lastWater && (
+          {/* from the buffer tank to the stations, one after the other */}
+          {stations.map((p, i) => {
+            const active = stations.slice(i).some((q) => q.water.charging);
+            return (
+              <g key={p.water.no}>
+                <Pipe
+                  d={
+                    narrow
+                      ? `M${p.x + 80} ${p.y - 14} V${p.y}`
+                      : `M${p.x - 16} ${p.y + 34} H${p.x}`
+                  }
+                  color={WARM}
+                  active={active}
+                />
+                <Pipe
+                  d={
+                    narrow
+                      ? `M${p.x + 150} ${p.y} V${p.y - 14}`
+                      : `M${p.x} ${p.y + 74} H${p.x - 16}`
+                  }
+                  color={COLD}
+                  active={active}
+                />
+              </g>
+            );
+          })}
+
+          {hasSolar && solarTank && (
             // from the collector down into the lower part of the cylinder
             <Pipe
-              d={`M16 ${solarY + 38} H5 V${solarEnd} H${lastWater.x + 36} V${lastWater.y + 98}`}
+              d={`M16 ${solarY + 38} H5 V${solarEnd} H${solarTank.x + 36} V${solarTank.y + 98}`}
               color={SUN}
               active={isOn(solarPump)}
               width={3}
@@ -1810,9 +1909,7 @@ export const PlantView = ({
               x={p.x}
               y={p.y}
               water={p.water}
-              name={
-                waters.length > 1 ? `${LL.SYS_DHW()} ${p.water.no}` : LL.SYS_DHW()
-              }
+              name={waterName(LL, waters, p.water)}
               onOpen={open('dhw')}
               sensor={at(p.water.no === 1 ? 'dhw' : `dhw${p.water.no}`)}
             />

@@ -1132,6 +1132,8 @@ const cs: Translation = {
   SYS_STAT_CYLBOTTOM: 'Zásobník dole',
   SYS_SETBACK: 'Útlum',
   SYS_CHARGING: 'Nabíjí se',
+  SYS_BUFFER_TANK: 'Akumulační nádrž',
+  SYS_FRESH_WATER: 'Stanice teplé vody',
   SYS_PRESSURE: 'Tlak v systému', 
   SYS_POWER: 'Výkon', 
   SYS_BURNER_ON: 'Hořák běží', 

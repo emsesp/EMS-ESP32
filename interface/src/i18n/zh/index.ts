@@ -1081,6 +1081,8 @@ const zh: Translation = {
   SYS_STAT_CYLBOTTOM: '水箱底部',
   SYS_SETBACK: '降温',
   SYS_CHARGING: '加热中',
+  SYS_BUFFER_TANK: '缓冲水箱',
+  SYS_FRESH_WATER: '即热换热站',
   SYS_PRESSURE: '系统压力', 
   SYS_POWER: '功率', 
   SYS_BURNER_ON: '燃烧器运行中', 

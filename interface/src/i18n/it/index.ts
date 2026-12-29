@@ -1140,6 +1140,8 @@ const it: Translation = {
   SYS_STAT_CYLBOTTOM: 'Bollitore basso',
   SYS_SETBACK: 'Ridotto',
   SYS_CHARGING: 'In carica',
+  SYS_BUFFER_TANK: 'Accumulo',
+  SYS_FRESH_WATER: 'Stazione ACS',
   SYS_PRESSURE: 'Pressione dell’impianto', 
   SYS_POWER: 'Potenza', 
   SYS_BURNER_ON: 'Bruciatore in funzione', 

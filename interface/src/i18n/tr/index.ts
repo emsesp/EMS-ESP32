@@ -1138,6 +1138,8 @@ const tr: Translation = {
   SYS_STAT_CYLBOTTOM: 'Boyler altı',
   SYS_SETBACK: 'Düşürülmüş',
   SYS_CHARGING: 'Yükleniyor',
+  SYS_BUFFER_TANK: 'Tampon tank',
+  SYS_FRESH_WATER: 'Taze su istasyonu',
   SYS_PRESSURE: 'Sistem basıncı', 
   SYS_POWER: 'Güç', 
   SYS_BURNER_ON: 'Brülör çalışıyor', 
