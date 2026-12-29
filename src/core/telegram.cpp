@@ -877,8 +877,9 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
         if (tx_telegrams_.size() >= MAX_TX_TELEGRAMS) {
             skip_retry = true;
         } else {
-            // for the last try wait 2 sec before sending.
-            delayed_send_ = (retry_count_ < MAXIMUM_TX_RETRIES) ? 0 : (uuid::get_uptime_ms() + POST_SEND_DELAY);
+            // for the last try, or when the device rejected the write, wait 2 sec before sending.
+            const bool rejected = (operation == Telegram::Operation::TX_WRITE) && (length == 1) && (data[0] == TX_WRITE_FAIL);
+            delayed_send_       = (retry_count_ < MAXIMUM_TX_RETRIES && !rejected) ? 0 : (uuid::get_uptime_ms() + POST_SEND_DELAY);
             queue_telegram(std::move(telegram_last_), true, get_post_send_query(), true); // retry goes out before anything else
         }
     }

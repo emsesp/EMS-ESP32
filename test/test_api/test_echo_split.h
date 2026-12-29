@@ -68,6 +68,52 @@ void echo_split_write_ack_test() {
     EMSESP::rxservice_.loop();
 }
 
+// a write the device rejects is sent again twice, each time after 2 seconds, and then given up
+void write_reject_retry_test() {
+    EMSESP::rxservice_.loop();
+    const uint8_t tx_mode = EMSbus::tx_mode();
+    EMSbus::tx_mode(EMS_TXMODE_OFF); // drops what earlier tests queued
+    delay(2001000);                  // the native uptime clock counts in microseconds
+    uuid::set_uptime();
+    while (!EMSESP::txservice_.tx_queue_empty()) {
+        EMSESP::txservice_.send();
+    }
+    EMSbus::tx_mode(1);
+    EMSESP::txservice_.reset_retry_count();
+
+    uint8_t       value  = 0x07;
+    uint8_t       reject = TxService::TX_WRITE_FAIL;
+    const uint8_t other  = 0x01; // a second write, which must stay behind the retries
+    EMSESP::txservice_.add(Telegram::Operation::TX_WRITE, 0x08, ES_TYPE, 0, &value, 1, ES_TYPE, true);
+    EMSESP::txservice_.add(Telegram::Operation::TX_WRITE, 0x08, ES_TYPE, other, &value, 1, 0, true);
+    EMSESP::txservice_.send();
+    for (uint8_t i = 0; i < TxService::MAXIMUM_REJECT_RETRIES; i++) {
+        EMSESP::incoming_telegram(&reject, 1);
+        TEST_ASSERT_EQUAL(2, EMSESP::txservice_.queue().size());
+        TEST_ASSERT_EQUAL_UINT8(0, EMSESP::txservice_.queue().front().telegram_->offset);
+        TEST_ASSERT_EQUAL_UINT16(ES_TYPE, EMSESP::txservice_.queue().front().validateid_);
+        TEST_ASSERT_TRUE(EMSESP::wait_validate());
+
+        EMSESP::txservice_.send(); // too early, only answers the poll
+        TEST_ASSERT_EQUAL(2, EMSESP::txservice_.queue().size());
+        delay(2001000);
+        uuid::set_uptime();
+        EMSESP::txservice_.send();
+        TEST_ASSERT_EQUAL(1, EMSESP::txservice_.queue().size());
+    }
+
+    EMSESP::incoming_telegram(&reject, 1); // the last reject: no more retries, the next write is up
+    TEST_ASSERT_EQUAL(1, EMSESP::txservice_.queue().size());
+    TEST_ASSERT_EQUAL_UINT8(other, EMSESP::txservice_.queue().front().telegram_->offset);
+    TEST_ASSERT_EQUAL_UINT8(0, EMSESP::txservice_.retry_count());
+    TEST_ASSERT_FALSE(EMSESP::wait_validate());
+
+    EMSbus::tx_mode(EMS_TXMODE_OFF);
+    EMSESP::txservice_.send();
+    EMSbus::tx_state(Telegram::Operation::NONE);
+    EMSbus::tx_mode(tx_mode);
+}
+
 // a broadcast straight after our read, as in "Incomplete Tx echo: 49 90 FF 00 19 01 BD FE 92"
 void echo_split_broadcast_test() {
     EMSESP::rxservice_.loop();
@@ -351,6 +397,7 @@ void shower_coldshot_test() {
 void run_echo_split_tests() {
     RUN_TEST(echo_split_poll_reply_test);
     RUN_TEST(echo_split_write_ack_test);
+    RUN_TEST(write_reject_retry_test);
     RUN_TEST(echo_split_broadcast_test);
     RUN_TEST(echo_split_damaged_echo_test);
     RUN_TEST(echo_split_trailing_ff_test);

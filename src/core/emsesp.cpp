@@ -1975,11 +1975,16 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
                 txservice_.reset_retry_count();
                 tx_successful = true;
             } else if (first_value == TxService::TX_WRITE_FAIL) {
-                LOG_ERROR("Last Tx write rejected by host");
                 txservice_.send_poll(); // close the bus
-                txservice_.reset_retry_count();
-                wait_validate(0);     // no follow-up read will validate the rejected write
-                tx_successful = true; // no retries
+                // a reject can be temporary (#1179)
+                if (txservice_.retry_count() < TxService::MAXIMUM_REJECT_RETRIES) {
+                    txservice_.retry_tx(tx_state, data, length);
+                } else {
+                    LOG_ERROR("Last Tx write rejected by host");
+                    txservice_.reset_retry_count();
+                    wait_validate(0); // no follow-up read will validate the rejected write
+                }
+                tx_successful = true; // the reject is handled
             } else {
                 LOG_TRACE("Last Tx write host reply: 0x%02X", first_value);
             }
