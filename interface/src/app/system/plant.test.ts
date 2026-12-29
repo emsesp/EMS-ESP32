@@ -18,7 +18,7 @@ import {
   trunk
 } from './PlantView';
 import { DhwTile } from './Tiles';
-import { type SysItem, dhwTempItem } from './model';
+import { type SysItem, dhwTempItem, dhwUpperItem } from './model';
 
 const item = (
   key: string,
@@ -34,7 +34,7 @@ const item = (
     devType,
     typeName: devType.toUpperCase(),
     label: key,
-    dv: { id: key, v, u }
+    dv: { id: `00${key}`, v, u } // 00 is the mask, 08 a favorite
   } as unknown as SysItem;
 };
 
@@ -333,6 +333,32 @@ describe('hot water temperature', () => {
     expect(one).toMatch(/sys-big">43.2/);
     expect(one).not.toContain('sys-kv');
     expect(card([item('boiler:hptw1', 14.4)])).not.toContain('sys-kv');
+  });
+
+  it('is drawn with the upper sensor when curtemp is a favorite', () => {
+    const fav = { ...cur, dv: { ...cur.dv, id: '08curtemp' } };
+    const tw1 = item('boiler:hptw1', 14.4);
+    expect(dhwUpperItem([cur, tw1])).toBeUndefined();
+    expect(dhwUpperItem([fav])).toBeUndefined(); // it's the main value already
+    expect(dhwUpperItem([fav, tw1])).toBe(fav);
+
+    const schematic = (items: SysItem[]) =>
+      renderToStaticMarkup(
+        createElement(TypesafeI18n, {
+          locale: 'en',
+          children: createElement(
+            MemoryRouter,
+            null,
+            createElement(HpSchematic, { items })
+          )
+        })
+      );
+    for (const draw of [schematic, render]) {
+      expect(draw([...heatPump, cur, tw1])).not.toContain('43.2°');
+      const both = draw([...heatPump, fav, tw1]);
+      expect(both.indexOf('43.2°')).toBeGreaterThan(-1); // the upper one is drawn first
+      expect(both.indexOf('14.4°')).toBeGreaterThan(both.indexOf('43.2°'));
+    }
   });
 
   it('leaves the other hot water circuits alone', () => {

@@ -7,11 +7,12 @@ import { useI18nContext } from 'i18n/i18n-react';
 import { DeviceValueUOM } from '../main/types';
 import { Tile, type TileDrag } from './Tiles';
 import { useFormat } from './ValueRow';
-import { tempOf } from './heatcurve';
+import { meanTemp, tempOf } from './heatcurve';
 import {
   cap1,
   capLabel,
   compSpdItem,
+  dhwUpperItem,
   findItem,
   isOn as isOnValue,
   str
@@ -259,6 +260,7 @@ const HouseSvg = ({
   outdoor,
   room,
   dhwTemp,
+  dhwUpper,
   dhwFill,
   fanSpeed,
   fanLabel,
@@ -283,6 +285,7 @@ const HouseSvg = ({
   outdoor: string;
   room: string;
   dhwTemp: string;
+  dhwUpper: string; // empty without an upper sensor
   dhwFill: number | undefined;
   fanSpeed: string;
   fanLabel: string;
@@ -509,10 +512,20 @@ const HouseSvg = ({
             </g>
           </>
         )}
-        {/* tank temperature above the cylinder, clear of the pipe going in */}
+        {/* tank temperature above the cylinder, clear of the pipe going in. With two sensors the lower one is below it */}
         <text x="13" y="-6" textAnchor="middle" className="sys-hp-lbl sys-hp-val">
-          {dhwTemp}
+          {dhwUpper || dhwTemp}
         </text>
+        {dhwUpper && (
+          <text
+            x="13"
+            y={tankH + 15}
+            textAnchor="middle"
+            className="sys-hp-lbl sys-hp-val"
+          >
+            {dhwTemp}
+          </text>
+        )}
       </g>
     </svg>
   );
@@ -589,7 +602,8 @@ export const HpSchematic = ({
   );
 
   // warm part of the tank: none at 10 °C, all of it at the DHW setpoint (or 60 °C), whatever unit is shown
-  const dhwCur = tempOf(dhwTemp);
+  const dhwUpper = dhwUpperItem(items);
+  const dhwCur = meanTemp(dhwTemp, dhwUpper);
   const dhwSet = Math.max(30, tempOf(findItem(items, 'boiler:dhw/seltemp')) ?? 60);
   const dhwFill =
     dhwCur === undefined ? undefined : clamp01((dhwCur - 10) / (dhwSet - 10));
@@ -642,6 +656,7 @@ export const HpSchematic = ({
         outdoor={deg(outdoor)}
         room={room ? deg(room) : ''}
         dhwTemp={deg(dhwTemp)}
+        dhwUpper={dhwUpper ? deg(dhwUpper) : ''}
         dhwFill={dhwFill}
         fanSpeed={fanSpd ? format(fanSpd.dv.v, fanSpd.dv.u) : ''}
         fanLabel={fanSpd?.label ?? ''}

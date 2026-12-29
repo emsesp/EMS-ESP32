@@ -9,11 +9,12 @@ import type { PlacedSensor } from './PlantSensors';
 import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
-import { tempOf } from './heatcurve';
+import { meanTemp, tempOf } from './heatcurve';
 import {
   cap1,
   compSpdItem,
   dhwTempItem,
+  dhwUpperItem,
   findItem,
   hasMixingValve,
   isOn,
@@ -122,10 +123,12 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
     const cur = get('boiler:dhw/curtemp');
     const temp =
       (cur && no === 1 ? dhwTempItem(items) : cur) ?? get('water:dhw/temp');
+    const upper = cur && no === 1 ? dhwUpperItem(items) : undefined;
     return {
       no,
       temp: numVal(temp),
-      celsius: tempOf(temp), // fill and colour, whatever unit is shown
+      upper: numVal(upper), // the upper sensor, temp is then the lower one
+      celsius: meanTemp(temp, upper), // fill and colour, whatever unit is shown
       set:
         numVal(get('thermostat:dhw/settemp')) ?? numVal(get('boiler:dhw/seltemp')),
       charging:
@@ -807,7 +810,7 @@ const HotWater = ({
   sensor?: PlacedSensor | undefined;
 }) => {
   const { LL } = useI18nContext();
-  const { no, temp, celsius, set, charging, circ } = water;
+  const { no, temp, upper, celsius, set, charging, circ } = water;
   const clip = `sys-plant-tank-${no}`;
   // warm water collects at the top: none at 10 °C, all of it at 60 °C
   const warm = celsius === undefined ? undefined : 94 * clamp01((celsius - 10) / 50);
@@ -848,6 +851,16 @@ const HotWater = ({
           stroke="var(--text-3)"
           strokeWidth="1.5"
         />
+        {upper !== undefined && (
+          <g textAnchor="middle" className="sys-hp-lbl">
+            <text x="158" y={y + 36} className="sys-hp-val">
+              {deg(upper)}
+            </text>
+            <text x="158" y={y + 98} className="sys-hp-val">
+              {deg(temp)}
+            </text>
+          </g>
+        )}
         <text x="196" y={y + 28} className="sys-plant-title">
           {name}
         </text>
