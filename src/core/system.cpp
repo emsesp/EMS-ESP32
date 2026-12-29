@@ -1009,7 +1009,7 @@ void System::read_coredump() {
 #ifndef EMSESP_STANDALONE
     coredump_ = CoreDump::summary();
     if (!coredump_.empty()) {
-        LOG_WARNING("Crash dump found: %s", coredump_.c_str());
+        LOG_INFO("Crash dump found: %s", coredump_.c_str());
     }
 #endif
 }
