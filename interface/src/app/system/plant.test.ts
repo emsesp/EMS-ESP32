@@ -317,17 +317,64 @@ describe('low loss header', () => {
     expect(chips(render([...items, ...circuit(1, true)]))).toBe(1);
   });
 
-  it('gets water from a burner without known circuits, not while a tank charges', () => {
-    const moving = (html: string) => html.split('class="sys-hp-flow"').length - 1;
+  const moving = (html: string) => html.split('class="sys-hp-flow"').length - 1;
+  // charged by a pump (0) or through a 3-way valve (1)
+  const chargeType = (n: number) => {
+    const type = item(
+      'boiler:dhw/chargetype',
+      n ? '3-way valve' : 'chargepump',
+      'dhw'
+    );
+    return { ...type, dv: { ...type.dv, n } };
+  };
+
+  it('gets water from a burner without known circuits', () => {
     for (const width of [1200, 400]) {
-      const alone = moving(render(boiler, width));
       expect(moving(render([...boiler, header(39.4)], width))).toBeGreaterThan(
-        alone
+        moving(render(boiler, width))
       );
-      const tank = [...boiler, ...water(1)];
-      // the tap of the header may split a main pipe in two
-      const still = render([...tank, header(39.4)], 400);
-      expect(moving(still)).toBe(moving(render(tank, 400)));
+    }
+  });
+
+  it('feeds a tank from behind it, or in front of it with a 3-way valve', () => {
+    const plant = [...boiler, header(39.4), ...circuit(1), ...water(1)];
+    const place = (items: SysItem[], width: number) => {
+      const html = render(items, width);
+      const [, x, y] = /<rect x="([\d.]+)" y="([\d.]+)" width="16" height="62"/
+        .exec(html)!
+        .map(Number) as [number, number, number];
+      const found = boxes(html).found;
+      const tank = found.find((b) => b.w === 198 && b.h === 114)!;
+      const source = found.find((b) => b.w === (width === 400 ? 288 : 250))!;
+      return width === 400
+        ? { tank: -tank.y, header: -y, source: -source.y }
+        : { tank: tank.x, header: x, source: source.x };
+    };
+    for (const width of [1200, 400]) {
+      for (const items of [plant, [...plant, chargeType(0)]]) {
+        const { tank, header, source } = place(items, width);
+        expect(source).toBeLessThan(header);
+        expect(header).toBeLessThan(tank);
+      }
+      const { tank, header, source } = place([...plant, chargeType(1)], width);
+      expect(source).toBeLessThan(tank);
+      expect(tank).toBeLessThan(header);
+    }
+  });
+
+  it('gets no water while only a tank in front of it charges', () => {
+    const off = item('thermostat:hc/targetflowtemp', 0, 'hc1');
+    const tank = [...boiler, off, ...water(1), chargeType(1)];
+    for (const width of [1200, 400]) {
+      // the still tap of the header adds no moving pipe
+      expect(moving(render([...tank, header(39.4)], width))).toBe(
+        moving(
+          render(
+            tank.filter((i) => i !== off),
+            width
+          )
+        )
+      );
     }
   });
 
@@ -338,26 +385,32 @@ describe('low loss header', () => {
     ]) {
       for (const circuits of [0, 1, 2, 3, 5]) {
         for (const tanks of [0, 1, 2, 3]) {
-          for (const width of [1200, 400]) {
-            const what = `${source.length} hc${circuits} dhw${tanks} @${width}`;
+          for (const [width, type] of [
+            [1200, 0],
+            [400, 0],
+            [1200, 1],
+            [400, 1]
+          ] as const) {
+            const what = `${source.length} hc${circuits} dhw${tanks} type${type} @${width}`;
             const html = render(
               [
                 ...source,
                 header(39.4),
                 ...Array.from({ length: circuits }, (_, i) => circuit(i + 1)).flat(),
-                ...Array.from({ length: tanks }, (_, i) => water(i + 1)).flat()
+                ...Array.from({ length: tanks }, (_, i) => water(i + 1)).flat(),
+                ...(tanks ? [chargeType(type)] : [])
               ],
               width
             );
             check(html, what);
-            const [, x, y] = /<rect x="([\d.]+)" y="([\d.]+)" width="16" height="48"/
+            const [, x, y] = /<rect x="([\d.]+)" y="([\d.]+)" width="16" height="62"/
               .exec(html)!
               .map(Number) as [number, number, number];
-            const vessel = { x: x - 4, y, w: 24, h: 48 };
+            const vessel = { x: x - 4, y, w: 24, h: 62 };
             for (const box of boxes(html).found) {
               expect(overlap(vessel, box), what).toBe(false);
             }
-            // vertical pipes: from the cellar, and the risers beside its label
+            // vertical pipes: from the cellar and to the circuits
             for (const [, px, a, b] of html.matchAll(
               /<path d="M([\d.]+) ([\d.]+) V([\d.]+)"/g
             )) {
@@ -689,6 +742,38 @@ describe('hardware that reports differently', () => {
         )?.length ?? 0;
       expect(flows('on')).toBe(2); // to the station and back
       expect(flows('off')).toBe(0);
+    });
+
+    it('draws the circulation at the station, not at the buffer tank too', () => {
+      const circ = (items: SysItem[]) => dhwCircuits(items).map((w) => w.circ?.key);
+      expect(circ([...water(1), ...station(3)])).toEqual([
+        undefined,
+        'water:dhw/circ'
+      ]);
+      // a station that reports none leaves it where it is
+      expect(circ([...water(1), ...station(3).slice(0, 4)])).toEqual([
+        'boiler:dhw/circ',
+        undefined
+      ]);
+    });
+
+    it('draws the valve of the solar heating support at the buffer tank', () => {
+      const label = 'aria-label="solar:heatassistvalve"';
+      const valve = (v: string) => item('solar:heatassistvalve', v);
+      const ret = item('solar:retheatassist', 35.1);
+      const still = [item('boiler:curflowtemp', 20), item('boiler:burngas', 'off')];
+      const plant = [...still, solar[0]!, ...tank, ...station(3, 'off').slice(0, 4)];
+      for (const width of [1200, 400]) {
+        const off = render([...plant, valve('off'), ret], width);
+        check(off, `heat assist @${width}`);
+        expect(off).toContain(label);
+        expect(off).toContain('35.1°');
+        expect(off).not.toContain('sys-hp-flow');
+        const on = render([...plant, valve('on'), ret], width);
+        expect(on.split('class="sys-hp-flow"')).toHaveLength(3); // to the tank and back
+        // the module reports the valve without one fitted, the sensor tells
+        expect(render([...plant, valve('off')], width)).not.toContain(label);
+      }
     });
 
     it('takes the temperature of the tank from the station when it has none', () => {
