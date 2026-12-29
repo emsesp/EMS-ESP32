@@ -1151,6 +1151,7 @@ void System::uart_init() {
         LOG_ERROR("UART not started, invalid Rx %d or Tx GPIO %d", rx_gpio_, tx_gpio_);
         return;
     }
+    LOG_INFO("Starting EMS UART service (Rx GPIO %d, Tx GPIO %d, Tx mode %d)", rx_gpio_, tx_gpio_, tx_mode_);
     EMSuart::start(tx_mode_, rx_gpio_, tx_gpio_); // start UART, GPIOs have already been checked
     EMSESP::txservice_.start();                   // reset counters and send devices request
 }

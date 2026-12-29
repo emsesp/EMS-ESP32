@@ -428,6 +428,8 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- the log shows when the EMS UART starts, with its GPIOs and Tx mode
+- telnet: the log shows `Starting Telnet service` at boot when telnet is enabled, and telnet is no longer announced over mDNS when it is off
 - Web UI: pages stop refreshing while their browser tab is hidden, and refresh when it is shown again
 - a board with Ethernet but no cable plugged in, which then uses WiFi, logs this at boot as info instead of a warning [#3668](https://github.com/emsesp/EMS-ESP32/issues/3668)
 - `/rest/systemStatus` shows the percentage written during a firmware file upload, as it did for an install from a URL. `scripts/upload.py` and `scripts/upload_cli.py` use it for their progress bar, which was wrong over a VPN

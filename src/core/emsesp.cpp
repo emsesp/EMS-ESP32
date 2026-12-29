@@ -2418,6 +2418,7 @@ void EMSESP::start() {
     // note, this must be started after the network/wifi for ESP32 otherwise it'll crash
     if (system_.telnet_enabled()) {
 #ifndef EMSESP_STANDALONE
+        LOG_INFO("Starting Telnet service");
         telnet_.start();
         telnet_.maximum_connections(2);
         telnet_.initial_idle_timeout(600);   // in sec, 10 minutes idle timeout
