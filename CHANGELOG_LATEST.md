@@ -117,6 +117,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- extension module EM100: `mint` and `maxt` were swapped, both when shown and when changed. If you worked around this in an automation, swap them back, and check both temperatures if you ever set them from EMS-ESP [#3673](https://github.com/emsesp/EMS-ESP32/issues/3673)
 - heat pump: the modulation in `hpin2opt` and `hpin3opt` was written to input 1 instead of input 2 or 3 [#600](https://github.com/emsesp/EMS-ESP32/issues/600)
 - Dashboard: on heat pumps with a TW1 sensor the Hot Water card, Schematic and heat pump picture show the measured hot water temperature (`hptw1`) instead of `dhw/curtemp`, which some heat pumps estimate and which then misses hot water being used. The Temperature History shows both [#3667](https://github.com/emsesp/EMS-ESP32/issues/3667)
 - Web UI: "On" of sensors and time programs was translated as the preposition in nine languages (German "Auf" instead of "An"), and the Slovak "Off" as "to switch off" [#3659](https://github.com/emsesp/EMS-ESP32/issues/3659)

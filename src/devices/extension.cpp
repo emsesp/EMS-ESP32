@@ -72,8 +72,8 @@ Extension::Extension(uint8_t device_type, uint8_t device_id, uint8_t product_id,
 void Extension::process_EM100SetMessage(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, minV_, 1); // Input for off, is / 10
     has_update(telegram, maxV_, 2); // Input for 100%, is / 10
-    has_update(telegram, minT_, 3); // min temp
-    has_update(telegram, maxT_, 4); // max temp
+    has_update(telegram, maxT_, 3); // max temp
+    has_update(telegram, minT_, 4); // min temp
 }
 
 // extension(0x15) -B-> All(0x00), ?(0x0936), data: 00 00 00 00 28 00 (offset 1)
@@ -130,7 +130,7 @@ bool Extension::set_minT(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x935, 3, v);
+    write_command(0x935, 4, v);
     return true;
 }
 
@@ -140,7 +140,7 @@ bool Extension::set_maxT(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x935, 4, v);
+    write_command(0x935, 3, v);
     return true;
 }
 
