@@ -55,7 +55,7 @@ const emptyAlert = (id: number, channels: AlertItem['channels']): AlertItem => (
   op: '<',
   threshold: '',
   hysteresis: '0',
-  cooldown_min: 0,
+  cooldown_min: 15,
   notify_on: 'both',
   channels,
   message_trig: '',

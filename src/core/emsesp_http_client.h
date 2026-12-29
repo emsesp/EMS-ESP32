@@ -29,7 +29,7 @@ class HttpClient {
   public:
     // ca_cert: PEM root certificates the HTTPS server must chain up to. Without them the certificate isn't checked,
     // as user-entered URLs (webhooks, values) can point at any server, also with a self-signed certificate
-    // reason: gets the reason_phrase() of the response
+    // reason: gets the reason_phrase() of the response, or why there was none. That failure is then not logged here, the caller does
     static int request(std::string         url,
                        const std::string & method,
                        const std::string & value,

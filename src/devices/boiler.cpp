@@ -130,7 +130,7 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
     }
 
     // settings and the uptime counter, changes on the boiler itself show up within ~10 minutes (#3549)
-    for (const uint16_t type_id : {0x14, 0x16, 0x33, 0x27, 0xE6, 0xEA, 0xEB, 0x28, 0x492, 0x499}) {
+    for (const uint16_t type_id : {0x14, 0x16, 0x33, 0x27, 0xE6, 0xEA, 0xEB, 0x28, 0x492, 0x499, 0x485, 0x486, 0x48B, 0x491, 0x49C}) {
         slow_fetch(type_id);
     }
 
@@ -2254,8 +2254,8 @@ void Boiler::process_UBASetPoints(const std::shared_ptr<const Telegram> & telegr
 void Boiler::process_UBASetPoints2(const std::shared_ptr<const Telegram> & telegram) {
     uint8_t setFlowTemp_ = 0;
     uint8_t setBurnPow_  = 0;
-    telegram->read_value(setFlowTemp_, 0);
-    telegram->read_value(setBurnPow_, 1);
+    telegram->read_value(setFlowTemp_, 1); // offset 0 stays 1, also when the thermostat turns heating off
+    telegram->read_value(setBurnPow_, 2);
 
     // forceHeatingOff overwrite to zero
     if (forceHeatingOff_ == EMS_VALUE_BOOL_ON && telegram->dest == 0x08 && (setFlowTemp_ + setBurnPow_) != 0) {
@@ -2287,8 +2287,8 @@ void Boiler::process_UBAMaintenanceStatus(const std::shared_ptr<const Telegram> 
 // 0xBF - active fault: bytes 5-7 display code (ASCII), bytes 8-9 code number (BE); 0 = none
 // https://github.com/emsesp/EMS-ESP32/issues/3475
 void Boiler::process_ErrorMessage(const std::shared_ptr<const Telegram> & telegram) {
+    uint16_t codeNo = EMS_VALUE_UINT16_NOTSET;
     if (telegram->offset == 0 && telegram->message_length >= 10) {
-        uint16_t codeNo = EMS_VALUE_UINT16_NOTSET;
         telegram->read_value(codeNo, 8);
         if (Helpers::hasValue(codeNo) && codeNo != 0) {
             char code[4] = {0};
@@ -2308,6 +2308,15 @@ void Boiler::process_ErrorMessage(const std::shared_ptr<const Telegram> & telegr
             lastCodeNo_   = 0;
         }
     }
+
+    // the same fault again: its history was just read, so only refresh it every 10 minutes
+    const uint32_t now = uuid::get_uptime_sec();
+    if (Helpers::hasValue(codeNo) && codeNo == historyCodeNo_ && (now - historyReadSec_) < 600) {
+        return;
+    }
+
+    historyCodeNo_  = codeNo;
+    historyReadSec_ = now;
 
     // refresh first three error-history records for ems+
     if (has_telegram_id(0xC2)) {
@@ -3102,12 +3111,19 @@ bool Boiler::set_flow_temp(const char * value, const int8_t id) {
         return false;
     }
 
+    // send all of 0x2E0 like a thermostat does, the boiler clears the other bytes when it times out
+    // heat pumps only get the flow temp, what they expect in the other bytes is unknown
+    const uint8_t power  = v == 0 ? 0 : (Helpers::hasValue(selBurnPow_) && selBurnPow_ != 0) ? selBurnPow_ : 100;
+    uint8_t       data[] = {1, static_cast<uint8_t>(v), power, 0, 1};
+    const uint8_t offset = isHeatPump() ? 1 : 0;
+    const uint8_t length = isHeatPump() ? 1 : sizeof(data);
+
     // no verify if value is unchanged, put it  to end of tx-queue, no priority
     // see https://github.com/emsesp/EMS-ESP32/issues/654, https://github.com/emsesp/EMS-ESP32/issues/954
     if (v == selFlowTemp_) {
         uint8_t v1 = v;
         if (has_telegram_id(0xE4)) {
-            EMSESP::txservice_.add(Telegram::Operation::TX_WRITE, device_id(), EMS_TYPE_UBASetPoints2, 1, &v1, 1, 0, false);
+            EMSESP::txservice_.add(Telegram::Operation::TX_WRITE, device_id(), EMS_TYPE_UBASetPoints2, offset, &data[offset], length, 0, false);
         }
 
         // always write to 0x1A
@@ -3116,7 +3132,7 @@ bool Boiler::set_flow_temp(const char * value, const int8_t id) {
     }
 
     if (has_telegram_id(0xE4)) {
-        write_command(EMS_TYPE_UBASetPoints2, 1, v, 0xE4);
+        write_command(EMS_TYPE_UBASetPoints2, offset, &data[offset], length, 0xE4);
         // some ems+ boilers uses ems1 setting telegram, see https://github.com/emsesp/EMS-ESP32/discussions/2641
         write_command(EMS_TYPE_UBASetPoints, 0, v);
     } else {
@@ -3869,9 +3885,10 @@ bool Boiler::set_HpInLogic(const char * value, const int8_t id) {
         }
 
         if (option[12] >= '0' && option[12] <= '9') {
-            write_command(0x486, 27, (uint8_t)atoi(&option[12]));
+            write_command(0x486, 27 + id - 1, (uint8_t)atoi(&option[12]));
         }
 
+        read_command(0x486, 0, 53); // read back, the scheduled fetch is slow
         return true;
     }
 
@@ -3887,6 +3904,7 @@ bool Boiler::set_HpInLogic(const char * value, const int8_t id) {
         write_command(0x486, 48, (uint8_t)atoi(&option[9]));
     }
 
+    read_command(0x486, 0, 53);
     return true;
 }
 

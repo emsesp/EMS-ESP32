@@ -38,7 +38,7 @@ Writes need a "Read and Write" API key or an admin, and follow read-only mode an
 
 ## The whole week: `GET /rest/switchProgram`
 
-The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is 1 to 8; without it the first heating circuit with a program is used. It only reads what EMS-ESP already received from the thermostat, sends nothing on the bus, and doesn't change the day the `switchtime` entity shows. It needs a Web UI sign-in, as API keys only work on `/api`. With an API key use the `switchprogram` command below, it gives the same JSON.
+The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is 1 to 8; without it the first heating circuit with a program is used. Add `program=1` or `program=2` for program A or B instead of the one in use, or use `target=dhw` (hot water) or `target=circ` (circulation pump) instead of `hc`. It only reads what EMS-ESP already received from the thermostat, sends nothing on the bus, and doesn't change the day the `switchtime` entity shows. It needs a Web UI sign-in, as API keys only work on `/api`. With an API key use the `switchprogram` command below, it gives the same JSON.
 
 ```json
 {
@@ -80,7 +80,14 @@ The Web UI reads all 7 days at once from `GET /rest/switchProgram?hc=1`. `hc` is
 | `days[].points[].minutes` | time of day in minutes, the same as `time` |
 | `days[].empty` | no switch points, or the day wasn't received from the thermostat yet |
 
-Without an RC300-family thermostat, or for a heating circuit without a program, the answer is `{"hc":0,"rc300":false,"days":[]}`.
+For hot water and the circulation pump the answer has the same `days`, `loaded` and `complete`, but no `hc`, `programs` or `times_only`. `tag` is `dhw` or `circ`, `program` and `active` are always `1`, and there are two more fields:
+
+| Field | Meaning |
+| --- | --- |
+| `own` | `true` when the operating mode makes the thermostat follow this program |
+| `mode` | the operating mode as the thermostat's own number; left out until it's known |
+
+Without a thermostat that has a program, or for a heating circuit without one, the answer is `{"hc":0,"rc300":false,"days":[]}`.
 
 ## The whole week with an API key: `switchprogram`
 
@@ -92,7 +99,7 @@ Without an RC300-family thermostat, or for a heating circuit without a program, 
 
 For program B, send `{"value":"2"}` as the request body. `?value=2` in the URL is ignored on these paths and the program in use comes back; only the old `/api?device=…&cmd=…&value=…` form reads URL parameters. Without a hot water or circulation program the command fails with `no hot water program` or `no circulation program`.
 
-The answer is the JSON shown above. Any API key may read it, also a read-only one, and like `/rest/switchProgram` it sends nothing on the bus. Without an RC300-family thermostat the command doesn't exist.
+The answer is the same JSON as from `/rest/switchProgram`. Any API key may read it, also a read-only one, and like `/rest/switchProgram` it sends nothing on the bus. The heating circuit command exists for the RC300 family and the RC100 model, the hot water and circulation commands only for the RC300 family.
 
 ```bash
 curl -H "Authorization: Bearer emsesp_..." http://ems-esp.local/api/thermostat/hc1/switchprogram

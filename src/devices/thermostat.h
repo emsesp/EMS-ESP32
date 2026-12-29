@@ -329,6 +329,10 @@ class Thermostat : public EMSdevice {
     uint16_t lastCodeNo_   = 0;     // code number of lastCode_
     bool     lastCodeOpen_ = false; // lastCode_ is an open (active) fault
 
+    // 0xBF fault number at the last fault history read, and the uptime of that read
+    uint16_t historyCodeNo_  = EMS_VALUE_UINT16_NOTSET;
+    uint32_t historyReadSec_ = 0;
+
     // Installation parameters
     uint8_t ibaMainDisplay_; // display on Thermostat: 0 int temp, 1 int setpoint, 2 ext temp, 3 burner temp, 4 ww temp, 5 functioning mode, 6 time, 7 data, 9 smoke temp
     uint8_t ibaLanguage_;          // language on Thermostat: 0 german, 1 dutch, 2 french, 3 italian

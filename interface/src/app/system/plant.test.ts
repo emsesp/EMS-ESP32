@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 
+import { AuthenticatedContext } from 'contexts/authentication';
 import TypesafeI18n from 'i18n/i18n-react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -16,7 +17,8 @@ import {
   plantData,
   trunk
 } from './PlantView';
-import { type SysItem, dhwTempItem } from './model';
+import { DhwTile } from './Tiles';
+import { type SysItem, dhwTempItem, dhwUpperItem } from './model';
 
 const item = (
   key: string,
@@ -32,7 +34,7 @@ const item = (
     devType,
     typeName: devType.toUpperCase(),
     label: key,
-    dv: { id: key, v, u }
+    dv: { id: `00${key}`, v, u } // 00 is the mask, 08 a favorite
   } as unknown as SysItem;
 };
 
@@ -293,6 +295,83 @@ describe('what is shown', () => {
   });
 });
 
+describe('low loss header', () => {
+  const header = (v: number, u = DeviceValueUOM.DEGREES) =>
+    item('boiler:headertemp', v, '', u);
+
+  it('is drawn for a burner with a sensor only', () => {
+    expect(plantData([...boiler, header(39.4)]).header).toBe(39.4);
+    expect(plantData([...boiler, header(0)]).header).toBeUndefined();
+    expect(
+      plantData([...boiler, header(32, DeviceValueUOM.FAHRENHEIT)]).header
+    ).toBeUndefined();
+    // a heat pump repeats its flow temperature
+    expect(plantData([...heatPump, header(35)]).header).toBeUndefined();
+    expect(render(boiler)).not.toContain('Low loss header');
+  });
+
+  it('gives its temperature to a circuit without a mixing valve', () => {
+    const items = [...boiler, header(39.4)];
+    const chips = (html: string) => html.split('>39.4°<').length - 1;
+    expect(chips(render([...items, ...circuit(1)]))).toBe(2);
+    expect(chips(render([...items, ...circuit(1, true)]))).toBe(1);
+  });
+
+  it('gets water from a burner without known circuits, not while a tank charges', () => {
+    const moving = (html: string) => html.split('class="sys-hp-flow"').length - 1;
+    for (const width of [1200, 400]) {
+      const alone = moving(render(boiler, width));
+      expect(moving(render([...boiler, header(39.4)], width))).toBeGreaterThan(
+        alone
+      );
+      const tank = [...boiler, ...water(1)];
+      // the tap of the header may split a main pipe in two
+      const still = render([...tank, header(39.4)], 400);
+      expect(moving(still)).toBe(moving(render(tank, 400)));
+    }
+  });
+
+  it('is clear of the other parts and pipes', () => {
+    for (const source of [
+      boiler,
+      [...boiler, ...heatPump.filter((i) => i.key !== 'boiler:curflowtemp')]
+    ]) {
+      for (const circuits of [0, 1, 2, 3, 5]) {
+        for (const tanks of [0, 1, 2, 3]) {
+          for (const width of [1200, 400]) {
+            const what = `${source.length} hc${circuits} dhw${tanks} @${width}`;
+            const html = render(
+              [
+                ...source,
+                header(39.4),
+                ...Array.from({ length: circuits }, (_, i) => circuit(i + 1)).flat(),
+                ...Array.from({ length: tanks }, (_, i) => water(i + 1)).flat()
+              ],
+              width
+            );
+            check(html, what);
+            const [, x, y] = /<rect x="([\d.]+)" y="([\d.]+)" width="16" height="48"/
+              .exec(html)!
+              .map(Number) as [number, number, number];
+            const vessel = { x: x - 4, y, w: 24, h: 48 };
+            for (const box of boxes(html).found) {
+              expect(overlap(vessel, box), what).toBe(false);
+            }
+            // vertical pipes: from the cellar, and the risers beside its label
+            for (const [, px, a, b] of html.matchAll(
+              /<path d="M([\d.]+) ([\d.]+) V([\d.]+)"/g
+            )) {
+              const [top, end] = [Number(a), Number(b)].sort((m, n) => m - n);
+              const pipe = { x: Number(px), y: top!, w: 0.1, h: end! - top! };
+              expect(overlap(vessel, pipe), `${what} pipe at ${px}`).toBe(false);
+            }
+          }
+        }
+      }
+    }
+  });
+});
+
 describe('hot water temperature', () => {
   const cur = item('boiler:dhw/curtemp', 43.2, 'dhw');
 
@@ -303,6 +382,60 @@ describe('hot water temperature', () => {
     expect(dhwTempItem([cur, item('boiler:hptw1', '')])).toBe(cur);
     expect(dhwCircuits([cur, tw1])[0]!.temp).toBe(14.4);
     expect(dhwCircuits([cur])[0]!.temp).toBe(43.2);
+  });
+
+  it('shows curtemp below TW1 on the card, and only once without TW1', () => {
+    const card = (items: SysItem[]) =>
+      renderToStaticMarkup(
+        createElement(TypesafeI18n, {
+          locale: 'en',
+          children: createElement(
+            AuthenticatedContext.Provider,
+            { value: { me: { admin: true, username: 'admin' } } as never },
+            createElement(
+              MemoryRouter,
+              null,
+              createElement(DhwTile, {
+                items,
+                edits: { pending: new Map() } as never
+              })
+            )
+          )
+        })
+      );
+    const both = card([cur, item('boiler:hptw1', 14.4)]);
+    expect(both).toMatch(/sys-big">14.4/);
+    expect(both).toMatch(/sys-kv">.*43.2/);
+    const one = card([cur, item('boiler:hptw1', '')]);
+    expect(one).toMatch(/sys-big">43.2/);
+    expect(one).not.toContain('sys-kv');
+    expect(card([item('boiler:hptw1', 14.4)])).not.toContain('sys-kv');
+  });
+
+  it('is drawn with the upper sensor when curtemp is a favorite', () => {
+    const fav = { ...cur, dv: { ...cur.dv, id: '08curtemp' } };
+    const tw1 = item('boiler:hptw1', 14.4);
+    expect(dhwUpperItem([cur, tw1])).toBeUndefined();
+    expect(dhwUpperItem([fav])).toBeUndefined(); // it's the main value already
+    expect(dhwUpperItem([fav, tw1])).toBe(fav);
+
+    const schematic = (items: SysItem[]) =>
+      renderToStaticMarkup(
+        createElement(TypesafeI18n, {
+          locale: 'en',
+          children: createElement(
+            MemoryRouter,
+            null,
+            createElement(HpSchematic, { items })
+          )
+        })
+      );
+    for (const draw of [schematic, render]) {
+      expect(draw([...heatPump, cur, tw1])).not.toContain('43.2°');
+      const both = draw([...heatPump, fav, tw1]);
+      expect(both.indexOf('43.2°')).toBeGreaterThan(-1); // the upper one is drawn first
+      expect(both.indexOf('14.4°')).toBeGreaterThan(both.indexOf('43.2°'));
+    }
   });
 
   it('leaves the other hot water circuits alone', () => {
@@ -515,6 +648,54 @@ describe('hardware that reports differently', () => {
       temp: 51,
       charging: true,
       circ: { key: 'water:dhw/circ' }
+    });
+  });
+
+  describe('with a fresh water station (#3675)', () => {
+    const station = (n: number, pump = 'on') => [
+      item('water:dhw/temp', 48.5, `dhw${n}`),
+      item('water:dhw/storagetemp1', 61, `dhw${n}`),
+      item('water:dhw/flow', pump === 'on' ? 9.8 : 0, `dhw${n}`),
+      item('water:dhw/pump', pump, `dhw${n}`),
+      item('water:dhw/circ', 'on', `dhw${n}`)
+    ];
+    const tank = [item('boiler:dhw/curtemp', 64.5, 'dhw')];
+
+    it('draws one buffer tank and the stations, wide and narrow', () => {
+      for (const width of [1200, 400]) {
+        for (const stations of [station(3), [...station(3), ...station(4)]]) {
+          const html = render([...boiler, ...solar, ...tank, ...stations], width);
+          const parts = 3 + stations.length / 5;
+          expect(check(html, `stations @${width}`)).toBe(parts);
+          expect(html).toContain('>Buffer Tank<');
+          expect(html).toContain('>Fresh Water Station');
+          expect(html).not.toContain('>Hot Water');
+        }
+      }
+    });
+
+    it('takes the solar heat to the tank, not to the station', () => {
+      const solarPipe = (items: SysItem[]) =>
+        /d="(M16 [^"]+)"/.exec(render(items, 400))![1];
+      const plant = [...boiler, ...solar, ...tank];
+      expect(solarPipe([...plant, ...station(3)])).toBe(solarPipe(plant));
+    });
+
+    it('takes no heat from the boiler while water is drawn', () => {
+      const still = [item('boiler:curflowtemp', 20), item('boiler:burngas', 'off')];
+      const flows = (pump: string) =>
+        render([...still, ...tank, ...station(3, pump).slice(0, 4)]).match(
+          /class="sys-hp-flow"/g
+        )?.length ?? 0;
+      expect(flows('on')).toBe(2); // to the station and back
+      expect(flows('off')).toBe(0);
+    });
+
+    it('takes the temperature of the tank from the station when it has none', () => {
+      const mode = item('thermostat:dhw/mode', 'auto', 'dhw');
+      expect(dhwCircuits([mode, ...station(3)]).map((w) => w.temp)).toEqual([
+        61, 48.5
+      ]);
     });
   });
 

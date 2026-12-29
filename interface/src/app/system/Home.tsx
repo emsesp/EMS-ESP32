@@ -60,6 +60,7 @@ const HC_EXCLUDE = [
 ];
 
 const DHW_EXCLUDE = [
+  'boiler:dhw/curtemp',
   'thermostat:dhw/settemp',
   'boiler:dhw/seltemp',
   'thermostat:dhw/mode',
@@ -312,7 +313,7 @@ const Home = ({
             pinned={pin(
               favsFor(favs, (i) => i.menu === 'dhw', [
                 ...DHW_EXCLUDE,
-                // the temperature the card shows
+                // TW1, when the card shows it
                 dhwTempItem(items)?.key ?? ''
               ])
             )}

@@ -320,6 +320,20 @@ export const dhwTempItem = (items: readonly SysItem[]): SysItem | undefined => {
   return typeof tw1?.dv.v === 'number' ? tw1 : findItem(items, 'boiler:dhw/curtemp');
 };
 
+/**
+ * The upper sensor of a tank that has TW1 at the bottom. The device doesn't tell if its curtemp is a sensor or
+ * an estimate, so it is only drawn in the tank when it's marked as a favorite (#3672).
+ */
+export const dhwUpperItem = (items: readonly SysItem[]): SysItem | undefined => {
+  const cur = findItem(items, 'boiler:dhw/curtemp');
+  return cur &&
+    typeof cur.dv.v === 'number' &&
+    isFavorite(cur) &&
+    dhwTempItem(items) !== cur
+    ? cur
+    : undefined;
+};
+
 /** Hybrids (HM200) report the compressor speed in hpcompspder1 and leave hpcompspd at 0. */
 export const compSpdItem = (items: readonly SysItem[]): SysItem | undefined => {
   const er1 = findItem(items, 'heatpump:hpcompspder1');

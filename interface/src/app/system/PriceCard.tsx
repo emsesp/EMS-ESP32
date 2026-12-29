@@ -49,7 +49,7 @@ export const usePrice = (poll: boolean): PriceStatusPayload | undefined => {
   }, [allowed, poll]);
 
   useInterval(() => {
-    if (allowed && poll && document.visibilityState === 'visible') void send();
+    if (allowed && poll) void send();
   }, POLL_MS);
 
   useEffect(() => {

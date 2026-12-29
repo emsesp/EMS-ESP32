@@ -59,6 +59,16 @@ export const tempOf = (
   return diff ? n / 1.8 : (n - 32) / 1.8;
 };
 
+// the mean of a tank's sensors in °C, just the first without a second one
+export const meanTemp = (
+  item: SysItem | undefined,
+  second: SysItem | undefined
+): number | undefined => {
+  const a = tempOf(item);
+  const b = tempOf(second);
+  return a === undefined || b === undefined ? a : (a + b) / 2;
+};
+
 export const fromC = (c: number, fahrenheit: boolean, diff = false): number =>
   fahrenheit ? (diff ? c * 1.8 : c * 1.8 + 32) : c;
 

@@ -34,6 +34,7 @@
 #define SCHEDULEFLAG_SCHEDULE_CONDITION 0x82 // 7th+2nd bit for Condition
 
 #define MAX_STARTUP_RETRIES 3 // retry the start-up commands x times
+#define MAX_CONDITION_TRIES 6 // a failing condition command is run x times, every 10 seconds
 
 namespace emsesp {
 
@@ -48,7 +49,15 @@ class ScheduleItem {
     stringPSRAM cmd_name;           // references a named Command or Profile
     bool        is_profile = false; // true = Profile, false = Command
     char        name[20];
-    uint8_t     retry_cnt;
+    uint8_t     retry_cnt; // 0xFF = not run yet. Conditions count down from there on each failure, 1 = has run
+};
+
+// a condition with a {"url":...}, computed outside the check of the conditions as the web server may be slow
+class UrlCheck {
+  public:
+    std::string expr;
+    std::string result;
+    bool        done = false;
 };
 
 class WebScheduler {
@@ -77,6 +86,7 @@ class WebSchedulerService : public StatefulService<WebScheduler> {
 
     uint8_t count_entities();
     bool    onChange(const char * cmd);
+    void    runUrlCheck(const std::string & expr); // blocks, called from the command worker task when there is one
 
     std::string get_metrics_prometheus();
 
@@ -88,7 +98,12 @@ class WebSchedulerService : public StatefulService<WebScheduler> {
 #ifndef EMSESP_STANDALONE
   private:
 #endif
-    bool runScheduleCommand(const ScheduleItem & si);
+    bool                  runScheduleCommand(const ScheduleItem & si);
+    void                  runCondition(ScheduleItem & si, const std::string & match);
+    void                  requestUrlCheck(const std::string & expr);
+    std::vector<UrlCheck> takeUrlChecks();
+
+    static constexpr uint32_t URL_CHECK_BUDGET_MS = 30000; // for all URLs of one condition, far below the 2 minutes of the stuck loop check
 
     HttpEndpoint<WebScheduler>  _httpEndpoint;
     FSPersistence<WebScheduler> _fsPersistence;
@@ -96,6 +111,8 @@ class WebSchedulerService : public StatefulService<WebScheduler> {
 
     std::list<ScheduleItem, AllocatorPSRAM<ScheduleItem>> * scheduleItems_; // pointer to the list of schedule events
     std::vector<std::string>                                cmd_changed_;   // lower-case entity paths that changed, guarded by the lock
+    std::vector<UrlCheck>                                   url_checks_;    // waiting or done, guarded by url_checks_mutex_
+    std::mutex                                              url_checks_mutex_;
 };
 
 } // namespace emsesp

@@ -34,9 +34,7 @@ export interface Sensors {
 export const useSensors = (): Sensors => {
   const { LL, locale } = useI18nContext();
   const { data, error, send } = useRequest(readSensorData);
-  useInterval(() => {
-    if (!document.hidden) void send();
-  }, 15000);
+  useInterval(() => void send(), 15000);
 
   const rows = useMemo(() => {
     const temps: SensorRow[] = (data?.ts ?? []).map((s) => ({

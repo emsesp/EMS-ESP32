@@ -24,7 +24,7 @@ task=async_tcp pc=0x400d1234 cause=28 vaddr=0x00000000 bt=0x400d1234 0x400d5678 
 | `sha`    | start of the crashed firmware's ELF SHA256                                 |
 | `reason` | panic reason text, e.g. the `abort()` or watchdog message                  |
 
-On RISC-V chips (C3, C6) there is no backtrace on the device, only `ra` (return address), `mcause` and `mtval`.
+The standard C3 and C6 builds are 4MB, so they don't store a dump. In your own build with a `coredump` partition, these RISC-V chips give no backtrace on the device, only `ra` (return address), `mcause` and `mtval`.
 
 Turn the addresses into function, file and line:
 
@@ -33,7 +33,7 @@ Turn the addresses into function, file and line:
 ~/.platformio/packages/toolchain-xtensa-esp-elf/bin/xtensa-esp32-elf-addr2line -pfiaC \
   -e .pio/build/s_16M_P/firmware.elf 0x400d1234 0x400d5678 0x400e9abc
 
-# C3/C6, pass the pc and ra
+# C3/C6 with your own partition table, pass the pc and ra
 ~/.platformio/packages/toolchain-riscv32-esp/bin/riscv32-esp-elf-addr2line -pfiaC \
   -e .pio/build/c3_mini_4M/firmware.elf 0x42001234 0x42005678
 ```
@@ -47,7 +47,7 @@ Download the dump without USB, as an admin:
 - EMS-ESP: **Settings > Download/Upload**, button **Crash Dump**. It's only shown when there is a dump. Or `GET /rest/coredump`.
 - EMS-ESP Recovery: the **Crash Dump** section on the dashboard, after signing in. It also shows the summary, so a crash that made EMS-ESP fall back to the Recovery can be reported without starting EMS-ESP again.
 
-Both give `coredump.bin`, which decodes with:
+EMS-ESP saves it as `emsesp_coredump.bin`, the Recovery as `coredump.bin`. Decode it with (use the name of your file):
 
 ```bash
 ~/.platformio/penv/bin/esp-coredump info_corefile -t raw -c coredump.bin .pio/build/s_16M_P/firmware.elf

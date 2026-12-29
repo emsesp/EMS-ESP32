@@ -1841,6 +1841,128 @@ void mode_write_test() {
     EMSESP::system_.enum_format(old_format);
 }
 
+// selflowtemp sends all of 0x2E0 to an EMS+ boiler and only the flow temp to a heat pump
+void flowtemp_write_test() {
+    auto writes = [](uint8_t offset, const std::vector<uint8_t> & data) {
+        const auto queue = EMSESP::txservice_.queue();
+        return std::count_if(queue.begin(), queue.end(), [&](const auto & item) {
+            const auto & t = *item.telegram_;
+            return t.operation == Telegram::Operation::TX_WRITE && t.dest == 0x08 && t.type_id == 0x2E0 && t.offset == offset && t.message_length == data.size()
+                   && std::equal(data.begin(), data.end(), t.message_data);
+        });
+    };
+    auto set = [](const char * cmd, const char * value) {
+        JsonDocument doc;
+        TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::BOILER, cmd, value, true, -1, doc.to<JsonObject>()));
+    };
+
+    EMSESP::clear_all_devices();
+    add_device(0x08, 123);
+    EMSESP::rxservice_.loop();
+    set("selflowtemp", "41"); // power not known yet
+    TEST_ASSERT_EQUAL(1, writes(0, {1, 41, 100, 0, 1}));
+
+    uart_telegram("08 00 E4 00 10 20 2D 2D 00 C8 28 02 48 32 24 03"); // selflowtemp 40, selburnpow 50
+    EMSESP::rxservice_.loop();
+    set("selflowtemp", "42");
+    TEST_ASSERT_EQUAL(1, writes(0, {1, 42, 50, 0, 1}));
+    set("selflowtemp", "40"); // unchanged value
+    TEST_ASSERT_EQUAL(1, writes(0, {1, 40, 50, 0, 1}));
+    set("selflowtemp", "0");
+    TEST_ASSERT_EQUAL(1, writes(0, {1, 0, 0, 0, 1}));
+
+    // forceheatingoff overrules a thermostat that asks for heat, not one that already turned it off
+    set("heatingoff", "on");
+    const auto off = writes(0, {1, 0, 0, 1, 1});
+    uart_telegram("18 08 FF 00 01 E0 01 00 00 00 01");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL(off, writes(0, {1, 0, 0, 1, 1}));
+    uart_telegram("18 08 FF 00 01 E0 01 28 64 00 01");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL(off + 1, writes(0, {1, 0, 0, 1, 1}));
+
+    EMSESP::clear_all_devices();
+    add_device(0x08, 172); // heat pump
+    EMSESP::rxservice_.loop();
+    set("selflowtemp", "43");
+    TEST_ASSERT_EQUAL(1, writes(1, {43}));
+    TEST_ASSERT_EQUAL(0, writes(0, {1, 43, 100, 0, 1}));
+
+    EMSESP::clear_all_devices();
+}
+
+// 0xBF: the fault history is read when the fault changes or after 10 minutes, not each time the fault is repeated
+void fault_history_reads_test() {
+    auto reads = [](uint8_t dest, uint16_t type_id) {
+        const auto queue = EMSESP::txservice_.queue();
+        return std::count_if(queue.begin(), queue.end(), [&](const auto & item) {
+            const auto & t = *item.telegram_;
+            return t.operation == Telegram::Operation::TX_READ && t.dest == dest && t.type_id == type_id;
+        });
+    };
+
+    EMSESP::clear_all_devices();
+    add_device(0x08, 172); // heat pump
+    add_device(0x10, 158); // RC300
+    EMSESP::rxservice_.loop();
+
+    for (const auto & [device, type_id] : {std::pair<uint8_t, uint16_t>{0x08, 0xC6}, {0x10, 0xC0}}) {
+        auto fault = [device = device](uint8_t high, uint8_t low) {
+            uart_telegram({device, 0x00, 0xBF, 0x00, device, 0x00, 0x00, 0x00, 0x00, 0x41, 0x31, 0x31, high, low});
+            EMSESP::rxservice_.loop();
+        };
+        const auto start = reads(device, type_id);
+        fault(0x0C, 0x95);
+        TEST_ASSERT_EQUAL(start + 3, reads(device, type_id));
+        fault(0x0C, 0x95); // repeated
+        TEST_ASSERT_EQUAL(start + 3, reads(device, type_id));
+        fault(0x0C, 0x96); // another fault
+        TEST_ASSERT_EQUAL(start + 6, reads(device, type_id));
+        fault(0, 0); // cleared
+        TEST_ASSERT_EQUAL(start + 9, reads(device, type_id));
+        delay(601 * 1000 * 1000UL); // standalone uptime is in us
+        uuid::set_uptime();
+        fault(0, 0);
+        TEST_ASSERT_EQUAL(start + 12, reads(device, type_id));
+    }
+
+    // several writes for one input are followed by one read of the whole telegram
+    const auto   before = reads(0x08, 0x486);
+    JsonDocument doc;
+    TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::BOILER, "hpin1opt", "0100", true, -1, doc.to<JsonObject>()));
+    TEST_ASSERT_EQUAL(before + 1, reads(0x08, 0x486));
+
+    EMSESP::clear_all_devices();
+}
+
+// the modulation of heat pump inputs 1-3 is at 0x486 offset 27-29, it was always written to input 1. Input 4 has its own at 48
+void hpinput_modulation_test() {
+    EMSESP::clear_all_devices();
+    add_device(0x08, 172); // heat pump
+    EMSESP::rxservice_.loop();
+
+    auto check = [](const char * cmd, const char * value, uint8_t offset, uint8_t modulation) {
+        JsonDocument doc;
+        TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::BOILER, cmd, value, true, -1, doc.to<JsonObject>()));
+        const auto queue = EMSESP::txservice_.queue();
+        TEST_ASSERT_TRUE_MESSAGE(std::any_of(queue.begin(),
+                                             queue.end(),
+                                             [&](const auto & item) {
+                                                 const auto & t = *item.telegram_;
+                                                 return t.operation == Telegram::Operation::TX_WRITE && t.dest == 0x08 && t.type_id == 0x486
+                                                        && t.offset == offset && t.message_length == 1 && t.message_data[0] == modulation;
+                                             }),
+                                 cmd);
+    };
+
+    check("hpin1opt", "0000000000004", 27, 4);
+    check("hpin2opt", "0000000000005", 28, 5);
+    check("hpin3opt", "0000000000006", 29, 6);
+    check("hpin4opt", "0000000007", 48, 7);
+
+    EMSESP::clear_all_devices();
+}
+
 // SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
 void collectorarea_test() {
     add_device(0x30, 163); // SM100
@@ -1958,6 +2080,9 @@ int main() {
     RUN_TEST(passive_cooling_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
     RUN_TEST(mode_write_test); // clears all devices
+    RUN_TEST(flowtemp_write_test);
+    RUN_TEST(fault_history_reads_test);
+    RUN_TEST(hpinput_modulation_test);
 
     return UNITY_END();
 }

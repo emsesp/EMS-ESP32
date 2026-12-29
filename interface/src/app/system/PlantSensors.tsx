@@ -6,7 +6,7 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import type { ViewLevels } from '../../api/app';
 import { TitleActions } from './HomeHeader';
-import { PlantView, TOP, dhwCircuits, plantData } from './PlantView';
+import { PlantView, TOP, dhwCircuits, plantData, waterName } from './PlantView';
 import type { Sensors } from './SensorsOverview';
 import type { SysItem } from './model';
 import type { LevelItems } from './viewLevels';
@@ -98,7 +98,7 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
       : []),
     ...waters.map((w) => ({
       value: w.no === 1 ? 'dhw' : `dhw${w.no}`,
-      label: waters.length > 1 ? `${LL.SYS_DHW()} ${w.no}` : LL.SYS_DHW()
+      label: waterName(LL, waters, w)
     }))
   ];
 

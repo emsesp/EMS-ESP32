@@ -102,6 +102,7 @@ class WebStatusService {
 
     static constexpr uint32_t VERSIONS_REFRESH_INTERVAL_MS    = 24UL * 60UL * 60UL * 1000UL; // once a day on success
     static constexpr uint32_t VERSIONS_REQUEST_INTERVAL_MS    = 60UL * 60UL * 1000UL;        // for the WebUI, at most once an hour
+    static constexpr uint32_t VERSIONS_REQUEST_RETRY_MS       = 60UL * 1000UL;               // for the WebUI, after a failure
     static constexpr uint32_t VERSIONS_RETRY_INTERVAL_MS      = 5UL * 60UL * 1000UL;         // 5 min after the first failure
     static constexpr uint32_t VERSIONS_INITIAL_FETCH_DELAY_MS = 5UL * 1000UL;                // 5 s after a link comes up
 

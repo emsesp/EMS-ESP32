@@ -1009,7 +1009,7 @@ void System::read_coredump() {
 #ifndef EMSESP_STANDALONE
     coredump_ = CoreDump::summary();
     if (!coredump_.empty()) {
-        LOG_WARNING("Crash dump found: %s", coredump_.c_str());
+        LOG_INFO("Crash dump found: %s", coredump_.c_str());
     }
 #endif
 }
@@ -1151,6 +1151,7 @@ void System::uart_init() {
         LOG_ERROR("UART not started, invalid Rx %d or Tx GPIO %d", rx_gpio_, tx_gpio_);
         return;
     }
+    LOG_INFO("Starting EMS UART service (Rx GPIO %d, Tx GPIO %d, Tx mode %d)", rx_gpio_, tx_gpio_, tx_mode_);
     EMSuart::start(tx_mode_, rx_gpio_, tx_gpio_); // start UART, GPIOs have already been checked
     EMSESP::txservice_.start();                   // reset counters and send devices request
 }
@@ -3624,7 +3625,7 @@ bool System::command_restart(const char * value, const int8_t id) {
         return true;
     }
 
-    LOG_INFO("Restarting system...");
+    // LOG_INFO("Restarting system...");
     // restart will be handled by the main loop
     EMSESP::system_.systemStatus(SYSTEM_STATUS::SYSTEM_STATUS_RESTART_REQUESTED);
     return true;

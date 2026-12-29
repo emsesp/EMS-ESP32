@@ -37,12 +37,14 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Added
 
+- Schematic: the low loss header (hydraulic separator) of a boiler is drawn with its temperature when the boiler reports one (`headertemp`). Heating circuits without a mixing valve show that temperature as their flow [#3674](https://github.com/emsesp/EMS-ESP32/issues/3674)
 - The gateway's temperature and analog sensors can be placed in the Schematic; the places and view levels are part of the system backup
 - Schematic: a Full Screen button shows only the picture, as large as the screen, for example on a wall tablet. Escape goes back
 - Schematic: `/dashboard/plant?kiosk` opens with only the picture, for a wall tablet. A tap on a part opens its page, a close button in the corner leaves the picture (also in Full Screen). Sign in as a non-admin user: that user is not signed out when idle there, and returns to the picture when idle on another page. An admin is still signed out after the chosen time. Every sign-in ends after 30 days
 - Schematic: on an upright tablet, Full Screen stacks the parts when that makes the picture larger
 - Schematic and heat pump picture: the hot water cylinder shows warm water in red on top and cold water in blue below, the warm part grows with the temperature [#3640](https://github.com/emsesp/EMS-ESP32/pull/3640)
 - Dashboard: new Schematic page, a picture of the whole heating system drawn from what the devices report: boiler or heat pump, heating circuits with pumps and mixing valves, hot water, solar and ventilation. Water moves in a pipe only while the values say so, cooling is drawn cold, and a click on a part opens its page. Nothing has to be configured. It is simplified, not the real piping, and only the first boiler of a cascade is drawn [#3640](https://github.com/emsesp/EMS-ESP32/pull/3640)
+- Schematic: a fresh water station (SM100/MS100 as `dhw3` and up) is drawn as a heat exchanger with its flow rate, fed from the buffer tank, instead of a second hot water tank. Solar heat goes to the buffer tank [#3675](https://github.com/emsesp/EMS-ESP32/issues/3675)
 - Dashboard: Temperature History card (day, week, month, CSV download). EMS-ESP stores a sample every 15 minutes for 32 days: outdoor, room actual and set, flow, return, hot water, mixer, heat pump, solar, ventilation and pool temperatures, whatever the devices report. Each device page shows its own part. Not on 4 MB boards
 - Boiler `burnpowerlimit` (0–100 %): the ceiling for `burnmaxpower` on EMS+ boilers, telegram 0xE6 offset 6 (MC110 "Kesselleistung max"). The boiler resets offset 4 to this value, so heating power stays capped until this is raised [#2918](https://github.com/emsesp/EMS-ESP32/issues/2918)
 - Profiles: named bundles of writes (up to 8 steps) that can be run from the Web UI, API (`/api/profiles/<name>`), MQTT (`profiles/<name>`) and the Scheduler (`"target": "profile"`). Tick "Guests may run" so a guest session or Read API key can run that Profile (same idea as Commands); the Profiles page itself stays admin-only [#3532](https://github.com/emsesp/EMS-ESP32/issues/3532)
@@ -117,6 +119,8 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- extension module EM100: `mint` and `maxt` were swapped, both when shown and when changed. If you worked around this in an automation, swap them back, and check both temperatures if you ever set them from EMS-ESP [#3673](https://github.com/emsesp/EMS-ESP32/issues/3673)
+- heat pump: the modulation in `hpin2opt` and `hpin3opt` was written to input 1 instead of input 2 or 3 [#600](https://github.com/emsesp/EMS-ESP32/issues/600)
 - Dashboard: on heat pumps with a TW1 sensor the Hot Water card, Schematic and heat pump picture show the measured hot water temperature (`hptw1`) instead of `dhw/curtemp`, which some heat pumps estimate and which then misses hot water being used. The Temperature History shows both [#3667](https://github.com/emsesp/EMS-ESP32/issues/3667)
 - Web UI: "On" of sensors and time programs was translated as the preposition in nine languages (German "Auf" instead of "An"), and the Slovak "Off" as "to switch off" [#3659](https://github.com/emsesp/EMS-ESP32/issues/3659)
 - Schematic: a heating circuit whose mixer module has no mixing valve fitted (`activated` off) was drawn with a closed valve and cold water while it was heating, and the Temperature History could show a flow temperature of 0° for it. In languages other than English the mixer value `activated` is now labelled as "mixing valve fitted" (German "Mischer vorhanden")
@@ -417,10 +421,23 @@ A full list of breaking changes can be found in this [discussion](https://github
 - MQTT: a failed subscribe is no longer counted as a failed publish
 - Home Assistant: switching to or from Fahrenheit updates the units and limits right away, not only after a restart or MQTT reconnect
 - Web UI: a value with two decimals is saved as typed, it was rounded to one decimal. The dialog also shows both decimals of a custom entity with a factor like 0.01
-- Spot Price: when the prices can't be fetched, the Spot Price page and the Dashboard card now show why, with the answer of the price server (for example `HTTP 503 Service Unavailable (api.energy-charts.info)`). The page also shows when the prices are out of date, before only the card did
+- Spot Price: when the prices can't be fetched, the Spot Price page and the Dashboard card now show why, with the answer of the price server (for example `HTTP 503 Service Unavailable (api.energy-charts.info)`). The page also shows when the prices are out of date, before only the card did. No answer from the server is now one warning in the log instead of two
+- Home Assistant: a temperature sensor that stopped responding was removed and added again on every publish, now it stays removed until it is back
+- Web UI: on a gateway without internet, opening the Web UI or the Version page held up the gateway with a new version check each time. After a failed check it now waits a minute
+- Alerts: the cooldown also applies when an alert triggers again, so a value moving around its threshold no longer sends a message each time. "Restored" is only sent if the triggered message was. New alerts start with a cooldown of 15 minutes, existing alerts keep theirs
+- Boiler `selflowtemp` on EMS+ boilers sends the complete telegram, as a thermostat does. Some boilers without a thermostat ignored it when only the flow temperature was sent. Heat pumps are unchanged [#2293](https://github.com/emsesp/EMS-ESP32/discussions/2293)
+- `forceheatingoff` on EMS+ boilers no longer answers a thermostat that has already turned the heating off
+- Scheduler: a condition whose command keeps failing ran it again every 10 seconds for as long as the condition was true. It now stops after 6 tries, until the condition has been false
+- Scheduler: a condition with a web request (`{"url": ...}`) to a slow server held up the gateway, and could restart it. Boards with PSRAM now make the request in the background, and the condition reacts up to 10 seconds later. Boards without PSRAM check these conditions once a minute instead of every 10 seconds. All requests of one condition together stop after about 30 seconds
 
 ## Changed
 
+- Dashboard: on heat pumps with a TW1 sensor the Hot Water card also shows `dhw/curtemp` (current intern temperature), below the measured TW1. If `dhw/curtemp` is a real sensor at the top of your tank, mark it as a favorite and the heat pump picture and Schematic show both, TW1 at the bottom [#3672](https://github.com/emsesp/EMS-ESP32/issues/3672)
+- the log shows when the EMS UART starts, with its GPIOs and Tx mode
+- fewer reads on the EMS bus with a heat pump: the input logic, cooling type, pump temperature difference and auxiliary heater settings are read every 10 minutes instead of every minute. A change made with EMS-ESP or written over the bus by a controller shows at once, a change made on the heat pump itself within 10 minutes. Silent mode and the other settings in the same telegram are still read every minute [#3549](https://github.com/emsesp/EMS-ESP32/issues/3549)
+- the fault history is read when the active fault changes, no longer each time the boiler or thermostat repeats the same fault [#3475](https://github.com/emsesp/EMS-ESP32/issues/3475)
+- telnet: the log shows `Starting Telnet service` at boot when telnet is enabled, and telnet is no longer announced over mDNS when it is off
+- Web UI: pages stop refreshing while their browser tab is hidden, and refresh when it is shown again
 - a board with Ethernet but no cable plugged in, which then uses WiFi, logs this at boot as info instead of a warning [#3668](https://github.com/emsesp/EMS-ESP32/issues/3668)
 - `/rest/systemStatus` shows the percentage written during a firmware file upload, as it did for an install from a URL. `scripts/upload.py` and `scripts/upload_cli.py` use it for their progress bar, which was wrong over a VPN
 - Removed `/rest/dashboardData`: the web UI no longer reads it. Use `/rest/coreData` and `/rest/deviceData`

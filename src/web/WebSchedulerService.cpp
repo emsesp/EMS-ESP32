@@ -389,6 +389,66 @@ bool WebSchedulerService::runScheduleCommand(const ScheduleItem & si) {
     return EMSESP::webCommandService.dispatchCommand(si.cmd_name.c_str());
 }
 
+// run the command once when its condition becomes true. If it fails it's tried again, up to MAX_CONDITION_TRIES times,
+// and then not until the condition has been false
+void WebSchedulerService::runCondition(ScheduleItem & si, const std::string & match) {
+    if (match == "0") {
+        si.retry_cnt = 0xFF;
+    } else if (match == "1" && si.retry_cnt > 0xFF - MAX_CONDITION_TRIES) {
+        if (runScheduleCommand(si)) {
+            si.retry_cnt = 1;
+        } else if (--si.retry_cnt == 0xFF - MAX_CONDITION_TRIES) {
+            EMSESP::logger().warning("Schedule '%s': command failed %d times, not run again until the condition has been false", si.name, MAX_CONDITION_TRIES);
+        }
+    } else if (match.length() != 1) {
+#if defined(EMSESP_DEBUG)
+        EMSESP::logger().debug("condition result: %s", match.c_str());
+#endif
+    }
+}
+
+// compute a condition with a URL, its result is used at the next check. Does nothing if it's still waiting
+void WebSchedulerService::requestUrlCheck(const std::string & expr) {
+    auto same = [&](const UrlCheck & check) { return check.expr == expr; };
+    {
+        std::lock_guard<std::mutex> lock(url_checks_mutex_);
+        if (std::any_of(url_checks_.begin(), url_checks_.end(), same)) {
+            return;
+        }
+        url_checks_.push_back({expr, "", false}); // before it's queued, the worker can be done right away
+    }
+    if (WebCommandService::hasWorker() && !EMSESP::webCommandService.queueCondition(expr)) {
+        std::lock_guard<std::mutex> lock(url_checks_mutex_); // the queue is full, ask again at the next check
+        url_checks_.erase(std::remove_if(url_checks_.begin(), url_checks_.end(), same), url_checks_.end());
+    }
+}
+
+void WebSchedulerService::runUrlCheck(const std::string & expr) {
+    const std::string           result = compute(expr, URL_CHECK_BUDGET_MS);
+    std::lock_guard<std::mutex> lock(url_checks_mutex_);
+    for (UrlCheck & check : url_checks_) {
+        if (check.expr == expr) {
+            check.result = result;
+            check.done   = true;
+        }
+    }
+}
+
+// removes and returns the finished ones, so a result that isn't used now is never used later
+std::vector<UrlCheck> WebSchedulerService::takeUrlChecks() {
+    std::vector<UrlCheck>       done;
+    std::lock_guard<std::mutex> lock(url_checks_mutex_);
+    for (auto it = url_checks_.begin(); it != url_checks_.end();) {
+        if (it->done) {
+            done.push_back(std::move(*it));
+            it = url_checks_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    return done;
+}
+
 // queue schedules to be handled executed in WebSchedulerService::loop() called from emsesp.cpp
 bool WebSchedulerService::onChange(const char * cmd) {
     bool changeTriggered = false;
@@ -443,6 +503,23 @@ void WebSchedulerService::loop() {
         runScheduleCommand(si);
     }
 
+    // without a worker task the URL conditions still block this loop, so only one in each pass
+    if (!WebCommandService::hasWorker()) {
+        std::string expr;
+        {
+            std::lock_guard<std::mutex> lock(url_checks_mutex_);
+            for (const UrlCheck & check : url_checks_) {
+                if (!check.done) {
+                    expr = check.expr;
+                    break;
+                }
+            }
+        }
+        if (!expr.empty()) {
+            runUrlCheck(expr);
+        }
+    }
+
     uint32_t  uptime_sec = uuid::get_uptime_sec() / 10;
     uint32_t  uptime_min = uuid::get_uptime_sec() / 60;
     time_t    now        = time(nullptr);
@@ -466,18 +543,26 @@ void WebSchedulerService::loop() {
 
     // handle condition schedules, parse string stored in schedule.time field
     if (check_condition) {
+        const auto url_checks = takeUrlChecks();
         for (ScheduleItem & scheduleItem : items) {
-            if (scheduleItem.active && scheduleItem.flags == SCHEDULEFLAG_SCHEDULE_CONDITION) {
-                auto match = compute(scheduleItem.time.c_str());
-                if (match.length() == 1 && match[0] == '1' && scheduleItem.retry_cnt == 0xFF) {
-                    scheduleItem.retry_cnt = runScheduleCommand(scheduleItem) ? 1 : 0xFF;
-                } else if (match.length() == 1 && match[0] == '0' && scheduleItem.retry_cnt == 1) {
-                    scheduleItem.retry_cnt = 0xFF;
-                } else if (match.length() != 1) {
-#if defined(EMSESP_DEBUG)
-                    EMSESP::logger().debug("condition result: %s", match.c_str());
-#endif
+            if (!scheduleItem.active || scheduleItem.flags != SCHEDULEFLAG_SCHEDULE_CONDITION) {
+                continue;
+            }
+
+            const std::string expr = scheduleItem.time.c_str();
+            if (expr.find('{') == std::string::npos) {
+                runCondition(scheduleItem, compute(expr));
+                continue;
+            }
+
+            // a {"url":...}: use the result asked for at an earlier check, and ask for the next one
+            for (const UrlCheck & check : url_checks) {
+                if (check.expr == expr) {
+                    runCondition(scheduleItem, check.result);
                 }
+            }
+            if (check_timer || WebCommandService::hasWorker()) {
+                requestUrlCheck(expr); // without a worker once a minute
             }
         }
         last_uptime_sec = uptime_sec;

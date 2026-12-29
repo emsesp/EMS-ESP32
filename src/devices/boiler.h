@@ -169,6 +169,11 @@ class Boiler : public EMSdevice {
     uint16_t lastCodeNo_          = 0;     // code number of lastCode_
     uint32_t faultHistoryPending_ = 0;     // bit per 0xC6/0xC7 record still to log for the faulthistory command
     bool     lastCodeOpen_        = false; // lastCode_ is an open (active) fault
+
+    // 0xBF fault number at the last fault history read, and the uptime of that read
+    uint16_t historyCodeNo_  = EMS_VALUE_UINT16_NOTSET;
+    uint32_t historyReadSec_ = 0;
+
     uint8_t  emergencyOps_;
     uint8_t  emergencyTemp_;
     uint16_t headertemp_; // see #1317

@@ -637,10 +637,11 @@ void WebStatusService::loop() {
     }
 
     // a request from getVersions() bypasses the schedule and any backoff. But the WebUI asks on every page load
-    // and a fetch blocks this loop, so not again within the hour once there is a result to show
+    // and a fetch blocks this loop, so not again within the hour once there is a result to show, or within a minute
+    // after a failure. The failures are reset when the network comes back, then a request is served right away
     static uint32_t last_fetch = 0;
-    const bool      requested =
-        versions_fetch_requested_.exchange(false) && (!versions_cache_valid_ || uuid::get_uptime() - last_fetch > VERSIONS_REQUEST_INTERVAL_MS);
+    const uint32_t  min_wait   = versions_cache_valid_ ? VERSIONS_REQUEST_INTERVAL_MS : versions_failures_ ? VERSIONS_REQUEST_RETRY_MS : 0;
+    const bool      requested  = versions_fetch_requested_.exchange(false) && (!min_wait || uuid::get_uptime() - last_fetch > min_wait);
     if (!requested) {
         // with auto_fw_check off we only reach out to emsesp.org when the WebUI asks for version
         // information, so an unattended system never contacts it at all

@@ -265,12 +265,15 @@ int HttpClient::request(std::string         url,
 
         if (httpResult == 0) {
             // the TCP connect worked but nothing usable came back
-            EMSESP::logger().warning("%s no valid response from %s (%u bytes, %s)",
-                                     is_https ? "HTTPS" : "HTTP",
-                                     host.c_str(),
-                                     (unsigned)received,
-                                     closed ? "closed by server" : "timed out");
+            const char * why = closed ? "closed by server" : "timed out";
+            if (reason) {
+                *reason = "no valid response, " + std::to_string(received) + " bytes, " + why;
+            } else {
+                EMSESP::logger().warning("%s no valid response from %s (%u bytes, %s)", is_https ? "HTTPS" : "HTTP", host.c_str(), (unsigned)received, why);
+            }
         }
+    } else if (reason) {
+        *reason = "connection failed";
     } else {
         EMSESP::logger().warning("%s connection to %s failed", is_https ? "HTTPS" : "HTTP", host.c_str());
     }
