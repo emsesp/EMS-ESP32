@@ -16,7 +16,7 @@ Overview and how to add a whole new language: [Adding Languages](https://docs.em
 ## Where the text lives
 
 - One file per language: `src/i18n/<lang>/index.ts`, a flat object of keys like `SIGN_IN: 'Sign in'`. English (`en`) is the source for new text.
-- Languages: cs, de, en, fr, hu, it, nl, no, pl, sk, sv, tr, zh.
+- Languages: bg, cs, de, en, fr, hu, it, nl, no, pl, sk, sv, tr, zh.
 - [typesafe-i18n](https://github.com/ivanhofer/typesafe-i18n) generates `src/i18n/i18n-types.ts` (gitignored) from the base locale set in `.typesafe-i18n.json` (currently `en`). Every language must have every key, otherwise TypeScript fails. After changing `baseLocale`, restart `pnpm standalone` (or delete the generated `i18n-*.ts` / `i18n-react.tsx` and run `pnpm typesafe-i18n`) so the generator picks up the new base.
 - A few English strings use dummy `{{…|…|…}}` plurals so call sites can pass a case index for Polish (`LL.NETWORK(0)` / `LL.NETWORK(1)`). Other languages keep a plain string; Polish keeps the real forms. Do not remove those English plurals without updating the call sites.
 - Code uses the keys through `LL`, for example `LL.SIGN_IN()`.
@@ -102,12 +102,12 @@ There are two levels. Start with the first; the second throws away the community
 
 ```sh
 BASE=$(git merge-base HEAD origin/dev)
-pnpm translate-webui --since $BASE --list               # which keys changed (about 80 per language)
+pnpm translate-webui --since $BASE --list               # which keys changed
 pnpm translate-webui --since $BASE --lang de             # preview one language
 pnpm translate-webui --since $BASE --write               # all languages
 ```
 
-**Everything** (`--all`). Retranslates all ~640 plain-string keys in all 12 other languages, about 180,000 characters:
+**Everything** (`--all`). Retranslates all ~1,050 plain-string keys in all 13 other languages, about 350,000 characters:
 
 ```sh
 pnpm translate-webui --all --lang nl                     # preview, compare with the current file
@@ -138,7 +138,7 @@ Be careful with `--since` on a large range: during the redesign many English str
 
 ### Cost
 
-The whole English UI is about 16,000 characters, so translating everything into all 12 other languages is about 180,000 characters. Normal use, a few new strings at a time, is a few hundred characters.
+The whole English UI is about 27,000 characters, so translating everything into all 13 other languages is about 350,000 characters. Normal use, a few new strings at a time, is a few hundred characters.
 
 ## Firmware names: `pnpm translate-core`
 

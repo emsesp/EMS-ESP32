@@ -38,8 +38,8 @@ gateway and GitHub's API, so a pack comes from a file the user picked.
 ## 3. Publishing packs
 
 A pack is a plain file, so a list of packs can be any web page, a folder in a repository or a download area.
-Name the files `<brand>.<lang>.json`. The packs published together with this specification are in
-https://github.com/emsesp/faultcodes, which also has a script that checks a pack against this format.
+Name the files `<brand>.<lang>.json`. The Web UI links to the latest release of
+https://github.com/emsesp/faultcodes (`FAULT_PACK_LIST_URL` in `faultPacks.ts`), which also has a script that checks a pack against this format.
 
 ## 4. Pack file
 
@@ -80,6 +80,8 @@ https://github.com/emsesp/faultcodes, which also has a script that checks a pack
   A row can have a 7th value, a flag: `"f"` = the text is the one of the original language because a translation is
   missing, `"m"` = machine translated and not reviewed, `""` = none. The Web UI shows a hint for `f` and `m`. An 8th
   value is the id of a **scope**.
+- `manuals` (optional): the manuals the list was made from, `[{ "title": "...", "url": "https://..." }]`. The fault card links to
+  them. Only `https` links are used. A scope can have its own `manuals`.
 - `scopes` (optional): the product series or devices some entries are for, because a code can mean something else on
   another series of the same brand: `{ "id": { "name": "...", "products": [123], "names": ["Cerapur"] } }`. `products`
   are the product ids of EMS-ESP, `names` are words in the device name (case does not matter). An entry with a scope is
@@ -114,7 +116,7 @@ file before the upload, so a pack of 350 KB needs about 45 KB.
 Rules in the firmware:
 
 - `brand` and `lang` only `a-z`, `0-9`, `-`; the file name is built from them, never taken from the upload.
-- Upload size limited (proposal: 256 KB compressed); refused when the free space would drop too low.
+- At most 256 KB per pack (compressed) and 16 packs. An upload is refused when less than 32 KB would stay free.
 - Written to a temporary file and renamed, so a failed upload leaves the old pack intact.
 - Nothing is parsed or kept in RAM on the gateway; the file is stored and streamed as is.
 - Not part of the settings backup (a pack can be installed again).
@@ -139,9 +141,8 @@ so the Web UI does not offer installing packs there.
 
 ## 9. Open points
 
-- Origin and license of the Buderus explanations (`source` / `license` in the pack); to be clarified before
-  any repository hosts the file.
-- Which page the Web UI links to as the list of packs (`FAULT_PACK_LIST_URL` in `faultPacks.ts`).
+- License of the explanations: the published packs name their source, but the texts remain the property of the
+  manufacturers and no license is granted for them (see `NOTICE.md` in the `faultcodes` repository).
 - Downloading a pack from a web address (needs the content security policy to allow it, or the gateway to
   download it itself).
 - The firmware sends the stored file with `Content-Encoding: gzip`; to be confirmed on a real gateway.
