@@ -2254,8 +2254,8 @@ void Boiler::process_UBASetPoints(const std::shared_ptr<const Telegram> & telegr
 void Boiler::process_UBASetPoints2(const std::shared_ptr<const Telegram> & telegram) {
     uint8_t setFlowTemp_ = 0;
     uint8_t setBurnPow_  = 0;
-    telegram->read_value(setFlowTemp_, 0);
-    telegram->read_value(setBurnPow_, 1);
+    telegram->read_value(setFlowTemp_, 1); // offset 0 stays 1, also when the thermostat turns heating off
+    telegram->read_value(setBurnPow_, 2);
 
     // forceHeatingOff overwrite to zero
     if (forceHeatingOff_ == EMS_VALUE_BOOL_ON && telegram->dest == 0x08 && (setFlowTemp_ + setBurnPow_) != 0) {
@@ -3102,12 +3102,19 @@ bool Boiler::set_flow_temp(const char * value, const int8_t id) {
         return false;
     }
 
+    // send all of 0x2E0 like a thermostat does, the boiler clears the other bytes when it times out
+    // heat pumps only get the flow temp, what they expect in the other bytes is unknown
+    const uint8_t power  = v == 0 ? 0 : (Helpers::hasValue(selBurnPow_) && selBurnPow_ != 0) ? selBurnPow_ : 100;
+    uint8_t       data[] = {1, static_cast<uint8_t>(v), power, 0, 1};
+    const uint8_t offset = isHeatPump() ? 1 : 0;
+    const uint8_t length = isHeatPump() ? 1 : sizeof(data);
+
     // no verify if value is unchanged, put it  to end of tx-queue, no priority
     // see https://github.com/emsesp/EMS-ESP32/issues/654, https://github.com/emsesp/EMS-ESP32/issues/954
     if (v == selFlowTemp_) {
         uint8_t v1 = v;
         if (has_telegram_id(0xE4)) {
-            EMSESP::txservice_.add(Telegram::Operation::TX_WRITE, device_id(), EMS_TYPE_UBASetPoints2, 1, &v1, 1, 0, false);
+            EMSESP::txservice_.add(Telegram::Operation::TX_WRITE, device_id(), EMS_TYPE_UBASetPoints2, offset, &data[offset], length, 0, false);
         }
 
         // always write to 0x1A
@@ -3116,7 +3123,7 @@ bool Boiler::set_flow_temp(const char * value, const int8_t id) {
     }
 
     if (has_telegram_id(0xE4)) {
-        write_command(EMS_TYPE_UBASetPoints2, 1, v, 0xE4);
+        write_command(EMS_TYPE_UBASetPoints2, offset, &data[offset], length, 0xE4);
         // some ems+ boilers uses ems1 setting telegram, see https://github.com/emsesp/EMS-ESP32/discussions/2641
         write_command(EMS_TYPE_UBASetPoints, 0, v);
     } else {

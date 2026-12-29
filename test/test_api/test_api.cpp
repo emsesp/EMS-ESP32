@@ -1841,6 +1841,56 @@ void mode_write_test() {
     EMSESP::system_.enum_format(old_format);
 }
 
+// selflowtemp sends all of 0x2E0 to an EMS+ boiler and only the flow temp to a heat pump
+void flowtemp_write_test() {
+    auto writes = [](uint8_t offset, const std::vector<uint8_t> & data) {
+        const auto queue = EMSESP::txservice_.queue();
+        return std::count_if(queue.begin(), queue.end(), [&](const auto & item) {
+            const auto & t = *item.telegram_;
+            return t.operation == Telegram::Operation::TX_WRITE && t.dest == 0x08 && t.type_id == 0x2E0 && t.offset == offset && t.message_length == data.size()
+                   && std::equal(data.begin(), data.end(), t.message_data);
+        });
+    };
+    auto set = [](const char * cmd, const char * value) {
+        JsonDocument doc;
+        TEST_ASSERT_EQUAL(CommandRet::OK, Command::call(EMSdevice::DeviceType::BOILER, cmd, value, true, -1, doc.to<JsonObject>()));
+    };
+
+    EMSESP::clear_all_devices();
+    add_device(0x08, 123);
+    EMSESP::rxservice_.loop();
+    set("selflowtemp", "41"); // power not known yet
+    TEST_ASSERT_EQUAL(1, writes(0, {1, 41, 100, 0, 1}));
+
+    uart_telegram("08 00 E4 00 10 20 2D 2D 00 C8 28 02 48 32 24 03"); // selflowtemp 40, selburnpow 50
+    EMSESP::rxservice_.loop();
+    set("selflowtemp", "42");
+    TEST_ASSERT_EQUAL(1, writes(0, {1, 42, 50, 0, 1}));
+    set("selflowtemp", "40"); // unchanged value
+    TEST_ASSERT_EQUAL(1, writes(0, {1, 40, 50, 0, 1}));
+    set("selflowtemp", "0");
+    TEST_ASSERT_EQUAL(1, writes(0, {1, 0, 0, 0, 1}));
+
+    // forceheatingoff overrules a thermostat that asks for heat, not one that already turned it off
+    set("heatingoff", "on");
+    const auto off = writes(0, {1, 0, 0, 1, 1});
+    uart_telegram("18 08 FF 00 01 E0 01 00 00 00 01");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL(off, writes(0, {1, 0, 0, 1, 1}));
+    uart_telegram("18 08 FF 00 01 E0 01 28 64 00 01");
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_EQUAL(off + 1, writes(0, {1, 0, 0, 1, 1}));
+
+    EMSESP::clear_all_devices();
+    add_device(0x08, 172); // heat pump
+    EMSESP::rxservice_.loop();
+    set("selflowtemp", "43");
+    TEST_ASSERT_EQUAL(1, writes(1, {43}));
+    TEST_ASSERT_EQUAL(0, writes(0, {1, 43, 100, 0, 1}));
+
+    EMSESP::clear_all_devices();
+}
+
 // SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
 void collectorarea_test() {
     add_device(0x30, 163); // SM100
@@ -1958,6 +2008,7 @@ int main() {
     RUN_TEST(passive_cooling_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
     RUN_TEST(mode_write_test); // clears all devices
+    RUN_TEST(flowtemp_write_test);
 
     return UNITY_END();
 }
