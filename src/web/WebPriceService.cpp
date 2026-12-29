@@ -779,7 +779,7 @@ bool WebPriceService::download_(const char * region, PriceDay & day) {
     }
     if (http_code != 200) {
         if (http_code == 0) {
-            snprintf(day.error, sizeof(day.error), "no connection or no answer (%s)", host);
+            snprintf(day.error, sizeof(day.error), "%.60s (%s)", reason.c_str(), host);
         } else {
             snprintf(day.error, sizeof(day.error), "HTTP %d%s%.40s (%s)", http_code, reason.empty() ? "" : " ", reason.c_str(), host);
         }

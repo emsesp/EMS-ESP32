@@ -417,7 +417,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - MQTT: a failed subscribe is no longer counted as a failed publish
 - Home Assistant: switching to or from Fahrenheit updates the units and limits right away, not only after a restart or MQTT reconnect
 - Web UI: a value with two decimals is saved as typed, it was rounded to one decimal. The dialog also shows both decimals of a custom entity with a factor like 0.01
-- Spot Price: when the prices can't be fetched, the Spot Price page and the Dashboard card now show why, with the answer of the price server (for example `HTTP 503 Service Unavailable (api.energy-charts.info)`). The page also shows when the prices are out of date, before only the card did
+- Spot Price: when the prices can't be fetched, the Spot Price page and the Dashboard card now show why, with the answer of the price server (for example `HTTP 503 Service Unavailable (api.energy-charts.info)`). The page also shows when the prices are out of date, before only the card did. No answer from the server is now one warning in the log instead of two
 
 ## Changed
 
