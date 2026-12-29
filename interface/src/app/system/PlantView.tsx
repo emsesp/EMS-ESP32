@@ -1363,6 +1363,8 @@ export const plantData = (items: readonly SysItem[]) => {
         ? undefined
         : get('solar:heatassistvalve'),
     assistTemp: numVal(get('solar:retheatassist')),
+    // the valve is VS1, or the mixer M1 (#3674)
+    assistOn: isOn(get('solar:vs1status')) || isOn(get('solar:heatassistvalve')),
     hasVent: !!vent('outfresh') && !!vent('infresh'),
     efficiency: ventEfficiency(
       numVal(vent('outfresh')),
@@ -1417,6 +1419,7 @@ export const PlantView = ({
     solarPump,
     assistValve,
     assistTemp,
+    assistOn,
     hasVent,
     efficiency
   } = plantData(items);
@@ -1667,6 +1670,9 @@ export const PlantView = ({
   const backY = feedY + PIPE_GAP;
   const mainWater = waterPos.filter((p) => onMain(p.water));
   const stations = waterPos.filter((p) => !onMain(p.water));
+  // the boiler's own pump stops at the low loss header, a tank behind it has one to charge it
+  const hasChargePump = (p: { isFront: boolean }) =>
+    header !== undefined && !p.isFront;
 
   const behindOn =
     circuits.some(drawsHeat) ||
@@ -1841,6 +1847,9 @@ export const PlantView = ({
                     color={COLD}
                     active={p.water.charging}
                   />
+                  {hasChargePump(p) && (
+                    <Pump x={52} y={p.y + 48} on={p.water.charging} />
+                  )}
                 </g>
               ))}
             </>
@@ -1898,6 +1907,9 @@ export const PlantView = ({
                     color={COLD}
                     active={p.water.charging}
                   />
+                  {hasChargePump(p) && (
+                    <Pump x={p.x + 24} y={p.y - 20} on={p.water.charging} />
+                  )}
                 </g>
               ))}
             </>
@@ -1958,7 +1970,7 @@ export const PlantView = ({
               narrow={narrow}
               temp={deg(assistTemp)}
               label={assistValve.label}
-              on={isOn(assistValve)}
+              on={assistOn}
               onOpen={open('solar')}
             />
           )}

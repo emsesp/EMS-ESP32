@@ -362,6 +362,17 @@ describe('low loss header', () => {
     }
   });
 
+  it('draws the charging pump of a tank behind it only', () => {
+    const pumps = (items: SysItem[], width: number) =>
+      render(items, width).split('<circle r="7"').length - 1;
+    const tank = [...boiler, ...water(1).filter((i) => !i.key.endsWith('circ'))];
+    for (const width of [1200, 400]) {
+      expect(pumps([...tank, header(39.4)], width)).toBe(1);
+      expect(pumps([...tank, header(39.4), chargeType(1)], width)).toBe(0);
+      expect(pumps(tank, width)).toBe(0);
+    }
+  });
+
   it('gets no water while only a tank in front of it charges', () => {
     const off = item('thermostat:hc/targetflowtemp', 0, 'hc1');
     const tank = [...boiler, off, ...water(1), chargeType(1)];
@@ -771,6 +782,8 @@ describe('hardware that reports differently', () => {
         expect(off).not.toContain('sys-hp-flow');
         const on = render([...plant, valve('on'), ret], width);
         expect(on.split('class="sys-hp-flow"')).toHaveLength(3); // to the tank and back
+        const vs1 = item('solar:vs1status', 'on');
+        expect(render([...plant, valve('off'), vs1, ret], width)).toBe(on);
         // the module reports the valve without one fitted, the sensor tells
         expect(render([...plant, valve('off')], width)).not.toContain(label);
       }
