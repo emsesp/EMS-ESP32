@@ -1062,6 +1062,7 @@ const zh: Translation = {
   SYS_VACATION_N: '假期 {0}', 
   SYS_FLOW: '供水', 
   SYS_RETURN: '回水', 
+  SYS_HEADER: '水力分离器',
   SYS_PLANT_VIEW: '系统示意图',
   SYS_PLANT_FULLSCREEN: '全屏',
   SYS_PLANT_SENSORS: '分配传感器',

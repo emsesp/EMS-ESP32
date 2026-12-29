@@ -295,6 +295,81 @@ describe('what is shown', () => {
   });
 });
 
+describe('low loss header', () => {
+  const header = (v: number, u = DeviceValueUOM.DEGREES) =>
+    item('boiler:headertemp', v, '', u);
+
+  it('is drawn for a burner with a sensor only', () => {
+    expect(plantData([...boiler, header(39.4)]).header).toBe(39.4);
+    expect(plantData([...boiler, header(0)]).header).toBeUndefined();
+    expect(
+      plantData([...boiler, header(32, DeviceValueUOM.FAHRENHEIT)]).header
+    ).toBeUndefined();
+    // a heat pump repeats its flow temperature
+    expect(plantData([...heatPump, header(35)]).header).toBeUndefined();
+    expect(render(boiler)).not.toContain('Low loss header');
+  });
+
+  it('gives its temperature to a circuit without a mixing valve', () => {
+    const items = [...boiler, header(39.4)];
+    const chips = (html: string) => html.split('>39.4°<').length - 1;
+    expect(chips(render([...items, ...circuit(1)]))).toBe(2);
+    expect(chips(render([...items, ...circuit(1, true)]))).toBe(1);
+  });
+
+  it('gets water from a burner without known circuits, not while a tank charges', () => {
+    const moving = (html: string) => html.split('class="sys-hp-flow"').length - 1;
+    for (const width of [1200, 400]) {
+      const alone = moving(render(boiler, width));
+      expect(moving(render([...boiler, header(39.4)], width))).toBeGreaterThan(alone);
+      const tank = [...boiler, ...water(1)];
+      // the tap of the header may split a main pipe in two
+      const still = render([...tank, header(39.4)], 400);
+      expect(moving(still)).toBe(moving(render(tank, 400)));
+    }
+  });
+
+  it('is clear of the other parts and pipes', () => {
+    for (const source of [
+      boiler,
+      [...boiler, ...heatPump.filter((i) => i.key !== 'boiler:curflowtemp')]
+    ]) {
+      for (const circuits of [0, 1, 2, 3, 5]) {
+        for (const tanks of [0, 1, 2, 3]) {
+          for (const width of [1200, 400]) {
+            const what = `${source.length} hc${circuits} dhw${tanks} @${width}`;
+            const html = render(
+              [
+                ...source,
+                header(39.4),
+                ...Array.from({ length: circuits }, (_, i) => circuit(i + 1)).flat(),
+                ...Array.from({ length: tanks }, (_, i) => water(i + 1)).flat()
+              ],
+              width
+            );
+            check(html, what);
+            const [, x, y] = /<rect x="([\d.]+)" y="([\d.]+)" width="16" height="48"/
+              .exec(html)!
+              .map(Number) as [number, number, number];
+            const vessel = { x: x - 4, y, w: 24, h: 48 };
+            for (const box of boxes(html).found) {
+              expect(overlap(vessel, box), what).toBe(false);
+            }
+            // vertical pipes: from the cellar, and the risers beside its label
+            for (const [, px, a, b] of html.matchAll(
+              /<path d="M([\d.]+) ([\d.]+) V([\d.]+)"/g
+            )) {
+              const [top, end] = [Number(a), Number(b)].sort((m, n) => m - n);
+              const pipe = { x: Number(px), y: top!, w: 0.1, h: end! - top! };
+              expect(overlap(vessel, pipe), `${what} pipe at ${px}`).toBe(false);
+            }
+          }
+        }
+      }
+    }
+  });
+});
+
 describe('hot water temperature', () => {
   const cur = item('boiler:dhw/curtemp', 43.2, 'dhw');
 

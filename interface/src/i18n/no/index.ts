@@ -1113,6 +1113,7 @@ const no: Translation = {
   SYS_VACATION_N: 'Ferie {0}', 
   SYS_FLOW: 'Fremløp', 
   SYS_RETURN: 'Retur', 
+  SYS_HEADER: 'Blandepotte',
   SYS_PLANT_VIEW: 'Anleggsbilde',
   SYS_PLANT_FULLSCREEN: 'Fullskjerm',
   SYS_PLANT_SENSORS: 'Plasser sensorer',

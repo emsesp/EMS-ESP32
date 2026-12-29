@@ -1134,6 +1134,7 @@ const fr: Translation = {
   SYS_VACATION_N: 'Vacances {0}', 
   SYS_FLOW: 'Départ', 
   SYS_RETURN: 'Retour', 
+  SYS_HEADER: 'Bout. découplage',
   SYS_PLANT_VIEW: 'Vue de l’installation',
   SYS_PLANT_FULLSCREEN: 'Plein écran',
   SYS_PLANT_SENSORS: 'Placer les capteurs',

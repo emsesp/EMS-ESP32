@@ -1134,6 +1134,7 @@ const de: Translation = {
   SYS_VACATION_N: 'Urlaub {0}', 
   SYS_FLOW: 'Vorlauf', 
   SYS_RETURN: 'Rücklauf', 
+  SYS_HEADER: 'Hydr. Weiche',
   SYS_PLANT_VIEW: 'Anlagenbild',
   SYS_PLANT_FULLSCREEN: 'Vollbild',
   SYS_PLANT_SENSORS: 'Sensoren zuordnen',

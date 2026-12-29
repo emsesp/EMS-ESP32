@@ -1126,6 +1126,7 @@ const hu: Translation = {
   SYS_VACATION_N: 'Szabadság {0}', 
   SYS_FLOW: 'Előremenő', 
   SYS_RETURN: 'Visszatérő', 
+  SYS_HEADER: 'Hidr. váltó',
   SYS_PLANT_VIEW: 'Rendszerkép',
   SYS_PLANT_FULLSCREEN: 'Teljes képernyő',
   SYS_PLANT_SENSORS: 'Érzékelők elhelyezése',

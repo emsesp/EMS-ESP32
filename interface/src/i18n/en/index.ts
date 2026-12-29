@@ -1105,6 +1105,7 @@ const en: BaseTranslation = {
   SYS_VACATION_N: 'Vacation {0}', 
   SYS_FLOW: 'Flow', 
   SYS_RETURN: 'Return', 
+  SYS_HEADER: 'Low loss header',
   SYS_PLANT_VIEW: 'Schematic',
   SYS_PLANT_FULLSCREEN: 'Full Screen',
   SYS_PLANT_SENSORS: 'Assign Sensors',

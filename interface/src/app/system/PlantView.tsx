@@ -1136,6 +1136,46 @@ const Main = ({
   </>
 );
 
+const HEADER_H = 48;
+// where the pipes go into the low loss header, below its top
+const HEADER_FLOW = 26;
+const HEADER_RETURN = 40;
+
+/** The low loss header between the heat source and the circuits. */
+const Header = ({
+  x,
+  y,
+  temp,
+  onOpen
+}: {
+  x: number;
+  y: number;
+  temp: number;
+  onOpen: () => void;
+}) => {
+  const { LL } = useI18nContext();
+  return (
+    <Part label={LL.SYS_HEADER()} onOpen={onOpen}>
+      <rect x={x - 8} y={y} width="16" height={HEADER_H} rx="8" fill="var(--paper)" />
+      <rect
+        x={x - 8}
+        y={y}
+        width="16"
+        height={HEADER_H}
+        rx="8"
+        fill={WARM}
+        fillOpacity="0.25"
+        stroke="var(--text-3)"
+        strokeWidth="1.5"
+      />
+      <Chip x={x + 31} y={y + 10} value={deg(temp)} color={WARM} />
+      <text x={x + 54} y={y + 13} className="sys-hp-lbl">
+        {LL.SYS_HEADER()}
+      </text>
+    </Part>
+  );
+};
+
 /** What the picture shows, read from the values. Where things go is up to PlantView. */
 export const plantData = (items: readonly SysItem[]) => {
   const get = (key: string) => findItem(items, key);
@@ -1152,6 +1192,9 @@ export const plantData = (items: readonly SysItem[]) => {
   // a heat pump's curflowtemp can be behind the buffer, TC1 is what leaves the heat pump
   const tc1 = hasBoiler ? undefined : numVal(hp('hptc1'));
   const curFlow = numVal(get('boiler:curflowtemp'));
+  // 0 °C without a sensor, and heat pumps without a header repeat their flow temperature here
+  const headerItem = hasBoiler ? get('boiler:headertemp') : undefined;
+  const header = (tempOf(headerItem) ?? 0) > 0 ? numVal(headerItem) : undefined;
   const hpState = hpStatus(items);
   const collector = get('solar:collectortemp');
   const solarPump = get('solar:solarpump');
@@ -1159,8 +1202,9 @@ export const plantData = (items: readonly SysItem[]) => {
 
   return {
     flowTemp: tc1 ?? curFlow,
-    // what the circuits without a mixing valve get, when the main pipe shows TC1
-    systemFlow: tc1 === undefined ? undefined : curFlow,
+    header,
+    // what the circuits without a mixing valve get, behind a header or when the main pipe shows TC1
+    systemFlow: header ?? (tc1 === undefined ? undefined : curFlow),
     // the valve of a heat pump sends its water to the tank only; a boiler may still heat
     circuitsCutOff: !hasBoiler && hpState.kind === 'hot_water',
     retTemp: numVal(get('boiler:rettemp')),
@@ -1213,6 +1257,7 @@ export const PlantView = ({
     items.find((i) => i.devType === devType)?.typeName ?? '';
   const {
     flowTemp,
+    header,
     systemFlow,
     circuitsCutOff,
     retTemp,
@@ -1370,14 +1415,17 @@ export const PlantView = ({
     const circuitsEnd = atticEnd + 16 + rows * ROW_H;
 
     // wide: the two main pipes cross the house, with the cellar below them
-    const supplyY = circuitsEnd + 8;
+    const headerY = circuitsEnd + (narrow ? 2 : 8);
+    const supplyY = headerY + (header === undefined ? 0 : HEADER_FLOW);
     const returnY = supplyY + 14;
 
     // narrow: they run down both sides, hot water and the sources follow the circuits
-    const waterTop = narrow ? circuitsEnd : returnY + 40;
-    const sourcesTop = narrow
-      ? circuitsEnd + waters.length * 128 + 34
+    const waterTop = narrow
+      ? circuitsEnd + (header === undefined ? 0 : HEADER_H + 4)
       : returnY + 40;
+    const sourcesTop = narrow ? waterTop + waters.length * 128 + 34 : returnY + 40;
+    // between the risers of the first circuit, clear of the pipes down to the cellar
+    const headerX = narrow ? 150 : circuitsLeft + (columns === 2 ? 134 : 114);
 
     let left = narrow ? 36 : (width - cellarW) / 2;
     let top = sourcesTop;
@@ -1407,6 +1455,8 @@ export const PlantView = ({
       solarY,
       circuitsLeft,
       circuitPos,
+      headerX,
+      headerY,
       supplyY,
       returnY,
       sourcesTop,
@@ -1429,6 +1479,8 @@ export const PlantView = ({
     solarY,
     circuitsLeft,
     circuitPos,
+    headerX,
+    headerY,
     supplyY,
     returnY,
     sourcesTop,
@@ -1438,10 +1490,16 @@ export const PlantView = ({
     solarEnd
   } = layout(narrow);
 
+  // a burner with no known demand heats circuits that EMS-ESP doesn't see, behind the header
+  const headerOn = needed ? circuits.some(drawsHeat) : burning;
+  const headerTap = (at: number): Tap[] =>
+    header === undefined ? [] : [{ at, source: false, active: headerOn }];
+
   // connections of the two main pipes, the same list for supply and return
   const taps = (back: boolean): Tap[] =>
     narrow
       ? [
+          ...headerTap(headerY + (back ? HEADER_RETURN : HEADER_FLOW)),
           ...circuitPos.map((p) => ({
             at: p.y,
             source: false,
@@ -1455,6 +1513,7 @@ export const PlantView = ({
           ...sourcePos.map((p) => ({ at: p.y + 50, source: true, active: fed(p) }))
         ]
       : [
+          ...headerTap(headerX),
           ...[...new Set(circuitPos.map((p) => p.column))].map((column) => ({
             at: circuitsLeft + column * COLUMN + (back ? 272 : 20),
             source: false,
@@ -1521,6 +1580,20 @@ export const PlantView = ({
             <>
               <Main taps={taps(false)} way="V" at={20} color={supply} />
               <Main taps={taps(true)} way="V" at={340} color={COLD} back />
+              {header !== undefined && (
+                <>
+                  <Pipe
+                    d={`M20 ${headerY + HEADER_FLOW} H${headerX}`}
+                    color={supply}
+                    active={headerOn}
+                  />
+                  <Pipe
+                    d={`M${headerX} ${headerY + HEADER_RETURN} H340`}
+                    color={COLD}
+                    active={headerOn}
+                  />
+                </>
+              )}
               {sourcePos.map((p) => (
                 <g key={p.id}>
                   <Pipe
@@ -1603,6 +1676,10 @@ export const PlantView = ({
                 </g>
               ))}
             </>
+          )}
+
+          {header !== undefined && (
+            <Header x={headerX} y={headerY} temp={header} onOpen={open('boiler')} />
           )}
 
           {hasSolar && lastWater && (

@@ -1112,6 +1112,7 @@ const sv: Translation = {
   SYS_VACATION_N: 'Semester {0}', 
   SYS_FLOW: 'Framledning', 
   SYS_RETURN: 'Retur', 
+  SYS_HEADER: 'Hydr. utjämnare',
   SYS_PLANT_VIEW: 'Anläggningsbild',
   SYS_PLANT_FULLSCREEN: 'Helskärm',
   SYS_PLANT_SENSORS: 'Placera givare',

@@ -1121,6 +1121,7 @@ const it: Translation = {
   SYS_VACATION_N: 'Vacanza {0}', 
   SYS_FLOW: 'Mandata', 
   SYS_RETURN: 'Ritorno', 
+  SYS_HEADER: 'Separatore idr.',
   SYS_PLANT_VIEW: 'Schema impianto',
   SYS_PLANT_FULLSCREEN: 'Schermo intero',
   SYS_PLANT_SENSORS: 'Assegna sensori',

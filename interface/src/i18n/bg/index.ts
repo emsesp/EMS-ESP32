@@ -1102,6 +1102,7 @@ const bg: Translation = {
   SYS_VACATION_N: 'Отпуск {0}',
   SYS_FLOW: 'Температура на подаване',
   SYS_RETURN: 'Температура на връщане',
+  SYS_HEADER: 'Хидр. стрелка',
   SYS_PLANT_VIEW: 'Схема на системата',
   SYS_PLANT_FULLSCREEN: 'Цял екран',
   SYS_PLANT_SENSORS: 'Разполагане на сензорите',

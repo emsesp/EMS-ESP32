@@ -1118,6 +1118,7 @@ const sk: Translation = {
   SYS_VACATION_N: 'Dovolenka {0}', 
   SYS_FLOW: 'Prívod', 
   SYS_RETURN: 'Spiatočka', 
+  SYS_HEADER: 'Hydr. vyrovnávač',
   SYS_PLANT_VIEW: 'Schéma systému',
   SYS_PLANT_FULLSCREEN: 'Celá obrazovka',
   SYS_PLANT_SENSORS: 'Priradiť snímače',
