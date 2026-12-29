@@ -87,7 +87,8 @@ std::string to_hex(uint32_t i);
 std::string calculate(const std::string & expr);
 
 // check for multiple instances of <cond> ? <expr1> : <expr2>
-std::string compute(const std::string & expr);
+// with a url_budget_ms no further {"url":...} is fetched after that time, and there is no result
+std::string compute(const std::string & expr, uint32_t url_budget_ms = 0);
 
 // calls fn with each top-level {...} JSON object in text, numbered from 0. When fn sets replacement, the block is
 // replaced with it. fn returns false to stop. False if fn stopped or a '{' has no matching '}'

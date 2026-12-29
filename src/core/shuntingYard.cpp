@@ -814,12 +814,13 @@ bool each_json_block(std::string & text, const std::function<bool(JsonObject blo
 }
 
 // check for multiple instances of <cond> ? <expr1> : <expr2>
-std::string compute(const std::string & expr) {
-    std::string expr_new = expr;
+std::string compute(const std::string & expr, uint32_t url_budget_ms) {
+    std::string    expr_new = expr;
+    const uint64_t started  = uuid::get_uptime_ms();
     commands(expr_new); // replace ems-esp commands with values
 
     // search json with url:
-    const bool ok = each_json_block(expr_new, [](JsonObject block, size_t, std::optional<std::string> & replacement) {
+    const bool ok = each_json_block(expr_new, [&](JsonObject block, size_t, std::optional<std::string> & replacement) {
         std::string url, header_s, value_s, method_s, key_s, keys_s;
         // search keys lower case
         for (JsonPair p : block) {
@@ -842,6 +843,11 @@ std::string compute(const std::string & expr) {
 
         if (!Command::caller_is_admin()) {
             EMSESP::logger().warning("Only admins can fetch a URL in a value");
+            return false;
+        }
+
+        if (url_budget_ms && uuid::get_uptime_ms() - started > url_budget_ms) {
+            EMSESP::logger().warning("Fetching the URLs of a value took too long, the rest is skipped");
             return false;
         }
 

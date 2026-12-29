@@ -58,10 +58,10 @@ class CommandItem {
 // a single unit of work handed to the command worker task
 class CommandJob {
   public:
-    enum class Kind : uint8_t { Command, Profile, Webhook, PriceFetch, Mail };
+    enum class Kind : uint8_t { Command, Profile, Webhook, PriceFetch, Mail, Condition };
 
     Kind        kind = Kind::Command;
-    std::string name;    // command/profile name, webhook URL, or price region
+    std::string name;    // command/profile name, webhook URL, price region, or schedule condition
     std::string value;   // command value, webhook or mail body
     std::string headers; // webhook headers as a JSON object, empty if none
     bool        has_value = false;
@@ -98,6 +98,7 @@ class WebCommandService : public StatefulService<WebCommands> {
     bool queueWebhook(const char * url, const char * body, JsonObjectConst headers); // returns false if no worker (caller should run inline)
     bool queuePriceFetch(const char * region);                                       // returns false if no worker or the queue is full
     bool queueMail(const char * body);                                               // returns false if no worker (caller should run inline)
+    bool queueCondition(const std::string & expr);                                   // returns false if no worker or the queue is full
     bool dispatchCommand(const char * name, const char * value = nullptr);
 
     static bool hasWorker() {

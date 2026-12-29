@@ -171,6 +171,26 @@ bool WebCommandService::queuePriceFetch(const char * region) {
     return false;
 }
 
+bool WebCommandService::queueCondition(const std::string & expr) {
+#ifndef EMSESP_STANDALONE
+    if (commandQueue_ != nullptr) {
+        CommandJob * job = new CommandJob();
+
+        job->kind = CommandJob::Kind::Condition;
+        job->name = expr;
+        if (!send(job)) {
+            delete job;
+            return false;
+        }
+
+        return true;
+    }
+#else
+    (void)expr;
+#endif
+    return false;
+}
+
 // true if the command definition is a HTTP/URL command (JSON with a http(s):// url),
 // i.e. one that will do a blocking TCP/TLS request when executed
 bool WebCommandService::isUrlCommand(const std::string & command) {
@@ -266,6 +286,8 @@ void WebCommandService::command_task(void * pvParameters) {
             } else if (job->kind == CommandJob::Kind::Mail) {
                 System::send_alert_mail(job->value.c_str());
 #endif
+            } else if (job->kind == CommandJob::Kind::Condition) {
+                EMSESP::webSchedulerService.runUrlCheck(job->name);
             } else if (job->kind == CommandJob::Kind::Webhook) {
                 std::string  result;
                 JsonDocument headers;

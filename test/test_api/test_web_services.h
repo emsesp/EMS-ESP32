@@ -177,6 +177,26 @@ void schedule_condition_retries_test() {
     TEST_ASSERT_EQUAL(1, item.retry_cnt);
 }
 
+// a condition with a URL is computed once at a time, and its result is used once
+void schedule_url_check_test() {
+    auto & scheduler = EMSESP::webSchedulerService;
+    scheduler.requestUrlCheck("2 > 1");
+    scheduler.requestUrlCheck("2 > 1"); // still waiting
+    scheduler.requestUrlCheck("1 > 2");
+    TEST_ASSERT_EQUAL(2, scheduler.url_checks_.size());
+    TEST_ASSERT_EQUAL(0, scheduler.takeUrlChecks().size());
+    scheduler.runUrlCheck("2 > 1");
+    const auto done = scheduler.takeUrlChecks();
+    TEST_ASSERT_EQUAL(1, done.size());
+    TEST_ASSERT_EQUAL_STRING("2 > 1", done.front().expr.c_str());
+    TEST_ASSERT_EQUAL_STRING("1", done.front().result.c_str());
+    TEST_ASSERT_EQUAL(1, scheduler.url_checks_.size());
+    scheduler.runUrlCheck("2 > 1"); // no longer asked for
+    TEST_ASSERT_EQUAL(0, scheduler.takeUrlChecks().size());
+    scheduler.runUrlCheck("1 > 2");
+    TEST_ASSERT_EQUAL_STRING("0", scheduler.takeUrlChecks().front().result.c_str());
+}
+
 // switching a schedule off and on forgets that its condition has run, so it runs again if it is true
 void schedule_toggle_resets_state_test() {
     ScheduleItem & item = EMSESP::webSchedulerService.scheduleItems_->front();
@@ -805,6 +825,7 @@ void run_web_services_tests() {
     RUN_TEST(schedule_save_keeps_state_test);
     RUN_TEST(schedule_toggle_resets_state_test);
     RUN_TEST(schedule_condition_retries_test);
+    RUN_TEST(schedule_url_check_test);
     RUN_TEST(ha_climate_mode_template_test);
     RUN_TEST(settings_keep_email_pass_test);
     RUN_TEST(settings_rejected_gpio_test);
