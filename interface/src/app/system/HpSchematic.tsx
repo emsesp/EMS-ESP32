@@ -556,8 +556,8 @@ export const HpSchematic = ({
     hpItem(items, 'hptl2') ??
     findItem(items, 'heatpump:hptl2');
   const dhwTemp = firstWithValue(
-    findItem(items, 'boiler:dhw/curtemp'),
-    hpItem(items, 'hptw1')
+    hpItem(items, 'hptw1'),
+    findItem(items, 'boiler:dhw/curtemp')
   );
 
   // prefer hpactivity for heating vs DHW; fall back to the switch valve

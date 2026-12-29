@@ -314,6 +314,12 @@ export const findItem = (
 ): SysItem | undefined =>
   items.find((i) => i.key === key && (tag === undefined || i.tag === tag));
 
+/** On heat pumps with a TW1 sensor dhw/curtemp can be an estimate that misses a draw, TW1 is measured (#3667). */
+export const dhwTempItem = (items: readonly SysItem[]): SysItem | undefined => {
+  const tw1 = findItem(items, 'boiler:hptw1');
+  return typeof tw1?.dv.v === 'number' ? tw1 : findItem(items, 'boiler:dhw/curtemp');
+};
+
 /** Hybrids (HM200) report the compressor speed in hpcompspder1 and leave hpcompspd at 0. */
 export const compSpdItem = (items: readonly SysItem[]): SysItem | undefined => {
   const er1 = findItem(items, 'heatpump:hpcompspder1');

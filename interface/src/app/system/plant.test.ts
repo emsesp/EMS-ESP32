@@ -16,7 +16,7 @@ import {
   plantData,
   trunk
 } from './PlantView';
-import type { SysItem } from './model';
+import { type SysItem, dhwTempItem } from './model';
 
 const item = (
   key: string,
@@ -290,6 +290,25 @@ describe('what is shown', () => {
     ];
     expect(render(idle)).not.toContain('sys-hp-flow');
     expect(render(idle, 400)).not.toContain('sys-hp-flow');
+  });
+});
+
+describe('hot water temperature', () => {
+  const cur = item('boiler:dhw/curtemp', 43.2, 'dhw');
+
+  it('is the measured TW1 when the heat pump has it, else curtemp', () => {
+    const tw1 = item('boiler:hptw1', 14.4);
+    expect(dhwTempItem([cur, tw1])).toBe(tw1);
+    expect(dhwTempItem([cur])).toBe(cur);
+    expect(dhwTempItem([cur, item('boiler:hptw1', '')])).toBe(cur);
+    expect(dhwCircuits([cur, tw1])[0]!.temp).toBe(14.4);
+    expect(dhwCircuits([cur])[0]!.temp).toBe(43.2);
+  });
+
+  it('leaves the other hot water circuits alone', () => {
+    const second = item('boiler:dhw/curtemp', 50, 'dhw2');
+    const temps = dhwCircuits([cur, second, item('boiler:hptw1', 14.4)]);
+    expect(temps.map((c) => c.temp)).toEqual([14.4, 50]);
   });
 });
 

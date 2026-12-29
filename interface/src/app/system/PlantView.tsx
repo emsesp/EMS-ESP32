@@ -10,7 +10,15 @@ import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
 import { tempOf } from './heatcurve';
-import { cap1, compSpdItem, findItem, hasMixingValve, isOn, str } from './model';
+import {
+  cap1,
+  compSpdItem,
+  dhwTempItem,
+  findItem,
+  hasMixingValve,
+  isOn,
+  str
+} from './model';
 import type { SysItem } from './model';
 
 // Picture of the whole plant: heat source, heating circuits with pumps and mixing valves, hot
@@ -111,7 +119,9 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
   return numbers.map((no) => {
     const get = (key: string) =>
       items.find((i) => i.key === key && dhwNo(i.tag) === no);
-    const temp = get('boiler:dhw/curtemp') ?? get('water:dhw/temp');
+    const cur = get('boiler:dhw/curtemp');
+    const temp =
+      (cur && no === 1 ? dhwTempItem(items) : cur) ?? get('water:dhw/temp');
     return {
       no,
       temp: numVal(temp),

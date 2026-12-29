@@ -1117,7 +1117,11 @@ void Network::findNetworks() {
                         }
                     }
                 } else {
-                    LOG_WARNING("Ethernet failed to connect after %u attempts, switching to WiFi", connect_retry_);
+                    if (!ethernet_ever_connected_ && !ETH.linkUp()) {
+                        LOG_INFO("No Ethernet cable connected, using WiFi"); // normal on a board with an unused Ethernet port
+                    } else {
+                        LOG_WARNING("Ethernet failed to connect after %u attempts, switching to WiFi", connect_retry_);
+                    }
                     phase_ = NetPhase::WIFI;
                 }
 

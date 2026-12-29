@@ -38,7 +38,7 @@ Turn the addresses into function, file and line:
   -e .pio/build/c3_mini_4M/firmware.elf 0x42001234 0x42005678
 ```
 
-Erase the dump once you've noted it, so the next crash is clearly a new one. Use `call system coredump` in the console, or `POST /api/system/coredump` as an admin.
+Erase the dump once you've noted it, so the next crash is clearly a new one. Use the Remove button in Settings > Download/Upload, `call system coredump` in the console, or `POST /api/system/coredump` as an admin.
 
 ## 2. Full: every task's stack and registers
 

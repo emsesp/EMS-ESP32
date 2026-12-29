@@ -410,6 +410,10 @@ class TxService : public EMSbus {
     uint16_t post_send_query();
     uint16_t read_next_tx(const uint8_t offset, const uint8_t length);
 
+    uint8_t retry_count() const {
+        return retry_count_;
+    }
+
     void reset_retry_count() {
         retry_count_ = 0;
     }
@@ -506,8 +510,9 @@ class TxService : public EMSbus {
 
     bool tx_queue_empty() const;
 
-    static constexpr uint8_t  MAXIMUM_TX_RETRIES = 3;
-    static constexpr uint32_t POST_SEND_DELAY    = 2000;
+    static constexpr uint8_t  MAXIMUM_TX_RETRIES     = 3;
+    static constexpr uint8_t  MAXIMUM_REJECT_RETRIES = 2; // a write the device refused, it may be refused for good
+    static constexpr uint32_t POST_SEND_DELAY        = 2000;
 
     // drop a queued Tx telegram sent from another id if the master hasn't polled that id after this many polls (~3-10 seconds)
     static constexpr uint32_t MAX_POLLS_WITHOUT_MASTER = 500;

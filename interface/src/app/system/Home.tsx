@@ -43,7 +43,7 @@ import {
   typeNameOf
 } from './Tiles';
 import { VentCard, hasVentSchematic } from './VentCard';
-import type { SysItem } from './model';
+import { type SysItem, dhwTempItem } from './model';
 import { isHcManual } from './switchtime';
 import { useMasonry } from './useMasonry';
 import type { Edits } from './useSystemData';
@@ -60,7 +60,6 @@ const HC_EXCLUDE = [
 ];
 
 const DHW_EXCLUDE = [
-  'boiler:dhw/curtemp',
   'thermostat:dhw/settemp',
   'boiler:dhw/seltemp',
   'thermostat:dhw/mode',
@@ -310,7 +309,13 @@ const Home = ({
             items={items}
             edits={edits}
             to="/dashboard/dhw"
-            pinned={pin(favsFor(favs, (i) => i.menu === 'dhw', DHW_EXCLUDE))}
+            pinned={pin(
+              favsFor(favs, (i) => i.menu === 'dhw', [
+                ...DHW_EXCLUDE,
+                // the temperature the card shows
+                dhwTempItem(items)?.key ?? ''
+              ])
+            )}
             drag={drag}
             onReload={onReload}
           />
