@@ -39,6 +39,7 @@
 #include <set>
 
 #include "firmwareVersion.h"
+#include "gateway_keys.h"
 #include "settings_secrets.h"
 #include "shuntingYard.h"       // for compute() used by the message and sendmail commands
 #include "emsesp_http_client.h" // for the shared TLS client settings
@@ -1386,6 +1387,9 @@ void System::commands_init() {
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(restart), MAKE_CF_CB_STATIC(System::command_restart), FL_(restart_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(format), MAKE_CF_CB_STATIC(System::command_format), FL_(format_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(coredump), MAKE_CF_CB_STATIC(System::command_coredump), FL_(coredump_cmd), CommandFlag::ADMIN_ONLY);
+    if (GATEWAY_PUBLIC_KEYS.size()) {
+        Command::add_json(EMSdevice::DeviceType::SYSTEM, F_(gatewaycert), System::command_gatewaycert, FL_(gatewaycert_cmd), CommandFlag::ADMIN_ONLY);
+    }
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(txpause), MAKE_CF_CB_STATIC(System::command_txpause), FL_(txpause_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(led), MAKE_CF_CB_STATIC(System::command_led), FL_(led_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(watch), MAKE_CF_CB_STATIC(System::command_watch), FL_(watch_cmd));
@@ -1457,6 +1461,9 @@ void System::show_system(uuid::console::Shell & shell) {
 #ifndef EMSESP_STANDALONE
     shell.printfln(" Platform: %s (%s)", EMSESP_PLATFORM, ESP.getChipModel());
     shell.printfln(" Model: %s", getBBQKeesGatewayDetails().c_str());
+    if (gateway_status()[0]) {
+        shell.printfln(" Gateway: %s %s", gateway_status(), gateway_model());
+    }
 #endif
     shell.printfln(" Language: %s", locale().c_str());
     shell.printfln(" Board profile: %s", board_profile().c_str());
@@ -3790,6 +3797,53 @@ String System::getBBQKeesGatewayDetails([[maybe_unused]] uint8_t detail) {
 #else
     return "";
 #endif
+}
+
+static GatewayCertificate::Result verify_gateway_certificate(const char * certificate, char (&model)[GatewayCertificate::MAX_MODEL_LENGTH + 1]) {
+    uint8_t mac[6] = {0};
+#ifndef EMSESP_STANDALONE
+    esp_efuse_mac_get_default(mac); // the factory MAC, the others can be changed
+#endif
+    return GatewayCertificate::verify(certificate, mac, GATEWAY_PUBLIC_KEYS, model);
+}
+
+void System::check_gateway_certificate() {
+    if (!GATEWAY_PUBLIC_KEYS.size() || !EMSESP::nvs_.isKey(EMSESP_NVS_GATEWAY_CERT)) {
+        return;
+    }
+    const auto result = verify_gateway_certificate(EMSESP::nvs_.getString(EMSESP_NVS_GATEWAY_CERT).c_str(), gateway_model_);
+    if (result != GatewayCertificate::Result::OK) {
+        LOG_WARNING("Gateway certificate ignored: %s", GatewayCertificate::reason(result));
+    }
+}
+
+const char * System::gateway_status() {
+    if (!GATEWAY_PUBLIC_KEYS.size()) {
+        return "";
+    }
+    if (gateway_model_[0]) {
+        return "verified";
+    }
+    // temporary, for gateways sold before there were certificates. The eFuse ID can be copied
+    return getBBQKeesGatewayDetails(FUSE_VALUE::MFG).startsWith("BBQKees") ? "unregistered" : "unverified";
+}
+
+// saves the certificate of this gateway, a refused one leaves the saved one as it is
+bool System::command_gatewaycert(const char * value, const int8_t id, JsonObject output) {
+    char       model[GatewayCertificate::MAX_MODEL_LENGTH + 1];
+    const auto result = verify_gateway_certificate(value ? value : "", model);
+    if (result != GatewayCertificate::Result::OK) {
+        output["message"] = GatewayCertificate::reason(result);
+        return false;
+    }
+    if (!EMSESP::nvs_.putString(EMSESP_NVS_GATEWAY_CERT, value)) {
+        output["message"] = "could not be saved";
+        return false;
+    }
+    strlcpy(EMSESP::system_.gateway_model_, model, sizeof(EMSESP::system_.gateway_model_));
+    output["gateway_status"] = EMSESP::system_.gateway_status();
+    output["gateway_model"]  = EMSESP::system_.gateway_model();
+    return true;
 }
 
 // Stream from an URL and send straight to OTA uploader service.

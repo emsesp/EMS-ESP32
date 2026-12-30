@@ -571,7 +571,7 @@ class Commands {
  */
 class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Handler, public ::Stream {
   public:
-    static constexpr size_t MAX_COMMAND_LINE_LENGTH = 128; /*!< Maximum length of a command line, fits a full telegram for system send. @since 0.1.0 */
+    static constexpr size_t MAX_COMMAND_LINE_LENGTH = 256; /*!< Maximum length of a command line, fits a gateway certificate. @since 0.1.0 */
     static constexpr size_t MAX_LOG_MESSAGES        = 20;  /*!< Maximum number of log messages to buffer before they are output. @since 0.1.0 */
 
     // added for EMS-ESP

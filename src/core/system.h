@@ -24,6 +24,7 @@
 #include <ArduinoJson.h>
 
 #include "helpers.h"
+#include "gateway_certificate.h"
 #include "emsesp_console.h"
 #include "mqtt.h"
 #include "telegram.h"
@@ -104,6 +105,7 @@ class System {
     static bool    command_restart(const char * value, const int8_t id);
     static bool    command_format(const char * value, const int8_t id);
     static bool    command_coredump(const char * value, const int8_t id);
+    static bool    command_gatewaycert(const char * value, const int8_t id, JsonObject output);
     static bool    command_watch(const char * value, const int8_t id);
     static bool    command_message(const char * value, const int8_t id, JsonObject output);
     static bool    command_info(const char * value, const int8_t id, JsonObject output);
@@ -171,6 +173,13 @@ class System {
 #endif
 
     String getBBQKeesGatewayDetails(uint8_t detail = 0);
+
+    // "verified", "unregistered" or "unverified". Empty if this build has no keys to check certificates with
+    const char * gateway_status();
+    const char * gateway_model() const { // from the certificate, empty if there is none
+        return gateway_model_;
+    }
+    void check_gateway_certificate(); // the one in NVS, at boot
 
     static bool uploadFirmwareURL(const char * url = nullptr, bool allow_custom = false);
     // the running firmware is signed by EMS-ESP, checked once
@@ -451,6 +460,8 @@ class System {
 
     std::string coredump_; // summary of the core dump left by the last crash, empty if there is none
     void        read_coredump();
+
+    char gateway_model_[GatewayCertificate::MAX_MODEL_LENGTH + 1] = "";
 
     // button
     static PButton            myPButton_; // PButton instance

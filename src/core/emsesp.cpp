@@ -2272,6 +2272,8 @@ void EMSESP::start() {
     // the result is kept, so the buffers for reading the whole image are only needed once, before the heap fragments
     System::official_build();
 
+    system_.check_gateway_certificate();
+
     // set valid GPIOs list based on ESP32 chip/platform type
     system_.set_valid_system_gpios();
 

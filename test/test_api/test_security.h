@@ -607,6 +607,7 @@ void security_test_private_nvs_keys() {
     TEST_ASSERT_FALSE(SettingsSecrets::is_private_nvs_key("boiler_x"));
     TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key(EMSESP_NVS_JWT_KEY));
     TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key(EMSESP_NVS_TOKENS_RESET));
+    TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key(EMSESP_NVS_GATEWAY_CERT));
     TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key("app1"));
     TEST_ASSERT_TRUE(SettingsSecrets::is_private_nvs_key("d_app0"));
     TEST_ASSERT_FALSE(SettingsSecrets::is_private_nvs_key("d_"));
