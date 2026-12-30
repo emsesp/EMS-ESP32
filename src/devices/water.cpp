@@ -130,7 +130,7 @@ void Water::process_SM100wwTemperature(const std::shared_ptr<const Telegram> & t
 // SM100wwStatus - 0x07AA
 // Solar Module(0x2A) -> (0x00), (0x7AA), data: 64 00 04 00 03 00 28 01 0F
 void Water::process_SM100wwStatus(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, wwPump_, 0);
+    has_update(telegram, wwPump_, 0);           // circulation pump PS13, 0x64 is on, #1387 #3674
     has_update(telegram, wwSetTemp_, 6);        // comfort or eco temperature, whichever is in use, #3674
     has_update(telegram, wwFlowTempOffset_, 8); // buffer tank setpoint is wwSetTemp + this, set with 0x7A6 offset 20
 }
@@ -176,6 +176,7 @@ void Water::process_SM100ValveStatus(const std::shared_ptr<const Telegram> & tel
 
 // SM100ww? - 0x7E0, some kind of status, dhw4: 0x7E1
 // data: 00 00 46 00 00 01 06 0E 06 0E 00 00 00 00 00 03 03 03 03
+// offset 5 is signed (-3..2) and changes while water is drawn, it is not the circulation pump, #1387 #3674
 // publishes single values offset 1/2(16bit), offset 5, offset 6, offset 7, offset 8, offset 9,
 // status2 = 03:"no heat", 06:"heat request", 08:"disinfecting", 09:"hold"
 void Water::process_SM100wwStatus2(const std::shared_ptr<const Telegram> & telegram) {

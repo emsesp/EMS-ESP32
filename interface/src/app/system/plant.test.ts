@@ -908,14 +908,20 @@ describe('hardware that reports differently', () => {
       const circ = (items: SysItem[]) => dhwCircuits(items).map((w) => w.circ?.key);
       expect(circ([...water(1), ...station(3)])).toEqual([
         undefined,
-        'water:dhw/circmode'
+        'water:dhw/pump'
       ]);
-      // the setting, not a running pump
-      const html = render([
-        ...tank,
-        ...station(3, 'off'),
-        item('boiler:curflowtemp', 20)
-      ]);
+      const draw = (items: SysItem[]) =>
+        render([...tank, ...items, item('boiler:curflowtemp', 20)]);
+      const idle = station(3, 'off');
+      expect(draw(idle)).not.toContain('sys-hp-spin');
+      // the pump runs while no water is drawn: that is the circulation, not heating
+      const running = idle.map((i) =>
+        i.key === 'water:dhw/pump' ? item(i.key, 'on', 'dhw3') : i
+      );
+      expect(draw(running)).toContain('sys-hp-spin');
+      expect(dhwCircuits(running)[0]!.charging).toBe(false);
+      // without a pump status (dhw4) the setting, not a running pump
+      const html = draw(station(4, 'off').filter((i) => i.key !== 'water:dhw/pump'));
       expect(html).toContain('3x3min');
       expect(html).not.toContain('sys-hp-spin');
       // a station that reports none leaves it where it is

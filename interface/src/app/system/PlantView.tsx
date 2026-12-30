@@ -179,12 +179,13 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
         numVal(get('water:dhw/seltemp')),
       charging:
         isOn(get('boiler:dhw/charging')) ||
-        isOn(get('water:dhw/pump')) ||
+        (!station && isOn(get('water:dhw/pump'))) ||
         (numVal(flow) ?? 0) > 0 ||
         (no === 1 && isOn(findItem(items, 'boiler:tapwateractive'))),
-      // a station doesn't tell whether its pump runs, only the setting (#3674)
+      // the pump of a station is its circulation pump (PS13), only dhw3 reports it (#3674)
       circ: station
-        ? get('water:dhw/circmode')
+        ? get('water:dhw/circmode') &&
+          (get('water:dhw/pump') ?? get('water:dhw/circmode'))
         : (get('boiler:dhw/circ') ?? get('water:dhw/circ'))
     };
   });
@@ -1000,13 +1001,13 @@ const HotWater = ({
             <Pipe
               d={`M182 ${y + 90} H296 V${y + 112} H182`}
               color={WARM}
-              active={!station && isOn(circ)}
+              active={isOn(circ)}
               width={3}
             />
-            <Pump x={296} y={y + 101} on={!station && isOn(circ)} />
+            <Pump x={296} y={y + 101} on={isOn(circ)} />
             <text x="196" y={y + 104} className="sys-hp-lbl sys-hp-small">
               {LL.SYS_SCHEDULE_CIRC()}{' '}
-              {station
+              {circ.key === 'water:dhw/circmode'
                 ? format(circ.dv.v, circ.dv.u)
                 : isOn(circ)
                   ? LL.SYS_HP_ACTIVE()
