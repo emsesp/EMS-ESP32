@@ -615,11 +615,11 @@ describe('hot water temperature', () => {
       item('boiler:dhw/circmode', '1x3min', 'dhw'),
       item('boiler:dhw/circ', 'off', 'dhw')
     ];
-    const station = item('water:dhw/circ', 'off', 'dhw3');
+    const station = item('water:dhw/circmode', '3x3min', 'dhw3');
     const keys = (items: SysItem[]) => withoutUnusedCirc(items).map((i) => i.key);
     expect(keys([...boilerCirc('off'), station])).toEqual([
       'boiler:dhw/circpump',
-      'water:dhw/circ'
+      'water:dhw/circmode'
     ]);
     expect(keys([...boilerCirc('on'), station])).toHaveLength(4);
     expect(keys(boilerCirc('off'))).toHaveLength(3);
@@ -870,7 +870,7 @@ describe('hardware that reports differently', () => {
       item('water:dhw/storagetemp1', 61, `dhw${n}`),
       item('water:dhw/flow', pump === 'on' ? 9.8 : 0, `dhw${n}`),
       item('water:dhw/pump', pump, `dhw${n}`),
-      item('water:dhw/circ', 'on', `dhw${n}`)
+      item('water:dhw/circmode', '3x3min', `dhw${n}`)
     ];
     const tank = [item('boiler:dhw/curtemp', 64.5, 'dhw')];
 
@@ -908,8 +908,16 @@ describe('hardware that reports differently', () => {
       const circ = (items: SysItem[]) => dhwCircuits(items).map((w) => w.circ?.key);
       expect(circ([...water(1), ...station(3)])).toEqual([
         undefined,
-        'water:dhw/circ'
+        'water:dhw/circmode'
       ]);
+      // the setting, not a running pump
+      const html = render([
+        ...tank,
+        ...station(3, 'off'),
+        item('boiler:curflowtemp', 20)
+      ]);
+      expect(html).toContain('3x3min');
+      expect(html).not.toContain('sys-hp-spin');
       // a station that reports none leaves it where it is
       expect(circ([...water(1), ...station(3).slice(0, 4)])).toEqual([
         'boiler:dhw/circ',

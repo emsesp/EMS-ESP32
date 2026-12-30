@@ -364,7 +364,7 @@ export const freshWater = (
 export const withoutUnusedCirc = (items: SysItem[]): SysItem[] => {
   const pump = findItem(items, 'boiler:dhw/circpump');
   const atStation = items.some(
-    (i) => i.key === 'water:dhw/circ' && dhwNo(i.tag) >= 3
+    (i) => i.key === 'water:dhw/circmode' && dhwNo(i.tag) >= 3
   );
   return pump && !isOn(pump) && atStation
     ? items.filter(

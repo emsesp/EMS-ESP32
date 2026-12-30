@@ -1765,6 +1765,12 @@ void station_settemp_test() {
     check("settemp", "52");
     check("flowtempoffset", "8");
 
+    // 0x7A5 offset 0 is the pulse setting, 0xFF is on
+    const uint8_t circ[] = {0xFF, 0x03, 0x0A, 0x03, 0xFF};
+    station->handle_telegram(std::make_shared<const Telegram>(Telegram::Operation::RX, 0x2A, 0x00, 0x7A5, 0, circ, sizeof(circ)));
+    check("circpulse", "on");
+    check("circmode", "3x3min");
+
     auto writes = [](uint8_t value) {
         const auto queue = EMSESP::txservice_.queue();
         return std::count_if(queue.begin(), queue.end(), [&](const auto & item) {

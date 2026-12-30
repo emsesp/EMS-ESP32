@@ -155,6 +155,7 @@ chimneysweeper
 chmela
 circmode
 circprog
+circpulse
 circpump
 circswitchtime
 circtc

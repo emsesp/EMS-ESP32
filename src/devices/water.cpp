@@ -101,7 +101,7 @@ Water::Water(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
         register_device_value(tag, &wwHotTemp_, DeviceValueType::UINT8, FL_(wwHotTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwHotTemp));
         register_device_value(tag, &wwDailyTemp_, DeviceValueType::UINT8, FL_(wwDailyTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwDailyTemp));
         register_device_value(tag, &wwDisinfectionTemp_, DeviceValueType::UINT8, FL_(wwDisinfectionTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwDisinfectionTemp));
-        register_device_value(tag, &wwCirc_, DeviceValueType::BOOL, FL_(wwCirc), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCirc));
+        register_device_value(tag, &wwCirc_, DeviceValueType::BOOL, FL_(wwCircPulse), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCirc));
         register_device_value(tag, &wwCircMode_, DeviceValueType::ENUM, FL_(enum_freq), FL_(wwCircMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCircMode));
         register_device_value(tag, &wwCircTc_, DeviceValueType::BOOL, FL_(wwCircTc), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCircTc));
         register_device_value(tag, &wwKeepWarm_, DeviceValueType::BOOL, FL_(wwKeepWarm), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwKeepWarm));
@@ -157,7 +157,7 @@ void Water::process_SM100wwParam2(const std::shared_ptr<const Telegram> & telegr
 // SM100wwCirc - 0x07A5
 // Solar Module(0x2A) -> (0x00), (0x7A5), data:
 void Water::process_SM100wwCirc(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, wwCirc_, 0);
+    has_update(telegram, wwCirc_, 0); // circpulse: a short draw of hot water starts the pump, not the pump status, #3674
     has_update(telegram, wwCircMode_, 3);
     has_update(telegram, wwCircTc_, 4); // time controlled on/off
 }

@@ -182,7 +182,10 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
         isOn(get('water:dhw/pump')) ||
         (numVal(flow) ?? 0) > 0 ||
         (no === 1 && isOn(findItem(items, 'boiler:tapwateractive'))),
-      circ: get('boiler:dhw/circ') ?? get('water:dhw/circ')
+      // a station doesn't tell whether its pump runs, only the setting (#3674)
+      circ: station
+        ? get('water:dhw/circmode')
+        : (get('boiler:dhw/circ') ?? get('water:dhw/circ'))
     };
   });
   const tanks = circuits.filter((w) => !w.station);
@@ -997,13 +1000,17 @@ const HotWater = ({
             <Pipe
               d={`M182 ${y + 90} H296 V${y + 112} H182`}
               color={WARM}
-              active={isOn(circ)}
+              active={!station && isOn(circ)}
               width={3}
             />
-            <Pump x={296} y={y + 101} on={isOn(circ)} />
+            <Pump x={296} y={y + 101} on={!station && isOn(circ)} />
             <text x="196" y={y + 104} className="sys-hp-lbl sys-hp-small">
               {LL.SYS_SCHEDULE_CIRC()}{' '}
-              {isOn(circ) ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
+              {station
+                ? format(circ.dv.v, circ.dv.u)
+                : isOn(circ)
+                  ? LL.SYS_HP_ACTIVE()
+                  : LL.SYS_HP_OFF()}
             </text>
           </>
         )}

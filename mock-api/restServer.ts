@@ -6803,7 +6803,7 @@ const EXTERNAL_SYSTEM = {
     [52, 1, 'dhw3 selected temperature', 'dhw3/seltemp', true],
     [45, 1, 'dhw3 reduced temperature', 'dhw3/redtemp', true],
     [60, 1, 'dhw3 maximum temperature', 'dhw3/maxtemp', true],
-    ['off', 0, 'dhw3 circulation active', 'dhw3/circ', true],
+    ['off', 0, 'dhw3 circulation pulse controlled', 'dhw3/circpulse', true],
     ['3x3min', 0, 'dhw3 circulation pump mode', 'dhw3/circmode', CIRC_MODES]
   ])
 };
