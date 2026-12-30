@@ -52,6 +52,15 @@ const handleResponse = async (
   if (response.status === 429) {
     throw new Error('Too Many Requests');
   }
+  // the host name check explains itself in plain text, a proxy's HTML error page isn't shown
+  if (
+    response.status === 403 &&
+    typeof response.data === 'string' &&
+    response.data &&
+    String(response.headers['content-type']).startsWith('text/plain')
+  ) {
+    throw new Error(response.data);
+  }
   if (response.status >= 400) {
     throw new Error(response.statusText);
   }
