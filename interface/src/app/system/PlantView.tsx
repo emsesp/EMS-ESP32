@@ -70,13 +70,16 @@ export const circuitName = (LL: TranslationFunctions, c: PlantCircuit): string =
 const externalCircuit = (items: readonly SysItem[]): PlantCircuit[] => {
   const input = findItem(items, 'extension:input');
   const volt = numVal(input);
-  if (!input || volt === undefined) return [];
+  // its coding switch: 1-3 the input sets the flow temperature, 4 the burner power, otherwise it asks for no heat
+  const mode = numVal(findItem(items, 'extension:mode'));
+  if (!input || volt === undefined || !mode || mode > 4) return [];
   const on = volt > (numVal(findItem(items, 'extension:minv')) ?? 0);
   return [
     {
       tag: 'ext',
       room: undefined,
-      target: on ? numVal(findItem(items, 'extension:setpoint')) : undefined,
+      target:
+        on && mode < 4 ? numVal(findItem(items, 'extension:setpoint')) : undefined,
       setback: false,
       on,
       flow: undefined,

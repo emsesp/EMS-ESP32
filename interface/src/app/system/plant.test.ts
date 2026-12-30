@@ -363,16 +363,23 @@ describe('low loss header', () => {
   });
 
   it('feeds heating on an external controller, which asks with 0-10 V', () => {
-    const em100 = (volt: number, minv = 0) => [
+    const em100 = (volt: number, minv = 0, mode = 3) => [
       ...[...boiler, header(49.2)],
       { ...item('extension:input', volt), menu: 'extension' },
       item('extension:minv', minv),
+      item('extension:mode', mode),
       item('extension:setpoint', 54)
     ];
     const circuits = (items: SysItem[]) => plantData(items).circuits;
     expect(circuits(em100(5.7))).toMatchObject([{ on: true, target: 54 }]);
     expect(circuits(em100(0))).toMatchObject([{ on: false, target: undefined }]);
     expect(circuits(em100(0.5, 0.5))).toMatchObject([{ on: false }]);
+    // mode 4 asks for power instead of a temperature, 0 and 5 don't use the input
+    expect(circuits(em100(5.7, 0, 4))).toMatchObject([
+      { on: true, target: undefined }
+    ]);
+    expect(circuits(em100(5.7, 0, 0))).toEqual([]);
+    expect(circuits(em100(5.7, 0, 5))).toEqual([]);
     // the thermostat's own circuits say more
     expect(circuits([...em100(5.7), ...circuit(1)])).toMatchObject([{ tag: 'hc1' }]);
     for (const width of [1200, 400]) {
