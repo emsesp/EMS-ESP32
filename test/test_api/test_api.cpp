@@ -1764,6 +1764,23 @@ void station_settemp_test() {
     send(6, {0x34}); // a change is sent on its own
     check("settemp", "52");
     check("flowtempoffset", "8");
+
+    auto writes = [](uint8_t value) {
+        const auto queue = EMSESP::txservice_.queue();
+        return std::count_if(queue.begin(), queue.end(), [&](const auto & item) {
+            const auto & t = *item.telegram_;
+            return t.operation == Telegram::Operation::TX_WRITE && t.dest == 0x2A && t.type_id == 0x7A6 && t.offset == 20 && t.message_length == 1
+                   && t.message_data[0] == value;
+        });
+    };
+    auto set = [](const char * value) {
+        JsonDocument doc;
+        return Command::call(EMSdevice::DeviceType::WATER, "flowtempoffset", value, true, DeviceValueTAG::TAG_DHW3, doc.to<JsonObject>());
+    };
+    TEST_ASSERT_EQUAL(CommandRet::OK, set("5"));
+    TEST_ASSERT_EQUAL(1, writes(5));
+    TEST_ASSERT_NOT_EQUAL(CommandRet::OK, set("1")); // the station refuses less than 5
+    TEST_ASSERT_EQUAL(0, writes(1));
 }
 
 // RC300 dhw/chargeduration: 11.05 sends minutes modulo 256, other 11.x versions steps of 15 minutes. #3318 #3635
