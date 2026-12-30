@@ -114,4 +114,24 @@ describe('toBars', () => {
     const [b] = toBars(h, 'burner', 5, 'day', 'en', 'Today');
     expect(b?.heat).toBe(0.75);
   });
+
+  it('returns no bars when counters or points are missing', () => {
+    expect(bars({ days: 0, months: 0, period: 'day' } as unknown as EnergyHistory)).toEqual(
+      []
+    );
+    expect(
+      bars({
+        counters: ['comp_starts', 'comp_min'],
+        period: 'day',
+        unit: 'kWh'
+      } as unknown as EnergyHistory)
+    ).toEqual([]);
+    expect(
+      bars({
+        period: 'day',
+        unit: 'kWh',
+        points: []
+      } as unknown as EnergyHistory)
+    ).toEqual([]);
+  });
 });
