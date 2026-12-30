@@ -310,6 +310,16 @@ describe('low loss header', () => {
     expect(render(boiler)).not.toContain('Low loss header');
   });
 
+  it('leaves the boiler supply to the heat block sensor', () => {
+    const block = (v: number) => item('boiler:heatblock', v);
+    const flow = (...extra: SysItem[]) => plantData([...boiler, ...extra]).flowTemp;
+    expect(flow(header(52.1), block(57.7))).toBe(57.7);
+    // no sensor, or no header: the flow temperature
+    expect(flow(header(52.1), block(0))).toBe(53.4);
+    expect(flow(header(52.1))).toBe(53.4);
+    expect(flow(block(57.7))).toBe(53.4);
+  });
+
   it('gives its temperature to a circuit without a mixing valve', () => {
     const items = [...boiler, header(39.4)];
     const chips = (html: string) => html.split('>39.4°<').length - 1;

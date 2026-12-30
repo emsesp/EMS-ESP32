@@ -1437,6 +1437,9 @@ export const plantData = (items: readonly SysItem[]) => {
   // 0 °C without a sensor, and heat pumps without a header repeat their flow temperature here
   const headerItem = hasBoiler ? get('boiler:headertemp') : undefined;
   const header = (tempOf(headerItem) ?? 0) > 0 ? numVal(headerItem) : undefined;
+  // behind a header the boiler repeats the header's temperature as its flow, the heat block is its own
+  const blockItem = header === undefined ? undefined : get('boiler:heatblock');
+  const heatBlock = (tempOf(blockItem) ?? 0) > 0 ? numVal(blockItem) : undefined;
   const hpState = hpStatus(items);
   const collector = get('solar:collectortemp');
   const solarPump = get('solar:solarpump');
@@ -1444,7 +1447,7 @@ export const plantData = (items: readonly SysItem[]) => {
   const circuits = plantCircuits(items);
 
   return {
-    flowTemp: tc1 ?? curFlow,
+    flowTemp: tc1 ?? heatBlock ?? curFlow,
     header,
     // what the circuits without a mixing valve get, behind a header or when the main pipe shows TC1
     systemFlow: header ?? (tc1 === undefined ? undefined : curFlow),
