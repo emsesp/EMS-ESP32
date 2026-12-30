@@ -1218,7 +1218,13 @@ const sk: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Pripojené',
   DISCONNECTED_STATUS: 'Odpojené',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Certifikát brány',
+  GATEWAY_VERIFIED: 'Overená brána BBQKees {0}',
+  GATEWAY_UNREGISTERED: 'Brána BBQKees (zatiaľ neregistrovaná)',
+  GATEWAY_UNVERIFIED: 'Neoverený hardvér',
+  GATEWAY_SELLER: 'S otázkami k hardvéru sa obráťte na svojho predajcu.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Tento certifikát nie je platný pre túto bránu'
 };
 
 export default sk;

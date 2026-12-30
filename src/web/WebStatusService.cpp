@@ -267,6 +267,10 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
     root["model"]         = EMSESP::system_.getBBQKeesGatewayDetails();
     root["board"]         = EMSESP::system_.getBBQKeesGatewayDetails(FUSE_VALUE::BOARD); // from eFuse, if set
     root["board_profile"] = EMSESP::system_.board_profile();                             // active settings profile
+    if (EMSESP::system_.gateway_status()[0]) {                                           // left out if there is nothing to check certificates with
+        root["gateway_status"] = EMSESP::system_.gateway_status();
+        root["gateway_model"]  = EMSESP::system_.gateway_model(); // from the certificate
+    }
 #if CONFIG_IDF_TARGET_ESP32S3 || CONFIG_IDF_TARGET_ESP32C3 || CONFIG_IDF_TARGET_ESP32S2
     root["temperature"] = (int)Helpers::transformNumFloat(EMSESP::system_.temperature(), 0, EMSESP::system_.fahrenheit() ? 2 : 0); // only 2 decimal places
 #endif

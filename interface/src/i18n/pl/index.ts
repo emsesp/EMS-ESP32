@@ -1227,7 +1227,13 @@ const pl: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'połączono',
   DISCONNECTED_STATUS: 'Brak połączenia',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Certyfikat bramki',
+  GATEWAY_VERIFIED: 'Zweryfikowana bramka BBQKees {0}',
+  GATEWAY_UNREGISTERED: 'Bramka BBQKees (jeszcze niezarejestrowana)',
+  GATEWAY_UNVERIFIED: 'Niezweryfikowany sprzęt',
+  GATEWAY_SELLER: 'W sprawach dotyczących sprzętu skontaktuj się ze sprzedawcą.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Ten certyfikat nie jest ważny dla tej bramki'
 };
 
 export default pl;

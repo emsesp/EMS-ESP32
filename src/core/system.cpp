@@ -3044,6 +3044,10 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
     }
 
     node["model"] = EMSESP::system_.getBBQKeesGatewayDetails();
+    if (EMSESP::system_.gateway_status()[0]) { // left out if there is nothing to check certificates with
+        node["gateway_status"] = EMSESP::system_.gateway_status();
+        node["gateway_model"]  = EMSESP::system_.gateway_model(); // from the certificate
+    }
 #if CONFIG_IDF_TARGET_ESP32S3 || CONFIG_IDF_TARGET_ESP32C3 || CONFIG_IDF_TARGET_ESP32S2
     node["temperature"] = EMSESP::system_.temperature();
 #endif

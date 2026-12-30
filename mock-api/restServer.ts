@@ -284,6 +284,8 @@ let system_status = {
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024074',
   board: 'E32V2_2', // from eFuse
   board_profile: settings.board_profile, // active settings profile
+  gateway_status: undefined as string | undefined, // set by mock_data
+  gateway_model: undefined as string | undefined,
   status: 0
   // status: 3
 };
@@ -308,6 +310,7 @@ interface MockData {
   psram: boolean; // board has PSRAM
   model: string; // BBQKees eFuse model string, '' when not a BBQKees gateway
   board: string; // eFuse board ID (system status board), independent of settings.board_profile
+  gateway: string; // gateway certificate status, '' when the firmware has no key to check with
   // 'heatpump': Compress 7000i with a gas meter (hybrid), 'gas': GB125 with gas meter,
   // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power),
   // 'gas-simple': only a Nefit Trendline and a Moduline 200, no outdoor sensor, gas meter or custom entities
@@ -395,7 +398,19 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   },
   {
     name: 'no model set (generic board, not BBQKees)',
-    values: { model: '', board: '' }
+    values: { model: '', board: 'CUSTOM' }
+  },
+  {
+    name: 'gateway certificate: verified',
+    values: { gateway: 'verified' }
+  },
+  {
+    name: 'gateway certificate: unregistered (BBQKees eFuse ID, no certificate)',
+    values: { gateway: 'unregistered' }
+  },
+  {
+    name: 'gateway certificate: unverified (no eFuse ID, no certificate)',
+    values: { gateway: 'unverified', model: '', board: 'CUSTOM' }
   },
   {
     name: 'gas boiler with gas meter, no heat pump (Energy card Gas tab)',
@@ -435,6 +450,7 @@ const MOCK_DATA_DEFAULT: MockData = {
   psram: true,
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024073',
   board: 'E32V2_2',
+  gateway: '',
   heating: 'heatpump'
 };
 
@@ -575,6 +591,12 @@ function applyMockData() {
   system_status.model = v.model;
   system_status.board = v.board; // eFuse only; board_profile comes from Application settings
   system_status.board_profile = settings.board_profile;
+  system_status.gateway_status = v.gateway || undefined;
+  system_status.gateway_model = v.gateway
+    ? v.gateway === 'verified'
+      ? 'E32V2.2'
+      : ''
+    : undefined;
 }
 
 // set the ESP platform - using ESP32 will disable OTA and automatic version downloading
@@ -993,7 +1015,6 @@ function mock_data_page(request: Request) {
     `<li>${key}: <b>${escape(v[key] || empty)}</b> ` +
     options.map((o) => link(key, o, o || empty)).join(' | ') +
     '</li>';
-  const boardChoices = ['', ...MOCK_BOARD_PROFILES.filter((b) => b !== 'CUSTOM')];
 
   const html = `<!doctype html><html><head><title>Mock Data</title>
 <style>body{font-family:sans-serif;background:#1e1e1e;color:#ddd;padding:1em}a{color:lightblue}li{margin:4px 0}
@@ -1025,7 +1046,8 @@ ${toggle('refuseUnofficial')}
 ${choices('flash', Object.keys(MOCK_FLASH_LAYOUTS))}
 ${toggle('psram')}
 ${choices('model', ['', 'BBQKees Electronics E32V2.2 rev.2.2/2024073', 'BBQKees Electronics S32'])}
-${choices('board', boardChoices)}
+${choices('board', MOCK_BOARD_PROFILES)}
+${choices('gateway', ['', 'verified', 'unregistered', 'unverified'])}
 </ul>
 <p>Board profile is set in Application settings (not here).</p>
 <h3>Heating system</h3>
@@ -7967,6 +7989,13 @@ router
       } else if (cmd === 'read') {
         console.log('send read command:', data.data);
         return status(200);
+      } else if (cmd === 'gatewaycert') {
+        if (!String(data.data).startsWith('EMSESP-GW1|')) return status(400);
+        if (!DEMO) {
+          mock_data.gateway = 'verified';
+          applyMockData();
+        }
+        return { gateway_status: 'verified', gateway_model: 'E32V2.2' };
       } else if (cmd === 'coredump') {
         console.log('erasing the crash dump');
         if (!DEMO) system_status.coredump = '';
