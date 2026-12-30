@@ -429,6 +429,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - `forceheatingoff` on EMS+ boilers no longer answers a thermostat that has already turned the heating off
 - Scheduler: a condition whose command keeps failing ran it again every 10 seconds for as long as the condition was true. It now stops after 6 tries, until the condition has been false
 - Scheduler: a condition with a web request (`{"url": ...}`) to a slow server held up the gateway, and could restart it. Boards with PSRAM now make the request in the background, and the condition reacts up to 10 seconds later. Boards without PSRAM check these conditions once a minute instead of every 10 seconds. All requests of one condition together stop after about 30 seconds
+- Web UI: uploading a firmware file over a slow connection, like a VPN, stopped after 1 minute and was reported as a wrong file. It now has 10 minutes, and a lost connection is reported as such, also in the Recovery app [#3678](https://github.com/emsesp/EMS-ESP32/issues/3678)
 
 ## Changed
 
