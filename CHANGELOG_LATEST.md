@@ -445,6 +445,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - a board with Ethernet but no cable plugged in, which then uses WiFi, logs this at boot as info instead of a warning [#3668](https://github.com/emsesp/EMS-ESP32/issues/3668)
 - `/rest/systemStatus` shows the percentage written during a firmware file upload, as it did for an install from a URL. `scripts/upload.py` and `scripts/upload_cli.py` use it for their progress bar, which was wrong over a VPN
 - Removed `/rest/dashboardData`: the web UI no longer reads it. Use `/rest/coreData` and `/rest/deviceData`
+- Web UI: the board profiles S32, S32S3, E32, E32V2 and E32V2_2 have neutral names, for example "ESP32 Ethernet (E32V2)" instead of "BBQKees Gateway E32 V2", as other boards use them too. Saved settings, GPIOs and the API are unchanged, and a BBQKees gateway still shows its model under Hardware
 - Application Settings: Tx mode "Off" can be picked without developer mode. It stops EMS-ESP sending anything on the EMS bus and, unlike `system/txpause`, stays off after a restart or firmware update. Some Buderus boilers show error EH258 ("--") when EMS-ESP sends on the bus [#2658](https://github.com/emsesp/EMS-ESP32/discussions/2658)
 - Web UI: the browser tab shows the System Name, for example "EMS-ESP Boiler room", so several gateways are easy to tell apart
 - Web UI opens faster on return visits: the browser keeps the script, style and image files until the next firmware update instead of checking them with the gateway on every page load
