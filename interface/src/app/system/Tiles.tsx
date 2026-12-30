@@ -32,6 +32,7 @@ import {
   compSpdItem,
   dhwTempItem,
   findItem,
+  freshWater,
   hasMixingValve,
   isOn,
   rangeOf,
@@ -552,13 +553,18 @@ export const DhwTile = ({
   const [busy, setBusy] = useState(false);
   const { ask, dialog } = useConfirmWrite();
   const f = (key: string) => findItem(items, key);
-  const dhwCur = dhwTempItem(items);
+  const tankCur = dhwTempItem(items);
+  // a fresh water station makes the hot water, the boiler only heats its buffer tank (#3680)
+  const station = freshWater(items);
+  const dhwCur = station?.temp ?? tankCur;
   // with TW1 as the main value, the device's own curtemp is shown below it (#3672)
   const curtemp = f('boiler:dhw/curtemp');
   const dhwIntern =
-    curtemp !== dhwCur && typeof curtemp?.dv.v === 'number' ? curtemp : undefined;
+    curtemp !== tankCur && typeof curtemp?.dv.v === 'number' ? curtemp : undefined;
   // the controller has no target temperature on some systems, then the boiler's counts
-  const dhwSet = f('thermostat:dhw/settemp') ?? f('boiler:dhw/seltemp');
+  const dhwSet = station
+    ? station.set
+    : (f('thermostat:dhw/settemp') ?? f('boiler:dhw/seltemp'));
   const dhwMode = f('thermostat:dhw/mode');
   const dhwCharge =
     f('thermostat:dhw/charge') ??
@@ -650,6 +656,11 @@ export const DhwTile = ({
       >
         <Big item={shown} />
         <div className="sys-cap">{LL.SYS_CURRENT()}</div>
+        {station && tankCur && (
+          <div className="sys-kv">
+            <Kv label={LL.SYS_BUFFER_TANK()} item={tankCur} />
+          </div>
+        )}
         {dhwIntern && (
           <div className="sys-kv">
             <Kv label={dhwIntern.label} item={dhwIntern} />

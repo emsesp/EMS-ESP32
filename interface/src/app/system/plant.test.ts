@@ -18,7 +18,7 @@ import {
   trunk
 } from './PlantView';
 import { DhwTile } from './Tiles';
-import { type SysItem, dhwTempItem, dhwUpperItem } from './model';
+import { type SysItem, dhwTempItem, dhwUpperItem, withoutUnusedCirc } from './model';
 
 const item = (
   key: string,
@@ -511,25 +511,29 @@ describe('hot water temperature', () => {
     expect(dhwCircuits([cur])[0]!.temp).toBe(43.2);
   });
 
-  it('shows curtemp below TW1 on the card, and only once without TW1', () => {
-    const card = (items: SysItem[]) =>
-      renderToStaticMarkup(
-        createElement(TypesafeI18n, {
-          locale: 'en',
-          children: createElement(
-            AuthenticatedContext.Provider,
-            { value: { me: { admin: true, username: 'admin' } } as never },
-            createElement(
-              MemoryRouter,
-              null,
-              createElement(DhwTile, {
-                items,
-                edits: { pending: new Map() } as never
-              })
-            )
+  const card = (items: SysItem[]) =>
+    renderToStaticMarkup(
+      createElement(TypesafeI18n, {
+        locale: 'en',
+        children: createElement(
+          AuthenticatedContext.Provider,
+          { value: { me: { admin: true, username: 'admin' } } as never },
+          createElement(
+            MemoryRouter,
+            null,
+            createElement(DhwTile, {
+              items,
+              edits: {
+                pending: new Map(),
+                value: (i: SysItem) => i.dv.v
+              } as never
+            })
           )
-        })
-      );
+        )
+      })
+    );
+
+  it('shows curtemp below TW1 on the card, and only once without TW1', () => {
     const both = card([cur, item('boiler:hptw1', 14.4)]);
     expect(both).toMatch(/sys-big">14.4/);
     expect(both).toMatch(/sys-kv">.*43.2/);
@@ -537,6 +541,39 @@ describe('hot water temperature', () => {
     expect(one).toMatch(/sys-big">43.2/);
     expect(one).not.toContain('sys-kv');
     expect(card([item('boiler:hptw1', 14.4)])).not.toContain('sys-kv');
+  });
+
+  it('shows the fresh water station on the card, with the buffer tank below (#3680)', () => {
+    const station = [
+      item('water:dhw/temp', 46.1, 'dhw3'),
+      item('water:dhw/seltemp', 52, 'dhw3')
+    ];
+    const tank = [cur, item('boiler:dhw/seltemp', 53, 'dhw')];
+    const html = card([...tank, ...station]);
+    expect(html).toMatch(/sys-big">46.1/);
+    expect(html).toMatch(/Buffer Tank<\/span><span>43.2/);
+    expect(html).toContain('52');
+    expect(html).not.toContain('53');
+    // with a second tank that one is the buffer
+    const two = card([...tank, item('boiler:dhw/curtemp', 60, 'dhw2'), ...station]);
+    expect(two).toMatch(/sys-big">43.2/);
+    expect(two).not.toContain('Buffer Tank');
+  });
+
+  it('hides the circulation of a boiler without a pump when a station has it', () => {
+    const boilerCirc = (pump: string) => [
+      item('boiler:dhw/circpump', pump, 'dhw'),
+      item('boiler:dhw/circmode', '1x3min', 'dhw'),
+      item('boiler:dhw/circ', 'off', 'dhw')
+    ];
+    const station = item('water:dhw/circ', 'off', 'dhw3');
+    const keys = (items: SysItem[]) => withoutUnusedCirc(items).map((i) => i.key);
+    expect(keys([...boilerCirc('off'), station])).toEqual([
+      'boiler:dhw/circpump',
+      'water:dhw/circ'
+    ]);
+    expect(keys([...boilerCirc('on'), station])).toHaveLength(4);
+    expect(keys(boilerCirc('off'))).toHaveLength(3);
   });
 
   it('is drawn with the upper sensor when curtemp is a favorite', () => {

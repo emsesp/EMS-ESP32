@@ -10,7 +10,7 @@ import {
   writeDeviceValue
 } from '../../api/app';
 import type { Device, DeviceEntity } from '../main/types';
-import { TYPE_NAME, buildItems } from './model';
+import { TYPE_NAME, buildItems, withoutUnusedCirc } from './model';
 import type { SysItem } from './model';
 
 export interface SystemData {
@@ -75,7 +75,8 @@ export const useSystemData = (): SystemData => {
           all.push(...(last.current.get(d.id) ?? []));
         }
       }
-      if (mounted.current) setState({ loading: false, error: null, items: all });
+      if (mounted.current)
+        setState({ loading: false, error: null, items: withoutUnusedCirc(all) });
     } catch (error) {
       if (mounted.current) {
         setState((s) => ({

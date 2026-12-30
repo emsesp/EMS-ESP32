@@ -14,6 +14,7 @@ import { meanTemp, tempOf } from './heatcurve';
 import {
   cap1,
   compSpdItem,
+  dhwNo,
   dhwTempItem,
   dhwUpperItem,
   findItem,
@@ -133,9 +134,6 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
         isOn(get('thermostat:hc/coolingon')) || hpStatus(items).kind === 'cooling'
     };
   });
-
-/** dhw, dhw1, dhw2, ... are the hot water circuits, "dhw" is the first one, dhw3 and up are fresh water stations. */
-const dhwNo = (tag: string): number => Number(tag.slice(3)) || 1;
 
 export const dhwCircuits = (items: readonly SysItem[]) => {
   const numbers = [

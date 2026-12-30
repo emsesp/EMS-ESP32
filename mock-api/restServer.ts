@@ -6652,13 +6652,23 @@ const emsesp_deviceentities_14 = entitiesFromData(emsesp_devicedata_14, {
 });
 
 // 16-20 - the 'gas-external' system, with the values its owner posted in #3674 and #3675
-// rows are: value, unit, name, short name, and true when it can be changed
+// rows are: value, unit, name, short name, and true when it can be changed (or its options, when not off/on)
 type DeviceRow = [
   v: string | number,
   u: number,
   name: string,
   short: string,
-  writable?: boolean
+  writable?: boolean | string[]
+];
+const CIRC_MODES = [
+  'off',
+  '1x3min',
+  '2x3min',
+  '3x3min',
+  '4x3min',
+  '5x3min',
+  '6x3min',
+  'continuous'
 ];
 const deviceFromRows = (rows: DeviceRow[]) => {
   const data = {
@@ -6667,7 +6677,10 @@ const deviceFromRows = (rows: DeviceRow[]) => {
       u,
       id: '00' + name,
       ...(writable && { c: short }),
-      ...(writable && typeof v === 'string' && { l: ['off', 'on'] })
+      ...(writable &&
+        typeof v === 'string' && {
+          l: Array.isArray(writable) ? writable : ['off', 'on']
+        })
     }))
   };
   const shortNames = Object.fromEntries(rows.map((r) => [r[2], r[3]]));
@@ -6709,6 +6722,7 @@ const EXTERNAL_SYSTEM = {
     [51.8, 1, 'dhw current intern temperature', 'dhw/curtemp'],
     [51.8, 1, 'dhw current extern temperature', 'dhw/curtemp2'],
     ['off', 0, 'dhw circulation pump available', 'dhw/circpump', true],
+    ['1x3min', 0, 'dhw circulation pump mode', 'dhw/circmode', CIRC_MODES],
     ['off', 0, 'dhw circulation active', 'dhw/circ', true],
     ['on', 0, 'dhw activated', 'dhw/activated', true],
     ['off', 0, 'dhw charging', 'dhw/charging'],
@@ -6764,7 +6778,8 @@ const EXTERNAL_SYSTEM = {
     [100, 3, 'dhw3 return valve', 'dhw3/valvereturn'],
     [52, 1, 'dhw3 selected temperature', 'dhw3/seltemp', true],
     [60, 1, 'dhw3 maximum temperature', 'dhw3/maxtemp', true],
-    ['off', 0, 'dhw3 circulation active', 'dhw3/circ', true]
+    ['off', 0, 'dhw3 circulation active', 'dhw3/circ', true],
+    ['3x3min', 0, 'dhw3 circulation pump mode', 'dhw3/circmode', CIRC_MODES]
   ])
 };
 const isExternal = () => mock_data.heating.startsWith('gas-external');
