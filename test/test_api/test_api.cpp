@@ -2034,6 +2034,7 @@ void collectorarea_test() {
 #include "test_button.h"
 #include "test_telnet.h"
 #include "test_modbus_server.h"
+#include "test_gateway_certificate.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -2123,6 +2124,8 @@ int main() {
     RUN_TEST(flowtemp_write_test);
     RUN_TEST(fault_history_reads_test);
     RUN_TEST(hpinput_modulation_test);
+
+    run_gateway_certificate_tests(); // last, it leaves its command registered
 
     return UNITY_END();
 }

@@ -1226,7 +1226,13 @@ const hu: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Csatlakoztatva',
   DISCONNECTED_STATUS: 'Nincs kapcsolat',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Átjáró tanúsítványa',
+  GATEWAY_VERIFIED: 'Ellenőrzött BBQKees átjáró {0}',
+  GATEWAY_UNREGISTERED: 'BBQKees átjáró (még nincs regisztrálva)',
+  GATEWAY_UNVERIFIED: 'Nem ellenőrzött hardver',
+  GATEWAY_SELLER: 'Hardveres segítségért fordulj az eladóhoz.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Ez a tanúsítvány nem érvényes ehhez az átjáróhoz'
 };
 
 export default hu;

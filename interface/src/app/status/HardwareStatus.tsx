@@ -1,18 +1,24 @@
+import { useContext, useState } from 'react';
+
 import { readSystemStatus } from 'api/system';
 
 import { useRequest } from 'alova/client';
 import { boardProfileName } from 'app/main/types';
-import { KeyValueList, Loader, Meter, Section } from 'components/ui';
+import { Button, KeyValueList, Loader, Meter, Section } from 'components/ui';
+import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
 import { formatNumber, useInterval } from 'utils';
 
+import GatewayCertificateDialog from './GatewayCertificateDialog';
 import './Status.css';
 import BBQKeesIcon from './bbqkees.svg';
 import { formatDuration, formatResetReason, formatTemperature } from './status';
 
 const HardwareStatus = () => {
   const { LL, locale } = useI18nContext();
+  const { me } = useContext(AuthenticatedContext);
   const { data, send: loadData, error } = useRequest(readSystemStatus);
+  const [addCertificate, setAddCertificate] = useState(false);
 
   useInterval(() => {
     void loadData();
@@ -21,6 +27,12 @@ const HardwareStatus = () => {
   if (!data) {
     return <Loader error={error?.message} onRetry={() => void loadData()} />;
   }
+
+  const gatewayText = {
+    verified: LL.GATEWAY_VERIFIED(data.gateway_model ?? ''),
+    unregistered: LL.GATEWAY_UNREGISTERED(),
+    unverified: LL.GATEWAY_UNVERIFIED()
+  };
 
   const maxBlock = LL.MAX_BLOCK({ num: formatNumber(data.max_alloc_heap, locale) });
 
@@ -31,13 +43,33 @@ const HardwareStatus = () => {
           rows={[
             {
               label: LL.HARDWARE(),
-              value: data.model ? (
+              value: (
                 <>
-                  <img className="st-bbq" alt="" src={BBQKeesIcon} />
-                  {data.model}
+                  {(data.gateway_status
+                    ? data.gateway_status !== 'unverified'
+                    : data.model) && (
+                    <img className="st-bbq" alt="" src={BBQKeesIcon} />
+                  )}
+                  {data.model || data.cpu_type}
                 </>
-              ) : (
-                data.cpu_type
+              )
+            },
+            !!data.gateway_status && {
+              label: LL.GATEWAY_CERTIFICATE(),
+              value: (
+                <>
+                  {gatewayText[data.gateway_status]}
+                  {data.gateway_status === 'unverified' && (
+                    <span className="cap st-seller">{LL.GATEWAY_SELLER()}</span>
+                  )}
+                  {me.admin && data.gateway_status !== 'verified' && (
+                    <div className="st-add">
+                      <Button icon="add" onClick={() => setAddCertificate(true)}>
+                        {LL.ADD(0)}
+                      </Button>
+                    </div>
+                  )}
+                </>
               )
             },
             !!data.board_profile && {
@@ -62,6 +94,15 @@ const HardwareStatus = () => {
             }
           ]}
         />
+        {addCertificate && (
+          <GatewayCertificateDialog
+            onClose={() => setAddCertificate(false)}
+            onSaved={() => {
+              setAddCertificate(false);
+              void loadData();
+            }}
+          />
+        )}
       </Section>
 
       <Section icon="memory" title={LL.FREE_MEMORY(0)}>

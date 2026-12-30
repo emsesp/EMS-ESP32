@@ -1213,7 +1213,13 @@ const cs: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Připojeno',
   DISCONNECTED_STATUS: 'Odpojeno',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Certifikát brány',
+  GATEWAY_VERIFIED: 'Ověřená brána BBQKees {0}',
+  GATEWAY_UNREGISTERED: 'Brána BBQKees (zatím neregistrovaná)',
+  GATEWAY_UNVERIFIED: 'Neověřený hardware',
+  GATEWAY_SELLER: 'S dotazy k hardwaru se obraťte na svého prodejce.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Tento certifikát není platný pro tuto bránu'
 };
 
 export default cs;

@@ -665,7 +665,7 @@ Command::call(const uint8_t device_type, const char * command, const char * valu
         if (single_command) {
             snprintf(error, sizeof(error), "Command %s failed (%s)", cmd, why);
         } else {
-            snprintf(error, sizeof(error), "Command %s: %s failed (%s)", cmd, value, why);
+            snprintf(error, sizeof(error), "Command %s: %.40s failed (%s)", cmd, value, why); // a long value would cut off the reason
         }
 
         output.clear();
@@ -718,7 +718,8 @@ bool Command::caller_may(const uint8_t device_type, const char * cmd) {
 }
 
 bool Command::not_for_mqtt(const uint8_t device_type, const char * cmd) {
-    return device_type == EMSdevice::DeviceType::GATEWAY && !strcmp(cmd, FL_(eebusPairing)[0]);
+    return (device_type == EMSdevice::DeviceType::GATEWAY && !strcmp(cmd, FL_(eebusPairing)[0]))
+           || (device_type == EMSdevice::DeviceType::SYSTEM && !strcmp(cmd, F_(gatewaycert)));
 }
 
 uint8_t Command::access_refused(const char * dname, const char * cmd, JsonObject output, const char * reason) {

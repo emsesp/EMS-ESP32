@@ -1212,7 +1212,13 @@ const bg: Translation = {
   MQTT_STATUS: 'MQTT: {0}',
   CONNECTED_STATUS: 'свързан',
   DISCONNECTED_STATUS: 'не е свързан',
-  MQTT_HEARTBEAT: 'Периодично съобщение за състоянието (Heartbeat)'
+  MQTT_HEARTBEAT: 'Периодично съобщение за състоянието (Heartbeat)',
+  GATEWAY_CERTIFICATE: 'Сертификат на шлюза',
+  GATEWAY_VERIFIED: 'Потвърден шлюз BBQKees {0}',
+  GATEWAY_UNREGISTERED: 'Шлюз BBQKees (още не е регистриран)',
+  GATEWAY_UNVERIFIED: 'Непотвърден хардуер',
+  GATEWAY_SELLER: 'За помощ с хардуера се свържете с продавача.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Този сертификат не е валиден за този шлюз'
 };
 
 export default bg;

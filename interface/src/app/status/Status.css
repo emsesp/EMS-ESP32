@@ -19,6 +19,12 @@
   vertical-align: middle;
   margin-right: 6px;
 }
+.st-seller {
+  display: block;
+}
+.st-add {
+  margin-top: 8px;
+}
 
 .st-activity .warnc {
   color: var(--warning-text);

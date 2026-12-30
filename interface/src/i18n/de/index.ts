@@ -1234,7 +1234,13 @@ const de: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Verbunden',
   DISCONNECTED_STATUS: 'Keine Verbindung',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Gateway-Zertifikat',
+  GATEWAY_VERIFIED: 'Verifiziertes BBQKees Gateway {0}',
+  GATEWAY_UNREGISTERED: 'BBQKees Gateway (noch nicht registriert)',
+  GATEWAY_UNVERIFIED: 'Nicht verifizierte Hardware',
+  GATEWAY_SELLER: 'Bei Fragen zur Hardware wende dich an deinen Verkäufer.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Dieses Zertifikat ist für dieses Gateway nicht gültig'
 };
 
 export default de;

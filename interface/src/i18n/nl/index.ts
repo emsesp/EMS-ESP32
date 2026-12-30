@@ -1224,7 +1224,13 @@ const nl: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Verbonden',
   DISCONNECTED_STATUS: 'Geen verbinding',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Gatewaycertificaat',
+  GATEWAY_VERIFIED: 'Geverifieerde BBQKees Gateway {0}',
+  GATEWAY_UNREGISTERED: 'BBQKees Gateway (nog niet geregistreerd)',
+  GATEWAY_UNVERIFIED: 'Niet-geverifieerde hardware',
+  GATEWAY_SELLER: 'Neem voor hulp bij de hardware contact op met je verkoper.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Dit certificaat is niet geldig voor deze gateway'
 };
 
 export default nl;

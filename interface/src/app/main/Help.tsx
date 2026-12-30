@@ -83,6 +83,8 @@ const summary = (
 ) =>
   [
     `EMS-ESP v${s.emsesp_version} on ${s.model || boardProfileName(s.board) || s.esp_platform} (${s.esp_platform}, ${s.partition})`,
+    s.gateway_status &&
+      `gateway ${s.gateway_status}${s.gateway_model ? ` (${s.gateway_model})` : ''}`,
     `uptime ${duration(s.uptime)}, free heap ${s.free_heap} KB, max block ${s.max_alloc_heap} KB`,
     busLine(s, stats),
     devicesLine(s, devices),
@@ -93,7 +95,9 @@ const summary = (
           ? `WiFi (${s.wifi_rssi} dBm)`
           : 'not connected'
     }, MQTT ${s.mqtt_status ? 'connected' : 'not connected'}`
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
 const Help = () => {
   const { LL } = useI18nContext();

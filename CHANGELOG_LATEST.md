@@ -117,6 +117,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Boiler/heat pump command `faulthistory`: reads all 20 records of the fault history (telegrams 0xC6 and 0xC7, one record per request) and writes them to the log with running number, code, start and end [#3619](https://github.com/emsesp/EMS-ESP32/discussions/3619)
 - heat pump with a passive cooling station (Buderus PKS9, Bosch HP-PCU): `hptk1` cooling flow temperature (TK1), `hpvk1` mixing valve (VK1) and `hpvk2` 3-way valve (VK2), both in %. Read from telegrams 0x0489 and 0x0488 [#3657](https://github.com/emsesp/EMS-ESP32/discussions/3657)
 - Settings > Download/Upload: a button to remove the crash dump, so an old one no longer shows up in the log and on the Dashboard after every restart [#3668](https://github.com/emsesp/EMS-ESP32/issues/3668)
+- Gateway certificate: a gateway made by BBQKees Electronics can show that it is genuine, checked on the gateway without a network connection. It is only a label, EMS-ESP works the same on all hardware. Nothing is shown yet, this needs a build with the BBQKees public key. See `docs/Gateway-Certificate.md`
 
 ## Fixed
 
@@ -445,6 +446,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - a board with Ethernet but no cable plugged in, which then uses WiFi, logs this at boot as info instead of a warning [#3668](https://github.com/emsesp/EMS-ESP32/issues/3668)
 - `/rest/systemStatus` shows the percentage written during a firmware file upload, as it did for an install from a URL. `scripts/upload.py` and `scripts/upload_cli.py` use it for their progress bar, which was wrong over a VPN
 - Removed `/rest/dashboardData`: the web UI no longer reads it. Use `/rest/coreData` and `/rest/deviceData`
+- Web UI: the board profiles S32, S32S3, E32, E32V2 and E32V2_2 have neutral names, for example "ESP32 Ethernet (E32V2)" instead of "BBQKees Gateway E32 V2", as other boards use them too. Saved settings, GPIOs and the API are unchanged, and a BBQKees gateway still shows its model under Hardware
 - Application Settings: Tx mode "Off" can be picked without developer mode. It stops EMS-ESP sending anything on the EMS bus and, unlike `system/txpause`, stays off after a restart or firmware update. Some Buderus boilers show error EH258 ("--") when EMS-ESP sends on the bus [#2658](https://github.com/emsesp/EMS-ESP32/discussions/2658)
 - Web UI: the browser tab shows the System Name, for example "EMS-ESP Boiler room", so several gateways are easy to tell apart
 - Web UI opens faster on return visits: the browser keeps the script, style and image files until the next firmware update instead of checking them with the gateway on every page load

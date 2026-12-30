@@ -170,6 +170,8 @@ static constexpr const char * EMSESP_NVS_RECOVERY_REASON = "rec_reason";
 static constexpr const char * EMSESP_NVS_JWT_KEY = "jwt_key";
 // set when an upgrade invalidated existing access tokens, cleared when an admin dismisses the notice
 static constexpr const char * EMSESP_NVS_TOKENS_RESET = "tokens_reset";
+// certificate of this gateway, see gateway_certificate.h. Belongs to the chip, so never exported
+static constexpr const char * EMSESP_NVS_GATEWAY_CERT = "gateway_cert";
 
 class EMSESP {
   public:
