@@ -362,6 +362,39 @@ describe('low loss header', () => {
     }
   });
 
+  it('feeds the circuits from its far side', () => {
+    for (const source of [
+      boiler,
+      [...boiler, ...heatPump.filter((i) => i.key !== 'boiler:curflowtemp')]
+    ]) {
+      for (const circuits of [1, 2, 3, 5]) {
+        for (const tanks of [0, 1, 3]) {
+          for (const type of [0, 1]) {
+            const what = `${source.length} hc${circuits} dhw${tanks} type${type}`;
+            const html = render([
+              ...source,
+              header(39.4),
+              ...Array.from({ length: circuits }, (_, i) => circuit(i + 1)).flat(),
+              ...Array.from({ length: tanks }, (_, i) => water(i + 1)).flat(),
+              ...(tanks ? [chargeType(type)] : [])
+            ]);
+            check(html, what);
+            const vessel = Number(
+              /<rect x="([\d.]+)" y="[\d.]+" width="16" height="62"/.exec(html)![1]
+            );
+            const left = [
+              ...html.matchAll(/<g transform="translate\(([\d.]+),0\)"/g)
+            ];
+            expect(left.length, what).toBe(circuits);
+            for (const [, x] of left) {
+              expect(Number(x) + 20, what).toBeGreaterThan(vessel + 16);
+            }
+          }
+        }
+      }
+    }
+  });
+
   it('feeds heating on an external controller, which asks with 0-10 V', () => {
     const em100 = (volt: number, minv = 0, mode = 3) => [
       ...[...boiler, header(49.2)],
@@ -387,6 +420,7 @@ describe('low loss header', () => {
       expect(check(html, `external @${width}`)).toBe(2);
       expect(html).toContain('>External Heating<');
       expect(html).toContain('→ 54°');
+      expect(html).not.toContain('sys-plant-wisp'); // no radiator
       expect(moving(html)).toBeGreaterThan(moving(render(em100(0), width)));
     }
   });

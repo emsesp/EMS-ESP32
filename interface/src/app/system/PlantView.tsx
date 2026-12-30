@@ -1051,19 +1051,36 @@ const Circuit = ({
         <SensorChip x={84} y={y - 24} sensor={flowSensor} color={WARM} />
       )}
       <Box x={122} y={y - 38} w={width} h={76} active={heat} />
-      {/* radiator, with warmth rising while it heats */}
-      {[0, 7, 14, 21, 28].map((x) => (
-        <rect
-          key={x}
-          x={134 + x}
-          y={y - 2}
-          width="5"
-          height="30"
-          rx="2.5"
-          fill={heat ? WARM : 'var(--border)'}
-        />
-      ))}
+      {/* a heating curve for an external controller, what it heats is not known; otherwise a radiator, with
+          warmth rising while it heats */}
+      {c.page ? (
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path
+            d={`M136 ${y - 4} V${y + 28} H168`}
+            stroke="var(--text-3)"
+            strokeWidth="1.5"
+          />
+          <path
+            d={`M140 ${y + 22} C148 ${y + 20} 160 ${y + 12} 166 ${y}`}
+            stroke={heat ? WARM : 'var(--text-3)'}
+            strokeWidth="3"
+          />
+        </g>
+      ) : (
+        [0, 7, 14, 21, 28].map((x) => (
+          <rect
+            key={x}
+            x={134 + x}
+            y={y - 2}
+            width="5"
+            height="30"
+            rx="2.5"
+            fill={heat ? WARM : 'var(--border)'}
+          />
+        ))
+      )}
       {heat &&
+        !c.page &&
         !c.cooling &&
         [0, 1, 2].map((n) => (
           <path
@@ -1565,9 +1582,20 @@ export const PlantView = ({
     ];
     const cellarW = cellar.reduce((sum, w) => sum + w + 16, -16);
     const circuitsW = columns * COLUMN + 16;
+    // wide: from the start of the cellar to the middle of the low loss header, and on to the circuits, which
+    // are fed from its far side
+    const toHeader =
+      sources.reduce((sum, x) => sum + sourceW(x.id) + 16, 0) +
+      front * 214 +
+      HEADER_W / 2;
+    const toCircuits = header === undefined || !circuits.length ? 0 : toHeader + 4;
     const width = narrow
       ? 360
-      : Math.max(760, cellarW + 2 * MARGIN, circuitsW + 2 * MARGIN);
+      : Math.max(760, cellarW + 2 * MARGIN, toCircuits + circuitsW + 2 * MARGIN);
+    const cellarLeft = Math.min(
+      (width - cellarW) / 2,
+      toCircuits ? width - MARGIN - circuitsW - toCircuits : Infinity
+    );
 
     // the line at the top: the outdoor temperature, then the sensors, on as many lines as needed
     const top0 = sensors.filter((s) => s.slot === TOP);
@@ -1590,7 +1618,9 @@ export const PlantView = ({
       ? solarY + solarSpace
       : extra + Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
 
-    const circuitsLeft = narrow ? 0 : (width - circuitsW) / 2;
+    const circuitsLeft = narrow
+      ? 0
+      : Math.max((width - circuitsW) / 2, toCircuits ? cellarLeft + toCircuits : 0);
     const circuitPos = circuits.map((c, i) => {
       const column = narrow ? 0 : i % columns;
       const row = narrow ? i : Math.floor(i / columns);
@@ -1618,7 +1648,7 @@ export const PlantView = ({
       ? circuitsEnd + waters.length * 128 + headerH + 34
       : feedY + PIPE_GAP + 40;
 
-    let left = narrow ? 36 : (width - cellarW) / 2;
+    let left = narrow ? 36 : cellarLeft;
     let top = sourcesTop;
     const sourcePos = (narrow ? [...sources].reverse() : sources).map((x) => {
       const w = sourceW(x.id);
@@ -1627,14 +1657,7 @@ export const PlantView = ({
       else left += w + 16;
       return pos;
     });
-    // in the middle of its place, or beside a pipe of a circuit that comes down there
-    const middle = left + front * 214 + HEADER_W / 2;
-    const clear = [0, 7, -7, 14, -14, 21, -21].find((d) =>
-      circuitPos.every((p) =>
-        [20, 272].every((riser) => Math.abs(p.x + riser - middle - d) > 12)
-      )
-    );
-    const headerX = narrow ? 230 : middle + (clear ?? 0);
+    const headerX = narrow ? 230 : cellarLeft + toHeader;
     const waterPos = waters.map((water, i) => {
       const isFront = i < front;
       const slot = header === undefined || isFront ? 0 : HEADER_W + 16;
