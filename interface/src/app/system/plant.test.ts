@@ -852,6 +852,83 @@ describe('hardware that reports differently', () => {
       }
     });
 
+    it('puts that valve in the return, behind the circuit and in front of the header', () => {
+      const plant = [
+        ...boiler,
+        solar[0]!,
+        ...tank,
+        ...station(3),
+        ...circuit(1),
+        item('solar:heatassistvalve', 'on'),
+        item('solar:retheatassist', 35.1)
+      ];
+      for (const items of [plant, [...plant, item('boiler:headertemp', 39.4)]]) {
+        const html = render(items);
+        const part = html.slice(html.indexOf('aria-label="solar:heatassistvalve"'));
+        const [, x, y, back] = /<path d="M([\d.]+) ([\d.]+) H([\d.]+)"/
+          .exec(part)!
+          .map(Number) as [number, number, number, number];
+        // the circuit's return comes down to the same pipe, before the valve
+        const left = Number(/<g transform="translate\(([\d.]+),0\)"/.exec(html)![1]);
+        expect(html).toMatch(new RegExp(`d="M${left + 272} [\\d.]+ V${y}"`));
+        expect(x).toBeLessThan(left + 272);
+        expect(back).toBeLessThan(x);
+      }
+    });
+
+    it('lets the tank give back its charging water behind that valve, in the same pipe', () => {
+      const still = [item('boiler:curflowtemp', 20), item('boiler:burngas', 'off')];
+      const valve = (v: string) => [
+        item('solar:heatassistvalve', v),
+        item('solar:retheatassist', 35.1)
+      ];
+      const plant = (charging: string) => [
+        ...still,
+        solar[0]!,
+        item('boiler:dhw/curtemp', 47.3, 'dhw'),
+        item('boiler:dhw/charging', charging, 'dhw'),
+        ...station(3, 'off').slice(0, 4)
+      ];
+      // the return at the right end of the tank
+      const own = (html: string, width: number) => {
+        const { x, y } = boxes(html).found.find((b) => b.w === 198)!;
+        return html.includes(
+          width === 400 ? `d="M${x + 194} ${y + 48} H340"` : `d="M${x + 174} ${y} V`
+        );
+      };
+      for (const width of [1200, 400] as const) {
+        const without = render(plant('on'), width);
+        const closed = render([...plant('on'), ...valve('off')], width);
+        check(closed, `charging @${width}`);
+        expect(own(without, width)).toBe(true);
+        expect(own(closed, width)).toBe(false);
+        // the part of the valve has the only return of the tank
+        const part = closed.split('aria-label="solar:heatassistvalve"')[1]!;
+        const flows = (html: string) => html.match(/class="sys-hp-flow"/g)?.length;
+        expect(flows(part.slice(0, part.indexOf('<polygon')))).toBe(1);
+        const idle = render([...plant('off'), ...valve('off')], width);
+        expect(idle).not.toContain('sys-hp-flow');
+      }
+    });
+
+    it('shows the temperatures the solar module measures in the buffer tank', () => {
+      const low = [
+        item('solar:cylmiddletemp', 38.3),
+        item('solar:cylbottomtemp', 28.4)
+      ];
+      const cur = tank.find((i) => i.key === 'boiler:dhw/curtemp')!;
+      const buffer = dhwCircuits([...tank, ...low, ...station(3)])[0]!;
+      expect(buffer).toMatchObject({ middle: 38.3, bottom: 28.4 });
+      expect(buffer.celsius).toBeCloseTo((Number(cur.dv.v) + 38.3 + 28.4) / 3);
+      for (const width of [1200, 400]) {
+        expect(render([...boiler, ...tank, ...low, ...station(3)], width)).toContain(
+          '>38.3°<'
+        );
+      }
+      // a hot water tank keeps its own temperature only
+      expect(dhwCircuits([...tank, ...low])[0]!.middle).toBeUndefined();
+    });
+
     it('takes the temperature of the tank from the station when it has none', () => {
       const mode = item('thermostat:dhw/mode', 'auto', 'dhw');
       expect(dhwCircuits([mode, ...station(3)]).map((w) => w.temp)).toEqual([
