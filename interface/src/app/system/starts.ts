@@ -113,7 +113,7 @@ export const toBars = (
   locale: string,
   todayLabel: string
 ): Bar[] => {
-  if (!data) return [];
+  if (!data?.counters || !data.points) return [];
   const s = SOURCES[src];
   const idx = (id: string | undefined) => (id ? data.counters.indexOf(id) : -1);
   const iStarts = idx(s.starts);
