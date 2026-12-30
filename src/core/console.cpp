@@ -279,6 +279,24 @@ static void setup_commands(std::shared_ptr<Commands> const & commands) {
                               EMSESP::network_.schedule_reconnect();
                           });
 
+    // serial console only and without su: a certificate is only accepted when it's signed for this gateway. The web installer
+    // reads the answer, so keep docs/Gateway-Certificate.md up to date
+    if (EMSESP::system_.gateway_status()[0]) {
+        commands->add_command(ShellContext::MAIN,
+                              CommandFlags::LOCAL,
+                              string_vector{F_(set), F_(gatewaycert)},
+                              {F_(certificate_mandatory)},
+                              [](Shell & shell, const std::vector<std::string> & arguments) {
+                                  JsonDocument doc;
+                                  JsonObject   output = doc.to<JsonObject>();
+                                  if (System::command_gatewaycert(arguments.front().c_str(), -1, output)) {
+                                      shell.printfln(" Gateway: %s %s", EMSESP::system_.gateway_status(), EMSESP::system_.gateway_model());
+                                  } else {
+                                      shell.printfln("Certificate refused: %s", output["message"].as<const char *>());
+                                  }
+                              });
+    }
+
     commands->add_command(ShellContext::MAIN,
                           CommandFlags::ADMIN,
                           string_vector{F_(set), F_(board_profile)},

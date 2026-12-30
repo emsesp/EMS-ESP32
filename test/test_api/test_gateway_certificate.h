@@ -124,9 +124,25 @@ void security_test_gateway_keys() {
     Mqtt::mqtt_commands(Mqtt::Commands::COMMANDS_VALUES);
 }
 
+// on the serial console it needs no login, telnet doesn't have it
+void security_test_gateway_console() {
+    const std::string command = "set gatewaycert " + gwcert::CERT;
+
+    auto serial_shell = std::make_shared<EMSESPConsole>(application, stream, true);
+    output_buffer[0] = '\0';
+    serial_shell->invoke_command(command);
+    TEST_ASSERT_NOT_NULL(strstr(output_buffer, GATEWAY_PUBLIC_KEYS.size() ? "Certificate refused: made for another gateway" : "Command not found"));
+
+    auto network_shell = std::make_shared<EMSESPConsole>(application, stream, false);
+    output_buffer[0] = '\0';
+    network_shell->invoke_command(command);
+    TEST_ASSERT_NOT_NULL(strstr(output_buffer, "Command not found"));
+}
+
 void run_gateway_certificate_tests() {
     RUN_TEST(security_test_gateway_certificate_valid);
     RUN_TEST(security_test_gateway_certificate_refused);
     RUN_TEST(security_test_gateway_certificate_format);
     RUN_TEST(security_test_gateway_keys);
+    RUN_TEST(security_test_gateway_console);
 }

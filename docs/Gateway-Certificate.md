@@ -23,11 +23,13 @@ For questions about the hardware, contact the seller of the gateway. Problems wi
 
 ## Adding a certificate
 
-A certificate is one line of text that starts with `EMSESP-GW1|` and only works on the gateway it was made for. An admin can
-add it in two ways:
+A certificate is one line of text that starts with `EMSESP-GW1|` and only works on the gateway it was made for. It can
+be added in three ways:
 
-- Web UI: Status > Hardware, the Add button next to Gateway Certificate
-- Console: `call system gatewaycert <certificate>`, or the same command through the API. It isn't accepted over MQTT or Modbus
+- Web UI, as admin: Status > Hardware, the Add button next to Gateway Certificate
+- Console, as admin: `call system gatewaycert <certificate>`, or the same command through the API. It isn't accepted over MQTT or Modbus
+- Serial console over USB, without a login: `set gatewaycert <certificate>`. It answers with `Gateway: verified <model>` or
+  `Certificate refused: <reason>`
 
 A certificate that isn't valid is refused, and the one that was saved stays. It is kept after a firmware update and a factory
 reset, and isn't part of a system backup. After erasing the whole flash chip it has to be added again.
