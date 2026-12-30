@@ -85,6 +85,10 @@ Water::Water(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
         register_device_value(tag, &wwRetTemp_, DeviceValueType::UINT16, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(retTemp), DeviceValueUOM::DEGREES);
         register_device_value(tag, &wwPump_, DeviceValueType::BOOL, FL_(wwPump), DeviceValueUOM::NONE);
         register_device_value(tag, &wwMaxTemp_, DeviceValueType::UINT8, FL_(wwMaxTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwMaxTemp));
+        if (tag == DeviceValueTAG::TAG_DHW3) { // from 0x07AA, only known for dhw3
+            register_device_value(tag, &wwSetTemp_, DeviceValueType::UINT8, FL_(wwSetTemp), DeviceValueUOM::DEGREES);
+            register_device_value(tag, &wwFlowTempOffset_, DeviceValueType::UINT8, FL_(wwFlowTempOffset), DeviceValueUOM::DEGREES_R);
+        }
         register_device_value(tag, &wwSelTemp_, DeviceValueType::UINT8, FL_(wwSelTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwSelTemp));
         register_device_value(tag, &wwRedTemp_, DeviceValueType::UINT8, FL_(wwRedTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwRedTemp));
         register_device_value(tag, &wwHotTemp_, DeviceValueType::UINT8, FL_(wwHotTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwHotTemp));
@@ -120,6 +124,8 @@ void Water::process_SM100wwTemperature(const std::shared_ptr<const Telegram> & t
 // Solar Module(0x2A) -> (0x00), (0x7AA), data: 64 00 04 00 03 00 28 01 0F
 void Water::process_SM100wwStatus(const std::shared_ptr<const Telegram> & telegram) {
     has_update(telegram, wwPump_, 0);
+    has_update(telegram, wwSetTemp_, 6);        // comfort or eco temperature, whichever is in use, #3674
+    has_update(telegram, wwFlowTempOffset_, 8); // buffer tank setpoint is wwSetTemp + this, setting looks to be 0x7A6 offset 20
 }
 
 // SM100wwParam - 0x07A6, Solar Module(0x2A) -> (0x00)

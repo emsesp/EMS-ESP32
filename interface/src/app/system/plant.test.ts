@@ -18,7 +18,13 @@ import {
   trunk
 } from './PlantView';
 import { DhwTile } from './Tiles';
-import { type SysItem, dhwTempItem, dhwUpperItem, withoutUnusedCirc } from './model';
+import {
+  type SysItem,
+  dhwTempItem,
+  dhwUpperItem,
+  freshWater,
+  withoutUnusedCirc
+} from './model';
 
 const item = (
   key: string,
@@ -568,6 +574,39 @@ describe('hot water temperature', () => {
     const two = card([...tank, item('boiler:dhw/curtemp', 60, 'dhw2'), ...station]);
     expect(two).toMatch(/sys-big">43.2/);
     expect(two).not.toContain('Buffer Tank');
+  });
+
+  it('edits the station temperature that is in use, eco or comfort (#3674)', () => {
+    const set = (inUse?: number, n?: number) => {
+      const mode = item('thermostat:dhw/modetype', 'Eco', 'dhw');
+      return freshWater([
+        item('water:dhw/temp', 46.1, 'dhw3'),
+        item('water:dhw/seltemp', 52, 'dhw3'),
+        item('water:dhw/redtemp', 45, 'dhw3'),
+        ...(inUse === undefined ? [] : [item('water:dhw/settemp', inUse, 'dhw3')]),
+        ...(n === undefined ? [] : [{ ...mode, dv: { ...mode.dv, n } }])
+      ])?.set?.key;
+    };
+    expect(set(45, 1)).toBe('water:dhw/redtemp');
+    expect(set(52, 1)).toBe('water:dhw/redtemp'); // settemp follows a mode change later
+    expect(set(52, 2)).toBe('water:dhw/seltemp');
+    expect(set(0, 0)).toBe('water:dhw/seltemp');
+    // no mode type: by value
+    expect(set(45)).toBe('water:dhw/redtemp');
+    expect(set(52)).toBe('water:dhw/seltemp');
+    expect(set(71)).toBe('water:dhw/settemp');
+    expect(set()).toBe('water:dhw/seltemp');
+  });
+
+  it('shows the station temperature in use in the schematic (#3674)', () => {
+    const station = [
+      item('water:dhw/temp', 46.1, 'dhw3'),
+      item('water:dhw/seltemp', 52, 'dhw3')
+    ];
+    expect(dhwCircuits(station)[0]!.set).toBe(52);
+    expect(
+      dhwCircuits([...station, item('water:dhw/settemp', 45, 'dhw3')])[0]!.set
+    ).toBe(45);
   });
 
   it('hides the circulation of a boiler without a pump when a station has it', () => {

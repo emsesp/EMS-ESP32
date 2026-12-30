@@ -1744,6 +1744,28 @@ void passive_cooling_test() {
     check("hpvk2", "0");
 }
 
+// fresh water station: the setpoint in use and the offset to the buffer tank, telegram from an MS100 in eco mode. #3674
+void station_settemp_test() {
+    auto station = EMSFactory::add(EMSdevice::DeviceType::WATER, 0x2A, 163, "27.09", "MS100", EMSdevice::EMS_DEVICE_FLAG_SM100, EMSdevice::Brand::NO_BRAND);
+    TEST_ASSERT_NOT_NULL(station.get());
+
+    auto send = [&](uint8_t offset, std::initializer_list<uint8_t> data) {
+        station->handle_telegram(std::make_shared<const Telegram>(Telegram::Operation::RX, 0x2A, 0x00, 0x7AA, offset, data.begin(), data.size()));
+    };
+    auto check = [&](const char * name, const char * expected) {
+        JsonDocument doc;
+        TEST_ASSERT_TRUE(station->get_value_info(doc.to<JsonObject>(), name, DeviceValueTAG::TAG_DHW3));
+        TEST_ASSERT_EQUAL_STRING(expected, doc["value"].as<std::string>().c_str());
+    };
+
+    send(0, {0x00, 0x02, 0x04, 0x00, 0x03, 0x00, 0x2D, 0x01, 0x08});
+    check("settemp", "45");
+    check("flowtempoffset", "8");
+    send(6, {0x34}); // a change is sent on its own
+    check("settemp", "52");
+    check("flowtempoffset", "8");
+}
+
 // RC300 dhw/chargeduration: 11.05 sends minutes modulo 256, other 11.x versions steps of 15 minutes. #3318 #3635
 void chargeduration_test() {
     auto check = [](uint8_t device_id, uint8_t minor, const char * raw, const char * expected) {
@@ -2078,6 +2100,7 @@ int main() {
     RUN_TEST(collectorarea_test);
     RUN_TEST(hphystpool_test);
     RUN_TEST(passive_cooling_test);
+    RUN_TEST(station_settemp_test);
     RUN_TEST(fanspd_test); // last, its devices are gone but their commands stay registered
     RUN_TEST(mode_write_test); // clears all devices
     RUN_TEST(flowtemp_write_test);

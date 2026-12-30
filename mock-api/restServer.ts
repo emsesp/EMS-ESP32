@@ -6776,7 +6776,10 @@ const EXTERNAL_SYSTEM = {
     [0, 3, 'dhw3 pump modulation', 'dhw3/pumpmod'],
     [0, 4, 'dhw3 flow rate', 'dhw3/flow'],
     [100, 3, 'dhw3 return valve', 'dhw3/valvereturn'],
+    [45, 1, 'dhw3 set temperature', 'dhw3/settemp'],
+    [8, 2, 'dhw3 flow temperature offset', 'dhw3/flowtempoffset'],
     [52, 1, 'dhw3 selected temperature', 'dhw3/seltemp', true],
+    [45, 1, 'dhw3 reduced temperature', 'dhw3/redtemp', true],
     [60, 1, 'dhw3 maximum temperature', 'dhw3/maxtemp', true],
     ['off', 0, 'dhw3 circulation active', 'dhw3/circ', true],
     ['3x3min', 0, 'dhw3 circulation pump mode', 'dhw3/circmode', CIRC_MODES]

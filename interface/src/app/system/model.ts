@@ -348,7 +348,16 @@ export const freshWater = (
   const temp = items
     .filter((i) => i.key === 'water:dhw/temp' && dhwNo(i.tag) >= 3)
     .sort((a, b) => dhwNo(a.tag) - dhwNo(b.tag))[0];
-  return temp && { temp, set: findItem(items, 'water:dhw/seltemp', temp.tag) };
+  if (!temp) return undefined;
+  // settemp is the temperature in use: the comfort (seltemp) or eco (redtemp) setting, the card edits that one (#3674)
+  const inUse = findItem(items, 'water:dhw/settemp', temp.tag);
+  const comfort = findItem(items, 'water:dhw/seltemp', temp.tag);
+  const eco = findItem(items, 'water:dhw/redtemp', temp.tag);
+  const modeType = findItem(items, 'thermostat:dhw/modetype')?.dv.n; // 0 off, 1 eco, 2 comfort, 3 eco+
+  if (modeType === 1 && eco) return { temp, set: eco };
+  if (modeType === 0 || modeType === 2 || !inUse) return { temp, set: comfort };
+  // neither, e.g. while disinfecting: show it, there is nothing to edit
+  return { temp, set: [comfort, eco].find((i) => i?.dv.v === inUse.dv.v) ?? inUse };
 };
 
 /** A boiler without a circulation pump still reports its settings, they do nothing when a station has the pump (#3680). */

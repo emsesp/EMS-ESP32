@@ -175,6 +175,7 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
       set:
         numVal(get('thermostat:dhw/settemp')) ??
         numVal(get('boiler:dhw/seltemp')) ??
+        numVal(get('water:dhw/settemp')) ??
         numVal(get('water:dhw/seltemp')),
       charging:
         isOn(get('boiler:dhw/charging')) ||
