@@ -1128,6 +1128,7 @@ const pl: Translation = {
   SYS_FLOW: 'Zasilanie', 
   SYS_RETURN: 'Powrót', 
   SYS_HEADER: 'Sprzęgło hydr.',
+  SYS_EXTERNAL_HEATING: 'Ogrzewanie zewn.',
   SYS_PLANT_VIEW: 'Schemat instalacji',
   SYS_PLANT_FULLSCREEN: 'Pełny ekran',
   SYS_PLANT_SENSORS: 'Przypisz czujniki',

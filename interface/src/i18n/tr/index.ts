@@ -1120,6 +1120,7 @@ const tr: Translation = {
   SYS_FLOW: 'Gidiş', 
   SYS_RETURN: 'Dönüş', 
   SYS_HEADER: 'Denge kabı',
+  SYS_EXTERNAL_HEATING: 'Harici ısıtma',
   SYS_PLANT_VIEW: 'Sistem görünümü',
   SYS_PLANT_FULLSCREEN: 'Tam ekran',
   SYS_PLANT_SENSORS: 'Sensörleri yerleştir',

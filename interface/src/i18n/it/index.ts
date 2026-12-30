@@ -1122,6 +1122,7 @@ const it: Translation = {
   SYS_FLOW: 'Mandata', 
   SYS_RETURN: 'Ritorno', 
   SYS_HEADER: 'Separatore idr.',
+  SYS_EXTERNAL_HEATING: 'Riscaldamento esterno',
   SYS_PLANT_VIEW: 'Schema impianto',
   SYS_PLANT_FULLSCREEN: 'Schermo intero',
   SYS_PLANT_SENSORS: 'Assegna sensori',

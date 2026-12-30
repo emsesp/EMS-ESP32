@@ -1114,6 +1114,7 @@ const cs: Translation = {
   SYS_FLOW: 'Přívod', 
   SYS_RETURN: 'Zpátečka', 
   SYS_HEADER: 'Hydr. vyrovnávač',
+  SYS_EXTERNAL_HEATING: 'Externí topení',
   SYS_PLANT_VIEW: 'Schéma systému',
   SYS_PLANT_FULLSCREEN: 'Celá obrazovka',
   SYS_PLANT_SENSORS: 'Přiřadit čidla',

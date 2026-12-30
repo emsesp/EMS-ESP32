@@ -1124,6 +1124,7 @@ const nl: Translation = {
   SYS_FLOW: 'Aanvoer', 
   SYS_RETURN: 'Retour', 
   SYS_HEADER: 'Open verdeler',
+  SYS_EXTERNAL_HEATING: 'Externe verwarming',
   SYS_PLANT_VIEW: 'Installatiebeeld',
   SYS_PLANT_FULLSCREEN: 'Volledig scherm',
   SYS_PLANT_SENSORS: 'Sensoren plaatsen',

@@ -362,6 +362,28 @@ describe('low loss header', () => {
     }
   });
 
+  it('feeds heating on an external controller, which asks with 0-10 V', () => {
+    const em100 = (volt: number, minv = 0) => [
+      ...[...boiler, header(49.2)],
+      { ...item('extension:input', volt), menu: 'extension' },
+      item('extension:minv', minv),
+      item('extension:setpoint', 54)
+    ];
+    const circuits = (items: SysItem[]) => plantData(items).circuits;
+    expect(circuits(em100(5.7))).toMatchObject([{ on: true, target: 54 }]);
+    expect(circuits(em100(0))).toMatchObject([{ on: false, target: undefined }]);
+    expect(circuits(em100(0.5, 0.5))).toMatchObject([{ on: false }]);
+    // the thermostat's own circuits say more
+    expect(circuits([...em100(5.7), ...circuit(1)])).toMatchObject([{ tag: 'hc1' }]);
+    for (const width of [1200, 400]) {
+      const html = render(em100(5.7), width);
+      expect(check(html, `external @${width}`)).toBe(2);
+      expect(html).toContain('>External Heating<');
+      expect(html).toContain('→ 54°');
+      expect(moving(html)).toBeGreaterThan(moving(render(em100(0), width)));
+    }
+  });
+
   it('draws the charging pump of a tank behind it only', () => {
     const pumps = (items: SysItem[], width: number) =>
       render(items, width).split('<circle r="7"').length - 1;

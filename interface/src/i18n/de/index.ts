@@ -1135,6 +1135,7 @@ const de: Translation = {
   SYS_FLOW: 'Vorlauf', 
   SYS_RETURN: 'Rücklauf', 
   SYS_HEADER: 'Hydr. Weiche',
+  SYS_EXTERNAL_HEATING: 'Externe Heizung',
   SYS_PLANT_VIEW: 'Anlagenbild',
   SYS_PLANT_FULLSCREEN: 'Vollbild',
   SYS_PLANT_SENSORS: 'Sensoren zuordnen',

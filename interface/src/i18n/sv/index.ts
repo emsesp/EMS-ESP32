@@ -1113,6 +1113,7 @@ const sv: Translation = {
   SYS_FLOW: 'Framledning', 
   SYS_RETURN: 'Retur', 
   SYS_HEADER: 'Hydr. utjämnare',
+  SYS_EXTERNAL_HEATING: 'Extern värme',
   SYS_PLANT_VIEW: 'Anläggningsbild',
   SYS_PLANT_FULLSCREEN: 'Helskärm',
   SYS_PLANT_SENSORS: 'Placera givare',

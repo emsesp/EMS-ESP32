@@ -1106,6 +1106,7 @@ const en: BaseTranslation = {
   SYS_FLOW: 'Flow', 
   SYS_RETURN: 'Return', 
   SYS_HEADER: 'Low loss header',
+  SYS_EXTERNAL_HEATING: 'External Heating',
   SYS_PLANT_VIEW: 'Schematic',
   SYS_PLANT_FULLSCREEN: 'Full Screen',
   SYS_PLANT_SENSORS: 'Assign Sensors',

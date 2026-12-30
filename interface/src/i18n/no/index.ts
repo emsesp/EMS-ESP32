@@ -1114,6 +1114,7 @@ const no: Translation = {
   SYS_FLOW: 'Fremløp', 
   SYS_RETURN: 'Retur', 
   SYS_HEADER: 'Blandepotte',
+  SYS_EXTERNAL_HEATING: 'Ekstern varme',
   SYS_PLANT_VIEW: 'Anleggsbilde',
   SYS_PLANT_FULLSCREEN: 'Fullskjerm',
   SYS_PLANT_SENSORS: 'Plasser sensorer',

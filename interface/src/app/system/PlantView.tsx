@@ -57,7 +57,36 @@ export interface PlantCircuit {
   valve: number | undefined; // mixing valve in percent, undefined without one
   hasPump: boolean;
   cooling: boolean;
+  page?: string; // of the extension module, for heating on an external controller
 }
+
+export const circuitName = (LL: TranslationFunctions, c: PlantCircuit): string =>
+  c.page ? LL.SYS_EXTERNAL_HEATING() : LL.SYS_HC(c.tag.slice(2));
+
+/**
+ * Heating on an external controller, which asks the boiler for heat with 0-10 V at an extension module (EM100).
+ * That is all the devices know of it (#3674).
+ */
+const externalCircuit = (items: readonly SysItem[]): PlantCircuit[] => {
+  const input = findItem(items, 'extension:input');
+  const volt = numVal(input);
+  if (!input || volt === undefined) return [];
+  const on = volt > (numVal(findItem(items, 'extension:minv')) ?? 0);
+  return [
+    {
+      tag: 'ext',
+      room: undefined,
+      target: on ? numVal(findItem(items, 'extension:setpoint')) : undefined,
+      setback: false,
+      on,
+      flow: undefined,
+      valve: undefined,
+      hasPump: false,
+      cooling: false,
+      page: input.menu
+    }
+  ];
+};
 
 export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
   heatingCircuits(items).map((tag) => {
@@ -983,7 +1012,7 @@ const Circuit = ({
   const heat = takesHeat(c);
   const flows = c.on && !cutOff;
   const color = `color-mix(in srgb, ${WARM} ${Math.round(share * 100)}%, ${COLD})`;
-  const name = LL.SYS_HC(c.tag.slice(2));
+  const name = circuitName(LL, c);
   // a sensor the user placed here wins over the system's flow
   const flow =
     c.flow ?? (c.valve === undefined && !flowSensor ? systemFlow : undefined);
@@ -1053,7 +1082,7 @@ const Circuit = ({
         <SensorChip x={96 + width} y={y + 38} sensor={returnSensor} color={COLD} />
       )}
       <text x="180" y={y + 12} className="sys-plant-big">
-        {deg(c.room)}
+        {c.page ? (c.on ? LL.ON() : LL.OFF()) : deg(c.room)}
       </text>
       <text x="180" y={y + 28} className="sys-hp-lbl">
         {c.setback
@@ -1331,6 +1360,7 @@ export const plantData = (items: readonly SysItem[]) => {
   const collector = get('solar:collectortemp');
   const solarPump = get('solar:solarpump');
   const vent = (name: string) => get(`ventilation:${name}`);
+  const circuits = plantCircuits(items);
 
   return {
     flowTemp: tc1 ?? curFlow,
@@ -1352,7 +1382,7 @@ export const plantData = (items: readonly SysItem[]) => {
     speed: numVal(compSpdItem(items)),
     hpState,
     hpPage: get('heatpump:hpcompon') ?? get('heatpump:hpactivity'),
-    circuits: plantCircuits(items),
+    circuits: circuits.length ? circuits : externalCircuit(items),
     waters: dhwCircuits(items),
     hasSolar: !!collector || !!solarPump,
     collector: numVal(collector),
@@ -2011,7 +2041,7 @@ export const PlantView = ({
                 y={p.y}
                 width={narrow ? 198 : 138}
                 returnX={narrow ? 340 : 272}
-                onOpen={open(p.c.tag)}
+                onOpen={open(p.c.page ?? p.c.tag)}
                 cutOff={circuitsCutOff}
                 systemFlow={systemFlow}
                 flowSensor={at(`${p.c.tag}.flow`)}
