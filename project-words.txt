@@ -1552,3 +1552,5 @@ reserv
 NZST
 NZDT
 heatloss
+gatewaycert
+gwcert
