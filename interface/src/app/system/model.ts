@@ -373,6 +373,16 @@ export const withoutUnusedCirc = (items: SysItem[]): SysItem[] => {
     : items;
 };
 
+/** The set temperatures of a buffer tank follow the fresh water station, they are only in "All Values" (#3680). */
+export const withoutTankTemps = (items: SysItem[]): SysItem[] =>
+  freshWater(items)
+    ? items.map((i) =>
+        i.key === 'boiler:dhw/seltemp' || i.key === 'boiler:dhw/seltemplow'
+          ? { ...i, level: 2 }
+          : i
+      )
+    : items;
+
 /** Hybrids (HM200) report the compressor speed in hpcompspder1 and leave hpcompspd at 0. */
 export const compSpdItem = (items: readonly SysItem[]): SysItem | undefined => {
   const er1 = findItem(items, 'heatpump:hpcompspder1');

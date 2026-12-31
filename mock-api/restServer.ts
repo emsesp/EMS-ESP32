@@ -315,7 +315,8 @@ interface MockData {
   // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power),
   // 'gas-simple': only a Nefit Trendline and a Moduline 200, no outdoor sensor, gas meter or custom entities
   // 'gas-external': GB192i with a buffer tank, solar and fresh water station, and the heating on an external
-  // controller at an EM100 (#3674), 'gas-external-off': the same while the controller asks for no heat
+  // controller at an EM100 (#3674), 'gas-external-off': the same while the controller asks for no heat,
+  // 'gas-external-dhw': the same while the boiler charges the buffer tank and the station is running (#3680)
   heating: string;
 }
 
@@ -431,6 +432,10 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   {
     name: 'heating on an external controller (EM100) asking for no heat #3674',
     values: { heating: 'gas-external-off' }
+  },
+  {
+    name: 'heating on an external controller (EM100), charging the buffer tank, fresh water station running #3680',
+    values: { heating: 'gas-external-dhw' }
   }
 ];
 
@@ -1052,7 +1057,7 @@ ${choices('gateway', ['', 'verified', 'unregistered', 'unverified'])}
 <p>Board profile is set in Application settings (not here).</p>
 <h3>Heating system</h3>
 <ul>
-${choices('heating', ['heatpump', 'gas', 'gas-nrg', 'gas-simple', 'gas-external', 'gas-external-off'])}
+${choices('heating', ['heatpump', 'gas', 'gas-nrg', 'gas-simple', 'gas-external', 'gas-external-off', 'gas-external-dhw'])}
 </ul>
 <h3>User</h3>
 <p>Signed in as: <b id="user">?</b> <a href="#" data-token="admin">admin</a> | <a href="#" data-token="guest">guest</a></p>
@@ -6673,7 +6678,7 @@ const emsesp_deviceentities_14 = entitiesFromData(emsesp_devicedata_14, {
   'hc1 current room temperature': 'hc1/currtemp'
 });
 
-// 16-20 - the 'gas-external' system, with the values its owner posted in #3674 and #3675
+// 16-20 - the 'gas-external' system, with the values its owner posted in #3674, #3675 and #3680
 // rows are: value, unit, name, short name, and true when it can be changed (or its options, when not off/on)
 type DeviceRow = [
   v: string | number,
@@ -6692,6 +6697,8 @@ const CIRC_MODES = [
   '6x3min',
   'continuous'
 ];
+const THERMOSTAT_CIRC = ['off', 'on', 'According to DHW time program', 'auto'];
+const WEEKDAYS = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su', 'all'];
 const deviceFromRows = (rows: DeviceRow[]) => {
   const data = {
     nodes: rows.map(([v, u, name, short, writable]) => ({
@@ -6741,6 +6748,11 @@ const EXTERNAL_SYSTEM = {
     [41047.9, 5, 'dhw energy', 'dhw/nrg'],
     [53, 1, 'dhw set temperature', 'dhw/settemp'],
     [53, 1, 'dhw selected temperature', 'dhw/seltemp', true],
+    [40, 1, 'dhw selected lower temperature', 'dhw/seltemplow', true],
+    [60, 1, 'dhw single charge temperature', 'dhw/seltempsingle', true],
+    [12, 2, 'dhw flow temperature offset', 'dhw/flowtempoffset', true],
+    [80, 1, 'dhw maximum temperature', 'dhw/maxtemp', true],
+    [70, 1, 'dhw disinfection temperature', 'dhw/disinfectiontemp', true],
     [51.8, 1, 'dhw current intern temperature', 'dhw/curtemp'],
     [51.8, 1, 'dhw current extern temperature', 'dhw/curtemp2'],
     ['off', 0, 'dhw circulation pump available', 'dhw/circpump', true],
@@ -6748,6 +6760,7 @@ const EXTERNAL_SYSTEM = {
     ['off', 0, 'dhw circulation active', 'dhw/circ', true],
     ['on', 0, 'dhw activated', 'dhw/activated', true],
     ['off', 0, 'dhw charging', 'dhw/charging'],
+    ['off', 0, 'dhw 3-way valve active', 'dhw/3wayvalve'],
     [12726, 0, 'dhw starts', 'dhw/starts'],
     [172797, 8, 'dhw active time', 'dhw/workm']
   ]),
@@ -6757,7 +6770,17 @@ const EXTERNAL_SYSTEM = {
     [-8, 1, 'minimal external temperature', 'minexttemp', true],
     ['eco', 0, 'dhw operating mode', 'dhw/mode'],
     ['eco', 0, 'dhw mode type', 'dhw/modetype'],
-    ['off', 0, 'dhw charge', 'dhw/charge', true]
+    ['off', 0, 'dhw charge', 'dhw/charge', true],
+    [
+      'According to DHW time program',
+      0,
+      'dhw circulation pump mode',
+      'dhw/circmode',
+      THERMOSTAT_CIRC
+    ],
+    ['off', 0, 'dhw disinfecting', 'dhw/disinfecting', true],
+    ['fr', 0, 'dhw disinfection day', 'dhw/disinfectday', WEEKDAYS],
+    [210, 8, 'dhw disinfection time', 'dhw/disinfecttime', true]
   ]),
   18: deviceFromRows([
     [15.4, 1, 'collector temperature (TS1)', 'collectortemp'],
@@ -6803,9 +6826,55 @@ const EXTERNAL_SYSTEM = {
     [52, 1, 'dhw3 selected temperature', 'dhw3/seltemp', true],
     [45, 1, 'dhw3 reduced temperature', 'dhw3/redtemp', true],
     [60, 1, 'dhw3 maximum temperature', 'dhw3/maxtemp', true],
+    [59, 1, 'dhw3 extra hot temperature', 'dhw3/hottemp', true],
+    [60, 1, 'dhw3 daily temperature', 'dhw3/dailytemp', true],
+    [71, 1, 'dhw3 disinfection temperature', 'dhw3/disinfectiontemp', true],
     ['off', 0, 'dhw3 circulation pulse controlled', 'dhw3/circpulse', true],
-    ['3x3min', 0, 'dhw3 circulation pump mode', 'dhw3/circmode', CIRC_MODES]
+    ['3x3min', 0, 'dhw3 circulation pump mode', 'dhw3/circmode', CIRC_MODES],
+    ['on', 0, 'dhw3 circulation time controlled', 'dhw3/circtc', true],
+    ['off', 0, 'dhw3 keep warm', 'dhw3/keepwarm', true],
+    ['no heat', 0, 'dhw3 status 2', 'dhw3/status2']
   ])
+};
+// 'gas-external-dhw': the values that differ, by name
+const EXTERNAL_DHW: Record<number, Record<string, string | number>> = {
+  16: {
+    'tapwater active': 'on',
+    'selected flow temperature': 69,
+    'heating pump modulation': 100,
+    'current flow temperature': 48.8,
+    'return temperature': 41.6,
+    'low loss header': 48.8,
+    'Heatblock temperature': 46.5,
+    gas: 'on',
+    'flame current': 43.1,
+    fan: 'on',
+    'burner selected max power': 41,
+    'burner current power': 41,
+    'service code number': 201,
+    'dhw current intern temperature': 48,
+    'dhw current extern temperature': 48,
+    'dhw charging': 'on',
+    'dhw 3-way valve active': 'on'
+  },
+  18: {
+    'collector temperature (TS1)': 33.7,
+    'cylinder bottom temperature (TS2)': 26.8,
+    'cylinder middle temperature (TS14)': 39.3,
+    'return temperature heat assistance (TS4)': 39.3
+  },
+  19: { 'output IO1': 41 },
+  20: {
+    'dhw3 current temperature': 48.3,
+    'dhw3 storage intern temperature': 51.3,
+    'dhw3 cold water': 44.7,
+    'dhw3 temperature 5': 44.7,
+    'dhw3 return temperature': 35.8,
+    'dhw3 pump': 'on',
+    'dhw3 pump modulation': 16,
+    'dhw3 flow rate': 8.5,
+    'dhw3 status 2': 'heat request'
+  }
 };
 const isExternal = () => mock_data.heating.startsWith('gas-external');
 
@@ -6920,6 +6989,12 @@ function deviceNodes(id: number) {
     // the external controller asks for no heat: the first four values of the EM100 are 0
     return {
       nodes: data.nodes.map((n: any, i: number) => (i < 4 ? { ...n, v: 0 } : n))
+    };
+  }
+  const running = EXTERNAL_DHW[id];
+  if (running && mock_data.heating === 'gas-external-dhw') {
+    return {
+      nodes: data.nodes.map((n: any) => ({ ...n, v: running[n.id.slice(2)] ?? n.v }))
     };
   }
   const extra = gasBoilerNodes(id);

@@ -23,6 +23,7 @@ import {
   dhwTempItem,
   dhwUpperItem,
   freshWater,
+  withoutTankTemps,
   withoutUnusedCirc
 } from './model';
 
@@ -623,6 +624,24 @@ describe('hot water temperature', () => {
     ]);
     expect(keys([...boilerCirc('on'), station])).toHaveLength(4);
     expect(keys(boilerCirc('off'))).toHaveLength(3);
+  });
+
+  it('has the set temperatures of a buffer tank only in All Values (#3680)', () => {
+    const tank = [
+      item('boiler:dhw/seltemp', 53, 'dhw'),
+      item('boiler:dhw/seltemplow', 40, 'dhw'),
+      cur
+    ].map((i) => ({ ...i, level: 1 as const }));
+    const station = item('water:dhw/temp', 46.1, 'dhw3');
+    const levels = (items: SysItem[]) =>
+      withoutTankTemps(items)
+        .slice(0, 3)
+        .map((i) => i.level);
+    expect(levels([...tank, station])).toEqual([2, 2, 1]);
+    expect(levels(tank)).toEqual([1, 1, 1]);
+    // with a second tank dhw is still hot water
+    const second = item('boiler:dhw/curtemp', 60, 'dhw2');
+    expect(levels([...tank, second, station])).toEqual([1, 1, 1]);
   });
 
   it('is drawn with the upper sensor when curtemp is a favorite', () => {
