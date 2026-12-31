@@ -26,13 +26,14 @@ For questions about the hardware, contact the seller of the gateway. Problems wi
 A gateway you already own may show "BBQKees Gateway (not yet registered)". Everything works without a certificate, but you
 can ask for one:
 
-1. Find the factory MAC address of the gateway: as admin, go to Status > Hardware in the Web UI and click the Add button
-   next to Gateway Certificate. If it isn't shown there, run `show system` on the System Log page and copy the "Base MAC
-   Address". Don't use the MAC address on the Network page, with Ethernet that is a different one and the certificate would
-   be refused.
-2. Send the MAC address and your order number to BBQKees Electronics, through their
+1. As admin, go to Status > Hardware in the Web UI and copy the whole Hardware line, for example
+   `BBQKees Electronics E32V2.2 rev.2.2/2024073`.
+2. Find the factory MAC address of the gateway: click the Add button next to Gateway Certificate. If it isn't shown there,
+   run `show system` on the System Log page and copy the "Base MAC Address". Don't use the MAC address on the Network page,
+   with Ethernet that is a different one and the certificate would be refused.
+3. Send the Hardware line, the MAC address and your order number to BBQKees Electronics, through their
    [contact page](https://bbqkees-electronics.nl/contact/).
-3. You get one line of text back. Add it as described below.
+4. You get one line of text back. Add it as described below.
 
 ## Adding a certificate
 
