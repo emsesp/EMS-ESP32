@@ -166,6 +166,7 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
       threeWay: get('boiler:dhw/chargetype')?.dv.n === 1,
       station, // heats the water as it is drawn, with heat from the buffer tank
       flow,
+      pumpMod: station ? get('water:dhw/pumpmod') : undefined, // of the pump that brings the heat
       temp: numVal(temp),
       upper: numVal(upper), // the upper sensor, temp is then the lower one
       // of a buffer tank with solar, see below
@@ -902,7 +903,7 @@ const HotWater = ({
 }) => {
   const { LL } = useI18nContext();
   const { no, station, flow, temp, upper, middle, bottom, celsius, set } = water;
-  const { charging, circ } = water;
+  const { charging, circ, pumpMod } = water;
   // the temperatures in the tank, from top to bottom, when it has more than one sensor
   const layers = [
     [36, upper ?? temp],
@@ -988,7 +989,9 @@ const HotWater = ({
         </text>
         <text x="196" y={y + 78} className="sys-hp-lbl">
           {drawn
-            ? format(drawn.dv.v, drawn.dv.u)
+            ? [drawn, pumpMod]
+                .flatMap((i) => (i ? format(i.dv.v, i.dv.u) : []))
+                .join(' · ')
             : charging && !station
               ? LL.SYS_CHARGING()
               : set !== undefined

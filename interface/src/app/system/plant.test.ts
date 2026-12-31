@@ -904,6 +904,15 @@ describe('hardware that reports differently', () => {
       expect(flows('off')).toBe(0);
     });
 
+    it('shows the modulation of the pump next to the flow while water is drawn', () => {
+      const text = (pump: string, ...more: SysItem[]) =>
+        render([...tank, ...station(3, pump), ...more]).replace(/<[^>]+>/g, '|');
+      const mod = item('water:dhw/pumpmod', 43, 'dhw3');
+      expect(text('on', mod)).toMatch(/9\.8[^|]* · 43/);
+      expect(text('on')).not.toContain(' · ');
+      expect(text('off', mod)).not.toContain('43');
+    });
+
     it('draws the circulation at the station, not at the buffer tank too', () => {
       const circ = (items: SysItem[]) => dhwCircuits(items).map((w) => w.circ?.key);
       expect(circ([...water(1), ...station(3)])).toEqual([
