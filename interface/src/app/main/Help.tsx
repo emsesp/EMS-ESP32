@@ -82,7 +82,7 @@ const summary = (
   stats?: readonly Stat[]
 ) =>
   [
-    `EMS-ESP v${s.emsesp_version} on ${s.model || boardProfileName(s.board) || s.esp_platform} (${s.esp_platform}, ${s.partition})`,
+    `EMS-ESP v${s.emsesp_version} on ${s.model || boardProfileName(s.board) || s.esp_platform} (${s.esp_platform}, ${s.partition})${s.official_build === false ? ', custom build' : ''}`,
     s.gateway_status &&
       `gateway ${s.gateway_status}${s.gateway_model ? ` (${s.gateway_model})` : ''}`,
     `uptime ${duration(s.uptime)}, free heap ${s.free_heap} KB, max block ${s.max_alloc_heap} KB`,

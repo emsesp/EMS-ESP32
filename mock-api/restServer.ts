@@ -286,6 +286,7 @@ let system_status = {
   board_profile: settings.board_profile, // active settings profile
   gateway_status: undefined as string | undefined, // set by mock_data
   gateway_model: undefined as string | undefined,
+  gateway_mac: undefined as string | undefined,
   status: 0
   // status: 3
 };
@@ -602,6 +603,7 @@ function applyMockData() {
       ? 'E32V2.2'
       : ''
     : undefined;
+  system_status.gateway_mac = v.gateway ? '3C:61:05:03:AB:2C' : undefined;
 }
 
 // set the ESP platform - using ESP32 will disable OTA and automatic version downloading

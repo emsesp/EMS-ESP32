@@ -270,6 +270,11 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
     if (EMSESP::system_.gateway_status()[0]) {                                           // left out if there is nothing to check certificates with
         root["gateway_status"] = EMSESP::system_.gateway_status();
         root["gateway_model"]  = EMSESP::system_.gateway_model(); // from the certificate
+        uint8_t mac[6];
+        char    gateway_mac[18];
+        esp_efuse_mac_get_default(mac); // a certificate is made for the factory MAC, Ethernet uses another one
+        snprintf(gateway_mac, sizeof(gateway_mac), "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+        root["gateway_mac"] = gateway_mac;
     }
 #if CONFIG_IDF_TARGET_ESP32S3 || CONFIG_IDF_TARGET_ESP32C3 || CONFIG_IDF_TARGET_ESP32S2
     root["temperature"] = (int)Helpers::transformNumFloat(EMSESP::system_.temperature(), 0, EMSESP::system_.fahrenheit() ? 2 : 0); // only 2 decimal places
