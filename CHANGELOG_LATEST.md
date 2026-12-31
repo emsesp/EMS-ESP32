@@ -118,7 +118,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Boiler/heat pump command `faulthistory`: reads all 20 records of the fault history (telegrams 0xC6 and 0xC7, one record per request) and writes them to the log with running number, code, start and end [#3619](https://github.com/emsesp/EMS-ESP32/discussions/3619)
 - heat pump with a passive cooling station (Buderus PKS9, Bosch HP-PCU): `hptk1` cooling flow temperature (TK1), `hpvk1` mixing valve (VK1) and `hpvk2` 3-way valve (VK2), both in %. Read from telegrams 0x0489 and 0x0488 [#3657](https://github.com/emsesp/EMS-ESP32/discussions/3657)
 - Settings > Download/Upload: a button to remove the crash dump, so an old one no longer shows up in the log and on the Dashboard after every restart [#3668](https://github.com/emsesp/EMS-ESP32/issues/3668)
-- Gateway certificate: a gateway made by BBQKees Electronics can show that it is genuine, checked on the gateway without a network connection. It is only a label, EMS-ESP works the same on all hardware. Nothing is shown yet, this needs a build with the BBQKees public key. On the USB serial console a certificate can be added without a login. See `docs/Gateway-Certificate.md`
+- Gateway certificate: a gateway made by BBQKees Electronics can show that it is genuine, checked on the gateway without a network connection. It is only a label, EMS-ESP works the same on all hardware. On the USB serial console a certificate can be added without a login. See `docs/Gateway-Certificate.md`
 
 ## Fixed
 
