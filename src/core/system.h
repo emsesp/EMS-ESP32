@@ -163,6 +163,11 @@ class System {
     }
 
 #ifndef EMSESP_STANDALONE
+    // queue the boot messages logged before the settings are loaded
+    void syslog_capture() {
+        syslog_.log_level(uuid::log::Level::INFO);
+    }
+
     unsigned long syslog_count() {
         return syslog_.message_count();
     }
