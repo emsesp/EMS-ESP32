@@ -1139,6 +1139,7 @@ const it: Translation = {
   SYS_STAT_STARTS: 'Avvii',
   SYS_STAT_RUNTIME: 'Ore di lavoro',
   SYS_STAT_CYLBOTTOM: 'Bollitore basso',
+  SYS_STAT_EXHAUST: 'Fumi',
   SYS_SETBACK: 'Ridotto',
   SYS_CHARGING: 'In carica',
   SYS_BUFFER_TANK: 'Accumulo',

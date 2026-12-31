@@ -1145,6 +1145,7 @@ const pl: Translation = {
   SYS_STAT_STARTS: 'Starty',
   SYS_STAT_RUNTIME: 'Czas pracy',
   SYS_STAT_CYLBOTTOM: 'Dół zasobnika',
+  SYS_STAT_EXHAUST: 'Spaliny',
   SYS_SETBACK: 'Obniżenie',
   SYS_CHARGING: 'Ładowanie',
   SYS_BUFFER_TANK: 'Zasobnik buforowy',

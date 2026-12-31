@@ -1152,6 +1152,7 @@ const fr: Translation = {
   SYS_STAT_STARTS: 'Démarrages',
   SYS_STAT_RUNTIME: 'Durée',
   SYS_STAT_CYLBOTTOM: 'Bas du ballon',
+  SYS_STAT_EXHAUST: 'Fumées',
   SYS_SETBACK: 'Réduit',
   SYS_CHARGING: 'En charge',
   SYS_BUFFER_TANK: 'Ballon tampon',

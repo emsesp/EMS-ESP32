@@ -828,7 +828,7 @@ const Source = ({
         <text
           key={line}
           x={left}
-          y={y + 76 + i * 11}
+          y={y + (level === undefined ? 76 : 90) + i * 11} // below the bar
           className="sys-hp-lbl sys-hp-small"
         >
           {line}
@@ -993,7 +993,7 @@ const HotWater = ({
                 .flatMap((i) => (i ? format(i.dv.v, i.dv.u) : []))
                 .join(' · ')
             : charging && !station
-              ? LL.SYS_CHARGING()
+              ? `${LL.SYS_CHARGING()}${set === undefined ? '' : ` → ${deg(set)}`}`
               : set !== undefined
                 ? `→ ${deg(set)}`
                 : ''}
@@ -1594,6 +1594,13 @@ export const PlantView = ({
           ]
         ] as [string, string][]
       ).filter(([, value]) => value !== '');
+  // 0 without a sensor, and on some boilers while the burner is off. Not in the stats: the box would
+  // change its height with every burner start
+  const exhaust = get('boiler:exhausttemp');
+  const boilerDetails =
+    (tempOf(exhaust) ?? 0) > 0
+      ? [`${LL.SYS_STAT_EXHAUST()} ${deg(numVal(exhaust))}`]
+      : [];
   const boilerSensor = at('boiler');
   if (boilerSensor) {
     boilerStats.push([clip(boilerSensor.name, 12), boilerSensor.value]);
@@ -2194,6 +2201,7 @@ export const PlantView = ({
                   title={typeName('boiler')}
                   active={burning}
                   stats={boilerStats}
+                  details={boilerDetails}
                   gauge={p === main ? gauge : undefined}
                   value={
                     !burning

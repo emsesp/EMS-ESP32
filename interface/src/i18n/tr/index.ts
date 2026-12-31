@@ -1137,6 +1137,7 @@ const tr: Translation = {
   SYS_STAT_STARTS: 'Başlatma',
   SYS_STAT_RUNTIME: 'Çalışma süresi',
   SYS_STAT_CYLBOTTOM: 'Boyler altı',
+  SYS_STAT_EXHAUST: 'Baca gazı',
   SYS_SETBACK: 'Düşürülmüş',
   SYS_CHARGING: 'Yükleniyor',
   SYS_BUFFER_TANK: 'Tampon tank',

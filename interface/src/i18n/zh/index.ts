@@ -1080,6 +1080,7 @@ const zh: Translation = {
   SYS_STAT_STARTS: '启动次数',
   SYS_STAT_RUNTIME: '运行时间',
   SYS_STAT_CYLBOTTOM: '水箱底部',
+  SYS_STAT_EXHAUST: '烟气',
   SYS_SETBACK: '降温',
   SYS_CHARGING: '加热中',
   SYS_BUFFER_TANK: '缓冲水箱',

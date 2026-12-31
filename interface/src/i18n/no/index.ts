@@ -1131,6 +1131,7 @@ const no: Translation = {
   SYS_STAT_STARTS: 'Starter',
   SYS_STAT_RUNTIME: 'Driftstid',
   SYS_STAT_CYLBOTTOM: 'Tank nede',
+  SYS_STAT_EXHAUST: 'Røykgass',
   SYS_SETBACK: 'Senket',
   SYS_CHARGING: 'Lader',
   SYS_BUFFER_TANK: 'Buffertank',

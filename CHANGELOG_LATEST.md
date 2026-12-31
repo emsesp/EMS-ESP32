@@ -38,6 +38,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Added
 
+- Schematic: a hot water tank shows its target temperature while it is charging too, and the boiler shows its exhaust temperature (`exhausttemp`) when it reports one [#3683](https://github.com/emsesp/EMS-ESP32/issues/3683)
 - Schematic: the low loss header (hydraulic separator) of a boiler is drawn with its temperature when the boiler reports one (`headertemp`). The boiler's supply then shows its heat block temperature (`heatblock`), as its flow temperature repeats the header's. It separates the boiler from the heating circuits and the hot water tank; a tank behind it has its charging pump, a tank charged through a 3-way valve (`chargetype`) is drawn in front of it. Heating circuits without a mixing valve show that temperature as their flow. Heating on an external controller that asks for heat with 0-10 V at an EM100 is drawn as External Heating when no heating circuit is known [#3674](https://github.com/emsesp/EMS-ESP32/issues/3674)
 - The gateway's temperature and analog sensors can be placed in the Schematic, except its own system sensors; the places and view levels are part of the system backup
 - Schematic: a Full Screen button shows only the picture, as large as the screen, for example on a wall tablet. Escape goes back

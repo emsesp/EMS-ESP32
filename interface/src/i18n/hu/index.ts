@@ -1144,6 +1144,7 @@ const hu: Translation = {
   SYS_STAT_STARTS: 'Indítások',
   SYS_STAT_RUNTIME: 'Üzemidő',
   SYS_STAT_CYLBOTTOM: 'Tároló alul',
+  SYS_STAT_EXHAUST: 'Füstgáz',
   SYS_SETBACK: 'Csökkentett',
   SYS_CHARGING: 'Töltés',
   SYS_BUFFER_TANK: 'Puffertároló',
