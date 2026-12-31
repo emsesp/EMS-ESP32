@@ -302,6 +302,30 @@ describe('what is shown', () => {
   });
 });
 
+describe('charging tank and exhaust', () => {
+  it('shows the target temperature while the tank is charging', () => {
+    expect(render([...water(1), item('boiler:dhw/seltemp', 53, 'dhw')])).toContain(
+      'Charging → 53°'
+    );
+    expect(render(water(1))).not.toContain('Charging →');
+  });
+
+  it('shows the exhaust temperature only when there is one, in a box of the same height', () => {
+    const plant = (temp?: number) =>
+      render([
+        item('boiler:burngas', 'on'),
+        item('boiler:curburnpow', 45),
+        ...(temp === undefined ? [] : [item('boiler:exhausttemp', temp)])
+      ]);
+    const viewBox = (html: string) => /viewBox="[^"]+"/.exec(html)?.[0];
+    expect(plant(54.2)).toContain('Exhaust 54.2°');
+    expect(plant(0)).not.toContain('Exhaust');
+    expect(plant()).not.toContain('Exhaust');
+    expect(viewBox(plant(54.2))).toBeDefined();
+    expect(viewBox(plant(54.2))).toBe(viewBox(plant(0)));
+  });
+});
+
 describe('low loss header', () => {
   const header = (v: number, u = DeviceValueUOM.DEGREES) =>
     item('boiler:headertemp', v, '', u);

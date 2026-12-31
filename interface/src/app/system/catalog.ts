@@ -65,7 +65,7 @@ const SOURCE = [
   'thermostat:dhw/charge|mode|1',
   'thermostat:dhw/extra|mode|1',
   'thermostat:dhw/chargeduration|advanced|2',
-  'thermostat:dhw/disinfecting|status|1',
+  'thermostat:dhw/disinfecting|mode|1',
   'thermostat:dhw/disinfectday|advanced|2',
   'thermostat:dhw/disinfecttime|advanced|2',
   'thermostat:dhw/dailyheating|advanced|2',

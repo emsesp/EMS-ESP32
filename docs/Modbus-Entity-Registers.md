@@ -4447,7 +4447,7 @@ This file has been auto-generated. Do not modify.
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
@@ -4550,7 +4550,7 @@ This file has been auto-generated. Do not modify.
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
 | dhw.progmode | program | enum |   | true | DHW | 13 | 1 | 1 |
 | dhw.circprog | circulation program | enum |   | true | DHW | 14 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
 | dhw.maxtemp | maximum temperature | uint8 | C | true | DHW | 16 | 1 | 1 |
@@ -4622,7 +4622,7 @@ This file has been auto-generated. Do not modify.
 | hc1.offtemp | temperature when mode is off | uint8 | C | true | HC | 114 | 1 | 1/2 |
 | dhw.mode | operating mode | enum |   | true | DHW | 0 | 1 | 1 |
 | dhw.whenmodeoff | when thermostat mode off | boolean |   | true | DHW | 60 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
 
@@ -4739,7 +4739,7 @@ This file has been auto-generated. Do not modify.
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
 | dhw.progmode | program | enum |   | true | DHW | 13 | 1 | 1 |
 | dhw.circprog | circulation program | enum |   | true | DHW | 14 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 16 | 1 | 1 |
@@ -4903,7 +4903,7 @@ This file has been auto-generated. Do not modify.
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
@@ -5011,7 +5011,7 @@ This file has been auto-generated. Do not modify.
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
@@ -5135,7 +5135,7 @@ This file has been auto-generated. Do not modify.
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
@@ -5296,7 +5296,7 @@ This file has been auto-generated. Do not modify.
 | dhw.chargeduration | charge duration | uint8 (&gt;=15&lt;=2880) | minutes | true | DHW | 5 | 1 | 15 |
 | dhw.charge | charge | boolean |   | true | DHW | 6 | 1 | 1 |
 | dhw.extra | extra | boolean |   | false | DHW | 7 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecttime | disinfection time | uint8 (&gt;=0&lt;=1431) | minutes | true | DHW | 10 | 1 | 15 |
 | dhw.dailyheating | daily heating | boolean |   | true | DHW | 11 | 1 | 1 |
@@ -5405,7 +5405,7 @@ This file has been auto-generated. Do not modify.
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
 | dhw.progmode | program | enum |   | true | DHW | 13 | 1 | 1 |
 | dhw.circprog | circulation program | enum |   | true | DHW | 14 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
 | dhw.maxtemp | maximum temperature | uint8 | C | true | DHW | 16 | 1 | 1 |
@@ -5472,7 +5472,7 @@ This file has been auto-generated. Do not modify.
 | dhw.circmode | circulation pump mode | enum |   | true | DHW | 4 | 1 | 1 |
 | dhw.progmode | program | enum |   | true | DHW | 13 | 1 | 1 |
 | dhw.circprog | circulation program | enum |   | true | DHW | 14 | 1 | 1 |
-| dhw.disinfecting | disinfecting | boolean |   | true | DHW | 8 | 1 | 1 |
+| dhw.disinfecting | automatic disinfection | boolean |   | true | DHW | 8 | 1 | 1 |
 | dhw.disinfectday | disinfection day | enum |   | true | DHW | 9 | 1 | 1 |
 | dhw.disinfecthour | disinfection hour | uint8 (&gt;=0&lt;=23) |   | true | DHW | 15 | 1 | 1 |
 | dhw.maxtemp | maximum temperature | uint8 (&gt;=60&lt;=80) | C | true | DHW | 16 | 1 | 1 |

@@ -1130,6 +1130,7 @@ const sv: Translation = {
   SYS_STAT_STARTS: 'Starter',
   SYS_STAT_RUNTIME: 'Drifttid',
   SYS_STAT_CYLBOTTOM: 'Tank nedre',
+  SYS_STAT_EXHAUST: 'Avgaser',
   SYS_SETBACK: 'Nattsänkning',
   SYS_CHARGING: 'Laddar',
   SYS_BUFFER_TANK: 'Ackumulatortank',

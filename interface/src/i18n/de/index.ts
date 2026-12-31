@@ -1152,6 +1152,7 @@ const de: Translation = {
   SYS_STAT_STARTS: 'Starts',
   SYS_STAT_RUNTIME: 'Laufzeit',
   SYS_STAT_CYLBOTTOM: 'Speicher unten',
+  SYS_STAT_EXHAUST: 'Abgas',
   SYS_SETBACK: 'Abgesenkt',
   SYS_CHARGING: 'Lädt',
   SYS_BUFFER_TANK: 'Pufferspeicher',

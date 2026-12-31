@@ -1131,6 +1131,7 @@ const cs: Translation = {
   SYS_STAT_STARTS: 'Starty',
   SYS_STAT_RUNTIME: 'Doba chodu',
   SYS_STAT_CYLBOTTOM: 'Zásobník dole',
+  SYS_STAT_EXHAUST: 'Spaliny',
   SYS_SETBACK: 'Útlum',
   SYS_CHARGING: 'Nabíjí se',
   SYS_BUFFER_TANK: 'Akumulační nádrž',

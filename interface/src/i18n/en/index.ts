@@ -1123,6 +1123,7 @@ const en: BaseTranslation = {
   SYS_STAT_STARTS: 'Starts',
   SYS_STAT_RUNTIME: 'Runtime',
   SYS_STAT_CYLBOTTOM: 'Cylinder Bottom',
+  SYS_STAT_EXHAUST: 'Exhaust',
   SYS_SETBACK: 'Setback',
   SYS_CHARGING: 'Charging',
   SYS_BUFFER_TANK: 'Buffer Tank',

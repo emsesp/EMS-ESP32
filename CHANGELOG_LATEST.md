@@ -38,6 +38,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Added
 
+- Schematic: a hot water tank shows its target temperature while it is charging too, and the boiler shows its exhaust temperature (`exhausttemp`) when it reports one [#3683](https://github.com/emsesp/EMS-ESP32/issues/3683)
 - Schematic: the low loss header (hydraulic separator) of a boiler is drawn with its temperature when the boiler reports one (`headertemp`). The boiler's supply then shows its heat block temperature (`heatblock`), as its flow temperature repeats the header's. It separates the boiler from the heating circuits and the hot water tank; a tank behind it has its charging pump, a tank charged through a 3-way valve (`chargetype`) is drawn in front of it. Heating circuits without a mixing valve show that temperature as their flow. Heating on an external controller that asks for heat with 0-10 V at an EM100 is drawn as External Heating when no heating circuit is known [#3674](https://github.com/emsesp/EMS-ESP32/issues/3674)
 - The gateway's temperature and analog sensors can be placed in the Schematic, except its own system sensors; the places and view levels are part of the system backup
 - Schematic: a Full Screen button shows only the picture, as large as the screen, for example on a wall tablet. Escape goes back
@@ -437,6 +438,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- thermostat: `dhw/disinfecting` is now called "automatic disinfection" instead of "disinfecting", because it is the on/off setting for the weekly disinfection and not its status. The MQTT, API and Modbus names are unchanged. Only with the old v3.4 entity ID format does the Home Assistant entity get a new ID, `thermostat_dhw_automatic_disinfection` [#3680](https://github.com/emsesp/EMS-ESP32/issues/3680)
 - Dashboard: with a fresh water station (SM100/MS100 as `dhw3` and up) the Hot Water card shows and sets the temperature of the station, with the temperature of the buffer tank below it. Before, it showed the boiler's `dhw` values, which belong to the buffer tank. The boiler's `circ` and `circmode` are hidden on the Dashboard when the boiler has no circulation pump (`circpump` off) and the station has its own circulation settings. They are still on the Devices page, in MQTT and in the API. Essential shows the station's comfort, eco and disinfection temperatures and its circulation mode, the boiler's `seltemp` and `seltemplow` moved to All Values [#3680](https://github.com/emsesp/EMS-ESP32/issues/3680)
 - Dashboard: on heat pumps with a TW1 sensor the Hot Water card also shows `dhw/curtemp` (current intern temperature), below the measured TW1. If `dhw/curtemp` is a real sensor at the top of your tank, mark it as a favorite and the heat pump picture and Schematic show both, TW1 at the bottom [#3672](https://github.com/emsesp/EMS-ESP32/issues/3672)
 - the log shows when the EMS UART starts, with its GPIOs and Tx mode

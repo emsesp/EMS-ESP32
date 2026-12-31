@@ -1120,6 +1120,7 @@ const bg: Translation = {
   SYS_STAT_STARTS: 'Стартове',
   SYS_STAT_RUNTIME: 'Време на работа',
   SYS_STAT_CYLBOTTOM: 'Бойлер долу',
+  SYS_STAT_EXHAUST: 'Димни газове',
   SYS_SETBACK: 'Намален режим',
   SYS_CHARGING: 'Зарежда',
   SYS_BUFFER_TANK: 'Буферен съд',
