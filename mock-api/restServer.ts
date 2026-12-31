@@ -2185,7 +2185,7 @@ const emsesp_devicedata_1 = {
     {
       v: 'off',
       u: 0,
-      id: '00dhw disinfecting',
+      id: '00dhw automatic disinfection',
       c: 'dhw/disinfecting',
       l: ['off', 'on']
     },
@@ -5023,7 +5023,7 @@ const emsesp_devicedata_10 = {
     {
       v: 'off',
       u: 0,
-      id: '00dhw disinfecting',
+      id: '00dhw automatic disinfection',
       c: 'dhw/disinfecting',
       l: ['off', 'on']
     },
@@ -6780,7 +6780,7 @@ const EXTERNAL_SYSTEM = {
       'dhw/circmode',
       THERMOSTAT_CIRC
     ],
-    ['off', 0, 'dhw disinfecting', 'dhw/disinfecting', true],
+    ['off', 0, 'dhw automatic disinfection', 'dhw/disinfecting', true],
     ['fr', 0, 'dhw disinfection day', 'dhw/disinfectday', WEEKDAYS],
     [210, 8, 'dhw disinfection time', 'dhw/disinfecttime', true]
   ]),
