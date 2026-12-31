@@ -155,6 +155,7 @@ chimneysweeper
 chmela
 circmode
 circprog
+circpulse
 circpump
 circswitchtime
 circtc
@@ -1551,3 +1552,5 @@ reserv
 NZST
 NZDT
 heatloss
+gatewaycert
+gwcert

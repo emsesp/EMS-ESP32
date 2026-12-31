@@ -43,7 +43,7 @@ import {
   typeNameOf
 } from './Tiles';
 import { VentCard, hasVentSchematic } from './VentCard';
-import { type SysItem, dhwTempItem } from './model';
+import { type SysItem, dhwTempItem, freshWater } from './model';
 import { isHcManual } from './switchtime';
 import { useMasonry } from './useMasonry';
 import type { Edits } from './useSystemData';
@@ -304,23 +304,32 @@ const Home = ({
       );
     }
     switch (id) {
-      case 'dhw':
+      case 'dhw': {
+        const station = freshWater(items);
         return (
           <DhwTile
             items={items}
             edits={edits}
             to="/dashboard/dhw"
             pinned={pin(
-              favsFor(favs, (i) => i.menu === 'dhw', [
-                ...DHW_EXCLUDE,
-                // TW1, when the card shows it
-                dhwTempItem(items)?.key ?? ''
-              ])
+              favsFor(
+                favs,
+                (i) => i.menu === 'dhw' && i !== station?.temp && i !== station?.set,
+                [
+                  // the set temperatures of the buffer tank are not on the card
+                  ...DHW_EXCLUDE.filter(
+                    (k) => !station || !/\/(set|sel)temp$/.test(k)
+                  ),
+                  // TW1, when the card shows it
+                  dhwTempItem(items)?.key ?? ''
+                ]
+              )
             )}
             drag={drag}
             onReload={onReload}
           />
         );
+      }
       case 'away':
         return (
           <AwayCard

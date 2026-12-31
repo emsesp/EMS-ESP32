@@ -14,6 +14,7 @@ import { meanTemp, tempOf } from './heatcurve';
 import {
   cap1,
   compSpdItem,
+  dhwNo,
   dhwTempItem,
   dhwUpperItem,
   findItem,
@@ -57,7 +58,39 @@ export interface PlantCircuit {
   valve: number | undefined; // mixing valve in percent, undefined without one
   hasPump: boolean;
   cooling: boolean;
+  page?: string; // of the extension module, for heating on an external controller
 }
+
+export const circuitName = (LL: TranslationFunctions, c: PlantCircuit): string =>
+  c.page ? LL.SYS_EXTERNAL_HEATING() : LL.SYS_HC(c.tag.slice(2));
+
+/**
+ * Heating on an external controller, which asks the boiler for heat with 0-10 V at an extension module (EM100).
+ * That is all the devices know of it (#3674).
+ */
+const externalCircuit = (items: readonly SysItem[]): PlantCircuit[] => {
+  const input = findItem(items, 'extension:input');
+  const volt = numVal(input);
+  // its coding switch: 1-3 the input sets the flow temperature, 4 the burner power, otherwise it asks for no heat
+  const mode = numVal(findItem(items, 'extension:mode'));
+  if (!input || volt === undefined || !mode || mode > 4) return [];
+  const on = volt > (numVal(findItem(items, 'extension:minv')) ?? 0);
+  return [
+    {
+      tag: 'ext',
+      room: undefined,
+      target:
+        on && mode < 4 ? numVal(findItem(items, 'extension:setpoint')) : undefined,
+      setback: false,
+      on,
+      flow: undefined,
+      valve: undefined,
+      hasPump: false,
+      cooling: false,
+      page: input.menu
+    }
+  ];
+};
 
 export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
   heatingCircuits(items).map((tag) => {
@@ -102,9 +135,6 @@ export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
     };
   });
 
-/** dhw, dhw1, dhw2, ... are the hot water circuits, "dhw" is the first one, dhw3 and up are fresh water stations. */
-const dhwNo = (tag: string): number => Number(tag.slice(3)) || 1;
-
 export const dhwCircuits = (items: readonly SysItem[]) => {
   const numbers = [
     ...new Set(
@@ -136,19 +166,28 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
       threeWay: get('boiler:dhw/chargetype')?.dv.n === 1,
       station, // heats the water as it is drawn, with heat from the buffer tank
       flow,
+      pumpMod: station ? get('water:dhw/pumpmod') : undefined, // of the pump that brings the heat
       temp: numVal(temp),
       upper: numVal(upper), // the upper sensor, temp is then the lower one
+      // of a buffer tank with solar, see below
+      middle: undefined as number | undefined,
+      bottom: undefined as number | undefined,
       celsius: meanTemp(temp, upper), // fill and colour, whatever unit is shown
       set:
         numVal(get('thermostat:dhw/settemp')) ??
         numVal(get('boiler:dhw/seltemp')) ??
+        numVal(get('water:dhw/settemp')) ??
         numVal(get('water:dhw/seltemp')),
       charging:
         isOn(get('boiler:dhw/charging')) ||
-        isOn(get('water:dhw/pump')) ||
+        (!station && isOn(get('water:dhw/pump'))) ||
         (numVal(flow) ?? 0) > 0 ||
         (no === 1 && isOn(findItem(items, 'boiler:tapwateractive'))),
-      circ: get('boiler:dhw/circ') ?? get('water:dhw/circ')
+      // the pump of a station is its circulation pump (PS13), only dhw3 reports it (#3674)
+      circ: station
+        ? get('water:dhw/circmode') &&
+          (get('water:dhw/pump') ?? get('water:dhw/circmode'))
+        : (get('boiler:dhw/circ') ?? get('water:dhw/circ'))
     };
   });
   const tanks = circuits.filter((w) => !w.station);
@@ -156,6 +195,20 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
   // the boiler reports a circulation too, but the loop to the taps is at the station
   const buffer = tanks[tanks.length - 1];
   if (buffer && stations.some((w) => w.circ)) buffer.circ = undefined;
+  // the solar module measures the buffer tank further down
+  const middle =
+    findItem(items, 'solar:cylmiddletemp') ?? findItem(items, 'solar:ts3');
+  const bottom = findItem(items, 'solar:cylbottomtemp');
+  if (buffer && stations.length) {
+    buffer.middle = numVal(middle);
+    buffer.bottom = numVal(bottom);
+    const temps = [buffer.celsius, tempOf(middle), tempOf(bottom)].filter(
+      (t) => t !== undefined
+    );
+    if (temps.length) {
+      buffer.celsius = temps.reduce((sum, t) => sum + t, 0) / temps.length;
+    }
+  }
   // the stations next to the tank that feeds them
   return [...tanks, ...stations];
 };
@@ -849,7 +902,15 @@ const HotWater = ({
   sensor?: PlacedSensor | undefined;
 }) => {
   const { LL } = useI18nContext();
-  const { no, station, flow, temp, upper, celsius, set, charging, circ } = water;
+  const { no, station, flow, temp, upper, middle, bottom, celsius, set } = water;
+  const { charging, circ, pumpMod } = water;
+  // the temperatures in the tank, from top to bottom, when it has more than one sensor
+  const layers = [
+    [36, upper ?? temp],
+    [67, middle],
+    [98, bottom ?? (upper === undefined ? undefined : temp)]
+  ] as const;
+  const layered = [upper, middle, bottom].some((t) => t !== undefined);
   const format = useFormat();
   const round = station ? 4 : 20;
   const drawn = station && charging && flow;
@@ -894,14 +955,16 @@ const HotWater = ({
           stroke="var(--text-3)"
           strokeWidth="1.5"
         />
-        {upper !== undefined && (
+        {layered && (
           <g textAnchor="middle" className="sys-hp-lbl">
-            <text x="158" y={y + 36} className="sys-hp-val">
-              {deg(upper)}
-            </text>
-            <text x="158" y={y + 98} className="sys-hp-val">
-              {deg(temp)}
-            </text>
+            {layers.map(
+              ([dy, t]) =>
+                t !== undefined && (
+                  <text key={dy} x="158" y={y + dy} className="sys-hp-val">
+                    {deg(t)}
+                  </text>
+                )
+            )}
           </g>
         )}
         {station &&
@@ -926,7 +989,9 @@ const HotWater = ({
         </text>
         <text x="196" y={y + 78} className="sys-hp-lbl">
           {drawn
-            ? format(drawn.dv.v, drawn.dv.u)
+            ? [drawn, pumpMod]
+                .flatMap((i) => (i ? format(i.dv.v, i.dv.u) : []))
+                .join(' · ')
             : charging && !station
               ? LL.SYS_CHARGING()
               : set !== undefined
@@ -945,7 +1010,11 @@ const HotWater = ({
             <Pump x={296} y={y + 101} on={isOn(circ)} />
             <text x="196" y={y + 104} className="sys-hp-lbl sys-hp-small">
               {LL.SYS_SCHEDULE_CIRC()}{' '}
-              {isOn(circ) ? LL.SYS_HP_ACTIVE() : LL.SYS_HP_OFF()}
+              {circ.key === 'water:dhw/circmode'
+                ? format(circ.dv.v, circ.dv.u)
+                : isOn(circ)
+                  ? LL.SYS_HP_ACTIVE()
+                  : LL.SYS_HP_OFF()}
             </text>
           </>
         )}
@@ -983,7 +1052,7 @@ const Circuit = ({
   const heat = takesHeat(c);
   const flows = c.on && !cutOff;
   const color = `color-mix(in srgb, ${WARM} ${Math.round(share * 100)}%, ${COLD})`;
-  const name = LL.SYS_HC(c.tag.slice(2));
+  const name = circuitName(LL, c);
   // a sensor the user placed here wins over the system's flow
   const flow =
     c.flow ?? (c.valve === undefined && !flowSensor ? systemFlow : undefined);
@@ -1019,19 +1088,36 @@ const Circuit = ({
         <SensorChip x={84} y={y - 24} sensor={flowSensor} color={WARM} />
       )}
       <Box x={122} y={y - 38} w={width} h={76} active={heat} />
-      {/* radiator, with warmth rising while it heats */}
-      {[0, 7, 14, 21, 28].map((x) => (
-        <rect
-          key={x}
-          x={134 + x}
-          y={y - 2}
-          width="5"
-          height="30"
-          rx="2.5"
-          fill={heat ? WARM : 'var(--border)'}
-        />
-      ))}
+      {/* a heating curve for an external controller, what it heats is not known; otherwise a radiator, with
+          warmth rising while it heats */}
+      {c.page ? (
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path
+            d={`M136 ${y - 4} V${y + 28} H168`}
+            stroke="var(--text-3)"
+            strokeWidth="1.5"
+          />
+          <path
+            d={`M140 ${y + 22} C148 ${y + 20} 160 ${y + 12} 166 ${y}`}
+            stroke={heat ? WARM : 'var(--text-3)'}
+            strokeWidth="3"
+          />
+        </g>
+      ) : (
+        [0, 7, 14, 21, 28].map((x) => (
+          <rect
+            key={x}
+            x={134 + x}
+            y={y - 2}
+            width="5"
+            height="30"
+            rx="2.5"
+            fill={heat ? WARM : 'var(--border)'}
+          />
+        ))
+      )}
       {heat &&
+        !c.page &&
         !c.cooling &&
         [0, 1, 2].map((n) => (
           <path
@@ -1053,7 +1139,7 @@ const Circuit = ({
         <SensorChip x={96 + width} y={y + 38} sensor={returnSensor} color={COLD} />
       )}
       <text x="180" y={y + 12} className="sys-plant-big">
-        {deg(c.room)}
+        {c.page ? (c.on ? LL.ON() : LL.OFF()) : deg(c.room)}
       </text>
       <text x="180" y={y + 28} className="sys-hp-lbl">
         {c.setback
@@ -1196,6 +1282,9 @@ const Main = ({
   </>
 );
 
+// from the valve of the solar heating support to where the water comes back from the tank
+const ASSIST_WIDE = 46;
+const ASSIST_NARROW = 30;
 const HEADER_H = 62;
 const HEADER_W = 100; // its place in the cellar, with its name
 // where the pipes go into the low loss header, below its top: the circuits above, the sources below
@@ -1258,55 +1347,88 @@ const Header = ({
   );
 };
 
-/** The valve that sends the heating return through the tank and back, x and y are where it leaves the main pipe. */
+/**
+ * The 3-way valve in the heating return, at x and y. It lets the water pass, or sends it through the tank, from
+ * where it comes back into the same pipe further on. The tank gives back the water that charges it there too.
+ */
 const HeatAssist = ({
   x,
   y,
-  bottom,
+  tank,
   narrow,
   temp,
   label,
   on,
+  charging,
   onOpen
 }: {
   x: number;
   y: number;
-  bottom: number; // top of the tank in the wide picture
+  tank: number; // the edge of the tank: its top in the wide picture, its right side in the narrow one
   narrow: boolean;
   temp: string;
   label: string;
   on: boolean;
+  charging: boolean; // the tank, by the boiler
   onOpen: () => void;
-}) => (
-  <Part label={label} onOpen={onOpen}>
-    <Pipe
-      d={narrow ? `M${x} ${y} H279` : `M${x} ${y} V${bottom}`}
-      color={COLD}
-      active={on}
-    />
-    <Pipe
-      d={narrow ? `M279 ${y + 30} H${x}` : `M${x - 46} ${bottom} V${y}`}
-      color={WARM}
-      active={on}
-    />
-    <path
-      d="M-9 -7 L9 7 V-7 L-9 7 Z"
-      transform={`translate(${narrow ? x - 30 : x},${narrow ? y : y + 20})${narrow ? '' : ' rotate(90)'}`}
-      fill={on ? 'var(--success)' : 'var(--paper)'}
-      stroke={on ? 'var(--success)' : 'var(--text-3)'}
+}) => {
+  // where the water comes back
+  const back = narrow ? y + ASSIST_NARROW : x - ASSIST_WIDE;
+  const color = on ? 'var(--success)' : 'var(--text-3)';
+  const way = (points: string, open: boolean) => (
+    <polygon
+      points={points}
+      fill={open ? color : 'var(--paper)'}
+      stroke={color}
       strokeWidth="1.5"
       strokeLinejoin="round"
     />
-    <text
-      x={narrow ? x - 30 : x - 11}
-      y={narrow ? y + 19 : y + 24}
-      textAnchor={narrow ? 'middle' : 'end'}
-      className="sys-hp-lbl sys-hp-val"
-    >
-      {temp}
-    </text>
-  </Part>
-);
+  );
+  return (
+    <Part label={label} onOpen={onOpen}>
+      {on && (
+        // no water in the return between the two
+        <>
+          <path
+            d={narrow ? `M${x} ${y} V${back}` : `M${x} ${y} H${back}`}
+            stroke="var(--paper)"
+            strokeWidth="5"
+          />
+          <Pipe
+            d={narrow ? `M${x} ${y} V${back}` : `M${x} ${y} H${back}`}
+            color={COLD}
+            active={false}
+          />
+        </>
+      )}
+      <Pipe
+        d={narrow ? `M${x} ${y} H${tank}` : `M${x} ${y} V${tank}`}
+        color={COLD}
+        active={on}
+      />
+      <Pipe
+        d={narrow ? `M${tank} ${back} H${x}` : `M${back} ${tank} V${y}`}
+        color={on ? WARM : COLD}
+        active={on || charging}
+      />
+      {/* from the heating on the right, on to the left or down to the tank; narrow: from above */}
+      <g transform={narrow ? `matrix(0 -1 -1 0 ${x} ${y})` : `translate(${x},${y})`}>
+        {way('0,0 10,-7 10,7', true)}
+        {way('0,0 -10,-7 -10,7', !on)}
+        {way('0,0 -7,10 7,10', on)}
+      </g>
+      {/* measured in the return before the valve */}
+      <text
+        x={narrow ? x - 30 : x + 14}
+        y={narrow ? y - 8 : y + 17}
+        textAnchor={narrow ? 'middle' : 'start'}
+        className="sys-hp-lbl sys-hp-val"
+      >
+        {temp}
+      </text>
+    </Part>
+  );
+};
 
 /** What the picture shows, read from the values. Where things go is up to PlantView. */
 export const plantData = (items: readonly SysItem[]) => {
@@ -1327,13 +1449,17 @@ export const plantData = (items: readonly SysItem[]) => {
   // 0 °C without a sensor, and heat pumps without a header repeat their flow temperature here
   const headerItem = hasBoiler ? get('boiler:headertemp') : undefined;
   const header = (tempOf(headerItem) ?? 0) > 0 ? numVal(headerItem) : undefined;
+  // behind a header the boiler repeats the header's temperature as its flow, the heat block is its own
+  const blockItem = header === undefined ? undefined : get('boiler:heatblock');
+  const heatBlock = (tempOf(blockItem) ?? 0) > 0 ? numVal(blockItem) : undefined;
   const hpState = hpStatus(items);
   const collector = get('solar:collectortemp');
   const solarPump = get('solar:solarpump');
   const vent = (name: string) => get(`ventilation:${name}`);
+  const circuits = plantCircuits(items);
 
   return {
-    flowTemp: tc1 ?? curFlow,
+    flowTemp: tc1 ?? heatBlock ?? curFlow,
     header,
     // what the circuits without a mixing valve get, behind a header or when the main pipe shows TC1
     systemFlow: header ?? (tc1 === undefined ? undefined : curFlow),
@@ -1352,7 +1478,7 @@ export const plantData = (items: readonly SysItem[]) => {
     speed: numVal(compSpdItem(items)),
     hpState,
     hpPage: get('heatpump:hpcompon') ?? get('heatpump:hpactivity'),
-    circuits: plantCircuits(items),
+    circuits: circuits.length ? circuits : externalCircuit(items),
     waters: dhwCircuits(items),
     hasSolar: !!collector || !!solarPump,
     collector: numVal(collector),
@@ -1363,6 +1489,8 @@ export const plantData = (items: readonly SysItem[]) => {
         ? undefined
         : get('solar:heatassistvalve'),
     assistTemp: numVal(get('solar:retheatassist')),
+    // the valve is VS1, or the mixer M1 (#3674)
+    assistOn: isOn(get('solar:vs1status')) || isOn(get('solar:heatassistvalve')),
     hasVent: !!vent('outfresh') && !!vent('infresh'),
     efficiency: ventEfficiency(
       numVal(vent('outfresh')),
@@ -1417,6 +1545,7 @@ export const PlantView = ({
     solarPump,
     assistValve,
     assistTemp,
+    assistOn,
     hasVent,
     efficiency
   } = plantData(items);
@@ -1529,9 +1658,20 @@ export const PlantView = ({
     ];
     const cellarW = cellar.reduce((sum, w) => sum + w + 16, -16);
     const circuitsW = columns * COLUMN + 16;
+    // wide: from the start of the cellar to the middle of the low loss header, and on to the circuits, which
+    // are fed from its far side
+    const toHeader =
+      sources.reduce((sum, x) => sum + sourceW(x.id) + 16, 0) +
+      front * 214 +
+      HEADER_W / 2;
+    const toCircuits = header === undefined || !circuits.length ? 0 : toHeader + 4;
     const width = narrow
       ? 360
-      : Math.max(760, cellarW + 2 * MARGIN, circuitsW + 2 * MARGIN);
+      : Math.max(760, cellarW + 2 * MARGIN, toCircuits + circuitsW + 2 * MARGIN);
+    const cellarLeft = Math.min(
+      (width - cellarW) / 2,
+      toCircuits ? width - MARGIN - circuitsW - toCircuits : Infinity
+    );
 
     // the line at the top: the outdoor temperature, then the sensors, on as many lines as needed
     const top0 = sensors.filter((s) => s.slot === TOP);
@@ -1554,7 +1694,9 @@ export const PlantView = ({
       ? solarY + solarSpace
       : extra + Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
 
-    const circuitsLeft = narrow ? 0 : (width - circuitsW) / 2;
+    const circuitsLeft = narrow
+      ? 0
+      : Math.max((width - circuitsW) / 2, toCircuits ? cellarLeft + toCircuits : 0);
     const circuitPos = circuits.map((c, i) => {
       const column = narrow ? 0 : i % columns;
       const row = narrow ? i : Math.floor(i / columns);
@@ -1582,7 +1724,7 @@ export const PlantView = ({
       ? circuitsEnd + waters.length * 128 + headerH + 34
       : feedY + PIPE_GAP + 40;
 
-    let left = narrow ? 36 : (width - cellarW) / 2;
+    let left = narrow ? 36 : cellarLeft;
     let top = sourcesTop;
     const sourcePos = (narrow ? [...sources].reverse() : sources).map((x) => {
       const w = sourceW(x.id);
@@ -1591,14 +1733,7 @@ export const PlantView = ({
       else left += w + 16;
       return pos;
     });
-    // in the middle of its place, or beside a pipe of a circuit that comes down there
-    const middle = left + front * 214 + HEADER_W / 2;
-    const clear = [0, 7, -7, 14, -14, 21, -21].find((d) =>
-      circuitPos.every((p) =>
-        [20, 272].every((riser) => Math.abs(p.x + riser - middle - d) > 12)
-      )
-    );
-    const headerX = narrow ? 230 : middle + (clear ?? 0);
+    const headerX = narrow ? 230 : cellarLeft + toHeader;
     const waterPos = waters.map((water, i) => {
       const isFront = i < front;
       const slot = header === undefined || isFront ? 0 : HEADER_W + 16;
@@ -1666,7 +1801,17 @@ export const PlantView = ({
   const returnY = supplyY + PIPE_GAP;
   const backY = feedY + PIPE_GAP;
   const mainWater = waterPos.filter((p) => onMain(p.water));
+  // the valve is at the tank, but after the first circuit's return where there is room for that
+  const firstReturn = circuitsLeft + 272;
+  const assistX = !solarTank
+    ? 0
+    : firstReturn - 16 < solarTank.x + 84
+      ? solarTank.x + 110
+      : Math.min(solarTank.x + 110, firstReturn - 16);
   const stations = waterPos.filter((p) => !onMain(p.water));
+  // the boiler's own pump stops at the low loss header, a tank behind it has one to charge it
+  const hasChargePump = (p: { isFront: boolean }) =>
+    header !== undefined && !p.isFront;
 
   const behindOn =
     circuits.some(drawsHeat) ||
@@ -1675,15 +1820,30 @@ export const PlantView = ({
   const headerOn = needed ? behindOn : burning;
   const hasBehind = circuits.length > 0 || mainWater.some((p) => !p.isFront);
 
+  // the tank at the valve has no return of its own, see HeatAssist
+  const atValve = (p: { water: Water }) =>
+    !!assistValve && p.water === solarTank?.water;
+
   // connections of a pair of main pipes, the same list for supply and return
   const waterTaps = (back: boolean, isFront: boolean): Tap[] =>
     mainWater
       .filter((p) => p.isFront === isFront)
-      .map((p) => ({
-        at: narrow ? p.y + 48 : p.x + (back ? 174 : 24),
-        source: false,
-        active: p.water.charging
-      }));
+      .flatMap((p) => {
+        const tap = (at: number, active = p.water.charging): Tap => ({
+          at,
+          source: false,
+          active
+        });
+        if (!back || !atValve(p)) {
+          return [tap(narrow ? p.y + 48 : p.x + (back ? 174 : 24))];
+        }
+        // the pipe reaches the valve even without a circuit behind it
+        const valve = narrow ? p.y + 74 : assistX;
+        return [
+          tap(narrow ? valve + ASSIST_NARROW : valve - ASSIST_WIDE),
+          tap(valve, false)
+        ];
+      });
   const headerAt = (back: boolean, offset: number) =>
     narrow ? headerY + offset + (back ? PIPE_GAP : 0) : headerX;
   const loadTaps = (back: boolean): Tap[] => [
@@ -1836,11 +1996,16 @@ export const PlantView = ({
                     color={WARM}
                     active={p.water.charging}
                   />
-                  <Pipe
-                    d={`M${p.x + 194} ${p.y + 48} H340`}
-                    color={COLD}
-                    active={p.water.charging}
-                  />
+                  {!atValve(p) && (
+                    <Pipe
+                      d={`M${p.x + 194} ${p.y + 48} H340`}
+                      color={COLD}
+                      active={p.water.charging}
+                    />
+                  )}
+                  {hasChargePump(p) && (
+                    <Pump x={52} y={p.y + 48} on={p.water.charging} />
+                  )}
                 </g>
               ))}
             </>
@@ -1893,11 +2058,16 @@ export const PlantView = ({
                     color={WARM}
                     active={p.water.charging}
                   />
-                  <Pipe
-                    d={`M${p.x + 174} ${p.y} V${p.isFront ? backY : returnY}`}
-                    color={COLD}
-                    active={p.water.charging}
-                  />
+                  {!atValve(p) && (
+                    <Pipe
+                      d={`M${p.x + 174} ${p.y} V${p.isFront ? backY : returnY}`}
+                      color={COLD}
+                      active={p.water.charging}
+                    />
+                  )}
+                  {hasChargePump(p) && (
+                    <Pump x={p.x + 24} y={p.y - 20} on={p.water.charging} />
+                  )}
                 </g>
               ))}
             </>
@@ -1952,13 +2122,14 @@ export const PlantView = ({
 
           {assistValve && solarTank && (
             <HeatAssist
-              x={narrow ? 340 : solarTank.x + 146}
+              x={narrow ? 340 : assistX}
               y={narrow ? solarTank.y + 74 : solarTank.isFront ? backY : returnY}
-              bottom={solarTank.y}
+              tank={narrow ? solarTank.x + 198 : solarTank.y}
               narrow={narrow}
               temp={deg(assistTemp)}
               label={assistValve.label}
-              on={isOn(assistValve)}
+              on={assistOn}
+              charging={solarTank.water.charging}
               onOpen={open('solar')}
             />
           )}
@@ -1999,7 +2170,7 @@ export const PlantView = ({
                 y={p.y}
                 width={narrow ? 198 : 138}
                 returnX={narrow ? 340 : 272}
-                onOpen={open(p.c.tag)}
+                onOpen={open(p.c.page ?? p.c.tag)}
                 cutOff={circuitsCutOff}
                 systemFlow={systemFlow}
                 flowSensor={at(`${p.c.tag}.flow`)}

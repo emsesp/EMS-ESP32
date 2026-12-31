@@ -1113,6 +1113,7 @@ const sv: Translation = {
   SYS_FLOW: 'Framledning', 
   SYS_RETURN: 'Retur', 
   SYS_HEADER: 'Hydr. utjämnare',
+  SYS_EXTERNAL_HEATING: 'Extern värme',
   SYS_PLANT_VIEW: 'Anläggningsbild',
   SYS_PLANT_FULLSCREEN: 'Helskärm',
   SYS_PLANT_SENSORS: 'Placera givare',
@@ -1211,7 +1212,13 @@ const sv: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Ansluten',
   DISCONNECTED_STATUS: 'Frånkopplad',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Gateway-certifikat',
+  GATEWAY_VERIFIED: 'Verifierad BBQKees Gateway {0}',
+  GATEWAY_UNREGISTERED: 'BBQKees Gateway (inte registrerad än)',
+  GATEWAY_UNVERIFIED: 'Overifierad hårdvara',
+  GATEWAY_SELLER: 'Kontakta säljaren för hjälp med hårdvaran.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Certifikatet är inte giltigt för denna gateway'
 };
 
 export default sv;

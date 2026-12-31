@@ -45,6 +45,7 @@ class Water : public EMSdevice {
 
     // SM100wwStatus - 0x07AA
     uint8_t wwPump_;
+    uint8_t wwSetTemp_; // the temperature in use, wwSelTemp_ or wwRedTemp_
 
     // SM100wwParam2 - 0x07AC
     uint8_t wwDeltaTRet_;

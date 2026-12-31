@@ -334,6 +334,55 @@ export const dhwUpperItem = (items: readonly SysItem[]): SysItem | undefined => 
     : undefined;
 };
 
+/** dhw, dhw1, dhw2, ... are the hot water circuits, "dhw" is the first one, dhw3 and up are fresh water stations. */
+export const dhwNo = (tag: string): number => Number(tag.slice(3)) || 1;
+
+/**
+ * The first fresh water station: it makes the hot water, the boiler's dhw is then the buffer tank it draws from.
+ * With a second tank (dhw2) that one is the buffer and dhw is still hot water.
+ */
+export const freshWater = (
+  items: readonly SysItem[]
+): { temp: SysItem; set: SysItem | undefined } | undefined => {
+  if (items.some((i) => i.tag === 'dhw2')) return undefined;
+  const temp = items
+    .filter((i) => i.key === 'water:dhw/temp' && dhwNo(i.tag) >= 3)
+    .sort((a, b) => dhwNo(a.tag) - dhwNo(b.tag))[0];
+  if (!temp) return undefined;
+  // settemp is the temperature in use: the comfort (seltemp) or eco (redtemp) setting, the card edits that one (#3674)
+  const inUse = findItem(items, 'water:dhw/settemp', temp.tag);
+  const comfort = findItem(items, 'water:dhw/seltemp', temp.tag);
+  const eco = findItem(items, 'water:dhw/redtemp', temp.tag);
+  const modeType = findItem(items, 'thermostat:dhw/modetype')?.dv.n; // 0 off, 1 eco, 2 comfort, 3 eco+
+  if (modeType === 1 && eco) return { temp, set: eco };
+  if (modeType === 0 || modeType === 2 || !inUse) return { temp, set: comfort };
+  // neither, e.g. while disinfecting: show it, there is nothing to edit
+  return { temp, set: [comfort, eco].find((i) => i?.dv.v === inUse.dv.v) ?? inUse };
+};
+
+/** A boiler without a circulation pump still reports its settings, they do nothing when a station has the pump (#3680). */
+export const withoutUnusedCirc = (items: SysItem[]): SysItem[] => {
+  const pump = findItem(items, 'boiler:dhw/circpump');
+  const atStation = items.some(
+    (i) => i.key === 'water:dhw/circmode' && dhwNo(i.tag) >= 3
+  );
+  return pump && !isOn(pump) && atStation
+    ? items.filter(
+        (i) => i.key !== 'boiler:dhw/circ' && i.key !== 'boiler:dhw/circmode'
+      )
+    : items;
+};
+
+/** The set temperatures of a buffer tank follow the fresh water station, they are only in "All Values" (#3680). */
+export const withoutTankTemps = (items: SysItem[]): SysItem[] =>
+  freshWater(items)
+    ? items.map((i) =>
+        i.key === 'boiler:dhw/seltemp' || i.key === 'boiler:dhw/seltemplow'
+          ? { ...i, level: 2 }
+          : i
+      )
+    : items;
+
 /** Hybrids (HM200) report the compressor speed in hpcompspder1 and leave hpcompspd at 0. */
 export const compSpdItem = (items: readonly SysItem[]): SysItem | undefined => {
   const er1 = findItem(items, 'heatpump:hpcompspder1');

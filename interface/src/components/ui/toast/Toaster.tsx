@@ -15,8 +15,9 @@ import {
 } from './store';
 
 const AUTO_CLOSE_MS = 3000;
-// a toast with a button stays longer, so there is time to use it
-const ACTION_CLOSE_MS = 7000;
+// a toast with a button or a long message stays longer, so there is time to use or read it
+const LONG_CLOSE_MS = 7000;
+const LONG_MESSAGE = 80; // characters
 
 const ICONS: Record<ToastSeverity, IconName> = {
   success: 'check_circle',
@@ -30,7 +31,10 @@ const ICONS: Record<ToastSeverity, IconName> = {
 const Toast = memo(({ item }: { item: ToastItem }) => {
   const { LL } = useI18nContext();
   const ref = useRef<HTMLDivElement>(null);
-  const closeMs = item.action ? ACTION_CLOSE_MS : AUTO_CLOSE_MS;
+  const closeMs =
+    item.action || item.message.length > LONG_MESSAGE
+      ? LONG_CLOSE_MS
+      : AUTO_CLOSE_MS;
   const remaining = useRef(closeMs);
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);

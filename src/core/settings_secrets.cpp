@@ -246,7 +246,7 @@ void SettingsSecrets::merge(const char * section, JsonObject restored, JsonObjec
 }
 
 bool SettingsSecrets::is_private_nvs_key(const char * key) {
-    if (!strcmp(key, EMSESP_NVS_JWT_KEY) || !strcmp(key, EMSESP_NVS_TOKENS_RESET)) {
+    if (!strcmp(key, EMSESP_NVS_JWT_KEY) || !strcmp(key, EMSESP_NVS_TOKENS_RESET) || !strcmp(key, EMSESP_NVS_GATEWAY_CERT)) {
         return true;
     }
     // the version and install date ("d_" prefix) of each firmware partition describe this board's flash, not the settings

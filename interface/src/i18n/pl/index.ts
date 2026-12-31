@@ -1128,6 +1128,7 @@ const pl: Translation = {
   SYS_FLOW: 'Zasilanie', 
   SYS_RETURN: 'Powrót', 
   SYS_HEADER: 'Sprzęgło hydr.',
+  SYS_EXTERNAL_HEATING: 'Ogrzewanie zewn.',
   SYS_PLANT_VIEW: 'Schemat instalacji',
   SYS_PLANT_FULLSCREEN: 'Pełny ekran',
   SYS_PLANT_SENSORS: 'Przypisz czujniki',
@@ -1226,7 +1227,13 @@ const pl: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'połączono',
   DISCONNECTED_STATUS: 'Brak połączenia',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Certyfikat bramki',
+  GATEWAY_VERIFIED: 'Zweryfikowana bramka BBQKees {0}',
+  GATEWAY_UNREGISTERED: 'Bramka BBQKees (jeszcze niezarejestrowana)',
+  GATEWAY_UNVERIFIED: 'Niezweryfikowany sprzęt',
+  GATEWAY_SELLER: 'W sprawach dotyczących sprzętu skontaktuj się ze sprzedawcą.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Ten certyfikat nie jest ważny dla tej bramki'
 };
 
 export default pl;

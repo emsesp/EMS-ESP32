@@ -1135,6 +1135,7 @@ const fr: Translation = {
   SYS_FLOW: 'Départ', 
   SYS_RETURN: 'Retour', 
   SYS_HEADER: 'Bout. découplage',
+  SYS_EXTERNAL_HEATING: 'Chauffage externe',
   SYS_PLANT_VIEW: 'Vue de l’installation',
   SYS_PLANT_FULLSCREEN: 'Plein écran',
   SYS_PLANT_SENSORS: 'Placer les capteurs',
@@ -1233,7 +1234,13 @@ const fr: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Connecté',
   DISCONNECTED_STATUS: 'Déconnecté',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Certificat de la passerelle',
+  GATEWAY_VERIFIED: 'Passerelle BBQKees {0} vérifiée',
+  GATEWAY_UNREGISTERED: 'Passerelle BBQKees (pas encore enregistrée)',
+  GATEWAY_UNVERIFIED: 'Matériel non vérifié',
+  GATEWAY_SELLER: 'Pour toute question sur le matériel, contactez votre vendeur.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Ce certificat n’est pas valable pour cette passerelle'
 };
 
 export default fr;

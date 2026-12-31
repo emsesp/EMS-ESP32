@@ -7,6 +7,8 @@ import { HttpError, type UploadHandle, uploadFile } from './api';
 
 const uploadErrorMessage = (status: number, chip: string) => {
   switch (status) {
+    case 0: // no answer, the device also closes the connection on an unsupported file
+      return 'Upload failed, the connection was lost or the file is not an EMS-ESP firmware .bin or .md5';
     case 400:
       return 'Invalid target partition';
     case 401:

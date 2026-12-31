@@ -15,6 +15,8 @@ Please take a few minutes to complete the requested information below.
 
 _A clear and concise description of what the problem is or the change requested._
 
+_For questions about the hardware, such as a gateway that doesn't start or warranty, contact the seller of your gateway. Reports about the firmware are welcome from everyone, whatever hardware you use._
+
 ### REQUESTED INFORMATION
 
 _Make sure your have performed every step and checked the applicable boxes before submitting your issue. Thank you!_
@@ -23,7 +25,14 @@ _Make sure your have performed every step and checked the applicable boxes befor
 - [ ] Searched the issue in [discussions](https://github.com/emsesp/EMS-ESP32/discussions)
 - [ ] Searched the issue in the [docs](https://emsesp.org/Troubleshooting/)
 - [ ] Searched the issue in the [chat](https://discord.gg/GP9DPSgeJq)
+- [ ] Provide the short summary from the Help page of the Web UI in the area below
 - [ ] Provide the System information in the area below, taken from `http://<IP>/api/system`
+
+```text
+  Paste the short summary here....
+
+
+```
 
 ```json
   Paste System information here....

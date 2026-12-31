@@ -25,7 +25,8 @@ export const fetchLogES = () => alovaInstance.Get('/es/log');
 export const runConsoleCommand = (command: string) =>
   alovaInstance.Post<ConsoleOutput>('/rest/console', { command });
 
-const UPLOAD_TIMEOUT = 60000; // 1 minute
+// covers the whole upload. The gateway's small TCP window makes it slow over a VPN, whatever the bandwidth
+const UPLOAD_TIMEOUT = 600000; // 10 minutes
 
 // custom: the user agreed to install a build that isn't an official EMS-ESP build
 export const uploadFile = (file: File, custom = false) => {

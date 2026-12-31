@@ -1122,6 +1122,7 @@ const it: Translation = {
   SYS_FLOW: 'Mandata', 
   SYS_RETURN: 'Ritorno', 
   SYS_HEADER: 'Separatore idr.',
+  SYS_EXTERNAL_HEATING: 'Riscaldamento esterno',
   SYS_PLANT_VIEW: 'Schema impianto',
   SYS_PLANT_FULLSCREEN: 'Schermo intero',
   SYS_PLANT_SENSORS: 'Assegna sensori',
@@ -1220,7 +1221,13 @@ const it: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Connesso',
   DISCONNECTED_STATUS: 'Disconnesso',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Certificato del gateway',
+  GATEWAY_VERIFIED: 'Gateway BBQKees {0} verificato',
+  GATEWAY_UNREGISTERED: 'Gateway BBQKees (non ancora registrato)',
+  GATEWAY_UNVERIFIED: 'Hardware non verificato',
+  GATEWAY_SELLER: 'Per assistenza sull’hardware, contatta il tuo venditore.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Questo certificato non è valido per questo gateway'
 };
 
 export default it;

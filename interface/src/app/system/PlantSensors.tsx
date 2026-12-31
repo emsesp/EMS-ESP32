@@ -6,7 +6,14 @@ import { useI18nContext } from 'i18n/i18n-react';
 
 import type { ViewLevels } from '../../api/app';
 import { TitleActions } from './HomeHeader';
-import { PlantView, TOP, dhwCircuits, plantData, waterName } from './PlantView';
+import {
+  PlantView,
+  TOP,
+  circuitName,
+  dhwCircuits,
+  plantData,
+  waterName
+} from './PlantView';
 import type { Sensors } from './SensorsOverview';
 import type { SysItem } from './model';
 import type { LevelItems } from './viewLevels';
@@ -78,7 +85,7 @@ export const PlantPage = ({ items, sensors, stored, save }: Props) => {
   // the places this plant has for a temperature
   const slots = [
     ...circuits.flatMap((c) => {
-      const name = LL.SYS_HC(c.tag.slice(2));
+      const name = circuitName(LL, c);
       const id = c.tag;
       return [
         // a mixer that reports its own flow temperature has that place taken

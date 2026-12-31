@@ -272,7 +272,12 @@ const Version = () => {
         setCustomFile(file);
       } else {
         setMd5(undefined); // the device drops it too
-        toast.warning(LL.FW_UPLOAD_FAILED());
+        // the XHR adapter's errors when there was no answer: "Network Error" and "Network Timeout"
+        toast.warning(
+          error.message.startsWith('Network ')
+            ? `${LL.UPLOAD_FAILED()}: ${LL.CONNECTION_LOST()}`
+            : LL.FW_UPLOAD_FAILED()
+        );
       }
     });
   };

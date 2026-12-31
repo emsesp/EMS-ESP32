@@ -2272,43 +2272,19 @@ void EMSESP::start() {
     // the result is kept, so the buffers for reading the whole image are only needed once, before the heap fragments
     System::official_build();
 
+    system_.check_gateway_certificate();
+
     // set valid GPIOs list based on ESP32 chip/platform type
     system_.set_valid_system_gpios();
 
     // start web log service. now we can start capturing logs to the web log
     webLogService.begin();
-
 #ifndef EMSESP_STANDALONE
-    // apply any uploaded settings before any service loads them from the filesystem
-    if (system_.check_restore()) {
-        factory_settings = !LittleFS.exists(EMSESP_SETTINGS_FILE);
-    }
+    system_.syslog_capture(); // syslog_init() applies the user settings, or drops the queue if syslog is off
 #endif
 
-    // loads core system services settings (mqtt, ap, ntp etc)
-    esp32React.begin();
-
-    webSettingsService.begin(); // load EMS-ESP application settings
-    Roomctrl::restore();        // re-arm the emulated remotes from before a restart
-    esp32React.getNetworkSettingsService()->read([&](NetworkSettings & networkSettings) { system_.hostname(networkSettings.hostname.c_str()); });
-    system_.syslog_init(); // queue boot diagnostics until the network is ready
-
-// output filesystem folders and files for debugging
-#if defined(EMSESP_DEBUG)
-    LOG_DEBUG("Listing root directory after:");
-    system_.listDir("/", 3); // show the contents of the root directory
-#endif
-
-#ifndef EMSESP_STANDALONE
-    if (factory_settings) {
-        LOG_WARNING("No settings found on filesystem. Initialising with factory settings...");
-        // make sure OTAdata is updated with core3 (v3.9.0) format
-        esp_ota_set_boot_partition(esp_ota_get_running_partition());
-    }
-#endif
-
-#ifndef EMSESP_STANDALONE
     LOG_INFO("EMS-ESP version %s", EMSESP_APP_VERSION);
+#ifndef EMSESP_STANDALONE
     {
         // the size in the image header, a 4MB build on a 16MB chip reports 4MB
         const uint32_t flash_kb    = ESP.getFlashChipSize() / 1024;
@@ -2328,9 +2304,57 @@ void EMSESP::start() {
             LOG_INFO("Platform %s%s, custom build (not signed by EMS-ESP)", platform.c_str(), chip);
         }
     }
-    LOG_DEBUG("Boot partition %s, Active partition %s", esp_ota_get_boot_partition()->label, esp_ota_get_running_partition()->label);
+#endif
+
+// S2 are C3 are both single core
+#if defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32C3)
+    LOG_INFO("Last system reset reason Core0: %s", system_.reset_reason(0).c_str());
 #else
-    LOG_INFO("EMS-ESP version %s", EMSESP_APP_VERSION);
+    LOG_INFO("Last system reset reason Core0: %s, Core1: %s", system_.reset_reason(0).c_str(), system_.reset_reason(1).c_str());
+#endif
+
+#ifndef EMSESP_STANDALONE
+    // apply any uploaded settings before any service loads them from the filesystem
+    if (system_.check_restore()) {
+        factory_settings = !LittleFS.exists(EMSESP_SETTINGS_FILE);
+    }
+#endif
+
+    // loads core system services settings (mqtt, ap, ntp etc)
+    esp32React.begin();
+
+    webSettingsService.begin(); // load EMS-ESP application settings
+    Roomctrl::restore();        // re-arm the emulated remotes from before a restart
+    esp32React.getNetworkSettingsService()->read([&](NetworkSettings & networkSettings) { system_.hostname(networkSettings.hostname.c_str()); });
+
+    // Load our library of known devices into stack mem. Names are stored in Flash memory
+    device_library_ = {
+#include "device_library.h"
+    };
+
+    LOG_INFO("Library loaded: %d EMS devices, %d device entities, %s",
+             static_cast<int>(device_library_.size()),
+             EMSESP_TRANSLATION_COUNT,
+             system_.languages_string().c_str());
+
+    system_.syslog_init(); // queue boot diagnostics until the network is ready
+
+// output filesystem folders and files for debugging
+#if defined(EMSESP_DEBUG)
+    LOG_DEBUG("Listing root directory after:");
+    system_.listDir("/", 3); // show the contents of the root directory
+#endif
+
+#ifndef EMSESP_STANDALONE
+    if (factory_settings) {
+        LOG_WARNING("No settings found on filesystem. Initialising with factory settings...");
+        // make sure OTAdata is updated with core3 (v3.9.0) format
+        esp_ota_set_boot_partition(esp_ota_get_running_partition());
+    }
+#endif
+
+#ifndef EMSESP_STANDALONE
+    LOG_DEBUG("Boot partition %s, Active partition %s", esp_ota_get_boot_partition()->label, esp_ota_get_running_partition()->label);
 #endif
 
     LOG_DEBUG("System is running in Debug mode");
@@ -2356,13 +2380,6 @@ void EMSESP::start() {
             EMSESP::nvs_.putBool(emsesp::EMSESP_NVS_BOOT_NEW_FIRMWARE, true); // set flag so it's picked up later to set the install date
         }
     }
-
-// S2 are C3 are both single core
-#if defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32C3)
-    LOG_INFO("Last system reset reason Core0: %s", system_.reset_reason(0).c_str());
-#else
-    LOG_INFO("Last system reset reason Core0: %s, Core1: %s", system_.reset_reason(0).c_str(), system_.reset_reason(1).c_str());
-#endif
 
     LOG_DEBUG("System name: %s", system_.system_name().c_str());
     LOG_DEBUG("eFuse BBQKees Gateway Model: %s", system_.getBBQKeesGatewayDetails().isEmpty() ? "not set" : system_.getBBQKeesGatewayDetails().c_str());
@@ -2402,16 +2419,6 @@ void EMSESP::start() {
             webCustomizationService.read(check_empty_customizations);
         }
     }
-
-    // Load our library of known devices into stack mem. Names are stored in Flash memory
-    device_library_ = {
-#include "device_library.h"
-    };
-
-    LOG_INFO("Library loaded: %d EMS devices, %d device entities, %s",
-             static_cast<int>(device_library_.size()),
-             EMSESP_TRANSLATION_COUNT,
-             system_.languages_string().c_str());
 
     // start telnet service if it's enabled
     // a client that takes no output for the write timeout is disconnected

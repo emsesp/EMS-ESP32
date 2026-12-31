@@ -1120,6 +1120,7 @@ const tr: Translation = {
   SYS_FLOW: 'Gidiş', 
   SYS_RETURN: 'Dönüş', 
   SYS_HEADER: 'Denge kabı',
+  SYS_EXTERNAL_HEATING: 'Harici ısıtma',
   SYS_PLANT_VIEW: 'Sistem görünümü',
   SYS_PLANT_FULLSCREEN: 'Tam ekran',
   SYS_PLANT_SENSORS: 'Sensörleri yerleştir',
@@ -1218,7 +1219,13 @@ const tr: Translation = {
   MQTT_STATUS: 'MQTT {0}',
   CONNECTED_STATUS: 'Bağlı',
   DISCONNECTED_STATUS: 'Bağlantı kesildi',
-  MQTT_HEARTBEAT: 'Heartbeat'
+  MQTT_HEARTBEAT: 'Heartbeat',
+  GATEWAY_CERTIFICATE: 'Ağ Geçidi Sertifikası',
+  GATEWAY_VERIFIED: 'Doğrulanmış BBQKees Gateway {0}',
+  GATEWAY_UNREGISTERED: 'BBQKees Gateway (henüz kayıtlı değil)',
+  GATEWAY_UNVERIFIED: 'Doğrulanmamış donanım',
+  GATEWAY_SELLER: 'Donanım desteği için satıcınızla iletişime geçin.',
+  GATEWAY_CERTIFICATE_REFUSED: 'Bu sertifika bu ağ geçidi için geçerli değil'
 };
 
 export default tr;

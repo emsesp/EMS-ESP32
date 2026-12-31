@@ -85,12 +85,23 @@ Water::Water(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
         register_device_value(tag, &wwRetTemp_, DeviceValueType::UINT16, DeviceValueNumOp::DV_NUMOP_DIV10, FL_(retTemp), DeviceValueUOM::DEGREES);
         register_device_value(tag, &wwPump_, DeviceValueType::BOOL, FL_(wwPump), DeviceValueUOM::NONE);
         register_device_value(tag, &wwMaxTemp_, DeviceValueType::UINT8, FL_(wwMaxTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwMaxTemp));
+        if (tag == DeviceValueTAG::TAG_DHW3) { // from 0x07AA, only known for dhw3
+            register_device_value(tag, &wwSetTemp_, DeviceValueType::UINT8, FL_(wwSetTemp), DeviceValueUOM::DEGREES);
+            register_device_value(tag,
+                                  &wwFlowTempOffset_,
+                                  DeviceValueType::UINT8,
+                                  FL_(wwFlowTempOffset),
+                                  DeviceValueUOM::DEGREES_R,
+                                  MAKE_CF_CB(set_wwFlowTempOffset),
+                                  5,
+                                  40); // the range the station reports for it, #3674
+        }
         register_device_value(tag, &wwSelTemp_, DeviceValueType::UINT8, FL_(wwSelTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwSelTemp));
         register_device_value(tag, &wwRedTemp_, DeviceValueType::UINT8, FL_(wwRedTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwRedTemp));
         register_device_value(tag, &wwHotTemp_, DeviceValueType::UINT8, FL_(wwHotTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwHotTemp));
         register_device_value(tag, &wwDailyTemp_, DeviceValueType::UINT8, FL_(wwDailyTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwDailyTemp));
         register_device_value(tag, &wwDisinfectionTemp_, DeviceValueType::UINT8, FL_(wwDisinfectionTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_wwDisinfectionTemp));
-        register_device_value(tag, &wwCirc_, DeviceValueType::BOOL, FL_(wwCirc), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCirc));
+        register_device_value(tag, &wwCirc_, DeviceValueType::BOOL, FL_(wwCircPulse), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCirc));
         register_device_value(tag, &wwCircMode_, DeviceValueType::ENUM, FL_(enum_freq), FL_(wwCircMode), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCircMode));
         register_device_value(tag, &wwCircTc_, DeviceValueType::BOOL, FL_(wwCircTc), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwCircTc));
         register_device_value(tag, &wwKeepWarm_, DeviceValueType::BOOL, FL_(wwKeepWarm), DeviceValueUOM::NONE, MAKE_CF_CB(set_wwKeepWarm));
@@ -119,7 +130,9 @@ void Water::process_SM100wwTemperature(const std::shared_ptr<const Telegram> & t
 // SM100wwStatus - 0x07AA
 // Solar Module(0x2A) -> (0x00), (0x7AA), data: 64 00 04 00 03 00 28 01 0F
 void Water::process_SM100wwStatus(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, wwPump_, 0);
+    has_update(telegram, wwPump_, 0);           // circulation pump PS13, 0x64 is on, #1387 #3674
+    has_update(telegram, wwSetTemp_, 6);        // comfort or eco temperature, whichever is in use, #3674
+    has_update(telegram, wwFlowTempOffset_, 8); // buffer tank setpoint is wwSetTemp + this, set with 0x7A6 offset 20
 }
 
 // SM100wwParam - 0x07A6, Solar Module(0x2A) -> (0x00)
@@ -133,6 +146,7 @@ void Water::process_SM100wwParam(const std::shared_ptr<const Telegram> & telegra
     has_update(telegram, wwDisinfectionTemp_, 12);
     // (daily heating time thermostat 2F5, offset 9, offset 8 on/off)
     has_update(telegram, errorDisp_, 19);
+    has_update(telegram, wwFlowTempOffset_, 20);
 }
 
 // SM100wwParam2 - 0x07AC, Solar Module(0x2A) -> (0x00)
@@ -143,7 +157,7 @@ void Water::process_SM100wwParam2(const std::shared_ptr<const Telegram> & telegr
 // SM100wwCirc - 0x07A5
 // Solar Module(0x2A) -> (0x00), (0x7A5), data:
 void Water::process_SM100wwCirc(const std::shared_ptr<const Telegram> & telegram) {
-    has_update(telegram, wwCirc_, 0);
+    has_update(telegram, wwCirc_, 0); // circpulse: a short draw of hot water starts the pump, not the pump status, #3674
     has_update(telegram, wwCircMode_, 3);
     has_update(telegram, wwCircTc_, 4); // time controlled on/off
 }
@@ -162,6 +176,7 @@ void Water::process_SM100ValveStatus(const std::shared_ptr<const Telegram> & tel
 
 // SM100ww? - 0x7E0, some kind of status, dhw4: 0x7E1
 // data: 00 00 46 00 00 01 06 0E 06 0E 00 00 00 00 00 03 03 03 03
+// offset 5 is signed (-3..2) and changes while water is drawn, it is not the circulation pump, #1387 #3674
 // publishes single values offset 1/2(16bit), offset 5, offset 6, offset 7, offset 8, offset 9,
 // status2 = 03:"no heat", 06:"heat request", 08:"disinfecting", 09:"hold"
 void Water::process_SM100wwStatus2(const std::shared_ptr<const Telegram> & telegram) {
@@ -428,7 +443,12 @@ bool Water::set_wwFlowTempOffset(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x33, 5, n, 0x33);
+    if (flags() == EMSdevice::EMS_DEVICE_FLAG_IPM) {
+        write_command(0x33, 5, n, 0x33);
+    } else { // SM100
+        write_command(0x7A6, 20, n, 0x7A6);
+    }
+
     return true;
 }
 

@@ -160,61 +160,65 @@ const choosePlace = async (page: Page, sensor: string, place: string) => {
   await stored;
 };
 
-test('a sensor of the gateway can be placed in the picture and taken out', async ({
-  page
-}) => {
-  await open(page, '/dashboard/plant');
-  const picture = page.locator('svg.sys-plant-svg');
-  const chip = picture.locator('title', { hasText: 'Dallas_1' });
-  await page.getByRole('button', { name: 'Assign Sensors' }).click();
-  // the system sensors of the gateway are not offered
-  await expect(placeOf(page, 'Pressure')).toBeVisible();
-  await expect(placeOf(page, 'gateway_temperature')).toHaveCount(0);
-  await expect(placeOf(page, 'core_voltage')).toHaveCount(0);
-  await choosePlace(page, 'Dallas_1', 'Heating Circuit 1: Return');
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(chip).toHaveCount(1);
-  // kept on the gateway
-  await page.reload();
-  await expect(chip).toHaveCount(1);
-  await page.getByRole('button', { name: 'Assign Sensors' }).click();
-  await expect(placeOf(page, 'Dallas_1')).toHaveText('Heating Circuit 1: Return');
-  await choosePlace(page, 'Dallas_1', 'Not Shown');
-  await expect(chip).toHaveCount(0);
-});
+test.describe('sensor places', () => {
+  // one after the other: a save reads and writes the whole store of the mock, so two at once can lose one
+  test.describe.configure({ mode: 'default' });
 
-test('sensor places saved in one browser survive a save in another', async ({
-  page,
-  context
-}) => {
-  // tests run side by side on one mock server, so this one uses a sensor and places no other test does
-  await open(page, '/dashboard/plant');
-  const other = await context.newPage();
-  const token = await page.evaluate(() => localStorage.getItem('access_token'));
-  await other.addInitScript((accessToken) => {
-    localStorage.setItem('lang', 'en');
-    localStorage.setItem('access_token', accessToken!);
-  }, token);
-  // both pages read the stored choices before either of them saves
-  await open(other, '/dashboard/plant');
+  test('a sensor of the gateway can be placed in the picture and taken out', async ({
+    page
+  }) => {
+    await open(page, '/dashboard/plant');
+    const picture = page.locator('svg.sys-plant-svg');
+    const chip = picture.locator('title', { hasText: 'Dallas_1' });
+    await page.getByRole('button', { name: 'Assign Sensors' }).click();
+    // the system sensors of the gateway are not offered
+    await expect(placeOf(page, 'Pressure')).toBeVisible();
+    await expect(placeOf(page, 'gateway_temperature')).toHaveCount(0);
+    await expect(placeOf(page, 'core_voltage')).toHaveCount(0);
+    await choosePlace(page, 'Dallas_1', 'Heating Circuit 1: Return');
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(chip).toHaveCount(1);
+    // kept on the gateway
+    await page.reload();
+    await expect(chip).toHaveCount(1);
+    await page.getByRole('button', { name: 'Assign Sensors' }).click();
+    await expect(placeOf(page, 'Dallas_1')).toHaveText('Heating Circuit 1: Return');
+    await choosePlace(page, 'Dallas_1', 'Not Shown');
+    await expect(chip).toHaveCount(0);
+  });
 
-  const chip = (p: typeof page, sensor: string) =>
-    p.locator('svg.sys-plant-svg title', { hasText: sensor });
-  const assign = async (p: typeof page, sensor: string, place: string) => {
-    await p.getByRole('button', { name: 'Assign Sensors' }).click();
-    await choosePlace(p, sensor, place);
-    await expect(chip(p, sensor)).toHaveCount(1);
-  };
-  await assign(page, 'Dallas_2_outside', 'Hot Water');
-  await assign(other, 'Zolder', 'At the Top');
-  await page.reload();
-  await expect(chip(page, 'Dallas_2_outside')).toHaveCount(1);
-  await expect(chip(page, 'Zolder')).toHaveCount(1);
+  test('sensor places saved in one browser survive a save in another', async ({
+    page,
+    context
+  }) => {
+    await open(page, '/dashboard/plant');
+    const other = await context.newPage();
+    const token = await page.evaluate(() => localStorage.getItem('access_token'));
+    await other.addInitScript((accessToken) => {
+      localStorage.setItem('lang', 'en');
+      localStorage.setItem('access_token', accessToken!);
+    }, token);
+    // both pages read the stored choices before either of them saves
+    await open(other, '/dashboard/plant');
 
-  // leave the mock as it was
-  await page.getByRole('button', { name: 'Assign Sensors' }).click();
-  await choosePlace(page, 'Dallas_2_outside', 'Not Shown');
-  await choosePlace(page, 'Zolder', 'Not Shown');
-  await expect(chip(page, 'Zolder')).toHaveCount(0);
+    const chip = (p: typeof page, sensor: string) =>
+      p.locator('svg.sys-plant-svg title', { hasText: sensor });
+    const assign = async (p: typeof page, sensor: string, place: string) => {
+      await p.getByRole('button', { name: 'Assign Sensors' }).click();
+      await choosePlace(p, sensor, place);
+      await expect(chip(p, sensor)).toHaveCount(1);
+    };
+    await assign(page, 'Dallas_2_outside', 'Hot Water');
+    await assign(other, 'Zolder', 'At the Top');
+    await page.reload();
+    await expect(chip(page, 'Dallas_2_outside')).toHaveCount(1);
+    await expect(chip(page, 'Zolder')).toHaveCount(1);
+
+    // leave the mock as it was
+    await page.getByRole('button', { name: 'Assign Sensors' }).click();
+    await choosePlace(page, 'Dallas_2_outside', 'Not Shown');
+    await choosePlace(page, 'Zolder', 'Not Shown');
+    await expect(chip(page, 'Zolder')).toHaveCount(0);
+  });
 });

@@ -295,11 +295,11 @@ export const AnalogTypeNames = [
 ] as const;
 
 export const BOARD_PROFILES = {
-  S32: 'BBQKees Gateway S32',
-  S32S3: 'BBQKees Gateway S3',
-  E32: 'BBQKees Gateway E32',
-  E32V2: 'BBQKees Gateway E32 V2',
-  E32V2_2: 'BBQKees Gateway E32 V2.2',
+  S32: 'ESP32 WiFi (S32)',
+  S32S3: 'ESP32-S3 WiFi (S32S3)',
+  E32: 'ESP32 Ethernet (E32)',
+  E32V2: 'ESP32 Ethernet (E32V2)',
+  E32V2_2: 'ESP32 Ethernet (E32V2.2)',
   NODEMCU: 'NodeMCU 32S',
   'MH-ET': 'MH-ET Live D1 Mini',
   LOLIN: 'Lolin D32',

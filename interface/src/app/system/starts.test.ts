@@ -116,9 +116,9 @@ describe('toBars', () => {
   });
 
   it('returns no bars when counters or points are missing', () => {
-    expect(bars({ days: 0, months: 0, period: 'day' } as unknown as EnergyHistory)).toEqual(
-      []
-    );
+    expect(
+      bars({ days: 0, months: 0, period: 'day' } as unknown as EnergyHistory)
+    ).toEqual([]);
     expect(
       bars({
         counters: ['comp_starts', 'comp_min'],

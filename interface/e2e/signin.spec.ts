@@ -32,6 +32,22 @@ test.describe(() => {
   });
 });
 
+test.describe(() => {
+  test.use({ expectedErrors: [/status of 403/] });
+
+  test('shows why a host name is refused', async ({ page }) => {
+    const reason = "EMS-ESP can't be opened as ems-esp.fritz.box.";
+    await page.route('**/rest/signIn', (route) =>
+      route.fulfill({ status: 403, contentType: 'text/plain', body: reason })
+    );
+    await page.getByLabel('Username').fill('admin');
+    await page.getByLabel('Password', { exact: true }).fill('admin');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await expect(page.getByText(reason)).toBeVisible();
+  });
+});
+
 test('requires both fields', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
 

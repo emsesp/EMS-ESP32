@@ -284,6 +284,8 @@ let system_status = {
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024074',
   board: 'E32V2_2', // from eFuse
   board_profile: settings.board_profile, // active settings profile
+  gateway_status: undefined as string | undefined, // set by mock_data
+  gateway_model: undefined as string | undefined,
   status: 0
   // status: 3
 };
@@ -308,9 +310,13 @@ interface MockData {
   psram: boolean; // board has PSRAM
   model: string; // BBQKees eFuse model string, '' when not a BBQKees gateway
   board: string; // eFuse board ID (system status board), independent of settings.board_profile
+  gateway: string; // gateway certificate status, '' when the firmware has no key to check with
   // 'heatpump': Compress 7000i with a gas meter (hybrid), 'gas': GB125 with gas meter,
   // 'gas-nrg': GB125 without gas meter (energy calculated from nominal power),
   // 'gas-simple': only a Nefit Trendline and a Moduline 200, no outdoor sensor, gas meter or custom entities
+  // 'gas-external': GB192i with a buffer tank, solar and fresh water station, and the heating on an external
+  // controller at an EM100 (#3674), 'gas-external-off': the same while the controller asks for no heat,
+  // 'gas-external-dhw': the same while the boiler charges the buffer tank and the station is running (#3680)
   heating: string;
 }
 
@@ -393,7 +399,19 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   },
   {
     name: 'no model set (generic board, not BBQKees)',
-    values: { model: '', board: '' }
+    values: { model: '', board: 'CUSTOM' }
+  },
+  {
+    name: 'gateway certificate: verified',
+    values: { gateway: 'verified' }
+  },
+  {
+    name: 'gateway certificate: unregistered (BBQKees eFuse ID, no certificate)',
+    values: { gateway: 'unregistered' }
+  },
+  {
+    name: 'gateway certificate: unverified (no eFuse ID, no certificate)',
+    values: { gateway: 'unverified', model: '', board: 'CUSTOM' }
   },
   {
     name: 'gas boiler with gas meter, no heat pump (Energy card Gas tab)',
@@ -406,6 +424,18 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   {
     name: 'simple gas system: Nefit Trendline + Moduline 200 only, no outdoor sensor',
     values: { heating: 'gas-simple' }
+  },
+  {
+    name: 'heating on an external controller (EM100) asking for heat, buffer tank, solar, fresh water station #3674',
+    values: { heating: 'gas-external' }
+  },
+  {
+    name: 'heating on an external controller (EM100) asking for no heat #3674',
+    values: { heating: 'gas-external-off' }
+  },
+  {
+    name: 'heating on an external controller (EM100), charging the buffer tank, fresh water station running #3680',
+    values: { heating: 'gas-external-dhw' }
   }
 ];
 
@@ -425,6 +455,7 @@ const MOCK_DATA_DEFAULT: MockData = {
   psram: true,
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024073',
   board: 'E32V2_2',
+  gateway: '',
   heating: 'heatpump'
 };
 
@@ -565,6 +596,12 @@ function applyMockData() {
   system_status.model = v.model;
   system_status.board = v.board; // eFuse only; board_profile comes from Application settings
   system_status.board_profile = settings.board_profile;
+  system_status.gateway_status = v.gateway || undefined;
+  system_status.gateway_model = v.gateway
+    ? v.gateway === 'verified'
+      ? 'E32V2.2'
+      : ''
+    : undefined;
 }
 
 // set the ESP platform - using ESP32 will disable OTA and automatic version downloading
@@ -983,7 +1020,6 @@ function mock_data_page(request: Request) {
     `<li>${key}: <b>${escape(v[key] || empty)}</b> ` +
     options.map((o) => link(key, o, o || empty)).join(' | ') +
     '</li>';
-  const boardChoices = ['', ...MOCK_BOARD_PROFILES.filter((b) => b !== 'CUSTOM')];
 
   const html = `<!doctype html><html><head><title>Mock Data</title>
 <style>body{font-family:sans-serif;background:#1e1e1e;color:#ddd;padding:1em}a{color:lightblue}li{margin:4px 0}
@@ -1015,12 +1051,13 @@ ${toggle('refuseUnofficial')}
 ${choices('flash', Object.keys(MOCK_FLASH_LAYOUTS))}
 ${toggle('psram')}
 ${choices('model', ['', 'BBQKees Electronics E32V2.2 rev.2.2/2024073', 'BBQKees Electronics S32'])}
-${choices('board', boardChoices)}
+${choices('board', MOCK_BOARD_PROFILES)}
+${choices('gateway', ['', 'verified', 'unregistered', 'unverified'])}
 </ul>
 <p>Board profile is set in Application settings (not here).</p>
 <h3>Heating system</h3>
 <ul>
-${choices('heating', ['heatpump', 'gas', 'gas-nrg', 'gas-simple'])}
+${choices('heating', ['heatpump', 'gas', 'gas-nrg', 'gas-simple', 'gas-external', 'gas-external-off', 'gas-external-dhw'])}
 </ul>
 <h3>User</h3>
 <p>Signed in as: <b id="user">?</b> <a href="#" data-token="admin">admin</a> | <a href="#" data-token="guest">guest</a></p>
@@ -1856,6 +1893,66 @@ const emsesp_coredata = {
       v: '16.00',
       e: 5,
       url: 'gateway'
+    },
+    {
+      id: 16,
+      tn: 'Boiler',
+      t: 6,
+      b: 'Buderus',
+      n: 'Condens 5000i, Greenstar 8000/GC9800IW, GB192i*2',
+      d: 8,
+      p: 195,
+      v: '05.06',
+      e: 0, // counted from the device data
+      url: 'boiler'
+    },
+    {
+      id: 17,
+      tn: 'Thermostat',
+      t: 7,
+      b: 'Buderus',
+      n: 'UI800, BC400',
+      d: 16,
+      p: 4,
+      v: '49.04',
+      e: 0, // counted from the device data
+      url: 'thermostat'
+    },
+    {
+      id: 18,
+      tn: 'Solar Module',
+      t: 9,
+      b: 'Buderus',
+      n: 'SM200, MS200',
+      d: 48,
+      p: 164,
+      v: '25.06',
+      e: 0, // counted from the device data
+      url: 'solar'
+    },
+    {
+      id: 19,
+      tn: 'Extension Module',
+      t: 16,
+      b: 'Buderus',
+      n: 'EM10, EM100',
+      d: 21,
+      p: 243,
+      v: '04.06',
+      e: 0, // counted from the device data
+      url: 'extension'
+    },
+    {
+      id: 20,
+      tn: 'Water Module',
+      t: 20,
+      b: 'Buderus',
+      n: 'SM100, MS100',
+      d: 42,
+      p: 163,
+      v: '27.09',
+      e: 0, // counted from the device data
+      url: 'water'
     }
   ]
 };
@@ -6581,6 +6678,206 @@ const emsesp_deviceentities_14 = entitiesFromData(emsesp_devicedata_14, {
   'hc1 current room temperature': 'hc1/currtemp'
 });
 
+// 16-20 - the 'gas-external' system, with the values its owner posted in #3674, #3675 and #3680
+// rows are: value, unit, name, short name, and true when it can be changed (or its options, when not off/on)
+type DeviceRow = [
+  v: string | number,
+  u: number,
+  name: string,
+  short: string,
+  writable?: boolean | string[]
+];
+const CIRC_MODES = [
+  'off',
+  '1x3min',
+  '2x3min',
+  '3x3min',
+  '4x3min',
+  '5x3min',
+  '6x3min',
+  'continuous'
+];
+const THERMOSTAT_CIRC = ['off', 'on', 'According to DHW time program', 'auto'];
+const WEEKDAYS = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su', 'all'];
+const deviceFromRows = (rows: DeviceRow[]) => {
+  const data = {
+    nodes: rows.map(([v, u, name, short, writable]) => ({
+      v,
+      u,
+      id: '00' + name,
+      ...(writable && { c: short }),
+      ...(writable &&
+        typeof v === 'string' && {
+          l: Array.isArray(writable) ? writable : ['off', 'on']
+        })
+    }))
+  };
+  const shortNames = Object.fromEntries(rows.map((r) => [r[2], r[3]]));
+  return { data, entities: entitiesFromData(data, shortNames) };
+};
+const EXTERNAL_SYSTEM = {
+  16: deviceFromRows([
+    ['off', 0, 'heating active', 'heatingactive'],
+    ['off', 0, 'tapwater active', 'tapwateractive'],
+    [54, 1, 'selected flow temperature', 'selflowtemp', true],
+    [50, 3, 'heating pump modulation', 'heatingpumpmod'],
+    [61.1, 1, 'current flow temperature', 'curflowtemp'],
+    [58.3, 1, 'return temperature', 'rettemp'],
+    [1.7, 10, 'system pressure', 'syspress'],
+    [61.1, 1, 'low loss header', 'headertemp'],
+    [62, 1, 'Heatblock temperature', 'heatblock'],
+    ['off', 0, 'gas', 'burngas'],
+    [0, 9, 'flame current', 'flamecurr'],
+    ['off', 0, 'fan', 'fanwork'],
+    ['on', 0, 'heating pump', 'heatingpump'],
+    ['on', 0, 'heating activated', 'heatingactivated', true],
+    [70, 1, 'heating temperature', 'heatingtemp', true],
+    [100, 3, 'burner selected max power', 'selburnpow', true],
+    [0, 3, 'burner current power', 'curburnpow'],
+    [105984, 0, 'burner starts', 'burnstarts'],
+    [840404, 8, 'total burner operating time', 'burnworkmin'],
+    [667607, 8, 'total heat operating time', 'heatworkmin'],
+    [93258, 0, 'burner starts heating', 'heatstarts'],
+    [1738235, 8, 'total UBA operating time', 'ubauptime'],
+    [204, 0, 'service code number', 'servicecodenumber'],
+    [82657.2, 5, 'gas meter heating', 'gasmeterheat'],
+    [50, 11, 'nominal Power', 'nompower'],
+    [104165.55, 5, 'total energy', 'nrgtotal'],
+    [63117.65, 5, 'energy heating', 'nrgheat'],
+    [60797.8, 5, 'dhw gas meter', 'dhw/gasmeter'],
+    [41047.9, 5, 'dhw energy', 'dhw/nrg'],
+    [53, 1, 'dhw set temperature', 'dhw/settemp'],
+    [53, 1, 'dhw selected temperature', 'dhw/seltemp', true],
+    [40, 1, 'dhw selected lower temperature', 'dhw/seltemplow', true],
+    [60, 1, 'dhw single charge temperature', 'dhw/seltempsingle', true],
+    [12, 2, 'dhw flow temperature offset', 'dhw/flowtempoffset', true],
+    [80, 1, 'dhw maximum temperature', 'dhw/maxtemp', true],
+    [70, 1, 'dhw disinfection temperature', 'dhw/disinfectiontemp', true],
+    [51.8, 1, 'dhw current intern temperature', 'dhw/curtemp'],
+    [51.8, 1, 'dhw current extern temperature', 'dhw/curtemp2'],
+    ['off', 0, 'dhw circulation pump available', 'dhw/circpump', true],
+    ['1x3min', 0, 'dhw circulation pump mode', 'dhw/circmode', CIRC_MODES],
+    ['off', 0, 'dhw circulation active', 'dhw/circ', true],
+    ['on', 0, 'dhw activated', 'dhw/activated', true],
+    ['off', 0, 'dhw charging', 'dhw/charging'],
+    ['off', 0, 'dhw 3-way valve active', 'dhw/3wayvalve'],
+    [12726, 0, 'dhw starts', 'dhw/starts'],
+    [172797, 8, 'dhw active time', 'dhw/workm']
+  ]),
+  17: deviceFromRows([
+    ['29.12.2026 18:14', 0, 'date/time', 'datetime'],
+    [2, 1, 'damped outdoor temperature', 'dampedoutdoortemp'],
+    [-8, 1, 'minimal external temperature', 'minexttemp', true],
+    ['eco', 0, 'dhw operating mode', 'dhw/mode'],
+    ['eco', 0, 'dhw mode type', 'dhw/modetype'],
+    ['off', 0, 'dhw charge', 'dhw/charge', true],
+    [
+      'According to DHW time program',
+      0,
+      'dhw circulation pump mode',
+      'dhw/circmode',
+      THERMOSTAT_CIRC
+    ],
+    ['off', 0, 'dhw disinfecting', 'dhw/disinfecting', true],
+    ['fr', 0, 'dhw disinfection day', 'dhw/disinfectday', WEEKDAYS],
+    [210, 8, 'dhw disinfection time', 'dhw/disinfecttime', true]
+  ]),
+  18: deviceFromRows([
+    [15.4, 1, 'collector temperature (TS1)', 'collectortemp'],
+    [28.4, 1, 'cylinder bottom temperature (TS2)', 'cylbottomtemp'],
+    ['off', 0, 'pump (PS1)', 'solarpump'],
+    [0, 3, 'pump modulation (PS1)', 'solarpumpmod'],
+    [466098, 8, 'pump working time', 'pumpworktime'],
+    [90, 1, 'maximum cylinder temperature', 'cylmaxtemp', true],
+    ['off', 0, 'collector shutdown', 'collectorshutdown'],
+    ['off', 0, 'cyl heated', 'cylheated'],
+    [38.3, 1, 'cylinder middle temperature (TS14)', 'cylmiddletemp'],
+    [35.1, 1, 'return temperature heat assistance (TS4)', 'retheatassist'],
+    ['off', 0, 'heat assistance valve (M1)', 'heatassistvalve'],
+    [0, 3, 'heat assistance valve power (M1)', 'heatassistpower'],
+    ['off', 0, 'valve status VS1', 'vs1status'],
+    [0, 6, 'energy last hour', 'energylasthour'],
+    [5036, 6, 'total energy today', 'energytoday'],
+    [59142.3, 5, 'total energy', 'energytotal']
+  ]),
+  19: deviceFromRows([
+    [6.2, 23, 'input', 'input'],
+    [0, 3, 'output IO1', 'outpow'],
+    [100, 3, 'request power', 'setpower'],
+    [54, 1, 'set temp.', 'setpoint'],
+    [0, 23, 'min volt.', 'minv', true],
+    [10, 23, 'max volt.', 'maxv', true],
+    [20, 1, 'min temp.', 'mint', true],
+    [80, 1, 'max temp.', 'maxt', true],
+    [3, 0, 'operating mode', 'mode']
+  ]),
+  20: deviceFromRows([
+    [46.1, 1, 'dhw3 current temperature', 'dhw3/temp'],
+    [47.2, 1, 'dhw3 storage intern temperature', 'dhw3/storagetemp1'],
+    [42.7, 1, 'dhw3 cold water', 'dhw3/coldtemp'],
+    [45.2, 1, 'dhw3 temperature 5', 'dhw3/temp5'],
+    [36.5, 1, 'dhw3 return temperature', 'dhw3/rettemp'],
+    ['off', 0, 'dhw3 pump', 'dhw3/pump'],
+    [0, 3, 'dhw3 pump modulation', 'dhw3/pumpmod'],
+    [0, 4, 'dhw3 flow rate', 'dhw3/flow'],
+    [100, 3, 'dhw3 return valve', 'dhw3/valvereturn'],
+    [45, 1, 'dhw3 set temperature', 'dhw3/settemp'],
+    [8, 2, 'dhw3 flow temperature offset', 'dhw3/flowtempoffset', true],
+    [52, 1, 'dhw3 selected temperature', 'dhw3/seltemp', true],
+    [45, 1, 'dhw3 reduced temperature', 'dhw3/redtemp', true],
+    [60, 1, 'dhw3 maximum temperature', 'dhw3/maxtemp', true],
+    [59, 1, 'dhw3 extra hot temperature', 'dhw3/hottemp', true],
+    [60, 1, 'dhw3 daily temperature', 'dhw3/dailytemp', true],
+    [71, 1, 'dhw3 disinfection temperature', 'dhw3/disinfectiontemp', true],
+    ['off', 0, 'dhw3 circulation pulse controlled', 'dhw3/circpulse', true],
+    ['3x3min', 0, 'dhw3 circulation pump mode', 'dhw3/circmode', CIRC_MODES],
+    ['on', 0, 'dhw3 circulation time controlled', 'dhw3/circtc', true],
+    ['off', 0, 'dhw3 keep warm', 'dhw3/keepwarm', true],
+    ['no heat', 0, 'dhw3 status 2', 'dhw3/status2']
+  ])
+};
+// 'gas-external-dhw': the values that differ, by name
+const EXTERNAL_DHW: Record<number, Record<string, string | number>> = {
+  16: {
+    'tapwater active': 'on',
+    'selected flow temperature': 69,
+    'heating pump modulation': 100,
+    'current flow temperature': 48.8,
+    'return temperature': 41.6,
+    'low loss header': 48.8,
+    'Heatblock temperature': 46.5,
+    gas: 'on',
+    'flame current': 43.1,
+    fan: 'on',
+    'burner selected max power': 41,
+    'burner current power': 41,
+    'service code number': 201,
+    'dhw current intern temperature': 48,
+    'dhw current extern temperature': 48,
+    'dhw charging': 'on',
+    'dhw 3-way valve active': 'on'
+  },
+  18: {
+    'collector temperature (TS1)': 33.7,
+    'cylinder bottom temperature (TS2)': 26.8,
+    'cylinder middle temperature (TS14)': 39.3,
+    'return temperature heat assistance (TS4)': 39.3
+  },
+  19: { 'output IO1': 41 },
+  20: {
+    'dhw3 current temperature': 48.3,
+    'dhw3 storage intern temperature': 51.3,
+    'dhw3 cold water': 44.7,
+    'dhw3 temperature 5': 44.7,
+    'dhw3 return temperature': 35.8,
+    'dhw3 pump': 'on',
+    'dhw3 pump modulation': 16,
+    'dhw3 flow rate': 8.5,
+    'dhw3 status 2': 'heat request'
+  }
+};
+const isExternal = () => mock_data.heating.startsWith('gas-external');
+
 const DEVICE_DATA_MAP: Record<number, any> = {
   1: emsesp_devicedata_1,
   2: emsesp_devicedata_2,
@@ -6595,6 +6892,11 @@ const DEVICE_DATA_MAP: Record<number, any> = {
   11: emsesp_devicedata_11,
   14: emsesp_devicedata_14,
   15: emsesp_devicedata_15,
+  16: EXTERNAL_SYSTEM[16].data,
+  17: EXTERNAL_SYSTEM[17].data,
+  18: EXTERNAL_SYSTEM[18].data,
+  19: EXTERNAL_SYSTEM[19].data,
+  20: EXTERNAL_SYSTEM[20].data,
   99: emsesp_devicedata_99
 };
 
@@ -6611,7 +6913,12 @@ const DEVICE_ENTITIES_MAP: Record<number, any> = {
   10: emsesp_deviceentities_10,
   11: emsesp_deviceentities_11,
   14: emsesp_deviceentities_14,
-  15: emsesp_deviceentities_15
+  15: emsesp_deviceentities_15,
+  16: EXTERNAL_SYSTEM[16].entities,
+  17: EXTERNAL_SYSTEM[17].entities,
+  18: EXTERNAL_SYSTEM[18].entities,
+  19: EXTERNAL_SYSTEM[19].entities,
+  20: EXTERNAL_SYSTEM[20].entities
 };
 
 // energy counters of the GB125 (device 3) when mock_data.heating is 'gas' or 'gas-nrg',
@@ -6656,11 +6963,14 @@ const gasBoilerNodes = (id: number) =>
       : [];
 
 // which devices the chosen heating system has: 'gas-simple' is a Nefit Trendline with a Moduline 200
-// and nothing else, the others the full test system, the gas ones without the heat pump
+// and nothing else, 'gas-external' has devices 16-20, the others the full test system, the gas ones
+// without the heat pump
 const deviceShown = (id: number): boolean =>
-  mock_data.heating === 'gas-simple'
-    ? id === 7 || id === 14
-    : id !== 14 && (mock_data.heating === 'heatpump' || id !== 8);
+  id in EXTERNAL_SYSTEM || isExternal()
+    ? id in EXTERNAL_SYSTEM && isExternal()
+    : mock_data.heating === 'gas-simple'
+      ? id === 7 || id === 14
+      : id !== 14 && (mock_data.heating === 'heatpump' || id !== 8);
 
 function deviceData(id: number) {
   if (id === 8) {
@@ -6675,6 +6985,18 @@ function deviceData(id: number) {
 // a device without values, like a gateway, has an empty list; it is not an error
 function deviceNodes(id: number) {
   const data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
+  if (id === 19 && mock_data.heating === 'gas-external-off') {
+    // the external controller asks for no heat: the first four values of the EM100 are 0
+    return {
+      nodes: data.nodes.map((n: any, i: number) => (i < 4 ? { ...n, v: 0 } : n))
+    };
+  }
+  const running = EXTERNAL_DHW[id];
+  if (running && mock_data.heating === 'gas-external-dhw') {
+    return {
+      nodes: data.nodes.map((n: any) => ({ ...n, v: running[n.id.slice(2)] ?? n.v }))
+    };
+  }
   const extra = gasBoilerNodes(id);
   if (extra.length) {
     return { nodes: [...data.nodes, ...extra] };
@@ -6737,7 +7059,7 @@ router
       .sort((a, b) => a.t - b.t)
       .map(withCount);
     // append emsesp_coredata to sorted_devices so Custom is always at the end of the list
-    if (mock_data.heating !== 'gas-simple') {
+    if (mock_data.heating !== 'gas-simple' && !isExternal()) {
       sorted_devices.push(withCount(emsesp_coredata_custom));
     }
     // return { connected: false, devices: [] }; // uncomment if simulating no devices...
@@ -6957,7 +7279,7 @@ router
       const source =
         mock_data.heating === 'heatpump'
           ? 'supp_heat'
-          : mock_data.heating === 'gas'
+          : mock_data.heating === 'gas' || isExternal()
             ? 'gas_heat'
             : 'nrg_heat';
       return { period, sources: none ? [] : [source], heat, t_mean };
@@ -7012,7 +7334,7 @@ router
     const burnerSlots = ['burn_starts', 'burn_min', 'heat_starts', 'heat_min'];
     const outdoorSlots = ['hdd', 't_mean', 't_min', 't_max'];
     const present =
-      heating === 'gas'
+      heating === 'gas' || isExternal()
         ? [
             'gas_heat',
             'gas_dhw',
@@ -7742,6 +8064,13 @@ router
       } else if (cmd === 'read') {
         console.log('send read command:', data.data);
         return status(200);
+      } else if (cmd === 'gatewaycert') {
+        if (!String(data.data).startsWith('EMSESP-GW1|')) return status(400);
+        if (!DEMO) {
+          mock_data.gateway = 'verified';
+          applyMockData();
+        }
+        return { gateway_status: 'verified', gateway_model: 'E32V2.2' };
       } else if (cmd === 'coredump') {
         console.log('erasing the crash dump');
         if (!DEMO) system_status.coredump = '';
