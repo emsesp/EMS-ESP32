@@ -115,13 +115,13 @@ CPPFLAGS  += -ggdb -g3 -MMD
 CPPFLAGS  += -flto=auto
 CPPFLAGS  += -Wall -Wextra -Werror
 CPPFLAGS  += -Wno-unused-parameter -Wno-missing-braces -Wno-vla-cxx-extension -Wno-switch-enum
-CPPFLAGS  += -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CPPFLAGS  += -ffunction-sections -fdata-sections -fno-exceptions
 CPPFLAGS  += -Os -DNDEBUG
 
 CPPFLAGS  += $(EXTRA_CPPFLAGS)
 
 CFLAGS    += $(CPPFLAGS)
-CXXFLAGS  += $(CPPFLAGS)
+CXXFLAGS  += $(CPPFLAGS) -fno-rtti -fno-threadsafe-statics
 LDFLAGS =
 
 #----------------------------------------------------------------------

@@ -75,6 +75,7 @@ export interface SystemStatus {
   // missing when the firmware has no key to check gateway certificates with
   gateway_status?: 'verified' | 'unregistered' | 'unverified';
   gateway_model?: string; // from the certificate, empty if there is none
+  gateway_mac?: string; // factory MAC, the one a certificate is made for
   recovery_version?: string;
   recovery_official?: boolean; // only when a recovery app is installed
   has_partition: boolean;

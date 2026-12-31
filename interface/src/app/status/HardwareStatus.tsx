@@ -14,6 +14,8 @@ import './Status.css';
 import BBQKeesIcon from './bbqkees.svg';
 import { formatDuration, formatResetReason, formatTemperature } from './status';
 
+const CERTIFICATE_HELP_URL = 'https://docs.emsesp.org/Gateway-Certificate';
+
 const HardwareStatus = () => {
   const { LL, locale } = useI18nContext();
   const { me } = useContext(AuthenticatedContext);
@@ -67,6 +69,15 @@ const HardwareStatus = () => {
                       <Button icon="add" onClick={() => setAddCertificate(true)}>
                         {LL.ADD(0)}
                       </Button>
+                      {data.gateway_status === 'unregistered' && (
+                        <a
+                          href={CERTIFICATE_HELP_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {LL.ONLINE_HELP()}
+                        </a>
+                      )}
                     </div>
                   )}
                 </>
@@ -96,6 +107,7 @@ const HardwareStatus = () => {
         />
         {addCertificate && (
           <GatewayCertificateDialog
+            mac={data.gateway_mac}
             onClose={() => setAddCertificate(false)}
             onSaved={() => {
               setAddCertificate(false);

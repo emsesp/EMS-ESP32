@@ -4,15 +4,17 @@ import { API } from 'api/app';
 
 import { useRequest } from 'alova/client';
 import type { APIcall } from 'app/main/types';
-import { Button, Dialog, TextArea, toast } from 'components/ui';
+import { Button, Dialog, KeyValueList, TextArea, toast } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
 
 interface GatewayCertificateDialogProps {
+  mac: string | undefined;
   onClose: () => void;
   onSaved: () => void;
 }
 
 const GatewayCertificateDialog = ({
+  mac,
   onClose,
   onSaved
 }: GatewayCertificateDialogProps) => {
@@ -54,6 +56,7 @@ const GatewayCertificateDialog = ({
         </>
       }
     >
+      <KeyValueList rows={[!!mac && { label: LL.MAC_ADDRESS(), value: mac }]} />
       <TextArea
         label={LL.GATEWAY_CERTIFICATE()}
         name="certificate"
