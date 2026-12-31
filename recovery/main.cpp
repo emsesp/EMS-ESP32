@@ -915,6 +915,12 @@ static bool startEthernet() {
         ETH.setFullDuplex(false);
     }
 
+    if (settings.phy_type > 3) {
+        LOG("Unsupported PHY type %d, Ethernet disabled", settings.phy_type);
+        eth_state = "disabled";
+        return false;
+    }
+
     const eth_phy_type_t type = settings.phy_type == 1 ? ETH_PHY_LAN8720 : settings.phy_type == 2 ? ETH_PHY_TLK110 : ETH_PHY_RTL8201;
     if (!ETH.begin(type, settings.eth_phy_addr, 23, 18, settings.eth_power, clock)) {
         LOG("Ethernet failed to start, no PHY found");
