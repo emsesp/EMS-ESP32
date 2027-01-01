@@ -654,18 +654,19 @@ describe('hot water temperature', () => {
     const tank = [
       item('boiler:dhw/seltemp', 53, 'dhw'),
       item('boiler:dhw/seltemplow', 40, 'dhw'),
+      item('boiler:dhw/disinfectiontemp', 70, 'dhw'),
       cur
     ].map((i) => ({ ...i, level: 1 as const }));
     const station = item('water:dhw/temp', 46.1, 'dhw3');
     const levels = (items: SysItem[]) =>
       withoutTankTemps(items)
-        .slice(0, 3)
+        .slice(0, 4)
         .map((i) => i.level);
-    expect(levels([...tank, station])).toEqual([2, 2, 1]);
-    expect(levels(tank)).toEqual([1, 1, 1]);
+    expect(levels([...tank, station])).toEqual([2, 2, 2, 1]);
+    expect(levels(tank)).toEqual([1, 1, 1, 1]);
     // with a second tank dhw is still hot water
     const second = item('boiler:dhw/curtemp', 60, 'dhw2');
-    expect(levels([...tank, second, station])).toEqual([1, 1, 1]);
+    expect(levels([...tank, second, station])).toEqual([1, 1, 1, 1]);
   });
 
   it('is drawn with the upper sensor when curtemp is a favorite', () => {

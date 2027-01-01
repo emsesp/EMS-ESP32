@@ -377,7 +377,9 @@ export const withoutUnusedCirc = (items: SysItem[]): SysItem[] => {
 export const withoutTankTemps = (items: SysItem[]): SysItem[] =>
   freshWater(items)
     ? items.map((i) =>
-        i.key === 'boiler:dhw/seltemp' || i.key === 'boiler:dhw/seltemplow'
+        i.key === 'boiler:dhw/seltemp' ||
+        i.key === 'boiler:dhw/seltemplow' ||
+        i.key === 'boiler:dhw/disinfectiontemp'
           ? { ...i, level: 2 }
           : i
       )
