@@ -90,7 +90,8 @@ class Mqtt {
                                             const char *  version,
                                             const bool    remove,
                                             const bool    create_device_config = false,
-                                            const char *  status_topic         = nullptr);
+                                            const char *  status_topic         = nullptr,
+                                            const bool    is_heatpump          = false);
 
     static bool publish_ha_sensor_config(uint8_t               type,
                                          int8_t                tag,
@@ -110,7 +111,8 @@ class Mqtt {
                                          const char * const    brand                = nullptr,
                                          const char * const    version              = nullptr,
                                          const bool            create_device_config = false,
-                                         const char * const    status_topic         = nullptr);
+                                         const char * const    status_topic         = nullptr,
+                                         const bool            is_heatpump          = false);
 
     static bool publish_system_ha_sensor_config(uint8_t type, const char * name, const char * entity, const uint8_t uom);
     static bool publish_ha_climate_config(const DeviceValue &   dv,
@@ -256,8 +258,13 @@ class Mqtt {
 
     static std::string tag_to_topic(uint8_t device_type, int8_t tag);
 
-    static void
-    add_ha_classes(JsonObject doc, const uint8_t device_type, const uint8_t type, const uint8_t uom, const char * entity = nullptr, bool display_only = false);
+    static void add_ha_classes(JsonObject    doc,
+                               const uint8_t device_type,
+                               const uint8_t type,
+                               const uint8_t uom,
+                               const char *  entity       = nullptr,
+                               bool          display_only = false,
+                               bool          is_heatpump  = false);
     static void add_ha_dev_section(JsonObject   doc,
                                    const char * name         = nullptr,
                                    const bool   create_model = false,

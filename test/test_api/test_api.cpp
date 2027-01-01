@@ -2008,6 +2008,22 @@ void hpinput_modulation_test() {
     EMSESP::clear_all_devices();
 }
 
+// heat counters of a heat pump step back during defrost, those of a gas boiler only drop when reset by the user #3689
+void energy_state_class_test() {
+    for (const auto & [product_id, expected] : {std::pair<uint8_t, const char *>{123, "total_increasing"}, {172, "total"}}) {
+        EMSESP::clear_all_devices();
+        add_device(0x08, product_id);
+        EMSESP::rxservice_.loop();
+        for (const char * cmd : {"nrgheat", "nrgtotal", "nrg"}) {
+            JsonDocument doc;
+            TEST_ASSERT_TRUE_MESSAGE(EMSESP::get_device_value_info(doc.to<JsonObject>(), cmd, -1, EMSdevice::DeviceType::BOILER), cmd);
+            TEST_ASSERT_EQUAL_STRING_MESSAGE(expected, doc["state_class"], cmd);
+        }
+    }
+
+    EMSESP::clear_all_devices();
+}
+
 // SM100 collector areas are 2 bytes, only one was written, to the high byte. #3636
 void collectorarea_test() {
     add_device(0x30, 163); // SM100
@@ -2130,6 +2146,7 @@ int main() {
     RUN_TEST(flowtemp_write_test);
     RUN_TEST(fault_history_reads_test);
     RUN_TEST(hpinput_modulation_test);
+    RUN_TEST(energy_state_class_test);
 
     run_gateway_certificate_tests(); // last, it leaves its command registered
 

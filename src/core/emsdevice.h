@@ -134,6 +134,10 @@ class EMSdevice {
         return flags_;
     }
 
+    virtual bool isHeatPump() const {
+        return device_type_ == DeviceType::HEATPUMP;
+    }
+
     // set custom device name
     void custom_name(std::string const & custom_name) {
         custom_name_ = custom_name;
