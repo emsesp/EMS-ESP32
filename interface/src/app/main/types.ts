@@ -41,6 +41,11 @@ export interface Settings {
   eth_power: number;
   eth_phy_addr: number;
   eth_clock_mode: number;
+  eth_spi_int: number;
+  eth_spi_mosi: number;
+  eth_spi_miso: number;
+  eth_spi_clk: number;
+  eth_spi_cs: number;
   platform: string;
   modbus_enabled: boolean;
   modbus_port: number;

@@ -122,6 +122,11 @@ class WebSettings {
     int8_t  eth_power; // -1 means disabled
     uint8_t eth_phy_addr;
     uint8_t eth_clock_mode;
+    int8_t  eth_spi_int; // -1 means polling mode
+    uint8_t eth_spi_mosi;
+    uint8_t eth_spi_miso;
+    uint8_t eth_spi_clk;
+    uint8_t eth_spi_cs;
 
     bool developer_mode; // developer mode
     bool disable_reset;  // disable reset

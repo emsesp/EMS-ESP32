@@ -35,7 +35,7 @@ namespace emsesp {
 
 uuid::log::Logger Network::logger_{F_(network), uuid::log::Facility::KERN};
 
-#if CONFIG_IDF_TARGET_ESP32 && !defined(EMSESP_STANDALONE)
+#if (CONFIG_IDF_TARGET_ESP32 || defined(EMSESP_SPIETH)) && !defined(EMSESP_STANDALONE)
 static char eth_hostname[33] = {0};
 static void ethApplyHostname(void * /*arg*/, esp_event_base_t /*base*/, int32_t /*event_id*/, void * /*event_data*/) {
     if (eth_hostname[0] != '\0' && ETH.netif() != nullptr) {
@@ -71,6 +71,11 @@ void Network::begin() {
         eth_power_      = settings.eth_power;
         eth_phy_addr_   = settings.eth_phy_addr;
         eth_clock_mode_ = settings.eth_clock_mode;
+        eth_spi_int_    = settings.eth_spi_int;
+        eth_spi_mosi_   = settings.eth_spi_mosi;
+        eth_spi_miso_   = settings.eth_spi_miso;
+        eth_spi_clk_    = settings.eth_spi_clk;
+        eth_spi_cs_     = settings.eth_spi_cs;
     });
 
     // get Access Point settings
@@ -92,7 +97,7 @@ void Network::begin() {
 
     phase_ = initialPhase();
 
-#if CONFIG_IDF_TARGET_ESP32
+#if CONFIG_IDF_TARGET_ESP32 || defined(EMSESP_SPIETH)
     // startEthernet() only runs once, a new hostname is passed on here
     if (ethernet_started_ && hostname_ != eth_hostname) {
         strlcpy(eth_hostname, hostname_.c_str(), sizeof(eth_hostname));
@@ -450,7 +455,7 @@ bool Network::ethClockConflictsPsram() const {
 // boards without an Ethernet PHY skip straight to WIFI; without a configured SSID, straight to AP
 // (unless AP provision mode is Never - then stay on WIFI and keep waiting)
 NetPhase Network::initialPhase() const {
-#if CONFIG_IDF_TARGET_ESP32
+#if CONFIG_IDF_TARGET_ESP32 || defined(EMSESP_SPIETH)
     if (phy_type_ != PHY_type::PHY_TYPE_NONE && !ethClockConflictsPsram()) {
         return NetPhase::ETHERNET;
     }
@@ -842,7 +847,7 @@ void Network::startWIFI() {
 // Brings up the ETH driver / netif exactly once. After ETH.begin() returns true the driver
 // continues to run autonomously (link negotiation, DHCP, etc)
 void Network::startEthernet() {
-#if CONFIG_IDF_TARGET_ESP32
+#if CONFIG_IDF_TARGET_ESP32 || defined(EMSESP_SPIETH)
     // only run during the ETHERNET phase; once we've given up on Ethernet, the driver is left
     // running in case the link comes up later, but we no longer try to (re)start it here
     if (phase_ != NetPhase::ETHERNET) {
@@ -890,9 +895,30 @@ void Network::startEthernet() {
     //  ETH_CLOCK_GPIO0_OUT  = 1  RMII clock output from GPIO0
     //  ETH_CLOCK_GPIO16_OUT = 2  RMII clock output from GPIO16
     //  ETH_CLOCK_GPIO17_OUT = 3  RMII clock output from GPIO17, for 50hz inverted clock
-    eth_phy_type_t type = (phy_type_ == PHY_type::PHY_TYPE_LAN8720)  ? ETH_PHY_LAN8720
-                          : (phy_type_ == PHY_type::PHY_TYPE_TLK110) ? ETH_PHY_TLK110
-                                                                     : ETH_PHY_RTL8201; // Type of the Ethernet PHY (LAN8720 or TLK110)
+
+    eth_phy_type_t type;
+
+    switch (phy_type_) {
+#if CONFIG_IDF_TARGET_ESP32
+    case PHY_type::PHY_TYPE_LAN8720:
+        type = ETH_PHY_LAN8720;
+	break;
+    case PHY_type::PHY_TYPE_TLK110:
+        type = ETH_PHY_TLK110;
+	break;
+    case PHY_type::PHY_TYPE_RTL8201:
+        type = ETH_PHY_RTL8201;
+	break;
+#endif
+#ifdef EMSESP_SPIETH
+    case PHY_type::PHY_TYPE_W5500:
+        type = ETH_PHY_W5500;
+	break;
+#endif
+    default:
+        LOG_WARNING("PHY type %u is not supported", phy_type_);
+        return;
+    }
 
     // must be in place before ETH.begin() so it beats the esp_netif glue to the START event
     strlcpy(eth_hostname, hostname_.c_str(), sizeof(eth_hostname));
@@ -908,9 +934,23 @@ void Network::startEthernet() {
     }
 
     // start the Eth module
-    if (ETH.begin(type, eth_phy_addr_, 23, 18, eth_power_, (eth_clock_mode_t)eth_clock_mode_)) {
+#ifdef EMSESP_SPIETH
+    if (phy_type_ >= PHY_type::PHY_TYPE_W5500) {
+        ethernet_init_failed_ = !ETH.begin(type, eth_phy_addr_, eth_spi_cs_, eth_spi_int_, eth_power_, SPI2_HOST, eth_spi_clk_, eth_spi_miso_, eth_spi_mosi_);
+    } else
+#endif
+#if CONFIG_IDF_TARGET_ESP32
+    {
+        ethernet_init_failed_ = !ETH.begin(type, eth_phy_addr_, 23, 18, eth_power_, (eth_clock_mode_t)eth_clock_mode_);
+    }
+#else
+    {
+	ethernet_init_failed_ = true;
+    }
+#endif
+
+    if (!ethernet_init_failed_) {
         ethernet_started_         = true;
-        ethernet_init_failed_     = false;
         ethernet_connect_pending_ = true;
 
         // check whether DHCP already announced us under lwIP's default hostname, before we correct it
@@ -939,7 +979,6 @@ void Network::startEthernet() {
             ETH.config(localIP_, gatewayIP_, subnetMask_, dnsIP1_, dnsIP2_);
         }
     } else {
-        ethernet_init_failed_ = true;
         LOG_ERROR("Failed to start Ethernet");
     }
 #endif
@@ -949,7 +988,7 @@ void Network::startEthernet() {
 // Ethernet state as a printable string, for the console and the API
 // returns nullptr when this board has no Ethernet PHY configured, so callers can omit Ethernet completely
 const char * Network::ethernet_status() const {
-#if CONFIG_IDF_TARGET_ESP32 && !defined(EMSESP_STANDALONE)
+#if (CONFIG_IDF_TARGET_ESP32 || defined(EMSESP_SPIETH)) && !defined(EMSESP_STANDALONE)
     if (phy_type_ == PHY_type::PHY_TYPE_NONE) {
         return nullptr;
     }

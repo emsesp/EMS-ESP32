@@ -81,7 +81,8 @@ const SYSLOG_LEVELS: SelectOption[] = [
 const opts = (labels: string[], first = 0): SelectOption[] =>
   labels.map((label, i) => ({ value: String(first + i), label }));
 
-const PHY_NAMES = ['LAN8720', 'TLK110', 'RTL8201'];
+const PHY_NAMES = ['LAN8720', 'TLK110', 'RTL8201', 'W5500'];
+const FIRST_SPI_PHY: number = PHY_NAMES.indexOf('W5500') + 1;
 const ETH_CLOCKS = opts(['GPIO0_IN', 'GPIO0_OUT', 'GPIO16_OUT', 'GPIO17_OUT']);
 
 // firmware returns 205 when one of these changes (ChangeFlags::RESTART in WebSettingsService.cpp)
@@ -448,7 +449,27 @@ const ApplicationSettings = () => {
             num('eth_phy_addr', LL.ADDRESS_OF('PHY I²C'), { min: 0, max: 31 }),
           custom &&
             data.phy_type !== 0 &&
-            sel('eth_clock_mode', LL.PHY_CLOCK(), ETH_CLOCKS)
+            data.phy_type < FIRST_SPI_PHY &&
+            sel('eth_clock_mode', LL.PHY_CLOCK(), ETH_CLOCKS),
+          custom &&
+            data.phy_type >= FIRST_SPI_PHY &&
+            num('eth_spi_int', LL.GPIO_OF('Eth Int'), {
+              min: -1,
+              max: GPIO_MAX,
+              help: '-1 sets polling mode'
+            }),
+          custom &&
+            data.phy_type >= FIRST_SPI_PHY &&
+            num('eth_spi_mosi', LL.GPIO_OF('Eth MOSI'), gpio),
+          custom &&
+            data.phy_type >= FIRST_SPI_PHY &&
+            num('eth_spi_miso', LL.GPIO_OF('Eth MISO'), gpio),
+          custom &&
+            data.phy_type >= FIRST_SPI_PHY &&
+            num('eth_spi_clk', LL.GPIO_OF('Eth Clk'), gpio),
+          custom &&
+            data.phy_type >= FIRST_SPI_PHY &&
+            num('eth_spi_cs', LL.GPIO_OF('Eth CS'), gpio)
         ]
       },
       {

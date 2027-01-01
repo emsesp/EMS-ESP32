@@ -92,6 +92,11 @@ void WebSettings::read(WebSettings & settings, JsonObject root) {
     root["eth_power"]             = settings.eth_power;
     root["eth_phy_addr"]          = settings.eth_phy_addr;
     root["eth_clock_mode"]        = settings.eth_clock_mode;
+    root["eth_spi_int"]           = settings.eth_spi_int;
+    root["eth_spi_mosi"]          = settings.eth_spi_mosi;
+    root["eth_spi_miso"]          = settings.eth_spi_miso;
+    root["eth_spi_clk"]           = settings.eth_spi_clk;
+    root["eth_spi_cs"]            = settings.eth_spi_cs;
     root["modbus_enabled"]        = settings.modbus_enabled;
     root["modbus_port"]           = settings.modbus_port;
     root["modbus_max_clients"]    = settings.modbus_max_clients;
@@ -147,6 +152,11 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
     settings.eth_phy_addr   = root["eth_phy_addr"];
     settings.eth_clock_mode = root["eth_clock_mode"];
     settings.led_type       = root["led_type"]; // 1 = RGB-LED
+    settings.eth_spi_int    = root["eth_spi_int"];
+    settings.eth_spi_mosi   = root["eth_spi_mosi"];
+    settings.eth_spi_miso   = root["eth_spi_miso"];
+    settings.eth_spi_clk    = root["eth_spi_clk"];
+    settings.eth_spi_cs     = root["eth_spi_cs"];
 
     // an earlier save may not have been collected by onUpdate() yet, its flags are added back below
     const uint16_t carried = flags_.exchange(ChangeFlags::NONE);
@@ -176,7 +186,25 @@ StateUpdateResult WebSettings::update(JsonObject root, WebSettings & settings) {
 
     check_flag(original_settings.phy_type, settings.phy_type, ChangeFlags::RESTART);
     // ETH has changed, so we need to check the ethernet pins. Only if ETH is being used.
-    if (settings.phy_type != PHY_type::PHY_TYPE_NONE) {
+    if (settings.phy_type >= PHY_type::PHY_TYPE_W5500) {
+        check_flag(original_settings.eth_power, settings.eth_power, ChangeFlags::RESTART);
+        check_flag(original_settings.eth_spi_int, settings.eth_spi_int, ChangeFlags::RESTART);
+        check_flag(original_settings.eth_spi_mosi, settings.eth_spi_mosi, ChangeFlags::RESTART);
+        check_flag(original_settings.eth_spi_miso, settings.eth_spi_miso, ChangeFlags::RESTART);
+        check_flag(original_settings.eth_spi_clk, settings.eth_spi_clk, ChangeFlags::RESTART);
+        check_flag(original_settings.eth_spi_cs, settings.eth_spi_cs, ChangeFlags::RESTART);
+
+        if (settings.eth_power != -1) { // -1 means disabled
+	    EMSESP::system_.remove_gpio(settings.eth_power, true); // RESET_N
+	}
+	if (settings.eth_power != -1) { // -1 means disabled
+            EMSESP::system_.remove_gpio(settings.eth_spi_int, true);
+	}
+	EMSESP::system_.remove_gpio(settings.eth_spi_mosi, true);
+        EMSESP::system_.remove_gpio(settings.eth_spi_miso, true);
+        EMSESP::system_.remove_gpio(settings.eth_spi_clk, true);
+        EMSESP::system_.remove_gpio(settings.eth_spi_cs, true);
+    } else if (settings.phy_type != PHY_type::PHY_TYPE_NONE) {
         check_flag(original_settings.eth_power, settings.eth_power, ChangeFlags::RESTART);
         check_flag(original_settings.eth_clock_mode, settings.eth_clock_mode, ChangeFlags::RESTART);
         if (settings.eth_power != -1) { // Ethernet Power -1 means disabled

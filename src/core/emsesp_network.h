@@ -250,10 +250,15 @@ class Network {
     uint8_t   tx_power_;
     String    bssid_;
     uint8_t   phy_type_;
-    int8_t    eth_power_;
+    int8_t    eth_power_; // RESET_N for SPI ethernet
     uint8_t   eth_phy_addr_;
     uint8_t   eth_clock_mode_;
     bool      eth_10mbit_;
+    int8_t    eth_spi_int_;
+    uint8_t   eth_spi_mosi_;
+    uint8_t   eth_spi_miso_;
+    uint8_t   eth_spi_clk_;
+    uint8_t   eth_spi_cs_;
 
     // AP settings
     uint8_t   ap_provisionMode_;
