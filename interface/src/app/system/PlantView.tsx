@@ -167,6 +167,11 @@ export const dhwCircuits = (items: readonly SysItem[]) => {
       station, // heats the water as it is drawn, with heat from the buffer tank
       flow,
       pumpMod: station ? get('water:dhw/pumpmod') : undefined, // of the pump that brings the heat
+      // the return valve (VS5), reported as 0 without one fitted, the sensor in the return tells (#3675)
+      retValve:
+        station && numVal(get('water:dhw/rettemp')) !== undefined
+          ? get('water:dhw/valvereturn')
+          : undefined,
       temp: numVal(temp),
       upper: numVal(upper), // the upper sensor, temp is then the lower one
       // of a buffer tank with solar, see below
@@ -903,7 +908,7 @@ const HotWater = ({
 }) => {
   const { LL } = useI18nContext();
   const { no, station, flow, temp, upper, middle, bottom, celsius, set } = water;
-  const { charging, circ, pumpMod } = water;
+  const { charging, circ, pumpMod, retValve } = water;
   // the temperatures in the tank, from top to bottom, when it has more than one sensor
   const layers = [
     [36, upper ?? temp],
@@ -981,6 +986,26 @@ const HotWater = ({
         <text x="196" y={y + 28} className="sys-plant-title">
           {name}
         </text>
+        {retValve && (
+          // named as on the boiler's display; no way is marked open, which one 100 % means is not known
+          <g>
+            <title>{retValve.label}</title>
+            <path
+              d={`M266 ${y + 37} l-6 -4 v8 Z l6 -4 v8 Z l-4 5 h8 Z`}
+              fill="var(--paper)"
+              stroke="var(--text-3)"
+              strokeLinejoin="round"
+            />
+            <text
+              x="314"
+              y={y + 40}
+              textAnchor="end"
+              className="sys-hp-lbl sys-hp-small"
+            >
+              VS5 {format(retValve.dv.v, retValve.dv.u)}
+            </text>
+          </g>
+        )}
         {sensor && (
           <SensorChip x={292} y={y + 55} sensor={sensor} color="var(--text-3)" />
         )}
@@ -1425,6 +1450,15 @@ const HeatAssist = ({
         className="sys-hp-lbl sys-hp-val"
       >
         {temp}
+      </text>
+      {/* its terminal at the solar module, not to be taken for the valve of a fresh water station (#3675) */}
+      <text
+        x={narrow ? x - 30 : x + 14}
+        y={narrow ? y - 19 : y + 27}
+        textAnchor={narrow ? 'middle' : 'start'}
+        className="sys-hp-lbl sys-hp-small"
+      >
+        VS1/M1
       </text>
     </Part>
   );

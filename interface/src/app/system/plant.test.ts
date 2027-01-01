@@ -957,6 +957,23 @@ describe('hardware that reports differently', () => {
       expect(text('off', mod)).not.toContain('43');
     });
 
+    it('shows the return valve of the station, apart from the one of the heating support', () => {
+      const ret = item('water:dhw/rettemp', 36.5, 'dhw3');
+      const valve = (v: number) => item('water:dhw/valvereturn', v, 'dhw3');
+      for (const width of [1200, 400]) {
+        const text = (...more: SysItem[]) =>
+          render([...tank, ...station(3, 'off'), ...more], width).replace(
+            /<[^>]+>/g,
+            '|'
+          );
+        expect(text(valve(100), ret)).toMatch(/VS5 [^|]*100/);
+        expect(text(valve(0), ret)).toMatch(/VS5 [^|]*0/);
+        expect(text(valve(100), ret)).not.toContain('VS1');
+        // reported as 0 without one fitted, then there is no sensor in the return either
+        expect(text(valve(0))).not.toContain('VS5');
+      }
+    });
+
     it('draws the circulation at the station, not at the buffer tank too', () => {
       const circ = (items: SysItem[]) => dhwCircuits(items).map((w) => w.circ?.key);
       expect(circ([...water(1), ...station(3)])).toEqual([
