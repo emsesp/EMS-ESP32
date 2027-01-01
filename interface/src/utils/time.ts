@@ -214,6 +214,8 @@ export const formatDateTime = (dateTime: string, locale?: string): string => {
   }
 };
 
+export const secondsAgo = (seconds: number) => new Date(Date.now() - seconds * 1000);
+
 /**
  * Format a date to minutes, e.g. "13 Nov 2026, 18:02"
  */

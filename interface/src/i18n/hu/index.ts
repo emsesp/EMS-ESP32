@@ -222,7 +222,7 @@ const hu: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: 'Bekapcsolás és visszaállítás',
+  RESTART_REASON: 'Ok',
   FREE_MEMORY: 'Szabad memória',
   BUFFER_SIZE: 'Maximális pufferméret',
   COMPACT: 'Tömör',

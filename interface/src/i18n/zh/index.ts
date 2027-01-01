@@ -210,7 +210,7 @@ const zh: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: '电源与重启',
+  RESTART_REASON: '原因',
   FREE_MEMORY: '可用内存',
   BUFFER_SIZE: '最大缓冲区大小',
   COMPACT: '压缩',

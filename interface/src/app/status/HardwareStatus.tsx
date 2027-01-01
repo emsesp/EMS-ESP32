@@ -1,18 +1,31 @@
 import { useContext, useState } from 'react';
+import { Link } from 'react-router';
 
 import { readSystemStatus } from 'api/system';
 
 import { useRequest } from 'alova/client';
 import { boardProfileName } from 'app/main/types';
-import { Button, KeyValueList, Loader, Meter, Section } from 'components/ui';
+import {
+  Button,
+  KeyValueList,
+  Loader,
+  Meter,
+  Section,
+  StatusDot
+} from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
-import { formatNumber, useInterval } from 'utils';
+import { formatDateTimeMinutes, formatNumber, secondsAgo, useInterval } from 'utils';
 
 import GatewayCertificateDialog from './GatewayCertificateDialog';
 import './Status.css';
 import BBQKeesIcon from './bbqkees.svg';
-import { formatDuration, formatResetReason, formatTemperature } from './status';
+import {
+  formatDuration,
+  formatResetReason,
+  formatTemperature,
+  resetReasonState
+} from './status';
 
 const CERTIFICATE_HELP_URL = 'https://docs.emsesp.org/Gateway-Certificate';
 
@@ -36,6 +49,7 @@ const HardwareStatus = () => {
     unverified: LL.GATEWAY_UNVERIFIED()
   };
 
+  const restartState = resetReasonState(data.reset_reason);
   const maxBlock = LL.MAX_BLOCK({ num: formatNumber(data.max_alloc_heap, locale) });
 
   return (
@@ -174,12 +188,33 @@ const HardwareStatus = () => {
         />
       </Section>
 
-      <Section icon="battery_charging_full" title={LL.POWER_AND_RESET()}>
+      <Section icon="restart_alt" title={LL.LAST_RESTART()}>
         <KeyValueList
           rows={[
             !!data.reset_reason && {
-              label: LL.LAST_RESTART(),
-              value: formatResetReason(data.reset_reason, LL)
+              label: LL.RESTART_REASON(),
+              value: (
+                <>
+                  {restartState !== 'ok' && <StatusDot state={restartState} />}{' '}
+                  {formatResetReason(data.reset_reason, LL)}
+                </>
+              ),
+              extra: formatDateTimeMinutes(secondsAgo(data.uptime), locale)
+            },
+            !!data.coredump && {
+              label: LL.COREDUMP(),
+              value: (
+                <>
+                  {data.coredump}
+                  {me.admin && (
+                    <div className="st-add">
+                      <Link to="/settings/downloadUpload">
+                        {LL.DOWNLOAD_UPLOAD()}
+                      </Link>
+                    </div>
+                  )}
+                </>
+              )
             },
             { label: LL.UPTIME(), value: formatDuration(data.uptime, LL) }
           ]}

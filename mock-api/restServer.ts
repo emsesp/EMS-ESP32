@@ -194,9 +194,7 @@ let system_status = {
   ntp_status: 2,
   ntp_time: '2021-04-01T14:25:42Z',
   mqtt_status: true,
-  // summary of the last crash's dump, '' for none. Erased with `call system coredump`
-  coredump:
-    'task=loopTask pc=0x4012293f cause=0 vaddr=0x00000000 bt=0x4008d09c 0x4008d065 0x40090856 0x4012293f 0x4018091b 0x40207b4d sha=1e0b55050ab1c3f2 reason=abort() was called at PC 0x4012293f on core 1',
+  coredump: '', // set by mock_data. Erased with `call system coredump`
   ap_status: false,
   network_status: 3, // wifi connected
   // network_status: 10, // ethernet connected
@@ -210,7 +208,7 @@ let system_status = {
   // newest of each since boot, age in seconds: the error was long ago, the warning is recent
   log_last_error: { age: 200000, text: 'MQTT connection lost' },
   log_last_warning: { age: 1800, text: "Command failed: no 'foo' in system" },
-  reset_reason: 'Software restart', // why the board last restarted, English text from the firmware
+  reset_reason: '', // set by mock_data, why the board last restarted, English text from the firmware
   bus_id: 0x0b,
   tx_mode: 2, // EMS+
   esp_platform: 'ESP32',
@@ -319,7 +317,30 @@ interface MockData {
   // controller at an EM100 (#3674), 'gas-external-off': the same while the controller asks for no heat,
   // 'gas-external-dhw': the same while the boiler charges the buffer tank and the station is running (#3680)
   heating: string;
+  resetReason: string; // last restart reason, one of MOCK_RESET_REASONS
+  coredump: boolean; // the last crash left a crash dump
 }
+
+// summary of the last crash's dump
+const MOCK_COREDUMP =
+  'task=loopTask pc=0x4012293f cause=0 vaddr=0x00000000 bt=0x4008d09c 0x4008d065 0x40090856 0x4012293f 0x4018091b 0x40207b4d sha=1e0b55050ab1c3f2 reason=abort() was called at PC 0x4012293f on core 1';
+
+// from System::restart_reason in src/core/system.cpp
+const MOCK_RESET_REASONS = [
+  'Power on',
+  'Reset pin',
+  'Software restart',
+  'Crash',
+  'Interrupt watchdog',
+  'Task watchdog',
+  'Watchdog',
+  'Deep sleep wake-up',
+  'Brownout',
+  'SDIO reset',
+  'USB reset',
+  'JTAG reset',
+  'Unknown'
+];
 
 const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   {
@@ -437,6 +458,14 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
   {
     name: 'heating on an external controller (EM100), charging the buffer tank, fresh water station running #3680',
     values: { heating: 'gas-external-dhw' }
+  },
+  {
+    name: 'restarted after a crash, with a crash dump',
+    values: { resetReason: 'Crash', coredump: true }
+  },
+  {
+    name: 'normal restart, no crash dump',
+    values: { resetReason: 'Software restart', coredump: false }
   }
 ];
 
@@ -457,7 +486,9 @@ const MOCK_DATA_DEFAULT: MockData = {
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024073',
   board: 'E32V2_2',
   gateway: '',
-  heating: 'heatpump'
+  heating: 'heatpump',
+  resetReason: 'Software restart',
+  coredump: true
 };
 
 // matches interface BOARD_PROFILES keys, plus CUSTOM
@@ -604,6 +635,8 @@ function applyMockData() {
       : ''
     : undefined;
   system_status.gateway_mac = v.gateway ? '3C:61:05:03:AB:2C' : undefined;
+  system_status.reset_reason = v.resetReason;
+  system_status.coredump = v.coredump ? MOCK_COREDUMP : '';
 }
 
 // set the ESP platform - using ESP32 will disable OTA and automatic version downloading
@@ -1057,6 +1090,11 @@ ${choices('board', MOCK_BOARD_PROFILES)}
 ${choices('gateway', ['', 'verified', 'unregistered', 'unverified'])}
 </ul>
 <p>Board profile is set in Application settings (not here).</p>
+<h3>Last restart</h3>
+<ul>
+${choices('resetReason', MOCK_RESET_REASONS)}
+${toggle('coredump')}
+</ul>
 <h3>Heating system</h3>
 <ul>
 ${choices('heating', ['heatpump', 'gas', 'gas-nrg', 'gas-simple', 'gas-external', 'gas-external-off', 'gas-external-dhw'])}
@@ -8075,7 +8113,10 @@ router
         return { gateway_status: 'verified', gateway_model: 'E32V2.2' };
       } else if (cmd === 'coredump') {
         console.log('erasing the crash dump');
-        if (!DEMO) system_status.coredump = '';
+        if (!DEMO) {
+          mock_data.coredump = false;
+          applyMockData();
+        }
         return status(200);
       } else if (cmd === 'history') {
         const value = String(data.data ?? data.value ?? '');

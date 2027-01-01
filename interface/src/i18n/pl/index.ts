@@ -220,7 +220,7 @@ const pl: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: 'Zasilanie i reset',
+  RESTART_REASON: 'Przyczyna',
   FREE_MEMORY: 'Wolna pamięć',
   BUFFER_SIZE: 'Maksymalny rozmiar bufora',
   COMPACT: 'Zwięzły',

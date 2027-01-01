@@ -217,7 +217,7 @@ const en: BaseTranslation = {
   RESET_REASON_SDIO: 'SDIO Reset',
   RESET_REASON_USB: 'USB Reset',
   RESET_REASON_JTAG: 'JTAG Reset',
-  POWER_AND_RESET: 'Power and Reset',
+  RESTART_REASON: 'Reason',
   FREE_MEMORY: '{{Free Memory|Free Memory|Free Memory}}',
   BUFFER_SIZE: 'Max Buffer Size',
   COMPACT: 'Compact',

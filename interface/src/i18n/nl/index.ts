@@ -221,7 +221,7 @@ const nl: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: 'Aan/uit en Reset',
+  RESTART_REASON: 'Reden',
   FREE_MEMORY: 'Vrij geheugen',
   BUFFER_SIZE: 'Maximale buffergrootte',
   COMPACT: 'Beknopt',

@@ -222,7 +222,7 @@ const tr: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: 'Güç ve Sıfırlama',
+  RESTART_REASON: 'Neden',
   FREE_MEMORY: 'Boş Bellek',
   BUFFER_SIZE: 'Maksimum tampon boyutu',
   COMPACT: 'Özet',

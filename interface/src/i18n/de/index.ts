@@ -224,7 +224,7 @@ const de: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: 'Stromversorgung und Zurücksetzen',
+  RESTART_REASON: 'Grund',
   FREE_MEMORY: 'Freier Speicher',
   BUFFER_SIZE: 'Maximale Puffergröße',
   COMPACT: 'Kompakt',

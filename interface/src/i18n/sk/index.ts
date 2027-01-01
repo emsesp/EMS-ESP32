@@ -219,7 +219,7 @@ const sk: Translation = {
   RESET_REASON_SDIO: 'SDIO reset',
   RESET_REASON_USB: 'USB reset',
   RESET_REASON_JTAG: 'JTAG reset',
-  POWER_AND_RESET: 'Napájanie a resetovanie',
+  RESTART_REASON: 'Dôvod',
   FREE_MEMORY: 'Voľná pamäť',
   BUFFER_SIZE: 'Maximálna veľkosť vyrovnávacej pamäte',
   COMPACT: 'Stručne',
