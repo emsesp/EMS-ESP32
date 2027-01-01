@@ -654,18 +654,19 @@ describe('hot water temperature', () => {
     const tank = [
       item('boiler:dhw/seltemp', 53, 'dhw'),
       item('boiler:dhw/seltemplow', 40, 'dhw'),
+      item('boiler:dhw/disinfectiontemp', 70, 'dhw'),
       cur
     ].map((i) => ({ ...i, level: 1 as const }));
     const station = item('water:dhw/temp', 46.1, 'dhw3');
     const levels = (items: SysItem[]) =>
       withoutTankTemps(items)
-        .slice(0, 3)
+        .slice(0, 4)
         .map((i) => i.level);
-    expect(levels([...tank, station])).toEqual([2, 2, 1]);
-    expect(levels(tank)).toEqual([1, 1, 1]);
+    expect(levels([...tank, station])).toEqual([2, 2, 2, 1]);
+    expect(levels(tank)).toEqual([1, 1, 1, 1]);
     // with a second tank dhw is still hot water
     const second = item('boiler:dhw/curtemp', 60, 'dhw2');
-    expect(levels([...tank, second, station])).toEqual([1, 1, 1]);
+    expect(levels([...tank, second, station])).toEqual([1, 1, 1, 1]);
   });
 
   it('is drawn with the upper sensor when curtemp is a favorite', () => {
@@ -954,6 +955,23 @@ describe('hardware that reports differently', () => {
       expect(text('on', mod)).toMatch(/9\.8[^|]* · 43/);
       expect(text('on')).not.toContain(' · ');
       expect(text('off', mod)).not.toContain('43');
+    });
+
+    it('shows the return valve of the station, apart from the one of the heating support', () => {
+      const ret = item('water:dhw/rettemp', 36.5, 'dhw3');
+      const valve = (v: number) => item('water:dhw/valvereturn', v, 'dhw3');
+      for (const width of [1200, 400]) {
+        const text = (...more: SysItem[]) =>
+          render([...tank, ...station(3, 'off'), ...more], width).replace(
+            /<[^>]+>/g,
+            '|'
+          );
+        expect(text(valve(100), ret)).toMatch(/VS5 [^|]*100/);
+        expect(text(valve(0), ret)).toMatch(/VS5 [^|]*0/);
+        expect(text(valve(100), ret)).not.toContain('VS1');
+        // reported as 0 without one fitted, then there is no sensor in the return either
+        expect(text(valve(0))).not.toContain('VS5');
+      }
     });
 
     it('draws the circulation at the station, not at the buffer tank too', () => {

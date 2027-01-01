@@ -892,7 +892,8 @@ bool Mqtt::publish_ha_sensor_config_dv(DeviceValue & dv,
                                        const char *  version,
                                        const bool    remove,
                                        const bool    create_device_config,
-                                       const char *  status_topic) {
+                                       const char *  status_topic,
+                                       const bool    is_heatpump) {
     // calculate the min and max
     int16_t  dv_set_min;
     uint32_t dv_set_max;
@@ -921,7 +922,8 @@ bool Mqtt::publish_ha_sensor_config_dv(DeviceValue & dv,
                                     brand,
                                     version,
                                     create_device_config,
-                                    status_topic);
+                                    status_topic,
+                                    is_heatpump);
 }
 
 // publish HA sensor specific for System using the heartbeat tag
@@ -950,7 +952,8 @@ bool Mqtt::publish_ha_sensor_config(uint8_t               type,        // EMSdev
                                     const char * const    brand,
                                     const char * const    version,
                                     const bool            create_device_config,
-                                    const char * const    status_topic) {
+                                    const char * const    status_topic,
+                                    const bool            is_heatpump) {
     // ignore if name (fullname) is empty
     if (!fullname || !en_name) {
         return false;
@@ -1265,7 +1268,7 @@ bool Mqtt::publish_ha_sensor_config(uint8_t               type,        // EMSdev
     // Add the state class, device class and an optional icon based on the uom
     // first set the catagory for System entities
     // https://github.com/emsesp/EMS-ESP32/discussions/1459#discussioncomment-7694873
-    add_ha_classes(doc.as<JsonObject>(), device_type, type, uom, entity);
+    add_ha_classes(doc.as<JsonObject>(), device_type, type, uom, entity, false, is_heatpump);
 
     // add origin
     JsonObject origin_json = doc["o"].to<JsonObject>();
@@ -1289,7 +1292,7 @@ bool Mqtt::publish_ha_sensor_config(uint8_t               type,        // EMSdev
 // For statistics, the sensor must have state_class set to either MEASUREMENT, TOTAL or TOTAL_INCREASING
 // When set to MEASUREMENT the device_class must cannot be DATE, ENUM, ENERGY, GAS, MONETARY, TIMESTAMP, UPTIME, VOLUME or WATER
 //
-void Mqtt::add_ha_classes(JsonObject doc, const uint8_t device_type, const uint8_t type, const uint8_t uom, const char * entity, bool display_only) {
+void Mqtt::add_ha_classes(JsonObject doc, const uint8_t device_type, const uint8_t type, const uint8_t uom, const char * entity, bool display_only, bool is_heatpump) {
     if (device_type == EMSdevice::DeviceType::SYSTEM) {
         doc["ent_cat"] = "diagnostic"; // instead of 'config'
     }
@@ -1403,8 +1406,8 @@ void Mqtt::add_ha_classes(JsonObject doc, const uint8_t device_type, const uint8
         break;
     case DeviceValueUOM::KWH:
         // https://github.com/emsesp/EMS-ESP32/issues/3405
-        // heat counters of heat pumps step back during defrost
-        if (entity == FL_(nrgTotal)[0] || entity == FL_(nrgHeat)[0] || entity == FL_(nrgWw)[0]) {
+        // heat counters of heat pumps step back during defrost, those of other boilers only drop when reset by the user (#3689)
+        if (is_heatpump && (entity == FL_(nrgTotal)[0] || entity == FL_(nrgHeat)[0] || entity == FL_(nrgWw)[0])) {
             doc[sc_ha] = sc_ha_total;
         } else {
             doc[sc_ha] = sc_ha_total_increasing;

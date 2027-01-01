@@ -10,7 +10,6 @@ import arrow_downward from './arrow_downward.svg?raw';
 import arrow_upward from './arrow_upward.svg?raw';
 import assessment from './assessment.svg?raw';
 import badge from './badge.svg?raw';
-import battery_charging_full from './battery_charging_full.svg?raw';
 import block from './block.svg?raw';
 import bug_report from './bug_report.svg?raw';
 import build from './build.svg?raw';
@@ -136,7 +135,6 @@ export const icons = {
   arrow_upward,
   assessment,
   badge,
-  battery_charging_full,
   block,
   bug_report,
   build,

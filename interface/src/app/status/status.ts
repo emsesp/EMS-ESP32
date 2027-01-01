@@ -209,6 +209,13 @@ export const formatResetReason = (reason: string, LL: LL): string => {
   }
 };
 
+const CRASHES = ['Crash', 'Interrupt watchdog', 'Task watchdog', 'Watchdog'];
+
+export const resetReasonState = (reason?: string): StatusState => {
+  if (reason && CRASHES.includes(reason)) return 'err';
+  return reason === 'Brownout' ? 'warn' : 'ok';
+};
+
 // avatar colours of the status tiles, by state
 export const STATE_COLORS: Record<StatusState, string> = {
   ok: '#43a047',

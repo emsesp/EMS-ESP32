@@ -2105,7 +2105,7 @@ void EMSdevice::get_value_json(JsonObject json, DeviceValue & dv) {
     }
 
     // add uom, state class and device class
-    Mqtt::add_ha_classes(json, device_type(), dv.type, dv.uom, dv.short_name, true); // display only
+    Mqtt::add_ha_classes(json, device_type(), dv.type, dv.uom, dv.short_name, true, isHeatPump()); // display only
 
     json["readable"]  = dv.type != DeviceValueType::CMD && !dv.has_state(DeviceValueState::DV_API_MQTT_EXCLUDE);
     json["writeable"] = dv.has_cmd && !dv.has_state(DeviceValueState::DV_READONLY);
@@ -2570,7 +2570,7 @@ void EMSdevice::mqtt_ha_entity_config_create() {
             && !dv.has_state(DeviceValueState::DV_API_MQTT_EXCLUDE) && !Command::not_for_mqtt(device_type_, dv.short_name)) {
             // create_device_config is only done once for the EMS device. It can added to any entity, so we take the first
             if (Mqtt::publish_ha_sensor_config_dv(
-                    dv, name().c_str(), brand_to_cstr(), to_string_version().c_str(), false, create_device_config, status_topic.c_str())) {
+                    dv, name().c_str(), brand_to_cstr(), to_string_version().c_str(), false, create_device_config, status_topic.c_str(), isHeatPump())) {
                 dv.add_state(DeviceValueState::DV_HA_CONFIG_CREATED);
                 create_device_config = false; // only create the main config once
                 count++;

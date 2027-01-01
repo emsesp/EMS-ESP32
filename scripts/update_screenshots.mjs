@@ -178,6 +178,69 @@ const newApiKey = async (page) => {
   await page.getByText('emsesp_0123').waitFor();
 };
 
+// a real log: time, level, message
+const LOG = `
+2026-12-31T20:15:56.662 I EMS-ESP version 3.10.0
+2026-12-31T20:15:56.662 I Platform ESP32-16MB+, custom build (not signed by EMS-ESP)
+2026-12-31T20:15:56.662 I Last system reset reason Core0: Software reset CPU, Core1: Software reset CPU
+2026-12-31T20:15:57.057 I Applied board profile E32V2_2 (PSRAM: 4096 KB)
+2026-12-31T20:15:57.062 I Library loaded: 130 EMS devices, 689 device entities, 14 languages (en,de,nl,sv,pl,no,fr,tr,it,sk,cs,hu,zh,bg)
+2026-12-31T20:15:57.062 I Starting Syslog service
+2026-12-31T20:15:57.205 I Starting Commands service
+2026-12-31T20:15:57.279 I Starting Profiles service
+2026-12-31T20:15:57.310 I Starting Alerts service
+2026-12-31T20:15:57.428 I Starting Spot Price service
+2026-12-31T20:15:57.464 I Starting Custom Entity service
+2026-12-31T20:15:57.542 I Starting Scheduler service
+2026-12-31T20:16:01.007 I Starting EMS UART service (Rx GPIO 4, Tx GPIO 5, Tx mode 5)
+2026-12-31T20:16:01.023 I Starting Temperature Sensor service
+2026-12-31T20:16:01.026 I Starting Analog Sensor service
+2026-12-31T20:16:01.026 I Starting Web Server
+2026-12-31T20:16:01.027 I Starting Modules service
+2026-12-31T20:16:03.164 I Starting MQTT service
+2026-12-31T20:16:16.072 I Network connected via Ethernet (IP: 192.168.1.2)
+2026-12-31T20:16:16.082 I Starting mDNS Responder service for ems-esp.local
+2026-12-31T20:16:16.086 I Starting NTP service
+2026-12-31T20:16:17.194 I MQTT connected
+2026-12-31T20:16:18.210 I NTP connected
+2026-12-31T20:16:21.542 I EMS bus connected
+2026-12-31T20:16:22.323 I Detected EMS device: boiler (0x08)
+2026-12-31T20:16:22.565 I Detected EMS device: controller (0x09)
+2026-12-31T20:16:23.107 I Detected EMS device: thermostat (0x17)
+2026-12-31T20:17:04.803 I Spot Price: fetched 2026-12-31 (NL)
+2027-01-01T00:00:11.935 I Energy history day 20261231 stored (22 days kept)
+2027-01-01T00:15:16.711 I Spot Price: fetched 2027-01-01 (NL)
+2027-01-01T11:55:00.525 T me(0x49) R thermostat(0x17), RC20Set(0xA8), length: 27
+2027-01-01T13:37:36.121 T thermostat(0x17) W me(0x49), RC20Set(0xA8), data: 01 00 FF F6 01 06 00 01 0D 01 00 FF FF 01 02 02 02 00 00 05 1F 05 1F 02 0E 00 FF
+2027-01-01T13:37:36.391 T me(0x49) R thermostat(0x17), RC20Set(0xA8), length: 3 (offset 27)
+2027-01-01T13:37:36.532 T thermostat(0x17) W me(0x49), RC20Set(0xA8), data: 00 00 22 (offset 27)
+2027-01-01T13:37:36.866 T me(0x49) R thermostat(0x17), RC20Temp(0x90), length: 7
+2027-01-01T13:37:36.909 T thermostat(0x17) W me(0x49), RC20Temp(0x90), data: 01 01 02 20 24 26 28
+2027-01-01T13:37:37.188 T me(0x49) R thermostat(0x17), RC20Timer(0x8F), length: 27
+2027-01-01T13:37:37.338 T thermostat(0x17) W me(0x49), RC20Timer(0x8F), data: 04 2A 03 36 04 66 01 8A 24 2A 23 36 24 66 21 8A 44 2A 43 36 44 66 41 8A 64 2A 63
+2027-01-01T13:37:37.694 T me(0x49) R thermostat(0x17), RC20Timer(0x8F), length: 27 (offset 27)
+2027-01-01T13:37:37.863 T thermostat(0x17) W me(0x49), RC20Timer(0x8F), data: 36 64 66 61 8A 84 2A 83 36 84 66 81 8A A4 30 A1 8A C4 30 C1 8A E7 90 E7 90 E7 90 (offset 27)
+2027-01-01T13:37:38.092 T me(0x49) R thermostat(0x17), RC20Timer(0x8F), length: 27 (offset 54)
+2027-01-01T13:37:38.250 T thermostat(0x17) W me(0x49), RC20Timer(0x8F), data: E7 90 E7 90 E7 90 E7 90 E7 90 E7 90 E7 90 E7 90 E7 90 E7 90 E7 90 E7 90 E7 90 E7 (offset 54)
+2027-01-01T13:37:38.641 T boiler(0x08) B all(0x00), MC110Status(0x2A), data: 00 00 00 00 00 00 00 00 B0 00 00 80 00 00 80 00 80 00 80 00 00
+2027-01-01T13:37:38.852 T me(0x49) R thermostat(0x17), RC20Timer(0x8F), length: 6 (offset 81)
+2027-01-01T13:37:38.904 T thermostat(0x17) W me(0x49), RC20Timer(0x8F), data: 90 E7 90 01 00 00 (offset 81)
+2027-01-01T13:37:38.969 T boiler(0x08) B all(0x00), UBAMonitorWW(0x34), data: 3E 01 D2 80 00 21 00 00 01 00 00 4A 20 00 96 51 00 80 00
+2027-01-01T13:37:39.197 T boiler(0x08) B all(0x00), UBAMonitorFast(0x18), data: 05 02 3D 00 00 00 00 40 40 01 D2 80 00 02 1E 00 00 10 30 48 00 CB 00 00 00
+`;
+
+const systemLog = async (page) => {
+  const events = LOG.trim()
+    .split('\n')
+    .map((line, i) => {
+      const [t, level, ...message] = line.split(' ');
+      return `data: ${JSON.stringify({ t, l: level === 'T' ? 8 : 6, i: i + 1, n: 'emsesp', m: message.join(' ') })}\n\n`;
+    });
+  await page.route('**/es/log', (route) => route.fulfill({ contentType: 'text/event-stream', body: events.join('') }));
+  await fake(page, { logSettings: { level: 8, max_messages: 50, compact: true, psram: true, developer_mode: true } });
+  await page.getByText('UBAMonitorFast').waitFor();
+};
+
 const SHOTS = [
   { name: 'web_dashboard', path: '/dashboard' },
   // the whole Home page on a wide screen, rendered at half size
@@ -195,8 +258,7 @@ const SHOTS = [
     }
   },
   { name: 'web_mqtt', path: '/settings/mqtt' },
-  // the mock streams a log line every 0.5s, ~7s fills the panel without scrolling
-  { name: 'web_log', path: '/status/log', prep: (page) => page.waitForTimeout(7000) },
+  { name: 'web_log', path: '/status/log', prep: systemLog },
   // only the dialog; examples for the conditions section of the Scheduler docs
   {
     name: 'web_conditions_1',

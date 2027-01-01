@@ -17,7 +17,8 @@ import {
   formatResetReason,
   mqttInfo,
   networkInfo,
-  ntpInfo
+  ntpInfo,
+  resetReasonState
 } from '../status/status';
 import { TitleActions } from './HomeHeader';
 import { Tile } from './Tiles';
@@ -27,8 +28,6 @@ import { useMasonry } from './useMasonry';
 const RX = 0;
 const TX_READ = 1;
 const TX_WRITE = 2;
-
-const CRASHES = ['Crash', 'Interrupt watchdog', 'Task watchdog', 'Watchdog'];
 
 const hex = (n: number) => `0x${n.toString(16).toUpperCase().padStart(2, '0')}`;
 
@@ -90,12 +89,7 @@ const SystemHealth = () => {
   const last = data.log_last_error ?? data.log_last_warning;
   const update = updateAvailable(versions);
   const reason = data.reset_reason;
-  const restartState: StatusState =
-    reason && CRASHES.includes(reason)
-      ? 'err'
-      : reason === 'Brownout'
-        ? 'warn'
-        : 'ok';
+  const restartState = resetReasonState(reason);
   // 0 is off, or Tx paused
   const txModes = [LL.OFF(), 'EMS', 'EMS+', 'HT3', LL.HARDWARE(), LL.AUTO()];
   const txState: StatusState = data.tx_mode === 0 ? 'warn' : 'ok';

@@ -209,7 +209,7 @@ const bg: Translation = {
   RESET_REASON_SDIO: 'SDIO нулиране',
   RESET_REASON_USB: 'USB нулиране',
   RESET_REASON_JTAG: 'JTAG нулиране',
-  POWER_AND_RESET: 'Захранване и рестарт',
+  RESTART_REASON: 'Причина',
   FREE_MEMORY: '{{С|с|с}}вободна памет',
   BUFFER_SIZE: 'Макс. размер на буфера',
   COMPACT: 'Компактен',

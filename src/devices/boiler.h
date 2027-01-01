@@ -41,7 +41,7 @@ class Boiler : public EMSdevice {
         return (flags() & 0x0F);
     }
 
-    inline bool isHeatPump() const {
+    bool isHeatPump() const override {
         return flags() & 0x08;
     }
 

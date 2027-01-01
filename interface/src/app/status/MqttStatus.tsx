@@ -9,6 +9,7 @@ import {
   formatDateTimeMinutes,
   formatNumber,
   formatTimeAgo,
+  secondsAgo,
   useInterval
 } from 'utils';
 
@@ -29,8 +30,6 @@ const DISCONNECT_REASONS: Record<
   [MqttDisconnectReason.MQTT_NOT_AUTHORIZED]: (LL) => LL.MQTT_R_AUTH(),
   [MqttDisconnectReason.TLS_BAD_FINGERPRINT]: (LL) => LL.MQTT_R_FINGERPRINT()
 };
-
-const secondsAgo = (seconds: number) => new Date(Date.now() - seconds * 1000);
 
 const MqttStatus = () => {
   const { LL, locale } = useI18nContext();
